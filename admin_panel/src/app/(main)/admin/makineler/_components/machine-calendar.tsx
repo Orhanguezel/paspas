@@ -103,12 +103,13 @@ function CalendarEditor({
     () => current?.days?.map((x) => [...x]) ?? Array.from({ length: 7 }, () => []),
   );
   const [closedConfirmed,setClosedConfirmed]=useState(false);
-  const selectedWeek=restore?data.versions.find(v=>v.id===restore)?.haftalik:{days};
-  const allClosed=!!selectedWeek?.days&&!selectedWeek.days.flat().length;
   const [immediate, setImmediate] = useState(true);
   const [from, setFrom] = useState(now),
     [until, setUntil] = useState(""),
     [restore, setRestore] = useState("");
+  const selectedWeek=restore?data.versions.find(v=>v.id===restore)?.haftalik:{days};
+  const allClosed=!!selectedWeek?.days&&!selectedWeek.days.flat().length;
+
   const [save, { isLoading: saving }] = useSaveMachineCalendarMutation();
   const shifts = data.shifts.filter((s) => s.is_active === 1);
   async function submit() {
