@@ -69,10 +69,9 @@ function getJobTitle(job: MakineKuyruguDetayDto): string {
 }
 
 function getJobSubtitle(job: MakineKuyruguDetayDto): string {
-  const ymText = [job.urunKod, job.urunAd].filter(Boolean).join(" · ");
-  const opText = job.operasyonAdi ? ` · ${job.operasyonAdi}` : "";
-  if (job.asilUrunAd && job.asilUrunAd !== job.urunAd) return `${ymText}${opText}`;
-  return `${job.urunKod}${opText}`;
+  const title=getJobTitle(job).trim().toLocaleLowerCase('tr-TR');
+  const seen=new Set([title]);
+  return [job.urunKod,job.urunAd,job.operasyonAdi].filter((value):value is string=>!!value).filter(value=>{const key=value.trim().toLocaleLowerCase('tr-TR');if(seen.has(key))return false;seen.add(key);return true;}).join(' · ');
 }
 
 function formatQuantity(value: number): string {

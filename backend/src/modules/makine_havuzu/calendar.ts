@@ -43,6 +43,7 @@ const pattern = z
 		days: z.array(z.array(uuid).max(12)).length(7).optional(),
 		restore: uuid.optional(),
 		revision: z.string(),
+		closedConfirmed: z.boolean().optional(),
 	})
 	.refine((v) => !!v.days !== !!v.restore);
 const exception = z.object({
@@ -145,6 +146,9 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 				return reply
 					.code(400)
 					.send({ error: { message: "geri_donus_bulunamadi" } });
+            const selectedWeek=restored?.haftalik??{days:p.days};
+            if(selectedWeek.days&&!selectedWeek.days.flat().length&&!p.closedConfirmed)return reply.code(400).send({error:{message:'Tüm haftayı kapatmak için kapalı düzen seçimini açıkça işaretleyin.'}});
+
 			if (
 				p.days
 					?.flat()

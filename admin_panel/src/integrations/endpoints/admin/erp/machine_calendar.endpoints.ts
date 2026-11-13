@@ -35,7 +35,7 @@ const api = baseApi.injectEndpoints({
       { ok: boolean },
       {
         id: string;
-        body: { effective: string; until?: string | null; days?: string[][]; restore?: string; revision: string };
+        body: { effective: string; until?: string | null; days?: string[][]; restore?: string; closedConfirmed?:boolean; revision: string };
       }
     >({
       query: ({ id, body }) => ({ url: `${BASE}/${id}`, method: "POST", body }),

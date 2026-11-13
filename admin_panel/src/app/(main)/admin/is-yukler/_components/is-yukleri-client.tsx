@@ -59,7 +59,7 @@ function fmtDate(value: string | null) {
   if (!value) return '—';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('tr-TR', {timeZone:'Europe/Istanbul',  day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
 function fmtOnlyDate(value: string | null) {
@@ -290,8 +290,8 @@ function MakineGrubuPanel({
             <div className="font-semibold tabular-nums text-emerald-600">{calisanSayisi}</div>
           </div>
           <div className="text-center">
-            <div className="text-muted-foreground">Plan süresi</div>
-            <div className="font-semibold tabular-nums whitespace-nowrap">{fmtDuration(toplamSure)}</div>
+            <div className="text-muted-foreground">Net kalan süre</div>
+            <div className="font-semibold tabular-nums whitespace-nowrap">{group.items.reduce((sum,item)=>sum+(item.miktarHesabi?.hesaplanabilir?item.miktarHesabi.kalanSureSaniye/3600:Math.max(0,item.planlananMiktar-item.uretilenMiktar)/Math.max(1,item.planlananMiktar)*item.planlananSureDk/60),0).toLocaleString('tr-TR',{maximumFractionDigits:2})} saat</div>
           </div>
           <div className="text-center">
             <div className="text-muted-foreground">Tahmini son bitiş</div>

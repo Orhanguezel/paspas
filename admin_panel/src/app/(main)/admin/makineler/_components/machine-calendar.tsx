@@ -102,6 +102,9 @@ function CalendarEditor({
   const [days, setDays] = useState<string[][]>(
     () => current?.days?.map((x) => [...x]) ?? Array.from({ length: 7 }, () => []),
   );
+  const [closedConfirmed,setClosedConfirmed]=useState(false);
+  const selectedWeek=restore?data.versions.find(v=>v.id===restore)?.haftalik:{days};
+  const allClosed=!!selectedWeek?.days&&!selectedWeek.days.flat().length;
   const [immediate, setImmediate] = useState(true);
   const [from, setFrom] = useState(now),
     [until, setUntil] = useState(""),
@@ -117,6 +120,7 @@ function CalendarEditor({
           until: until ? new Date(until + ":00+03:00").toISOString() : null,
           ...(restore ? { restore } : { days }),
           revision: data.revision,
+          closedConfirmed,
         },
       }).unwrap();
       toast.success("Çalışma düzeni kaydedildi. Açık işler yeniden hesaplandı.");
@@ -218,7 +222,7 @@ function CalendarEditor({
         </Button>
       </div>
       <p className="rounded-lg border p-4 leading-relaxed">
-        <strong>Kaydedilecek düzen:</strong> {restore ? "Seçilen önceki ayar" : summary({ days }, data)}
+        <strong>Kaydedilecek düzen:</strong> {summary(selectedWeek,data)}
       </p>
       <p className="text-sm text-muted-foreground">
         Boş gün kapalıdır. Gece vardiyası başladığı iş gününe aittir. Tatil ve bakım kapamaları önceliklidir. Geçmiş
@@ -245,7 +249,8 @@ function CalendarEditor({
         </select>
         <p>Geri dönüş seçilen geçerlilik saatinden başlar. Arada kaydedilen üretim korunur.</p>
       </details>
-      <Button className="w-full sm:w-auto" disabled={saving || !from || (!shifts.length && !restore)} onClick={submit}>
+      {allClosed&&<label className="flex items-start gap-3 rounded-lg border p-4"><input type="checkbox" className="mt-1 size-5 shrink-0" checked={closedConfirmed} onChange={e=>setClosedConfirmed(e.target.checked)}/><span>Bu makineyi haftanın tamamında kapalı planlamak istiyorum.</span></label>}
+      <Button className="w-full sm:w-auto" disabled={saving || !from || (allClosed&&!closedConfirmed) || (!shifts.length && !restore)} onClick={submit}>
         Düzeni kaydet ve açık işleri hesapla
       </Button>
       <CalendarExceptions machines={[{ id, name: "Bu makine" }]} fixed={id} />

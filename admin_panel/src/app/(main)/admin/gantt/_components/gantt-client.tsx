@@ -22,7 +22,7 @@ function startOfDay(value: Date) { const result = new Date(value); result.setHou
 function addDays(value: Date, days: number) { return new Date(value.getTime() + days * DAY); }
 function iso(value: Date) { return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`; }
 function asDate(value: string | null) { if (!value) return null; const date = new Date(value); return Number.isNaN(date.getTime()) ? null : date; }
-function fmt(value: string | null) { const date = asDate(value); return date ? date.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; }
+function fmt(value: string | null) { const date = asDate(value); return date ? date.toLocaleString('tr-TR', {timeZone:'Europe/Istanbul',  day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—'; }
 function pct(value: Date, start: Date, end: Date) { return ((value.getTime() - start.getTime()) / (end.getTime() - start.getTime())) * 100; }
 function clipped(start: Date, end: Date, rangeStart: Date, rangeEnd: Date) {
   const visibleStart = new Date(Math.max(start.getTime(), rangeStart.getTime()));
@@ -47,7 +47,7 @@ export default function GanttClient() {
     const values: Array<{ at: Date; label: string }> = [];
     const stepHours = range === 1 ? 3 : range === 3 ? 6 : 24;
     for (let cursor = new Date(anchor); cursor <= rangeEnd; cursor = new Date(cursor.getTime() + stepHours * 3_600_000)) {
-      values.push({ at: cursor, label: stepHours === 24 ? cursor.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' }) : cursor.toLocaleString('tr-TR', { weekday: range === 3 ? 'short' : undefined, day: range === 3 ? 'numeric' : undefined, hour: '2-digit', minute: '2-digit' }) });
+      values.push({ at: cursor, label: stepHours === 24 ? cursor.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' }) : cursor.toLocaleString('tr-TR', {timeZone:'Europe/Istanbul',  weekday: range === 3 ? 'short' : undefined, day: range === 3 ? 'numeric' : undefined, hour: '2-digit', minute: '2-digit' }) });
     }
     return values;
   }, [anchor, range, rangeEnd]);
@@ -80,7 +80,7 @@ export default function GanttClient() {
           <div className="relative h-[66px] overflow-hidden bg-white">{ticks.map((tick) => <span key={tick.at.toISOString()} className="absolute inset-y-0 border-l border-slate-100" style={{ left: `${pct(tick.at, anchor, rangeEnd)}%` }} />)}
             {group.blocks.map((block) => { const blockStart = asDate(block.baslangicTarihi); const blockEnd = asDate(block.bitisTarihi); const blockRect = blockStart && blockEnd ? clipped(blockStart, blockEnd, anchor, rangeEnd) : null; return blockRect ? <span key={block.id} aria-label={block.etiket} className={`absolute inset-y-0 ${blockClass(block)}`} style={{ left: `${blockRect.left}%`, width: `${blockRect.width}%` }} /> : null; })}
             {rect && <button aria-label={`${item.emirNo} ${style.label}`} className={`absolute top-4 h-9 overflow-hidden rounded-md border px-2 text-left text-xs font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-primary ${style.className} ${detail?.kuyrukId === item.kuyrukId ? 'ring-2 ring-primary' : ''}`} style={{ left: `${rect.left}%`, width: `${rect.width}%`, minWidth: 8 }} onMouseEnter={() => !pinned && setHovered(item)} onFocus={() => !pinned && setHovered(item)} onClick={() => setPinned((current) => current?.kuyrukId === item.kuyrukId ? null : item)}><span className="block truncate">{rect.before ? '◀ ' : ''}{style.label} · {item.emirNo}{rect.after ? ' ▶' : ''}</span></button>}
-            {nowVisible && <span className="absolute inset-y-0 z-10 w-px bg-rose-500" style={{ left: `${pct(now, anchor, rangeEnd)}%` }}><span className="absolute left-1 top-0 whitespace-nowrap text-[10px] font-medium text-rose-600">Şimdi: {now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span></span>}
+            {nowVisible && <span className="absolute inset-y-0 z-10 w-px bg-rose-500" style={{ left: `${pct(now, anchor, rangeEnd)}%` }}><span className="absolute left-1 top-0 whitespace-nowrap text-[10px] font-medium text-rose-600">Şimdi: {now.toLocaleTimeString('tr-TR', {timeZone:'Europe/Istanbul',  hour: '2-digit', minute: '2-digit' })}</span></span>}
           </div></div>; })}
       </div>)}</div></div></CardContent></Card>
     <Card><CardHeader><CardTitle className="text-base">Seçili iş detayı</CardTitle></CardHeader><CardContent>{!detail ? <p className="text-sm text-muted-foreground">Bir iş satırına dokunun veya klavyeyle odaklanın.</p> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
