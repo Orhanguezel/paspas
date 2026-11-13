@@ -1,12 +1,13 @@
 import type { FastifyInstance } from 'fastify';
 
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
-import { shipmentHistory, shipmentSettings, updateShipmentSettings, directPhysicalShipment, listBekleyenler, listSiparissizUrunler, listSevkEmirleri, getSevkEmri, createSevkEmri, patchSevkEmri } from './controller';
+import { shipmentOrders, shipmentHistory, shipmentSettings, updateShipmentSettings, directPhysicalShipment, listBekleyenler, listSiparissizUrunler, listSevkEmirleri, getSevkEmri, createSevkEmri, patchSevkEmri } from './controller';
 
 export async function registerSevkiyat(app: FastifyInstance) {
   const BASE = '/sevkiyat';
   const guard = makeAdminPermissionGuard('admin.sevkiyat');
 
+  app.get(`${BASE}/siparisler`, {preHandler:guard}, shipmentOrders);
   app.get(`${BASE}/gecmis`, {preHandler:guard}, shipmentHistory);
   app.get(`${BASE}/ayarlar`, {preHandler:guard}, shipmentSettings);
   app.patch(`${BASE}/ayarlar`, {preHandler:guard}, updateShipmentSettings);

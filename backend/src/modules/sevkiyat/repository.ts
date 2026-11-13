@@ -195,7 +195,7 @@ export async function repoListBekleyenler(q: BekleyenlerQuery): Promise<{ items:
         urunKod: urunler.kod,
         urunAd: urunler.ad,
         urunBirim: urunler.birim,
-        koliCarpan: sql<string | null>`(SELECT d.carpan FROM urun_birim_donusumleri d WHERE d.urun_id = ${urunler.id} AND LOWER(d.hedef_birim) = 'koli' LIMIT 1)`,
+        koliCarpan: sql<string | null>`(SELECT CASE WHEN COUNT(DISTINCT d.carpan)=1 AND MIN(d.carpan)>0 THEN MIN(d.carpan) ELSE NULL END FROM urun_birim_donusumleri d WHERE d.urun_id = ${urunler.id} AND LOWER(TRIM(d.hedef_birim)) = 'koli')`,
         siparisMiktar: siparisKalemleri.miktar,
         sevkEdilenMiktar: sevkToplamSubquery,
         acikSevkEmriMiktar: acikSevkEmriSubquery,
@@ -259,6 +259,7 @@ type EnrichedSevkEmriRow = SevkEmriRow & {
   urunAd?: string | null;
   urunBirim?: string | null;
   koliCarpan?: string | null;
+  kullanilabilirStok?: string | null;
   stokMiktar?: string | null;
 };
 
@@ -276,6 +277,7 @@ function rowToDto(row: EnrichedSevkEmriRow): SevkEmriDto {
     urunBirim: row.urunBirim ?? null,
     koliCarpan: row.koliCarpan != null ? Number(row.koliCarpan) : null,
     miktar: Number(row.miktar ?? 0),
+    kullanilabilirStok: Number(row.kullanilabilirStok ?? row.stokMiktar ?? 0),
     stokMiktar: Number(row.stokMiktar ?? 0),
     tarih: row.tarih ? String(row.tarih) : new Date().toISOString().slice(0, 10),
     durum: row.durum,
@@ -338,6 +340,7 @@ export async function repoListSevkEmirleri(q: SevkEmriListQuery): Promise<{ item
         urunBirim: urunler.birim,
         koliCarpan: sql<string | null>`(SELECT d.carpan FROM urun_birim_donusumleri d WHERE d.urun_id = ${sevkEmirleri.urun_id} AND LOWER(d.hedef_birim) = 'koli' LIMIT 1)`,
         stokMiktar: urunler.stok,
+        kullanilabilirStok: sql<string>`GREATEST(0,${urunler.stok}-GREATEST(0,${urunler.rezerve_stok}-CASE WHEN ${sevkEmirleri.durum} IN ('bekliyor','onaylandi') THEN ${sevkEmirleri.miktar} ELSE 0 END))`,
       })
       .from(sevkEmirleri)
       .leftJoin(musteriler, eq(sevkEmirleri.musteri_id, musteriler.id))
@@ -383,6 +386,7 @@ export async function repoGetSevkEmriById(id: string): Promise<SevkEmriDto | nul
       urunKod: urunler.kod,
       urunAd: urunler.ad,
       stokMiktar: urunler.stok,
+        kullanilabilirStok: sql<string>`GREATEST(0,${urunler.stok}-GREATEST(0,${urunler.rezerve_stok}-CASE WHEN ${sevkEmirleri.durum} IN ('bekliyor','onaylandi') THEN ${sevkEmirleri.miktar} ELSE 0 END))`,
       urunBirim:urunler.birim,
       koliCarpan:sql<string | null>`(SELECT d.carpan FROM urun_birim_donusumleri d WHERE d.urun_id = ${sevkEmirleri.urun_id} AND LOWER(d.hedef_birim) = 'koli' LIMIT 1)`,
     })
@@ -610,6 +614,11 @@ export async function repoPatchSevkEmri(id: string, patch: SevkEmriPatch, operat
   if (!existing) return null;
 
   if (existing.durum === 'sevk_edildi') {
+    if (patch.durum === 'sevk_edildi' && patch.requestId) {
+      await performPhysicalShipment({requestId:patch.requestId,planId:id,kalemler:[],miktar:patch.miktar??existing.miktar,
+        koli:patch.koli,takim:patch.takim,beklenenKoliCarpan:patch.beklenenKoliCarpan},operatorUserId);
+      return existing;
+    }
     if (patch.durum === 'sevk_edildi' && (patch.miktar === undefined || patch.miktar === existing.miktar)) return existing;
     throw new ShipmentError('sevk_emri_kilitli');
   }
@@ -620,7 +629,7 @@ export async function repoPatchSevkEmri(id: string, patch: SevkEmriPatch, operat
   let touchedSiparisId: string | null = null;
 
   if (isShip) {
-    await performPhysicalShipment({requestId:patch.requestId ?? id,planId:id,kalemler:[],miktar:nextMiktar},operatorUserId);
+    await performPhysicalShipment({requestId:patch.requestId ?? id,planId:id,kalemler:[],miktar:nextMiktar,koli:patch.koli,takim:patch.takim,beklenenKoliCarpan:patch.beklenenKoliCarpan},operatorUserId);
     touchedSiparisId = existing.siparisId ?? null;
   } else {
     await db.transaction(async tx => {

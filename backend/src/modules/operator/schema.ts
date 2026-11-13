@@ -62,6 +62,9 @@ export const sevkiyatlar = mysqlTable('sevkiyatlar', {
 
 export const sevkiyatKalemleri = mysqlTable('sevkiyat_kalemleri', {
   id: char('id', { length: 36 }).primaryKey().notNull(),
+  koli_sayisi: int('koli_sayisi', { unsigned: true }),
+  takim_miktari: decimal('takim_miktari', { precision: 12, scale: 4 }),
+  koli_ici_miktar: decimal('koli_ici_miktar', { precision: 12, scale: 4 }),
   sevkiyat_id: char('sevkiyat_id', { length: 36 }).notNull(),
   musteri_id: char('musteri_id', { length: 36 }).notNull(),
   siparis_id: char('siparis_id', { length: 36 }),

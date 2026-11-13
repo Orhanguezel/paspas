@@ -1,5 +1,7 @@
 'use client';
 
+import { ShipmentOrders } from './shipment-orders';
+import { PhysicalShipmentForm, type PhysicalLine, type PhysicalQuantity } from './physical-shipment-form';
 import Link from 'next/link';
 import { Switch } from '@/components/ui/switch';
 import { useEffect, useMemo, useState } from 'react';
@@ -78,6 +80,16 @@ function formatShortDate(value: string | null | undefined): string {
 }
 
 export default function SevkiyatClient() {
+ const settings=useShipmentSettingsQuery(undefined,{pollingInterval:15000,refetchOnFocus:true});
+ const status=useStatusQuery();const user=normalizeMeFromStatus(status.data as AuthStatusResponse|undefined);
+ if(!settings.data||status.isLoading)return <p className="p-4">{settings.isError?'Sevkiyat ayarları yüklenemedi. Sayfayı yenileyin.':'Yükleniyor…'}</p>;
+ const canShip=!!user?.isAdmin||['admin','sevkiyatci','nakliyeci'].includes(user?.role??'');
+ return <div className="min-w-0 space-y-5 p-2 sm:p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">Sevkiyat</h1>{user?.isAdmin&&<Button asChild variant="outline"><Link href="/admin/sevkiyat/ayarlar">Sevkiyat ayarları</Link></Button>}</div>
+ <ShipmentOrders planning={settings.data.planlamaAktif} canShip={canShip}/>
+ {settings.data.planlamaAktif&&<details className="rounded-xl border p-4"><summary className="cursor-pointer font-semibold">Planlama ve onaylı sevk işlemleri</summary><div className="mt-4"><PlanningControls/></div></details>}
+ </div>;
+}
+function PlanningControls() {
   const { t } = useLocaleContext();
   const statusQ = useStatusQuery();
   const currentUser = normalizeMeFromStatus(statusQ.data as AuthStatusResponse | undefined);
@@ -90,14 +102,6 @@ export default function SevkiyatClient() {
   const [tab, setTab] = useState<string>(isAdmin ? 'bekleyenler' : isNakliyeciOnly ? 'yukle' : 'emirler');
   const effectiveTab = isNakliyeciOnly ? 'yukle' : isAdmin ? tab : 'emirler';
 
-  const settings = useShipmentSettingsQuery(undefined,{pollingInterval:15000,refetchOnFocus:true});
-  if(!settings.data)return <div className="p-4">{settings.isError ? 'Sevkiyat ayarları yüklenemedi. Sayfayı yenileyin.' : 'Yükleniyor…'}</div>;
-  if(!settings.data.planlamaAktif)return <div className="space-y-5 p-2 sm:p-4">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-xl font-semibold">Sevkiyat</h1><p className="text-sm text-muted-foreground">Siparişten doğrudan fiziksel sevk</p></div>{isAdmin && <Button asChild variant="outline"><Link href="/admin/sevkiyat/ayarlar">Sevkiyat ayarları</Link></Button>}</div>
-    <DirectOrdersTab />
-    <ShipmentHistory />
-    <details className="rounded-xl border p-3"><summary className="cursor-pointer font-medium">Eski sevk planları / geçmiş</summary><EmirleriTab historyOnly /></details>
-  </div>;
   if (isNakliyeciOnly) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 overflow-x-hidden pb-8">
@@ -113,7 +117,7 @@ export default function SevkiyatClient() {
           </div>
         </div>
 
-        <EmirleriTab shipperMode /><ShipmentHistory />
+        <EmirleriTab shipperMode />
       </div>
     );
   }
@@ -158,7 +162,7 @@ export default function SevkiyatClient() {
         <TabsContent value="yukle">
           <EmirleriTab shipperMode />
         </TabsContent>
-      </Tabs><ShipmentHistory />
+      </Tabs>
     </div>
   );
 }
@@ -765,9 +769,9 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
   }, [data?.items, durumFilter]);
   const visibleTotal = durumFilter === 'aktif' ? items.length : (data?.total ?? items.length);
 
-  async function handleDurumChange(id: string, durum: SevkDurum, miktar?: number) {
+  async function handleDurumChange(id: string, durum: SevkDurum, miktar?: number, quantity?:PhysicalQuantity, requestId?:string) {
     try {
-      await updateEmri({ id, body: { durum, miktar } }).unwrap();
+      await updateEmri({ id, body: { durum, miktar, ...(quantity?{koli:quantity.koli,takim:quantity.takim,beklenenKoliCarpan:quantity.beklenenKoliCarpan}:{}), ...(requestId?{requestId}:{}) } }).unwrap();
       toast.success(t('admin.erp.sevkiyat.messages.durumGuncellendi', { durum: SEVK_DURUM_LABELS[durum]?.toLowerCase() ?? durum }));
       setPhysicalShipTarget(null);
     } catch (error) {
@@ -1044,7 +1048,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
         reference={physicalShipTarget?.sevkEmriNo ?? ''}
         isLoading={updateState.isLoading}
         onClose={() => setPhysicalShipTarget(null)}
-        onSubmit={(quantities) => physicalShipTarget && handleDurumChange(physicalShipTarget.id, 'sevk_edildi', quantities[0].miktar)}
+        onSubmit={async(quantities,requestId) => {if(physicalShipTarget)await handleDurumChange(physicalShipTarget.id, 'sevk_edildi', quantities[0].miktar,quantities[0],requestId)}}
       />
       <EditSevkEmriDialog
         row={editTarget}
@@ -1156,17 +1160,8 @@ function EditSevkEmriDialog({
   );
 }
 
-type PhysicalLine={id:string;urunKod:string|null;urunAd:string|null;urunBirim:string|null;koliCarpan:number|null;miktar:number;stokMiktar:number};
-function PhysicalShipDialog({rows,reference,isLoading,onClose,onSubmit}:{rows:PhysicalLine[];reference:string;isLoading:boolean;onClose:()=>void;onSubmit:(quantities:Array<{id:string;miktar:number}>)=>void}) {
- const {t}=useLocaleContext();
- const [values,setValues]=useState<Record<string,{koli:string;takim:string}>>({});
- const key=rows.map(r=>r.id).join(',');
- useEffect(()=>{setValues(Object.fromEntries(rows.map(r=>[r.id,{koli:'',takim:String(Math.max(0,Math.min(r.miktar,r.stokMiktar)))}])));},[key]);
- const quantities=rows.map(row=>({id:row.id,miktar:(Number(values[row.id]?.koli)||0)*(row.koliCarpan??0)+(Number(values[row.id]?.takim)||0)}));
- const invalid=rows.some((row,i)=>quantities[i].miktar<0||(quantities[i].miktar>0&&(quantities[i].miktar>row.miktar||quantities[i].miktar>row.stokMiktar))||Number(values[row.id]?.koli)<0||Number(values[row.id]?.takim)<0);
- return <Dialog open={rows.length>0} onOpenChange={open=>!open&&!isLoading&&onClose()}><DialogContent className="w-[calc(100vw-2rem)] max-w-lg rounded-2xl max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{t('admin.erp.sevkiyat.actions.fizikselSevkEt')}</DialogTitle><DialogDescription>{reference}</DialogDescription></DialogHeader>
- <div className="space-y-4">{rows.map((row,i)=>{const carpan=row.koliCarpan&&row.koliCarpan>0?row.koliCarpan:null;const birim=row.urunBirim||'adet';const v=values[row.id]??{koli:'',takim:''};const set=(field:'koli'|'takim',value:string)=>setValues(old=>({...old,[row.id]:{...v,[field]:value}}));return <div className="space-y-2 rounded-xl border p-3" key={row.id}><p className="text-sm font-medium">{row.urunKod} · {row.urunAd}</p><p className="text-xs text-muted-foreground">Sevk bekleyen: {row.miktar} · Stok: {row.stokMiktar}</p><div className="grid grid-cols-2 gap-3">{carpan&&<div><Label htmlFor={`koli-${row.id}`}>Koli</Label><Input id={`koli-${row.id}`} type="number" min="0" step="1" value={v.koli} onChange={e=>set('koli',e.target.value)} disabled={isLoading}/></div>}<div><Label htmlFor={`miktar-${row.id}`}>Sevk miktarı ({birim})</Label><Input id={`miktar-${row.id}`} type="number" min="0" max={Math.max(0,Math.min(row.miktar,row.stokMiktar))} step="0.0001" value={v.takim} onChange={e=>set('takim',e.target.value)} disabled={isLoading}/></div></div>{carpan&&<p className="text-xs">1 koli = {carpan} {birim} · Toplam: {quantities[i].miktar} {birim}</p>}{(quantities[i].miktar>0&&(quantities[i].miktar>row.stokMiktar||quantities[i].miktar>row.miktar))&&<p className="text-xs text-destructive">Stok veya sevk bekleyen miktar aşılamaz.</p>}</div>;})}</div>
- <DialogFooter><Button variant="outline" onClick={onClose} disabled={isLoading}>İptal</Button><Button disabled={isLoading||invalid||!quantities.some(x=>x.miktar>0)} onClick={()=>onSubmit(quantities.filter(x=>x.miktar>0))}><Truck className="mr-2 size-4"/>{isLoading?'Kaydediliyor…':t('admin.erp.sevkiyat.actions.fizikselSevkEt')}</Button></DialogFooter></DialogContent></Dialog>;
+function PhysicalShipDialog({rows,reference,isLoading,onClose,onSubmit}:{rows:PhysicalLine[];reference:string;isLoading:boolean;onClose:()=>void;onSubmit:(quantities:PhysicalQuantity[],requestId:string)=>void|Promise<void>}) {
+ return rows.length?<PhysicalShipmentForm key={rows.map(r=>r.id).join(',')} rows={rows.map(r=>({...r,planId:r.id}))} reference={reference} isLoading={isLoading} onClose={onClose} onSubmit={onSubmit}/>:null;
 }
 
 export function ShipmentSettingsPanel(){
@@ -1176,16 +1171,6 @@ export function ShipmentSettingsPanel(){
  if(!me?.isAdmin)return <p>Bu ayar yalnız yönetici tarafından değiştirilebilir.</p>;
  return <div className="mx-auto max-w-2xl space-y-4 p-4"><h1 className="text-xl font-semibold">Sevkiyat ayarları</h1><div className="rounded-xl border p-4"><div className="flex items-center justify-between gap-4"><Label htmlFor="sevkiyat-planlama">Sevkiyat planlama aktif</Label><Switch id="sevkiyat-planlama" checked={query.data?.planlamaAktif??false} disabled={!query.data||state.isLoading} onCheckedChange={async active=>{setError('');try{await update({planlamaAktif:active}).unwrap();toast.success('Sevkiyat ayarı kaydedildi.');}catch{setError('Ayar değiştirilemedi. Açık planlar varsa önce tamamlayın veya iptal edin.');await query.refetch();}}}/></div><p className="mt-3 text-sm text-muted-foreground">Açık: plan oluştur → yönetici onayı → fiziksel sevk. Kapalı: siparişi seç → aynı fiziksel sevk ekranında miktarları gir.</p></div>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}{!!query.data?.acikPlanlar.length&&<div className="rounded-xl border border-amber-300 p-4"><p className="font-medium">Kapatmayı bekleten açık planlar ({query.data.acikPlanlar.length})</p><ul>{query.data.acikPlanlar.map(p=><li key={p.id}><Link href="/admin/sevkiyat">{p.sevkEmriNo} · {p.durum}</Link></li>)}</ul><p className="mt-2 text-sm">Bu planlar otomatik iptal edilmez.</p></div>}<Button asChild variant="outline"><Link href="/admin/sevkiyat">Sevkiyata dön</Link></Button></div>;
 }
-function DirectOrdersTab(){
- const [q,setQ]=useState('');const query=useListBekleyenlerAdminQuery({q:q||undefined,stokFiltre:'tumu',limit:500},{pollingInterval:15000});const [ship,state]=usePhysicalShipmentMutation();
- const [targetOrder,setTargetOrder]=useState<string|null>(null);const [requestId,setRequestId]=useState('');
- const detail=useListBekleyenlerAdminQuery({siparisId:targetOrder??'',stokFiltre:'tumu',limit:500},{skip:!targetOrder,refetchOnMountOrArgChange:true});
- const target=targetOrder ? detail.currentData?.items??[] : [];
- const orders=useMemo(()=>{const groups=new Map<string,BekleyenSatirDto[]>();for(const row of query.data?.items??[])groups.set(row.siparisId,[...(groups.get(row.siparisId)??[]),row]);return [...groups.values()];},[query.data]);
- return <section className="space-y-3"><h2 className="text-lg font-semibold">Sevk bekleyen siparişler</h2><Input aria-label="Sipariş veya müşteri ara" placeholder="Sipariş / müşteri / ürün ara" value={q} onChange={e=>setQ(e.target.value)}/>{query.isError?<p role="alert">Siparişler yüklenemedi.</p>:query.isLoading?<p>Yükleniyor…</p>:!orders.length?<p>Sevk bekleyen açık sipariş yok.</p>:orders.map(rows=><div key={rows[0].siparisId} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"><div className="min-w-0"><p className="font-semibold">{rows[0].siparisNo} · {rows[0].musteriAd}</p><p className="text-sm text-muted-foreground">{rows.length} kalem · Sevk bekleyen: {rows.reduce((n,r)=>n+r.kalanMiktar,0)}</p></div><Button onClick={()=>{setRequestId(crypto.randomUUID());setTargetOrder(rows[0].siparisId);}}><Truck className="mr-2 size-4"/>Fiziksel sevk et</Button></div>)}{targetOrder&&detail.isError&&<p role="alert">Seçilen siparişin satırları yüklenemedi. Yeniden seçin.</p>}<PhysicalShipDialog rows={target.map(row=>({id:row.siparisKalemId,urunKod:row.urunKod,urunAd:row.urunAd,urunBirim:row.urunBirim,koliCarpan:row.koliCarpan,miktar:row.kalanMiktar,stokMiktar:row.stokMiktar}))} reference={target[0]?.siparisNo??''} isLoading={state.isLoading} onClose={()=>setTargetOrder(null)} onSubmit={async quantities=>{if(!target.length)return;try{await ship({requestId,siparisId:target[0].siparisId,kalemler:quantities.map(x=>({siparisKalemId:x.id,miktar:x.miktar}))}).unwrap();toast.success('Fiziksel sevk tamamlandı.');setTargetOrder(null);}catch(e){toast.error(getApiErrorMessage(e)??'Sevk kaydedilemedi; miktarları ve güncel modu kontrol edin.');}}}/></section>;
-}
-function ShipmentHistory(){const query=useShipmentHistoryQuery();return <details className="rounded-xl border p-3"><summary className="cursor-pointer font-medium">Fiziksel sevkiyat geçmişi</summary><div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Sevk no</TableHead><TableHead>Tarih</TableHead><TableHead>Kaynak</TableHead></TableRow></TableHeader><TableBody>{query.data?.items.map(row=><TableRow key={row.id}><TableCell>{row.sevkNo}</TableCell><TableCell>{formatShortDate(row.tarih)}</TableCell><TableCell>{row.kaynak==='siparis'?'Doğrudan sipariş':row.kaynak==='plan'?'Sevk planı':'Önceki kayıt'}</TableCell></TableRow>)}</TableBody></Table></div></details>;}
-
 function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   const { t } = useLocaleContext();
 

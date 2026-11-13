@@ -41,6 +41,7 @@ export interface SevkEmriDto {
   urunBirim: string | null;
   koliCarpan: number | null; // 1 koli = koliCarpan ana birim; yoksa null
   miktar: number;
+  kullanilabilirStok?:number;
   stokMiktar: number;
   tarih: string;
   durum: string;
@@ -81,6 +82,7 @@ export interface SevkEmriCreatePayload {
 }
 
 export interface SevkEmriPatchPayload {
+  koli?:number;takim?:number;beklenenKoliCarpan?:number|null;
   durum: 'bekliyor' | 'onaylandi' | 'sevk_edildi' | 'iptal';
   miktar?: number;
   tarih?: string;
@@ -156,6 +158,7 @@ export function normalizeSevkEmri(raw: unknown): SevkEmriDto {
     urunBirim: r.urunBirim != null ? toStr(r.urunBirim) : null,
     koliCarpan: r.koliCarpan != null ? toNum(r.koliCarpan) : null,
     miktar: toNum(r.miktar),
+    kullanilabilirStok: toNum(r.kullanilabilirStok ?? r.stokMiktar),
     stokMiktar: toNum(r.stokMiktar),
     tarih: toStr(r.tarih),
     durum: toStr(r.durum, 'bekliyor'),
