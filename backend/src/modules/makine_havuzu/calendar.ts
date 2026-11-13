@@ -17,6 +17,11 @@ import {
 } from "../_shared/planlama";
 import { randomUUID } from "node:crypto";
 const uuid = z.string().uuid();
+const machineKey = z
+	.string()
+	.min(1)
+	.max(36)
+	.regex(/^[a-zA-Z0-9_-]+$/);
 const date = z
 	.string()
 	.regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -41,7 +46,7 @@ const pattern = z
 	})
 	.refine((v) => !!v.days !== !!v.restore);
 const exception = z.object({
-	machines: z.array(uuid).min(1).max(100),
+	machines: z.array(machineKey).min(1).max(100),
 	start: date,
 	end: date,
 	shifts: z.array(uuid).max(12),
@@ -92,13 +97,10 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 					const d = new Date(+from + i * 86400000);
 					return {
 						date: dayKey(d),
-						intervals: engine
-							.intervals(d)
-							.map((w) => ({
-								start:
-									dayKey(w.start) + " " + w.start.toTimeString().slice(0, 5),
-								end: dayKey(w.end) + " " + w.end.toTimeString().slice(0, 5),
-							})),
+						intervals: engine.intervals(d).map((w) => ({
+							start: dayKey(w.start) + " " + w.start.toTimeString().slice(0, 5),
+							end: dayKey(w.end) + " " + w.end.toTimeString().slice(0, 5),
+						})),
 					};
 				}),
 			};
@@ -107,16 +109,14 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 	app.post(base + "/:id", { preHandler: guard }, async (req, reply) => {
 		const parsed = pattern.safeParse(req.body);
 		if (!parsed.success)
-			return reply
-				.code(400)
-				.send({
-					error: {
-						message: "Takvim alanlarını ve geçerlilik tarihini kontrol edin.",
-						issues: parsed.error.flatten(),
-					},
-				});
+			return reply.code(400).send({
+				error: {
+					message: "Takvim alanlarını ve geçerlilik tarihini kontrol edin.",
+					issues: parsed.error.flatten(),
+				},
+			});
 		const id = (req.params as { id: string }).id;
-		if (!uuid.safeParse(id).success)
+		if (!machineKey.safeParse(id).success)
 			return reply.code(400).send({ error: { message: "gecersiz_makine" } });
 		const p = parsed.data;
 		if (p.until && new Date(p.until) <= new Date(p.effective))
@@ -135,11 +135,9 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 					.send({ error: { message: "makine_bulunamadi" } });
 			const data = await loadCalendars(tx);
 			if (revision(data) !== p.revision)
-				return reply
-					.code(409)
-					.send({
-						error: { message: "Takvim değişti. Yenileyip tekrar deneyin." },
-					});
+				return reply.code(409).send({
+					error: { message: "Takvim değişti. Yenileyip tekrar deneyin." },
+				});
 			const restored = p.restore
 				? data.versions.find((v) => v.id === p.restore && v.makine_id === id)
 				: undefined;
@@ -154,14 +152,12 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 						(id) => !data.shifts.some((s) => s.id === id && s.is_active === 1),
 					)
 			)
-				return reply
-					.code(400)
-					.send({
-						error: {
-							message:
-								"Vardiya aktif değil. Ortak vardiya tanımlarını kontrol edin.",
-						},
-					});
+				return reply.code(400).send({
+					error: {
+						message:
+							"Vardiya aktif değil. Ortak vardiya tanımlarını kontrol edin.",
+					},
+				});
 			const newId = randomUUID();
 			await tx.execute(
 				sql`insert into makine_takvimleri (id,makine_id,gecerli_baslangic,gecerli_bitis,haftalik,kaynak) values (${newId},${id},${wall(p.effective)},${p.until ? wall(p.until) : null},${JSON.stringify(restored?.haftalik ?? { days: p.days })},${p.restore ? "geri_donus" : "yonetici"})`,
@@ -173,25 +169,21 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 	app.post(base + "/istisnalar", { preHandler: guard }, async (req, reply) => {
 		const parsed = exception.safeParse(req.body);
 		if (!parsed.success)
-			return reply
-				.code(400)
-				.send({
-					error: {
-						message: "gecersiz_istisna",
-						issues: parsed.error.flatten(),
-					},
-				});
+			return reply.code(400).send({
+				error: {
+					message: "gecersiz_istisna",
+					issues: parsed.error.flatten(),
+				},
+			});
 		const p = parsed.data;
 		const today = new Date(Date.now() + 180 * 60000).toISOString().slice(0, 10);
 		if (p.start < today || p.end < p.start)
-			return reply
-				.code(400)
-				.send({
-					error: {
-						message:
-							"İstisna bugünden önce başlayamaz; tarih aralığını kontrol edin.",
-					},
-				});
+			return reply.code(400).send({
+				error: {
+					message:
+						"İstisna bugünden önce başlayamaz; tarih aralığını kontrol edin.",
+				},
+			});
 		return db.transaction(async (tx) => {
 			for (const id of [...new Set(p.machines)].sort()) {
 				const [m] = await tx
@@ -222,14 +214,12 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 							e.makine_id === id && e.baslangic <= p.end && e.bitis >= p.start,
 					)
 				)
-					return reply
-						.code(409)
-						.send({
-							error: {
-								message:
-									"Bu tarihlerde istisna var; önce mevcut istisnayı kaldırın.",
-							},
-						});
+					return reply.code(409).send({
+						error: {
+							message:
+								"Bu tarihlerde istisna var; önce mevcut istisnayı kaldırın.",
+						},
+					});
 			for (const id of [...new Set(p.machines)]) {
 				await tx.execute(
 					sql`insert into makine_takvim_istisnalari (id,makine_id,baslangic,bitis,vardiyalar,saatler,aciklama) values (${randomUUID()},${id},${p.start},${p.end},${JSON.stringify(p.shifts)},${JSON.stringify(p.hours)},${p.description})`,

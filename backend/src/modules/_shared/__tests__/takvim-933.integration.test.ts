@@ -68,7 +68,7 @@ suite('933C13CA real DB custom calendar and unit conversion',()=>{
  it('validates calendar HTTP permissions, optimistic revision, temporary rules, exceptions and audit rollback',async()=>{
   const app=Fastify();await app.register(jwt,{secret:'isolated-calendar-test'});await app.register(registerMakineHavuzu,{prefix:'/admin'});
   const headers={authorization:`Bearer ${app.jwt.sign({sub:'test',role:'admin',roles:['admin']})}`};
-  const machine=crypto.randomUUID(),shift=crypto.randomUUID();
+  const machine='test-933-http-calendar',shift=crypto.randomUUID();
   await db.insert(makineler).values({id:machine,kod:'HTTP-CALENDAR',ad:'HTTP Calendar'});
   await db.insert(vardiyalar).values({id:shift,ad:'Custom8',baslangic_saati:'08:00',bitis_saati:'16:00',is_active:1});
   try{
