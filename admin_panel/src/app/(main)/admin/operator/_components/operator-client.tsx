@@ -704,7 +704,7 @@ function MakineKuyruguTab() {
                                   disabled={actionBusy || (!canStart && !canResume && activeJob?.durum !== "duraklatildi")}
                                   onClick={() => canResume ? openResume(job) : canStart ? handleBaslat(job) : setSwitching(job)}
                                 >
-                                  {canResume ? 'DEVAM ET' : canStart ? 'BAŞLAT' : 'SIRADA'}
+                                  {canResume ? 'DEVAM ET' : canStart ? 'BAŞLAT' : activeJob?.durum === 'duraklatildi' ? 'BU İŞE GEÇ' : 'SIRADA'}
                                 </Button>
                                 <Button
                                   variant="outline"
