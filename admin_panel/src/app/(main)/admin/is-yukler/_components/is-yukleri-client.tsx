@@ -106,8 +106,8 @@ function ListRow({
 
   const terminRiski = Boolean(
     item.terminTarihi &&
-      item.planlananBitis &&
-      new Date(item.planlananBitis).getTime() > new Date(item.terminTarihi).getTime(),
+      (item.tahminAciklama ? item.tahminiBitis : item.planlananBitis) &&
+      new Date((item.tahminAciklama ? item.tahminiBitis : item.planlananBitis)!).getTime() > new Date(item.terminTarihi).getTime(),
   );
 
   const rowBorder = isDone
@@ -187,11 +187,11 @@ function ListRow({
       </span>
 
       {/* Planlanan başlangıç / bitiş — sadece lg üstünde */}
-      <span className="hidden lg:block w-28 shrink-0 text-right text-xs text-muted-foreground tabular-nums leading-tight">
+      <div className="hidden lg:block w-28 shrink-0 text-right text-xs text-muted-foreground tabular-nums leading-tight"><span className="block">İlk plan</span>
         <span>{fmtDate(item.planlananBaslangic)}</span>
         <br />
         <span>{fmtDate(item.planlananBitis)}</span><QueueEstimate {...item} compact />
-      </span>
+      </div>
 
       {/* Durum badge */}
       <div className="w-16 shrink-0 flex items-center justify-end">
@@ -298,10 +298,12 @@ function MakineGrubuPanel({
   const { setNodeRef, isOver } = useDroppable({ id: `container:${group.makineId}` });
   const toplamSure = group.items.reduce((sum, item) => sum + item.hazirlikSuresiDk + item.planlananSureDk, 0);
   const calisanSayisi = group.items.filter((item) => item.durum === 'calisiyor').length;
+  const bitisBelirsiz = group.items.some(item => item.tahminAciklama && !item.tahminiBitis);
   const sonIsBitis = group.items.reduce((latest, item) => {
-    if (!item.planlananBitis) return latest;
-    if (!latest) return item.planlananBitis;
-    return new Date(item.planlananBitis) > new Date(latest) ? item.planlananBitis : latest;
+    const end = item.tahminAciklama ? item.tahminiBitis : item.planlananBitis;
+    if (!end) return latest;
+    if (!latest) return end;
+    return new Date(end) > new Date(latest) ? end : latest;
   }, null as string | null);
 
   const RowComp = viewMode === 'grid' ? GridRow : ListRow;
@@ -321,12 +323,12 @@ function MakineGrubuPanel({
             <div className="font-semibold tabular-nums text-emerald-600">{calisanSayisi}</div>
           </div>
           <div className="text-center">
-            <div className="text-muted-foreground">Süre</div>
+            <div className="text-muted-foreground">Plan süresi</div>
             <div className="font-semibold tabular-nums whitespace-nowrap">{fmtDuration(toplamSure)}</div>
           </div>
           <div className="text-center">
-            <div className="text-muted-foreground">Son Bitiş</div>
-            {sonIsBitis ? (
+            <div className="text-muted-foreground">Tahmini son bitiş</div>
+            {bitisBelirsiz ? <div className="text-amber-700">Bitiş belirsiz</div> : sonIsBitis ? (
               <div className="font-semibold tabular-nums">{fmtDate(sonIsBitis)}</div>
             ) : (
               <div className="text-muted-foreground">—</div>
