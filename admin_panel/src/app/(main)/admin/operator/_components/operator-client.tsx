@@ -581,11 +581,12 @@ function MakineKuyruguTab() {
                           {activeJob.durum === "duraklatildi" && (
                             <>
                               <Button 
-                                className="h-28 text-2xl font-black flex-col gap-3 rounded-3xl bg-amber-500 hover:bg-amber-600 shadow-xl" 
+                                aria-label={`DEVAM ET · ${activeJob.emirNo}`}
+                                className="h-32 text-2xl font-black flex-col gap-2 whitespace-normal rounded-3xl bg-amber-500 hover:bg-amber-600 shadow-xl" 
                                 onClick={() => openResume(activeJob)}
                               >
-                                <RotateCcw className="size-10" />
-                                DEVAM ET · {activeJob.emirNo}
+                                <RotateCcw className="size-8" />
+                                <span className="text-xl leading-tight">DEVAM ET<br /><span className="text-sm">{activeJob.emirNo}</span></span>
                               </Button>
                               <Button
                                 variant="outline"
