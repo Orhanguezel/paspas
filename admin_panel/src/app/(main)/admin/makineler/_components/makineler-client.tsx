@@ -351,8 +351,8 @@ export default function MakinelerClient() {
                     <TableCell>{makine.tonaj ?? "—"}</TableCell>
                     <TableCell>{makine.saatlikKapasite ?? "—"}</TableCell>
                     <TableCell>
-                      <Badge variant={makine.calisir24Saat ? "default" : "secondary"}>
-                        {makine.calisir24Saat
+                      <Badge variant={makine.ozelTakvimAktif ? "outline" : makine.calisir24Saat ? "default" : "secondary"}>
+                        {makine.ozelTakvimAktif ? `${makine.ozelTakvimBaslangic}–${makine.ozelTakvimBitis} (özel)` : makine.calisir24Saat
                           ? t("admin.erp.makineHavuzu.flags.yirmiDortSaat")
                           : t("admin.erp.makineHavuzu.flags.normalMesai")}
                       </Badge>

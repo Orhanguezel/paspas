@@ -1,3 +1,4 @@
+import type { MiktarHesabi } from './uretim-miktar.types';
 // =============================================================
 // FILE: src/integrations/shared/erp/operator.types.ts
 // Paspas ERP — Operatör Ekranı DTO & normalizers (makine-merkezli V2)
@@ -31,6 +32,8 @@ export interface MakineKuyruguDetayDto {
   planlananSureDk: number;
   hazirlikSuresiDk: number;
   cevrimSuresiSn: number;
+  miktarHesabi?:MiktarHesabi;
+  tahminiKalanBaslangic?:string|null;
   tahminiBaslangic?: string | null;
   tahminiBitis?: string | null;
   tahminAciklama?: string;
@@ -275,6 +278,8 @@ export function normalizeMakineKuyrugu(raw: unknown): MakineKuyruguDetayDto {
     planlananSureDk: toNum(r.planlananSureDk),
     hazirlikSuresiDk: toNum(r.hazirlikSuresiDk),
     cevrimSuresiSn: toNum(r.cevrimSuresiSn),
+    miktarHesabi: isRecord(r.miktarHesabi) ? r.miktarHesabi as unknown as MiktarHesabi : undefined,
+    tahminiKalanBaslangic:r.tahminiKalanBaslangic != null ? toStr(r.tahminiKalanBaslangic) : null,
     tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,
     tahminiBitis: r.tahminiBitis != null ? toStr(r.tahminiBitis) : null,
     tahminAciklama: r.tahminAciklama != null ? toStr(r.tahminAciklama) : undefined,

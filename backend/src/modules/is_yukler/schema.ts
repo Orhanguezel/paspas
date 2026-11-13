@@ -1,4 +1,9 @@
+import type { MiktarHesabi } from '@/modules/_shared/uretim-miktar-hesabi';
 export type IsYukuDto = {
+  miktarHesabi?:MiktarHesabi;
+  tahminiKalanBaslangic?:string|null;
+  tahminiBaslangic?:string|null;
+  tahminiBitis?:string|null;
   bosMakine: boolean;
   kuyrukId: string;
   makineId: string;

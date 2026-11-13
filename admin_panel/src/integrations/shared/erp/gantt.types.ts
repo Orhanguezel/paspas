@@ -1,3 +1,4 @@
+import type { MiktarHesabi } from './uretim-miktar.types';
 // =============================================================
 // FILE: src/integrations/shared/erp/gantt.types.ts
 // Paspas ERP — Gantt DTO & normalizers
@@ -20,6 +21,8 @@ export interface GanttBarDto {
   baslangicTarihi: string | null;
   bitisTarihi: string | null;
   segmentler: Array<{ baslangicTarihi: string; bitisTarihi: string }>;
+  miktarHesabi?:MiktarHesabi;
+  tahminiKalanBaslangic?:string|null;
   tahminiBaslangic?: string | null;
   tahminiBitis?: string | null;
   tahminAciklama?: string;
@@ -100,6 +103,8 @@ export function normalizeGanttBar(raw: unknown): GanttBarDto {
         };
       }).filter((segment) => segment.baslangicTarihi && segment.bitisTarihi)
       : [],
+    miktarHesabi: isRecord(r.miktarHesabi) ? r.miktarHesabi as unknown as MiktarHesabi : undefined,
+    tahminiKalanBaslangic:r.tahminiKalanBaslangic != null ? toStr(r.tahminiKalanBaslangic) : null,
     tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,
     tahminiBitis: r.tahminiBitis != null ? toStr(r.tahminiBitis) : null,
     tahminAciklama: r.tahminAciklama != null ? toStr(r.tahminAciklama) : undefined,

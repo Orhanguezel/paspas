@@ -1,3 +1,4 @@
+import type { MiktarHesabi } from '@/modules/_shared/uretim-miktar-hesabi';
 import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
@@ -764,6 +765,10 @@ async function refreshShipmentOrderStatuses(
 // ============================================================
 
 export type MakineKuyruguDetayDto = {
+  miktarHesabi?:MiktarHesabi;
+  tahminiKalanBaslangic?:string|null;
+  tahminiBaslangic?:string|null;
+  tahminiBitis?:string|null;
   id: string;
   makineId: string;
   makineKod: string;

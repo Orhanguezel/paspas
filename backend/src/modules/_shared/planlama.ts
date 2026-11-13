@@ -12,7 +12,7 @@ import { makineKuyrugu, makineler } from '@/modules/makine_havuzu/schema';
 import { uretimEmriOperasyonlari } from '@/modules/uretim_emirleri/schema';
 import { tatiller, haftaSonuPlanlari } from '@/modules/tanimlar/schema';
 
-type TxOrDb = MySql2Database<any> | Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type TxOrDb = MySql2Database<any> | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // ── Sabitler ──────────────────────────────────────────────────────────
 
@@ -244,6 +244,7 @@ export function addWorkingMinutes(
   config: MakineWorkConfig,
   holidays: HolidaySet,
   weekendPlans: WeekendPlanMap,
+  exactSeconds = false,
 ): Date {
   if (minutes <= 0) return new Date(start);
 
@@ -260,7 +261,7 @@ export function addWorkingMinutes(
 
       // Gunde kalan dakika
       const endOfDay = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1, 0, 0, 0);
-      const remainingInDay = Math.floor((endOfDay.getTime() - cursor.getTime()) / 60_000);
+      const remainingInDay = (exactSeconds ? (endOfDay.getTime() - cursor.getTime()) / 60_000 : Math.floor((endOfDay.getTime() - cursor.getTime()) / 60_000));
       const consume = Math.min(remaining, remainingInDay);
 
       remaining -= consume;
@@ -284,7 +285,7 @@ export function addWorkingMinutes(
 
     // Gunde kalan calisma dakikasi
     const endOfWorkDay = atMinute(cursor, endMinute(config));
-    const remainingInDay = Math.max(0, Math.floor((endOfWorkDay.getTime() - cursor.getTime()) / 60_000));
+    const remainingInDay = Math.max(0, (exactSeconds ? (endOfWorkDay.getTime() - cursor.getTime()) / 60_000 : Math.floor((endOfWorkDay.getTime() - cursor.getTime()) / 60_000)));
 
     if (remainingInDay <= 0) {
       // Is gunu bitmis, ertesi gune gec
@@ -349,7 +350,7 @@ export async function isMakineWorkingDay(makineId: string, date: Date): Promise<
  * - Sira numarasi (kuyruk sirasi)
  * - Calisan isin gercek baslangici
  */
-export async function recalcMakineKuyrukTarihleri(makineId: string, conn: TxOrDb = db): Promise<void> {
+export async function recalcMakineKuyrukTarihleri(makineId: string, conn: TxOrDb = db, now = new Date()): Promise<void> {
   // 1. Makine bilgisini al
   const [makine] = await conn
     .select({
@@ -398,13 +399,25 @@ export async function recalcMakineKuyrukTarihleri(makineId: string, conn: TxOrDb
     .where(
       and(
         eq(makineKuyrugu.makine_id, makineId),
-        inArray(makineKuyrugu.durum, ['bekliyor', 'calisiyor']),
+        inArray(makineKuyrugu.durum, ['bekliyor', 'calisiyor', 'duraklatildi']),
       ),
     )
     .orderBy(asc(makineKuyrugu.sira));
 
   if (items.length === 0) return;
 
+  const {loadQueueEstimates}=await import('./kuyruk-tahmin');
+  const estimates=await loadQueueEstimates(now,{conn,machineIds:[makineId]});
+  if(specialCalendar||makine?.ozelTakvimBaslangic||makine?.ozelTakvimBitis||items.some(item=>estimates.get(item.id)?.miktarHesabi)){
+    for(const item of items){
+      const estimate=estimates.get(item.id);if(!estimate)continue;
+      const start=estimate.tahminiKalanBaslangic?new Date(estimate.tahminiKalanBaslangic):null;
+      const end=estimate.tahminiBitis?new Date(estimate.tahminiBitis):null;
+      await conn.update(makineKuyrugu).set({planlanan_baslangic:start,planlanan_bitis:end}).where(eq(makineKuyrugu.id,item.id));
+      if(item.emirOperasyonId)await conn.update(uretimEmriOperasyonlari).set({planlanan_baslangic:start,planlanan_bitis:end}).where(eq(uretimEmriOperasyonlari.id,item.emirOperasyonId));
+    }
+    return;
+  }
   // 3. Tatil ve hafta sonu verilerini toplu cek (N+1 sorgu onlemi)
   const holidays = await loadHolidays(conn);
   const weekendPlans = await loadWeekendPlans(conn);

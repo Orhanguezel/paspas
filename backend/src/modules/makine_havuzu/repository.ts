@@ -151,11 +151,11 @@ export async function repoUpdate(id: string, patch: PatchBody): Promise<MakineRo
         );
       }
     }
+    if (patch.calisir24Saat !== undefined || patch.ozelTakvimAktif !== undefined ||
+        patch.ozelTakvimBaslangic !== undefined || patch.ozelTakvimBitis !== undefined) {
+      await recalcMakineKuyrukTarihleri(id, tx);
+    }
   });
-  if (patch.calisir24Saat !== undefined || patch.ozelTakvimAktif !== undefined ||
-      patch.ozelTakvimBaslangic !== undefined || patch.ozelTakvimBitis !== undefined) {
-    await recalcMakineKuyrukTarihleri(id);
-  }
   return repoGetById(id);
 }
 
