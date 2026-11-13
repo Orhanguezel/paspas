@@ -1,3 +1,4 @@
+import { calendarEngine, loadCalendars } from "./makine-takvim";
 import { alias } from "drizzle-orm/mysql-core";
 import { normalizeProductionQuantity, type MiktarHesabi } from "./uretim-miktar-hesabi";
 import { operatorGunlukKayitlari } from "@/modules/operator/schema";
@@ -19,6 +20,7 @@ import {
 } from "./planlama";
 
 export type KuyrukTahmin = {
+  birim?: string;
   miktarHesabi?: MiktarHesabi;
   tahminiKalanBaslangic?: string | null;
   tahminiBaslangic: string | null;
@@ -27,6 +29,7 @@ export type KuyrukTahmin = {
   sureAsildi: boolean;
 };
 export type TahminInput = {
+  birim?: string;
   miktarHesabi?: MiktarHesabi;
   miktarBelirsiz?: string;
   id: string;
@@ -51,10 +54,12 @@ export function projectQueue(
   weekends: WeekendPlanMap,
   closures: Closure[],
   now: Date,
+  calendar?: ReturnType<typeof calendarEngine>,
 ): Map<string, KuyrukTahmin> {
   const result = new Map<string, KuyrukTahmin>();
   const holidays = new Set<string>();
   const nextStart = (value: Date): Date => {
+    if (calendar) return calendar.next(value) as Date;
     let cursor = skipToNextWorkingDay(value, config.makineId, config, holidays, weekends);
     for (const closure of closures) {
       if (cursor >= closure.start && cursor < closure.end)
@@ -63,6 +68,7 @@ export function projectQueue(
     return cursor;
   };
   const advance = (start: Date, minutes: number, exactSeconds = false): Date => {
+    if (calendar) return calendar.advance(start, minutes) as Date;
     let cursor = nextStart(start);
     let remaining = minutes;
     for (const closure of closures) {
@@ -110,16 +116,17 @@ export function projectQueue(
             ),
           )
         : null;
-    const end: Date | null = unknown
+    const end: Date | null = unknown || !start
       ? null
       : advance(active ? nextStart(now) : start!, item.miktarHesabi?.hesaplanabilir ? minutes!+(active?0:item.hazirlik) : Math.ceil(minutes!+(active?0:item.hazirlik)),!!item.miktarHesabi?.hesaplanabilir);
     result.set(item.id, {
+      birim: item.miktarHesabi?.hesaplanabilir ? "takım" : item.birim,
       ...(item.miktarHesabi ? { miktarHesabi: item.miktarHesabi } : {}),
       tahminiKalanBaslangic: (active ? (unknown ? null : nextStart(now)) : start)?.toISOString() ?? null,
       tahminiBaslangic: start?.toISOString() ?? null,
       tahminiBitis: end?.toISOString() ?? null,
       sureAsildi: active && !!item.planlananBitis && item.planlananBitis < now,
-      tahminAciklama: unknown
+      tahminAciklama: unknown || !end
         ? (item.miktarBelirsiz ?? "Bitiş belirsiz: devam eden işin kalan süresi veya devam zamanı kesinleşmedi.")
         : "Tahmin: kalan kayıtlı miktar, planlanan çevrim/süre ve makine çalışma takvimine göre; gerçek tamamlanma değildir.",
     });
@@ -132,11 +139,11 @@ type Connection = TxOrDb;
 const targetProducts = alias(urunler, "estimate_target_products");
 const operationProducts = alias(urunler, "estimate_operation_products");
 export async function loadQueueEstimates(
-  now = new Date(),
+  now = new Date(Math.floor(Date.now()/60000)*60000),
   options: { conn?: Connection; machineIds?: string[] } = {},
 ): Promise<Map<string, KuyrukTahmin>> {
   const conn = options.conn ?? db;
-  const [rows, machines, weekends, holidayRows, entryRows, machineClosures] = await Promise.all([
+  const [rows, machines, weekends, holidayRows, entryRows, machineClosures, calendars] = await Promise.all([
     conn
       .select({
         id: makineKuyrugu.id,
@@ -207,6 +214,7 @@ export async function loadQueueEstimates(
       .select()
       .from(makineKapaliAraliklar)
       .where(options.machineIds ? inArray(makineKapaliAraliklar.makine_id, options.machineIds) : undefined),
+    loadCalendars(conn),
   ]);
   const result = new Map<string, KuyrukTahmin>();
   for (const machine of machines) {
@@ -287,9 +295,10 @@ export async function loadQueueEstimates(
           planlananBitis: factoryClock(row.planlananBitis),
         };
       });
-    for (const [id, estimate] of projectQueue(inputs, config, weekends, merged, factoryClock(now)!))
+    for (const [id, estimate] of projectQueue(inputs, config, weekends, merged, factoryClock(now)!, calendarEngine(machine.id,calendars,weekends,merged)))
       result.set(id, {
         ...estimate,
+        birim: estimate.miktarHesabi?.hesaplanabilir ? "takım" : inputs.find(r=>r.id===id)?.operationUnit ?? "adet",
         tahminiBaslangic: instant(estimate.tahminiBaslangic),
         tahminiKalanBaslangic: instant(estimate.tahminiKalanBaslangic ?? null),
         tahminiBitis: instant(estimate.tahminiBitis),

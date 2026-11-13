@@ -1,3 +1,5 @@
+import {loadCalendars,loadCalendarClosures,calendarEngine,subtractWindows} from '@/modules/_shared/makine-takvim';
+import {loadWeekendPlans} from '@/modules/_shared/planlama';
 import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { and, asc, eq, gt, gte, inArray, like, lt, lte, ne, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -185,6 +187,16 @@ export async function repoList(query: ListQuery): Promise<{ items: GanttMachineD
   const machineIds = machineRows.map((machine) => machine.id);
   const calendarData = await loadMachineBlocks(machineIds, rangeStart, rangeEnd);
   const machineConfigs = new Map(machineRows.map((machine) => [machine.id, workConfigForMachine(machine)]));
+  const [calendars,weekends]=await Promise.all([loadCalendars(),loadWeekendPlans()]);
+  await Promise.all(machineIds.map(async id=>{
+    const closures=await loadCalendarClosures(id);const engine=calendarEngine(id,calendars,weekends,closures);
+    const open=[];for(let day=new Date(rangeStart);day<=rangeEnd;day=new Date(+day+86400000))open.push(...engine.intervals(day));
+    const closed=subtractWindows([{start:rangeStart,end:rangeEnd}],open);
+    const instant=(d:Date)=>new Date(+d-(180+d.getTimezoneOffset())*60000).toISOString();
+    const downtime=(calendarData.blocksByMachine.get(id)??[]).filter(b=>b.tip==='durus');
+    calendarData.blocksByMachine.set(id,[...downtime,...closed.map((w,i)=>({id:`calendar-${id}-${i}`,tip:'hafta_sonu' as const,baslangicTarihi:instant(w.start),bitisTarihi:instant(w.end),etiket:'Çalışma takvimine göre kapalı'}))]);
+  }));
+
 
   const grouped = new Map<string, GanttMachineDto>();
   for (const machine of machineRows) {
@@ -439,6 +451,7 @@ function rowToDto(
     : [];
 
   return {
+    gercekBaslangic: toDateTimeString(row.gercek_baslangic),
     kuyrukId: row.kuyrukId,
     makineId: row.makineId,
     uretimEmriId: row.uretimEmriId,

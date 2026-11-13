@@ -33,6 +33,7 @@ export interface MakineKuyruguDetayDto {
   planlananSureDk: number;
   hazirlikSuresiDk: number;
   cevrimSuresiSn: number;
+  birim?: string;
   miktarHesabi?:MiktarHesabi;
   tahminiKalanBaslangic?:string|null;
   tahminiBaslangic?: string | null;
@@ -288,6 +289,7 @@ export function normalizeMakineKuyrugu(raw: unknown): MakineKuyruguDetayDto {
     planlananSureDk: toNum(r.planlananSureDk),
     hazirlikSuresiDk: toNum(r.hazirlikSuresiDk),
     cevrimSuresiSn: toNum(r.cevrimSuresiSn),
+    birim: typeof r.birim === "string" ? r.birim : undefined,
     miktarHesabi: isRecord(r.miktarHesabi) ? r.miktarHesabi as unknown as MiktarHesabi : undefined,
     tahminiKalanBaslangic:r.tahminiKalanBaslangic != null ? toStr(r.tahminiKalanBaslangic) : null,
     tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,

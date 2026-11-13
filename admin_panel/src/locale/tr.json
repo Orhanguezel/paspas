@@ -42,7 +42,7 @@
         "storage": "Medyalar",
         "site_settings": "Site Ayarları",
         "db_admin": "Veritabanı",
-        "hafta_sonu_planlari": "Hafta Sonu Planları",
+        "hafta_sonu_planlari": "Takvim İstisnaları",
         "sevkiyat": "Sevkiyat",
         "mal_kabul": "Mal Kabul",
         "web_sayfasi": "Promats İçerik Yönetimi",
@@ -978,7 +978,7 @@
         "articles": "Haberler",
         "news_suggestions": "Haber Önerileri",
         "news_sources": "Haber Kaynakları",
-        "hafta_sonu_planlari": "Hafta Sonu Planları",
+        "hafta_sonu_planlari": "Takvim İstisnaları",
         "sevkiyat": "Sevkiyat"
       },
       "stats": {
@@ -5800,7 +5800,7 @@
           "tatiller": "Tatil Günleri",
           "vardiyalar": "Vardiyalar",
           "durusNedenleri": "Duruş Nedenleri",
-          "haftaSonuPlanlari": "Hafta Sonu Planları",
+          "haftaSonuPlanlari": "Takvim İstisnaları",
           "kategoriler": "Kategoriler"
         },
         "kaliplar": {

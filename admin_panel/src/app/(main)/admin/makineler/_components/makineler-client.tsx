@@ -1,5 +1,6 @@
 "use client";
 
+import {MachineCalendarButton,CalendarExceptions} from "./machine-calendar";
 import { Fragment, useState } from "react";
 
 import { Calendar, ChevronDown, ChevronUp, Clock, Factory, Pencil, Plus, RefreshCcw, Search, Trash2 } from "lucide-react";
@@ -351,11 +352,7 @@ export default function MakinelerClient() {
                     <TableCell>{makine.tonaj ?? "—"}</TableCell>
                     <TableCell>{makine.saatlikKapasite ?? "—"}</TableCell>
                     <TableCell>
-                      <Badge variant={makine.ozelTakvimAktif ? "outline" : makine.calisir24Saat ? "default" : "secondary"}>
-                        {makine.ozelTakvimAktif ? `${makine.ozelTakvimBaslangic}–${makine.ozelTakvimBitis} (özel)` : makine.calisir24Saat
-                          ? t("admin.erp.makineHavuzu.flags.yirmiDortSaat")
-                          : t("admin.erp.makineHavuzu.flags.normalMesai")}
-                      </Badge>
+                      <MachineCalendarButton id={makine.id} name={`${makine.kod} — ${makine.ad}`}/>
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1">

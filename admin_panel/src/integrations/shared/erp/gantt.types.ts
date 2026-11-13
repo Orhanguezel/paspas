@@ -5,6 +5,7 @@ import type { MiktarHesabi } from './uretim-miktar.types';
 // =============================================================
 
 export interface GanttBarDto {
+  gercekBaslangic: string | null;
   kuyrukId: string;
   makineId: string;
   uretimEmriId: string;
@@ -21,6 +22,7 @@ export interface GanttBarDto {
   baslangicTarihi: string | null;
   bitisTarihi: string | null;
   segmentler: Array<{ baslangicTarihi: string; bitisTarihi: string }>;
+  birim?: string;
   miktarHesabi?:MiktarHesabi;
   tahminiKalanBaslangic?:string|null;
   tahminiBaslangic?: string | null;
@@ -79,6 +81,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 export function normalizeGanttBar(raw: unknown): GanttBarDto {
   const r = isRecord(raw) ? raw : {};
   return {
+    gercekBaslangic: r.gercekBaslangic != null ? toStr(r.gercekBaslangic) : null,
     kuyrukId: toStr(r.kuyrukId),
     makineId: toStr(r.makineId),
     uretimEmriId: toStr(r.uretimEmriId),
@@ -103,6 +106,7 @@ export function normalizeGanttBar(raw: unknown): GanttBarDto {
         };
       }).filter((segment) => segment.baslangicTarihi && segment.bitisTarihi)
       : [],
+    birim: typeof r.birim === "string" ? r.birim : undefined,
     miktarHesabi: isRecord(r.miktarHesabi) ? r.miktarHesabi as unknown as MiktarHesabi : undefined,
     tahminiKalanBaslangic:r.tahminiKalanBaslangic != null ? toStr(r.tahminiKalanBaslangic) : null,
     tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,

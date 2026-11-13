@@ -21,7 +21,7 @@ import { tryMontajForUretimEmri, tryPendingMontajlarAfterStokArtis } from '@/mod
 import { iptalRezervasyon } from '@/modules/uretim_emirleri/hammadde_service';
 import { repoCreate as malKabulRepoCreate } from '@/modules/mal_kabul/repository';
 import { createAdminNotification } from '@/modules/notifications/controller';
-import { isMakineWorkingDay, recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
+import { isMakineWorkingDay, isMakineWorkingAt, recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
 import { hammaddeRezervasyonlari } from '@/modules/urunler/schema';
 import { vardiyalar } from '@/modules/tanimlar/schema';
 import {
@@ -438,16 +438,8 @@ async function ensureAutomaticShiftForMachine(
     vardiyaPenceresi = buildShiftWindow(now, preferredTanim);
   }
 
-  // Gece vardiyası iki güne yayılır (örn. Pzt 06:20 → Pazar gece vardiyası,
-  // Cuma gece → Cumartesi sabah). Vardiyanın başlangıç GÜNÜ ya da bitiş GÜNÜ
-  // çalışma günüyse vardiya geçerlidir. Yalnız başlangıç gününe bakmak,
-  // çalışma gününe sarkmış gece vardiyalarını yanlışlıkla engelliyordu.
-  if (!bypassWorkingDay) {
-    const calismaBaslangic = await isMakineWorkingDay(makineId, vardiyaPenceresi.baslangic);
-    const calismaBitis = await isMakineWorkingDay(makineId, vardiyaPenceresi.bitis);
-    if (!calismaBaslangic && !calismaBitis) {
-      throw new Error('makine_bugun_calismiyor');
-    }
+  if (!bypassWorkingDay && !await isMakineWorkingAt(makineId, now, tx)) {
+    throw new Error('makine_bugun_calismiyor');
   }
 
   const id = randomUUID();

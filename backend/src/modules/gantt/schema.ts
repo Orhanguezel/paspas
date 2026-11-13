@@ -1,5 +1,6 @@
 import type { MiktarHesabi } from '@/modules/_shared/uretim-miktar-hesabi';
 export type GanttBarDto = {
+  gercekBaslangic: string | null;
   miktarHesabi?:MiktarHesabi;
   tahminiKalanBaslangic?:string|null;
   tahminiBaslangic?:string|null;

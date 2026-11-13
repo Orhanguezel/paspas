@@ -27,6 +27,7 @@ export interface IsYukuDto {
   fireMiktar: number;
   montaj: boolean;
   terminTarihi: string | null;
+  birim?: string;
   miktarHesabi?:MiktarHesabi;
   tahminiKalanBaslangic?:string|null;
   tahminiBaslangic?: string | null;
@@ -101,6 +102,7 @@ export function normalizeIsYuku(raw: unknown): IsYukuDto {
     fireMiktar: toNum(r.fireMiktar),
     montaj: typeof r.montaj === "boolean" ? r.montaj : r.montaj === 1 || r.montaj === "1",
     terminTarihi: r.terminTarihi != null ? toStr(r.terminTarihi) : null,
+    birim: typeof r.birim === "string" ? r.birim : undefined,
     miktarHesabi: isRecord(r.miktarHesabi) ? r.miktarHesabi as unknown as MiktarHesabi : undefined,
     tahminiKalanBaslangic:r.tahminiKalanBaslangic != null ? toStr(r.tahminiKalanBaslangic) : null,
     tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,

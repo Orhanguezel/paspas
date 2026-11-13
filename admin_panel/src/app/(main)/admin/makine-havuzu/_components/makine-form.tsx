@@ -438,29 +438,7 @@ export default function MakineForm({ open, onClose, makine }: Props) {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between rounded-md border px-3 py-3">
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium">{t('admin.erp.makineHavuzu.form.calisir24Saat')}</p>
-                    <p className="text-xs text-muted-foreground">{t('admin.erp.makineHavuzu.form.calisir24SaatHelp')}</p>
-                  </div>
-                  <Switch checked={calisir24Saat} onCheckedChange={(v) => setValue('calisir24Saat', v, { shouldDirty: true })} />
-                </div>
-
-                <div className="space-y-3 rounded-md border px-3 py-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium">Makineye özel çalışma takvimi</p>
-                      <p className="text-xs text-muted-foreground">Açıldığında 24 saat ayarı yerine yalnız hafta içi bu saatler planlanır. Varsayılan kapalıdır.</p>
-                    </div>
-                    <Switch checked={ozelTakvimAktif} onCheckedChange={(v) => setValue('ozelTakvimAktif', v, { shouldDirty: true })} />
-                  </div>
-                  {ozelTakvimAktif && (
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1"><Label>Başlangıç</Label><Input type="time" {...register('ozelTakvimBaslangic')} /></div>
-                      <div className="space-y-1"><Label>Bitiş</Label><Input type="time" {...register('ozelTakvimBitis')} /></div>
-                    </div>
-                  )}
-                </div>
+                <p className="rounded-lg border p-4 text-sm">Çalışma günleri ve vardiyalar, Makineler ekranındaki <strong>Çalışma düzeni → Düzenle</strong> alanından yönetilir.</p>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="flex items-center justify-between rounded-md border px-3 py-3">

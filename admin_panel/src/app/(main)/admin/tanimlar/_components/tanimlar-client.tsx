@@ -63,6 +63,7 @@ import type { MakineKapaliAralikDto } from "@/integrations/shared/erp/makine_kap
 
 import BirimlerTab from "./birimler-tab";
 import DurusNedeniForm from "./durus-nedeni-form";
+import {CalendarExceptions} from "../../makineler/_components/machine-calendar";
 import HaftaSonuPlanForm from "./hafta-sonu-plan-form";
 import KalipForm from "./kalip-form";
 import KategorilerTab from "./kategoriler-tab";
@@ -347,7 +348,7 @@ export default function TanimlarClient() {
               : isVardiyalar
                 ? t("admin.erp.tanimlar.tabs.vardiyalar")
                 : isHaftaSonuPlanlari
-                  ? t("admin.erp.tanimlar.tabs.haftaSonuPlanlari")
+                  ? "Takvim İstisnaları"
                   : isMakineKapama
                     ? "Makine Kapama"
                   : isKategoriler
@@ -364,7 +365,7 @@ export default function TanimlarClient() {
               : isVardiyalar
               ? t("admin.erp.tanimlar.vardiyalar.pageDescription")
               : isHaftaSonuPlanlari
-                ? t("admin.erp.tanimlar.haftaSonuPlanlari.pageDescription")
+                ? "Tüm günlerde ek çalışma veya kapalı gün tanımlayın."
                 : isMakineKapama
                   ? "Planlı bakım ve kapalı tarih aralıkları"
                 : isKategoriler
@@ -739,104 +740,7 @@ export default function TanimlarClient() {
           </div>
         </div>
       ) : isHaftaSonuPlanlari ? (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
-              {haftaSonuPlanlari?.total ?? 0} {t("admin.erp.tanimlar.haftaSonuPlanlari.count")}
-            </p>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => refetchHaftaSonu()}>
-                <RefreshCcw className="size-4" />
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setEditingHaftaSonu(null);
-                  setHaftaSonuFormOpen(true);
-                }}
-              >
-                <Plus className="mr-1 size-4" /> {t("admin.erp.tanimlar.haftaSonuPlanlari.newItem")}
-              </Button>
-            </div>
-          </div>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("admin.erp.tanimlar.haftaSonuPlanlari.columns.tarih")}</TableHead>
-                  <TableHead>{t("admin.erp.tanimlar.haftaSonuPlanlari.columns.gunTipi")}</TableHead>
-                  <TableHead>{t("admin.erp.tanimlar.haftaSonuPlanlari.columns.makine")}</TableHead>
-                  <TableHead className="w-24" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {haftaSonuLoading &&
-                  Array.from({ length: 3 }).map((_, i) => (
-                    <TableRow key={i}>
-                      {Array.from({ length: 4 }).map((__, j) => (
-                        <TableCell key={j}><Skeleton className="h-4 w-full" /></TableCell>
-                      ))}
-                    </TableRow>
-                  ))}
-                {!haftaSonuLoading && !haftaSonuPlanlari?.items.length && (
-                  <TableRow>
-                    <TableCell colSpan={4} className="py-8 text-center text-sm text-muted-foreground">
-                      {t("admin.erp.tanimlar.haftaSonuPlanlari.notFound")}
-                    </TableCell>
-                  </TableRow>
-                )}
-                {!haftaSonuLoading &&
-                  haftaSonuPlanlari?.items.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell className="font-mono">{formatTatilDate(p.haftaBaslangic)}</TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">
-                          {p.gunTipi === "cumartesi"
-                            ? t("admin.erp.tanimlar.haftaSonuPlanlari.dayType.cumartesi")
-                            : p.gunTipi === "pazar"
-                              ? t("admin.erp.tanimlar.haftaSonuPlanlari.dayType.pazar")
-                              : t("admin.erp.tanimlar.haftaSonuPlanlari.dayType.unknown")}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1">
-                          {p.makineAdlari.length > 0 ? (
-                            p.makineAdlari.map((makineAdi, idx) => (
-                              <Badge key={`${p.id}-${makineAdi}`} variant="outline">
-                                {p.makineKodlari?.[idx] ? <span className="font-mono font-semibold mr-1">{p.makineKodlari[idx]}</span> : null}
-                                {makineAdi}
-                              </Badge>
-                            ))
-                          ) : (
-                            <span className="text-sm text-muted-foreground">
-                              {t("admin.erp.tanimlar.haftaSonuPlanlari.noMachine")}
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          <Button
-                            variant="ghost" size="icon"
-                            onClick={() => { setEditingHaftaSonu(p); setHaftaSonuFormOpen(true); }}
-                          >
-                            <Pencil className="size-4" />
-                          </Button>
-                          <Button
-                            variant="ghost" size="icon"
-                            className="text-destructive hover:text-destructive"
-                            onClick={() => setDeleteHaftaSonu(p)}
-                          >
-                            <Trash2 className="size-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
+        <div className="space-y-4"><CalendarExceptions machines={makineler.map(m=>({id:m.id,name:`${m.kod} — ${m.ad}`}))}/><p className="text-sm text-muted-foreground">Önceki hafta sonu planları aktarılan çalışma düzenlerinde korunur. Yeni haftalık düzenlerde bu ekrandan tarihli istisna ekleyin.</p></div>
       ) : isMakineKapama ? (
         <div className="space-y-4">
           <Card>

@@ -1,5 +1,5 @@
 'use client';
-import { QueueEstimate } from '@/components/queue-estimate';
+import { QueueEstimate, ForecastEnd, QuantitySummary } from '@/components/queue-estimate';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -140,7 +140,7 @@ function ListRow({
       {/* Emir No */}
       <Link
         href={`/admin/uretim-emirleri/${item.uretimEmriId}`}
-        className="w-30 shrink-0 truncate font-mono font-semibold text-xs hover:underline"
+        className="w-36 shrink-0 whitespace-nowrap font-mono font-semibold text-sm hover:underline"
       >
         {item.emirNo}
       </Link>
@@ -151,7 +151,7 @@ function ListRow({
           {item.mamulKod && (
             <span className="hidden sm:inline shrink-0 font-mono text-xs text-muted-foreground">{item.mamulKod}</span>
           )}
-          <span className="min-w-0 truncate font-bold uppercase text-xs">
+          <span className="min-w-0 truncate font-bold text-base">
             {item.mamulAd ?? item.urunAd ?? '—'}
           </span>
           {item.montaj && (
@@ -168,31 +168,8 @@ function ListRow({
         )}
       </div>
 
-      {/* Miktar */}
-      <span className="w-24 shrink-0 text-right font-mono text-xs tabular-nums">{item.planlananMiktar?.toLocaleString('tr-TR')} Baskı</span>
-
-      {/* Müşteri — md ve üstünde göster */}
-      <span className="hidden md:block w-32 shrink-0 truncate text-xs text-muted-foreground">{item.musteriAd ?? '—'}</span>
-
-      {/* Süre */}
-      <span className="hidden sm:flex w-16 shrink-0 items-center justify-end gap-0.5 text-xs text-muted-foreground tabular-nums">
-        <Clock3 className="size-3" />
-        {fmtDuration(item.hazirlikSuresiDk + item.planlananSureDk)}
-      </span>
-
-      {/* Termin */}
-      <span className={`hidden sm:block w-14 shrink-0 text-right text-xs tabular-nums ${terminRiski ? 'font-medium text-destructive' : 'text-muted-foreground'}`}>
-        {fmtOnlyDate(item.terminTarihi)}
-        {terminRiski && <AlertTriangle className="ml-0.5 inline size-3" />}
-      </span>
-
-      {/* Planlanan başlangıç / bitiş — sadece lg üstünde */}
-      <div className="hidden lg:block w-28 shrink-0 text-right text-xs text-muted-foreground tabular-nums leading-tight"><span className="block">İlk plan</span>
-        <span>{fmtDate(item.planlananBaslangic)}</span>
-        <br />
-        <span>{fmtDate(item.planlananBitis)}</span><QueueEstimate {...item} compact />
-      </div>
-
+      <div className="hidden sm:block min-w-72 flex-1"><QuantitySummary item={item}/></div>
+      <div className="hidden lg:block min-w-40 flex-1"><ForecastEnd value={item.tahminiBitis}/><details className="mt-2 text-sm text-muted-foreground"><summary className="cursor-pointer">Kaydedilmiş plan ve ayrıntılar</summary><p>Plan başlangıcı: {fmtDate(item.planlananBaslangic)}</p><p>Plan bitişi: {fmtDate(item.planlananBitis)}</p><p>Net üretim süresi: {fmtDuration(item.hazirlikSuresiDk+item.planlananSureDk)}</p><QueueEstimate {...item}/></details></div>
       {/* Durum badge */}
       <div className="w-16 shrink-0 flex items-center justify-end">
         {item.durum !== 'bekliyor' && (
@@ -265,20 +242,10 @@ function GridRow({
       <div className="ml-6 space-y-0.5">
         <div className="flex items-center gap-1.5">
           <span className="font-mono text-muted-foreground text-[10px]">{item.urunKod}</span>
-          {item.operasyonAdi && <span className="font-bold uppercase text-xs">{item.operasyonAdi}</span>}
+          {item.operasyonAdi && <span className="font-bold text-base">{item.operasyonAdi}</span>}
         </div>
-        <div className="flex flex-wrap gap-x-3 text-muted-foreground text-[10px]">
-          <span>Miktar: <span className="font-mono text-foreground">{item.planlananMiktar?.toLocaleString('tr-TR')} Baskı</span></span>
-          <span><Clock3 className="inline size-2.5 mr-0.5" />{fmtDuration(item.hazirlikSuresiDk + item.planlananSureDk)}</span>
-          {item.terminTarihi && <span>Termin: <span className="font-mono text-foreground">{fmtOnlyDate(item.terminTarihi)}</span></span>}
-          {item.musteriAd && <span><User className="inline size-2.5 mr-0.5" />{item.musteriAd}</span>}
-        </div>
-        {(item.planlananBaslangic || item.planlananBitis) && (
-          <div className="flex gap-x-3 text-muted-foreground text-[10px]">
-            {item.planlananBaslangic && <span>Başlangıç: <span className="font-mono text-foreground">{fmtDate(item.planlananBaslangic)}</span></span>}
-            <QueueEstimate {...item} compact />{item.planlananBitis && <span>Bitiş: <span className="font-mono text-foreground">{fmtDate(item.planlananBitis)}</span></span>}
-          </div>
-        )}
+        <div className="py-3"><QuantitySummary item={item}/></div><ForecastEnd value={item.tahminiBitis}/><QueueEstimate {...item}/>
+
       </div>
     </div>
   );

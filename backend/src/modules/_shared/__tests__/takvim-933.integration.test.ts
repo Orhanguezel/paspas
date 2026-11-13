@@ -1,3 +1,6 @@
+import Fastify from 'fastify';
+import jwt from '@fastify/jwt';
+import {registerMakineHavuzu} from '@/modules/makine_havuzu/router';
 import {beforeEach,afterAll,describe,expect,it,setSystemTime} from 'bun:test';
 import {eq,sql} from 'drizzle-orm';
 import {db,pool} from '@/db/client';
@@ -19,10 +22,11 @@ const ref=new Date('2026-11-13T15:30:00Z'); // Friday 18:30 Turkey time.
 const ids={m1:'test-933-machine-1',m2:'test-933-machine-2',ym:'test-933-ym',mamul:'test-933-mamul',single:'test-933-single',e1:'test-933-emir-1',e2:'test-933-emir-2',o1:'test-933-op-1',o2:'test-933-op-2',q1:'test-933-queue-1',q2:'test-933-queue-2',next:'test-933-next-queue'};
 suite('933C13CA real DB custom calendar and unit conversion',()=>{
  beforeEach(async()=>{
-  if(process.env.DB_NAME!=='paspas_933_test'||process.env.DB_PORT!=='33079')throw Error('Refusing non-isolated DB');
+  if(!['paspas_933_test','paspas_calendar_test'].includes(process.env.DB_NAME??'')||process.env.DB_PORT!=='33079')throw Error('Refusing non-isolated DB');
   setSystemTime(ref);
-  const c=await pool.getConnection();try{await c.query('SET FOREIGN_KEY_CHECKS=0');for(const t of ['notifications','gorevler','hareketler','operator_gunluk_kayitlari','durus_kayitlari','vardiya_kayitlari','uretim_emri_siparis_kalemleri','makine_kuyrugu','uretim_emri_operasyonlari','uretim_emirleri','siparis_kalemleri','urun_birim_donusumleri','urun_operasyonlari','urunler','kalip_uyumlu_makineler','makineler','vardiyalar','durus_nedenleri','tatil_makineler','tatiller','hafta_sonu_planlari','makine_kapali_araliklar'])await c.query(`TRUNCATE TABLE ${t}`);}finally{await c.query('SET FOREIGN_KEY_CHECKS=1');c.release();}
+  const c=await pool.getConnection();try{await c.query('SET FOREIGN_KEY_CHECKS=0');for(const t of ['makine_takvim_istisnalari','makine_takvimleri','notifications','gorevler','hareketler','operator_gunluk_kayitlari','durus_kayitlari','vardiya_kayitlari','uretim_emri_siparis_kalemleri','makine_kuyrugu','uretim_emri_operasyonlari','uretim_emirleri','siparis_kalemleri','urun_birim_donusumleri','urun_operasyonlari','urunler','kalip_uyumlu_makineler','makineler','vardiyalar','durus_nedenleri','tatil_makineler','tatiller','hafta_sonu_planlari','makine_kapali_araliklar'])await c.query(`TRUNCATE TABLE ${t}`);}finally{await c.query('SET FOREIGN_KEY_CHECKS=1');c.release();}
   await db.insert(makineler).values([{id:ids.m1,kod:'TEST_ENJ_1',ad:'Two-shift control',calisir_24_saat:1,is_active:1,operator_de_goster:1,is_yuklerinde_goster:1},{id:ids.m2,kod:'TEST_ENJ_2',ad:'Custom-window target',calisir_24_saat:1,ozel_takvim_aktif:0,is_active:1,operator_de_goster:1,is_yuklerinde_goster:1}]);
+  for(const id of [ids.m1,ids.m2])await db.execute(sql`insert into makine_takvimleri(id,makine_id,gecerli_baslangic,haftalik,kaynak) values (${crypto.randomUUID()},${id},'2000-01-01 00:00:00',${JSON.stringify({legacy24:true})},'aktarim')`);
   await db.insert(urunler).values([{id:ids.ym,kod:'TEST-933-YM',ad:'Print',kategori:'operasyonel_ym',tedarik_tipi:'uretim',birim:'adet',stok:'280.0000'},{id:ids.mamul,kod:'TEST-933-FIN',ad:'Set',kategori:'urun',tedarik_tipi:'uretim',birim:'takim',stok:'6005.0000'},{id:ids.single,kod:'TEST-933-SINGLE',ad:'Control product',kategori:'urun',tedarik_tipi:'uretim',birim:'adet',stok:'100.0000'}]);
   await db.insert(uretimEmirleri).values([{id:ids.e2,emir_no:'UE-TEST-933-0190',urun_id:ids.ym,mamul_urun_id:ids.mamul,stok_hedef_urun_id:ids.mamul,planlanan_miktar:'36000.0000',uretilen_miktar:'11945.0000',durum:'uretimde'},{id:ids.e1,emir_no:'UE-TEST-933-OTHER',urun_id:ids.single,mamul_urun_id:ids.single,planlanan_miktar:'780.0000',uretilen_miktar:'650.0000',durum:'uretimde'}]);
   await db.insert(uretimEmriOperasyonlari).values([{id:ids.o2,uretim_emri_id:ids.e2,sira:1,operasyon_adi:'Rear prints with concurrent assembly',planlanan_miktar:'36000.0000',uretilen_miktar:'11945.0000',cevrim_suresi_sn:'32.00',montaj:1,durum:'calisiyor'},{id:ids.o1,uretim_emri_id:ids.e1,sira:1,operasyon_adi:'Other machine print',planlanan_miktar:'780.0000',uretilen_miktar:'650.0000',cevrim_suresi_sn:'43.00',montaj:0,durum:'calisiyor'}]);
@@ -30,7 +34,7 @@ suite('933C13CA real DB custom calendar and unit conversion',()=>{
   const c2=await pool.getConnection();try{await c2.query('SET FOREIGN_KEY_CHECKS=0');await c2.query("INSERT INTO siparis_kalemleri (id,siparis_id,urun_id,miktar,birim_fiyat,sira,uretim_durumu) VALUES ('test-933-line','test-933-order',?,18000,1,1,'uretiliyor')",[ids.mamul]);await c2.query("INSERT INTO uretim_emri_siparis_kalemleri (id,uretim_emri_id,siparis_kalem_id,miktar) VALUES ('test-933-link',?,'test-933-line',18000)",[ids.e2]);}finally{await c2.query('SET FOREIGN_KEY_CHECKS=1');c2.release();}
   await db.insert(operatorGunlukKayitlari).values({id:'test-933-history-entry',uretim_emri_id:ids.e2,emir_operasyon_id:ids.o2,makine_id:ids.m2,gunluk_durum:'devam_ediyor',ek_uretim_miktari:'11995.0000',fire_miktari:'50.0000',net_miktar:'11945.0000',birim_tipi:'takim',kayit_tarihi:new Date('2026-11-12T16:14:14Z')});
   await db.insert(durusNedenleri).values({id:'test-933-reason',kod:'TEST_933',ad:'Test pause',is_active:1});
-  await db.insert(vardiyalar).values({id:'test-933-day-shift',kod:'GUNDUZ',ad:'Gündüz',baslangic_saati:'07:30',bitis_saati:'19:30',is_active:1});
+  await db.insert(vardiyalar).values({id:'00000000-0000-4000-8000-000000009331',kod:'GUNDUZ',ad:'Gündüz',baslangic_saati:'07:30',bitis_saati:'19:30',is_active:1});
  });
  afterAll(()=>setSystemTime());
  const special=()=>updateMachine(ids.m2,{ozelTakvimAktif:true,ozelTakvimBaslangic:'07:30',ozelTakvimBitis:'19:30'});
@@ -61,4 +65,26 @@ suite('933C13CA real DB custom calendar and unit conversion',()=>{
   await db.update(siparisKalemleri).set({uretim_durumu:'makineye_atandi'}).where(eq(siparisKalemleri.id,'test-933-line'));
   await db.update(makineKuyrugu).set({durum:'bekliyor',gercek_baslangic:null}).where(eq(makineKuyrugu.id,ids.q2));await repoUretimBaslat({makineKuyrukId:ids.q2},null);expect((await db.select().from(makineKuyrugu).where(eq(makineKuyrugu.id,ids.q2)))[0].durum).toBe('calisiyor');expect(Number((await db.select().from(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.id,ids.o2)))[0].uretilen_miktar)).toBe(11945);
  });
+ it('validates calendar HTTP permissions, optimistic revision, temporary rules, exceptions and audit rollback',async()=>{
+  const app=Fastify();await app.register(jwt,{secret:'isolated-calendar-test'});await app.register(registerMakineHavuzu,{prefix:'/admin'});
+  const headers={authorization:`Bearer ${app.jwt.sign({sub:'test',role:'admin',roles:['admin']})}`};
+  const machine=crypto.randomUUID(),shift=crypto.randomUUID();
+  await db.insert(makineler).values({id:machine,kod:'HTTP-CALENDAR',ad:'HTTP Calendar'});
+  await db.insert(vardiyalar).values({id:shift,ad:'Custom8',baslangic_saati:'08:00',bitis_saati:'16:00',is_active:1});
+  try{
+   expect((await app.inject({method:'GET',url:'/admin/makine-havuzu/takvim'})).statusCode).toBe(401);
+   const read=async()=> (await app.inject({method:'GET',url:'/admin/makine-havuzu/takvim',headers})).json();
+   let c=await read();const body={effective:new Date(+ref+60000).toISOString(),days:Array.from({length:7},(_,i)=>i%6?[shift]:[]),revision:c.revision};
+   const first=await app.inject({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:body});expect(first.statusCode).toBe(200);
+   expect((await app.inject({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:body})).statusCode).toBe(409);
+   c=await read();const exception={machines:[machine],start:'2026-11-14',end:'2026-11-14',shifts:[shift],hours:[],description:'Extra Saturday',revision:c.revision};
+   expect((await app.inject({method:'POST',url:'/admin/makine-havuzu/takvim/istisnalar',headers,payload:exception})).statusCode).toBe(200);
+   const intervals=(await app.inject({method:'GET',url:`/admin/makine-havuzu/takvim/araliklar/${machine}?from=2026-11-14`,headers})).json();expect(intervals.days[0].intervals[0]).toEqual({start:'2026-11-14 08:00',end:'2026-11-14 16:00'});
+   c=await read();const ex=c.exceptions.find((e:any)=>e.makine_id===machine);
+   expect((await app.inject({method:'DELETE',url:`/admin/makine-havuzu/takvim/istisnalar/${ex.id}`,headers})).statusCode).toBe(200);
+   const raw=await db.execute(sql`select iptal_at from makine_takvim_istisnalari where id=${ex.id}`);expect((raw[0] as any)[0].iptal_at).not.toBeNull();
+   c=await read();expect((await app.inject({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:{effective:new Date(+ref+120000).toISOString(),restore:first.json().id,revision:c.revision}})).statusCode).toBe(200);
+  }finally{await app.close();}
+ });
+
 });

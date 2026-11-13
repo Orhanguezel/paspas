@@ -1,5 +1,5 @@
 "use client";
-import { QueueEstimate } from '@/components/queue-estimate';
+
 
 // =============================================================
 // Paspas ERP — Operatör Ekranı (makine-merkezli V2, 2 sekmeli)
@@ -71,7 +71,7 @@ function getJobTitle(job: MakineKuyruguDetayDto): string {
 function getJobSubtitle(job: MakineKuyruguDetayDto): string {
   const ymText = [job.urunKod, job.urunAd].filter(Boolean).join(" · ");
   const opText = job.operasyonAdi ? ` · ${job.operasyonAdi}` : "";
-  if (job.asilUrunAd) return `${ymText}${opText}`;
+  if (job.asilUrunAd && job.asilUrunAd !== job.urunAd) return `${ymText}${opText}`;
   return `${job.urunKod}${opText}`;
 }
 
@@ -505,7 +505,7 @@ function MakineKuyruguTab() {
                             <Badge className={`text-sm px-3 py-1 uppercase font-bold tracking-widest ${activeJob.durum === 'duraklatildi' ? 'bg-amber-500' : 'bg-primary animate-pulse'}`}>
                               {activeJob.durum === 'duraklatildi' ? 'DURAKLATILDI' : 'ÜRETİMDE'}
                             </Badge>
-                            <span className="text-sm font-mono text-muted-foreground"># {activeJob.emirNo}</span><QueueEstimate {...activeJob} />
+                            <span className="text-sm font-mono whitespace-nowrap text-muted-foreground"># {activeJob.emirNo}</span>
                           </div>
 
                           <div className="min-w-0 space-y-2">
@@ -516,12 +516,12 @@ function MakineKuyruguTab() {
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6">
                             <div className="bg-slate-100/50 p-4 rounded-2xl">
                               <span className="text-xs font-bold text-slate-500 uppercase">Planlanan</span>
-                              <div className="text-2xl font-black text-slate-800 tabular-nums sm:text-3xl">{formatQuantity(progressTarget(activeJob))}{activeJob.montaj && activeJob.planlananTakimMiktar != null ? " takım" : ""}</div>
+                              <div className="text-2xl font-black text-slate-800 tabular-nums sm:text-3xl">{formatQuantity(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob))} {activeJob.birim??"adet"}</div>
                               {activeJob.montaj && activeJob.planlananTakimMiktar != null && <div className="mt-1 text-xs text-slate-500">Operasyon planı: {formatQuantity(activeJob.planlananMiktar)}</div>}
                             </div>
                             <div className="bg-primary/5 p-4 rounded-2xl border border-primary/10">
                               <span className="text-xs font-bold text-primary uppercase">Üretilen</span>
-                              <div className="text-2xl font-black text-primary tabular-nums sm:text-3xl">{activeJob.uretilenMiktar}{activeJob.montaj ? " takım" : ""}</div>
+                              <div className="text-2xl font-black text-primary tabular-nums sm:text-3xl">{formatQuantity(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)} {activeJob.birim??"adet"}</div>
                             </div>
                              <div className="bg-rose-50 p-4 rounded-2xl border border-rose-100">
                               <span className="text-xs font-bold text-rose-500 uppercase">Fire</span>
@@ -533,9 +533,9 @@ function MakineKuyruguTab() {
                           <div className="space-y-2 pt-2">
                             <div className="flex justify-between items-end">
                               <span className="text-sm font-bold text-slate-600">TAMAMLANMA</span>
-                              <span className="text-2xl font-black text-primary">{pct(progressTarget(activeJob), activeJob.uretilenMiktar)}%</span>
+                              <span className="text-2xl font-black text-primary">{pct(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob), activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)}%</span>
                             </div>
-                            <Progress value={pct(progressTarget(activeJob), activeJob.uretilenMiktar)} className="h-4 bg-slate-200" />
+                            <Progress value={pct(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob), activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)} className="h-4 bg-slate-200" />
                           </div>
                         </div>
 
@@ -670,7 +670,7 @@ function MakineKuyruguTab() {
                                 <div className="truncate text-sm font-black text-slate-800">{getJobTitle(job)}</div>
                                 <div className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
                                   <span className="truncate">{getJobSubtitle(job)}</span>
-                                  <Badge variant="outline" className="h-5 shrink-0 px-1 text-[10px]">{job.planlananMiktar}</Badge>
+                                  <Badge variant="outline" className="h-5 shrink-0 px-1 text-[10px]">{formatQuantity(job.miktarHesabi?.hesaplanabilir?job.miktarHesabi.hedefTakim:job.planlananMiktar)} {job.birim??"adet"}</Badge>
                                   {job.makinePlanliKapali ? (
                                     <Badge variant="destructive" className="h-5 shrink-0 px-1 text-[10px]">Kapalı</Badge>
                                   ) : null}
@@ -688,12 +688,12 @@ function MakineKuyruguTab() {
                             <Card className={`hidden w-full border-2 transition-all sm:block ${canStart ? 'border-primary/30 ring-2 ring-primary ring-offset-4' : 'opacity-80'}`}>
                               <CardHeader className="p-3 pb-2 sm:p-4 sm:pb-2">
                                 <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0 text-xs font-mono font-bold text-slate-400"># {job.emirNo}</div><QueueEstimate {...job} />
+                                  <div className="min-w-0 whitespace-nowrap text-sm font-mono font-bold text-slate-400"># {job.emirNo}</div>
                                   <div className="flex shrink-0 flex-wrap justify-end gap-1">
                                     {job.makinePlanliKapali ? (
                                       <Badge variant="destructive" className="text-[10px]">Kapalı</Badge>
                                     ) : null}
-                                    <Badge variant="outline" className="text-[10px]">{job.planlananMiktar} Adet</Badge>
+                                    <Badge variant="outline" className="text-[10px]">{formatQuantity(job.miktarHesabi?.hesaplanabilir?job.miktarHesabi.hedefTakim:job.planlananMiktar)} {job.birim??"adet"}</Badge>
                                   </div>
                                 </div>
                                 <CardTitle className="mt-1 truncate text-sm font-black text-slate-800 sm:text-base">{getJobTitle(job)}</CardTitle>
