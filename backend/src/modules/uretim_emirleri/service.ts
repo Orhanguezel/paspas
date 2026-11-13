@@ -288,14 +288,16 @@ export type MontajSonuc =
 export async function tryMontajForUretimEmri(
   uretimEmriId: string,
   operatorUserId?: string | null,
+  transaction?: Parameters<Parameters<typeof db.transaction>[0]>[0],
 ): Promise<MontajSonuc | null> {
-  const emirRow = (await db.select().from(uretimEmirleri).where(eq(uretimEmirleri.id, uretimEmriId)).limit(1))[0];
+  const conn = transaction ?? db;
+  const emirRow = (await conn.select().from(uretimEmirleri).where(eq(uretimEmirleri.id, uretimEmriId)).limit(1))[0];
   if (!emirRow) return null;
   // Bu emir doğrudan bitmiş mamul stoğuna yazılıyor; ikinci montaj aynı ürünü
   // tekrar stoğa alıp ara ürünü haksız yere tüketirdi.
   if (emirRow.stok_hedef_urun_id === emirRow.mamul_urun_id) return null;
 
-  const yariMamulRow = (await db.select().from(urunler).where(eq(urunler.id, emirRow.urun_id)).limit(1))[0];
+  const yariMamulRow = (await conn.select().from(urunler).where(eq(urunler.id, emirRow.urun_id)).limit(1))[0];
   if (
     !yariMamulRow ||
     !OPERASYON_KAYNAGI_KATEGORILERI.includes(
@@ -305,7 +307,7 @@ export async function tryMontajForUretimEmri(
     return null;
   }
 
-  const linkedKalem = await db
+  const linkedKalem = await conn
     .select({ kalemId: uretimEmriSiparisKalemleri.siparis_kalem_id, urun_id: siparisKalemleri.urun_id, miktar: siparisKalemleri.miktar })
     .from(uretimEmriSiparisKalemleri)
     .innerJoin(siparisKalemleri, eq(uretimEmriSiparisKalemleri.siparis_kalem_id, siparisKalemleri.id))
@@ -317,11 +319,11 @@ export async function tryMontajForUretimEmri(
   const kalemMiktar = Number(linkedKalem[0].miktar);
 
   const asilRecete = (
-    await db.select().from(receteler).where(and(eq(receteler.urun_id, asilUrunId), eq(receteler.is_active, 1))).limit(1)
+    await conn.select().from(receteler).where(and(eq(receteler.urun_id, asilUrunId), eq(receteler.is_active, 1))).limit(1)
   )[0];
   if (!asilRecete) return null;
 
-  const kalemler = await db
+  const kalemler = await conn
     .select({
       urun_id: receteKalemleri.urun_id,
       miktar: receteKalemleri.miktar,
@@ -366,7 +368,7 @@ export async function tryMontajForUretimEmri(
   if (montajMiktar <= 0) {
     // Hiçbir tam takım yapılamıyor → beklemede kal. Bilgi amaçlı eksik listesi üret
     // (yalnız gate kümesi: taraflar + hammadde; ambalaj kısıtlamadığı için hariç).
-    await db.update(uretimEmirleri).set({ durum: 'montaj_bekliyor' }).where(eq(uretimEmirleri.id, uretimEmriId));
+    await conn.update(uretimEmirleri).set({ durum: 'montaj_bekliyor' }).where(eq(uretimEmirleri.id, uretimEmriId));
     const eksikYariMamuller = [...operasyonKaynaklari, ...hammaddeler]
       .filter((k) => k.stokTakipAktif === 1 && Number(k.stok) + 1e-9 < Number(k.miktar) * kalemMiktar)
       .map((k) => ({ urunId: k.urun_id, ad: k.ad, gerekli: Number(k.miktar) * kalemMiktar, mevcut: Number(k.stok) }));
@@ -377,11 +379,11 @@ export async function tryMontajForUretimEmri(
   // Tüm kardeş üretim operasyonları bittiyse daha fazla üretim yok → tamamlandi.
   // Değilse montaj_bekliyor'da kal; sonraki stok artışında eldeki kadar yeniden montajla.
   const yeniDurum: 'tamamlandi' | 'montaj_bekliyor' =
-    montajMiktar + 1e-9 >= kalemMiktar || (await tumKardesOperasyonBitti(uretimEmriId))
+    montajMiktar + 1e-9 >= kalemMiktar || (await tumKardesOperasyonBitti(uretimEmriId, conn))
       ? 'tamamlandi'
       : 'montaj_bekliyor';
 
-  await db.transaction(async (tx) => {
+  const write = async (tx: Parameters<Parameters<typeof db.transaction>[0]>[0] | typeof db) => {
     for (const ym of yariMamuller) {
       const dus = Number(ym.miktar) * montajMiktar;
       if (ym.stokTakipAktif === 1) {
@@ -432,7 +434,9 @@ export async function tryMontajForUretimEmri(
     });
 
     await tx.update(uretimEmirleri).set({ durum: yeniDurum }).where(eq(uretimEmirleri.id, uretimEmriId));
-  });
+  };
+  if (transaction) await write(transaction);
+  else await db.transaction(write);
 
   return { basarili: true, urunId: asilUrunId, uretilenMiktar: montajMiktar };
 }
@@ -442,22 +446,22 @@ export async function tryMontajForUretimEmri(
  * operasyonları `tamamlandi` mı? (Daha fazla üretim gelmeyecek mi?)
  * Kısmi montajda emrin `tamamlandi` mı yoksa `montaj_bekliyor` mu kalacağını belirler.
  */
-async function tumKardesOperasyonBitti(uretimEmriId: string): Promise<boolean> {
-  const kalemRows = await db
+async function tumKardesOperasyonBitti(uretimEmriId: string, conn: Parameters<Parameters<typeof db.transaction>[0]>[0] | typeof db = db): Promise<boolean> {
+  const kalemRows = await conn
     .select({ kalemId: uretimEmriSiparisKalemleri.siparis_kalem_id })
     .from(uretimEmriSiparisKalemleri)
     .where(eq(uretimEmriSiparisKalemleri.uretim_emri_id, uretimEmriId));
   const kalemIds = kalemRows.map((r) => r.kalemId).filter((x): x is string => Boolean(x));
   if (kalemIds.length === 0) return true;
 
-  const emirRows = await db
+  const emirRows = await conn
     .selectDistinct({ emirId: uretimEmriSiparisKalemleri.uretim_emri_id })
     .from(uretimEmriSiparisKalemleri)
     .where(inArray(uretimEmriSiparisKalemleri.siparis_kalem_id, kalemIds));
   const emirIds = emirRows.map((r) => r.emirId).filter((x): x is string => Boolean(x));
   if (emirIds.length === 0) return true;
 
-  const [bekleyen] = await db
+  const [bekleyen] = await conn
     .select({ count: sql<number>`count(*)` })
     .from(uretimEmriOperasyonlari)
     .where(and(

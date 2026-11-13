@@ -21,6 +21,7 @@ import {
   vardiyaKayitlari,
 } from "../schema";
 import {
+  repoGeriAl,
   repoDevamEt,
   repoDuraklat,
   repoGunlukUretimGir,
@@ -63,6 +64,10 @@ const codes = {
 } as const;
 
 async function cleanup() {
+  await db.delete(operatorGunlukKayitlari).where(eq(operatorGunlukKayitlari.uretim_emri_id, ids.emir + '-2'));
+  await db.delete(makineKuyrugu).where(eq(makineKuyrugu.id, ids.kuyruk + '-2'));
+  await db.delete(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.id, ids.emirOp + '-2'));
+  await db.delete(uretimEmirleri).where(eq(uretimEmirleri.id, ids.emir + '-2'));
   await db.delete(notifications).where(inArray(notifications.title, ["Uretim tamamlandi", "Gunluk uretim girisi alindi"]));
   await db.delete(durusKayitlari).where(eq(durusKayitlari.makine_kuyruk_id, ids.kuyruk));
   await db.delete(operatorGunlukKayitlari).where(eq(operatorGunlukKayitlari.uretim_emri_id, ids.emir));
@@ -212,8 +217,99 @@ async function getStocks() {
 
 describeIntegration("gerçek veri operatör akışı", () => {
   beforeEach(async () => {
+    if (process.env.DB_NAME !== "paspas_624_test" || process.env.DB_PORT !== "33079") throw Error("Requires isolated 624 DB");
     await cleanup();
     await seed();
+  });
+
+  async function context(id = ids.kuyruk as string) {
+    const { items } = await repoListMakineKuyrugu({ makineId: ids.makine, limit: 500, offset: 0 });
+    const j = items.find(j => j.id === id)!;
+    return { makineKuyrukId: id, makineId: j.makineId, uretimEmriId: j.uretimEmriId,
+      emirOperasyonId: j.emirOperasyonId, beklenenSurum: j.islemSurumu };
+  }
+  async function secondJob() {
+    await db.insert(uretimEmirleri).values({ id: ids.emir+'-2', emir_no: codes.emir+'-2', urun_id: ids.urun, mamul_urun_id: ids.urun,
+      planlanan_miktar: '20', durum: 'planlandi' });
+    await db.insert(uretimEmriOperasyonlari).values({ id: ids.emirOp+'-2', uretim_emri_id: ids.emir+'-2',
+      sira: 1, operasyon_adi: 'Silver', planlanan_miktar: '20', makine_id: ids.makine });
+    await db.insert(makineKuyrugu).values({ id: ids.kuyruk+'-2', uretim_emri_id: ids.emir+'-2',
+      emir_operasyon_id: ids.emirOp+'-2', makine_id: ids.makine, sira: 2 });
+  }
+  it('624: pause then resume preserves the same job; starting another requires explicit confirmation', async () => {
+    await secondJob();
+    await repoUretimBaslat(await context(), null);
+    const before = await context();
+    await repoDuraklat({ ...before, durusNedeniId: ids.durusNedeni, neden: 'Bir saat ara' }, null);
+    await expect(repoUretimBaslat(await context(ids.kuyruk+'-2'), null)).rejects.toThrow('siradaki_is_degisti');
+    await repoDevamEt({ ...await context(), fireMiktar: 0, birimTipi: 'adet' }, null);
+    const rows = await db.select().from(makineKuyrugu).where(eq(makineKuyrugu.makine_id, ids.makine));
+    expect(rows.find(r => r.id === ids.kuyruk)?.durum).toBe('calisiyor');
+    expect(rows.find(r => r.id !== ids.kuyruk)?.durum).toBe('bekliyor');
+    await expect(repoDuraklat({ ...before, durusNedeniId: ids.durusNedeni, neden: 'Stale pause' }, null)).rejects.toThrow('is_degisti_yenileyin');
+  });
+  it('624: concurrent starts and duplicate taps yield exactly one running job', async () => {
+    await secondJob(); const one = await context(); const two = await context(ids.kuyruk+'-2');
+    const results = await Promise.allSettled([
+      repoUretimBaslat(one, null), repoUretimBaslat({ ...two, isDegisimiOnayi: true }, null), repoUretimBaslat(one, null),
+    ]);
+    expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+    expect((await db.select().from(makineKuyrugu).where(and(eq(makineKuyrugu.makine_id, ids.makine), eq(makineKuyrugu.durum,'calisiyor'))))).toHaveLength(1);
+  });
+  it('624: mismatched order identity and stale screen have no side effects', async () => {
+    const ctx = await context();
+    await expect(repoUretimBaslat({ ...ctx, uretimEmriId: 'wrong-order' }, null)).rejects.toThrow('is_degisti_yenileyin');
+    await repoUretimBaslat(ctx, null);
+    await expect(repoUretimBaslat(ctx, null)).rejects.toThrow('is_degisti_yenileyin');
+    expect((await context()).beklenenSurum).toBe(ctx.beklenenSurum+1);
+  });
+  it('624: zero and short completion roll back journal, stock, queue and parent together', async () => {
+    await repoUretimBaslat(await context(), null);
+    const ctx = await context(); const stocks = await getStocks();
+    for (const quantity of [0, 10]) await expect(repoUretimBitir({ ...ctx,
+      uretilenMiktar: quantity, fireMiktar: 0, birimTipi: 'adet' }, null)).rejects.toThrow('eksik_uretim');
+    expect(await getStocks()).toEqual(stocks);
+    expect((await context()).beklenenSurum).toBe(ctx.beklenenSurum);
+    const [op] = await db.select().from(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.id,ids.emirOp));
+    expect(op.durum).toBe('calisiyor'); expect(Number(op.uretilen_miktar)).toBe(0);
+    expect(await db.select().from(operatorGunlukKayitlari).where(eq(operatorGunlukKayitlari.uretim_emri_id,ids.emir))).toHaveLength(0);
+  });
+  it('624: undo a mistaken start then resume the paused original job', async () => {
+    await secondJob(); await repoUretimBaslat(await context(),null);
+    await repoDuraklat({...await context(), durusNedeniId:ids.durusNedeni,neden:'Ara verildi'},null);
+    await repoUretimBaslat({...await context(ids.kuyruk+'-2'),isDegisimiOnayi:true},null);
+    await repoGeriAl({...await context(ids.kuyruk+'-2'),neden:'Yanlış işe bastım'},null);
+    await repoDevamEt({...await context(),fireMiktar:0,birimTipi:'adet'},null);
+    const [wrong] = await db.select().from(makineKuyrugu).where(eq(makineKuyrugu.id,ids.kuyruk+'-2'));
+    expect(wrong.durum).toBe('bekliyor'); expect(wrong.gercek_baslangic).toBeNull();
+  });
+  it('624: reopening a real completion preserves actual quantities and stock', async () => {
+    await repoUretimBaslat(await context(),null);
+    await repoUretimBitir({...await context(),uretilenMiktar:20,fireMiktar:0,birimTipi:'adet'},null);
+    const stocks = await getStocks();
+    const result = await repoGeriAl({...await context(),neden:'Tamamlama erken seçildi'},null);
+    expect(result.durum).toBe('duraklatildi');expect(await getStocks()).toEqual(stocks);
+    const [op] = await db.select().from(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.id,ids.emirOp));
+    expect(Number(op.uretilen_miktar)).toBe(20);expect(op.gercek_bitis).toBeNull();
+  });
+  it('624: old zero completion reverses only its own assembly with an immutable audit trail', async () => {
+    const time = new Date('2026-11-13T11:17:13Z');
+    await db.update(makineKuyrugu).set({durum:'tamamlandi',gercek_baslangic:time,gercek_bitis:time}).where(eq(makineKuyrugu.id,ids.kuyruk));
+    await db.update(uretimEmriOperasyonlari).set({durum:'tamamlandi',gercek_bitis:time}).where(eq(uretimEmriOperasyonlari.id,ids.emirOp));
+    await db.update(uretimEmirleri).set({durum:'tamamlandi'}).where(eq(uretimEmirleri.id,ids.emir));
+    await db.insert(operatorGunlukKayitlari).values({id:'test-624-zero',uretim_emri_id:ids.emir,emir_operasyon_id:ids.emirOp,makine_id:ids.makine,gunluk_durum:'tamamlandi',ek_uretim_miktari:'0',fire_miktari:'0',net_miktar:'0',birim_tipi:'adet',kayit_tarihi:time});
+    await db.update(urunler).set({stok:'174'}).where(eq(urunler.id,ids.urun));
+    await db.update(urunler).set({stok:'-74'}).where(eq(urunler.id,ids.hammadde));
+    await db.insert(hareketler).values([
+      {id:'test-624-input',urun_id:ids.urun,hareket_tipi:'giris',referans_tipi:'montaj',referans_id:ids.emir,miktar:'174',created_at:time},
+      {id:'test-624-output',urun_id:ids.hammadde,hareket_tipi:'cikis',referans_tipi:'montaj',referans_id:ids.emir,miktar:'174',created_at:time},
+    ]);
+    const ctx = await context();
+    const result = await repoGeriAl({...ctx,neden:'Sıfır üretimle yanlış tamamlama'},null);
+    expect(result.durum).toBe('bekliyor'); expect(result.tersHareketSayisi).toBe(2);
+    expect(await getStocks()).toEqual({[ids.urun]:0,[ids.hammadde]:100});
+    await expect(repoGeriAl({...ctx,neden:'Çift tıklama geri al'},null)).rejects.toThrow('is_degisti_yenileyin');
+    expect((await db.select().from(hareketler).where(eq(hareketler.referans_id,ids.emir)))).toHaveLength(4);
   });
 
   afterEach(async () => {
@@ -287,13 +383,13 @@ describeIntegration("gerçek veri operatör akışı", () => {
 
     const finished = await repoUretimBitir({
       makineKuyrukId: ids.kuyruk,
-      uretilenMiktar: 10,
+      uretilenMiktar: 15,
       fireMiktar: 2,
       birimTipi: "adet",
       notlar: "Operatör gerçek DB bitiş",
     }, null);
     expect(finished.durum).toBe("tamamlandi");
-    expect(finished.stokFarki).toBe(8);
+    expect(finished.stokFarki).toBe(13);
 
     const [emir] = await db
       .select({ durum: uretimEmirleri.durum, uretilenMiktar: uretimEmirleri.uretilen_miktar })
@@ -301,7 +397,7 @@ describeIntegration("gerçek veri operatör akışı", () => {
       .where(eq(uretimEmirleri.id, ids.emir))
       .limit(1);
     expect(emir?.durum).toBe("tamamlandi");
-    expect(Number(emir?.uretilenMiktar ?? 0)).toBe(15);
+    expect(Number(emir?.uretilenMiktar ?? 0)).toBe(20);
 
     const [op] = await db
       .select({
@@ -313,12 +409,12 @@ describeIntegration("gerçek veri operatör akışı", () => {
       .where(eq(uretimEmriOperasyonlari.id, ids.emirOp))
       .limit(1);
     expect(op?.durum).toBe("tamamlandi");
-    expect(Number(op?.uretilenMiktar ?? 0)).toBe(15);
+    expect(Number(op?.uretilenMiktar ?? 0)).toBe(20);
     expect(Number(op?.fireMiktar ?? 0)).toBe(4);
 
     expect(await getStocks()).toEqual({
-      [ids.urun]: 15,
-      [ids.hammadde]: 70,
+      [ids.urun]: 20,
+      [ids.hammadde]: 60,
     });
 
     const hareketTotals = await db
@@ -335,8 +431,8 @@ describeIntegration("gerçek veri operatör akışı", () => {
       hareketTipi: row.hareketTipi,
       toplam: Number(row.toplam),
     })).sort((a, b) => `${a.urunId}-${a.hareketTipi}`.localeCompare(`${b.urunId}-${b.hareketTipi}`))).toEqual([
-      { urunId: ids.hammadde, hareketTipi: "cikis", toplam: 30 },
-      { urunId: ids.urun, hareketTipi: "giris", toplam: 15 },
+      { urunId: ids.hammadde, hareketTipi: "cikis", toplam: 40 },
+      { urunId: ids.urun, hareketTipi: "giris", toplam: 20 },
     ].sort((a, b) => `${a.urunId}-${a.hareketTipi}`.localeCompare(`${b.urunId}-${b.hareketTipi}`)));
 
     const [gunlukSummary] = await db
@@ -353,7 +449,7 @@ describeIntegration("gerçek veri operatör akışı", () => {
         ),
       );
     expect(Number(gunlukSummary?.count ?? 0)).toBe(3);
-    expect(Number(gunlukSummary?.toplamNet ?? 0)).toBe(15);
+    expect(Number(gunlukSummary?.toplamNet ?? 0)).toBe(20);
     expect(Number(gunlukSummary?.toplamFire ?? 0)).toBe(4);
   });
 });

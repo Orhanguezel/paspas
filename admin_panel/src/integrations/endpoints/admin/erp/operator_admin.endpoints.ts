@@ -5,6 +5,7 @@
 
 import { baseApi } from '@/integrations/baseApi';
 import type {
+  QueueActionContext,
   AcikVardiyaDto,
   DevamEtPayload,
   DurusKayitDto,
@@ -46,6 +47,11 @@ export const operatorAdminApi = baseApi.injectEndpoints({
       providesTags: [{ type: 'MakineKuyrugu' as const, id: 'LIST' }],
     }),
 
+    geriAlAdmin: b.mutation<{ success: boolean; durum: string; tersHareketSayisi: number },
+      QueueActionContext & { makineKuyrukId: string; neden: string }>({
+      query: (body) => ({ url: `${BASE}/geri-al`, method: 'POST', body }),
+      invalidatesTags: ['MakineKuyrugu', 'UretimEmirleri', 'Stoklar', 'Hareketler', 'GunlukGirisler', 'SatisSiparisleri', 'Gantt', 'IsYukleri', 'Dashboard'],
+    }),
     // -- Uretim Baslat --
     uretimBaslatAdmin: b.mutation<MakineKuyruguDetayDto, UretimBaslatPayload>({
       query: (body) => ({ url: `${BASE}/baslat`, method: 'POST', body }),
@@ -225,6 +231,7 @@ export const operatorAdminApi = baseApi.injectEndpoints({
 
 export const {
   useListMakineKuyruguAdminQuery,
+  useGeriAlAdminMutation,
   useUretimBaslatAdminMutation,
   useUretimBitirAdminMutation,
   useDuraklatAdminMutation,

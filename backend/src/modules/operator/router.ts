@@ -7,6 +7,7 @@ import {
   listMakineKuyrugu,
   uretimBaslat,
   uretimBitir,
+  geriAl,
   duraklat,
   devamEt,
   vardiyaBasi,
@@ -33,6 +34,8 @@ export async function registerOperator(app: FastifyInstance) {
   app.post(`${BASE}/bitir`, { preHandler: guard }, uretimBitir);
   app.post(`${BASE}/duraklat`, { preHandler: guard }, duraklat);
   app.post(`${BASE}/devam-et`, { preHandler: guard }, devamEt);
+
+  app.post(`${BASE}/geri-al`, { preHandler: guard }, geriAl);
 
   // Vardiya
   app.get(`${BASE}/acik-vardiyalar`, { preHandler: guard }, getAcikVardiyalar);

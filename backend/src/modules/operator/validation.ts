@@ -11,13 +11,26 @@ export const listMakineKuyruguQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).default(0),
 });
 
+const queueContext = {
+  makineId: z.string().min(1),
+  uretimEmriId: z.string().min(1),
+  emirOperasyonId: z.string().min(1).nullable(),
+  beklenenSurum: z.number().int().min(0),
+};
+export type QueueContext = z.infer<z.ZodObject<typeof queueContext>>;
+// Repository callers inside the backend may omit HTTP concurrency context.
+export type InternalAction<T> = Omit<T, keyof QueueContext> & Partial<QueueContext>;
+
 // -- Uretim baslat (ilk siradaki isi baslat) --
 export const uretimBaslatBodySchema = z.object({
+  isDegisimiOnayi: z.boolean().optional(),
+  ...queueContext,
   makineKuyrukId: z.string().min(1),
 });
 
 // -- Uretim bitir (uretilen + fire gir) --
 export const uretimBitirBodySchema = z.object({
+  ...queueContext,
   makineKuyrukId: z.string().min(1),
   vardiyaKayitId: z.string().min(1).optional(),
   uretilenMiktar: z.coerce.number().min(0),
@@ -28,6 +41,7 @@ export const uretimBitirBodySchema = z.object({
 
 // -- Duraklat --
 export const duraklatBodySchema = z.object({
+  ...queueContext,
   makineKuyrukId: z.string().min(1),
   vardiyaKayitId: z.string().min(1).optional(),
   durusNedeniId: z.string().min(1),
@@ -37,6 +51,7 @@ export const duraklatBodySchema = z.object({
 
 // -- Devam et --
 export const devamEtBodySchema = z.object({
+  ...queueContext,
   makineKuyrukId: z.string().min(1),
   vardiyaKayitId: z.string().min(1).optional(),
   uretilenMiktar: z.coerce.number().min(0).optional(),
@@ -44,6 +59,13 @@ export const devamEtBodySchema = z.object({
   birimTipi: z.enum(['adet', 'takim']).default('adet'),
   notlar: z.string().trim().max(500).optional(),
 });
+
+export const geriAlBodySchema = z.object({
+  ...queueContext,
+  makineKuyrukId: z.string().min(1),
+  neden: z.string().trim().min(5).max(500),
+});
+export type GeriAlBody = z.infer<typeof geriAlBodySchema>;
 
 // -- Vardiya basi / sonu --
 export const vardiyaBasiBodySchema = z.object({
@@ -62,6 +84,8 @@ export const vardiyaSonuBodySchema = z.object({
 });
 
 export const gunlukUretimBodySchema = z.object({
+  ...queueContext,
+  makineKuyrukId: z.string().min(1),
   makineId: z.string().min(1),
   vardiyaKayitId: z.string().min(1).optional(),
   vardiyaTipi: z.enum(['gunduz', 'gece']).optional(),

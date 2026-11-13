@@ -259,6 +259,18 @@ describeIntegration("tryMontajForUretimEmri — montaj akışı", () => {
     await cleanup();
   });
 
+  it("624: montaj caller transaction rollback restores stock, movements and order", async () => {
+    await seedWithStocks({ sagStok: "10.0000", solStok: "20.0000" });
+    const before = await getStokAndDurum();
+    await expect(db.transaction(async tx => {
+      const result = await tryMontajForUretimEmri(ids.uretimSol, null, tx);
+      expect(result?.uretilenMiktar).toBe(10);
+      throw new Error('rollback-624');
+    })).rejects.toThrow('rollback-624');
+    expect(await getStokAndDurum()).toEqual(before);
+    expect(await db.select().from(hareketler).where(eq(hareketler.referans_id, ids.uretimSol))).toHaveLength(0);
+  });
+
   it("yeterli stokla montaj: asıl ürün stoğu artar, OYM stokları düşer, hareketler yazılır, emir tamamlanır", async () => {
     // Setup: sağ stoğu 10, sol stoğu 20 (her ikisi de yeterli)
     await seedWithStocks({ sagStok: "10.0000", solStok: "20.0000" });

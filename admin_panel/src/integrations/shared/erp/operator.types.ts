@@ -7,6 +7,7 @@ import type { MiktarHesabi } from './uretim-miktar.types';
 // -- Makine Kuyrugu Detay DTO (backend MakineKuyruguDetayDto) --
 
 export interface MakineKuyruguDetayDto {
+  islemSurumu: number;
   id: string;
   stokFarki?: number;
   makineId: string;
@@ -64,13 +65,20 @@ export interface AcikVardiyaDto {
   sonVardiyalar: Array<{ id: string; vardiyaTipi: string; baslangic: string; bitis: string | null }>;
 }
 
+export interface QueueActionContext {
+  makineId: string;
+  uretimEmriId: string;
+  emirOperasyonId: string | null;
+  beklenenSurum: number;
+}
 // -- Payloads --
 
-export interface UretimBaslatPayload {
+export interface UretimBaslatPayload extends QueueActionContext {
+  isDegisimiOnayi?: boolean;
   makineKuyrukId: string;
 }
 
-export interface UretimBitirPayload {
+export interface UretimBitirPayload extends QueueActionContext {
   makineKuyrukId: string;
   vardiyaKayitId?: string;
   uretilenMiktar: number;
@@ -79,7 +87,7 @@ export interface UretimBitirPayload {
   notlar?: string;
 }
 
-export interface DuraklatPayload {
+export interface DuraklatPayload extends QueueActionContext {
   makineKuyrukId: string;
   vardiyaKayitId?: string;
   durusNedeniId: string;
@@ -87,7 +95,7 @@ export interface DuraklatPayload {
   anlikUretimMiktari?: number;
 }
 
-export interface DevamEtPayload {
+export interface DevamEtPayload extends QueueActionContext {
   makineKuyrukId: string;
   vardiyaKayitId?: string;
   uretilenMiktar?: number;
@@ -111,7 +119,8 @@ export interface VardiyaSonuPayload {
   notlar?: string;
 }
 
-export interface GunlukUretimPayload {
+export interface GunlukUretimPayload extends QueueActionContext {
+  makineKuyrukId: string;
   makineId: string;
   vardiyaKayitId?: string;
   vardiyaTipi?: 'gunduz' | 'gece';
@@ -255,6 +264,7 @@ export function normalizeMakineKuyrugu(raw: unknown): MakineKuyruguDetayDto {
   const r = isRecord(raw) ? raw : {};
   return {
     id: toStr(r.id),
+    islemSurumu: toNum(r.islemSurumu),
     makineId: toStr(r.makineId),
     makineKod: toStr(r.makineKod),
     makineAd: toStr(r.makineAd),

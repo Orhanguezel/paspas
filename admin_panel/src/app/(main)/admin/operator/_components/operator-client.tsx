@@ -5,7 +5,7 @@ import { QueueEstimate } from '@/components/queue-estimate';
 // Paspas ERP — Operatör Ekranı (makine-merkezli V2, 2 sekmeli)
 // =============================================================
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { Clock, Pause, RefreshCcw, RotateCcw, Square } from "lucide-react";
 import { toast } from "sonner";
@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useLocaleContext } from "@/i18n/LocaleProvider";
 import {
+  useGeriAlAdminMutation,
   useDevamEtAdminMutation,
   useDuraklatAdminMutation,
   useGunlukUretimAdminMutation,
@@ -78,6 +79,25 @@ function formatQuantity(value: number): string {
   return value.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
 }
 
+function queueContext(job: MakineKuyruguDetayDto) {
+  return { makineId: job.makineId, uretimEmriId: job.uretimEmriId,
+    emirOperasyonId: job.emirOperasyonId, beklenenSurum: job.islemSurumu };
+}
+function actionError(error: unknown) {
+  const code = (error as { data?: { error?: { message?: string } } })?.data?.error?.message;
+  const messages: Record<string, string> = {
+    is_degisti_yenileyin: 'İş durumu değişmiş. Ekran yenilendi; işi tekrar kontrol edin.',
+    siradaki_is_degisti: 'Önce duraklatılan işe devam edin veya farklı işe geçişi açıkça onaylayın.',
+    makine_planli_kapali: 'Makine planlı kapalı aralıkta.',
+    makine_bugun_calismiyor: 'Bu makine için bugün çalışma planı tanımlanmamış.',
+    makinede_aktif_is_var: 'Makinede çalışan başka bir iş var. Önce onu duraklatın veya yanlış başlangıcı geri alın.',
+    eksik_uretim_gunluk_giris_veya_duraklat: 'Hedef üretim tamamlanmadı. Günlük Üretim ile miktarı kaydedin; ara vermek için Duraklat kullanın.',
+    uretim_var_duraklat_kullanin: 'Bu işte üretim kaydı var. Ara vermek için Duraklat kullanın.',
+    stok_hareketleri_inceleme_gerektiriyor: 'Bağlı stok hareketleri inceleme gerektiriyor; geri alma uygulanmadı.',
+    stok_geri_alma_yetersiz: 'Oluşan mamul stokta yeterli değil. Geri alma uygulanmadı.',
+  };
+  return messages[code ?? ''] ?? 'İşlem uygulanamadı. Ekranı yenileyip iş durumunu kontrol edin.';
+}
 function progressTarget(job: MakineKuyruguDetayDto): number {
   return job.montaj && job.planlananTakimMiktar != null
     ? job.planlananTakimMiktar
@@ -163,6 +183,13 @@ function MakineKuyruguTab() {
   const { data, isLoading, isFetching, refetch } = useListMakineKuyruguAdminQuery({ limit: 500 }, { pollingInterval: 30_000, refetchOnFocus: true });
   const { data: vardiyaData } = useGetAcikVardiyalarAdminQuery();
   const { data: aktifKalipDegisimleri } = useListAktifKalipDegisimleriAdminQuery();
+  const [geriAl] = useGeriAlAdminMutation();
+  const actionLock = useRef(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [undoing, setUndoing] = useState<MakineKuyruguDetayDto | null>(null);
+  const [undoNeden, setUndoNeden] = useState("");
+  const [showCompleted, setShowCompleted] = useState(false);
+  const [switching, setSwitching] = useState<MakineKuyruguDetayDto | null>(null);
   const [baslat] = useUretimBaslatAdminMutation();
   const [bitir] = useUretimBitirAdminMutation();
   const [duraklat] = useDuraklatAdminMutation();
@@ -215,7 +242,7 @@ function MakineKuyruguTab() {
     (vardiyaData ?? []).map((machine) => [machine.makineId, []]),
   );
   for (const item of items) {
-    if (item.durum === "tamamlandi") continue;
+    if (!["calisiyor", "duraklatildi", "bekliyor"].includes(item.durum)) continue;
     const key = item.makineId;
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key)?.push(item);
@@ -226,31 +253,26 @@ function MakineKuyruguTab() {
     return Math.min(100, Math.round((produced / planned) * 100));
   }
 
-  async function handleBaslat(item: MakineKuyruguDetayDto) {
+  async function handleBaslat(item: MakineKuyruguDetayDto, isDegisimiOnayi = false) {
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
     try {
-      await baslat({ makineKuyrukId: item.id }).unwrap();
+      await baslat({ makineKuyrukId: item.id, ...queueContext(item), isDegisimiOnayi }).unwrap();
+      setSwitching(null);
       toast.success(t("admin.erp.operator.started"));
-    } catch (error: unknown) {
-      const message =
-        typeof error === "object" && error && "data" in error
-          ? (error as { data?: { error?: { message?: string } } }).data?.error?.message
-          : undefined;
-      const detail =
-        typeof error === "object" && error && "data" in error
-          ? (error as { data?: { error?: { detail?: string } } }).data?.error?.detail
-          : undefined;
-      if (message === "makine_bugun_calismiyor") {
-        toast.error("Bu makine için bugün çalışma planı tanımlanmamış.");
-      } else if (message === "makine_planli_kapali") {
-        toast.error(detail ?? "Makine planlı kapalı aralıkta.");
-      } else if (message === "makinede_aktif_is_var") {
-        toast.error("Bu makinede zaten çalışan bir iş var.");
-      } else if (message === "sadece_bekliyor_baslatilabilir") {
-        toast.error("Sadece bekleyen işler başlatılabilir.");
-      } else {
-        toast.error(t("admin.erp.common.operationFailed"));
-      }
-    }
+    } catch (error) { toast.error(actionError(error)); await refetch(); }
+    finally { actionLock.current = false; setActionBusy(false); }
+  }
+
+  async function confirmUndo() {
+    if (!undoing || undoNeden.trim().length < 5 || actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
+    try {
+      const result = await geriAl({ makineKuyrukId: undoing.id, ...queueContext(undoing), neden: undoNeden.trim() }).unwrap();
+      toast.success(result.durum === 'bekliyor' ? 'İş bekleyen sıraya geri alındı.' : 'İş yeniden açıldı. Kayıtlı miktarlar korundu.');
+      setUndoing(null);
+    } catch (error) { toast.error(actionError(error)); await refetch(); }
+    finally { actionLock.current = false; setActionBusy(false); }
   }
 
   async function handleKalipDegisimBaslat(makineId: string, makineKuyrukId?: string) {
@@ -289,23 +311,26 @@ function MakineKuyruguTab() {
 
   async function confirmResume() {
     if (!resuming) return;
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
     try {
       await devamEt({
         makineKuyrukId: resuming.id,
+        ...queueContext(resuming),
         vardiyaKayitId: resumeVardiya?.vardiyaId,
         notlar: resumeNotlar.trim() || undefined,
       }).unwrap();
       toast.success(t("admin.erp.operator.resumed"));
       setResuming(null);
-    } catch {
-      toast.error(t("admin.erp.common.operationFailed"));
-    }
+    } catch (error) {
+      toast.error(actionError(error)); await refetch();
+    } finally { actionLock.current = false; setActionBusy(false); }
   }
 
   function openFinish(item: MakineKuyruguDetayDto) {
     // Takım olarak izlenen emirde bu alan son ek üretimdir; planı otomatik
     // doldurmak önceki günlük kayıtların üzerine yanlışlıkla ekler.
-    setUretilenMiktar(item.planlananTakimMiktar == null ? String(item.planlananMiktar) : "");
+    setUretilenMiktar("");
     setFireMiktar("0");
     setNotlar("");
     setFinishVardiya(null);
@@ -314,7 +339,7 @@ function MakineKuyruguTab() {
 
   async function confirmFinish() {
     if (!finishing) return;
-    if (finishing.planlananTakimMiktar != null && !uretilenMiktar.trim()) {
+    if (!uretilenMiktar.trim()) {
       toast.error("Bu vardiyada ek üretilen takım sayısını girin.");
       return;
     }
@@ -324,9 +349,16 @@ function MakineKuyruguTab() {
       toast.error(t("admin.erp.operator.invalidQuantity"));
       return;
     }
+    if (!Number.isFinite(f) || f < 0 || f > u || (finishing.oncekiUretimToplam ?? 0) - (finishing.oncekiFireToplam ?? 0) + u - f + 0.0001 < progressTarget(finishing)) {
+      toast.error('Hedef üretim tamamlanmadı. Günlük Üretim ile kayıt girin; ara vermek için Duraklat kullanın.');
+      return;
+    }
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
     try {
       const result = await bitir({
         makineKuyrukId: finishing.id,
+        ...queueContext(finishing),
         vardiyaKayitId: finishVardiya?.vardiyaId,
         uretilenMiktar: u,
         fireMiktar: f,
@@ -341,9 +373,9 @@ function MakineKuyruguTab() {
         toast.info(`Stok düzeltmesi uygulandı: ${farkStr} adet (ölçüm farkı giderildi)`);
       }
       setFinishing(null);
-    } catch {
-      toast.error(t("admin.erp.common.operationFailed"));
-    }
+    } catch (error) {
+      toast.error(actionError(error)); await refetch();
+    } finally { actionLock.current = false; setActionBusy(false); }
   }
 
   function openDailyEntry(item: MakineKuyruguDetayDto) {
@@ -362,9 +394,12 @@ function MakineKuyruguTab() {
       toast.error("Günlük üretim miktarı sıfırdan büyük olmalı.");
       return;
     }
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
     try {
       await gunlukUretimGir({
-        makineId: dailyEntry.makineId,
+        ...queueContext(dailyEntry),
+        makineKuyrukId: dailyEntry.id,
         vardiyaKayitId: dailyVardiya?.vardiyaId,
         uretilenMiktar: u,
         fireMiktar: f,
@@ -385,7 +420,7 @@ function MakineKuyruguTab() {
       } else {
         toast.error(t("admin.erp.common.operationFailed"));
       }
-    }
+    } finally { actionLock.current = false; setActionBusy(false); }
   }
 
   function openPause(item: MakineKuyruguDetayDto) {
@@ -402,9 +437,12 @@ function MakineKuyruguTab() {
       return;
     }
     const uretim = parseFloat(pauseUretimMiktari || "0");
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
     try {
       await duraklat({
         makineKuyrukId: pausing.id,
+        ...queueContext(pausing),
         durusNedeniId: pauseNedenId,
         neden: pauseNeden.trim() || durusNedenleri.find((d) => d.id === pauseNedenId)?.ad || "",
         anlikUretimMiktari: uretim > 0 ? uretim : undefined,
@@ -412,14 +450,15 @@ function MakineKuyruguTab() {
       }).unwrap();
       toast.success(t("admin.erp.operator.paused"));
       setPausing(null);
-    } catch {
-      toast.error(t("admin.erp.common.operationFailed"));
-    }
+    } catch (error) {
+      toast.error(actionError(error)); await refetch();
+    } finally { actionLock.current = false; setActionBusy(false); }
   }
 
   return (
     <>
       <VardiyaPanel />
+      <fieldset disabled={actionBusy} className="min-w-0 space-y-6">
 
       {!isLoading && grouped.size === 0 && (
         <div className="py-24 text-center">
@@ -433,7 +472,7 @@ function MakineKuyruguTab() {
           {Array.from(grouped.entries()).map(([makineId, jobs]) => {
             const first = jobs[0];
             const machine = vardiyaByMakine.get(makineId);
-            const activeJob = jobs.find((j) => j.durum === "calisiyor");
+            const activeJob = jobs.find((j) => j.durum === "calisiyor") ?? jobs.filter(j => j.durum === "duraklatildi").sort((a, b) => a.sira - b.sira)[0];
             const firstBekleyenId = jobs.filter((j) => j.durum === "bekliyor").sort((a, b) => a.sira - b.sira)[0]?.id ?? null;
             const firstBekleyenJob = jobs.find((j) => j.id === firstBekleyenId);
             const aktifKalip = aktifKalipByMakine.get(makineId);
@@ -441,7 +480,7 @@ function MakineKuyruguTab() {
             const planliKapaliText = planliKapali
               ? `${planliKapali.makineKapaliAciklama ?? "Planlı kapalı"}${planliKapali.makineKapaliBitisTarih ? ` - ${planliKapali.makineKapaliBitisTarih} tarihine kadar` : ""}`
               : null;
-            const remainingJobs = jobs.filter(j => j.id !== activeJob?.id && j.durum !== "tamamlandi");
+            const remainingJobs = jobs.filter(j => j.id !== activeJob?.id).sort((a, b) => a.sira - b.sira);
 
             return (
               <div key={makineId} className="min-w-0 space-y-4">
@@ -509,6 +548,9 @@ function MakineKuyruguTab() {
                           >
                             Reçete Detayı
                           </Button>
+                          <Button variant="outline" disabled={actionBusy} className="min-h-12 whitespace-normal" onClick={() => { setUndoNeden(""); setUndoing(activeJob); }}>
+                            Yanlış başlangıcı geri al
+                          </Button>
                           {activeJob.durum === "calisiyor" && (
                             <>
                               <Button 
@@ -543,7 +585,7 @@ function MakineKuyruguTab() {
                                 onClick={() => openResume(activeJob)}
                               >
                                 <RotateCcw className="size-10" />
-                                DEVAM ET
+                                DEVAM ET · {activeJob.emirNo}
                               </Button>
                               <Button
                                 variant="outline"
@@ -618,7 +660,7 @@ function MakineKuyruguTab() {
                       </div>
                       <div className="grid gap-2 pb-4 sm:gap-4 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]">
                         {remainingJobs.map((job) => {
-                          const canResume = job.durum === "duraklatildi" && !activeJob && !aktifKalip;
+                          const canResume = job.durum === "duraklatildi" && activeJob?.durum !== "calisiyor" && !aktifKalip;
                           const canStart = job.durum === "bekliyor" && !activeJob && !aktifKalip && !job.makinePlanliKapali && job.id === firstBekleyenId;
                           return (
                             <Fragment key={job.id}>
@@ -636,10 +678,10 @@ function MakineKuyruguTab() {
                               <Button
                                 size="sm"
                                 className="h-8 shrink-0 rounded-lg px-3 text-xs font-bold"
-                                disabled={!canStart && !canResume}
-                                onClick={() => canResume ? openResume(job) : handleBaslat(job)}
+                                disabled={actionBusy || (!canStart && !canResume && activeJob?.durum !== "duraklatildi")}
+                                onClick={() => canResume ? openResume(job) : canStart ? handleBaslat(job) : setSwitching(job)}
                               >
-                                {canResume ? 'Devam Et' : canStart ? 'Başlat' : 'Sırada'}
+                                {canResume ? 'Devam Et' : canStart ? 'Başlat' : activeJob?.durum === 'duraklatildi' ? 'Bu işe geç' : 'Sırada'}
                               </Button>
                             </div>
                             <Card className={`hidden w-full border-2 transition-all sm:block ${canStart ? 'border-primary/30 ring-2 ring-primary ring-offset-4' : 'opacity-80'}`}>
@@ -659,8 +701,8 @@ function MakineKuyruguTab() {
                                 <p className="mb-3 truncate text-xs text-muted-foreground sm:mb-4">{getJobSubtitle(job)}</p>
                                 <Button 
                                   className="h-9 w-full rounded-xl font-bold sm:h-10" 
-                                  disabled={!canStart && !canResume}
-                                  onClick={() => canResume ? openResume(job) : handleBaslat(job)}
+                                  disabled={actionBusy || (!canStart && !canResume && activeJob?.durum !== "duraklatildi")}
+                                  onClick={() => canResume ? openResume(job) : canStart ? handleBaslat(job) : setSwitching(job)}
                                 >
                                   {canResume ? 'DEVAM ET' : canStart ? 'BAŞLAT' : 'SIRADA'}
                                 </Button>
@@ -686,10 +728,32 @@ function MakineKuyruguTab() {
         </div>
       )}
 
+      </fieldset>
+      <Button variant="outline" onClick={() => setShowCompleted(!showCompleted)}>Tamamlanan işleri {showCompleted ? 'gizle' : 'göster / geri al'}</Button>
+      {showCompleted && <div className="space-y-2">{items.filter(j => j.durum === 'tamamlandi').map(job => (
+        <div key={job.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3">
+          <span>{job.makineAd} · {job.emirNo} · {getJobTitle(job)}</span>
+          <Button variant="outline" disabled={actionBusy} onClick={() => { setUndoNeden(''); setUndoing(job); }}>Tamamlamayı geri al</Button>
+        </div>
+      ))}</div>}
+      <Sheet open={!!undoing} onOpenChange={open => { if (!open && !actionBusy) setUndoing(null); }}>
+        <SheetContent className="overflow-y-auto"><SheetHeader><SheetTitle>İşlemi geri al · {undoing?.emirNo}</SheetTitle></SheetHeader>
+          <div className="space-y-4 py-6"><p>{undoing && getJobTitle(undoing)} · {undoing?.makineAd}</p>
+          <p className="text-sm">Üretimsiz iş bekleyen sıraya döner; hatalı başlangıç/bitiş saatleri temizlenir, geçmiş denetim kaydında korunur. Kayıtlı üretim varsa tamamlanan iş duraklatılmış olarak açılır ve miktarlar korunur. Sıfır üretimle hatalı kapanışın oluşturduğu montaj hareketleri, güvenli kontrollerden sonra ters kayıtla düzeltilir.</p>
+          <Label>Geri alma nedeni</Label><Textarea value={undoNeden} onChange={e => setUndoNeden(e.target.value)} />
+          <Button disabled={actionBusy || undoNeden.trim().length < 5} onClick={confirmUndo}>Geri almayı onayla</Button></div>
+        </SheetContent>
+      </Sheet>
+      <Sheet open={!!switching} onOpenChange={open => { if (!open && !actionBusy) setSwitching(null); }}>
+        <SheetContent><SheetHeader><SheetTitle>Farklı işe geçişi onayla</SheetTitle></SheetHeader>
+          <div className="space-y-4 py-6"><p>Duraklatılmış iş duraklatılmış kalacak. Başlatılacak iş: {switching?.emirNo} · {switching && getJobTitle(switching)} · {switching?.makineAd}</p>
+          <Button disabled={actionBusy} onClick={() => switching && handleBaslat(switching, true)}>Bu işi başlatmayı onayla</Button></div>
+        </SheetContent>
+      </Sheet>
       <Sheet open={!!finishing} onOpenChange={(v) => !v && setFinishing(null)}>
         <SheetContent side="right" className="h-dvh w-full max-w-full overflow-y-auto p-0 sm:h-auto sm:max-w-2xl">
           <SheetHeader className="border-b px-4 py-4">
-            <SheetTitle>{t("admin.erp.operator.finishTitle")}</SheetTitle>
+            <SheetTitle>Emri tamamla · {finishing?.emirNo}</SheetTitle>
           </SheetHeader>
           <div className="space-y-4 px-4 py-4">
             <p className="text-sm text-muted-foreground">
@@ -732,7 +796,7 @@ function MakineKuyruguTab() {
             <Button variant="outline" className="h-12 rounded-xl text-base font-semibold" onClick={() => setFinishing(null)}>
               {t("admin.common.cancel")}
             </Button>
-            <Button className="h-12 rounded-xl text-base font-bold" onClick={confirmFinish}>{t("admin.common.save")}</Button>
+            <Button className="h-12 rounded-xl text-base font-bold" disabled={actionBusy} onClick={confirmFinish}>{t("admin.common.save")}</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>
@@ -794,7 +858,7 @@ function MakineKuyruguTab() {
             <Button variant="outline" className="h-12 rounded-xl text-base font-semibold" onClick={() => setDailyEntry(null)}>
               {t("admin.common.cancel")}
             </Button>
-            <Button className="h-12 rounded-xl text-base font-bold" onClick={confirmDailyEntry}>Günlük Üretimi Kaydet</Button>
+            <Button className="h-12 rounded-xl text-base font-bold" disabled={actionBusy} onClick={confirmDailyEntry}>Günlük Üretimi Kaydet</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>
@@ -803,7 +867,7 @@ function MakineKuyruguTab() {
       <Sheet open={!!pausing} onOpenChange={(v) => !v && setPausing(null)}>
         <SheetContent side="right" className="h-dvh w-full max-w-full overflow-y-auto p-0 sm:h-auto sm:max-w-2xl">
           <SheetHeader className="border-b px-4 py-4">
-            <SheetTitle>{t("admin.erp.operator.pauseTitle")}</SheetTitle>
+            <SheetTitle>Duraklat · {pausing?.emirNo}</SheetTitle>
           </SheetHeader>
           <div className="space-y-4 px-4 py-4">
             <p className="text-sm text-muted-foreground">
@@ -850,7 +914,7 @@ function MakineKuyruguTab() {
             <Button variant="outline" className="h-12 rounded-xl text-base font-semibold" onClick={() => setPausing(null)}>
               {t("admin.common.cancel")}
             </Button>
-            <Button className="h-12 rounded-xl text-base font-bold" onClick={confirmPause} disabled={!pauseNedenId}>{t("admin.erp.operator.pauseConfirm")}</Button>
+            <Button className="h-12 rounded-xl text-base font-bold" onClick={confirmPause} disabled={actionBusy || !pauseNedenId}>{t("admin.erp.operator.pauseConfirm")}</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>
@@ -859,7 +923,7 @@ function MakineKuyruguTab() {
       <Sheet open={!!resuming} onOpenChange={(v) => !v && setResuming(null)}>
         <SheetContent side="right" className="h-dvh w-full max-w-full p-0 sm:h-auto sm:max-w-2xl">
           <SheetHeader className="border-b px-4 py-4">
-            <SheetTitle>{t("admin.erp.operator.resumeTitle")}</SheetTitle>
+            <SheetTitle>Devam et · {resuming?.emirNo}</SheetTitle>
           </SheetHeader>
           <div className="space-y-4 px-4 py-4">
             <p className="text-sm text-muted-foreground">
@@ -880,7 +944,7 @@ function MakineKuyruguTab() {
             <Button variant="outline" onClick={() => setResuming(null)}>
               {t("admin.common.cancel")}
             </Button>
-            <Button onClick={confirmResume}>
+            <Button disabled={actionBusy} onClick={confirmResume}>
               <RotateCcw className="mr-1 size-4" />
               {t("admin.erp.operator.resumeConfirm")}
             </Button>
