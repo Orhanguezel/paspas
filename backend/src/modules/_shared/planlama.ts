@@ -425,8 +425,9 @@ export async function recalcMakineKuyrukTarihleri(makineId: string, conn: TxOrDb
   // 4. Cursor: simdiki zaman, is basina ayarla
   let cursor = skipToNextWorkingDay(new Date(), makineId, config, holidays, weekendPlans);
 
+  // Preserve the ordinary-machine path: paused jobs were not part of its writeback.
   // 5. Her is icin tarih hesapla
-  for (const item of items) {
+  for (const item of items.filter((row) => row.durum !== 'duraklatildi')) {
     const totalDk = Number(item.hazirlikSuresiDk ?? 0) + Number(item.planlananSureDk ?? 0);
 
     let baslangic: Date;
