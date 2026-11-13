@@ -70,7 +70,7 @@ async function loadHolidays(conn: TxOrDb = db): Promise<HolidaySet> {
   return set;
 }
 
-async function loadWeekendPlans(conn: TxOrDb = db): Promise<WeekendPlanMap> {
+export async function loadWeekendPlans(conn: TxOrDb = db): Promise<WeekendPlanMap> {
   const rows = await conn
     .select({
       haftaBaslangic: haftaSonuPlanlari.hafta_baslangic,
@@ -83,7 +83,7 @@ async function loadWeekendPlans(conn: TxOrDb = db): Promise<WeekendPlanMap> {
   const map = new Map<string, Set<string>>();
 
   for (const row of rows) {
-    if (!row.haftaBaslangic || !row.makineId) continue;
+    if (!row.haftaBaslangic) continue;
 
     const baseTarih = row.haftaBaslangic instanceof Date
       ? row.haftaBaslangic
@@ -112,13 +112,13 @@ async function loadWeekendPlans(conn: TxOrDb = db): Promise<WeekendPlanMap> {
     if (row.cumartesiCalisir === 1) {
       const cumartesiKey = toDateKey(cumartesiDate);
       if (!map.has(cumartesiKey)) map.set(cumartesiKey, new Set());
-      map.get(cumartesiKey)!.add(row.makineId);
+      map.get(cumartesiKey)!.add(row.makineId ?? '*');
     }
 
     if (row.pazarCalisir === 1) {
       const pazarKey = toDateKey(pazarDate);
       if (!map.has(pazarKey)) map.set(pazarKey, new Set());
-      map.get(pazarKey)!.add(row.makineId);
+      map.get(pazarKey)!.add(row.makineId ?? '*');
     }
   }
 
@@ -153,7 +153,7 @@ export function isWorkingDay(
 
   // Hafta sonu: override plani var mi?
   const makineler = weekendPlans.get(dateStr);
-  if (makineler && makineler.has(makineId)) return true;
+  if (makineler && (makineler.has(makineId) || makineler.has('*'))) return true;
 
   return false;
 }

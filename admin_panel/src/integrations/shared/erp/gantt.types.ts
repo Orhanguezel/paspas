@@ -20,6 +20,10 @@ export interface GanttBarDto {
   baslangicTarihi: string | null;
   bitisTarihi: string | null;
   segmentler: Array<{ baslangicTarihi: string; bitisTarihi: string }>;
+  tahminiBaslangic?: string | null;
+  tahminiBitis?: string | null;
+  tahminAciklama?: string;
+  sureAsildi?: boolean;
   planlananBaslangicTarihi: string | null;
   planlananBitisTarihi: string | null;
   terminTarihi: string | null;
@@ -96,6 +100,10 @@ export function normalizeGanttBar(raw: unknown): GanttBarDto {
         };
       }).filter((segment) => segment.baslangicTarihi && segment.bitisTarihi)
       : [],
+    tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,
+    tahminiBitis: r.tahminiBitis != null ? toStr(r.tahminiBitis) : null,
+    tahminAciklama: r.tahminAciklama != null ? toStr(r.tahminAciklama) : undefined,
+    sureAsildi: r.sureAsildi === true,
     planlananBaslangicTarihi: r.planlananBaslangicTarihi != null ? toStr(r.planlananBaslangicTarihi) : null,
     planlananBitisTarihi: r.planlananBitisTarihi != null ? toStr(r.planlananBitisTarihi) : null,
     terminTarihi: r.terminTarihi != null ? toStr(r.terminTarihi) : null,

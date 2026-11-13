@@ -1,4 +1,5 @@
 'use client';
+import { QueueEstimate } from '@/components/queue-estimate';
 
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, RefreshCcw } from 'lucide-react';
@@ -37,10 +38,11 @@ export default function GanttClient() {
   const [hovered, setHovered] = useState<GanttBarDto | null>(null);
   const [pinned, setPinned] = useState<GanttBarDto | null>(null);
   const rangeEnd = addDays(anchor, range);
-  const { data, isLoading, isFetching, refetch } = useListGanttAdminQuery({ baslangic: iso(anchor), bitis: iso(addDays(rangeEnd, -1)) });
+  const { data, isLoading, isFetching, refetch } = useListGanttAdminQuery({ baslangic: iso(anchor), bitis: iso(addDays(rangeEnd, -1)) }, { pollingInterval: 30_000, refetchOnFocus: true });
   const groups = (data?.items ?? []).filter((group) => group.items.length > 0);
   const allItems = groups.flatMap((group) => group.items);
-  const detail = pinned ?? hovered ?? allItems[0] ?? null;
+  const selected = pinned ?? hovered;
+  const detail = allItems.find(item => item.kuyrukId === selected?.kuyrukId) ?? allItems[0] ?? null;
   const ticks = useMemo(() => {
     const values: Array<{ at: Date; label: string }> = [];
     const stepHours = range === 1 ? 3 : range === 3 ? 6 : 24;
@@ -74,7 +76,7 @@ export default function GanttClient() {
       {isLoading ? <div className="p-8 text-center text-sm text-muted-foreground">Plan yükleniyor…</div> : groups.length === 0 ? <div className="p-8 text-center text-sm text-muted-foreground">Bu tarih aralığında planlanmış iş yok.</div> : groups.map((group) => <div key={group.makineId}>
         <div className="sticky left-0 z-20 border-b bg-slate-50 px-3 py-2 text-sm font-semibold">{group.makineKod} — {group.makineAd}<span className="ml-2 font-normal text-muted-foreground">{group.items.length} iş</span></div>
         {group.items.map((item) => { const start = asDate(item.baslangicTarihi); const end = asDate(item.bitisTarihi); const rect = start && end ? clipped(start, end, anchor, rangeEnd) : null; const style = STATUS[item.durum] ?? STATUS.bekliyor; return <div key={item.kuyrukId} className="grid border-b" style={{ gridTemplateColumns: `250px minmax(${minTimelineWidth}px,1fr)` }}>
-          <button className={`sticky left-0 z-20 border-r bg-background p-3 text-left hover:bg-muted/60 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary ${detail?.kuyrukId === item.kuyrukId ? 'bg-primary/5' : ''}`} onMouseEnter={() => !pinned && setHovered(item)} onFocus={() => !pinned && setHovered(item)} onClick={() => setPinned((current) => current?.kuyrukId === item.kuyrukId ? null : item)}><span className="block truncate font-medium">{item.urunAd ?? item.operasyonAdi ?? 'Üretim işi'}</span><span className="block text-xs text-muted-foreground">{item.emirNo} · {item.planlananMiktar.toLocaleString('tr-TR')} adet</span></button>
+          <button className={`sticky left-0 z-20 border-r bg-background p-3 text-left hover:bg-muted/60 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary ${detail?.kuyrukId === item.kuyrukId ? 'bg-primary/5' : ''}`} onMouseEnter={() => !pinned && setHovered(item)} onFocus={() => !pinned && setHovered(item)} onClick={() => setPinned((current) => current?.kuyrukId === item.kuyrukId ? null : item)}><span className="block truncate font-medium">{item.urunAd ?? item.operasyonAdi ?? 'Üretim işi'}</span><span className="block text-xs text-muted-foreground">{item.emirNo} · {item.planlananMiktar.toLocaleString('tr-TR')} adet</span>{item.sureAsildi && <span className="block text-xs text-amber-700">Planlanan süre aşıldı</span>}{item.tahminAciklama && !item.tahminiBitis && <span className="block text-xs text-amber-700">Bitiş belirsiz</span>}</button>
           <div className="relative h-[66px] overflow-hidden bg-white">{ticks.map((tick) => <span key={tick.at.toISOString()} className="absolute inset-y-0 border-l border-slate-100" style={{ left: `${pct(tick.at, anchor, rangeEnd)}%` }} />)}
             {group.blocks.map((block) => { const blockStart = asDate(block.baslangicTarihi); const blockEnd = asDate(block.bitisTarihi); const blockRect = blockStart && blockEnd ? clipped(blockStart, blockEnd, anchor, rangeEnd) : null; return blockRect ? <span key={block.id} aria-label={block.etiket} className={`absolute inset-y-0 ${blockClass(block)}`} style={{ left: `${blockRect.left}%`, width: `${blockRect.width}%` }} /> : null; })}
             {rect && <button aria-label={`${item.emirNo} ${style.label}`} className={`absolute top-4 h-9 overflow-hidden rounded-md border px-2 text-left text-xs font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-primary ${style.className} ${detail?.kuyrukId === item.kuyrukId ? 'ring-2 ring-primary' : ''}`} style={{ left: `${rect.left}%`, width: `${rect.width}%`, minWidth: 8 }} onMouseEnter={() => !pinned && setHovered(item)} onFocus={() => !pinned && setHovered(item)} onClick={() => setPinned((current) => current?.kuyrukId === item.kuyrukId ? null : item)}><span className="block truncate">{rect.before ? '◀ ' : ''}{style.label} · {item.emirNo}{rect.after ? ' ▶' : ''}</span></button>}
@@ -85,8 +87,8 @@ export default function GanttClient() {
       <div><p className="text-xs text-muted-foreground">İş / ürün</p><p className="font-medium">{detail.urunAd ?? '—'}</p><p className="text-xs text-muted-foreground">{detail.urunKod ?? 'Kod yok'} · {detail.emirNo}</p></div>
       <div><p className="text-xs text-muted-foreground">Durum ve miktar</p><Badge className={STATUS[detail.durum]?.className}>{STATUS[detail.durum]?.label ?? detail.durum}</Badge><p className="mt-1 text-sm">{detail.uretilenMiktar.toLocaleString('tr-TR')} / {detail.planlananMiktar.toLocaleString('tr-TR')} adet</p></div>
       <div><p className="text-xs text-muted-foreground">Planlanan zaman</p><p className="text-sm">{fmt(detail.planlananBaslangicTarihi)} → {fmt(detail.planlananBitisTarihi)}</p></div>
-      <div><p className="text-xs text-muted-foreground">Gerçek / güncel zaman</p><p className="text-sm">{fmt(detail.baslangicTarihi)} → {fmt(detail.bitisTarihi)}</p><p className="text-xs text-muted-foreground">Termin: {fmt(detail.terminTarihi)}</p></div>
-      <div className="border-t pt-3 text-sm sm:col-span-2 lg:col-span-4"><span className="font-medium">Ne yapılacak?</span> {detail.operasyonAdi ?? (detail.montaj ? 'Montaj' : 'Üretim')} · <span className="font-medium">Kimin için?</span> {detail.musteriOzet ?? detail.siparisNo ?? 'Stok üretimi'} · <span className="font-medium">Ne zaman bitecek?</span> {fmt(detail.bitisTarihi)}</div>
+      <div><p className="text-xs text-muted-foreground">Gerçek başlangıç / güncel tahmin</p><p className="text-sm">{fmt(detail.baslangicTarihi)} → {detail.tahminAciklama ? fmt(detail.tahminiBitis ?? null) : fmt(detail.bitisTarihi)}</p><QueueEstimate {...detail} /><p className="text-xs text-muted-foreground">Termin: {fmt(detail.terminTarihi)}</p></div>
+      <div className="border-t pt-3 text-sm sm:col-span-2 lg:col-span-4"><span className="font-medium">Ne yapılacak?</span> {detail.operasyonAdi ?? (detail.montaj ? 'Montaj' : 'Üretim')} · <span className="font-medium">Kimin için?</span> {detail.musteriOzet ?? detail.siparisNo ?? 'Stok üretimi'} · <span className="font-medium">Ne zaman bitecek?</span> {detail.tahminAciklama ? (detail.tahminiBitis ? fmt(detail.tahminiBitis) : 'Bitiş belirsiz') : fmt(detail.bitisTarihi)}</div>
     </div>}</CardContent></Card>
   </div>;
 }

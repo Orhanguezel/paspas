@@ -1,4 +1,5 @@
 'use client';
+import { QueueEstimate } from '@/components/queue-estimate';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -189,7 +190,7 @@ function ListRow({
       <span className="hidden lg:block w-28 shrink-0 text-right text-xs text-muted-foreground tabular-nums leading-tight">
         <span>{fmtDate(item.planlananBaslangic)}</span>
         <br />
-        <span>{fmtDate(item.planlananBitis)}</span>
+        <span>{fmtDate(item.planlananBitis)}</span><QueueEstimate {...item} compact />
       </span>
 
       {/* Durum badge */}
@@ -275,7 +276,7 @@ function GridRow({
         {(item.planlananBaslangic || item.planlananBitis) && (
           <div className="flex gap-x-3 text-muted-foreground text-[10px]">
             {item.planlananBaslangic && <span>Başlangıç: <span className="font-mono text-foreground">{fmtDate(item.planlananBaslangic)}</span></span>}
-            {item.planlananBitis && <span>Bitiş: <span className="font-mono text-foreground">{fmtDate(item.planlananBitis)}</span></span>}
+            <QueueEstimate {...item} compact />{item.planlananBitis && <span>Bitiş: <span className="font-mono text-foreground">{fmtDate(item.planlananBitis)}</span></span>}
           </div>
         )}
       </div>
@@ -365,6 +366,7 @@ export default function IsYukleriClient() {
 
   const { data, isLoading, isFetching, refetch } = useListIsYukleriAdminQuery(
     Object.keys(params).length > 0 ? params : undefined,
+    { pollingInterval: 30_000, refetchOnFocus: true },
   );
   const { data: makineler } = useListMakinelerAdminQuery({});
   const [updateIsYuku, updateState] = useUpdateIsYukuAdminMutation();

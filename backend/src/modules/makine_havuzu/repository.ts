@@ -1,3 +1,4 @@
+import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
 import { and, asc, desc, eq, inArray, isNull, like, ne, or, sql } from 'drizzle-orm';
@@ -357,6 +358,7 @@ export async function repoListKuyruklar(): Promise<KuyrukGrubuDto[]> {
     .orderBy(asc(makineler.gosterim_sira), asc(makineler.kod));
   const makineMap = new Map(makineRows.map((m) => [m.id, m]));
 
+  const estimates = await loadQueueEstimates();
   // Grupla
   const grouped = new Map<string, KuyrukItemDto[]>();
   for (const r of rows) {
@@ -367,6 +369,7 @@ export async function repoListKuyruklar(): Promise<KuyrukGrubuDto[]> {
       return String(v);
     };
     items.push({
+      ...estimates.get(r.id),
       id: r.id,
       makineId: r.makineId,
       uretimEmriId: r.uretimEmriId,

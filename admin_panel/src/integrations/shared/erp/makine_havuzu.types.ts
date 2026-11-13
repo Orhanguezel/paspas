@@ -171,6 +171,10 @@ export interface KuyrukItemDto {
   montaj: boolean;
   terminTarihi: string | null;
   musteriOzet: string | null;
+  tahminiBaslangic?: string | null;
+  tahminiBitis?: string | null;
+  tahminAciklama?: string;
+  sureAsildi?: boolean;
   planlananBaslangic: string | null;
   planlananBitis: string | null;
   gercekBaslangic: string | null;
@@ -270,6 +274,10 @@ function normalizeKuyrukItem(raw: unknown): KuyrukItemDto {
     montaj: toBool(r.montaj, false),
     terminTarihi: r.terminTarihi != null ? toStr(r.terminTarihi) : null,
     musteriOzet: r.musteriOzet != null ? toStr(r.musteriOzet) : null,
+    tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,
+    tahminiBitis: r.tahminiBitis != null ? toStr(r.tahminiBitis) : null,
+    tahminAciklama: r.tahminAciklama != null ? toStr(r.tahminAciklama) : undefined,
+    sureAsildi: r.sureAsildi === true,
     planlananBaslangic: r.planlananBaslangic != null ? toStr(r.planlananBaslangic) : null,
     planlananBitis: r.planlananBitis != null ? toStr(r.planlananBitis) : null,
     gercekBaslangic: r.gercekBaslangic != null ? toStr(r.gercekBaslangic) : null,

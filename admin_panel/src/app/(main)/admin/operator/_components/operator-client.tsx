@@ -1,4 +1,5 @@
 "use client";
+import { QueueEstimate } from '@/components/queue-estimate';
 
 // =============================================================
 // Paspas ERP — Operatör Ekranı (makine-merkezli V2, 2 sekmeli)
@@ -159,7 +160,7 @@ function VardiyaStatusBadge() {
 
 function MakineKuyruguTab() {
   const { t } = useLocaleContext();
-  const { data, isLoading, isFetching, refetch } = useListMakineKuyruguAdminQuery({ limit: 500 });
+  const { data, isLoading, isFetching, refetch } = useListMakineKuyruguAdminQuery({ limit: 500 }, { pollingInterval: 30_000, refetchOnFocus: true });
   const { data: vardiyaData } = useGetAcikVardiyalarAdminQuery();
   const { data: aktifKalipDegisimleri } = useListAktifKalipDegisimleriAdminQuery();
   const [baslat] = useUretimBaslatAdminMutation();
@@ -465,7 +466,7 @@ function MakineKuyruguTab() {
                             <Badge className={`text-sm px-3 py-1 uppercase font-bold tracking-widest ${activeJob.durum === 'duraklatildi' ? 'bg-amber-500' : 'bg-primary animate-pulse'}`}>
                               {activeJob.durum === 'duraklatildi' ? 'DURAKLATILDI' : 'ÜRETİMDE'}
                             </Badge>
-                            <span className="text-sm font-mono text-muted-foreground"># {activeJob.emirNo}</span>
+                            <span className="text-sm font-mono text-muted-foreground"># {activeJob.emirNo}</span><QueueEstimate {...activeJob} />
                           </div>
 
                           <div className="min-w-0 space-y-2">
@@ -644,7 +645,7 @@ function MakineKuyruguTab() {
                             <Card className={`hidden w-full border-2 transition-all sm:block ${canStart ? 'border-primary/30 ring-2 ring-primary ring-offset-4' : 'opacity-80'}`}>
                               <CardHeader className="p-3 pb-2 sm:p-4 sm:pb-2">
                                 <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0 text-xs font-mono font-bold text-slate-400"># {job.emirNo}</div>
+                                  <div className="min-w-0 text-xs font-mono font-bold text-slate-400"># {job.emirNo}</div><QueueEstimate {...job} />
                                   <div className="flex shrink-0 flex-wrap justify-end gap-1">
                                     {job.makinePlanliKapali ? (
                                       <Badge variant="destructive" className="text-[10px]">Kapalı</Badge>

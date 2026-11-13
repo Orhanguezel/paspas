@@ -1,3 +1,4 @@
+import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
 import { and, asc, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
@@ -1284,10 +1285,12 @@ export async function repoListMakineKuyrugu(
     }
   }
 
+  const estimates = await loadQueueEstimates();
   const items: MakineKuyruguDetayDto[] = rows.map((r) => {
     const lookupKey = r.kq.emir_operasyon_id ?? r.kq.uretim_emri_id;
     const prev = measurementMap.get(lookupKey);
     return {
+      ...estimates.get(r.kq.id),
       id: r.kq.id,
       makineId: r.kq.makine_id,
       makineKod: r.m_kod ?? '',
@@ -1776,97 +1779,6 @@ export async function repoUretimBitir(
   return { ...found, stokFarki };
 }
 
-/**
- * Recalculate planned start/end for all pending/waiting jobs on a machine
- * starting from `now`. Each job's planned start = previous job's planned end.
- * Duration = hazirlik_suresi_dk + planlanan_sure_dk
- */
-async function shiftFollowingJobs(
-  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
-  makineId: string,
-  now: Date,
-): Promise<void> {
-  const pendingJobs = await tx
-    .select()
-    .from(makineKuyrugu)
-    .where(
-      and(
-        eq(makineKuyrugu.makine_id, makineId),
-        sql`${makineKuyrugu.durum} IN ('bekliyor', 'calisiyor', 'duraklatildi')`,
-      ),
-    )
-    .orderBy(asc(makineKuyrugu.sira));
-
-  let cursor = now;
-
-  for (const job of pendingJobs) {
-    const totalMinutes = job.hazirlik_suresi_dk + job.planlanan_sure_dk;
-
-    if (job.durum === 'calisiyor' || job.durum === 'duraklatildi') {
-      const [durusSummary] = await tx
-        .select({
-          toplamDurusDk: sql<number>`coalesce(sum(${durusKayitlari.sure_dk}), 0)`,
-          acikDurusBaslangic: sql<Date | string | null>`max(case when ${durusKayitlari.bitis} is null then ${durusKayitlari.baslangic} else null end)`,
-        })
-        .from(durusKayitlari)
-        .where(eq(durusKayitlari.makine_kuyruk_id, job.id));
-
-      const aktifReferans = job.durum === 'duraklatildi' && durusSummary?.acikDurusBaslangic
-        ? new Date(durusSummary.acikDurusBaslangic)
-        : now;
-      const gercekBaslangic = job.gercek_baslangic ? new Date(job.gercek_baslangic) : now;
-      const calisilanDakika = Math.max(
-        0,
-        Math.floor((aktifReferans.getTime() - gercekBaslangic.getTime()) / 60_000) - Number(durusSummary?.toplamDurusDk ?? 0),
-      );
-      const kalanDakika = Math.max(totalMinutes - calisilanDakika, 0);
-      const yeniPlanlananBitis = addMinutes(now, kalanDakika);
-
-      await tx
-        .update(makineKuyrugu)
-        .set({
-          planlanan_bitis: yeniPlanlananBitis,
-        })
-        .where(eq(makineKuyrugu.id, job.id));
-
-      if (job.emir_operasyon_id) {
-        await tx
-          .update(uretimEmriOperasyonlari)
-          .set({
-            planlanan_bitis: yeniPlanlananBitis,
-          })
-          .where(eq(uretimEmriOperasyonlari.id, job.emir_operasyon_id));
-      }
-
-      cursor = yeniPlanlananBitis;
-      continue;
-    }
-
-    const endTime = addMinutes(cursor, totalMinutes);
-
-    await tx
-      .update(makineKuyrugu)
-      .set({
-        planlanan_baslangic: cursor,
-        planlanan_bitis: endTime,
-      })
-      .where(eq(makineKuyrugu.id, job.id));
-
-    // Also update the linked operasyon
-    if (job.emir_operasyon_id) {
-      await tx
-        .update(uretimEmriOperasyonlari)
-        .set({
-          planlanan_baslangic: cursor,
-          planlanan_bitis: endTime,
-        })
-        .where(eq(uretimEmriOperasyonlari.id, job.emir_operasyon_id));
-    }
-
-    cursor = endTime;
-  }
-}
-
 async function findActiveMachineJob(
   tx: DbTransaction,
   makineId: string,
@@ -2293,7 +2205,7 @@ export async function repoDevamEt(
     }
 
     // Shift plans since downtime changes timeline
-    await shiftFollowingJobs(tx, kqRow?.makine_id ?? '', now);
+    // Current estimates are computed from quantities on every read; preserve the stored plan.
   });
 
   // Kalem durumunu uretiliyor'a geri al (duraklama bitti)

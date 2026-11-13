@@ -31,6 +31,10 @@ export interface MakineKuyruguDetayDto {
   planlananSureDk: number;
   hazirlikSuresiDk: number;
   cevrimSuresiSn: number;
+  tahminiBaslangic?: string | null;
+  tahminiBitis?: string | null;
+  tahminAciklama?: string;
+  sureAsildi?: boolean;
   planlananBaslangic: string | null;
   planlananBitis: string | null;
   gercekBaslangic: string | null;
@@ -271,6 +275,10 @@ export function normalizeMakineKuyrugu(raw: unknown): MakineKuyruguDetayDto {
     planlananSureDk: toNum(r.planlananSureDk),
     hazirlikSuresiDk: toNum(r.hazirlikSuresiDk),
     cevrimSuresiSn: toNum(r.cevrimSuresiSn),
+    tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,
+    tahminiBitis: r.tahminiBitis != null ? toStr(r.tahminiBitis) : null,
+    tahminAciklama: r.tahminAciklama != null ? toStr(r.tahminAciklama) : undefined,
+    sureAsildi: r.sureAsildi === true,
     planlananBaslangic: r.planlananBaslangic != null ? toStr(r.planlananBaslangic) : null,
     planlananBitis: r.planlananBitis != null ? toStr(r.planlananBitis) : null,
     gercekBaslangic: r.gercekBaslangic != null ? toStr(r.gercekBaslangic) : null,
