@@ -391,19 +391,19 @@ export function PageFeedbackWidget() {
     <Sheet>
       <SheetTrigger asChild>
         <Button
-          aria-label="Yazılımcı Notu"
-          title="Yazılımcı Notu"
+          aria-label="Promats Desk"
+          title="Promats Desk"
           className="fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 h-11 min-w-11 gap-1.5 rounded-full px-1.5 shadow-lg sm:right-5 sm:bottom-5 sm:h-10 sm:rounded-xl sm:px-2.5"
           size="sm"
         >
           <MatiMotionMark compact />
-          <span className="hidden sm:inline">Yazılımcı Notu</span>
+          <span className="hidden sm:inline">Promats Desk</span>
           {openCount ? <Badge variant="secondary" className="absolute -top-2 -right-1 min-w-5 px-1 sm:static sm:min-w-0 sm:px-2">{openCount}</Badge> : null}
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
         <SheetHeader>
-          <SheetTitle>Sayfa notlari</SheetTitle>
+          <SheetTitle>Promats Desk notları</SheetTitle>
           <SheetDescription>
             Bu ekrandaki sorun, yorum ve gorseller yazilimci icin sayfa yoluyla kaydedilir.
           </SheetDescription>
