@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { directPhysicalShipment } from '@/modules/sevkiyat/controller';
 
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 
@@ -41,7 +42,7 @@ export async function registerOperator(app: FastifyInstance) {
   app.patch(`${BASE}/gunluk-giris/:id`, { preHandler: guard }, updateGunlukUretimKaydi);
 
   // Tab 2: Sevkiyat
-  app.post(`${BASE}/sevkiyat`, { preHandler: guard }, sevkiyatOlustur);
+  app.post(`${BASE}/sevkiyat`, { preHandler: makeAdminPermissionGuard('admin.sevkiyat') }, directPhysicalShipment);
 
   // Tab 3: Mal Kabul
   app.post(`${BASE}/mal-kabul`, { preHandler: guard }, malKabul);

@@ -55,6 +55,8 @@ export type BekleyenSatirDto = {
   urunId: string;
   urunKod: string;
   urunAd: string;
+  urunBirim: string;
+  koliCarpan: number | null;
   siparisMiktar: number;
   sevkEdilenMiktar: number;
   acikSevkEmriMiktar: number;

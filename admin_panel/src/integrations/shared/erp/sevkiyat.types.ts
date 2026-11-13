@@ -12,6 +12,8 @@ export interface BekleyenSatirDto {
   urunId: string;
   urunKod: string;
   urunAd: string;
+  urunBirim: string;
+  koliCarpan: number | null;
   siparisMiktar: number;
   sevkEdilenMiktar: number;
   acikSevkEmriMiktar: number;
@@ -118,6 +120,8 @@ export function normalizeBekleyenSatir(raw: unknown): BekleyenSatirDto {
     urunId: toStr(r.urunId),
     urunKod: toStr(r.urunKod),
     urunAd: toStr(r.urunAd),
+    urunBirim:toStr(r.urunBirim) || 'adet',
+    koliCarpan:r.koliCarpan == null ? null : toNum(r.koliCarpan),
     siparisMiktar: toNum(r.siparisMiktar),
     sevkEdilenMiktar: toNum(r.sevkEdilenMiktar),
     acikSevkEmriMiktar: toNum(r.acikSevkEmriMiktar),

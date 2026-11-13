@@ -1,3 +1,4 @@
+import { lockShipmentSettings, performPhysicalShipment, ShipmentError, sevkiyatIslemleri } from './flow';
 import { randomUUID } from 'node:crypto';
 
 import { and, asc, desc, eq, gt, gte, inArray, like, lte, notInArray, or, sql } from 'drizzle-orm';
@@ -19,8 +20,8 @@ import type { BekleyenSatirDto, SevkEmriDto, SevkEmriRow, SiparissizUrunDto } fr
 import type { BekleyenlerQuery, SevkEmriCreate, SevkEmriListQuery, SevkEmriPatch, SiparissizQuery } from './validation';
 
 // -- Sevk emri no üretici (SVK-001, SVK-002, ...) --
-async function generateSevkEmriNo(): Promise<string> {
-  const [row] = await db
+async function generateSevkEmriNo(conn: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db): Promise<string> {
+  const [row] = await conn
     .select({ maxNo: sql<string>`MAX(sevk_emri_no)` })
     .from(sevkEmirleri);
   const last = row?.maxNo;
@@ -138,11 +139,13 @@ export async function repoListBekleyenler(q: BekleyenlerQuery): Promise<{ items:
 
   const conditions: SQL[] = [
     // Sevk bekleyen siparişler (iptal/kapali hariç, tamamlandi dahil — üretim bittiyse sevk bekliyor)
-    sql`${satisSiparisleri.durum} NOT IN ('iptal', 'kapali')`,
+    eq(satisSiparisleri.is_active,1),
+    sql`${satisSiparisleri.durum} NOT IN ('iptal', 'kapali', 'taslak')`,
     // Sadece son ürünler (hammadde/yarimamul hariç)
     eq(urunler.kategori, 'urun'),
   ];
 
+  if (q.siparisId) conditions.push(eq(satisSiparisleri.id,q.siparisId));
   if (q.musteriId) {
     conditions.push(eq(satisSiparisleri.musteri_id, q.musteriId));
   }
@@ -191,6 +194,8 @@ export async function repoListBekleyenler(q: BekleyenlerQuery): Promise<{ items:
         urunId: siparisKalemleri.urun_id,
         urunKod: urunler.kod,
         urunAd: urunler.ad,
+        urunBirim: urunler.birim,
+        koliCarpan: sql<string | null>`(SELECT d.carpan FROM urun_birim_donusumleri d WHERE d.urun_id = ${urunler.id} AND LOWER(d.hedef_birim) = 'koli' LIMIT 1)`,
         siparisMiktar: siparisKalemleri.miktar,
         sevkEdilenMiktar: sevkToplamSubquery,
         acikSevkEmriMiktar: acikSevkEmriSubquery,
@@ -229,6 +234,8 @@ export async function repoListBekleyenler(q: BekleyenlerQuery): Promise<{ items:
       urunId: r.urunId,
       urunKod: r.urunKod ?? '',
       urunAd: r.urunAd ?? '',
+      urunBirim:r.urunBirim,
+      koliCarpan:r.koliCarpan == null ? null : Number(r.koliCarpan),
       siparisMiktar,
       sevkEdilenMiktar: sevkEdilen,
       acikSevkEmriMiktar: acikSevkEmri,
@@ -376,6 +383,8 @@ export async function repoGetSevkEmriById(id: string): Promise<SevkEmriDto | nul
       urunKod: urunler.kod,
       urunAd: urunler.ad,
       stokMiktar: urunler.stok,
+      urunBirim:urunler.birim,
+      koliCarpan:sql<string | null>`(SELECT d.carpan FROM urun_birim_donusumleri d WHERE d.urun_id = ${sevkEmirleri.urun_id} AND LOWER(d.hedef_birim) = 'koli' LIMIT 1)`,
     })
     .from(sevkEmirleri)
     .leftJoin(musteriler, eq(sevkEmirleri.musteri_id, musteriler.id))
@@ -440,11 +449,14 @@ export async function repoCreateOtomatikSevkEmriFromUretim(input: {
   if (openForLine) return null;
 
   const id = randomUUID();
-  const sevkEmriNo = await generateSevkEmriNo();
   const tarih = getOtomatikSevkTarihi(input.tamamlanmaTarihi);
   const createdBy = input.actorUserId ?? null;
 
-  await db.transaction(async (tx) => {
+  const created = await db.transaction(async (tx) => {
+    if (!await lockShipmentSettings(tx)) return false;
+    const [duplicate] = await tx.select({id:sevkEmirleri.id}).from(sevkEmirleri).where(or(eq(sevkEmirleri.kaynak_uretim_emri_id,input.uretimEmriId),and(eq(sevkEmirleri.siparis_kalem_id,link.siparisKalemId),inArray(sevkEmirleri.durum,['bekliyor','onaylandi'])))).limit(1);
+    if(duplicate)return false;
+    const sevkEmriNo = await generateSevkEmriNo(tx);
     await tx.insert(sevkEmirleri).values({
       id,
       sevk_emri_no: sevkEmriNo,
@@ -467,6 +479,7 @@ export async function repoCreateOtomatikSevkEmriFromUretim(input: {
       .where(eq(urunler.id, link.urunId));
   });
 
+  if (created === false) return null;
   const row = await repoGetSevkEmriById(id);
   if (!row) throw new Error('insert_failed');
   await syncSevkEmriWorkflowTasks(row, createdBy);
@@ -475,10 +488,21 @@ export async function repoCreateOtomatikSevkEmriFromUretim(input: {
 
 export async function repoCreateSevkEmri(data: SevkEmriCreate, createdBy: string | null): Promise<SevkEmriDto> {
   const id = randomUUID();
-  const sevkEmriNo = await generateSevkEmriNo();
   const tarih = data.tarih || new Date().toISOString().slice(0, 10);
 
   await db.transaction(async (tx) => {
+    if (!await lockShipmentSettings(tx)) throw new ShipmentError('sevkiyat_planlama_kapali');
+    if(Boolean(data.siparisId)!==Boolean(data.siparisKalemId))throw new ShipmentError('siparis_kalemi_eslesmiyor');
+    if(data.siparisKalemId){
+      const [line]=await tx.select().from(siparisKalemleri).where(eq(siparisKalemleri.id,data.siparisKalemId)).for('update');
+      const [order]=await tx.select().from(satisSiparisleri).where(eq(satisSiparisleri.id,data.siparisId!)).for('update');
+      if(!line||!order||line.siparis_id!==order.id||line.urun_id!==data.urunId||order.musteri_id!==data.musteriId)throw new ShipmentError('siparis_kalemi_eslesmiyor');
+      if(['taslak','iptal','kapali'].includes(order.durum)||!order.is_active)throw new ShipmentError('siparis_sevke_kapali');
+      const [shipped]=await tx.select({total:sql<string>`coalesce(sum(${sevkiyatKalemleri.miktar}),0)`}).from(sevkiyatKalemleri).where(eq(sevkiyatKalemleri.siparis_kalem_id,line.id));
+      const [reserved]=await tx.select({total:sql<string>`coalesce(sum(${sevkEmirleri.miktar}),0)`}).from(sevkEmirleri).where(and(eq(sevkEmirleri.siparis_kalem_id,line.id),inArray(sevkEmirleri.durum,['bekliyor','onaylandi'])));
+      if(Math.round(data.miktar*10000)>Math.round(Number(line.miktar)*10000)-Math.round(Number(shipped.total)*10000)-Math.round(Number(reserved.total)*10000))throw new ShipmentError('siparis_kalan_miktari_asildi');
+    }
+    const sevkEmriNo = await generateSevkEmriNo(tx);
     await tx.insert(sevkEmirleri).values({
       id,
       sevk_emri_no: sevkEmriNo,
@@ -586,7 +610,8 @@ export async function repoPatchSevkEmri(id: string, patch: SevkEmriPatch, operat
   if (!existing) return null;
 
   if (existing.durum === 'sevk_edildi') {
-    throw new Error('sevk_emri_kilitli');
+    if (patch.durum === 'sevk_edildi' && (patch.miktar === undefined || patch.miktar === existing.miktar)) return existing;
+    throw new ShipmentError('sevk_emri_kilitli');
   }
 
   const nextMiktar = patch.miktar ?? existing.miktar;
@@ -595,78 +620,19 @@ export async function repoPatchSevkEmri(id: string, patch: SevkEmriPatch, operat
   let touchedSiparisId: string | null = null;
 
   if (isShip) {
-    const sevkMiktar = nextMiktar;
-    // YN#2b: Stok yetersiz olsa da sevke izin verilir. Üretim verileri henüz
-    // girilmemiş olabilir; stok eksiye düşer, üretim girilince normale döner.
-    const sevkiyatId = randomUUID();
-    const sevkNo = await generateSevkNo();
-
-    // Durum/miktar güncellemesi + stok hareketi tek transaction: yarım kalırsa
-    // sevk emri "sevk_edildi" olarak kalmaz (eski sıralamada bu bug vardı).
-    await db.transaction(async (tx) => {
-      const shipPayload: Partial<typeof sevkEmirleri.$inferInsert> = {
-        durum: 'sevk_edildi',
-        miktar: String(sevkMiktar),
-      };
-      if (patch.tarih) shipPayload.tarih = new Date(`${patch.tarih}T00:00:00`);
-      await tx.update(sevkEmirleri).set(shipPayload).where(eq(sevkEmirleri.id, id));
-
-      await tx.insert(sevkiyatlar).values({
-        id: sevkiyatId,
-        sevk_no: sevkNo,
-        operator_user_id: operatorUserId,
-        notlar: existing.notlar,
-      });
-
-      await tx.insert(sevkiyatKalemleri).values({
-        id: randomUUID(),
-        sevkiyat_id: sevkiyatId,
-        musteri_id: existing.musteriId,
-        siparis_id: existing.siparisId ?? null,
-        siparis_kalem_id: existing.siparisKalemId ?? null,
-        urun_id: existing.urunId,
-        miktar: String(sevkMiktar),
-      });
-
-      await tx
-        .update(urunler)
-        .set({
-          // YN#2b: stok eksiye düşebilir (signed decimal) — üretim girilince normale döner.
-          stok: sql`${urunler.stok} - ${String(sevkMiktar)}`,
-          rezerve_stok: sql`GREATEST(0, ${urunler.rezerve_stok} - ${String(existing.miktar)})`,
-        })
-        .where(eq(urunler.id, existing.urunId));
-
-      await tx.insert(hareketler).values({
-        id: randomUUID(),
-        urun_id: existing.urunId,
-        hareket_tipi: 'cikis',
-        referans_tipi: 'sevkiyat',
-        referans_id: sevkiyatId,
-        // V20/R4: cikis hareketinde miktar daima pozitif; yön hareket_tipi'nde taşınır.
-        miktar: Math.abs(Number(sevkMiktar)).toFixed(4),
-        aciklama: `Sevkiyat: ${sevkNo}`,
-        created_by_user_id: operatorUserId,
-      });
-    });
-
+    await performPhysicalShipment({requestId:patch.requestId ?? id,planId:id,kalemler:[],miktar:nextMiktar},operatorUserId);
     touchedSiparisId = existing.siparisId ?? null;
   } else {
-    // Sevk dışı güncellemeler (onaylandi, iptal, bekliyor, miktar/tarih düzeltme)
-    const updatePayload: Partial<typeof sevkEmirleri.$inferInsert> = {
-      durum: patch.durum,
-      miktar: String(nextMiktar),
-    };
-    if (patch.tarih) updatePayload.tarih = new Date(`${patch.tarih}T00:00:00`);
-    await db.update(sevkEmirleri).set(updatePayload).where(eq(sevkEmirleri.id, id));
-
-    // Iptal durumunda rezervasyonu geri al
-    if (patch.durum === 'iptal' && existing.durum !== 'iptal' && existing.durum !== 'sevk_edildi') {
-      await db
-        .update(urunler)
-        .set({ rezerve_stok: sql`GREATEST(0, ${urunler.rezerve_stok} - ${String(existing.miktar)})` })
-        .where(eq(urunler.id, existing.urunId));
-    }
+    await db.transaction(async tx => {
+      const active=await lockShipmentSettings(tx);
+      const [current]=await tx.select().from(sevkEmirleri).where(eq(sevkEmirleri.id,id)).for('update');
+      if(!current || ['iptal','sevk_edildi'].includes(current.durum)) throw new ShipmentError('sevk_emri_kilitli');
+      if(!active && patch.durum!=='iptal') throw new ShipmentError('sevkiyat_planlama_kapali');
+      const quantity=patch.miktar??Number(current.miktar);
+      const released=patch.durum==='iptal'?Number(current.miktar):Number(current.miktar)-quantity;
+      await tx.update(sevkEmirleri).set({durum:patch.durum,miktar:String(quantity),...(patch.tarih?{tarih:new Date(patch.tarih)}:{})}).where(eq(sevkEmirleri.id,id));
+      await tx.update(urunler).set({rezerve_stok:sql`greatest(0,${urunler.rezerve_stok}-${String(released)})`}).where(eq(urunler.id,current.urun_id));
+    });
   }
 
   if (touchedSiparisId) {

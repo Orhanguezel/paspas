@@ -19,9 +19,11 @@ import {
   normalizeSiparissizResponse,
 } from '@/integrations/shared/erp/sevkiyat.types';
 
+export type ShipmentSettings={planlamaAktif:boolean;acikPlanlar:Array<{id:string;sevkEmriNo:string;durum:string;miktar?:string}>};
 const BASE = '/admin/sevkiyat';
 
 export interface BekleyenlerParams {
+  siparisId?:string;
   q?: string;
   musteriId?: string;
   stokFiltre?: 'stoklu' | 'tumu';
@@ -49,6 +51,11 @@ export interface SevkEmriListParams {
 
 export const sevkiyatAdminApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
+    shipmentSettings: b.query<ShipmentSettings,void>({query:()=>`${BASE}/ayarlar`,providesTags:[{type:'Sevkiyat',id:'SETTINGS'}]}),
+    updateShipmentSettings: b.mutation<ShipmentSettings,{planlamaAktif:boolean}>({query:body=>({url:`${BASE}/ayarlar`,method:'PATCH',body}),invalidatesTags:[{type:'Sevkiyat',id:'SETTINGS'},{type:'SevkBekleyenler',id:'LIST'}]}),
+    physicalShipment: b.mutation<unknown,{requestId:string;siparisId:string;kalemler:Array<{siparisKalemId:string;miktar:number}>}>({query:body=>({url:`${BASE}/fiziksel-sevk`,method:'POST',body}),invalidatesTags:[{type:'Sevkiyat',id:'LIST'},{type:'SevkBekleyenler',id:'LIST'},{type:'SatisSiparisleri',id:'LIST'},{type:'Stoklar',id:'LIST'},{type:'Urunler',id:'LIST'}]}),
+    shipmentHistory: b.query<{items:Array<{id:string;sevkNo:string;tarih:string;kaynak:string;planId:string|null}>},void>({query:()=>`${BASE}/gecmis`,providesTags:[{type:'Sevkiyat',id:'LIST'}]}),
+
     listBekleyenlerAdmin: b.query<BekleyenlerResponse, BekleyenlerParams | void>({
       query: (params) => ({ url: `${BASE}/bekleyenler`, params: params ?? undefined }),
       transformResponse: (res: unknown) => normalizeBekleyenlerResponse(res),
@@ -112,6 +119,10 @@ export const sevkiyatAdminApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useShipmentSettingsQuery,
+  useUpdateShipmentSettingsMutation,
+  usePhysicalShipmentMutation,
+  useShipmentHistoryQuery,
   useListBekleyenlerAdminQuery,
   useListSiparissizAdminQuery,
   useListSevkEmirleriAdminQuery,

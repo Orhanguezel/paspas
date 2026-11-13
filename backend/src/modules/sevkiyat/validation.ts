@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const bekleyenlerQuerySchema = z.object({
   q: z.string().trim().optional(),
+  siparisId: z.string().trim().optional(),
   musteriId: z.string().trim().optional(),
   stokFiltre: z.enum(['stoklu', 'tumu']).default('stoklu'),
   limit: z.coerce.number().int().min(1).max(500).default(200),
@@ -26,6 +27,7 @@ export const sevkEmriCreateSchema = z.object({
 });
 
 export const sevkEmriPatchSchema = z.object({
+  requestId: z.string().uuid().optional(),
   durum: z.enum(['bekliyor', 'onaylandi', 'sevk_edildi', 'iptal']),
   miktar: z.coerce.number().min(0.0001).optional(),
   tarih: z.string().trim().optional(),
@@ -48,3 +50,6 @@ export type SiparissizQuery = z.infer<typeof siparissizQuerySchema>;
 export type SevkEmriCreate = z.infer<typeof sevkEmriCreateSchema>;
 export type SevkEmriPatch = z.infer<typeof sevkEmriPatchSchema>;
 export type SevkEmriListQuery = z.infer<typeof sevkEmriListQuerySchema>;
+
+export const shipmentSettingsSchema=z.object({planlamaAktif:z.boolean()}).strict();
+export const directShipmentSchema=z.object({requestId:z.string().uuid(),siparisId:z.string().min(1),kalemler:z.array(z.object({siparisKalemId:z.string().min(1),miktar:z.number().finite().positive()})).min(1).max(100),notlar:z.string().trim().max(500).optional()}).strict();
