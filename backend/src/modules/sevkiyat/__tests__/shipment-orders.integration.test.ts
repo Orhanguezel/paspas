@@ -188,6 +188,13 @@ suite("D35D4A32 shipment orders and packages", () => {
     for(const q of ['Test müşteri','Test ürün','IT-00873-S',result.sevkiyat.sevk_no])expect((await list({kapsam:'tumu',q})).total).toBe(1);
     expect((await list({kapsam:'gecmis',q:'nonexistent'})).total).toBe(0);
   });
+  it('D35: physical history whose old order was removed remains in the customer archive',async()=>{
+    const result=await send(2);await db.update(sevkiyatKalemleri).set({siparis_id:'missing-historical-order',siparis_kalem_id:'missing-historical-line'}).where(eq(sevkiyatKalemleri.sevkiyat_id,result.sevkiyat.id));
+    const view=await list({kapsam:'gecmis'});expect(view.total).toBe(1);expect(view.items[0].siparisId).toBeNull();expect(view.items[0].musteriAd).toBe('Test müşteri');expect(view.items[0].sevkiyatlar).toHaveLength(1);expect(view.items[0].sevkiyatlar[0].urunAd).toBe('Test ürün');
+    expect((await list({kapsam:'gecmis',q:result.sevkiyat.sevk_no})).items[0].sevkiyatlar).toHaveLength(1);
+    expect((await list({kapsam:'tumu'})).items.some(o=>o.siparisId===null&&o.sevkiyatlar.length===1)).toBe(true);
+  });
+
   it('D35: orderless historical rows remain accessible with product/customer/date',async()=>{
     const result=await send(2);await db.update(sevkiyatKalemleri).set({siparis_id:null,siparis_kalem_id:null}).where(eq(sevkiyatKalemleri.sevkiyat_id,result.sevkiyat.id));
     const view=await list({kapsam:'gecmis'});expect(view.total).toBe(1);expect(view.items[0].siparisId).toBeNull();expect(view.items[0].musteriAd).toBe('Test müşteri');expect(view.items[0].sevkiyatlar[0].urunAd).toBe('Test ürün');
