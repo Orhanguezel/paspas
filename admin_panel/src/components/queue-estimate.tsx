@@ -1,6 +1,6 @@
 import type { MiktarHesabi } from '@/integrations/shared/erp/uretim-miktar.types';
 type Props = { miktarHesabi?:MiktarHesabi; tahminiKalanBaslangic?:string|null; compact?: boolean; tahminiBaslangic?: string | null; tahminiBitis?: string | null; tahminAciklama?: string; sureAsildi?: boolean };
-const fmt = (v: string) => new Date(v).toLocaleString('tr-TR', {timeZone:'Europe/Istanbul',day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+const fmt = (v: string) => new Date(v).toLocaleString('tr-TR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
 export function QueueEstimate(p: Props) {
   if (!p.tahminAciklama) return null;
   return <div className="mt-1 text-xs text-muted-foreground" title={p.tahminAciklama}>
