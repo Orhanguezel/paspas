@@ -160,6 +160,7 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     const connection = await pool.getConnection();
     try {
       await connection.beginTransaction();
+      await connection.execute('SELECT id FROM crm_import_lock WHERE id=1 FOR UPDATE');
       const [rows] = await connection.execute<Row[]>('SELECT * FROM firma_bulma_adaylari WHERE id=? FOR UPDATE', [id]);
       const row = rows[0];
       if (!row) { await connection.rollback(); return reply.code(404).send({ error: { message: 'aday_bulunamadi' } }); }

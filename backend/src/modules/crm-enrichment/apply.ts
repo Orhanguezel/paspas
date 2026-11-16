@@ -1,0 +1,345 @@
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import { pool } from "@/db/client";
+import {
+  companies,
+  getJob,
+  saveEvidence,
+  snapshot,
+  type Conn,
+  type Row,
+} from "./repository";
+import {
+  countryCode,
+  domainOf,
+  emailValue,
+  hash,
+  normalizeName,
+  textValue,
+  websiteUrl,
+} from "./identity";
+import type { Evidence, Field, JobResult } from "./types";
+export const applySchema = z
+  .object({
+    revision: z.string().length(64),
+    proposalIds: z.array(z.string().length(64)).max(3000).default([]),
+    rows: z.array(z.number().int().min(2).max(1001)).max(1000).default([]),
+    overwrite: z.boolean().default(false),
+    confirm: z.literal(true),
+  })
+  .strict();
+export type ApplyInput = z.infer<typeof applySchema>;
+const mainFields = new Set<string>([
+  "email",
+  "telefon",
+  "website_url",
+  "adres",
+  "ilgili_kisi",
+]);
+const identityFields = new Set<string>([
+  "country_code",
+  "country_label",
+  "legal_name",
+  "domain",
+]);
+async function writeField(conn: Conn, id: string, field: Field, value: string) {
+  if (mainFields.has(field)) {
+    await conn.execute(`UPDATE musteriler SET ${field}=? WHERE id=?`, [
+      value,
+      id,
+    ]);
+    return;
+  }
+  if (!identityFields.has(field)) throw Error("Alan desteklenmiyor.");
+  await conn.execute(
+    `INSERT INTO crm_company_identity(customer_id,${field}) VALUES (?,?) ON DUPLICATE KEY UPDATE ${field}=VALUES(${field})`,
+    [id, value],
+  );
+}
+async function addContact(
+  conn: Conn,
+  id: string,
+  c: {
+    name: string;
+    email?: string | null;
+    phone?: string | null;
+    title?: string | null;
+  },
+  source: Evidence,
+) {
+  if (!c.name) return;
+  const [rows] = await conn.execute<Row[]>(
+    "SELECT id FROM crm_company_contacts WHERE customer_id=? AND LOWER(TRIM(name))=LOWER(TRIM(?)) AND COALESCE(LOWER(email),'')=? AND COALESCE(phone,'')=?",
+    [id, c.name, c.email?.toLowerCase() ?? "", c.phone ?? ""],
+  );
+  if (rows.length) return;
+  await conn.execute(
+    "INSERT INTO crm_company_contacts(id,customer_id,source_ref,name,title,email,phone,note) VALUES (?,?,?,?,?,?,?,?)",
+    [
+      randomUUID(),
+      id,
+      "enrichment:" + hash([c.name, c.email, c.phone]),
+      c.name,
+      c.title ?? null,
+      c.email ?? null,
+      c.phone ?? null,
+      source.label,
+    ],
+  );
+}
+async function researchEvidence(
+  conn: Conn,
+  id: string,
+  jobId: string,
+  field: string,
+  value: string,
+  source: Evidence,
+) {
+  const ref =
+    "enrichment:" +
+    hash([field, value, source.url ?? source.record ?? source.label]);
+  const text = `${field}: ${value}. Kaynak: ${source.label}. Bilgi tamamlama işi: ${jobId}.`;
+  await conn.execute(
+    "INSERT IGNORE INTO crm_company_research(id,customer_id,source_ref,finding,information_type,source_url,source_label,observed_at,verification_status) VALUES (?,?,?,?,'research',?,?,?,'unverified')",
+    [
+      randomUUID(),
+      id,
+      ref,
+      text,
+      source.url ?? null,
+      source.label,
+      source.observedAt.slice(0, 10),
+    ],
+  );
+}
+export async function applyJob(id: string, actor: string, input: ApplyInput) {
+  const c = await pool.getConnection();
+  try {
+    await c.beginTransaction();
+    await c.execute("SELECT id FROM crm_import_lock WHERE id=1 FOR UPDATE");
+    const job = await getJob(id, actor, c, true);
+    if (job.status === "applied") {
+      await c.rollback();
+      return { alreadyApplied: true, ...job.result?.applied };
+    }
+    if (
+      job.status !== "review" ||
+      job.expired ||
+      job.revision !== input.revision ||
+      !job.result
+    )
+      throw Error("Önizleme değişti veya süresi doldu. Yeniden hazırlayın.");
+    const result = job.result as JobResult;
+    const stats = {
+      customerIds: [] as string[],
+      fields: 0,
+      created: 0,
+      existing: 0,
+      skipped: 0,
+    };
+    if (job.kind === "import") {
+      const rows = (result.rows ?? []).filter((r) =>
+        input.rows.includes(r.row),
+      );
+      if (!rows.length || rows.length !== new Set(input.rows).size)
+        throw Error("Aktarılacak satırları seçin.");
+      const fresh = await companies("", false, c, true);
+      const resolved = new Map<number, string>();
+      for (const row of rows.sort((a, b) => a.row - b.row)) {
+        if (["invalid", "conflict"].includes(row.action) || row.errors.length)
+          throw Error("Hatalı veya çelişkili satır uygulanamaz.");
+        const v = row.values;
+        let customerId = row.targetId;
+        if (row.duplicateOf) {
+          customerId = resolved.get(row.duplicateOf) ?? null;
+          if (!customerId) throw Error("Bağlı ilk firma satırı da seçilmeli.");
+        }
+        if (customerId) {
+          const s = await snapshot(customerId, c, true);
+          if (row.targetRevision && s.revision !== row.targetRevision)
+            throw Error(`${v.name}: firma önizlemeden sonra değişti.`);
+          stats.existing++;
+        } else {
+          if (
+            fresh.some(
+              (m) =>
+                normalizeName(m.ad) === normalizeName(v.name) ||
+                (domainOf(v.website) && m.domain === domainOf(v.website)),
+            )
+          )
+            throw Error(
+              `${v.name}: yeni bir firma kaydı oluşmuş; önizlemeyi yenileyin.`,
+            );
+          customerId = randomUUID();
+          await c.execute(
+            "INSERT INTO musteriler(id,tur,musteri_durumu,kod,ad) VALUES (?,'musteri','aday',?,?)",
+            [
+              customerId,
+              "POT-" + customerId.replace(/-/g, "").slice(0, 12).toUpperCase(),
+              v.name,
+            ],
+          );
+          fresh.push({
+            id: customerId,
+            ad: v.name,
+            domain: domainOf(v.website),
+          } as Row);
+          stats.created++;
+        }
+        resolved.set(row.row, customerId);
+        stats.customerIds.push(customerId);
+        const current = await snapshot(customerId, c);
+        const source: Evidence = {
+          kind: "excel",
+          label: job.label,
+          record: `sha256:${job.input.sha256};sheet:${row.sheet};row:${row.row}`,
+          observedAt: new Date().toISOString(),
+          note: v.source || v.note || undefined,
+        };
+        const fields: [Field, string | null][] = [
+          ["country_code", countryCode(v.country)],
+          ["country_label", v.country],
+          ["legal_name", v.name],
+          ["domain", domainOf(v.website)],
+          ["email", emailValue(v.email)],
+          ["telefon", v.phone],
+          ["website_url", websiteUrl(v.website)],
+          ["adres", v.address],
+          ["ilgili_kisi", v.contact],
+        ];
+        for (const [field, value] of fields) {
+          if (!value) continue;
+          const previous = mainFields.has(field)
+            ? current.company[field]
+            : current.rawIdentity?.[field];
+          if (textValue(previous)) {
+            if (textValue(previous) !== value) stats.skipped++;
+            continue;
+          }
+          await writeField(c, customerId, field, value);
+          await saveEvidence(c, {
+            customerId,
+            jobId: id,
+            field,
+            before: null,
+            value,
+            source,
+            actor,
+          });
+          stats.fields++;
+        }
+        if (v.contact)
+          await addContact(
+            c,
+            customerId,
+            {
+              name: v.contact,
+              title: v.title,
+              email: emailValue(v.email),
+              phone: v.phone || null,
+            },
+            source,
+          );
+        await researchEvidence(
+          c,
+          customerId,
+          id,
+          "Dosya kaydı",
+          `Sayfa ${row.sheet}, satır ${row.row}${v.note ? " · " + v.note : ""}`,
+          source,
+        );
+      }
+    } else {
+      const all = (result.items ?? []).flatMap((item) =>
+        item.proposals.map((p) => ({ item, p })),
+      );
+      const selected = all.filter((x) => input.proposalIds.includes(x.p.id));
+      if (
+        !selected.length ||
+        selected.length !== new Set(input.proposalIds).size
+      )
+        throw Error("Uygulanacak alanları seçin.");
+      const unique = new Set<string>();
+      for (const { item, p } of selected) {
+        const key = item.customerId + ":" + p.field;
+        if (unique.has(key)) throw Error("Aynı alan için tek öneri seçin.");
+        unique.add(key);
+        if (p.conflict && !input.overwrite)
+          throw Error("Dolu alanların değiştirilmesi ayrıca onaylanmalı.");
+      }
+      for (const customerId of [
+        ...new Set(selected.map((s) => s.item.customerId)),
+      ].sort()) {
+        const before = await snapshot(customerId, c, true);
+        const item = result.items!.find((i) => i.customerId === customerId)!;
+        if (before.revision !== item.revision)
+          throw Error(
+            `${item.name}: firma önizlemeden sonra değişti. Yeniden kontrol edin.`,
+          );
+        for (const { p } of selected.filter(
+          (s) => s.item.customerId === customerId,
+        )) {
+          const current = mainFields.has(p.field)
+            ? before.company[p.field]
+            : before.rawIdentity?.[p.field];
+          if ((textValue(current) || null) !== p.before)
+            throw Error("Alan değeri değişti. Yeniden önizleyin.");
+          await writeField(c, customerId, p.field, p.value);
+          await saveEvidence(c, {
+            customerId,
+            jobId: id,
+            field: p.field,
+            before: p.before,
+            value: p.value,
+            source: p.source,
+            actor,
+          });
+          await researchEvidence(c, customerId, id, p.field, p.value, p.source);
+          stats.fields++;
+          if (p.field === "ilgili_kisi") {
+            const person = item.contacts?.find(
+              (person) => person.name === p.value,
+            );
+            if (person)
+              await addContact(
+                c,
+                customerId,
+                {
+                  name: person.name,
+                  email: person.email,
+                  phone: person.phone,
+                  title: person.title,
+                },
+                person.source,
+              );
+          }
+        }
+        stats.customerIds.push(customerId);
+      }
+    }
+    stats.customerIds = [...new Set(stats.customerIds)];
+    result.applied = stats;
+    await c.execute(
+      "UPDATE crm_research_jobs SET status='applied',step='applied',applied_at=NOW(3),result_json=? WHERE id=?",
+      [JSON.stringify(result), id],
+    );
+    await c.execute(
+      "INSERT INTO admin_audit_logs(id,actor_user_id,action,resource,resource_id,method,path,status_code,payload) VALUES (?,?,?,?,?,'POST','/admin/crm/veri-tamamlama/uygula',200,?)",
+      [
+        randomUUID(),
+        actor,
+        "CRM_ENRICHMENT_APPLIED",
+        "crm_research_jobs",
+        id,
+        JSON.stringify(stats),
+      ],
+    );
+    await c.commit();
+    return { alreadyApplied: false, ...stats };
+  } catch (e) {
+    await c.rollback();
+    throw e;
+  } finally {
+    c.release();
+  }
+}

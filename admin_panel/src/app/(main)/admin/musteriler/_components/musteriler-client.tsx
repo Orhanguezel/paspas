@@ -5,6 +5,7 @@
 // Paspas ERP — Müşteriler liste sayfası
 // =============================================================
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Plus, RefreshCcw, Pencil, Trash2, Search, Eye, X } from 'lucide-react';
@@ -108,10 +109,11 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
             {data?.total ?? 0} {crmView === 'adaylar' ? 'aday firma' : crmView === 'arastirmalar' ? 'araştırılan firma' : 'müşteri'}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCcw className={`size-4${isFetching ? ' animate-spin' : ''}`} />
           </Button>
+          <Button variant="outline" size="sm" asChild><Link href="/admin/musteriler/arastirma">Bilgileri doldur / Excel aktar</Link></Button>
           <Button size="sm" onClick={openCreate}>
             <Plus className="mr-1 size-4" /> Yeni firma
           </Button>

@@ -1,0 +1,144 @@
+import { describe, it, expect } from "bun:test";
+import * as XLSX from "xlsx";
+import { countryCode, normalizeName, websiteUrl } from "../identity";
+import { readImport, checkZipSize } from "../import-file";
+import { downloadPublic, isPublicAddress } from "../safe-download";
+import { valueOnPage } from "../web-research";
+const book = (rows: unknown[][]) => {
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), "Adaylar");
+  return XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer;
+};
+describe("CRM source and spreadsheet boundaries", () => {
+  it("normalizes source country variants and punctuation, retaining unknown countries for review", () => {
+    expect(["DE", "DEU", "GERMANY", "Almanya"].map(countryCode)).toEqual([
+      "DE",
+      "DE",
+      "DE",
+      "DE",
+    ]);
+    expect(countryCode("Erbil / Irak")).toBe("IQ");
+    expect(countryCode("İtalya")).toBe("IT");
+    expect(countryCode("bilinmiyor")).toBeNull();
+    expect(normalizeName("Bottari S.p.A.")).toBe(normalizeName("BOTTARI SPA"));
+    expect(websiteUrl("www.hromtech.com")).toBe("https://www.hromtech.com/");
+    expect(websiteUrl("javascript:alert(1)")).toBeNull();
+  });
+  it("parses real XLSX and custom mappings without losing text phone prefixes or leading zeros", () => {
+    const r = readImport(
+      book([
+        ["Şirket", "Yer", "İrtibat"],
+        ["Test Co", "DEU", "+49 001234567"],
+      ]),
+      "test.xlsx",
+      { mapping: { name: "Şirket", country: "Yer", phone: "İrtibat" } },
+    );
+    expect(r.rows).toHaveLength(1);
+    expect(r.rows[0].values.phone).toBe("+49 001234567");
+    expect(r.rows[0].errors).toEqual([]);
+  });
+  it("returns headers and invalid rows when name mapping is missing, allowing correction", () => {
+    const r = readImport(book([["Mystery"], ["One"]]), "test.xlsx");
+    expect(r.headers).toEqual(["Mystery"]);
+    expect(r.rows[0].errors.length).toBeGreaterThan(0);
+  });
+  it("reads legacy XLS and CSV with the same mapping contract", () => {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.aoa_to_sheet([
+        ["Company", "Country"],
+        ["Test", "Germany"],
+      ]),
+      "Sheet",
+    );
+    const r = readImport(
+      XLSX.write(wb, { type: "buffer", bookType: "xls" }),
+      "test.xls",
+    );
+    expect(r.rows[0].values.country).toBe("Germany");
+    const csv = readImport(
+      Buffer.from("Firma adı,Ülke,Telefon\nCSV Firm,TR,+90 2121234567\n"),
+      "file.csv",
+    );
+    expect(csv.rows[0].values.phone).toBe("+90 2121234567");
+  });
+  it("rejects formulas, bad emails, oversized archives and excess rows", () => {
+    const wb = XLSX.utils.book_new(),
+      ws = XLSX.utils.aoa_to_sheet([
+        ["Company", "Email"],
+        ["Test", "bad"],
+      ]);
+    ws.A2 = { t: "s", f: 'HYPERLINK("https://example.invalid")', v: "Test" };
+    XLSX.utils.book_append_sheet(wb, ws, "Sheet");
+    const r = readImport(
+      XLSX.write(wb, { type: "buffer", bookType: "xlsx" }),
+      "bad.xlsx",
+    );
+    expect(r.rows[0].errors.some((e) => e.includes("Formüllü"))).toBe(true);
+    expect(r.rows[0].errors.some((e) => e.includes("E-posta"))).toBe(true);
+    expect(() =>
+      readImport(
+        book([["Company"], ...Array.from({ length: 1001 }, () => ["A"])]),
+        "large.xlsx",
+      ),
+    ).toThrow("1000");
+    expect(() => readImport(Buffer.alloc(6 * 1024 * 1024), "big.csv")).toThrow(
+      "5 MB",
+    );
+    expect(() => checkZipSize(Buffer.from("PKxxxxxxx"))).toThrow();
+  });
+  it("blocks private/metadata/file URLs before requests and accepts only public pinned addresses", async () => {
+    for (const ip of [
+      "127.0.0.1",
+      "10.2.3.4",
+      "169.254.169.254",
+      "172.16.2.1",
+      "192.168.1.1",
+      "::1",
+      "::ffff:127.0.0.1",
+      "fc00::1",
+    ])
+      expect(isPublicAddress(ip)).toBe(false);
+    expect(isPublicAddress("8.8.8.8")).toBe(true);
+    await expect(downloadPublic("http://169.254.169.254")).rejects.toThrow();
+    await expect(downloadPublic("https://127.0.0.1")).rejects.toThrow();
+    await expect(
+      downloadPublic("https://example.com/file", 100, true),
+    ).rejects.toThrow("ChatGPT");
+  });
+  it("requires actual source values rather than fabricated email patterns", () => {
+    expect(
+      valueOnPage(
+        "email",
+        "info@example.com",
+        "Email: info@example.com",
+        "https://example.com",
+      ),
+    ).toBe(true);
+    expect(
+      valueOnPage(
+        "email",
+        "sales@example.com",
+        "Email: info@example.com",
+        "https://example.com",
+      ),
+    ).toBe(false);
+    expect(
+      valueOnPage(
+        "telefon",
+        "+49 123 456789",
+        "Tel +49 (123) 456789",
+        "https://example.com",
+      ),
+    ).toBe(true);
+    expect(
+      valueOnPage(
+        "website_url",
+        "https://wrong.example",
+        "",
+        "https://example.com",
+      ),
+    ).toBe(false);
+  });
+});

@@ -30,6 +30,19 @@ Route: \`/admin/promats-mcp\`
 - Okuma kapsamı ürün, sipariş, stok, üretim emri ve yazılım görevlerini açar. Yazılım görevi kapsamı görev açma, yorum ve durum değişikliği için önce önizleme, sonra açık onay ister; ERP verilerini yazma yetkisi vermez.
 - ChatGPT'de özel MCP ekleme seçeneği görünmüyorsa hesap/çalışma alanı izinlerini kontrol edin. OAuth ekranı açılmazsa sunucu adresinin \`/api/mcp\` ile bittiğini ve OAuth seçildiğini doğrulayın.
 - Bağlantı Promats Bağlantıları listesinde görünse bile ChatGPT'de eklentiyi kurup @ menüsünden seçmeden sohbetin onu kullandığı varsayılmamalıdır.
+## Aday firma araştırması ve Excel aktarımı
+
+Route: \`/admin/musteriler/arastirma\`
+
+- Arayüzde firma seçip “Seçilenlerin bilgilerini doldur” ile önce GTİP ve iletişim havuzunu kontrol edin. İnternet seçiliyse kalan eksikler resmî sayfalardan araştırılır. İşler arka planda devam eder; Son işlerim bölümünden açılır.
+- Önizlemede mevcut ve önerilen değerler, kaynaklar ve hatalar görünür. Bir alan için tek öneri seçin. Seçimi inceleyip onaylamadan firma bilgileri değişmez; dolu alanı değiştirmek ayrıca onay gerektirir.
+- Excel/CSV'den aday ekle: XLSX/XLS/CSV, en fazla 5 MB ve 1000 satır. Şablonu indirin veya kendi sütunlarınızı eşleyin. Hatalı/çelişkili satırlar uygulanmaz. Yeni kayıtlar adaydır, mevcut müşteri durumu korunur. Aynı dosyanın yeniden uygulanması mükerrer firma üretmez.
+- Hidayet'in mevcut ChatGPT bağlantısı ERP okuma ve görev kapsamlarıyla sınırlı olabilir. CRM için bağlantıyı yeniden yetkilendirirken “CRM firma ve iletişim okuma”, ihtiyaca göre “CRM bilgi tamamlama” ve “Excel/CSV aday aktarımı” kapsamlarını seçin. Araçları yenilemek tek başına eski yetkiyi genişletmez.
+- ChatGPT'ye: “Araştırmalar'daki adayları önce GTİP'ten, sonra iletişim havuzundan kontrol et. Eksikler için internetten kaynaklı önizleme hazırla.” İş durumunu crm_is_durumu_oku ile kontrol edin.
+- Gerçek Excel dosyasını ChatGPT'ye yükleyin: “Bu dosyadaki firmaları aday olarak aktar; önce sütunları, hataları ve mükerrerleri göster.” crm_excel_onizle dosya girdisini okur. crm_onizlemeyi_uygula yalnız seçilen satır ve alanların açık onayından sonra çalıştırılır.
+- ChatGPT dosyayı araca iletemezse dosya adından veri uydurulmamalı. Dosya yetkisini/eklenti dosya desteğini kontrol edin; aynı dosya panelden de önizlenebilir.
+- Alan kaynak geçmişi firma kartındaki “Firma kimliği ve bilgi kaynakları” bölümünde tutulur. Araştırma notunun varlığı, firma kimliğinin veya ticari ilginin doğrulandığı anlamına gelmez.
+
 - OpenAI resmi kurulum rehberi: \`https://developers.openai.com/api/docs/guides/custom-mcp-server\`.
 `;
 

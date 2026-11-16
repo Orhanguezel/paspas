@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -7,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { useAddCompanyActivityMutation, useAddCompanyContactMutation, useAddCompanyResearchMutation, useCompanyDeskQuery, useCompleteCompanyActivityMutation, useSaveCompanyProductMutation, useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
+import {useCrmEnrichmentFirmQuery} from '@/integrations/endpoints/admin/erp/crm_enrichment.endpoints';
 import CrmGtipMatches from './crm-gtip-matches';
 
 const groups = [
@@ -18,6 +20,7 @@ const fieldClass = 'w-full rounded-md border bg-background px-3 py-2 text-sm';
 
 export default function CompanyDesk({ id }: { id: string }) {
   const { data, isLoading, isError, refetch } = useCompanyDeskQuery(id);
+  const enriched=useCrmEnrichmentFirmQuery(id);
   const [addResearch] = useAddCompanyResearchMutation();
   const [addContact] = useAddCompanyContactMutation();
   const [saveProduct] = useSaveCompanyProductMutation();
@@ -51,7 +54,10 @@ export default function CompanyDesk({ id }: { id: string }) {
 
   return <div className="min-w-0 space-y-4">
     <p className="text-sm text-muted-foreground">Araştırma bulguları, müşteri beyanları, kişiler ve ürün ilgisi bu firma kartına bağlıdır. Taslak, gönderilmiş mesaj ve yanıt ayrı olaylardır.</p>
+    <Button variant="outline" asChild><Link href={"/admin/musteriler/arastirma?firma="+id}>Bu firmanın bilgilerini doldur</Link></Button>
     <CrmGtipMatches key={id} id={id} />
+    {enriched.data&&<Card><CardHeader><CardTitle>Firma kimliği ve bilgi kaynakları</CardTitle></CardHeader><CardContent className="flex flex-col gap-3"><p>{enriched.data.identity.legal_name} · {enriched.data.identity.country_code??'Ülke eksik'} · {enriched.data.identity.domain??'Alan adı eksik'}</p>{enriched.data.evidence.length>0?<details><summary>Alan geçmişini göster ({enriched.data.evidence.length})</summary>{enriched.data.evidence.map(e=><div key={e.id} className="border-b py-3"><p>{({email:'E-posta',telefon:'Telefon',website_url:'Web sitesi',adres:'Adres',ilgili_kisi:'İlgili kişi',country_code:'Ülke kodu',country_label:'Ülke',legal_name:'Unvan',domain:'Alan adı'} as Record<string,string>)[e.field_name]??e.field_name}: {e.after_value}</p><p className="text-sm text-muted-foreground">Önceki: {e.before_value??'Boş'} · {e.source.url?<a className="underline" href={e.source.url} target="_blank" rel="noreferrer">{e.source.label}</a>:e.source.label} · {e.source.observedAt.slice(0,10)}</p></div>)}</details>:<p className="text-sm text-muted-foreground">Henüz onaylanmış alan değişikliği yok.</p>}</CardContent></Card>}
+
     <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Firma profili</CardTitle></CardHeader><CardContent><form key={data.profile?.buyer_type ?? 'new'} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]" onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);run(()=>saveProfile({id,body:{buyerType:String(form.get('buyerType')||'').trim()||null,companyNote:String(form.get('companyNote')||'').trim()||null}}).unwrap(),'Firma profili kaydedildi.');}}><Input name="buyerType" defaultValue={data.profile?.buyer_type ?? ''} placeholder="Alıcı tipi (ör. distribütör)" /><Input name="companyNote" defaultValue={data.profile?.company_note ?? ''} placeholder="Firma özeti" /><Button size="sm" disabled={busy}>Kaydet</Button></form></CardContent></Card>
     <div className="grid gap-4 lg:grid-cols-3">
       {groups.map(group => {

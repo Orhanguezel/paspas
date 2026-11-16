@@ -1,0 +1,78 @@
+export type Evidence = {
+  kind: "erp" | "customs" | "contact_pool" | "web" | "excel" | "manual";
+  label: string;
+  url?: string;
+  record?: string;
+  observedAt: string;
+  note?: string;
+};
+export type Field =
+  | "email"
+  | "telefon"
+  | "website_url"
+  | "adres"
+  | "ilgili_kisi"
+  | "country_code"
+  | "country_label"
+  | "legal_name"
+  | "domain";
+export type Proposal = {
+  id: string;
+  field: Field;
+  before: string | null;
+  value: string;
+  source: Evidence;
+  confidence: "source" | "review";
+  conflict: boolean;
+  selectedByDefault: boolean;
+};
+export type CompanyItem = {
+  customerId: string;
+  code: string;
+  name: string;
+  revision: string;
+  identityStatus: "matched" | "review" | "unresolved";
+  country: string | null;
+  webChecked?: boolean;
+  proposals: Proposal[];
+  candidates: unknown[];
+  steps: {
+    name: string;
+    status: "done" | "error" | "not_found" | "skipped";
+    detail: string;
+  }[];
+  contacts?: {
+    name: string;
+    title?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    source: Evidence;
+  }[];
+  research?: { finding: string; source: Evidence }[];
+};
+export type ImportRow = {
+  row: number;
+  sheet: string;
+  values: Record<string, string>;
+  errors: string[];
+  warnings: string[];
+  targetId: string | null;
+  targetRevision: string | null;
+  action: "create" | "existing" | "conflict" | "invalid";
+  duplicateOf?: number;
+};
+export type JobResult = {
+  items?: CompanyItem[];
+  rows?: ImportRow[];
+  headers?: string[];
+  mapping?: Record<string, string>;
+  summary: Record<string, number>;
+  applied?: {
+    customerIds: string[];
+    fields: number;
+    created: number;
+    existing: number;
+    skipped: number;
+  };
+};
+export type ResearchInput = { ids: string[]; web: boolean };

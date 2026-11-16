@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireAuth, requireAdmin } from '@/common/middleware/auth';
 import { pool } from '@/db/client';
 import type { RowDataPacket } from 'mysql2';
-import { KAPSAMLAR, SURELER, jetonIptal, jetonListele, jetonOlustur } from './jeton';
+import { KAPSAMLAR, AKTIF_KAPSAMLAR, SURELER, jetonIptal, jetonListele, jetonOlustur } from './jeton';
 import { oauthAyar, registerPromatsOAuthOnay } from './oauth';
 
 function userId(req: FastifyRequest): string {
@@ -13,7 +13,7 @@ function userId(req: FastifyRequest): string {
 }
 const bodySchema = z.object({
   ad: z.string().trim().min(3).max(80),
-  kapsamlar: z.array(z.enum(['okuma', 'not'])).min(1).max(2).refine((v) => new Set(v).size === v.length),
+  kapsamlar: z.array(z.enum(AKTIF_KAPSAMLAR as [string,...string[]])).min(1).max(AKTIF_KAPSAMLAR.length).refine((v) => new Set(v).size === v.length),
   gun: z.number().int().refine((v) => (SURELER as readonly number[]).includes(v)),
 }).strict();
 const protectedRoute = { preHandler: [requireAuth, requireAdmin] };
@@ -33,7 +33,8 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
   app.post('/promats-mcp/jetonlar', protectedRoute, async (req, reply) => {
     samePanelOrigin(req);
     const body = bodySchema.parse(req.body);
-    const result = await jetonOlustur(userId(req), body.ad, body.kapsamlar, body.gun);
+    if(body.kapsamlar.some(s=>s==='crm_arastirma'||s==='crm_aktarim')&&!body.kapsamlar.includes('crm_okuma'))return reply.code(400).send({error:'crm_okuma_gerekli'});
+    const result = await jetonOlustur(userId(req), body.ad, body.kapsamlar as import('./jeton').Kapsam[], body.gun);
     return reply.code(201).header('Cache-Control', 'no-store').send({ ...result,
       komut: `claude mcp add --transport http --scope user promats ${process.env.PROMATS_MCP_URL || 'https://panel.avrasyaotomotiv.net/api/mcp'} --header "Authorization: Bearer ${result.jeton}"` });
   });

@@ -149,11 +149,13 @@ export async function repoGetById(id: string): Promise<MusteriRow | null> {
 }
 
 export async function repoCreate(data: CreateBody): Promise<MusteriRow> {
-  const payload = await mapCreateInput(data);
-
-  await db.insert(musteriler).values(payload);
-
-  const row = await repoGetById(payload.id);
+  const customerId=await db.transaction(async tx=>{
+    await tx.execute(sql`SELECT id FROM crm_import_lock WHERE id=1 FOR UPDATE`);
+    const payload=await mapCreateInput(data);
+    await tx.insert(musteriler).values(payload);
+    return payload.id;
+  });
+  const row = await repoGetById(customerId);
   if (!row) {
     throw new Error('insert_failed');
   }

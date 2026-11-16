@@ -378,6 +378,7 @@ export async function registerPromatsOAuthOnay(
       donus.searchParams.set('error', 'access_denied');
       return { yonlendir: donus.toString() };
     }
+    if(b.kapsamlar.some(s=>s==='crm_arastirma'||s==='crm_aktarim')&&!b.kapsamlar.includes('crm_okuma'))throw hata('crm_okuma_gerekli');
     if (!b.kapsamlar.length) throw hata('en_az_bir_kapsam_secin');
 
     const kapsamlar = [...new Set(b.kapsamlar)] as Kapsam[];

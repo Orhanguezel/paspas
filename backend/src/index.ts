@@ -1,4 +1,5 @@
 // src/index.ts
+import {startCrmResearchWorker,stopCrmResearchWorker} from '@/modules/crm-enrichment/research';
 import { createApp } from './app';
 import { env } from '@/core/env';
 import { startShiftAutoCloseScheduler, stopShiftAutoCloseScheduler } from '@/modules/operator/shift_scheduler';
@@ -21,7 +22,10 @@ async function main() {
   });
   startOfferExpiryScheduler((info)=>info.error?app.log.error({error:info.error},'offer_expiry_scheduler_error'):info.expired>0?app.log.info({expired:info.expired},'offer_expiry_scheduler_completed'):undefined);
 
+  startCrmResearchWorker(error=>app.log.error({error},'crm_research_worker_error'));
+
   const shutdown = async () => {
+    stopCrmResearchWorker();
     stopShiftAutoCloseScheduler();
     stopOfferExpiryScheduler();
     await app.close();

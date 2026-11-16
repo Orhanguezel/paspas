@@ -17,7 +17,7 @@ export default function BaglanOnay({ istek }: { istek: string }) {
   const valid = /^[A-Za-z0-9_-]{43}$/.test(istek);
   const request = useGetPromatsOAuthRequestQuery(istek, { skip: !valid, refetchOnMountOrArgChange: true });
   const [decide, deciding] = useDecidePromatsOAuthMutation();
-  const [scopes, setScopes] = useState<('okuma' | 'not')[]>(['okuma']);
+  const [scopes, setScopes] = useState<import('@/integrations/endpoints/admin/promats_mcp.endpoints').PromatsScope[]>(['okuma']);
   const [days, setDays] = useState(90);
   const [error, setError] = useState('');
   const [redirecting, setRedirecting] = useState(false);
@@ -48,9 +48,9 @@ export default function BaglanOnay({ istek }: { istek: string }) {
         : request.isLoading || requestError?.status === 401 ? <p className="text-sm text-muted-foreground">Bağlantı isteği denetleniyor…</p>
         : requestError ? <p role="alert" className="text-sm text-destructive">İstek geçersiz veya süresi dolmuş. Asistan üzerinden yeniden başlatın.</p>
         : redirecting ? <p className="text-sm text-muted-foreground">{request.data?.istemci} uygulamasına dönülüyor…</p>
-        : <><p className="text-sm"><strong>{request.data?.istemci}</strong>, Promats yazılım görevlerinize seçtiğiniz kapsamda erişmek istiyor. Bağlantıyı Promats Bağlantıları sayfasından istediğiniz zaman iptal edebilirsiniz.</p>
+        : <><p className="text-sm"><strong>{request.data?.istemci}</strong>, Promats kayıtlarınıza seçtiğiniz kapsamda erişmek istiyor. Bağlantıyı Promats Bağlantıları sayfasından istediğiniz zaman iptal edebilirsiniz.</p>
           <p className="text-xs text-muted-foreground">Okuma kapsamı ürün, sipariş, stok, üretim emri ve yazılım görevlerini açar. Görev yazma kapsamı değişiklikleri otomatik uygulamaz; önce önizleme, sonra açık onay ister.</p>
-          <fieldset className="space-y-2"><legend className="text-sm font-medium">Kapsamlar</legend>{request.data?.kapsamSecenekleri.map((scope) => <label key={scope.kod} className="flex items-start gap-3 rounded-lg border p-3 text-sm"><input type="checkbox" checked={scopes.includes(scope.kod)} onChange={(event) => setScopes((current) => event.target.checked ? [...current, scope.kod] : current.filter((value) => value !== scope.kod))} /><span><strong>{scope.ad}</strong><span className="block text-xs text-muted-foreground">{scope.aciklama}</span></span></label>)}</fieldset>
+          <fieldset className="space-y-2"><legend className="text-sm font-medium">Kapsamlar</legend>{request.data?.kapsamSecenekleri.map((scope) => <label key={scope.kod} className="flex items-start gap-3 rounded-lg border p-3 text-sm"><input type="checkbox" checked={scopes.includes(scope.kod)} onChange={(event) => setScopes((current) => event.target.checked ? [...new Set([...current, scope.kod, ...(scope.kod.startsWith('crm_') ? ['crm_okuma' as const] : [])])] : current.filter((value) => value !== scope.kod && (scope.kod !== 'crm_okuma' || !['crm_arastirma','crm_aktarim'].includes(value))))} /><span><strong>{scope.ad}</strong><span className="block text-xs text-muted-foreground">{scope.aciklama}</span></span></label>)}</fieldset>
           <div className="space-y-1"><label htmlFor="oauth-days" className="text-sm font-medium">Bağlantı süresi</label><select id="oauth-days" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={days} onChange={(event) => setDays(Number(event.target.value))}>{(request.data?.sureler ?? [30, 90, 180, 365]).map((value) => <option key={value} value={value}>{value} gün</option>)}</select></div>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <div className="flex flex-wrap gap-2"><Button disabled={deciding.isLoading} onClick={() => void submit(true)}>Onayla ve bağlan</Button><Button variant="outline" disabled={deciding.isLoading} onClick={() => void submit(false)}>Reddet</Button></div>

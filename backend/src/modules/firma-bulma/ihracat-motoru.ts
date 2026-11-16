@@ -1,5 +1,6 @@
 import mysql, { type Pool, type RowDataPacket } from 'mysql2/promise';
 import { sektorMakro } from './sektor-makro';
+import {countryCode, websiteUrl} from '@/modules/crm-enrichment/identity';
 
 /**
  * ERP icinde calisan ihracat/gumruk arama motoru.
@@ -294,6 +295,7 @@ type FirmaBilgisiGirdisi = { name: string; country?: string | null };
 type BilinenIletisim = {
   companyName: string; country: string | null; domain: string | null; website: string | null;
   emails: string[]; phones: string[]; people: Array<{ fullName: string | null; title: string | null; email: string | null }>;
+  matchedCountries: string[];
   address: string | null; logoUrl: string | null;
   socialLinks: Array<{ platform: string | null; url: string }>;
   sourceUrls: string[]; sources: string[]; enrichedAt: string | null; errorMessage: string | null;
@@ -317,7 +319,7 @@ function ayniKimlik(input: FirmaBilgisiGirdisi, row: Record<string, unknown>) {
   if (String(row.company_name ?? row.name ?? '').trim().toLocaleLowerCase('tr') !== input.name.trim().toLocaleLowerCase('tr')) return false;
   const wanted = String(input.country ?? '').trim().toLocaleUpperCase('tr');
   const actual = String(row.country ?? '').trim().toLocaleUpperCase('tr');
-  return !wanted || !actual || wanted === actual;
+  return !wanted || Boolean(actual && countryCode(wanted) && countryCode(wanted) === countryCode(actual));
 }
 async function guvenliSorgu(sql: string, params: unknown[]) {
   const veriDb = firmaVeriDb();
@@ -336,7 +338,7 @@ async function guvenliSorgu(sql: string, params: unknown[]) {
  * Bastırılmış/teslim edilemez e-postalar sonuçlara alınmaz.
  */
 export async function firmaBilgileriToplu(companies: FirmaBilgisiGirdisi[]) {
-  const inputs = companies.map((item) => ({ name: item.name.trim(), country: item.country?.trim() || null })).filter((item) => item.name.length >= 2).slice(0, 200);
+  const inputs = companies.map((item) => ({ name: item.name.trim(), country: item.country?.trim() || null })).slice(0, 200);
   const names = [...new Set(inputs.map((item) => item.name))];
   if (!names.length) return new Map<number, BilinenIletisim>();
   const marks = names.map(() => '?').join(',');
@@ -353,17 +355,22 @@ export async function firmaBilgileriToplu(companies: FirmaBilgisiGirdisi[]) {
       ORDER BY p.confidence DESC`,
     [...names, ...domains],
   );
+  const allEmails=[...new Set([...enrichment,...directory].flatMap(r=>jsonListe(r.emails).map(eposta)).concat(poolRows.map(r=>eposta(r.email))).filter((e):e is string=>!!e))];
+  const denied=allEmails.length?await guvenliSorgu(`SELECT email FROM email_suppression WHERE email IN (${allEmails.map(()=>'?').join(',')}) UNION SELECT email FROM email_pool WHERE deliverability='undeliverable' AND email IN (${allEmails.map(()=>'?').join(',')})`,[...allEmails,...allEmails]):[];
+  const awaitSuppressed=new Set(denied.map(r=>String(r.email).toLowerCase()));
   const result = new Map<number, BilinenIletisim>();
   inputs.forEach((input, index) => {
     const rows = [...enrichment, ...directory].filter((row) => ayniKimlik(input, row));
     const rowDomains = new Set(rows.map((row) => alan(row.domain)).filter(Boolean));
     const mails = poolRows.filter((row) => ayniKimlik(input, row) || (alan(row.domain) && rowDomains.has(alan(row.domain))));
-    const emails = [...new Set([...rows.flatMap((row) => jsonListe(row.emails).map(eposta)), ...mails.map((row) => eposta(row.email))].filter((item): item is string => Boolean(item)))];
+    let emails = [...new Set([...rows.flatMap((row) => jsonListe(row.emails).map(eposta)), ...mails.map((row) => eposta(row.email))].filter((item): item is string => Boolean(item)))];
+    const suppressed = awaitSuppressed;
+    emails = emails.filter(email=>!suppressed.has(email.toLowerCase()));
     const phones = [...new Set(rows.flatMap((row) => jsonListe(row.phones).map(String)).map((item) => item.trim()).filter(Boolean))];
     const people = rows.flatMap((row) => jsonListe(row.contact_people)).map((person) => {
       if (typeof person === 'string') return { fullName: person, title: null, email: null };
       const value = person && typeof person === 'object' ? person as Record<string, unknown> : {};
-      return { fullName: String(value.fullName ?? value.name ?? '').trim() || null, title: String(value.title ?? value.role ?? '').trim() || null, email: eposta(value.email) };
+      return { fullName: String(value.fullName ?? value.name ?? '').trim() || null, title: String(value.title ?? value.role ?? '').trim() || null, email: eposta(value.email)&&!awaitSuppressed.has(eposta(value.email)!)?eposta(value.email):null };
     });
     const socialLinks = rows.flatMap((row) => jsonListe(row.social_links)).map((entry) => {
       if (typeof entry === 'string') return { platform: null, url: entry.trim() };
@@ -375,8 +382,9 @@ export async function firmaBilgileriToplu(companies: FirmaBilgisiGirdisi[]) {
     const primary = rows.find((row) => row.website || row.domain || row.address || row.logo_url) ?? rows[0];
     if (!primary && !emails.length && !phones.length) return;
     result.set(index, {
+      matchedCountries:[...new Set(rows.map(r=>countryCode(r.country)).filter((c):c is string=>!!c))],
       companyName: input.name, country: input.country, domain: alan(primary?.domain),
-      website: primary?.website ? String(primary.website) : (alan(primary?.domain) ? `https://${alan(primary?.domain)}` : null),
+      website: websiteUrl(primary?.website??primary?.domain),
       emails, phones, people, address: primary?.address ? String(primary.address) : null,
       logoUrl: primary?.logo_url ? String(primary.logo_url) : null,
       socialLinks: [...new Map(socialLinks.map((item) => [item.url, item])).values()], sourceUrls,
@@ -503,4 +511,11 @@ export async function sektorAnalizi(hsCode:string,origin:string,names:string[],p
     coverage:{records:sayi(coverage?.records),located:Math.max(0,sayi(coverage?.records)-sayi(coverage?.unknownDestination)-sayi(coverage?.domesticRecords)),unknownDestination:sayi(coverage?.unknownDestination),unknownOrigin:sayi(coverage?.unknownOrigin),domesticRecords:sayi(coverage?.domesticRecords),excludedLatestMonth:true},macroStatus:macro.status,
     investments:shortlist.map((market)=>({country:market.country,countryCode:market.countryCode!,mode:market.ownCurrent>0?'sales-office' as const:'distributor' as const,reason:market.ownCurrent>0?'Mevcut firma adı eşleşmeli satış izi ve tekrar eden pazar kayıtları var. Satış ofisi fizibilitesini inceleyin.':'Tekrar eden alıcı kayıtları var; doğrudan tesis yatırımı öncesi distribütörle pazar doğrulaması yapın.',indicators:macro.data[market.countryCode!]??[],missing:['Ürüne ve menşee özel tarife / menşe kuralları','Şirket kuruluşu, vergi ve izinler','Yerel maliyetler, teslim süresi ve yatırım bütçesi','Güncel yaptırımlar, ödeme ve tahsilat koşulları']})),
     notes:['Kayıt sayısı satış cirosu veya dünyadaki toplam pazar büyüklüğü değildir.','Son kayıt ayı tamamlanmış kabul edilmez; önceki iki eşit 12 aylık dönem karşılaştırılır.','Değişim yalnız iki dönemde kaynak grupları aynı ve en az altışar ay veri varsa gösterilir. Kaynak içindeki kapsam değişimleri yine etkileyebilir.','Kendi satışınız firma adı / Firma Aynası yazım eşleşmesine dayanır; farklı yazımlar eksik kalabilir.','Yatırım listesi ticari ön incelemedir. Ülke göstergeleri sektöre özel değildir; kârlılık veya yatırım getirisi hesaplanmaz.']};
+}
+
+/** Narrow identity lookup across exact CRM name plus punctuation-normalized customs candidates. */
+export async function crmKnownContacts(names:string[],country:string|null){
+ const unique=[...new Set(names.filter(n=>n.trim().length>=2))].slice(0,20);
+ const result=await firmaBilgileriToplu(unique.map(name=>({name,country})));
+ return [...result.values()];
 }

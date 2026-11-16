@@ -4,6 +4,9 @@ import { pool } from '@/db/client';
 
 export const KAPSAMLAR = [
   { kod: 'okuma', ad: 'ERP ve görev okuma', aciklama: 'Ürün, sipariş, stok, üretim emri ve yazılım görevlerini okur.' },
+  {kod:'crm_okuma',ad:'CRM firma ve iletişim okuma',aciklama:'Aday firmaları, iletişimleri ve araştırma kaynaklarını okur.'},
+  {kod:'crm_arastirma',ad:'CRM bilgi tamamlama (onaylı)',aciklama:'GTİP, iletişim ve web araştırması; onaylanan alanları uygular. CRM okuma da seçilmelidir.'},
+  {kod:'crm_aktarim',ad:'Excel/CSV aday aktarımı (onaylı)',aciklama:'Dosyayı önizler ve onaylanan satırları aday olarak aktarır. CRM okuma da seçilmelidir.'},
   { kod: 'not', ad: 'Yazılım görevi (onaylı)', aciklama: 'Görev açma, yorum ve durum değişikliği için önce önizleme hazırlar.' },
 ] as const;
 export type Kapsam = typeof KAPSAMLAR[number]['kod'];
@@ -27,7 +30,7 @@ export type JetonBaglami = { jetonId: string; userId: string; onek: string; kaps
 function parseScopes(value: string | Kapsam[]): Kapsam[] {
   let parsed: unknown = value;
   if (typeof value === 'string') { try { parsed = JSON.parse(value); } catch { return []; } }
-  return Array.isArray(parsed) ? parsed.filter((v): v is Kapsam => v === 'okuma' || v === 'not') : [];
+  return Array.isArray(parsed) ? parsed.filter((v): v is Kapsam => AKTIF_KAPSAMLAR.includes(v as Kapsam)) : [];
 }
 const iso = (value: Date | null) => value ? new Date(value).toISOString() : null;
 function dto(row: JetonRow): JetonDto {
