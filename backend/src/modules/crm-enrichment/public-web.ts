@@ -9,6 +9,10 @@ import { downloadPublic } from "./safe-download";
 import { htmlText, folded, valueOnPage } from "./web-text";
 import type { WebFindings } from "./web-research";
 import type { Evidence, Field } from "./types";
+let searchPausedUntil = 0;
+export function resetPublicSearchCircuit() {
+  searchPausedUntil = 0;
+}
 export function searchLinks(raw: string) {
   const title = htmlText(
     /<title[^>]*>([\s\S]*?)<\/title>/i.exec(raw)?.[1] ?? "",
@@ -143,6 +147,7 @@ export async function publicWebResearch(
 ): Promise<WebFindings> {
   const roots: string[] = [];
   let searchFailed = false;
+  let searchError = "";
   if (knownDomain) {
     const u = websiteUrl(knownDomain);
     if (u) roots.push(u);
@@ -159,10 +164,17 @@ export async function publicWebResearch(
       coreName(name) + " " + label + " official contact",
     );
     try {
+      if (Date.now() < searchPausedUntil)
+        throw Error(
+          "Arama kaynağının hız sınırı nedeniyle 15 dakikalık bekleme etkin.",
+        );
       const page = await fetchPage(query.href, 2 * 1024 * 1024);
       roots.push(...searchLinks(page.body.toString()).slice(0, 5));
-    } catch {
+    } catch (error) {
       searchFailed = true;
+      searchError = (error as Error).message;
+      if (/HTTP (429|403)|insan doğrulaması/.test(searchError))
+        searchPausedUntil = Date.now() + 15 * 60 * 1000;
     }
   }
   let matchedWebsite: string | null = null;
@@ -255,7 +267,7 @@ export async function publicWebResearch(
     facts,
     unavailable: searchFailed && !matchedWebsite,
     note: searchFailed
-      ? "Genel web araması kullanılamadı; bilinen sayfalar kontrol edildi. Resmî web adresini firma kimliğine ekleyip yeniden deneyin."
+      ? `Genel web araması kullanılamadı: ${searchError} ${reason} Resmî web adresini firma kimliğine ekleyin veya ChatGPT web araştırmasının kaynaklı bulgularını MCP ile gönderin.`
       : matchedWebsite
         ? `Açık web kaynakları ve resmî sayfalar okundu. ${knownDomain ? "Mevcut alan adı kullanıldı." : "Unvan benzerliği ve ülke/şirket kimliği onay öncesinde incelenmeli."}`
         : "Açık web aramasında doğrulanabilir resmî sayfa bulunamadı. Firma kimliği/web adresi inceleme bekliyor.",

@@ -1,12 +1,29 @@
-import { describe, it, expect } from "bun:test";
+import { describe, it, expect, afterEach } from "bun:test";
 import {
   extractPublicFacts,
   pageMatchesCompany,
   publicWebResearch,
   searchLinks,
+  resetPublicSearchCircuit,
   domainMatchesCompany,
 } from "../public-web";
 describe("Public web fallback without an API credit dependency", () => {
+  afterEach(resetPublicSearchCircuit);
+  it("reports rate limits and pauses search while keeping known official sites available", async () => {
+    let calls = 0;
+    const failed = async () => { calls++; throw Error("Kaynak HTTP 429"); };
+    const first = await publicWebResearch("Example Company", "DE", null, "API kredisi tükenmiş", failed);
+    expect(first.unavailable).toBe(true);
+    expect(first.note).toContain("HTTP 429");
+    expect(first.note).toContain("API kredisi tükenmiş");
+    const second = await publicWebResearch("Another Company", "DE", null, "", failed);
+    expect(second.unavailable).toBe(true);
+    expect(second.note).toContain("15 dakikalık");
+    expect(calls).toBe(1);
+    const known = await publicWebResearch("Example Company", "DE", "company.example", "", async url => ({url,body:Buffer.from("Example Company info@company.example"),contentType:"text/html"}));
+    expect(known.unavailable).toBe(false);
+    expect(known.facts.some(f => f.value === "info@company.example")).toBe(true);
+  });
   it("filters search navigation/social links and refuses a real challenge page", () => {
     expect(
       searchLinks(

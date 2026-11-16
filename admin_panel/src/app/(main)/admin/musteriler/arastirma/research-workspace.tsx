@@ -607,7 +607,7 @@ function JobReview({ job, onApplied }: { job: Job; onApplied: () => void }) {
           ? ` · ${Object.entries(job.result.summary)
               .map(
                 ([k, v]) =>
-                  `${({ firms: "Firma", total: "Toplam", proposals: "Öneri", matched: "Eşleşme", review: "İnceleme", errors: "Hatalı", notFound: "Önerisiz", webChecked: "İnternet adımı tamamlanan", rows: "Satır", create: "Yeni", existing: "Mevcut", conflict: "Çelişkili", invalid: "Hatalı" } as Record<string, string>)[k] ?? k}: ${v}`,
+                  `${({ firms: "Firma", total: "Toplam", proposals: "Öneri", matched: "Eşleşme", review: "İnceleme", errors: "Hatalı", notFound: "Önerisiz", webChecked: "İnternet adımı denenen", rows: "Satır", create: "Yeni", existing: "Mevcut", conflict: "Çelişkili", invalid: "Hatalı" } as Record<string, string>)[k] ?? k}: ${v}`,
               )
               .join(" · ")}`
           : ""}

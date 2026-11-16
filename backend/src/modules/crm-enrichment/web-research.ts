@@ -82,7 +82,12 @@ async function modelWebResearch(
         failure.error?.type === "insufficient_quota"
           ? 900000
           : 60000);
-    throw Error("İnternet araştırması sağlayıcısı HTTP " + res.status);
+    throw Error(
+      failure.error?.code === "credit_balance_exhausted" ||
+      failure.error?.type === "insufficient_quota"
+        ? "Araştırma API kredisi tükenmiş; sağlayıcı hesabına kredi eklenmeli."
+        : "İnternet araştırması sağlayıcısı HTTP " + res.status,
+    );
   }
   const data = (await res.json()) as any;
   if (
