@@ -1,4 +1,4 @@
-import type { ShipmentOrdersParams, ShipmentOrdersResponse, ShipmentPackage } from '@/integrations/shared/erp/shipment-orders.types';
+import type { ShipmentLineHistoryParams, ShipmentLineHistoryResponse, ShipmentOrdersParams, ShipmentOrdersResponse, ShipmentPackage } from '@/integrations/shared/erp/shipment-orders.types';
 // =============================================================
 // FILE: src/integrations/endpoints/admin/erp/sevkiyat_admin.endpoints.ts
 // Paspas ERP — Sevkiyat RTK Query endpoints
@@ -52,6 +52,7 @@ export interface SevkEmriListParams {
 
 export const sevkiyatAdminApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
+    shipmentLineHistory: b.query<ShipmentLineHistoryResponse,ShipmentLineHistoryParams>({query:params=>({url:`${BASE}/kalem-gecmisi`,params}),providesTags:[{type:'Sevkiyat',id:'ORDERS'}]}),
     shipmentOrders: b.query<ShipmentOrdersResponse,ShipmentOrdersParams>({query:params=>({url:`${BASE}/siparisler`,params}),providesTags:[{type:"Sevkiyat",id:"ORDERS"},{type:"SevkBekleyenler",id:"LIST"}]}),
     shipmentSettings: b.query<ShipmentSettings,void>({query:()=>`${BASE}/ayarlar`,providesTags:[{type:'Sevkiyat',id:'SETTINGS'}]}),
     updateShipmentSettings: b.mutation<ShipmentSettings,{planlamaAktif:boolean}>({query:body=>({url:`${BASE}/ayarlar`,method:'PATCH',body}),invalidatesTags:[{type:'Sevkiyat',id:'SETTINGS'},{type:'SevkBekleyenler',id:'LIST'}]}),
@@ -123,6 +124,7 @@ export const sevkiyatAdminApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useShipmentLineHistoryQuery,
   useShipmentOrdersQuery,
   useShipmentSettingsQuery,
   useUpdateShipmentSettingsMutation,

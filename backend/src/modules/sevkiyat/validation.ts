@@ -70,3 +70,10 @@ export const shipmentOrdersQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).default(0),
 }).refine(q => !q.dateFrom || !q.dateTo || q.dateFrom <= q.dateTo, {message:'invalid_date_range'});
 export type ShipmentOrdersQuery = z.infer<typeof shipmentOrdersQuerySchema>;
+
+export const shipmentLineHistoryQuerySchema=z.object({
+ q:z.string().trim().max(150).optional(),dateFrom:z.string().date().optional(),dateTo:z.string().date().optional(),
+ group:z.enum(['tarih','musteri','siparis','yok']).default('tarih'),
+ limit:z.coerce.number().int().min(1).max(100).default(50),offset:z.coerce.number().int().min(0).default(0),
+}).refine(q=>!q.dateFrom||!q.dateTo||q.dateFrom<=q.dateTo,{message:'invalid_date_range'});
+export type ShipmentLineHistoryQuery=z.infer<typeof shipmentLineHistoryQuerySchema>;

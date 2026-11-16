@@ -1,3 +1,5 @@
+import {listShipmentLineHistory} from '../line-history';
+import {shipmentLineHistoryQuerySchema} from '../validation';
 import { gorevler } from '@/modules/gorevler/schema';
 import { listShipmentOrders } from '../orders';
 import { shipmentOrdersQuerySchema } from '../validation';
@@ -104,6 +106,32 @@ suite("D35D4A32 shipment orders and packages", () => {
     await db.update(urunler).set({stok:String(inventory)}).where(eq(urunler.id,product));
   };
   const ratio = async (factor=6) => db.insert(urunBirimDonusumleri).values({id:randomUUID(),urun_id:product,hedef_birim:'koli',carpan:String(factor)});
+  it('941: all groupings preserve unique physical lines and historical units after administrative closure',async()=>{
+    await setTarget(600);
+    const one=await send(174),two=await send(116);
+    await db.update(sevkiyatlar).set({sevk_tarihi:new Date('2026-11-10T21:30:00Z')}).where(eq(sevkiyatlar.id,one.sevkiyat.id));
+    await db.update(sevkiyatlar).set({sevk_tarihi:new Date('2026-11-11T21:15:00Z')}).where(eq(sevkiyatlar.id,two.sevkiyat.id));
+    await db.update(sevkiyatKalemleri).set({birim:'adet'}).where(eq(sevkiyatKalemleri.sevkiyat_id,one.sevkiyat.id));
+    await db.update(satisSiparisleri).set({durum:'kapali',is_active:0}).where(eq(satisSiparisleri.id,order));
+    let expected:string[]=[];
+    for(const group of ['tarih','musteri','siparis','yok']){
+      const r=await listShipmentLineHistory(shipmentLineHistoryQuerySchema.parse({group,q:'IT-00873-S'}));
+      expect(r.total).toBe(2);expect(new Set(r.items.map(x=>x.id)).size).toBe(2);
+      if(!expected.length)expected=r.items.map(x=>x.id).sort();else expect(r.items.map(x=>x.id).sort()).toEqual(expected);
+      expect(r.items.map(x=>[x.miktar,x.birim])).toEqual([[116,'takim'],[174,'adet']]);
+    }
+    const day=await listShipmentLineHistory(shipmentLineHistoryQuerySchema.parse({dateFrom:'2026-11-11',dateTo:'2026-11-11'}));
+    expect(day.total).toBe(1);expect(day.items[0].miktar).toBe(174);expect(day.items[0].fizikselGun).toBe('2026-11-11');
+    const first=await listShipmentLineHistory(shipmentLineHistoryQuerySchema.parse({limit:1,offset:0})),second=await listShipmentLineHistory(shipmentLineHistoryQuerySchema.parse({limit:1,offset:1}));
+    expect(first.total).toBe(2);expect(first.items[0].id).not.toBe(second.items[0].id);
+  });
+  it('941: history searches actual physical rows; cancelled plans are never shipments',async()=>{
+    await send(2);await setShipmentSettings(true);const p=await repoCreateSevkEmri({siparisId:order,siparisKalemId:line,musteriId:customer,urunId:product,miktar:1},null);
+    await repoPatchSevkEmri(p.id,{durum:'iptal'});
+    expect((await listShipmentLineHistory(shipmentLineHistoryQuerySchema.parse({q:'IT-00873-U'}))).total).toBe(1);
+    expect((await listShipmentLineHistory(shipmentLineHistoryQuerySchema.parse({q:'no-such-shipment'}))).total).toBe(0);
+    expect(shipmentLineHistoryQuerySchema.safeParse({dateFrom:'2026-11-20',dateTo:'2026-11-10'}).success).toBe(false);
+  });
   it('D35: 600 ordered, dispatch 200 then 150 on separate dates; remaining 250, partial is in history',async()=>{
     await setTarget(600);
     const first=await send(200);await db.update(sevkiyatlar).set({sevk_tarihi:new Date('2026-11-01T12:00:00Z')}).where(eq(sevkiyatlar.id,first.sevkiyat.id));

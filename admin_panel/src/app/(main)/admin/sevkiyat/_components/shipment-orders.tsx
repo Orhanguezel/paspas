@@ -1,4 +1,5 @@
 "use client";
+import {ShipmentLineHistoryList} from "./shipment-line-history";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, Truck } from "lucide-react";
 import { toast } from "sonner";
@@ -72,7 +73,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
     limit: 20,
     offset,
   };
-  const query = useShipmentOrdersQuery(params, { pollingInterval: 15000, refetchOnFocus: true });
+  const query = useShipmentOrdersQuery(params, { skip:scope==="gecmis", pollingInterval: 15000, refetchOnFocus: true });
   const detail = useShipmentOrdersQuery(
     { kapsam: "tumu", siparisId: target?.orderId, limit: 1 },
     { skip: !target, refetchOnMountOrArgChange: true },
@@ -220,7 +221,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
           Planlama aktif. Sevk girişine yalnız onaylı planların miktarları alınır.
         </p>
       )}
-      {query.isError ? (
+      {scope === "gecmis" ? <ShipmentLineHistoryList q={q} dateFrom={dateFrom} dateTo={dateTo} /> : query.isError ? (
         <div role="alert" className="rounded-xl border p-4">
           Siparişler yüklenemedi.{" "}
           <Button variant="outline" onClick={() => query.refetch()}>
@@ -239,7 +240,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
           for (const h of o.sevkiyatlar) grouped.set(h.sevkiyatId, [...(grouped.get(h.sevkiyatId) ?? []), h]);
           return (
             <article key={o.id} className="min-w-0 overflow-hidden rounded-2xl border bg-card" data-order-id={o.id}>
-              <header className="flex min-w-0 flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+              <header className="flex min-w-0 flex-wrap items-center justify-between gap-3 bg-muted/40 p-4 sm:p-5">
                 <div className="min-w-0 flex-1">
                   <h2 className="break-words text-lg font-bold">{o.musteriAd}</h2>
                   <p className="mt-1 break-words font-medium">{o.siparisNo}</p>
@@ -282,7 +283,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
                 </div>
               </header>
               {open && (
-                <div className="space-y-5 border-t p-4 sm:p-5">
+                <div className="space-y-5 border-t p-2 sm:p-5">
                   {scope !== "gecmis" && (
                     <div className="space-y-3">
                       {o.kalemler.map((l) => (
@@ -319,7 +320,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
                       ))}
                     </div>
                   )}
-                  {!!grouped.size && (
+                  {scope === "tumu" && !!grouped.size && (
                     <div className="space-y-3">
                       <h3 className="font-semibold">Gerçekleşen sevkiyatlar</h3>
                       {[...grouped].map(([id, events]) => (
@@ -352,7 +353,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
                     </div>
                   )}
                   {scope === "gecmis" && !grouped.size && <p>Seçilen tarihlerde fiziksel sevkiyat yok.</p>}
-                  {scope !== "gecmis" && !!o.planlar.length && (
+                  {scope === "tumu" && !!o.planlar.length && (
                     <details className="rounded-xl border p-3">
                       <summary className="cursor-pointer font-medium">Plan kayıtları ({o.planlar.length})</summary>
                       <p className="mt-2 text-xs text-muted-foreground">
@@ -388,7 +389,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
           );
         })
       )}
-      {!!query.data?.total && (
+      {scope !== "gecmis" && !!query.data?.total && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             {offset + 1}–{Math.min(offset + 20, query.data.total)} / {query.data.total} sipariş grubu

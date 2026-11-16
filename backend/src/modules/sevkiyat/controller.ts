@@ -1,3 +1,5 @@
+import {listShipmentLineHistory} from './line-history';
+import {shipmentLineHistoryQuerySchema} from './validation';
 import { emitAutomationEvent } from '@/modules/crm/automation.repository';
 import { listShipmentOrders } from './orders';
 import { shipmentOrdersQuerySchema } from './validation';
@@ -157,3 +159,5 @@ export const shipmentOrders: RouteHandler = async (req,reply) => {
   if(!parsed.success) return reply.code(400).send({error:{message:'invalid_query'}});
   return listShipmentOrders(parsed.data);
 };
+
+export const shipmentLineHistory:RouteHandler=async(req,reply)=>{const parsed=shipmentLineHistoryQuerySchema.safeParse(req.query);if(!parsed.success)return reply.code(400).send({error:{message:"invalid_query"}});return listShipmentLineHistory(parsed.data);};

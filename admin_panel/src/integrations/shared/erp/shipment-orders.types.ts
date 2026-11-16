@@ -65,3 +65,8 @@ export type ShipmentOrdersParams = {
   offset?: number;
 };
 export type ShipmentOrdersResponse = { items: ShipmentOrder[]; total: number };
+
+export type ShipmentHistoryGrouping='tarih'|'musteri'|'siparis'|'yok';
+export type ShipmentLineHistory=ShipmentMovement & {musteriId:string;musteriAd:string;siparisId:string|null;siparisNo:string;fizikselGun:string;groupKey:string;notlar:string|null};
+export type ShipmentLineHistoryParams={q?:string;dateFrom?:string;dateTo?:string;group?:ShipmentHistoryGrouping;limit?:number;offset?:number};
+export type ShipmentLineHistoryResponse={total:number;items:ShipmentLineHistory[]};
