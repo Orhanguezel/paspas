@@ -1,3 +1,4 @@
+import { syncRecordedAssembly } from './journal-assembly';
 import { randomUUID } from 'node:crypto';
 
 import { and, eq, inArray, sql } from 'drizzle-orm';
@@ -290,6 +291,8 @@ export async function tryMontajForUretimEmri(
   operatorUserId?: string | null,
   transaction?: Parameters<Parameters<typeof db.transaction>[0]>[0],
 ): Promise<MontajSonuc | null> {
+  const recorded = await syncRecordedAssembly(uretimEmriId, operatorUserId ?? null, transaction);
+  if (recorded) return recorded.basarili ? {...recorded,basarili:true} : {basarili:false,urunId:recorded.urunId,uretilenMiktar:recorded.uretilenMiktar,eksikYariMamuller:[]};
   const conn = transaction ?? db;
   const emirRow = (await conn.select().from(uretimEmirleri).where(eq(uretimEmirleri.id, uretimEmriId)).limit(1))[0];
   if (!emirRow) return null;

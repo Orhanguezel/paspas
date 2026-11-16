@@ -123,6 +123,7 @@ const toStr = (v: Date | string | null | undefined): string | null => {
 // -- Gunluk Giris DTO --
 
 export type OperatorGunlukGirisDto = {
+  montajBekleyenMiktar?: number;
   id: string;
   uretimEmriId: string;
   makineId: string | null;

@@ -523,10 +523,10 @@ function panelTarih(value: string | null, tamamlandi: boolean): { tarih: string;
   if (!value) return null;
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return null;
-  const saat = d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-  if (tamamlandi) return { tarih: d.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }), saat };
-  const gun = d.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" });
-  const haftaGunu = d.toLocaleDateString("tr-TR", { weekday: "long" });
+  const saat = d.toLocaleTimeString("tr-TR", { timeZone: 'Europe/Istanbul', hour: "2-digit", minute: "2-digit" });
+  if (tamamlandi) return { tarih: d.toLocaleDateString("tr-TR", { timeZone: 'Europe/Istanbul', day: "2-digit", month: "2-digit", year: "numeric" }), saat };
+  const gun = d.toLocaleDateString("tr-TR", { timeZone: 'Europe/Istanbul', day: "2-digit", month: "2-digit" });
+  const haftaGunu = d.toLocaleDateString("tr-TR", { timeZone: 'Europe/Istanbul', weekday: "long" });
   return { tarih: `${gun} ${haftaGunu}`, saat };
 }
 

@@ -1,3 +1,4 @@
+import { syncRecordedAssembly } from '@/modules/uretim_emirleri/journal-assembly';
 import { adminAuditLogs } from '@/modules/admin_audit/schema';
 import type { GeriAlBody, InternalAction, QueueContext } from './validation';
 import type { MiktarHesabi } from '@/modules/_shared/uretim-miktar-hesabi';
@@ -821,10 +822,11 @@ async function applyGunlukUretimStockDelta(
   netDelta: number,
   fireDelta: number,
   operatorUserId: string | null,
+  transaction?: DbTransaction,
 ): Promise<void> {
   if (Math.abs(netDelta) < 0.0001 && Math.abs(fireDelta) < 0.0001) return;
 
-  await db.transaction(async (tx) => {
+  const work = async (tx: DbTransaction) => {
     const [kayit] = await tx
       .select({
         uretimEmriId: operatorGunlukKayitlari.uretim_emri_id,
@@ -892,7 +894,9 @@ async function applyGunlukUretimStockDelta(
     });
 
     await consumeRecipeMaterials(tx, kayit.uretimEmriId, netDelta, operatorUserId);
-  });
+    await syncRecordedAssembly(kayit.uretimEmriId, operatorUserId, tx);
+  };
+  if (transaction) await work(transaction); else await db.transaction(work);
 }
 
 async function applyUretimStockDelta(
@@ -1704,7 +1708,7 @@ export async function repoUretimBitir(
       }
     }
 
-    if (kqRow.emir_operasyon_id && sonEkNet > 0) {
+    if (kqRow.emir_operasyon_id) {
       const [assembly] = await tx.select({ montaj: uretimEmriOperasyonlari.montaj, kategori: urunler.kategori })
         .from(uretimEmriOperasyonlari).innerJoin(uretimEmirleri, eq(uretimEmirleri.id, uretimEmriOperasyonlari.uretim_emri_id))
         .innerJoin(urunler, eq(urunler.id, uretimEmirleri.urun_id))
@@ -2035,13 +2039,15 @@ async function recordIncrementalProductionEntry(
     }
   }
 
+  const assembly = await syncRecordedAssembly(kqRow.uretim_emri_id, operatorUserId, tx);
+
   const [row] = await tx
     .select()
     .from(operatorGunlukKayitlari)
     .where(eq(operatorGunlukKayitlari.id, kayitId))
     .limit(1);
 
-  return row ? rowToGunlukGirisDto(row) : null;
+  return row ? {...rowToGunlukGirisDto(row),montajBekleyenMiktar:assembly?.bekleyenMiktar} : null;
 }
 
 async function getMakineKuyrukBildirimOzeti(
@@ -2541,8 +2547,9 @@ export async function repoUpdateGunlukUretimKaydi(
       .select()
       .from(operatorGunlukKayitlari)
       .where(eq(operatorGunlukKayitlari.id, kayitId))
-      .limit(1);
+      .for('update');
     if (!existing) return null;
+    if (existing.gunluk_durum === 'iptal_edildi') throw new Error('iptal_uretim_kaydi_degistirilemez');
 
     const prevEk = Number(existing.ek_uretim_miktari ?? 0);
     const prevFire = Number(existing.fire_miktari ?? 0);
@@ -2581,6 +2588,8 @@ export async function repoUpdateGunlukUretimKaydi(
       })
       .where(eq(operatorGunlukKayitlari.id, kayitId));
 
+    await applyGunlukUretimStockDelta(kayitId, netDelta, fireDelta, operatorUserId, tx);
+
     const [row] = await tx
       .select()
       .from(operatorGunlukKayitlari)
@@ -2591,9 +2600,6 @@ export async function repoUpdateGunlukUretimKaydi(
 
   if (!updated) return null;
 
-  await runNonBlockingStep('gunluk_uretim_kaydi_stok_farki', () =>
-    applyGunlukUretimStockDelta(kayitId, netDelta, fireDelta, operatorUserId),
-  );
 
   return updated;
 }

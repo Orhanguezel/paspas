@@ -215,6 +215,7 @@ export type OperatorGunlukDurum =
   | 'tamamlandi';
 
 export interface OperatorGunlukGirisDto {
+  montajBekleyenMiktar?: number;
   id: string;
   uretimEmriId: string;
   makineId: string | null;
@@ -334,6 +335,7 @@ export function normalizeMakineKuyruguList(res: unknown): { items: MakineKuyrugu
 export function normalizeGunlukGiris(raw: unknown): OperatorGunlukGirisDto {
   const r = isRecord(raw) ? raw : {};
   return {
+    montajBekleyenMiktar: r.montajBekleyenMiktar != null ? toNum(r.montajBekleyenMiktar) : undefined,
     id: toStr(r.id),
     uretimEmriId: toStr(r.uretimEmriId),
     makineId: r.makineId != null ? toStr(r.makineId) : null,

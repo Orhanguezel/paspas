@@ -304,7 +304,7 @@ export async function repoGetKalemUretilenMiktarlari(siparisId: string): Promise
       and(
         eq(hareketler.referans_id, uretimEmriSiparisKalemleri.uretim_emri_id),
         eq(hareketler.urun_id, siparisKalemleri.urun_id),
-        sql`((${hareketler.hareket_tipi} = 'giris' AND ${hareketler.referans_tipi} IN ('uretim', 'montaj')) OR ${hareketler.referans_tipi} = 'operator_geri_al')`,
+        sql`((${hareketler.hareket_tipi} = 'giris' AND ${hareketler.referans_tipi} = 'uretim') OR ${hareketler.referans_tipi} IN ('montaj','operator_geri_al'))`,
       ),
     )
     .where(eq(siparisKalemleri.siparis_id, siparisId))
@@ -538,7 +538,7 @@ export async function reconcileKalemUretimDurum(kalemId: string): Promise<string
   }
   const [movement] = await db.select({ miktar: sql<string>`COALESCE(SUM(CASE WHEN ${hareketler.hareket_tipi} = 'cikis' THEN -${hareketler.miktar} ELSE ${hareketler.miktar} END), 0)` })
     .from(hareketler)
-    .where(and(inArray(hareketler.referans_id, emirIds), eq(hareketler.urun_id, kalem.urunId), sql`((${hareketler.hareket_tipi} = 'giris' AND ${hareketler.referans_tipi} IN ('uretim', 'montaj')) OR ${hareketler.referans_tipi} = 'operator_geri_al')`));
+    .where(and(inArray(hareketler.referans_id, emirIds), eq(hareketler.urun_id, kalem.urunId), sql`((${hareketler.hareket_tipi} = 'giris' AND ${hareketler.referans_tipi} = 'uretim') OR ${hareketler.referans_tipi} IN ('montaj','operator_geri_al'))`));
   const target = Number(kalem.miktar);
   const sides = new Map<string, number>();
   for (const row of linked) {
@@ -640,7 +640,7 @@ export async function repoListIslemler(q: IslemlerQuery): Promise<{ items: Sipar
     INNER JOIN hareketler h
       ON h.referans_id = uesk_u.uretim_emri_id
       AND h.urun_id = ${siparisKalemleri.urun_id}
-      AND ((h.hareket_tipi = 'giris' AND h.referans_tipi IN ('uretim', 'montaj')) OR h.referans_tipi = 'operator_geri_al')
+      AND ((h.hareket_tipi = 'giris' AND h.referans_tipi = 'uretim') OR h.referans_tipi IN ('montaj','operator_geri_al'))
     WHERE uesk_u.siparis_kalem_id = ${siparisKalemleri.id}
   ), 0)`;
 

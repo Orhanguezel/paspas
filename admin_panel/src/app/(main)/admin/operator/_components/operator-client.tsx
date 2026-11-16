@@ -396,7 +396,7 @@ function MakineKuyruguTab() {
     if (actionLock.current) return;
     actionLock.current = true; setActionBusy(true);
     try {
-      await gunlukUretimGir({
+      const recorded = await gunlukUretimGir({
         ...queueContext(dailyEntry),
         makineKuyrukId: dailyEntry.id,
         vardiyaKayitId: dailyVardiya?.vardiyaId,
@@ -406,6 +406,7 @@ function MakineKuyruguTab() {
         notlar: dailyNotlar.trim() || undefined,
       }).unwrap();
       toast.success("Günlük üretim kaydedildi.");
+      if (recorded.montajBekleyenMiktar) toast.warning(`${formatQuantity(recorded.montajBekleyenMiktar)} takım montaj için malzeme bekliyor.`);
       setDailyEntry(null);
     } catch (error: unknown) {
       const message =
