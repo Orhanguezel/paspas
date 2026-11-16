@@ -9,6 +9,7 @@ import { useLocaleContext } from "@/i18n/LocaleProvider";
 export type VardiyaOption = {
   id: string;
   vardiyaTipi: string;
+  vardiyaAdi?:string|null;
   baslangic: string;
   bitis: string | null;
 };
@@ -50,7 +51,7 @@ export function VardiyaSecici({ value, onChange, options, disabled = false }: Pr
         <SelectContent>
           {options.map((option) => (
             <SelectItem key={option.id} value={option.id} className="min-h-11">
-              {t(option.vardiyaTipi === "gece" ? "admin.erp.operator.nightShift" : "admin.erp.operator.dayShift")}
+              {option.vardiyaAdi || t(option.vardiyaTipi === "gece" ? "admin.erp.operator.nightShift" : "admin.erp.operator.dayShift")}
               {" · "}{formatDate(option.baslangic)}
             </SelectItem>
           ))}

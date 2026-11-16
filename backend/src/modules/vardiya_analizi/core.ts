@@ -1,4 +1,4 @@
-export type VardiyaTipi = 'gunduz' | 'gece';
+export type VardiyaTipi = 'gunduz' | 'gece' | `m${string}`;
 
 /** Türkiye sabit UTC+3 (2016'dan beri DST yok). Ortam TZ'sine ASLA güvenme. */
 export const VARDIYA_TZ_OFFSET_DK = 180;
@@ -46,6 +46,7 @@ export type UretimKaydi = {
 };
 
 export type VardiyaSlot = {
+  ad?:string;
   gun: string;
   vardiyaTipi: VardiyaTipi;
   baslangic: Date;
@@ -260,7 +261,7 @@ export function assignVardiya(kayitTarihi: Date, tanimlar: VardiyaTanimi[], tzOf
 }
 
 export function vardiyaSlotKey(slot: VardiyaSlot, _tzOffsetDk: number = VARDIYA_TZ_OFFSET_DK): string {
-  return `${slot.gun}-${slot.vardiyaTipi}`;
+  return `${slot.gun}-${slot.vardiyaTipi}${slot.vardiyaTipi.startsWith('m')?'-'+slot.baslangic.getTime():''}`;
 }
 
 function operasyonKey(kayit: UretimKaydi): string {

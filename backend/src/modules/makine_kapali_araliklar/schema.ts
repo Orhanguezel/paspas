@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import { char, date, datetime, mysqlTable, varchar } from 'drizzle-orm/mysql-core';
 
 export const makineKapaliAraliklar = mysqlTable('makine_kapali_araliklar', {
+  iptal_at:datetime('iptal_at'),
   id: char('id', { length: 36 }).primaryKey().notNull(),
   makine_id: char('makine_id', { length: 36 }).notNull(),
   baslangic_tarih: date('baslangic_tarih').notNull(),

@@ -69,27 +69,29 @@ suite('933C13CA real DB custom calendar and unit conversion',()=>{
  });
  it('validates calendar HTTP permissions, optimistic revision, temporary rules, exceptions and audit rollback',async()=>{
   const app=Fastify();await app.register(jwt,{secret:'isolated-calendar-test'});await app.register(registerMakineHavuzu,{prefix:'/admin'});
+  const origin=await app.listen({host:'127.0.0.1',port:0});
+  const httpRequest=async(input:{method:string;url:string;headers?:Record<string,string>;payload?:unknown})=>{const response=await fetch(origin+input.url,{method:input.method,headers:{...(input.payload===undefined?{}:{'Content-Type':'application/json'}),...input.headers},...(input.payload===undefined?{}:{body:JSON.stringify(input.payload)})});const body=await response.text();return {statusCode:response.status,json:()=>JSON.parse(body)};};
   const headers={authorization:`Bearer ${app.jwt.sign({sub:'test',role:'admin',roles:['admin']})}`};
   const machine='test-933-http-calendar',shift=crypto.randomUUID();
   await db.insert(makineler).values({id:machine,kod:'HTTP-CALENDAR',ad:'HTTP Calendar'});
   await db.insert(vardiyalar).values({id:shift,ad:'Custom8',baslangic_saati:'08:00',bitis_saati:'16:00',is_active:1});
   try{
-   expect((await app.inject({method:'GET',url:'/admin/makine-havuzu/takvim'})).statusCode).toBe(401);
-   const read=async()=> (await app.inject({method:'GET',url:'/admin/makine-havuzu/takvim',headers})).json();
+   expect((await httpRequest({method:'GET',url:'/admin/makine-havuzu/takvim'})).statusCode).toBe(401);
+   const read=async()=> (await httpRequest({method:'GET',url:'/admin/makine-havuzu/takvim',headers})).json();
    let c=await read();const body={effective:new Date(+ref+60000).toISOString(),days:Array.from({length:7},(_,i)=>i%6?[shift]:[]),revision:c.revision};
-   const first=await app.inject({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:body});expect(first.statusCode).toBe(200);
-   expect((await app.inject({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:body})).statusCode).toBe(409);
+   const first=await httpRequest({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:body});expect(first.statusCode).toBe(200);
+   expect((await httpRequest({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:body})).statusCode).toBe(409);
    c=await read();
    const closed={...body,days:Array.from({length:7},()=>[]),revision:c.revision};
-   expect((await app.inject({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:closed})).statusCode).toBe(400);
-   expect((await app.inject({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:{...closed,closedConfirmed:true}})).statusCode).toBe(200);
+   expect((await httpRequest({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:closed})).statusCode).toBe(400);
+   expect((await httpRequest({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:{...closed,closedConfirmed:true}})).statusCode).toBe(200);
    c=await read();const exception={machines:[machine],start:'2026-11-14',end:'2026-11-14',shifts:[shift],hours:[],description:'Extra Saturday',revision:c.revision};
-   expect((await app.inject({method:'POST',url:'/admin/makine-havuzu/takvim/istisnalar',headers,payload:exception})).statusCode).toBe(200);
-   const intervals=(await app.inject({method:'GET',url:`/admin/makine-havuzu/takvim/araliklar/${machine}?from=2026-11-14`,headers})).json();expect(intervals.days[0].intervals[0]).toEqual({start:'2026-11-14 08:00',end:'2026-11-14 16:00'});
+   expect((await httpRequest({method:'POST',url:'/admin/makine-havuzu/takvim/istisnalar',headers,payload:exception})).statusCode).toBe(200);
+   const intervals=(await httpRequest({method:'GET',url:`/admin/makine-havuzu/takvim/araliklar/${machine}?from=2026-11-14`,headers})).json();expect(intervals.days[0].intervals[0]).toEqual({start:'2026-11-14 08:00',end:'2026-11-14 16:00'});
    c=await read();const ex=c.exceptions.find((e:any)=>e.makine_id===machine);
-   expect((await app.inject({method:'DELETE',url:`/admin/makine-havuzu/takvim/istisnalar/${ex.id}`,headers})).statusCode).toBe(200);
+   expect((await httpRequest({method:'DELETE',url:`/admin/makine-havuzu/takvim/istisnalar/${ex.id}`,headers})).statusCode).toBe(200);
    const raw=await db.execute(sql`select iptal_at from makine_takvim_istisnalari where id=${ex.id}`);expect((raw[0] as any)[0].iptal_at).not.toBeNull();
-   c=await read();expect((await app.inject({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:{effective:new Date(+ref+120000).toISOString(),restore:first.json().id,revision:c.revision}})).statusCode).toBe(200);
+   c=await read();expect((await httpRequest({method:'POST',url:`/admin/makine-havuzu/takvim/${machine}`,headers,payload:{effective:new Date(+ref+120000).toISOString(),restore:first.json().id,revision:c.revision}})).statusCode).toBe(200);
   }finally{await app.close();}
  });
 

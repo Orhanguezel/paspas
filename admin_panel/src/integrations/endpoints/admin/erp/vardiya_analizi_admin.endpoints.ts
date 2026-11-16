@@ -38,6 +38,7 @@ export type VardiyaAnalizItem = {
   operatorUserId: string | null;
   operatorAd: string | null;
   vardiyaTipi: string;
+  vardiyaAdi?:string|null;
   baslangic: string;
   bitis: string | null;
   aktif: boolean;
@@ -111,6 +112,7 @@ export type MakineRollup = {
 export type UretimKaydiOzet = {
   id: string;
   vardiyaTipi: string;
+  vardiyaAdi?:string|null;
   vardiyaBaslangic: string | null;
   vardiyaBitis: string | null;
   makineId: string | null;

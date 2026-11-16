@@ -57,13 +57,14 @@ export interface MakineKuyruguDetayDto {
 export type KuyrukDurum = 'bekliyor' | 'calisiyor' | 'duraklatildi' | 'tamamlandi' | 'iptal';
 
 export interface AcikVardiyaDto {
+  vardiyaAdi?:string|null;
   makineId: string;
   makineKod: string;
   makineAd: string;
   acikVardiyaId: string | null;
   vardiyaTipi: string | null;
   baslangic: string | null;
-  sonVardiyalar: Array<{ id: string; vardiyaTipi: string; baslangic: string; bitis: string | null }>;
+  sonVardiyalar: Array<{ id: string; vardiyaTipi: string; vardiyaAdi?:string|null; baslangic: string; bitis: string | null }>;
 }
 
 export interface QueueActionContext {

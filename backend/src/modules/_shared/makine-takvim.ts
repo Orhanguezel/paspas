@@ -1,9 +1,11 @@
+import {loadWorkModels} from "@/modules/makine_havuzu/work-models";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { vardiyalar, vardiyaTarihceleri } from "@/modules/tanimlar/schema";
 import type { TxOrDb, WeekendPlanMap } from "./planlama";
 export type Window = { start: Date; end: Date };
 export type Week = {
+  modelId?:string;modelVersionId?:string;modelName?:string;workdayStart?:string;
 	days?: string[][];
 	legacy24?: boolean;
 	legacyStart?: string | null;
@@ -19,6 +21,7 @@ export type Version = {
 	created_at: string;
 };
 export type Exception = {
+  kapsam?: string; kesin_baslangic?:string|null; kesin_bitis?:string|null;
 	id: string;
 	makine_id: string;
 	baslangic: string;
@@ -33,7 +36,7 @@ export const localDate = (s: string) => new Date(s.replace(" ", "T"));
 const parse = <T>(v: T | string): T =>
 	typeof v === "string" ? JSON.parse(v) : v;
 export async function loadCalendars(conn: TxOrDb = db) {
-	const [v, e, shifts, history] = await Promise.all([
+	const [v, e, shifts, history, models] = await Promise.all([
 		conn.execute(
 			sql`select * from makine_takvimleri order by gecerli_baslangic, sira`,
 		),
@@ -42,6 +45,7 @@ export async function loadCalendars(conn: TxOrDb = db) {
 		),
 		conn.select().from(vardiyalar),
 		conn.select().from(vardiyaTarihceleri),
+        loadWorkModels(conn),
 	]);
 	return {
 		versions: (v[0] as unknown as any[]).map((r) => ({
@@ -53,7 +57,8 @@ export async function loadCalendars(conn: TxOrDb = db) {
 			vardiyalar: parse<string[]>(r.vardiyalar),
 			saatler: parse<Exception["saatler"]>(r.saatler),
 		})) as Exception[],
-		shifts,
+		shifts: [...shifts,...models.flatMap(m=>m.vardiyalar.filter(s=>!shifts.some(o=>o.id===s.id)).map(s=>({id:s.id,ad:s.ad,baslangic_saati:s.start,bitis_saati:s.end,is_active:s.active?1:0,aciklama:null,gecerlilik_baslangici:new Date(m.gecerli_baslangic),created_at:new Date(m.gecerli_baslangic),updated_at:new Date(m.gecerli_baslangic)})))],
+        models,
 		history,
 	};
 }
@@ -94,7 +99,8 @@ export function calendarEngine(
 	closures: Window[],
 ) {
 	const versions = data.versions.filter((v) => v.makine_id === machine);
-	const exceptions = data.exceptions.filter((e) => e.makine_id === machine);
+	const exceptions = data.exceptions.filter((e) => e.makine_id === machine && e.kapsam!=='kapama');
+    const effectiveClosures=[...closures,...data.exceptions.filter(e=>e.makine_id===machine&&e.kapsam==='kapama'&&e.kesin_baslangic&&e.kesin_bitis).map(e=>({start:localDate(e.kesin_baslangic!),end:localDate(e.kesin_bitis!)}))];
 	const cache = new Map<string, Window[]>();
 	const intervals = (day: Date): Window[] => {
 		const key = dayKey(day);
@@ -149,7 +155,8 @@ export function calendarEngine(
 								+new Date(a.gecerli_baslangic) - +new Date(b.gecerli_baslangic),
 						)
 						.at(-1);
-					const s = h ?? current;
+					const modelShift=data.models?.find(m=>m.id===version.haftalik.modelVersionId)?.vardiyalar.find(s=>s.id===id);
+                    const s = modelShift?{baslangic_saati:modelShift.start,bitis_saati:modelShift.end,is_active:modelShift.active?1:0}:h??current;
 					if (s && s.is_active === 1)
 						spans.push({ start: s.baslangic_saati, end: s.bitis_saati });
 				}
@@ -167,8 +174,9 @@ export function calendarEngine(
 					}
 				}
 				for (const s of spans) {
-					const a = localDate(date + "T" + s.start + ":00"),
-						b = localDate(date + "T" + s.end + ":00");
+					const rawStart=localDate(date + "T" + s.start + ":00");
+                    const a=new Date(rawStart),b=localDate(date + "T" + s.end + ":00");
+                    if(version.haftalik.workdayStart && s.start<version.haftalik.workdayStart){a.setDate(a.getDate()+1);b.setDate(b.getDate()+1);}
 					if (b <= a) b.setDate(b.getDate() + 1);
 					// Retain the tail of a night shift unless an effective change interrupts it.
 					const nextChange = versions
@@ -179,7 +187,7 @@ export function calendarEngine(
 						.filter((d) => d > from && d < b)
 						.sort((a, b) => +a - +b)[0];
 					const end = nextChange ?? b;
-					if (b > from && a < to)
+					if (b > from && rawStart < to)
 						requested.push({
 							start: new Date(Math.max(+a, +from, +midnight)),
 							end: new Date(Math.min(+end, +tomorrow)),
@@ -187,7 +195,7 @@ export function calendarEngine(
 				}
 			}
 		}
-		const result = subtractWindows(mergeWindows(requested), closures);
+		const result = subtractWindows(mergeWindows(requested), effectiveClosures);
 		cache.set(key, result);
 		return result;
 	};
@@ -230,10 +238,10 @@ export async function loadCalendarClosures(
 ): Promise<Window[]> {
 	const [holidays, maintenance] = await Promise.all([
 		conn.execute(
-			sql`select t.tarih,t.baslangic_saati,t.bitis_saati from tatiller t where not exists(select 1 from tatil_makineler tm where tm.tatil_id=t.id) or exists(select 1 from tatil_makineler tm where tm.tatil_id=t.id and tm.makine_id=${machine})`,
+			sql`select t.tarih,t.baslangic_saati,t.bitis_saati from tatiller t where t.iptal_at IS NULL AND (not exists(select 1 from tatil_makineler tm where tm.tatil_id=t.id) or exists(select 1 from tatil_makineler tm where tm.tatil_id=t.id and tm.makine_id=${machine}))`,
 		),
 		conn.execute(
-			sql`select baslangic_tarih,bitis_tarih from makine_kapali_araliklar where makine_id=${machine}`,
+			sql`select baslangic_tarih,bitis_tarih from makine_kapali_araliklar where makine_id=${machine} AND iptal_at IS NULL`,
 		),
 	]);
 	const out: Window[] = [];

@@ -1,3 +1,4 @@
+import {lockWorkConfig,loadWorkModels} from './work-models';
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { eq, sql } from "drizzle-orm";
@@ -43,6 +44,7 @@ const pattern = z
 		days: z.array(z.array(uuid).max(12)).length(7).optional(),
 		restore: uuid.optional(),
 		revision: z.string(),
+        modelVersionId:z.string().uuid().optional(),
 		closedConfirmed: z.boolean().optional(),
 	})
 	.refine((v) => !!v.days !== !!v.restore);
@@ -125,6 +127,7 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 				.code(400)
 				.send({ error: { message: "Bitis_baslangictan_sonra_olmali" } });
 		return db.transaction(async (tx) => {
+            await lockWorkConfig(tx);
 			const [machine] = await tx
 				.select({ id: makineler.id })
 				.from(makineler)
@@ -146,7 +149,14 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 				return reply
 					.code(400)
 					.send({ error: { message: "geri_donus_bulunamadi" } });
-            const selectedWeek=restored?.haftalik??{days:p.days};
+            const models=await loadWorkModels(tx);
+            const model=p.modelVersionId?models.find(m=>m.id===p.modelVersionId):undefined;
+            const latestModel=model?models.filter(m=>m.model_id===model.model_id&&m.gecerli_baslangic<=wall(p.effective)).at(-1):undefined;
+            const assigned=data.versions.filter(v=>v.makine_id===id&&v.gecerli_baslangic<=wall(p.effective)&&(!v.gecerli_bitis||v.gecerli_bitis>wall(p.effective))).at(-1);
+            if(model&&latestModel?.id!==model.id&&!(latestModel?.is_active===0&&assigned?.haftalik.modelVersionId===model.id))return reply.code(400).send({error:{message:'Model sürümü değişti veya pasif. Güncel modeli seçin.'}});
+            if(p.modelVersionId&&(!model||!model.is_active||model.gecerli_baslangic>wall(p.effective)))return reply.code(400).send({error:{message:'Model bu tarihte aktif değil.'}});
+            if(model&&p.days?.flat().some(id=>!model.vardiyalar.some(s=>s.id===id&&s.active)))return reply.code(400).send({error:{message:'Seçilen vardiya bu modele ait değil.'}});
+            const selectedWeek=restored?.haftalik??{days:p.days,...(model?{modelId:model.model_id,modelVersionId:model.id,modelName:model.ad,workdayStart:model.is_gunu_baslangici}:{})};
             if(selectedWeek.days&&!selectedWeek.days.flat().length&&!p.closedConfirmed)return reply.code(400).send({error:{message:'Tüm haftayı kapatmak için kapalı düzen seçimini açıkça işaretleyin.'}});
 
 			if (
@@ -164,7 +174,7 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 				});
 			const newId = randomUUID();
 			await tx.execute(
-				sql`insert into makine_takvimleri (id,makine_id,gecerli_baslangic,gecerli_bitis,haftalik,kaynak) values (${newId},${id},${wall(p.effective)},${p.until ? wall(p.until) : null},${JSON.stringify(restored?.haftalik ?? { days: p.days })},${p.restore ? "geri_donus" : "yonetici"})`,
+				sql`insert into makine_takvimleri (id,makine_id,gecerli_baslangic,gecerli_bitis,haftalik,kaynak) values (${newId},${id},${wall(p.effective)},${p.until ? wall(p.until) : null},${JSON.stringify(selectedWeek)},${p.restore ? "geri_donus" : "yonetici"})`,
 			);
 			await recalcMakineKuyrukTarihleri(id, tx);
 			return { ok: true, id: newId };
@@ -189,6 +199,7 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 				},
 			});
 		return db.transaction(async (tx) => {
+            await lockWorkConfig(tx);
 			for (const id of [...new Set(p.machines)].sort()) {
 				const [m] = await tx
 					.select({ id: makineler.id })
@@ -239,6 +250,7 @@ export async function registerMachineCalendar(app: FastifyInstance) {
 		async (req, reply) => {
 			const id = (req.params as { id: string }).id;
 			return db.transaction(async (tx) => {
+            await lockWorkConfig(tx);
 				const [rows] = await tx.execute(
 					sql`select * from makine_takvim_istisnalari where id=${id}`,
 				);

@@ -1,5 +1,5 @@
 import { baseApi } from "@/integrations/baseApi";
-export type Week = { days?: string[][]; legacy24?: boolean; legacyStart?: string | null; legacyEnd?: string | null };
+export type Week = { modelId?:string;modelVersionId?:string;modelName?:string;workdayStart?:string; days?: string[][]; legacy24?: boolean; legacyStart?: string | null; legacyEnd?: string | null };
 export type CalendarVersion = {
   id: string;
   makine_id: string;
@@ -35,7 +35,7 @@ const api = baseApi.injectEndpoints({
       { ok: boolean },
       {
         id: string;
-        body: { effective: string; until?: string | null; days?: string[][]; restore?: string; closedConfirmed?:boolean; revision: string };
+        body: { effective: string; until?: string | null; days?: string[][]; restore?: string; closedConfirmed?:boolean; modelVersionId?:string; revision: string };
       }
     >({
       query: ({ id, body }) => ({ url: `${BASE}/${id}`, method: "POST", body }),

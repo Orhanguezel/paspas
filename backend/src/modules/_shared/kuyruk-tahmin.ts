@@ -191,7 +191,7 @@ export async function loadQueueEstimates(
         machine: tatilMakineler.makine_id,
       })
       .from(tatiller)
-      .leftJoin(tatilMakineler, eq(tatiller.id, tatilMakineler.tatil_id)),
+      .leftJoin(tatilMakineler, eq(tatiller.id, tatilMakineler.tatil_id)).where(sql`${tatiller.iptal_at} IS NULL`),
     conn
       .select({
         queueId: makineKuyrugu.id,
@@ -213,7 +213,7 @@ export async function loadQueueEstimates(
     conn
       .select()
       .from(makineKapaliAraliklar)
-      .where(options.machineIds ? inArray(makineKapaliAraliklar.makine_id, options.machineIds) : undefined),
+      .where(and(sql`${makineKapaliAraliklar.iptal_at} IS NULL`,options.machineIds ? inArray(makineKapaliAraliklar.makine_id, options.machineIds) : undefined)),
     loadCalendars(conn),
   ]);
   const result = new Map<string, KuyrukTahmin>();

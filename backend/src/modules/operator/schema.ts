@@ -23,6 +23,9 @@ export const operatorGunlukKayitlari = mysqlTable('operator_gunluk_kayitlari', {
 
 // -- Vardiya Kayitlari --
 export const vardiyaKayitlari = mysqlTable('vardiya_kayitlari', {
+  tanim_vardiya_id:char('tanim_vardiya_id',{length:36}),
+  vardiya_adi:varchar('vardiya_adi',{length:120}),
+  planlanan_bitis:datetime('planlanan_bitis'),
   id: char('id', { length: 36 }).primaryKey().notNull(),
   makine_id: char('makine_id', { length: 36 }).notNull(),
   operator_user_id: char('operator_user_id', { length: 36 }),

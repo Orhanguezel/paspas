@@ -61,6 +61,7 @@ export const kaliplar = mysqlTable('kaliplar', {
 });
 
 export const tatiller = mysqlTable('tatiller', {
+  iptal_at:datetime('iptal_at'),
   id: char('id', { length: 36 }).primaryKey().notNull(),
   ad: varchar('ad', { length: 255 }).notNull(),
   tarih: date('tarih').notNull(),

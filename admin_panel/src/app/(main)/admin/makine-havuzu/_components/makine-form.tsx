@@ -438,7 +438,7 @@ export default function MakineForm({ open, onClose, makine }: Props) {
                   </div>
                 </div>
 
-                <p className="rounded-lg border p-4 text-sm">Çalışma günleri ve vardiyalar, Makineler ekranındaki <strong>Çalışma düzeni → Düzenle</strong> alanından yönetilir.</p>
+                <p className="rounded-lg border p-4 text-sm">Çalışma günleri ve vardiyalar, Makineler ekranındaki <strong>Çalışma düzenini düzenle</strong> alanından yönetilir.</p>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="flex items-center justify-between rounded-md border px-3 py-3">

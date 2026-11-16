@@ -371,7 +371,7 @@ suite("D35D4A32 shipment orders and packages", () => {
     const origin = await app.listen({ host: '127.0.0.1', port: 0 });
     const httpRequest = async (input: { method: string; url: string; headers?: Record<string,string>; payload?: unknown }) => {
       const response = await fetch(origin + input.url, {
-        method: input.method, headers: { 'Content-Type': 'application/json', ...input.headers },
+        method: input.method, headers: { ...(input.payload === undefined ? {} : { 'Content-Type': 'application/json' }), ...input.headers },
         ...(input.payload === undefined ? {} : { body: JSON.stringify(input.payload) }),
       });
       const body = await response.text();

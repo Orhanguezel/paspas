@@ -996,7 +996,7 @@ function VardiyaPanel() {
               {makineler.map((makine) => {
                 const isAcik = makine.acikVardiyaId !== null;
                 const baslangicStr = formatVardiyaTime(makine.baslangic);
-                const vardiyaTipiLabel = makine.vardiyaTipi === "gece" ? "Gece" : "Gündüz";
+                const vardiyaTipiLabel = makine.vardiyaAdi || (makine.vardiyaTipi === "gece" ? "Gece" : "Gündüz");
 
                 return (
                   <div key={makine.makineId} className={`p-6 rounded-3xl border-2 transition-all flex flex-col justify-between min-h-[160px] ${isAcik ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100 bg-white'}`}>

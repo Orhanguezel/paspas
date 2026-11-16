@@ -144,7 +144,8 @@ function formatPercent(value: number | null): string {
   return value === null ? "—" : `%${Math.round(value * 100)}`;
 }
 
-function vardiyaLabel(tipi: string): string {
+function vardiyaLabel(tipi: string,ad?:string|null): string {
+  if(ad)return ad;
   if (tipi === "gece") return "Gece Vardiyası";
   if (tipi === "gunduz") return "Gündüz Vardiyası";
   return tipi;
@@ -350,7 +351,7 @@ export default function VardiyaAnaliziClient() {
             "Ürün Kırılımı",
           ],
           rows: vardiyalar.map((vardiya) => [
-            vardiyaLabel(vardiya.vardiyaTipi),
+            vardiyaLabel(vardiya.vardiyaTipi,vardiya.vardiyaAdi),
             vardiya.aktif ? "Aktif" : "Tamamlandı",
             vardiya.makineAd,
             vardiya.operatorAd ?? "—",
@@ -758,10 +759,11 @@ function VardiyaYoneticiGorunumu({
 }) {
   const slotKeyFromRecord = (kayit: UretimKaydiOzet) => {
     const day = kayit.vardiyaBaslangic ? kayit.vardiyaBaslangic.slice(0, 10) : kayit.baslangic.slice(0, 10);
-    return `${day}-${kayit.vardiyaTipi}`;
+    const start=kayit.vardiyaBaslangic??kayit.baslangic;const dynamic=kayit.vardiyaTipi.startsWith('m');const factoryDay=dynamic?new Date(+new Date(start)+180*60000).toISOString().slice(0,10):day;
+    return `${factoryDay}-${kayit.vardiyaTipi}${dynamic?'-'+new Date(start).getTime():''}`;
   };
-  const slotKeyFromVardiya = (vardiya: VardiyaAnalizItem) => `${vardiya.baslangic.slice(0, 10)}-${vardiya.vardiyaTipi}`;
-  const slotTipi = (slotKey: string) => slotKey.slice(11);
+  const slotKeyFromVardiya = (vardiya: VardiyaAnalizItem) => {const dynamic=vardiya.vardiyaTipi.startsWith('m');const day=dynamic?new Date(+new Date(vardiya.baslangic)+180*60000).toISOString().slice(0,10):vardiya.baslangic.slice(0,10);return `${day}-${vardiya.vardiyaTipi}${dynamic?'-'+new Date(vardiya.baslangic).getTime():''}`;};
+  const slotTipi = (slotKey: string) => slotKey.slice(11).split('-')[0];
   const slotDateLabel = (slotKey: string) => {
     const dateKey = slotKey.slice(0, 10);
     const date = new Date(`${dateKey}T00:00:00`);
@@ -849,7 +851,7 @@ function VardiyaYoneticiGorunumu({
                 return (
                   <div key={`${makineId}-${shift}`} className={`overflow-hidden rounded-xl border shadow-sm ${shiftType === "gece" ? "border-indigo-200 dark:border-indigo-900" : "border-sky-200 dark:border-sky-900"}`}>
                     <div className={`flex flex-wrap items-center justify-between gap-3 border-b p-3 ${shiftType === "gece" ? "border-indigo-200 bg-indigo-50 text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-100" : "border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-100"}`}>
-                      <h3 className="font-semibold text-sm">{vardiyaLabel(shiftType)} · {slotDateLabel(shift)}</h3>
+                      <h3 className="font-semibold text-sm">{vardiyaLabel(shiftType,vardiyaTotal?.vardiyaAdi??shiftRows[0]?.vardiyaAdi)} · {slotDateLabel(shift)}</h3>
                       <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-5">
                         <MiniMetric label="Net / Fire" value={`${(vardiyaTotal?.uretim.netToplam ?? netTotal).toLocaleString("tr-TR")} / ${(vardiyaTotal?.uretim.fireToplam ?? fireTotal).toLocaleString("tr-TR")}`} />
                         <MiniMetric label="Duruş / Süre" value={`${vardiyaTotal ? vardiyaTotal.duruslar.arizaSayisi + vardiyaTotal.duruslar.kalipDegisimSayisi + vardiyaTotal.duruslar.bakimSayisi + vardiyaTotal.duruslar.digerSayisi : 0} / ${formatDk(vardiyaTotal?.durusToplamDk ?? 0)}`} />
@@ -882,7 +884,7 @@ function VardiyaYoneticiGorunumu({
                           ) : (
                             shiftRows.map((row) => (
                               <TableRow key={row.id}>
-                                <TableCell>{vardiyaLabel(row.vardiyaTipi)} · {slotDateLabel(slotKeyFromRecord(row))}</TableCell>
+                                <TableCell>{vardiyaLabel(row.vardiyaTipi,row.vardiyaAdi)} · {slotDateLabel(slotKeyFromRecord(row))}</TableCell>
                                 <TableCell>{formatDateTimeRange(row.baslangic, row.bitis)}</TableCell>
                                 <TableCell>
                                   <div className="font-medium">{row.urunAd}</div>
@@ -1072,7 +1074,7 @@ function UretimKaydiEditDialog({
             <div className="rounded-md border bg-muted/30 p-3 text-sm">
               <div className="font-medium">{kayit.urunAd}</div>
               <div className="text-muted-foreground text-xs">
-                {kayit.makineAd ?? "Makine yok"} • {vardiyaLabel(kayit.vardiyaTipi)} • {formatDateTimeLabel(kayit.baslangic)}
+                {kayit.makineAd ?? "Makine yok"} • {vardiyaLabel(kayit.vardiyaTipi,kayit.vardiyaAdi)} • {formatDateTimeLabel(kayit.baslangic)}
               </div>
             </div>
             <div className="grid gap-3 md:grid-cols-3">

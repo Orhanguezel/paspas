@@ -22,6 +22,7 @@ export type AdminNavKey =
   | "durus_nedenleri"
   | "hafta_sonu_planlari"
   | "makine_kapama"
+  | "calisma_duzeni"
   | "calisma_planlari"
   | "uretim_tanimlari"
   | "satis_siparisleri"
@@ -83,6 +84,7 @@ const NAV_ROLES: Record<AdminNavKey, PanelRole[]> = {
   hafta_sonu_planlari: ["admin"],
   makine_kapama: ["admin"],
   calisma_planlari: ["admin"],
+  calisma_duzeni: ["admin"],
   uretim_tanimlari: ["admin"],
   satis_siparisleri: ["admin"],
   uretim_emirleri: ["admin", "operator"],
@@ -151,6 +153,7 @@ export function canAccessAdminPath(role: PanelRole | PanelRole[], pathname: stri
     { prefix: "/admin/tedarikci", key: "tedarikci" },
     { prefix: "/admin/urunler", key: "urunler" },
     { prefix: "/admin/uretim-emirleri", key: "uretim_emirleri" },
+    { prefix: "/admin/calisma-duzeni", key: "calisma_duzeni" },
     { prefix: "/admin/makine-havuzu", key: "makine_havuzu" },
     { prefix: "/admin/is-yukler", key: "is_yukler" },
     { prefix: "/admin/tanimlar", key: "tanimlar" },

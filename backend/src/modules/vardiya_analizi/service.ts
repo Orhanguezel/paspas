@@ -49,6 +49,8 @@ export type VardiyaAnalizItem = {
   operatorUserId: string | null;
   operatorAd: string | null;
   vardiyaTipi: string;
+  vardiyaAdi?:string|null;
+  planlananBitis?:Date|null;
   baslangic: string;
   bitis: string | null;
   aktif: boolean;
@@ -112,6 +114,8 @@ export type MakineRollup = {
 export type UretimKaydiOzet = {
   id: string;
   vardiyaTipi: string;
+  vardiyaAdi?:string|null;
+  planlananBitis?:Date|null;
   vardiyaBaslangic: string | null;
   vardiyaBitis: string | null;
   makineId: string | null;
@@ -223,6 +227,8 @@ type VardiyaRow = {
   makineKod: string | null;
   operatorUserId: string | null;
   vardiyaTipi: string;
+  vardiyaAdi?:string|null;
+  planlananBitis?:Date|null;
   baslangic: Date;
   bitis: Date | null;
   makineAd: string;
@@ -465,8 +471,9 @@ function slotForRealVardiya(row: VardiyaRow, _tanimlar: VardiyaTanimi[]): Vardiy
   return {
     gun,
     vardiyaTipi: row.vardiyaTipi as VardiyaTipi,
+    ad:row.vardiyaAdi??undefined,
     baslangic,
-    bitis: row.bitis ? new Date(row.bitis) : new Date(baslangic.getTime() + 12 * 60 * 60_000),
+    bitis: row.bitis ? new Date(row.bitis) : row.planlananBitis?new Date(row.planlananBitis):new Date(baslangic.getTime() + 12 * 60 * 60_000),
   };
 }
 
@@ -737,6 +744,8 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
       makineKod: makinelerTbl.kod,
       operatorUserId: vardiyaKayitlari.operator_user_id,
       vardiyaTipi: vardiyaKayitlari.vardiya_tipi,
+      vardiyaAdi:vardiyaKayitlari.vardiya_adi,
+      planlananBitis:vardiyaKayitlari.planlanan_bitis,
       baslangic: vardiyaKayitlari.baslangic,
       bitis: vardiyaKayitlari.bitis,
       makineAd: makinelerTbl.ad,
@@ -794,6 +803,7 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
       operatorUserId: meta.operatorUserId,
       operatorAd: meta.operatorAd,
       vardiyaTipi: meta.slot.vardiyaTipi,
+      vardiyaAdi:meta.slot.ad,
       baslangic: meta.slot.baslangic.toISOString(),
       bitis: meta.realBitis ? meta.realBitis.toISOString() : meta.slot.bitis.toISOString(),
       aktif: meta.realBaslangic !== null && meta.realBitis === null,
@@ -951,6 +961,7 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
       const verimlilikVardiya = kayit.montaj ? null : calculateVerimlilik({ net: kayit.net, sureDk: TAM_VARDIYA_SURE_DK, cevrimSn: kayit.cevrimSn });
       return {
         id: kayit.id,
+        vardiyaAdi: vardiya?.vardiyaAdi ?? kayit.vardiyaSlotOverride?.ad,
         vardiyaTipi: vardiya?.vardiyaTipi ?? (kayit.vardiyaSlotOverride ?? assignVardiya(kayit.kayitTarihi, vardiyaTanimlariList, VARDIYA_TZ_OFFSET_DK)).vardiyaTipi,
         vardiyaBaslangic: vardiya?.baslangic ?? kayit.vardiyaSlotOverride?.baslangic.toISOString() ?? null,
         vardiyaBitis: vardiya?.bitis ?? kayit.vardiyaSlotOverride?.bitis.toISOString() ?? null,

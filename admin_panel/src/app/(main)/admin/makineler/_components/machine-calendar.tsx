@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -43,51 +44,8 @@ function summary(week: Week | undefined, data: CalendarData) {
 function message(e: unknown) {
   return (e as { data?: { error?: { message?: string } } })?.data?.error?.message ?? "İşlem tamamlanamadı.";
 }
-export function MachineCalendarButton({ id, name }: { id: string; name: string }) {
-  const { data, isError } = useMachineCalendarQuery();
-  const [open, setOpen] = useState(false);
-  const current = data?.versions
-    .filter(
-      (v) =>
-        v.makine_id === id &&
-        v.gecerli_baslangic <= new Date(Date.now() + 180 * 60000).toISOString().slice(0, 23).replace("T", " ") &&
-        (!v.gecerli_bitis ||
-          v.gecerli_bitis > new Date(Date.now() + 180 * 60000).toISOString().slice(0, 23).replace("T", " ")),
-    )
-    .at(-1);
-  return (
-    <div className="min-w-52 max-w-md space-y-2 whitespace-normal">
-      <p className="text-sm font-medium">
-        {data ? summary(current?.haftalik, data) : isError ? "Takvim yüklenemedi" : "Yükleniyor…"}
-      </p>
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={!data}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpen(true);
-        }}
-      >
-        Düzenle
-      </Button>
-      {data && (
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent
-            className="w-[calc(100%-1rem)] max-w-4xl sm:max-w-4xl max-h-[92dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <DialogHeader className="min-w-0">
-              <DialogTitle className="break-words pr-5">{name} · Çalışma düzeni</DialogTitle>
-              <DialogDescription>Gün ve vardiyaları seçin. Saatler Türkiye saatidir.</DialogDescription>
-            </DialogHeader>
-            {open && <CalendarEditor id={id} data={data} current={current?.haftalik} close={() => setOpen(false)} />}
-          </DialogContent>
-        </Dialog>
-      )}
-    </div>
-  );
-}
+export function MachineCalendarButton({id,name}:{id:string;name:string}){return <Button asChild variant="outline"><Link href={`/admin/calisma-duzeni?makine=${encodeURIComponent(id)}&bolum=normal`} title={name} onClick={e=>e.stopPropagation()}>Çalışma düzenini düzenle</Link></Button>;}
+
 function CalendarEditor({
   id,
   data,

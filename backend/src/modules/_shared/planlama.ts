@@ -57,7 +57,7 @@ export type Segment = { baslangic: Date; bitis: Date };
 async function loadHolidays(conn: TxOrDb = db): Promise<HolidaySet> {
   const rows = await conn
     .select({ tarih: tatiller.tarih })
-    .from(tatiller);
+    .from(tatiller).where(sql`${tatiller.iptal_at} IS NULL`);
   const set = new Set<string>();
   for (const row of rows) {
     if (row.tarih) {

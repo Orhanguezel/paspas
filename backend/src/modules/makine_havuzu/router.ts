@@ -1,3 +1,5 @@
+import {registerWorkRules} from './work-rules';
+import {registerWorkModels} from './work-models';
 import { registerMachineCalendar } from './calendar';
 import type { FastifyInstance } from 'fastify';
 
@@ -10,6 +12,8 @@ export async function registerMakineHavuzu(app: FastifyInstance) {
   const guard = makeAdminPermissionGuard('admin.makine_havuzu');
 
   await registerMachineCalendar(app);
+  await registerWorkModels(app);
+  await registerWorkRules(app);
   // Kuyruk Yonetimi (static paths first)
   app.get(`${BASE}/atanmamis`, { preHandler: guard }, listAtanmamis);
   app.get(`${BASE}/kuyruklar`, { preHandler: guard }, listKuyruklar);

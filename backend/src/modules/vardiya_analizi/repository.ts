@@ -64,6 +64,8 @@ export async function fetchUretimKayitlari(
       vardiyaTipi: vardiyaKayitlari.vardiya_tipi,
       vardiyaBaslangic: vardiyaKayitlari.baslangic,
       vardiyaBitis: vardiyaKayitlari.bitis,
+      vardiyaPlanlananBitis:vardiyaKayitlari.planlanan_bitis,
+      vardiyaAdi:vardiyaKayitlari.vardiya_adi,
     })
     .from(operatorGunlukKayitlari)
     .innerJoin(uretimEmirleri, sql`${operatorGunlukKayitlari.uretim_emri_id} = ${uretimEmirleri.id}`)
@@ -88,7 +90,7 @@ export async function fetchUretimKayitlari(
     .filter((row) => row.makineId && row.makineAd)
     .map((row) => {
       const vardiyaBaslangic = row.vardiyaBaslangic ? new Date(row.vardiyaBaslangic) : null;
-      const vardiyaBitis = row.vardiyaBitis ? new Date(row.vardiyaBitis) : null;
+      const vardiyaBitis = row.vardiyaBitis ? new Date(row.vardiyaBitis) : row.vardiyaPlanlananBitis?new Date(row.vardiyaPlanlananBitis):null;
       return {
       id: row.id,
       makineId: row.makineId!,
@@ -125,6 +127,7 @@ export async function fetchUretimKayitlari(
         ? {
           gun: localDateKey(vardiyaBaslangic),
           vardiyaTipi: row.vardiyaTipi as VardiyaTipi,
+          ad:row.vardiyaAdi??undefined,
           baslangic: vardiyaBaslangic,
           bitis: vardiyaBitis ?? new Date(vardiyaBaslangic.getTime() + 12 * 60 * 60_000),
         }

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, lte, ne } from 'drizzle-orm';
+import { sql, and, asc, desc, eq, gte, lte, ne } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { makineler } from '@/modules/makine_havuzu/schema';
@@ -48,6 +48,7 @@ async function ensureNoOverlap(
   excludeId?: string,
 ): Promise<void> {
   const conditions = [
+    sql`${makineKapaliAraliklar.iptal_at} IS NULL`,
     eq(makineKapaliAraliklar.makine_id, makineId),
     lte(makineKapaliAraliklar.baslangic_tarih, toDbDate(bitisTarih)),
     gte(makineKapaliAraliklar.bitis_tarih, toDbDate(baslangicTarih)),
@@ -66,7 +67,7 @@ async function ensureNoOverlap(
 export async function repoList(
   query: ListMakineKapaliAraliklarQuery,
 ): Promise<MakineKapaliAralikJoinedRow[]> {
-  const conditions = query.makineId ? [eq(makineKapaliAraliklar.makine_id, query.makineId)] : [];
+  const conditions = [sql`${makineKapaliAraliklar.iptal_at} IS NULL`,...(query.makineId ? [eq(makineKapaliAraliklar.makine_id, query.makineId)] : [])];
   const rows = await db
     .select({
       aralik: makineKapaliAraliklar,
@@ -139,7 +140,7 @@ export async function repoUpdate(
 }
 
 export async function repoDelete(id: string): Promise<void> {
-  await db.delete(makineKapaliAraliklar).where(eq(makineKapaliAraliklar.id, id));
+  await db.update(makineKapaliAraliklar).set({iptal_at:new Date()}).where(eq(makineKapaliAraliklar.id, id));
 }
 
 export async function repoGetActiveForMachine(
@@ -152,7 +153,8 @@ export async function repoGetActiveForMachine(
     .from(makineKapaliAraliklar)
     .where(
       and(
-        eq(makineKapaliAraliklar.makine_id, makineId),
+        sql`${makineKapaliAraliklar.iptal_at} IS NULL`,
+    eq(makineKapaliAraliklar.makine_id, makineId),
         lte(makineKapaliAraliklar.baslangic_tarih, toDbDate(date)),
         gte(makineKapaliAraliklar.bitis_tarih, toDbDate(date)),
       ),
