@@ -1,3 +1,4 @@
+import {repoGetById as production} from '@/modules/uretim_emirleri/repository';
 import Fastify from 'fastify';
 import jwt from '@fastify/jwt';
 import {registerMakineHavuzu} from '@/modules/makine_havuzu/router';
@@ -49,16 +50,17 @@ suite('933C13CA real DB custom calendar and unit conversion',()=>{
  it('keeps Gantt, workload and operator estimate dates identical in the custom window',async()=>{
   await special();const g=await gantt({makineId:ids.m2,dateFrom:'2026-11-13',dateTo:'2026-12-30',limit:500,offset:0});const w=await workload({makineId:ids.m2,limit:500,offset:0,tamamlananlariGoster:false});const o=await repoListMakineKuyrugu({makineId:ids.m2,limit:500,offset:0});
   const bar=g.items.flatMap(x=>x.items).find(x=>x.kuyrukId===ids.q2)!;expect(bar.bitisTarihi).toBe(w[0].tahminiBitis);expect(bar.bitisTarihi).toBe(o.items[0].tahminiBitis);expect(bar.miktarHesabi?.kalanBaski).toBe(12110);
+  for(const [e,q] of [[ids.e1,ids.q1],[ids.e2,ids.q2]]){const row=await production(e);const estimate=(await loadQueueEstimates(ref)).get(q)!;expect(row?.tahminiBitisTarihi).toBe(estimate.tahminiBitis);expect(row?.operasyonlar[0].tahminiBitis).toBe(estimate.tahminiBitis);}
  });
  it('honors only the assigned machine holiday and inclusive closure dates',async()=>{
   await special();await db.insert(tatiller).values({id:'test-933-holiday',ad:'Partial closure',tarih:new Date('2026-11-16'),baslangic_saati:'08:00',bitis_saati:'09:00'});await db.insert(tatilMakineler).values({id:'test-933-holiday-link',tatil_id:'test-933-holiday',makine_id:ids.m2});
   const noClosure=(await loadQueueEstimates(ref)).get(ids.q1);await db.insert(makineKapaliAraliklar).values({id:'test-933-closure',makine_id:ids.m2,baslangic_tarih:new Date('2026-11-17'),bitis_tarih:new Date('2026-11-17'),aciklama:'Test closure'});const r=await loadQueueEstimates(ref);expect(r.get(ids.q1)).toEqual(noClosure);expect(r.get(ids.q2)?.tahminiBitis).not.toBeNull();
  });
  it('preserves raw production and stock units through pause/resume and new production before rollback',async()=>{
-  await special();await repoDuraklat({makineKuyrukId:ids.q2,durusNedeniId:'test-933-reason',neden:'Test manual pause'},null);expect((await loadQueueEstimates(ref)).get(ids.q2)?.tahminiBitis).toBeNull();
+  await special();await repoDuraklat({makineKuyrukId:ids.q2,durusNedeniId:'test-933-reason',neden:'Test manual pause'},null);expect((await loadQueueEstimates(ref)).get(ids.q2)?.tahminiBitis).toBeNull();expect((await production(ids.e2))?.tahminiBitisTarihi).toBeNull();
   await repoDevamEt({makineKuyrukId:ids.q2,fireMiktar:0,birimTipi:'takim'},null);const entry=await repoGunlukUretimGir({makineId:ids.m2,uretilenMiktar:5,fireMiktar:0,birimTipi:'takim'},null);expect(entry.netMiktar).toBe(5);
   expect(Number((await db.select().from(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.id,ids.o2)))[0].uretilen_miktar)).toBe(11950);expect(Number((await db.select().from(urunler).where(eq(urunler.id,ids.mamul)))[0].stok)).toBe(6010);
-  const on=(await loadQueueEstimates(ref)).get(ids.q2)!;expect(on.miktarHesabi?.uretilenBaski).toBe(23900);expect(on.miktarHesabi?.kalanTakim).toBe(6050);
+  const on=(await loadQueueEstimates(ref)).get(ids.q2)!;expect((await production(ids.e2))?.tahminiBitisTarihi).toBe(on.tahminiBitis);expect(on.miktarHesabi?.uretilenBaski).toBe(23900);expect(on.miktarHesabi?.kalanTakim).toBe(6050);
   await updateMachine(ids.m2,{ozelTakvimAktif:false});const off=(await loadQueueEstimates(ref)).get(ids.q2)!;expect(off.miktarHesabi).toEqual(on.miktarHesabi);expect((await db.select().from(operatorGunlukKayitlari)).some(x=>x.id===entry.id)).toBe(true);
  });
  it('starts a waiting job without rewriting original production totals',async()=>{

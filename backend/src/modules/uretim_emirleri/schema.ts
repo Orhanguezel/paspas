@@ -43,6 +43,7 @@ export type UretimEmriRow = typeof uretimEmirleri.$inferSelect;
 
 export type UretimEmriOperasyonOzetDto = {
   operasyonAdi: string;
+  tahminiBitis?: string | null;
   operasyonUrunAd?: string | null;
   operasyonUrunKod?: string | null;
   makineAd: string | null;
@@ -84,6 +85,7 @@ export type UretimEmriDto = {
   bitisTarihi: string | null;
   terminTarihi: string | null;
   planlananBitisTarihi: string | null;
+  tahminiBitisTarihi: string | null;
   musteriAd: string | null;
   musteriDetay: string | null;
   musteriOzetTipi: 'manuel' | 'tekil' | 'toplam';
@@ -122,6 +124,7 @@ type UretimEmriDtoRow = UretimEmriRow & {
   receteAd?: string | null;
   etkinTerminTarihi?: Date | string | null;
   planlanan_bitis_tarihi?: Date | string | null;
+  tahminiBitisTarihi?: string | null;
   musteriAd?: string | null;
   musteriDetay?: string | null;
   musteriOzetTipi?: 'manuel' | 'tekil' | 'toplam' | null;
@@ -168,6 +171,7 @@ export function rowToDto(row: UretimEmriDtoRow): UretimEmriDto {
     baslangicTarihi: toDateString(row.baslangic_tarihi),
     bitisTarihi: toDateString(row.bitis_tarihi),
     terminTarihi: toDateString(row.etkinTerminTarihi ?? row.termin_tarihi),
+    tahminiBitisTarihi: row.tahminiBitisTarihi ?? null,
     planlananBitisTarihi: toDateTimeString(row.planlanan_bitis_tarihi) ?? toDateString(row.bitis_tarihi),
     musteriAd: row.musteriAd ?? row.musteri_ozet ?? (hasSiparis ? null : 'Manuel üretim'),
     musteriDetay: row.musteriDetay ?? row.musteri_detay ?? null,

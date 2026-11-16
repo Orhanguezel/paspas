@@ -27,6 +27,7 @@ export function grupAsimetrik(emirler: UretimEmriDto[]): boolean {
 
 export interface UretimEmriOperasyonOzet {
   operasyonAdi: string;
+  tahminiBitis?: string | null;
   operasyonUrunAd?: string | null;
   operasyonUrunKod?: string | null;
   makineAd: string | null;
@@ -97,6 +98,7 @@ export interface UretimEmriDto {
   bitisTarihi: string | null;
   terminTarihi: string | null;
   planlananBitisTarihi: string | null;
+  tahminiBitisTarihi?: string | null;
   musteriAd: string | null;
   musteriDetay: string | null;
   musteriOzetTipi: "manuel" | "tekil" | "toplam";
@@ -244,6 +246,7 @@ export function normalizeUretimEmri(raw: unknown): UretimEmriDto {
           const op = isRecord(o) ? o : {};
           return {
             operasyonAdi: toStr(op.operasyonAdi),
+            tahminiBitis: op.tahminiBitis != null ? toStr(op.tahminiBitis) : null,
             operasyonUrunAd: op.operasyonUrunAd != null ? toStr(op.operasyonUrunAd) : null,
             operasyonUrunKod: op.operasyonUrunKod != null ? toStr(op.operasyonUrunKod) : null,
             makineAd: op.makineAd != null ? toStr(op.makineAd) : null,
@@ -278,6 +281,7 @@ export function normalizeUretimEmri(raw: unknown): UretimEmriDto {
     baslangicTarihi: r.baslangicTarihi != null ? toStr(r.baslangicTarihi) : null,
     bitisTarihi: r.bitisTarihi != null ? toStr(r.bitisTarihi) : null,
     terminTarihi: r.terminTarihi != null ? toStr(r.terminTarihi) : null,
+    tahminiBitisTarihi: r.tahminiBitisTarihi != null ? toStr(r.tahminiBitisTarihi) : null,
     planlananBitisTarihi: r.planlananBitisTarihi != null ? toStr(r.planlananBitisTarihi) : null,
     musteriAd: r.musteriAd != null ? toStr(r.musteriAd) : null,
     musteriDetay: r.musteriDetay != null ? toStr(r.musteriDetay) : null,

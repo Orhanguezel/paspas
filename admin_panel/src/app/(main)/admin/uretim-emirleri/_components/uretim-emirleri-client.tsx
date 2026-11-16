@@ -553,6 +553,7 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
         const gercekBaslangic = panelTarih(op.gercekBaslangic ?? null, true);
         const gercekBitis = panelTarih(op.gercekBitis, true);
         const planlananBitis = panelTarih(op.planlananBitis, false);
+        const tahminiBitis = panelTarih(op.tahminiBitis ?? null, true);
         const birim = op.montaj ? "Takım" : "Adet";
         return (
           <div
@@ -607,7 +608,8 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
               {gercekBitis
                 ? <div className="text-xs font-medium text-emerald-700">Gerçek bitiş: {gercekBitis.tarih} {gercekBitis.saat}</div>
                 : <div className="text-xs text-muted-foreground">Gerçek bitiş kaydı yok</div>}
-              {planlananBitis && <div className="text-[10px] text-muted-foreground">Planlanan: {planlananBitis.tarih} {planlananBitis.saat}</div>}
+              {!gercekBitis && <div className="text-xs font-medium">{tahminiBitis ? `Güncel tahmin: ${tahminiBitis.tarih} ${tahminiBitis.saat}` : 'Bitiş belirsiz'}</div>}
+              {planlananBitis && <div className="text-[10px] text-muted-foreground">İlk planlanan bitiş: {planlananBitis.tarih} {planlananBitis.saat}</div>}
             </div>
           </div>
         );
@@ -713,7 +715,7 @@ export default function UretimEmirleriClient() {
     limit: PAGE_SIZE,
   };
 
-  const { data, isLoading, isFetching, refetch } = useListUretimEmirleriAdminQuery(params);
+  const { data, isLoading, isFetching, refetch } = useListUretimEmirleriAdminQuery(params, { pollingInterval: 15000, refetchOnFocus: true });
   const [deleteEmri, deleteState] = useDeleteUretimEmriAdminMutation();
   const { data: kuyruklar = [], isFetching: kuyrukFetching } = useListKuyrukAdminQuery(undefined, {
     skip: !cikarTarget,
@@ -727,8 +729,8 @@ export default function UretimEmirleriClient() {
       const partiCompare = (a.partiNo ?? "ZZZ").localeCompare(b.partiNo ?? "ZZZ", "tr");
       if (partiCompare !== 0) return partiCompare;
       if (sortBy !== "bitis_tarihi") return 0;
-      const dateA = a.planlananBitisTarihi ?? a.bitisTarihi;
-      const dateB = b.planlananBitisTarihi ?? b.bitisTarihi;
+      const dateA = a.tahminiBitisTarihi;
+      const dateB = b.tahminiBitisTarihi;
       if (!dateA && !dateB) return 0;
       if (!dateA) return 1;
       if (!dateB) return -1;
@@ -1093,7 +1095,7 @@ export default function UretimEmirleriClient() {
                 <TableHead className="w-32">{t("admin.erp.uretimEmirleri.columns.emirNo")}</TableHead>
                 <TableHead className="min-w-40">{t("admin.erp.uretimEmirleri.columns.urunId")}</TableHead>
                 <TableHead className="w-36">Müşteri</TableHead>
-                <TableHead className="w-32">{t("admin.erp.uretimEmirleri.columns.bitis")}</TableHead>
+                <TableHead className="w-32">Güncel tahmini bitiş</TableHead>
                 <TableHead className="w-24 text-right">{t("admin.erp.uretimEmirleri.columns.planlanan")}</TableHead>
                 <TableHead className="w-36">{t("admin.erp.uretimEmirleri.columns.ilerleme")}</TableHead>
                 <TableHead className="w-24 text-center">{t("admin.erp.uretimEmirleri.columns.malzeme")}</TableHead>
@@ -1159,7 +1161,7 @@ export default function UretimEmirleriClient() {
                       <TableHead className="w-[12%]">{t("admin.erp.uretimEmirleri.columns.emirNo")}</TableHead>
                       <TableHead className="w-[22%]">{t("admin.erp.uretimEmirleri.columns.urunId")}</TableHead>
                       <TableHead className="w-[13%]">Müşteri</TableHead>
-                      <TableHead className="w-[11%]">{t("admin.erp.uretimEmirleri.columns.bitis")}</TableHead>
+                      <TableHead className="w-[11%]">Güncel tahmini bitiş</TableHead>
                       <TableHead className="w-[9%] text-right">
                         {t("admin.erp.uretimEmirleri.columns.planlanan")}
                       </TableHead>
@@ -1176,7 +1178,10 @@ export default function UretimEmirleriClient() {
                     {parti.mamuller.map((mamul) => {
                       const agg = aggregateMamul(mamul.emirler);
                       const e = agg.temsilci;
-                      const planlananBitis = formatDateShort(e.planlananBitisTarihi);
+                      const activeEmirler = mamul.emirler.filter(x=>!['tamamlandi','iptal'].includes(x.durum));
+                      const estimates = activeEmirler.map(x=>x.tahminiBitisTarihi);
+                      const estimatedEnd = estimates.length && estimates.every((v):v is string=>!!v) ? [...estimates].sort().at(-1)! : null;
+                      const planlananBitis = estimatedEnd ? panelTarih(estimatedEnd, true) : null;
                       const displayUrunAd = e.mamulAd ?? e.mamulUrunId;
                       const displayUrunKod = e.mamulKod;
                       return (
@@ -1240,9 +1245,9 @@ export default function UretimEmirleriClient() {
                           {/* Planlanan Bitiş */}
                           <TableCell>
                             {planlananBitis ? (
-                              <div className="text-sm font-medium text-slate-700">{planlananBitis}</div>
+                              <div className="text-sm font-medium text-slate-700">{planlananBitis.tarih} {planlananBitis.saat}</div>
                             ) : (
-                              <span className="text-xs text-muted-foreground">—</span>
+                              <span className="text-xs text-muted-foreground">{activeEmirler.length ? "Bitiş belirsiz" : "Tamamlandı"}</span>
                             )}
                             {agg.terminRiski && (
                               <div className="flex items-center gap-1 mt-0.5">
