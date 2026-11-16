@@ -244,6 +244,8 @@ export function normalizeUretimEmri(raw: unknown): UretimEmriDto {
           const op = isRecord(o) ? o : {};
           return {
             operasyonAdi: toStr(op.operasyonAdi),
+            operasyonUrunAd: op.operasyonUrunAd != null ? toStr(op.operasyonUrunAd) : null,
+            operasyonUrunKod: op.operasyonUrunKod != null ? toStr(op.operasyonUrunKod) : null,
             makineAd: op.makineAd != null ? toStr(op.makineAd) : null,
             montaj: toBool(op.montaj, false),
             planlananMiktar: toNum(op.planlananMiktar),
