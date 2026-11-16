@@ -340,14 +340,23 @@ suite("D35D4A32 shipment orders and packages", () => {
     await app.register(jwt, { secret: "isolated-http-test" });
     await app.register(registerSevkiyat, { prefix: "/admin" });
     await app.register(registerOperator, { prefix: "/admin" });
+    const origin = await app.listen({ host: '127.0.0.1', port: 0 });
+    const httpRequest = async (input: { method: string; url: string; headers?: Record<string,string>; payload?: unknown }) => {
+      const response = await fetch(origin + input.url, {
+        method: input.method, headers: { 'Content-Type': 'application/json', ...input.headers },
+        ...(input.payload === undefined ? {} : { body: JSON.stringify(input.payload) }),
+      });
+      const body = await response.text();
+      return { statusCode: response.status, json: () => JSON.parse(body) };
+    };
     const auth = (role: string) => ({
       authorization: `Bearer ${app.jwt.sign({ sub: "http-test", role, roles: [role] })}`,
     });
     try {
-      expect((await app.inject({ method: "GET", url: "/admin/sevkiyat/ayarlar" })).statusCode).toBe(401);
+      expect((await httpRequest({ method: "GET", url: "/admin/sevkiyat/ayarlar" })).statusCode).toBe(401);
       expect(
         (
-          await app.inject({
+          await httpRequest({
             method: "PATCH",
             url: "/admin/sevkiyat/ayarlar",
             headers: auth("sevkiyatci"),
@@ -358,7 +367,7 @@ suite("D35D4A32 shipment orders and packages", () => {
       const body = { requestId: randomUUID(), siparisId: order, kalemler: [{ siparisKalemId: line, miktar: 2 }] };
       expect(
         (
-          await app.inject({
+          await httpRequest({
             method: "POST",
             url: "/admin/sevkiyat/fiziksel-sevk",
             headers: auth("operator"),
@@ -368,7 +377,7 @@ suite("D35D4A32 shipment orders and packages", () => {
       ).toBe(403);
       expect(
         (
-          await app.inject({
+          await httpRequest({
             method: "POST",
             url: "/admin/sevkiyat/fiziksel-sevk",
             headers: auth("sevkiyatci"),
@@ -378,7 +387,7 @@ suite("D35D4A32 shipment orders and packages", () => {
       ).toBe(201);
       expect(
         (
-          await app.inject({
+          await httpRequest({
             method: "POST",
             url: "/admin/sevkiyat/fiziksel-sevk",
             headers: auth("sevkiyatci"),
@@ -387,7 +396,7 @@ suite("D35D4A32 shipment orders and packages", () => {
         ).statusCode,
       ).toBe(200);
       await setShipmentSettings(true);
-      const bypass = await app.inject({
+      const bypass = await httpRequest({
         method: "POST",
         url: "/admin/operator/sevkiyat",
         headers: auth("admin"),
@@ -397,7 +406,7 @@ suite("D35D4A32 shipment orders and packages", () => {
       expect(bypass.json().error.message).toBe("dogrudan_sevk_kapali");
       expect(
         (
-          await app.inject({
+          await httpRequest({
             method: "POST",
             url: "/admin/sevkiyat/emri",
             headers: auth("sevkiyatci"),

@@ -1099,8 +1099,8 @@ export async function repoListMakineKuyrugu(
           where uesk.uretim_emri_id = ${uretimEmirleri.id}
             and sk.urun_id = ${uretimEmirleri.stok_hedef_urun_id}
         ) else null end`,
-        u_kod: urunler.kod,
-        u_ad: urunler.ad,
+        u_kod: sql<string>`COALESCE((SELECT p.kod FROM urunler p WHERE p.id=${uretimEmriOperasyonlari.uretilen_urun_id}), ${urunler.kod})`,
+        u_ad: sql<string>`COALESCE((SELECT p.ad FROM urunler p WHERE p.id=${uretimEmriOperasyonlari.uretilen_urun_id}), ${urunler.ad})`,
         // Asıl ürün türetme: aynı YM birden çok mamul reçetesinde geçebildiği için
         // önce emrin SİPARİŞ bağlantısındaki ürün (kesin), yoksa reçete fallback'i.
         // Yalnız YM emirleri için dolar; mamul emirlerinde NULL kalır.

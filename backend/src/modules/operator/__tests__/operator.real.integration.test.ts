@@ -64,6 +64,7 @@ const codes = {
 } as const;
 
 async function cleanup() {
+  await db.execute(sql`DELETE FROM makine_takvimleri WHERE makine_id=${ids.makine}`);
   await db.delete(operatorGunlukKayitlari).where(eq(operatorGunlukKayitlari.uretim_emri_id, ids.emir + '-2'));
   await db.delete(makineKuyrugu).where(eq(makineKuyrugu.id, ids.kuyruk + '-2'));
   await db.delete(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.id, ids.emirOp + '-2'));
@@ -202,6 +203,8 @@ async function seed() {
     hazirlik_suresi_dk: 5,
     durum: "bekliyor",
   });
+
+  await db.execute(sql`INSERT INTO makine_takvimleri (id,makine_id,gecerli_baslangic,haftalik,kaynak) VALUES (${ids.makine},${ids.makine},'2000-01-01',JSON_OBJECT('legacy24',true),'test')`);
 
   // Tatil/hafta sonu olsa bile bu makinenin bugun calismasini garanti et.
   calismaGunuYedek = await ensureMakineCalisirBugun(ids.makine, ids.haftaSonuPlani);

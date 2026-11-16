@@ -43,6 +43,8 @@ export type UretimEmriRow = typeof uretimEmirleri.$inferSelect;
 
 export type UretimEmriOperasyonOzetDto = {
   operasyonAdi: string;
+  operasyonUrunAd?: string | null;
+  operasyonUrunKod?: string | null;
   makineAd: string | null;
   montaj: boolean;
   planlananMiktar: number;

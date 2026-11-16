@@ -29,6 +29,7 @@ import { iptalRezervasyon, rezerveHammaddeler, type HammaddeUyari } from './hamm
 import type { CreateBody, ListQuery, PatchBody } from './validation';
 
 const mamulUrunler = alias(urunler, 'mamul_urunler');
+const operasyonUrunler = alias(urunler, 'emir_operasyon_urunler');
 
 type ListResult = {
   items: EnrichedUretimEmriRow[];
@@ -37,6 +38,8 @@ type ListResult = {
 
 export type OperasyonOzetRow = {
   operasyonAdi: string;
+  operasyonUrunAd?: string | null;
+  operasyonUrunKod?: string | null;
   makineAd: string | null;
   montaj: boolean;
   planlananMiktar: number;
@@ -81,6 +84,8 @@ type EmirOperasyonPlanRow = {
   makineId: string | null;
   makineAd: string | null;
   operasyonAdi: string;
+  operasyonUrunAd?: string | null;
+  operasyonUrunKod?: string | null;
   montaj: boolean;
   sira: number;
   hazirlikSuresiDk: number;
@@ -372,6 +377,8 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
         makineId: uretimEmriOperasyonlari.makine_id,
         makineAd: makineler.ad,
         operasyonAdi: uretimEmriOperasyonlari.operasyon_adi,
+        operasyonUrunAd: operasyonUrunler.ad,
+        operasyonUrunKod: operasyonUrunler.kod,
         montaj: uretimEmriOperasyonlari.montaj,
         sira: uretimEmriOperasyonlari.sira,
         hazirlikSuresiDk: uretimEmriOperasyonlari.hazirlik_suresi_dk,
@@ -386,6 +393,8 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
         durum: uretimEmriOperasyonlari.durum,
       })
       .from(uretimEmriOperasyonlari)
+      .leftJoin(uretimEmirleri, eq(uretimEmirleri.id, uretimEmriOperasyonlari.uretim_emri_id))
+      .leftJoin(operasyonUrunler, eq(operasyonUrunler.id, sql`COALESCE(${uretimEmriOperasyonlari.uretilen_urun_id}, ${uretimEmirleri.urun_id})`))
       .leftJoin(makineler, eq(uretimEmriOperasyonlari.makine_id, makineler.id))
       .where(inArray(uretimEmriOperasyonlari.uretim_emri_id, emirIds))
       .orderBy(asc(uretimEmriOperasyonlari.sira)),
@@ -437,6 +446,8 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
       makineId: row.makineId ?? null,
       makineAd: row.makineAd ?? null,
       operasyonAdi: row.operasyonAdi,
+      operasyonUrunAd: row.operasyonUrunAd,
+      operasyonUrunKod: row.operasyonUrunKod,
       montaj: row.montaj === 1,
       sira: Number(row.sira ?? 0),
       hazirlikSuresiDk: Number(row.hazirlikSuresiDk ?? 0),
@@ -503,6 +514,8 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
         .sort((a, b) => a.sira - b.sira)
         .map((op) => ({
           operasyonAdi: op.operasyonAdi,
+          operasyonUrunAd: op.operasyonUrunAd,
+          operasyonUrunKod: op.operasyonUrunKod,
           makineAd: op.makineAd ?? null,
           montaj: op.montaj,
           planlananMiktar: op.planlananMiktar,

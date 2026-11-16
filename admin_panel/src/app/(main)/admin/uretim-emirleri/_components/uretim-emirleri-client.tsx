@@ -562,7 +562,7 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
             {/* Ürün adı + Operasyonel YM adı (YM daha belirgin) */}
             <div className="min-w-56 flex-1">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-slate-900">{emir.urunAd ?? op.operasyonAdi}</span>
+                <span className="font-semibold text-slate-900">{op.operasyonUrunAd ?? emir.urunAd ?? op.operasyonAdi}</span>
                 {op.montaj && (
                   <Badge variant="outline" className="border-amber-300 bg-amber-50 px-1.5 py-0 text-[10px] text-amber-700">
                     <Wrench className="mr-1 size-2.5" />
@@ -571,8 +571,7 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
                 )}
               </div>
               <div className="text-[11px] text-muted-foreground">
-                {emir.urunKod ?? "—"} · {emir.emirNo} · {emir.taraf === "sag" ? "Sağ" : emir.taraf === "sol" ? "Sol" : "Parça"}
-                {emir.mamulAd ? ` · ${emir.mamulAd}` : ""}
+                {op.operasyonUrunKod ?? emir.urunKod ?? "—"} · {emir.emirNo}
               </div>
             </div>
 

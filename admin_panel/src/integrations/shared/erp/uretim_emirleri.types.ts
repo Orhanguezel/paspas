@@ -27,6 +27,8 @@ export function grupAsimetrik(emirler: UretimEmriDto[]): boolean {
 
 export interface UretimEmriOperasyonOzet {
   operasyonAdi: string;
+  operasyonUrunAd?: string | null;
+  operasyonUrunKod?: string | null;
   makineAd: string | null;
   montaj: boolean;
   planlananMiktar: number;
