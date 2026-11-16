@@ -9,6 +9,7 @@ import { downloadPublic } from "./safe-download";
 import { htmlText, folded, valueOnPage } from "./web-text";
 import type { WebFindings } from "./web-research";
 import type { Evidence, Field } from "./types";
+import { serperLinks } from "./serper";
 let searchPausedUntil = 0;
 export function resetPublicSearchCircuit() {
   searchPausedUntil = 0;
@@ -144,6 +145,7 @@ export async function publicWebResearch(
   knownDomain: string | null,
   reason = "",
   fetchPage: typeof downloadPublic = downloadPublic,
+  serperKey = "",
 ): Promise<WebFindings> {
   const roots: string[] = [];
   let searchFailed = false;
@@ -164,16 +166,20 @@ export async function publicWebResearch(
       coreName(name) + " " + label + " official contact",
     );
     try {
-      if (Date.now() < searchPausedUntil)
-        throw Error(
-          "Arama kaynağının hız sınırı nedeniyle 15 dakikalık bekleme etkin.",
-        );
-      const page = await fetchPage(query.href, 2 * 1024 * 1024);
-      roots.push(...searchLinks(page.body.toString()).slice(0, 5));
+      if (serperKey) {
+        roots.push(...await serperLinks(query.searchParams.get("q")!, serperKey));
+      } else {
+        if (Date.now() < searchPausedUntil)
+          throw Error(
+            "Arama kaynağının hız sınırı nedeniyle 15 dakikalık bekleme etkin.",
+          );
+        const page = await fetchPage(query.href, 2 * 1024 * 1024);
+        roots.push(...searchLinks(page.body.toString()).slice(0, 5));
+      }
     } catch (error) {
       searchFailed = true;
       searchError = (error as Error).message;
-      if (/HTTP (429|403)|insan doğrulaması/.test(searchError))
+      if (!serperKey && /HTTP (429|403)|insan doğrulaması/.test(searchError))
         searchPausedUntil = Date.now() + 15 * 60 * 1000;
     }
   }

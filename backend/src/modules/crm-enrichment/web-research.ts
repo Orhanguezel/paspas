@@ -1,4 +1,5 @@
 import { publicWebResearch } from "./public-web";
+import { getSerperApiKey } from "./serper";
 import { htmlText, folded, valueOnPage } from "./web-text";
 export { htmlText, valueOnPage } from "./web-text";
 let openAiPausedUntil = 0;
@@ -204,6 +205,9 @@ export async function webResearch(
   knownDomain: string | null,
   fallback: typeof publicWebResearch = publicWebResearch,
 ): Promise<WebFindings> {
+  const serperKey = await getSerperApiKey();
+  if (serperKey)
+    return fallback(name, country, knownDomain, "", downloadPublic, serperKey);
   try {
     return await modelWebResearch(name, country, knownDomain);
   } catch (error) {
