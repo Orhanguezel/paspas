@@ -42,6 +42,8 @@ suite("Serper settings and source-backed research", () => {
         expect(response.json().some((r: any) => r.key === "serper_api_key")).toBe(false);
       }
       expect((await app.inject({url:"/site_settings/serper_api_key"})).statusCode).toBe(404);
+      expect((await app.inject({url:"/site_settings/SERPER_API_KEY"})).statusCode).toBe(404);
+      expect((await app.inject({url:"/site_settings/serper_api_key%20"})).statusCode).toBe(404);
       await app.inject({method:"PUT",url:"/admin/site_settings/serper_api_key",headers,payload:{value:""}});
       expect(await getSerperApiKey()).toBe("");
     } finally { await app.close(); }

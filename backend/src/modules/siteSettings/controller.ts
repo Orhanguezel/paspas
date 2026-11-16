@@ -121,10 +121,9 @@ export const listSiteSettings: RouteHandler = async (req, reply) => {
 /** GET /site_settings/:key */
 export const getSiteSettingByKey: RouteHandler = async (req, reply) => {
   const { key } = req.params as { key: string };
-  if (key === 'serper_api_key') return reply.code(404).send({ error: { message: 'not_found' } });
 
   const rows = await db.select().from(siteSettings)
-    .where(eq(siteSettings.key, key))
+    .where(and(eq(siteSettings.key, key), ne(siteSettings.key, 'serper_api_key')))
     .limit(1);
 
   if (!rows.length) return reply.code(404).send({ error: { message: 'not_found' } });
