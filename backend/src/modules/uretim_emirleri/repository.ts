@@ -210,6 +210,13 @@ function buildWhere(query: ListQuery): SQL | undefined {
   }
   if (!query.tamamlananlariGoster && !query.durum) {
     conditions.push(sql`${uretimEmirleri.durum} NOT IN ('tamamlandi', 'iptal')`);
+    if (!query.siparisId) conditions.push(sql`(
+      NOT EXISTS (SELECT 1 FROM uretim_emri_siparis_kalemleri j WHERE j.uretim_emri_id=${uretimEmirleri.id})
+      OR EXISTS (SELECT 1 FROM uretim_emri_siparis_kalemleri j
+        JOIN siparis_kalemleri sk ON sk.id=j.siparis_kalem_id
+        JOIN satis_siparisleri s ON s.id=sk.siparis_id
+        WHERE j.uretim_emri_id=${uretimEmirleri.id} AND s.is_active=1 AND s.durum NOT IN ('kapali','iptal'))
+    )`);
   }
   if (typeof query.isActive === 'boolean') conditions.push(eq(uretimEmirleri.is_active, query.isActive ? 1 : 0));
   if (conditions.length === 0) return undefined;
