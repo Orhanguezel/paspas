@@ -435,11 +435,93 @@ suite("CRM research and import transactions", () => {
     expect(done.status).toBe("review");
     expect(done.result?.items).toHaveLength(2);
   });
- it('finishes every firm database pass before any internet pass',async()=>{
-  await seed();const second='27100000-0000-4000-8000-000000000002';await pool.execute("INSERT INTO musteriler(id,kod,ad,tur,musteri_durumu) VALUES (?,'PRM-SECOND','Second Company','musteri','aday')",[second]);
-  const calls:string[]=[];const j=await createJob(actor,'research','phases',{ids:[firm,second],web:true});
-  await processNextResearch(async(id,web)=>{calls.push(id+':'+web);return {customerId:id,code:'TEST',name:'Test',revision:(await snapshot(id)).revision,country:'DE',identityStatus:'unresolved',proposals:[],candidates:[],steps:[]}});
-  expect(calls).toEqual([firm+':false',second+':false',firm+':true',second+':true']);expect((await getJob(j.id,actor)).result?.summary.webChecked).toBe(2);
- });
+  it("finishes every firm database pass before any internet pass", async () => {
+    await seed();
+    const second = "27100000-0000-4000-8000-000000000002";
+    await pool.execute(
+      "INSERT INTO musteriler(id,kod,ad,tur,musteri_durumu) VALUES (?,'PRM-SECOND','Second Company','musteri','aday')",
+      [second],
+    );
+    const calls: string[] = [];
+    const j = await createJob(actor, "research", "phases", {
+      ids: [firm, second],
+      web: true,
+    });
+    await processNextResearch(async (id, web) => {
+      calls.push(id + ":" + web);
+      return {
+        customerId: id,
+        code: "TEST",
+        name: "Test",
+        revision: (await snapshot(id)).revision,
+        country: "DE",
+        identityStatus: "unresolved",
+        proposals: [],
+        candidates: [],
+        steps: [],
+      };
+    });
+    expect(calls).toEqual([
+      firm + ":false",
+      second + ":false",
+      firm + ":true",
+      second + ":true",
+    ]);
+    expect((await getJob(j.id, actor)).result?.summary.webChecked).toBe(2);
+  });
 
+  it("stores an approved primary person without inventing private contact details or duplicating an existing contact", async () => {
+    await seed();
+    await pool.execute(
+      "INSERT INTO crm_company_contacts(id,customer_id,name,email) VALUES (?,?,'Known Person','known@example.invalid')",
+      [randomUUID(), firm],
+    );
+    const preview = async (name: string) => {
+      const s = await snapshot(firm);
+      const i: CompanyItem = {
+        customerId: firm,
+        code: "TEST",
+        name: "Test Company",
+        revision: s.revision,
+        country: "DE",
+        identityStatus: "review",
+        proposals: [],
+        candidates: [],
+        steps: [],
+      };
+      addProposal(i, "ilgili_kisi", name, s.company.ilgili_kisi, {
+        kind: "manual",
+        label: "Reviewed public source",
+        observedAt: new Date().toISOString(),
+      });
+      return createJob(
+        actor,
+        "finding",
+        "primary",
+        {},
+        { items: [i], summary: {} },
+      );
+    };
+    const first = await preview("Known Person");
+    await applyJob(
+      first.id,
+      actor,
+      applyInput(first, {
+        proposalIds: first.result!.items![0].proposals.map((p) => p.id),
+      }),
+    );
+    expect((await snapshot(firm)).contacts).toHaveLength(1);
+    const next = await preview("Second Person");
+    await applyJob(
+      next.id,
+      actor,
+      applyInput(next, {
+        proposalIds: next.result!.items![0].proposals.map((p) => p.id),
+        overwrite: true,
+      }),
+    );
+    const contacts = (await snapshot(firm)).contacts;
+    expect(contacts).toHaveLength(2);
+    expect(contacts.find((c) => c.name === "Second Person")?.email).toBeNull();
+  });
 });

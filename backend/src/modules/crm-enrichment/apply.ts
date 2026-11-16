@@ -312,6 +312,13 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
                 },
                 person.source,
               );
+            else if (
+              !before.contacts.some(
+                (person) =>
+                  normalizeName(person.name) === normalizeName(p.value),
+              )
+            )
+              await addContact(c, customerId, { name: p.value }, p.source);
           }
         }
         stats.customerIds.push(customerId);

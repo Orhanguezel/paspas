@@ -248,7 +248,7 @@ export async function inspectCompany(
       );
       item.steps.push({
         name: "web",
-        status: found.facts.length ? "done" : "not_found",
+        status: found.unavailable ? "error" : found.facts.length ? "done" : "not_found",
         detail: found.note || "Resmî web kaynakları kontrol edildi.",
       });
       for (const f of found.facts)
