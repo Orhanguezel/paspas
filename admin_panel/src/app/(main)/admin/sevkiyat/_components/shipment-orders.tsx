@@ -254,7 +254,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  {scope !== "gecmis" && o.siparisId && (
+                  {o.siparisId && (
                     <Button
                       className="h-12"
                       disabled={!allowed(o)}
@@ -284,7 +284,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
               </header>
               {open && (
                 <div className="space-y-5 border-t p-2 sm:p-5">
-                  {scope !== "gecmis" && (
+                  {!!o.kalemler.length && (
                     <div className="space-y-3">
                       {o.kalemler.map((l) => (
                         <div key={l.id} className="min-w-0 space-y-3 rounded-xl border p-4">
@@ -352,7 +352,6 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
                       ))}
                     </div>
                   )}
-                  {scope === "gecmis" && !grouped.size && <p>Seçilen tarihlerde fiziksel sevkiyat yok.</p>}
                   {scope === "tumu" && !!o.planlar.length && (
                     <details className="rounded-xl border p-3">
                       <summary className="cursor-pointer font-medium">Plan kayıtları ({o.planlar.length})</summary>
