@@ -285,6 +285,8 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
     job.result?.items?.flatMap((i) =>
       i.proposals.map((p) => ({ ...p, customerId: i.customerId })),
     ) ?? [];
+  const otherCompanies = (job.result?.items ?? []).filter(i => i.proposals.length === 0);
+  const nothingToSave = ready && !props.length && !(job.result?.rows?.length);
   const selectProposal = (
     p: Proposal,
     customerId: string,
@@ -337,10 +339,10 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
     <div className="erp-stack">
       <div className="erp-row erp-between">
         <h3>{job.kind === "research" ? `${job.input.ids?.length ?? job.result?.items?.length ?? 0} firma için bulunan bilgiler` : job.label}</h3>
-        <Badge variant="outline">{stepNames[job.status] ?? job.status}</Badge>
+        <Badge variant="outline">{nothingToSave ? "Arama tamamlandı" : stepNames[job.status] ?? job.status}</Badge>
       </div>
       <p>
-        {stepNames[job.step] ?? job.step}
+        {nothingToSave ? "Arama tamamlandı" : stepNames[job.step] ?? job.step}
         {job.result?.summary
           ? job.kind === "research" ? ` · ${job.result.summary.firms ?? 0} firma · ${job.result.summary.proposals ?? 0} bilgi bulundu${job.result.summary.errors ? ` · ${job.result.summary.errors} firmada kaynak hatası` : ""}` : ` · ${Object.entries(job.result.summary)
               .map(
@@ -361,7 +363,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
           bölümünden devam edebilirsiniz.
         </p>
       )}
-      {job.result?.items?.map((i) => (
+      {job.result?.items?.filter(i => i.proposals.length > 0).map((i) => (
         <details
           key={i.customerId}
           className="erp-item"
@@ -435,6 +437,8 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
           ))}
         </details>
       ))}
+      {nothingToSave && <p className="text-sm text-muted-foreground">{job.result?.summary.errors ? "Bazı kaynaklar kontrol edilemedi. Aşağıdaki kaynak durumundan hata nedenini görebilirsiniz." : "Bu aramada kaydedilecek yeni bilgi bulunamadı."}{job.input.web === false && " Eksik alanlar için internet seçeneğiyle aramayı genişletebilirsiniz."}</p>}
+      {otherCompanies.length > 0 && <details className="erp-item"><summary>Diğer firmaların kaynak durumu ({otherCompanies.length})</summary><div className="erp-stack mt-3">{otherCompanies.map(i => <details className="erp-item" key={i.customerId}><summary>{i.code} · {i.name}{i.steps.some(s => s.status === "error") ? " · Kaynak hatası" : ""}</summary>{i.steps.map((s, n) => <p className="erp-muted" key={n}><strong>{stepNames[s.name] ?? s.name}: {stepNames[s.status] ?? s.status}</strong> · {s.detail}</p>)}</details>)}</div></details>}
       {job.result?.rows && (
         <div className="erp-list">
           {job.result.rows.map((r) => (

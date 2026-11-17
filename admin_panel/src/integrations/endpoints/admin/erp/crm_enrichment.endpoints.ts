@@ -51,7 +51,7 @@ export type Job = {
   revision: string | null;
   error_message?: string | null;
   created_at: string;
-  input: { ids?: string[]; sheets?: string[] };
+  input: { ids?: string[]; sheets?: string[]; web?: boolean };
   result: {
     items?: CompanyItem[];
     rows?: ImportRow[];
