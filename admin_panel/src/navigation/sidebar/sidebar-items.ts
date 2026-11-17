@@ -26,6 +26,7 @@ import {
   Inbox,
   LayoutDashboard,
   LayoutGrid,
+  Link2,
   type LucideIcon,
   Package,
   PanelsTopLeft,
@@ -88,6 +89,17 @@ export type AdminNavConfigGroup = {
   items: AdminNavConfigItem[];
 };
 
+const connections = (source: string): AdminNavConfigItem => ({
+  key: "baglantilar",
+  url: `/admin/sistem?tab=site-ayarlari&ayar=api&kaynak=${source}`,
+  icon: Link2,
+  roles: ["admin"],
+});
+const withConnections = (item: AdminNavConfigItem): AdminNavConfigItem => ({
+  ...item,
+  subItems: [item, connections(item.key)],
+});
+
 export const adminNavConfig: AdminNavConfigGroup[] = [
   // ─── Genel ───
   {
@@ -104,6 +116,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
         subItems: [
           { key: "musteriler", url: "/admin/musteriler", icon: Users, roles: ["admin"] },
           { key: "tedarikci", url: "/admin/tedarikci", icon: Building2, roles: ["admin", "satin_almaci"] },
+          connections("is_ortaklari"),
         ],
       },
       { key: "urunler", url: "/admin/urunler", icon: Package, roles: ["admin"] },
@@ -162,8 +175,8 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
     key: "sales",
     items: [
       { key: "firma_kurulumu", url: "/admin/firma-kurulumu", icon: Settings, roles: ["admin"] },
-      { key: "firma_bulma", url: "/admin/firma-bulma", icon: Radar, roles: ["admin", "nakliyeci"] },
-      { key: "crm", url: "/admin/crm", icon: Users, roles: ["admin"] },
+      withConnections({ key: "firma_bulma", url: "/admin/firma-bulma", icon: Radar, roles: ["admin", "nakliyeci"] }),
+      withConnections({ key: "crm", url: "/admin/crm", icon: Users, roles: ["admin"] }),
       { key: "firsat", url: "/admin/firsat", icon: Target, roles: ["admin", "nakliyeci"] },
       { key: "teklifler", url: "/admin/teklifler", icon: FileSignature, roles: ["admin", "nakliyeci"] },
     ],
@@ -175,9 +188,9 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
       { key: "yazilim_gorevleri", url: "/admin/yazilim-gorevleri", icon: ClipboardList, roles: ["admin"] },
       { key: "iletisim_mesajlari", url: "/admin/contacts", icon: Inbox, roles: ["admin"] },
       { key: "teklif_talepleri", url: "/admin/teklif-talepleri", icon: Inbox, roles: ["admin", "nakliyeci"] },
-      { key: "web_sayfasi", url: "/admin/web-sayfasi", icon: PanelsTopLeft, roles: ["admin"] },
-      { key: "site_settings", url: "/admin/sistem", icon: Settings, roles: ["admin"] },
-      { key: "promats_mcp", url: "/admin/promats-mcp", icon: Bot, roles: ["admin"] },
+      withConnections({ key: "web_sayfasi", url: "/admin/web-sayfasi", icon: PanelsTopLeft, roles: ["admin"] }),
+      withConnections({ key: "site_settings", url: "/admin/sistem", icon: Settings, roles: ["admin"] }),
+      { key: "promats_mcp", url: "/admin/sistem?tab=site-ayarlari&ayar=mcp", icon: Bot, roles: ["admin"] },
       { key: "test_center", url: "/admin/test-merkezi", icon: FileSearch, roles: ["admin"] },
       { key: "admin_documentation", url: "/admin/dokumantasyon", icon: BookOpenText, roles: ["admin"] },
     ],
@@ -237,6 +250,7 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   giris_ayarlari: "Giriş Ayarları",
   storage: "Medyalar",
   site_settings: "Sistem & Ayarlar",
+  baglantilar: "Bağlantılar",
   db_admin: "Veritabanı",
   test_center: "Test Merkezi",
   admin_documentation: "Dokumantasyon",

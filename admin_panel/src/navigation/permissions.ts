@@ -40,6 +40,7 @@ export type AdminNavKey =
   | "tanimlar"
   | "audit_logs"
   | "site_settings"
+  | "baglantilar"
   | "tedarikci"
   | "kategoriler"
   | "sevkiyat"
@@ -104,6 +105,7 @@ const NAV_ROLES: Record<AdminNavKey, PanelRole[]> = {
   kategoriler: ["admin"],
   audit_logs: ["admin"],
   site_settings: ["admin"],
+  baglantilar: ["admin"],
   mal_kabul: ["admin", "satin_almaci"],
   storage: ["admin"],
   db_admin: ["admin"],

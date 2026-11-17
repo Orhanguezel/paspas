@@ -9,9 +9,11 @@
 // =============================================================
 
 import * as React from 'react';
+import dynamic from 'next/dynamic';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import {
-  Braces, ChevronRight, Cloud, Database, Globe2, ImageIcon, Languages,
+  Bot, Braces, ChevronRight, Cloud, Database, Globe2, ImageIcon, Languages,
   Mail, Palette, RefreshCcw, Search, Settings2, ShieldCheck,
 } from 'lucide-react';
 import { useAdminTranslations } from '@/i18n';
@@ -46,6 +48,7 @@ import { BrandMediaTab } from '../tabs/brand-media-tab';
 import { ApiSettingsTab } from '../tabs/api-settings-tab';
 import { LocalesSettingsTab } from '../tabs/locales-settings-tab';
 import { BrandingSettingsTab } from '../tabs/branding-settings-tab';
+const PromatsMcpClient = dynamic(() => import('../../promats-mcp/_components/promats-mcp-client'));
 
 import type { SiteSetting } from '@/integrations/shared';
 import {
@@ -67,7 +70,10 @@ type SettingsTab =
   | 'brand_media'
   | 'api'
   | 'locales'
-  | 'branding';
+  | 'branding'
+  | 'mcp';
+
+const SETTINGS_TABS: SettingsTab[] = ['list', 'global_list', 'general', 'seo', 'smtp', 'cloudinary', 'brand_media', 'api', 'locales', 'branding', 'mcp'];
 
 type LocaleOption = { value: string; label: string; isDefault?: boolean; isActive?: boolean };
 
@@ -184,6 +190,9 @@ function ListPanel({
 /* ----------------------------- main component ----------------------------- */
 
 export default function AdminSiteSettingsClient() {
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
   const localesQ = useGetAppLocalesAdminQuery();
   const defaultLocaleQ = useGetDefaultLocaleAdminQuery();
 
@@ -197,7 +206,13 @@ export default function AdminSiteSettingsClient() {
     [localesQ.data, defaultLocaleQ.data],
   );
 
-  const [tab, setTab] = React.useState<SettingsTab>('general');
+  const requestedTab = searchParams.get('ayar') as SettingsTab | null;
+  const tab: SettingsTab = requestedTab && SETTINGS_TABS.includes(requestedTab) ? requestedTab : 'general';
+  const setTab = (nextTab: SettingsTab) => {
+    const next = new URLSearchParams(searchParams.toString());
+    next.set('ayar', nextTab);
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+  };
   const [search, setSearch] = React.useState('');
   const [locale, setLocale] = React.useState<string>('');
   const [localeTouched, setLocaleTouched] = React.useState<boolean>(false);
@@ -262,6 +277,7 @@ export default function AdminSiteSettingsClient() {
     { value: 'brand_media', label: t('admin.siteSettings.tabs.brandMedia'), description: t('admin.siteSettings.brandMedia.title'), icon: ImageIcon },
     { value: 'seo', label: t('admin.siteSettings.tabs.seo'), description: 'Arama motoru ve sayfa meta ayarları', icon: Globe2 },
     { value: 'api', label: t('admin.siteSettings.tabs.api'), description: t('admin.siteSettings.api.title'), icon: Braces },
+    { value: 'mcp', label: 'ChatGPT / MCP Bağlantıları', description: 'Bağlantılar, erişim yetkileri ve kullanım geçmişi', icon: Bot },
     { value: 'smtp', label: t('admin.siteSettings.tabs.smtp'), description: 'E-posta sunucusu ve gönderim ayarları', icon: Mail },
     { value: 'cloudinary', label: t('admin.siteSettings.tabs.cloudinary'), description: t('admin.siteSettings.cloudinary.title'), icon: Cloud },
     { value: 'locales', label: t('admin.siteSettings.tabs.locales'), description: t('admin.siteSettings.locales.title'), icon: Languages },
@@ -381,6 +397,7 @@ export default function AdminSiteSettingsClient() {
                 {tab === 'cloudinary' && <CloudinarySettingsTab locale={locale} />}
                 {tab === 'brand_media' && <BrandMediaTab locale={locale} />}
                 {tab === 'api' && <ApiSettingsTab locale={locale} />}
+                {tab === 'mcp' && <PromatsMcpClient />}
                 {tab === 'locales' && <LocalesSettingsTab />}
                 {tab === 'branding' && <BrandingSettingsTab locale={locale} />}
               </>

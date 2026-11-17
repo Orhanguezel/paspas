@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 import { ChevronDown, ChevronRight, MailIcon, PlusCircleIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -41,12 +41,10 @@ const IsComingSoon = ({ text }: { text: string }) => (
 );
 
 function isPathActive(currentPath: string, targetUrl: string) {
-  const p = String(currentPath || '/');
-  const u = String(targetUrl || '/');
-
-  // exact match OR sub-route match
-  // /admin/site-settings -> active on /admin/site-settings and /admin/site-settings/xxx
-  return p === u || p.startsWith(u + '/');
+  const current = new URL(currentPath || '/', 'https://panel.local');
+  const target = new URL(targetUrl || '/', 'https://panel.local');
+  return (current.pathname === target.pathname || current.pathname.startsWith(target.pathname + '/')) &&
+    [...target.searchParams].every(([key, value]) => current.searchParams.get(key) === value);
 }
 
 const NavItemExpanded = ({
@@ -179,6 +177,8 @@ const NavItemCollapsed = ({
 
 export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCreate = false }: NavMainProps) {
   const path = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = `${path}?${searchParams.toString()}`;
   const { state, isMobile } = useSidebar();
   const t = useAdminT();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
@@ -188,21 +188,21 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
       const next = { ...before };
       for (const group of items) {
         if (next[group.key] === undefined) next[group.key] = group.key !== 'other';
-        if (group.items.some((item) => item.url.split('?')[0] === path || item.subItems?.some((sub) => sub.url.split('?')[0] === path))) next[group.key] = true;
+        if (group.items.some((item) => isPathActive(currentUrl, item.url) || item.subItems?.some((sub) => isPathActive(currentUrl, sub.url)))) next[group.key] = true;
       }
       return next;
     });
-  }, [items, path]);
+  }, [items, currentUrl]);
 
   const isItemActive = (url: string, subItems?: NavMainItem['subItems']) => {
     if (subItems?.length) {
-      return subItems.some((sub) => isPathActive(path, sub.url));
+      return subItems.some((sub) => isPathActive(currentUrl, sub.url));
     }
-    return isPathActive(path, url);
+    return isPathActive(currentUrl, url);
   };
 
   const isSubmenuOpen = (subItems?: NavMainItem['subItems']) => {
-    return subItems?.some((sub) => isPathActive(path, sub.url)) ?? false;
+    return subItems?.some((sub) => isPathActive(currentUrl, sub.url)) ?? false;
   };
 
   return (
