@@ -32,9 +32,9 @@ Route: \`/admin/promats-mcp\`
 - Bağlantı Promats Bağlantıları listesinde görünse bile ChatGPT'de eklentiyi kurup @ menüsünden seçmeden sohbetin onu kullandığı varsayılmamalıdır.
 ## Aday firma araştırması ve Excel aktarımı
 
-Route: \`/admin/musteriler/arastirma\`
+Route: \`/admin/musteriler?gorunum=arastirmalar\`
 
-- Arayüzde firma seçip “Seçilenlerin bilgilerini doldur” ile önce GTİP ve iletişim havuzunu kontrol edin. İnternet seçiliyse kalan eksikler resmî sayfalardan araştırılır. İşler arka planda devam eder; Son işlerim bölümünden açılır.
+- Müşteriler sayfasında Araştırmalar veya Adaylar sekmesini açın. Firmaları satırlardan veya topluca seçip “Eksik bilgileri doldur” düğmesine basın. Aynı sayfada önce firma veritabanı, sonra e-posta havuzu kontrol edilir; internet seçiliyse kalan eksikler resmî sayfalardan araştırılır. Sonuçlar aynı sayfada görünür, önceki aramalar panel içinden tekrar açılır. Eski araştırma adresi bu birleşik listeye yönlenir.
 - Önizlemede mevcut ve önerilen değerler, kaynaklar ve hatalar görünür. Bir alan için tek öneri seçin. Seçimi inceleyip onaylamadan firma bilgileri değişmez; dolu alanı değiştirmek ayrıca onay gerektirir.
 - Excel/CSV'den aday ekle: XLSX/XLS/CSV, en fazla 5 MB ve 1000 satır. Şablonu indirin veya kendi sütunlarınızı eşleyin. Hatalı/çelişkili satırlar uygulanmaz. Yeni kayıtlar adaydır, mevcut müşteri durumu korunur. Aynı dosyanın yeniden uygulanması mükerrer firma üretmez.
 - Hidayet'in mevcut ChatGPT bağlantısı ERP okuma ve görev kapsamlarıyla sınırlı olabilir. CRM için bağlantıyı yeniden yetkilendirirken “CRM firma ve iletişim okuma”, ihtiyaca göre “CRM bilgi tamamlama” ve “Excel/CSV aday aktarımı” kapsamlarını seçin. Araçları yenilemek tek başına eski yetkiyi genişletmez.

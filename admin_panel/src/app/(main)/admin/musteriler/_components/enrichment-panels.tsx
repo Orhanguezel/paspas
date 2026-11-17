@@ -1,7 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,10 +11,6 @@ import {
 } from "@/components/ui/field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
-  useCrmEnrichmentCandidatesQuery,
-  useCrmEnrichmentJobsQuery,
-  useCrmEnrichmentJobQuery,
-  useCrmEnrichmentResearchMutation,
   useCrmEnrichmentIdentityMutation,
   useCrmEnrichmentImportMutation,
   useCrmEnrichmentApplyMutation,
@@ -41,12 +35,12 @@ const fieldNames: Record<string, string> = {
 const stepNames: Record<string, string> = {
   queued: "Sırada",
   running: "Çalışıyor",
-  customs: "GTİP kontrolü",
-  contact_pool: "İletişim havuzu",
+  customs: "Firma veritabanı",
+  contact_pool: "E-posta havuzu",
   web: "İnternet araştırması",
   next: "Sonraki firma",
-  review: "İnceleme bekliyor",
-  applied: "Uygulandı",
+  review: "Bulunan bilgileri inceleyin",
+  applied: "Kaydedildi",
   error: "Hata",
   done: "Tamam",
   not_found: "Bulunamadı",
@@ -67,263 +61,7 @@ const columns: Record<string, string> = {
   note: "Not",
   code: "Mevcut firma kodu",
 };
-export default function ResearchWorkspace() {
-  const params = useSearchParams(),
-    router = useRouter();
-  const query = useCrmEnrichmentCandidatesQuery();
-  const jobs = useCrmEnrichmentJobsQuery(undefined, {
-    pollingInterval: 5000,
-    skipPollingIfUnfocused: true,
-  });
-  const [selected, setSelected] = useState<string[]>(() =>
-      params.get("firma") ? [params.get("firma")!] : [],
-    ),
-    [search, setSearch] = useState(""),
-    [web, setWeb] = useState(true),
-    [identity, setIdentity] = useState<Candidate | null>(null),
-    [showImport, setShowImport] = useState(false);
-  const [start, starting] = useCrmEnrichmentResearchMutation();
-  const jobId = params.get("is") ?? "";
-  const job = useCrmEnrichmentJobQuery(jobId, {
-    skip: !jobId,
-    pollingInterval: 4000,
-    skipPollingIfUnfocused: true,
-  });
-  const openJob = (j: Job, keepImport = false) => {
-    router.push("/admin/musteriler/arastirma?is=" + j.id);
-    setShowImport(keepImport);
-    setIdentity(null);
-  };
-  const filtered = (query.data?.items ?? []).filter((c) =>
-    (c.ad + " " + c.kod + " " + (c.country_label ?? ""))
-      .toLocaleLowerCase("tr")
-      .includes(search.toLocaleLowerCase("tr")),
-  );
-  const begin = async () => {
-    try {
-      openJob(await start({ ids: selected, web }).unwrap());
-      toast.success("Araştırma sıraya alındı.");
-    } catch (e) {
-      toast.error(enrichmentError(e));
-    }
-  };
-  return (
-    <div className="erp-workspace erp-stack">
-      <header className="erp-row erp-between">
-        <div>
-          <h1>Firma bilgilerini tamamla</h1>
-          <p className="erp-muted">
-            Önce GTİP, sonra iletişim havuzu; kalan eksikler için internet.
-            Değişiklikler önizlemeden uygulanmaz.
-          </p>
-        </div>
-        <Button variant="outline" asChild>
-          <Link href="/admin/musteriler">Firmalara dön</Link>
-        </Button>
-      </header>
-      <div className="erp-row">
-        <Button
-          onClick={() => {
-            setShowImport((v) => !v);
-            setIdentity(null);
-          }}
-        >
-          Excel/CSV'den aday ekle
-        </Button>
-        <Button variant="outline" asChild>
-          <Link href="/admin/promats-mcp">
-            ChatGPT bağlantıları ve yetkiler
-          </Link>
-        </Button>
-        <Button
-          variant="outline"
-          onClick={() => {
-            query.refetch();
-            jobs.refetch();
-            if (jobId) job.refetch();
-          }}
-        >
-          Güncel veriyi yükle
-        </Button>
-      </div>
-      {showImport && <ImportPanel onPreview={(j) => openJob(j, true)} />}
-      {identity && (
-        <IdentityPanel
-          key={identity.id}
-          company={identity}
-          onCancel={() => setIdentity(null)}
-          onPreview={openJob}
-        />
-      )}
-      {jobId && (
-        <section className="erp-panel erp-stack" aria-live="polite">
-          <div className="erp-row erp-between">
-            <h2>İş ve önizleme</h2>
-            <Button
-              variant="outline"
-              onClick={() => router.push("/admin/musteriler/arastirma")}
-            >
-              Önizlemeyi kapat
-            </Button>
-          </div>
-          {job.isError ? (
-            <p role="alert">İş yüklenemedi veya bu kullanıcıya ait değil.</p>
-          ) : job.data ? (
-            <JobReview
-              key={job.data.id + job.data.revision}
-              job={job.data}
-              onApplied={() => setShowImport(false)}
-            />
-          ) : (
-            <p>İş yükleniyor…</p>
-          )}
-        </section>
-      )}
-      <section className="erp-panel erp-stack">
-        <h2>Adaylar ve araştırılan firmalar</h2>
-        <FieldGroup>
-          <Field className="erp-field">
-            <label htmlFor="research-search">Firma veya ülke ara</label>
-            <input
-              id="research-search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Firma adı, kodu veya ülke"
-            />
-          </Field>
-        </FieldGroup>
-        <div className="erp-row">
-          <label className="erp-check">
-            <input
-              type="checkbox"
-              checked={
-                filtered.length > 0 &&
-                filtered.every((c) => selected.includes(c.id))
-              }
-              onChange={(e) =>
-                setSelected(
-                  e.target.checked
-                    ? [...new Set([...selected, ...filtered.map((c) => c.id)])]
-                    : selected.filter(
-                        (id) => !filtered.some((c) => c.id === id),
-                      ),
-                )
-              }
-            />
-            Görünen firmaları seç
-          </label>
-          <span>{selected.length} firma seçildi</span>
-        </div>
-        <label className="erp-check">
-          <input
-            type="checkbox"
-            checked={web}
-            onChange={(e) => setWeb(e.target.checked)}
-          />
-          Kaynak havuzlarında bulunmayan alanlar için internet araştırması da
-          yap
-        </label>
-        <div className="erp-row">
-          <Button
-            disabled={!selected.length || starting.isLoading}
-            onClick={begin}
-          >
-            Seçilenlerin bilgilerini doldur
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => setSelected([])}
-            disabled={!selected.length}
-          >
-            Seçimi kaldır
-          </Button>
-        </div>
-        {query.isError ? (
-          <Alert variant="destructive">
-            <AlertDescription>
-              Firmalar yüklenemedi. Bu alan CRM yönetim yetkisi gerektirir.
-            </AlertDescription>
-          </Alert>
-        ) : query.isLoading ? (
-          <p>Firmalar yükleniyor…</p>
-        ) : (
-          <div className="erp-list">
-            {filtered.map((c) => (
-              <article key={c.id} className="erp-item">
-                <div className="erp-row erp-between">
-                  <label className="erp-check">
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(c.id)}
-                      onChange={(e) =>
-                        setSelected((v) =>
-                          e.target.checked
-                            ? [...v, c.id]
-                            : v.filter((id) => id !== c.id),
-                        )
-                      }
-                    />
-                    <span>
-                      <strong>{c.ad}</strong>
-                      <br />
-                      <span className="erp-muted">
-                        {c.kod} · {c.country_label ?? "Ülke eksik"}
-                        {c.country_code ? " · " + c.country_code : ""}
-                      </span>
-                    </span>
-                  </label>
-                  <div className="erp-row">
-                    <Badge variant="outline">
-                      {c.musteri_durumu === "aday" ? "Aday" : "Müşteri"}
-                    </Badge>
-                    <Button variant="outline" onClick={() => setIdentity(c)}>
-                      Kimliği düzenle
-                    </Button>
-                    <Button variant="outline" asChild>
-                      <Link href={"/admin/musteriler/" + c.id}>
-                        Firma kartı
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-                <p className="erp-muted">
-                  {c.missing.length
-                    ? "Eksik: " + c.missing.map((f) => fieldNames[f]).join(", ")
-                    : "Temel iletişim alanları dolu"}{" "}
-                  · {c.research_count} araştırma notu
-                </p>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-      <section className="erp-panel erp-stack">
-        <h2>Son işlerim</h2>
-        <p className="erp-muted">
-          İşler bağlantı sahibine aittir. ChatGPT'den başlatılan işlemler de
-          burada görünür.
-        </p>
-        {jobs.isError ? (
-          <p role="alert">İş listesi yüklenemedi.</p>
-        ) : !jobs.data?.items.length ? (
-          <p>Henüz araştırma veya aktarım işi yok.</p>
-        ) : (
-          jobs.data.items.map((j) => (
-            <div className="erp-row erp-between" key={j.id}>
-              <span>
-                {j.label} · {stepNames[j.status] ?? j.status}
-              </span>
-              <Button variant="outline" onClick={() => openJob(j)}>
-                İşi aç
-              </Button>
-            </div>
-          ))
-        )}
-      </section>
-    </div>
-  );
-}
-function IdentityPanel({
+export function IdentityPanel({
   company,
   onPreview,
   onCancel,
@@ -416,7 +154,7 @@ function IdentityPanel({
     </form>
   );
 }
-function ImportPanel({ onPreview }: { onPreview: (j: Job) => void }) {
+export function ImportPanel({ onPreview }: { onPreview: (j: Job) => void }) {
   const [file, setFile] = useState<File | null>(null),
     [mapping, setMapping] = useState<Record<string, string>>({}),
     [headers, setHeaders] = useState<string[]>([]),
@@ -524,7 +262,7 @@ function ImportPanel({ onPreview }: { onPreview: (j: Job) => void }) {
     </section>
   );
 }
-function JobReview({ job, onApplied }: { job: Job; onApplied: () => void }) {
+export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void }) {
   const [selected, setSelected] = useState<string[]>(
       () =>
         job.result?.items?.flatMap((i) =>
@@ -589,7 +327,7 @@ function JobReview({ job, onApplied }: { job: Job; onApplied: () => void }) {
         overwrite,
         confirm: true,
       }).unwrap();
-      toast.success(`${r.fields} alan uygulandı; ${r.created} yeni aday.`);
+      toast.success(job.kind === "research" ? `${r.fields} bilgi firma kartlarına kaydedildi.` : `${r.fields} alan kaydedildi; ${r.created} yeni aday.`);
       onApplied();
     } catch (e) {
       setError(enrichmentError(e));
@@ -598,13 +336,13 @@ function JobReview({ job, onApplied }: { job: Job; onApplied: () => void }) {
   return (
     <div className="erp-stack">
       <div className="erp-row erp-between">
-        <h3>{job.label}</h3>
+        <h3>{job.kind === "research" ? `${job.input.ids?.length ?? job.result?.items?.length ?? 0} firma için bulunan bilgiler` : job.label}</h3>
         <Badge variant="outline">{stepNames[job.status] ?? job.status}</Badge>
       </div>
       <p>
         {stepNames[job.step] ?? job.step}
         {job.result?.summary
-          ? ` · ${Object.entries(job.result.summary)
+          ? job.kind === "research" ? ` · ${job.result.summary.firms ?? 0} firma · ${job.result.summary.proposals ?? 0} bilgi bulundu${job.result.summary.errors ? ` · ${job.result.summary.errors} firmada kaynak hatası` : ""}` : ` · ${Object.entries(job.result.summary)
               .map(
                 ([k, v]) =>
                   `${({ firms: "Firma", total: "Toplam", proposals: "Öneri", matched: "Eşleşme", review: "İnceleme", errors: "Hatalı", notFound: "Önerisiz", webChecked: "İnternet adımı denenen", rows: "Satır", create: "Yeni", existing: "Mevcut", conflict: "Çelişkili", invalid: "Hatalı" } as Record<string, string>)[k] ?? k}: ${v}`,
@@ -619,7 +357,7 @@ function JobReview({ job, onApplied }: { job: Job; onApplied: () => void }) {
       )}
       {!ready && !applied && job.status !== "error" && (
         <p className="erp-muted">
-          İş arka planda sürüyor. Bu sayfayı kapatabilirsiniz; Son işlerim
+          İş arka planda sürüyor. Bu sayfayı kapatabilirsiniz; Önceki aramalar
           bölümünden devam edebilirsiniz.
         </p>
       )}
@@ -792,8 +530,7 @@ function JobReview({ job, onApplied }: { job: Job; onApplied: () => void }) {
               checked={confirm}
               onChange={(e) => setConfirm(e.target.checked)}
             />
-            Seçtiğim alanları / {selectedRows.length} dosya satırını ve
-            kaynaklarını inceledim; uygulanmasını onaylıyorum.
+            {job.kind === "research" ? "Seçilen bilgileri ve kaynaklarını inceledim; firma kartlarına kaydedilsin." : <>Seçtiğim alanları / {selectedRows.length} dosya satırını ve kaynaklarını inceledim; uygulanmasını onaylıyorum.</>}
           </label>
           {error && <p role="alert">{error}</p>}
           <Button
@@ -804,7 +541,7 @@ function JobReview({ job, onApplied }: { job: Job; onApplied: () => void }) {
             }
             onClick={submit}
           >
-            Onaylanan değişiklikleri uygula
+            Seçilen bilgileri kaydet
           </Button>
         </FieldGroup>
       )}

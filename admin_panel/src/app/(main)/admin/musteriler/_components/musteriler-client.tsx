@@ -5,9 +5,12 @@
 // Paspas ERP — Müşteriler liste sayfası
 // =============================================================
 
-import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useStatusQuery } from '@/integrations/hooks';
+import { normalizeMeFromStatus } from '@/integrations/shared';
+const EnrichmentPanel = dynamic(() => import('./enrichment-panel'));
 import { Plus, RefreshCcw, Pencil, Trash2, Search, Eye, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
@@ -55,11 +58,16 @@ function formatHost(url: string): string {
 export default function MusterilerClient({ crmMode = false }: { crmMode?: boolean }) {
   const { t } = useLocaleContext();
   const searchParams = useSearchParams();
+  const router = useRouter(), pathname = usePathname();
+  const { data: status } = useStatusQuery();
+  const canEnrich = Boolean(normalizeMeFromStatus(status)?.isAdmin);
   // URL'de tur parametresi yoksa varsayılan olarak sadece müşterileri göster
   const initialTur = searchParams.get('tur') ?? 'musteri';
   const [search, setSearch] = useState('');
   const [turFilter, setTurFilter] = useState(initialTur);
-  const [crmView, setCrmView] = useState<'musteriler'|'adaylar'|'arastirmalar'>('musteriler');
+  const [crmView, setCrmView] = useState<'musteriler'|'adaylar'|'arastirmalar'>(() => { const view = searchParams.get('gorunum'); return view === 'adaylar' || view === 'arastirmalar' ? view : 'musteriler'; });
+  const [enrichmentMode, setEnrichmentMode] = useState<'search' | 'import' | null>(() => searchParams.has('is') || searchParams.has('bilgi') || searchParams.has('tamamla') ? 'search' : null);
+  const [selectedCompanies, setSelectedCompanies] = useState<string[]>(() => searchParams.get('tamamla') ? [searchParams.get('tamamla')!] : []);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<MusteriDto | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MusteriDto | null>(null);
@@ -77,6 +85,20 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const [deleteMusteri, deleteState] = useDeleteMusteriAdminMutation();
 
   const items = data?.items ?? [];
+  const eligible = items.filter(m => m.tur === 'musteri');
+  const allSelected = eligible.length > 0 && eligible.every(m => selectedCompanies.includes(m.id));
+  const toggleCompany = (id: string) => setSelectedCompanies(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]);
+  const selectVisible = () => setSelectedCompanies(allSelected ? [] : eligible.map(m => m.id));
+  const changeView = (view: 'musteriler' | 'adaylar' | 'arastirmalar') => {
+    setCrmView(view); setSelectedCompanies([]); setEnrichmentMode(null);
+    const next = new URLSearchParams(searchParams.toString()); next.set('gorunum', view);
+    for (const key of ['is', 'bilgi', 'tamamla']) next.delete(key);
+    router.replace(pathname + '?' + next.toString(), { scroll: false });
+  };
+  const openEnrichment = () => {
+    if (!selectedCompanies.length) setSelectedCompanies(eligible.map(m => m.id));
+    setEnrichmentMode('search');
+  };
 
   function openCreate() { setEditing(null); setFormOpen(true); }
   function openEdit(m: MusteriDto) { setEditing(m); setFormOpen(true); }
@@ -113,7 +135,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCcw className={`size-4${isFetching ? ' animate-spin' : ''}`} />
           </Button>
-          <Button variant="outline" size="sm" asChild><Link href="/admin/musteriler/arastirma">Bilgileri doldur / Excel aktar</Link></Button>
+          {canEnrich && <><Button variant="outline" size="sm" onClick={() => setEnrichmentMode('import')}>Excel'den ekle</Button><Button size="sm" variant={crmView === 'arastirmalar' ? 'default' : 'outline'} onClick={openEnrichment} disabled={!eligible.length}>Eksik bilgileri doldur</Button></>}
           <Button size="sm" onClick={openCreate}>
             <Plus className="mr-1 size-4" /> Yeni firma
           </Button>
@@ -121,7 +143,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
       </div>
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Firma görünümleri">
-        {([['musteriler','Müşteriler'],['adaylar','Adaylar'],['arastirmalar','Araştırmalar']] as const).map(([value,label]) => <Button key={value} size="sm" variant={crmView===value?'default':'outline'} role="tab" aria-selected={crmView===value} onClick={()=>setCrmView(value)}>{label}</Button>)}
+        {([['musteriler','Müşteriler'],['adaylar','Adaylar'],['arastirmalar','Araştırmalar']] as const).map(([value,label]) => <Button key={value} size="sm" variant={crmView===value?'default':'outline'} role="tab" aria-selected={crmView===value} onClick={()=>changeView(value)}>{label}</Button>)}
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -131,12 +153,12 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
             className="pl-9"
             placeholder={t('admin.erp.musteriler.searchPlaceholder')}
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => { setSearch(e.target.value); setSelectedCompanies([]); }}
           />
         </div>
         <Select
           value={turFilter || 'all'}
-          onValueChange={(v) => setTurFilter(v === 'all' ? '' : v)}
+          onValueChange={(v) => { setTurFilter(v === 'all' ? '' : v); setSelectedCompanies([]); }}
         >
           <SelectTrigger className="w-40">
             <SelectValue />
@@ -149,12 +171,20 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
         </Select>
       </div>
 
+      {canEnrich && <div className="flex flex-wrap items-center gap-3 rounded-md border bg-muted/20 px-3 py-2 text-sm">
+        <label className="flex items-center gap-2"><input type="checkbox" aria-label="Listedeki müşteri firmalarının tümünü seç" checked={allSelected} disabled={!eligible.length} onChange={selectVisible} className="size-4 accent-primary" />Listedeki {eligible.length} firmayı seç</label>
+        <span className="text-muted-foreground">{selectedCompanies.length} firma seçili</span>
+        {selectedCompanies.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelectedCompanies([])}>Seçimi kaldır</Button>}
+        <span className="text-xs text-muted-foreground">Firma veritabanı → e-posta havuzu → internet</span>
+      </div>}
+      {canEnrich && enrichmentMode && <EnrichmentPanel key={enrichmentMode} ids={selectedCompanies} mode={enrichmentMode} onClose={() => setEnrichmentMode(null)} onApplied={() => { setSelectedCompanies([]); refetch(); }} />}
+
       <div className="grid gap-3 xl:hidden sm:grid-cols-2">
         {isLoading && Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-40" />)}
         {!isLoading && items.length === 0 && <p className="text-sm text-muted-foreground">{t('admin.erp.musteriler.notFound')}</p>}
         {!isLoading && items.map((m) => <article key={m.id} className="min-w-0 rounded-md border bg-card p-3 shadow-sm">
           <div className="flex min-w-0 items-start justify-between gap-2">
-            <div className="min-w-0"><h2 className="break-words font-semibold">{m.ad}</h2><p className="break-all font-mono text-xs text-muted-foreground">Firma ID: {m.kod}</p></div>
+            <div className="flex min-w-0 items-start gap-2">{canEnrich && <input type="checkbox" aria-label={`${m.ad} firmasını seç`} checked={selectedCompanies.includes(m.id)} disabled={m.tur !== 'musteri'} onChange={() => toggleCompany(m.id)} className="mt-1 size-4 shrink-0 accent-primary" />}<div className="min-w-0"><h2 className="break-words font-semibold">{m.ad}</h2><p className="break-all font-mono text-xs text-muted-foreground">Firma ID: {m.kod}</p></div></div>
             <Badge variant={m.musteriDurumu === 'aday' ? 'outline' : m.tur === 'tedarikci' ? 'secondary' : 'default'} className="shrink-0">{m.musteriDurumu === 'aday' ? 'Aday' : m.musteriDurumu === 'pasif' ? 'Pasif firma' : t(`admin.erp.musteriler.types.${m.tur}`)}</Badge>
           </div>
           <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
@@ -174,9 +204,10 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
       </div>
       <div className="hidden w-full min-w-0 max-w-full overflow-x-auto rounded-md border xl:block">
         <Table className="table-fixed">
-          <colgroup><col className="w-[9%]" /><col className="w-[7%]" /><col className="w-[17%]" /><col className="w-[9%]" /><col className="w-[10%]" /><col className="w-[13%]" /><col className="w-[9%]" /><col className="w-[8%]" /><col className="w-[6%]" /><col className="w-[12%]" /></colgroup>
+          <colgroup>{canEnrich && <col className="w-[4%]" />}<col className="w-[8%]" /><col className="w-[6%]" /><col className="w-[16%]" /><col className="w-[9%]" /><col className="w-[10%]" /><col className="w-[13%]" /><col className="w-[9%]" /><col className="w-[8%]" /><col className="w-[6%]" /><col className="w-[11%]" /></colgroup>
           <TableHeader>
             <TableRow>
+              {canEnrich && <TableHead><span className="sr-only">Firma seçimi</span></TableHead>}
               <TableHead>Firma ID</TableHead>
               <TableHead>Durum</TableHead>
               <TableHead>{t('admin.erp.musteriler.columns.ad')}</TableHead>
@@ -192,7 +223,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
           <TableBody>
             {isLoading && Array.from({ length: 5 }).map((_, i) => (
               <TableRow key={i}>
-                {Array.from({ length: 10 }).map((__, j) => (
+                {Array.from({ length: canEnrich ? 11 : 10 }).map((__, j) => (
                   <TableCell key={j}><Skeleton className="h-4 w-full" /></TableCell>
                 ))}
               </TableRow>
@@ -200,14 +231,15 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
 
             {!isLoading && items.length === 0 && (
               <TableRow>
-                <TableCell colSpan={10} className="py-10 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={canEnrich ? 11 : 10} className="py-10 text-center text-sm text-muted-foreground">
                   {t('admin.erp.musteriler.notFound')}
                 </TableCell>
               </TableRow>
             )}
 
             {!isLoading && items.map((m) => (
-              <TableRow key={m.id}>
+              <TableRow key={m.id} data-state={selectedCompanies.includes(m.id) ? "selected" : undefined}>
+                {canEnrich && <TableCell><input type="checkbox" aria-label={`${m.ad} firmasını seç`} checked={selectedCompanies.includes(m.id)} disabled={m.tur !== 'musteri'} onChange={() => toggleCompany(m.id)} className="size-4 accent-primary" /></TableCell>}
                 <TableCell className="break-all whitespace-normal font-mono text-xs">{m.kod}</TableCell>
                 <TableCell>
                   <Badge variant={m.musteriDurumu === 'aday' ? 'outline' : m.tur === 'tedarikci' ? 'secondary' : 'default'} className={m.musteriDurumu === 'aday' ? 'border-amber-400 bg-amber-50 text-amber-700' : ''}>
