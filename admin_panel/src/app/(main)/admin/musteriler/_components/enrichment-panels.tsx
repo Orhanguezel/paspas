@@ -499,15 +499,15 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
       {applied && job.result?.applied && (
         <Alert>
           <AlertDescription>
-            {job.result.applied.fields} alan kaydedildi;{" "}
+            {job.kind === "research" ? `${job.result.applied.fields} bilgi firma kartlarına kaydedildi. Kaynak geçmişi firma kartında saklandı.` : <>{job.result.applied.fields} alan kaydedildi;{" "}
             {job.result.applied.created} yeni aday,{" "}
             {job.result.applied.existing} mevcut satır.{" "}
             {job.result.applied.skipped} dolu alan korundu. Kaynak geçmişi firma
-            kartında saklandı.
+            kartında saklandı.</>}
           </AlertDescription>
         </Alert>
       )}
-      {ready && (
+      {ready && !nothingToSave && (
         <FieldGroup className="erp-stack">
           {props.some((p) => p.conflict) && (
             <label className="erp-check">
