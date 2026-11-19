@@ -77,6 +77,8 @@ export const satisSiparisleriAdminApi = baseApi.injectEndpoints({
       query: ({ id, body }) => ({ url: `${BASE}/${id}`, method: 'PATCH', body }),
       transformResponse: (res: unknown) => normalizeSatisSiparis(res),
       invalidatesTags: (_r, _e, { id }) => [
+        { type: 'Sevkiyat', id: 'ORDERS' },
+        { type: 'SevkBekleyenler', id: 'LIST' },
         { type: 'SatisSiparis', id },
         { type: 'SatisSiparisleri', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'ISLEMLER' },
@@ -88,6 +90,8 @@ export const satisSiparisleriAdminApi = baseApi.injectEndpoints({
     deleteSatisSiparisiAdmin: b.mutation<void, string>({
       query: (id) => ({ url: `${BASE}/${id}`, method: 'DELETE' }),
       invalidatesTags: (_r, _e, id) => [
+        { type: 'Sevkiyat', id: 'ORDERS' },
+        { type: 'SevkBekleyenler', id: 'LIST' },
         { type: 'SatisSiparis', id },
         { type: 'SatisSiparisleri', id: 'LIST' },
         { type: 'UretimEmirleri', id: 'LIST' },

@@ -6,6 +6,7 @@
 // =============================================================
 
 import { useMemo, useState } from 'react';
+import { reportingRange, turkeyDay } from '@/lib/reporting-period';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 import { Badge } from '@/components/ui/badge';
@@ -22,7 +23,7 @@ import { useListMalKabulAdminQuery } from '@/integrations/endpoints/admin/erp/ma
 import { useListGanttAdminQuery } from '@/integrations/endpoints/admin/erp/gantt_admin.endpoints';
 import { useListMakineKapaliAraliklarAdminQuery } from '@/integrations/endpoints/admin/erp/makine_kapali_araliklar_admin.endpoints';
 import { useListAktifKalipDegisimleriAdminQuery } from '@/integrations/endpoints/admin/erp/operator_admin.endpoints';
-import { useListSevkEmirleriAdminQuery } from '@/integrations/endpoints/admin/erp/sevkiyat_admin.endpoints';
+import { useShipmentLineHistoryQuery } from '@/integrations/endpoints/admin/erp/sevkiyat_admin.endpoints';
 import { useListStoklarAdminQuery } from '@/integrations/endpoints/admin/erp/stoklar_admin.endpoints';
 
 type DashboardPeriod = 'yesterday' | 'today' | 'week' | 'month' | '';
@@ -67,7 +68,7 @@ function fmtDateTime(value: string | null | undefined) {
   if (!value) return '—';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
 function toDateOnly(date: Date) {
@@ -77,36 +78,10 @@ function toDateOnly(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-function getPeriodRange(period: DashboardPeriod): { dateFrom?: string; dateTo?: string } {
+function getPeriodRange(period: DashboardPeriod) {
   if (!period) return {};
-  const now = new Date();
-  const start = new Date(now);
-  const end = new Date(now);
-
-  if (period === 'yesterday') {
-    start.setDate(start.getDate() - 1);
-    start.setHours(0, 0, 0, 0);
-    end.setDate(end.getDate() - 1);
-    end.setHours(23, 59, 59, 999);
-  } else if (period === 'week') {
-    const day = start.getDay();
-    const diff = day === 0 ? 6 : day - 1;
-    start.setDate(start.getDate() - diff);
-    start.setHours(0, 0, 0, 0);
-    end.setTime(start.getTime());
-    end.setDate(start.getDate() + 6);
-    end.setHours(23, 59, 59, 999);
-  } else if (period === 'month') {
-    start.setDate(1);
-    start.setHours(0, 0, 0, 0);
-    end.setMonth(start.getMonth() + 1, 0);
-    end.setHours(23, 59, 59, 999);
-  } else {
-    start.setHours(0, 0, 0, 0);
-    end.setHours(23, 59, 59, 999);
-  }
-
-  return { dateFrom: toDateOnly(start), dateTo: toDateOnly(end) };
+  const { dateFrom, dateTo } = reportingRange(period);
+  return { dateFrom, dateTo };
 }
 
 function getShift(createdAt: string | null | undefined): ShiftFilter {
@@ -252,14 +227,9 @@ function UretimWidget() {
 // ─── OZ-2: Sevkiyat ─────────────────────────────────────────
 function SevkiyatWidget() {
   const [period, setPeriod] = useState<DashboardPeriod>('today');
-  const range = getPeriodRange(period);
-  const { data, isLoading } = useListSevkEmirleriAdminQuery({
-    sort: 'tarih',
-    order: 'desc',
-    ...range,
-    limit: 10,
-  });
-
+  const { currentData: data, isFetching, isError, refetch } = useShipmentLineHistoryQuery({
+    period: period || 'all', group: 'yok', limit: 10,
+  }, { refetchOnMountOrArgChange: true, pollingInterval: 60000, skipPollingIfUnfocused: true });
   const items = data?.items ?? [];
 
   return (
@@ -283,7 +253,7 @@ function SevkiyatWidget() {
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        {isLoading ? <WidgetSkeleton /> : items.length === 0 ? (
+        {isError ? <p role="alert" className="p-4 text-sm">Sevkiyatlar yüklenemedi. <Button variant="outline" onClick={() => refetch()}>Yeniden dene</Button></p> : isFetching ? <WidgetSkeleton /> : items.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">Kayıt yok.</p>
         ) : (
           <Table>
@@ -299,13 +269,13 @@ function SevkiyatWidget() {
             <TableBody>
               {items.map((s) => (
                 <TableRow key={s.id} className="text-xs">
-                  <TableCell className="text-muted-foreground">{fmtDate(s.tarih)}</TableCell>
+                  <TableCell className="text-muted-foreground">{fmtDateTime(s.tarih)}</TableCell>
                   <TableCell className="font-medium">{s.musteriAd ?? '—'}</TableCell>
                   <TableCell className="text-muted-foreground truncate max-w-30">{s.urunAd ?? s.urunKod ?? '—'}</TableCell>
-                  <TableCell className="text-right tabular-nums">{s.miktar.toLocaleString('tr-TR')}</TableCell>
+                  <TableCell className="text-right tabular-nums">{s.miktar.toLocaleString('tr-TR')} {s.birim}</TableCell>
                   <TableCell>
-                    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium ${SEVK_DURUM_BADGE[s.durum] ?? ''}`}>
-                      {SEVK_DURUM_LABELS[s.durum] ?? s.durum}
+                    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium ${SEVK_DURUM_BADGE.sevk_edildi}`}>
+                      {SEVK_DURUM_LABELS.sevk_edildi}
                     </span>
                   </TableCell>
                 </TableRow>
@@ -558,25 +528,16 @@ function sameDay(a: Date, b: Date) {
 
 function chartBuckets(period: 'week' | 'month' | 'all') {
   const now = new Date();
-  if (period === 'week') {
-    const start = currentWeekStart();
-    return WEEK_DAYS.map((label, index) => {
-      const date = new Date(start);
-      date.setDate(start.getDate() + index);
-      return {
-        label,
-        match: (value: Date) => sameDay(value, date),
-      };
+  if (period === 'week' || period === 'month') {
+    const range = reportingRange(period, now);
+    const first = new Date(range.dateFrom! + 'T00:00:00Z');
+    const last = new Date(range.dateTo + 'T00:00:00Z');
+    const days = Math.round((last.getTime() - first.getTime()) / 86400000) + 1;
+    return Array.from({ length: days }, (_, index) => {
+      const date = new Date(first.getTime() + index * 86400000);
+      const key = date.toISOString().slice(0, 10);
+      return { label: key.slice(8) + '/' + key.slice(5, 7), match: (value: Date) => turkeyDay(value) === key };
     });
-  }
-
-  if (period === 'month') {
-    const month = now.getMonth();
-    const year = now.getFullYear();
-    return [1, 2, 3, 4, 5].map((week) => ({
-      label: `${week}. Hafta`,
-      match: (value: Date) => value.getFullYear() === year && value.getMonth() === month && Math.ceil(value.getDate() / 7) === week,
-    }));
   }
 
   const year = now.getFullYear();

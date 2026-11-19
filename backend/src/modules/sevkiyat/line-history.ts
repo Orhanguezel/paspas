@@ -1,3 +1,4 @@
+import {reportingRange} from '@/modules/_shared/reporting-period';
 import type {RowDataPacket} from 'mysql2/promise';
 import {pool} from '@/db/client';
 import type {ShipmentLineHistoryQuery} from './validation';
@@ -6,6 +7,7 @@ export async function listShipmentLineHistory(q:ShipmentLineHistoryQuery){
  const connection=await pool.getConnection();try{
   await connection.query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY');
   const where:string[]=['1=1'],args:unknown[]=[];
+  if(q.period){const range=reportingRange(q.period);if(range.start){where.push('s.sevk_tarihi>=?');args.push(range.start.toISOString().slice(0,19).replace('T',' '));}where.push('s.sevk_tarihi<=?');args.push(range.end.toISOString().slice(0,23).replace('T',' '));}
   if(q.dateFrom){where.push('s.sevk_tarihi>=?');args.push(utcDay(q.dateFrom));}
   if(q.dateTo){where.push('s.sevk_tarihi<?');args.push(new Date(new Date(q.dateTo+'T00:00:00+03:00').getTime()+86400000).toISOString().slice(0,19).replace('T',' '));}
   if(q.q){where.push('(m.ad LIKE ? OR p.ad LIKE ? OR p.kod LIKE ? OR o.siparis_no LIKE ? OR s.sevk_no LIKE ?)');args.push(...Array(5).fill('%'+q.q+'%'));}

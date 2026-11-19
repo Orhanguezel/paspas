@@ -80,6 +80,7 @@ const emptyNav: AdminNavCopy = {
   },
   items: {
     dashboard: "",
+    baglantilar: "",
     uretim_ozeti: "",
     iletisim_mesajlari: "",
     teklif_talepleri: "",
@@ -151,6 +152,7 @@ export function normalizeAdminUiCopy(raw: unknown): AdminUiCopy {
 
   const items: AdminNavCopy["items"] = {
     dashboard: uiText(itemsRaw.dashboard),
+    baglantilar: uiText(itemsRaw.baglantilar),
     uretim_ozeti: uiText(itemsRaw.uretim_ozeti),
     iletisim_mesajlari: uiText(itemsRaw.iletisim_mesajlari),
     teklif_talepleri: uiText(itemsRaw.teklif_talepleri),

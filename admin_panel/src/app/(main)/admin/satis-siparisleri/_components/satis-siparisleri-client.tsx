@@ -86,7 +86,7 @@ export default function SatisSiparisleriClient() {
   async function reopenSiparis(siparis: SatisSiparisDto) {
     try {
       await updateSiparis({ id: siparis.id, body: { durum: 'onaylandi' } }).unwrap();
-      toast.success('Sipariş yeniden açıldı');
+      toast.success(['taslak', 'planlandi'].includes(siparis.durum) ? 'Sipariş onaylandı; sevkiyat bekleyenler listesinden devam edebilirsiniz.' : 'Sipariş yeniden açıldı');
     } catch {
       toast.error(t('admin.erp.common.operationFailed'));
     }
@@ -259,6 +259,9 @@ export default function SatisSiparisleriClient() {
                     <Button variant="ghost" size="icon" onClick={() => openEdit(s)}>
                       <Pencil className="size-4" />
                     </Button>
+                    {(s.durum === 'taslak' || s.durum === 'planlandi') && (
+                      <Button variant="outline" size="sm" disabled={updateState.isLoading || s.kilitli} onClick={() => reopenSiparis(s)}>Onayla</Button>
+                    )}
                     {(s.durum === 'kapali' || s.durum === 'iptal') && (
                       <Button
                         variant="ghost"

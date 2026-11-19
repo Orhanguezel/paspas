@@ -24,7 +24,7 @@ import { HAREKET_KAYNAK_LABELS, HAREKET_TIPI_BADGE, HAREKET_TIPI_LABELS } from '
 const PERIOD_OPTIONS = [
   { value: 'all', label: 'Tümü' },
   { value: 'today', label: 'Bugün' },
-  { value: 'week', label: 'Bu Hafta' },
+  { value: 'week', label: 'Son 7 gün' },
   { value: 'custom', label: 'Özel Aralık' },
 ] as const;
 

@@ -300,7 +300,7 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {durumManualValues.map((d) => (
+                    {Array.from(new Set([siparisDetail?.durum ?? siparis?.durum ?? "taslak", ...(["taslak", "planlandi"].includes(siparisDetail?.durum ?? siparis?.durum ?? "") ? ["onaylandi"] : []), ...durumManualValues])).map((d) => (
                       <SelectItem key={d} value={d}>
                         {t(`admin.erp.satisSiparisleri.statuses.${d}`)}
                       </SelectItem>
@@ -308,7 +308,7 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                  {t("admin.erp.satisSiparisleri.form.durumOtomatikBilgi")}
+                  Taslak veya planlanmış siparişi Onaylı seçerek kaydedebilirsiniz. Üretim ve sevk durumları işlemlerden otomatik güncellenir.
                 </p>
               </div>
             )}
