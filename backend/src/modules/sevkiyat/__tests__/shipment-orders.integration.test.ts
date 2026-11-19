@@ -1,10 +1,11 @@
+import {repoUpdate as updateOrder, repoGetById as getOrder} from '@/modules/satis_siparisleri/repository';
 import {listShipmentLineHistory} from '../line-history';
 import {shipmentLineHistoryQuerySchema} from '../validation';
 import { gorevler } from '@/modules/gorevler/schema';
 import { listShipmentOrders } from '../orders';
 import { shipmentOrdersQuerySchema } from '../validation';
 import { urunBirimDonusumleri } from '@/modules/urunler/schema';
-import { beforeEach, describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it, setSystemTime } from "bun:test";
 import Fastify from "fastify";
 import jwt from "@fastify/jwt";
 import { registerSevkiyat } from "../router";
@@ -106,6 +107,33 @@ suite("D35D4A32 shipment orders and packages", () => {
     await db.update(urunler).set({stok:String(inventory)}).where(eq(urunler.id,product));
   };
   const ratio = async (factor=6) => db.insert(urunBirimDonusumleri).values({id:randomUUID(),urun_id:product,hedef_birim:'koli',carpan:String(factor)});
+  it('4DA: draft approval exposes the same order in pending shipments without altering its lines or money',async()=>{
+    await db.update(satisSiparisleri).set({durum:'taslak'}).where(eq(satisSiparisleri.id,order));
+    const before=await getOrder(order);
+    expect((await list()).total).toBe(0);
+    await updateOrder(order,{durum:'onaylandi'});
+    const after=await getOrder(order);
+    expect(after!.siparis).toEqual({...before!.siparis,durum:'onaylandi',updated_at:after!.siparis.updated_at});
+    expect(after!.items).toEqual(before!.items);
+    const pending=await list();expect(pending.total).toBe(1);expect(pending.items[0].siparisId).toBe(order);
+    expect(pending.items[0].kalemler[0].kalanMiktar).toBe(10);
+  });
+  it('0BC: rolling physical dates are filtered before newest-first pagination, including Turkey midnight',async()=>{
+    await setTarget(1000);
+    const dates=['2026-10-18T21:00:00Z','2026-11-12T20:59:59Z','2026-11-12T21:00:00Z','2026-11-18T20:59:59Z','2026-11-18T21:00:00Z','2026-11-19T12:00:00Z','2026-11-19T12:00:01Z','2026-10-18T20:59:59Z',...Array.from({length:10},(_,i)=>`2026-11-14T00:${String(i).padStart(2,'0')}:00Z`)];
+    for(const date of dates){const sent=await send(1);await db.update(sevkiyatlar).set({sevk_tarihi:new Date(date)}).where(eq(sevkiyatlar.id,sent.sevkiyat.id));}
+    setSystemTime(new Date('2026-11-19T12:00:00Z'));
+    try{
+      for(const [period,total] of [['week',14],['month',16],['today',2],['yesterday',1],['all',17]] as const){
+        const result=await listShipmentLineHistory(shipmentLineHistoryQuerySchema.parse({period,group:'yok',limit:10}));
+        expect(result.total).toBe(total);expect(result.items.length).toBe(Math.min(total,10));
+        expect(result.items.every(x=>new Date(x.tarih).getTime()<=Date.now())).toBe(true);
+        expect(result.items.map(x=>x.tarih)).toEqual(result.items.map(x=>x.tarih).sort().reverse());
+      }
+      const second=await listShipmentLineHistory(shipmentLineHistoryQuerySchema.parse({period:'week',group:'yok',limit:10,offset:10}));
+      expect(second.items.length).toBe(4);expect(second.items.at(-1)!.tarih).toBe('2026-11-12T21:00:00Z');
+    }finally{setSystemTime();}
+  });
   it('941: all groupings preserve unique physical lines and historical units after administrative closure',async()=>{
     await setTarget(600);
     const one=await send(174),two=await send(116);
