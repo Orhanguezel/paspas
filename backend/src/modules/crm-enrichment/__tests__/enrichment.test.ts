@@ -18,6 +18,7 @@ describe("CRM source and spreadsheet boundaries", () => {
       "DE",
     ]);
     expect(countryCode("Erbil / Irak")).toBe("IQ");
+    expect(["Birleşik Krallık", "Lüksemburg", "Guatemala", "Honduras"].map(countryCode)).toEqual(["GB", "LU", "GT", "HN"]);
     expect(countryCode("İtalya")).toBe("IT");
     expect(countryCode("bilinmiyor")).toBeNull();
     expect(normalizeName("Bottari S.p.A.")).toBe(normalizeName("BOTTARI SPA"));
