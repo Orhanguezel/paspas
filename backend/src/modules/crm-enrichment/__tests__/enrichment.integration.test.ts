@@ -399,7 +399,7 @@ suite("CRM research and import transactions", () => {
     expect(http.result.rows).toEqual(direct.result?.rows);
     expect(await count("musteriler")).toBe(0);
   });
-  it("resumes a leased research job without rerunning already recorded companies", async () => {
+  it("resumes a large leased research job without sorting its JSON or rerunning recorded companies", async () => {
     await seed();
     const second = "27100000-0000-4000-8000-000000000002";
     await pool.execute(
@@ -415,7 +415,7 @@ suite("CRM research and import transactions", () => {
       identityStatus: "unresolved",
       proposals: [],
       candidates: [],
-      steps: [],
+      steps: [{name:"customs", status:"done", detail:"source evidence ".repeat(60000)}],
     };
     const j = await createJob(actor, "research", "resume", {
       ids: [firm, second],

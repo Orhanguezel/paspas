@@ -170,21 +170,27 @@ export async function claimJob() {
   try {
     await c.beginTransaction();
     const [rows] = await c.query<Row[]>(
-      `SELECT * FROM crm_research_jobs WHERE kind='research' AND (status='queued' OR status='running' AND lease_until<NOW(3)) AND attempts<3 ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED`,
+      `SELECT id FROM crm_research_jobs WHERE kind='research' AND (status='queued' OR status='running' AND lease_until<NOW(3)) AND attempts<3 ORDER BY created_at,id LIMIT 1 FOR UPDATE SKIP LOCKED`,
     );
     if (!rows[0]) {
       await c.rollback();
       return null;
     }
+    // Sort only narrow IDs. Sorting result_json can exhaust MySQL's sort buffer
+    // when a large, partially completed research job needs to be resumed.
+    const [[job]] = await c.execute<Row[]>(
+      "SELECT * FROM crm_research_jobs WHERE id=?",
+      [rows[0].id],
+    );
     await c.execute(
       "UPDATE crm_research_jobs SET status='running',attempts=attempts+1,lease_until=DATE_ADD(NOW(3),INTERVAL 5 MINUTE) WHERE id=?",
       [rows[0].id],
     );
     await c.commit();
     return {
-      ...rows[0],
-      input: parseJson<any>(rows[0].input_json, {}),
-      result: parseJson<JobResult | null>(rows[0].result_json, null),
+      ...job,
+      input: parseJson<any>(job.input_json, {}),
+      result: parseJson<JobResult | null>(job.result_json, null),
     } as Row & { input: any; result: JobResult | null };
   } catch (e) {
     await c.rollback();
