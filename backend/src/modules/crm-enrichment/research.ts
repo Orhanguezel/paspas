@@ -367,7 +367,7 @@ export async function processNextResearch(
 let timer: ReturnType<typeof setInterval> | null = null,
   busy = false;
 export function startCrmResearchWorker(log: (e: unknown) => void) {
-  if (process.env.NODE_ENV === "test" || timer) return;
+  if (process.env.NODE_ENV === "test" || process.env.CRM_RESEARCH_WORKER_ENABLED === "0" || timer) return;
   timer = setInterval(async () => {
     if (busy) return;
     busy = true;
