@@ -6,7 +6,7 @@
 // =============================================================
 
 import dynamic from 'next/dynamic';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useStatusQuery } from '@/integrations/hooks';
 import { normalizeMeFromStatus } from '@/integrations/shared';
@@ -45,6 +45,7 @@ import {
 } from '@/integrations/endpoints/admin/erp/musteriler_admin.endpoints';
 import type { MusteriDto } from '@/integrations/shared/erp/musteriler.types';
 import MusteriForm from './musteri-form';
+import SourcePackagePanel from '../../crm/source-package-panel';
 import MusteriDetayClient from '../[id]/_components/musteri-detay-client';
 
 function formatHost(url: string): string {
@@ -65,7 +66,8 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const initialTur = searchParams.get('tur') ?? 'musteri';
   const [search, setSearch] = useState('');
   const [turFilter, setTurFilter] = useState(initialTur);
-  const [crmView, setCrmView] = useState<'musteriler'|'adaylar'|'arastirmalar'>(() => { const view = searchParams.get('gorunum'); return view === 'adaylar' || view === 'arastirmalar' ? view : 'musteriler'; });
+  const [crmView, setCrmView] = useState<'musteriler'|'adaylar'>(() => { const view = searchParams.get('gorunum'); return (!view && crmMode) || view === 'adaylar' || view === 'arastirmalar' ? 'adaylar' : 'musteriler'; });
+  useEffect(() => { const view = searchParams.get('gorunum'); setCrmView((!view && crmMode) || view === 'adaylar' || view === 'arastirmalar' ? 'adaylar' : 'musteriler'); }, [searchParams, crmMode]);
   const [enrichmentMode, setEnrichmentMode] = useState<'search' | 'import' | null>(() => searchParams.has('is') || searchParams.has('bilgi') || searchParams.has('tamamla') ? 'search' : null);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>(() => searchParams.get('tamamla') ? [searchParams.get('tamamla')!] : []);
   const [formOpen, setFormOpen] = useState(false);
@@ -89,7 +91,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const allSelected = eligible.length > 0 && eligible.every(m => selectedCompanies.includes(m.id));
   const toggleCompany = (id: string) => setSelectedCompanies(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]);
   const selectVisible = () => setSelectedCompanies(allSelected ? [] : eligible.map(m => m.id));
-  const changeView = (view: 'musteriler' | 'adaylar' | 'arastirmalar') => {
+  const changeView = (view: 'musteriler' | 'adaylar') => {
     setCrmView(view); setSelectedCompanies([]); setEnrichmentMode(null);
     const next = new URLSearchParams(searchParams.toString()); next.set('gorunum', view);
     for (const key of ['is', 'bilgi', 'tamamla']) next.delete(key);
@@ -128,14 +130,14 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
             {crmMode ? 'Satış ve CRM · İhracat Masası' : 'Firmalar'}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {data?.total ?? 0} {crmView === 'adaylar' ? 'aday firma' : crmView === 'arastirmalar' ? 'araştırılan firma' : 'müşteri'}
+            {data?.total ?? 0} {crmView === 'adaylar' ? 'aday ve araştırılan firma' : 'müşteri'}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCcw className={`size-4${isFetching ? ' animate-spin' : ''}`} />
           </Button>
-          {canEnrich && <><Button variant="outline" size="sm" onClick={() => setEnrichmentMode('import')}>Excel'den ekle</Button><Button size="sm" variant={crmView === 'arastirmalar' ? 'default' : 'outline'} onClick={openEnrichment} disabled={!eligible.length}>Eksik bilgileri doldur</Button></>}
+          {canEnrich && <><Button variant="outline" size="sm" onClick={() => setEnrichmentMode('import')}>Excel'den ekle</Button><Button size="sm" variant='outline' onClick={openEnrichment} disabled={!eligible.length}>Eksik bilgileri doldur</Button></>}
           <Button size="sm" onClick={openCreate}>
             <Plus className="mr-1 size-4" /> Yeni firma
           </Button>
@@ -143,9 +145,10 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
       </div>
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Firma görünümleri">
-        {([['musteriler','Müşteriler'],['adaylar','Adaylar'],['arastirmalar','Araştırmalar']] as const).map(([value,label]) => <Button key={value} size="sm" variant={crmView===value?'default':'outline'} role="tab" aria-selected={crmView===value} onClick={()=>changeView(value)}>{label}</Button>)}
+        {([['musteriler','Müşteriler'],['adaylar','Adaylar ve Araştırmalar']] as const).map(([value,label]) => <Button key={value} size="sm" variant={crmView===value?'default':'outline'} role="tab" aria-selected={crmView===value} onClick={()=>changeView(value)}>{label}</Button>)}
       </div>
 
+      {crmView === 'adaylar' && <SourcePackagePanel canImport={canEnrich} />}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative max-w-sm flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />

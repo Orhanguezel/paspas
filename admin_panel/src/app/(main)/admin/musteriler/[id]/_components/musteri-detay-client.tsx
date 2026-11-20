@@ -16,6 +16,7 @@ import { useListTekliflerAdminQuery, useListTeklifTalepleriAdminQuery } from '@/
 import { SIPARIS_DURUM_LABELS, SIPARIS_DURUM_COLORS } from '@/integrations/shared/erp/satis_siparisleri.types';
 import { TALEP_DURUM_BADGE, TALEP_DURUM_LABELS, TEKLIF_DURUM_BADGE, TEKLIF_DURUM_LABELS } from '@/integrations/shared/erp/teklifler.types';
 import CompanyDesk from '../../../crm/company-desk';
+import CompanySourcePanel from '../../../crm/company-source-panel';
 
 interface Props {
   id: string;
@@ -167,13 +168,13 @@ export default function MusteriDetayClient({ id, embedded = false }: Props) {
 
       <Tabs defaultValue={embedded ? 'ihracat' : 'teklifler'} className="min-w-0 space-y-4">
         <TabsList className="flex h-auto max-w-full flex-wrap justify-start gap-1">
-          <TabsTrigger value="ihracat">İhracat Masası</TabsTrigger>
+          <TabsTrigger value="ihracat">CRM ve araştırma</TabsTrigger>
           <TabsTrigger value="teklifler">Teklifler ({teklifler?.total ?? 0})</TabsTrigger>
           <TabsTrigger value="talepler">Talepler ({talepler?.total ?? 0})</TabsTrigger>
           <TabsTrigger value="siparisler">Siparişler ({items.length})</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="ihracat"><CompanyDesk id={id} /></TabsContent>
+        <TabsContent value="ihracat"><div className="flex min-w-0 flex-col gap-4"><CompanySourcePanel id={id}/><CompanyDesk id={id} /></div></TabsContent>
 
         <TabsContent value="teklifler">
           <Card>

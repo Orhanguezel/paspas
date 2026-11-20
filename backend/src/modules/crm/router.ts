@@ -1,3 +1,4 @@
+import {registerCrmSource} from '@/modules/crm-source/routes';
 import type { FastifyInstance } from 'fastify';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 import { dealCreate, dealDelete, dealGet, dealMove, deals, dealUpdate, pipelines, talepConvert, products, productCreate, productUpdate, productDelete, needUpdate, dealToOffer } from './controller';
@@ -15,6 +16,7 @@ import { registerCompanyDesk } from './company-desk.routes';
 
 export async function registerCrm(app: FastifyInstance) {
   await registerCompanyDesk(app);
+  await registerCrmSource(app);
   await registerCrmEnrichment(app);
   const read = makeAdminPermissionGuard('admin.crm_firsatlar');
   const activity = makeAdminPermissionGuard('admin.crm_aktiviteler');

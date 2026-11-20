@@ -19,7 +19,7 @@ function buildWhere(query: ListQuery): SQL | undefined {
   if (query.q) {
     const pattern = `%${query.q}%`;
     conditions.push(
-      sql`(${musteriler.ad} LIKE ${pattern} OR ${musteriler.kod} LIKE ${pattern} OR ${musteriler.ilgili_kisi} LIKE ${pattern} OR ${musteriler.email} LIKE ${pattern} OR ${musteriler.telefon} LIKE ${pattern} OR ${musteriler.website_url} LIKE ${pattern} OR ${musteriler.bayi_segment} LIKE ${pattern})`,
+      sql`(${musteriler.ad} LIKE ${pattern} OR ${musteriler.kod} LIKE ${pattern} OR ${musteriler.ilgili_kisi} LIKE ${pattern} OR ${musteriler.email} LIKE ${pattern} OR ${musteriler.telefon} LIKE ${pattern} OR ${musteriler.website_url} LIKE ${pattern} OR ${musteriler.bayi_segment} LIKE ${pattern} OR EXISTS (SELECT 1 FROM crm_source_links sl WHERE sl.customer_id=${musteriler.id} AND sl.source_ref LIKE ${pattern}) OR EXISTS (SELECT 1 FROM crm_source_items si WHERE si.customer_id=${musteriler.id} AND si.kind='company' AND si.label LIKE ${pattern}))`,
     );
   }
   if (query.tur) {
@@ -30,10 +30,8 @@ function buildWhere(query: ListQuery): SQL | undefined {
   }
   if (query.gorunum === 'musteriler') {
     conditions.push(ne(musteriler.musteri_durumu, 'aday'));
-  } else if (query.gorunum === 'adaylar') {
-    conditions.push(eq(musteriler.musteri_durumu, 'aday'));
-  } else if (query.gorunum === 'arastirmalar') {
-    conditions.push(sql`EXISTS (SELECT 1 FROM crm_company_research r WHERE r.customer_id = ${musteriler.id})`);
+  } else if (query.gorunum === 'adaylar' || query.gorunum === 'arastirmalar') {
+    conditions.push(sql`(${musteriler.musteri_durumu} = 'aday' OR EXISTS (SELECT 1 FROM crm_company_research r WHERE r.customer_id = ${musteriler.id}) OR EXISTS (SELECT 1 FROM crm_source_links sl WHERE sl.customer_id = ${musteriler.id}))`);
   }
   if (typeof query.isActive === 'boolean') {
     conditions.push(eq(musteriler.is_active, query.isActive ? 1 : 0));
