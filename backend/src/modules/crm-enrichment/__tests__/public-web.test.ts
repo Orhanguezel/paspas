@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from "bun:test";
+import { webResearch } from "../web-research";
 import {
   extractPublicFacts,
   pageMatchesCompany,
@@ -8,6 +9,22 @@ import {
   domainMatchesCompany,
 } from "../public-web";
 describe("Public web fallback without an API credit dependency", () => {
+  it("checks known company sites without accessing provider settings or model APIs", async () => {
+    let calls = 0;
+    const result = await webResearch("Example Company", "DE", "company.example", async (name, country, domain) => {
+      calls++;
+      expect([name, country, domain]).toEqual(["Example Company", "DE", "company.example"]);
+      return {companyName:name, country, website:"https://company.example/", facts:[], note:"Official page checked"};
+    });
+    expect(result.note).toBe("Official page checked");
+    expect(calls).toBe(1);
+  });
+  it("reads public encoded contact emails while retaining the corporate-domain check", () => {
+    const encoded = (email: string) => Buffer.from([42, ...Buffer.from(email)].map((byte, index) => index ? byte ^ 42 : byte)).toString("hex");
+    const html = `<h1>Example Company</h1><a data-cfemail="${encoded("info@company.example")}">[email protected]</a><span data-cfemail="${encoded("design@unrelated.example")}">[email protected]</span>`;
+    const facts = extractPublicFacts(html, "https://company.example/contact");
+    expect(facts.map(f => f.value)).toEqual(["info@company.example"]);
+  });
   afterEach(resetPublicSearchCircuit);
   it("reports rate limits and pauses search while keeping known official sites available", async () => {
     let calls = 0;

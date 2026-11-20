@@ -205,6 +205,8 @@ export async function webResearch(
   knownDomain: string | null,
   fallback: typeof publicWebResearch = publicWebResearch,
 ): Promise<WebFindings> {
+  // A known company site can be checked directly without a search/model account.
+  if (knownDomain) return fallback(name, country, knownDomain);
   const serperKey = await getSerperApiKey();
   if (serperKey)
     return fallback(name, country, knownDomain, "", downloadPublic, serperKey);

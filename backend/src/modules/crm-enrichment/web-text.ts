@@ -4,6 +4,15 @@ export function htmlText(raw: string) {
   return raw
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(
+      /<(a|span)\b[^>]*\bdata-cfemail=["']([a-f\d]{4,512})["'][^>]*>([\s\S]*?)<\/\1>/gi,
+      (_all, _tag, hex: string, fallback: string) => {
+        if (hex.length % 2) return fallback;
+        const bytes = Buffer.from(hex, "hex");
+        const email = Buffer.from(bytes.subarray(1).map(byte => byte ^ bytes[0])).toString("utf8");
+        return " " + (/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(email) ? email : fallback) + " ";
+      },
+    )
     .replace(/<[^>]*>/g, " ")
     .replace(/&nbsp;|&#160;/g, " ")
     .replace(
