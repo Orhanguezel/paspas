@@ -1,6 +1,26 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { request } from "node:https";
+import type { ClientRequest } from "node:http";
+
+// Some runtimes/transports close a destroyed request without emitting error.
+// Settle the download promise ourselves so one site cannot block the queue.
+export function armDownloadTimeout(
+  req: Pick<ClientRequest, "destroy" | "setTimeout" | "on">,
+  reject: (error: Error) => void,
+  totalMs = 25000,
+  idleMs = 20000,
+) {
+  const fail = () => {
+    clearTimeout(deadline);
+    const error = Error("Kaynak zaman aşımı.");
+    reject(error);
+    req.destroy(error);
+  };
+  const deadline = setTimeout(fail, totalMs);
+  req.on("close", () => clearTimeout(deadline));
+  req.setTimeout(idleMs, fail);
+}
 export function isPublicAddress(ip: string): boolean {
   if (ip.includes(":")) {
     const v = ip.toLowerCase();
@@ -114,13 +134,8 @@ export async function downloadPublic(
         res.on("error", reject);
       },
     );
-    const deadline = setTimeout(
-      () => req.destroy(Error("Kaynak zaman aşımı.")),
-      25000,
-    );
-    req.on("close", () => clearTimeout(deadline));
-    req.setTimeout(20000, () => req.destroy(Error("Kaynak zaman aşımı.")));
     req.on("error", reject);
+    armDownloadTimeout(req, reject);
     req.end();
   });
 }
