@@ -25,10 +25,18 @@ describe("Public download deadlines", () => {
     expect(req.destroyed).toBe(true);
   });
 
-  it("clears the deadline after a completed connection closes", async () => {
+  it("keeps the deadline when a connection closes before its response finishes", async () => {
+    const req = new SilentRequest();
+    const pending = new Promise((_resolve, reject) => armDownloadTimeout(req as any, reject, 10));
+    req.emit("close");
+    await expect(pending).rejects.toThrow("Kaynak zaman aşımı.");
+  });
+
+  it("clears the deadline after the download promise settles", async () => {
     const req = new SilentRequest();
     let failed = false;
-    armDownloadTimeout(req as any, () => { failed = true; }, 10);
+    const cancel = armDownloadTimeout(req as any, () => { failed = true; }, 10);
+    cancel();
     req.emit("close");
     await new Promise(resolve => setTimeout(resolve, 25));
     expect(failed).toBe(false);

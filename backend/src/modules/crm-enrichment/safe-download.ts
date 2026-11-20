@@ -6,7 +6,7 @@ import type { ClientRequest } from "node:http";
 // Some runtimes/transports close a destroyed request without emitting error.
 // Settle the download promise ourselves so one site cannot block the queue.
 export function armDownloadTimeout(
-  req: Pick<ClientRequest, "destroy" | "setTimeout" | "on">,
+  req: Pick<ClientRequest, "destroy" | "setTimeout">,
   reject: (error: Error) => void,
   totalMs = 25000,
   idleMs = 20000,
@@ -18,8 +18,8 @@ export function armDownloadTimeout(
     req.destroy(error);
   };
   const deadline = setTimeout(fail, totalMs);
-  req.on("close", () => clearTimeout(deadline));
   req.setTimeout(idleMs, fail);
+  return () => clearTimeout(deadline);
 }
 export function isPublicAddress(ip: string): boolean {
   if (ip.includes(":")) {
@@ -75,7 +75,8 @@ export async function downloadPublic(
   if (!addresses.length || addresses.some((a) => !isPublicAddress(a.address)))
     throw Error("Özel ağ adresine erişim engellendi.");
   const pinned = addresses.find((a) => a.family === 4) ?? addresses[0];
-  return new Promise((resolve, reject) => {
+  let cancelDeadline = () => {};
+  return new Promise<{ body: Buffer; url: string; contentType: string }>((resolve, reject) => {
     const req = request(
       u,
       {
@@ -132,10 +133,11 @@ export async function downloadPublic(
           }),
         );
         res.on("error", reject);
+        res.on("aborted", () => reject(Error("Kaynak yanıtı tamamlanmadan kesildi.")));
       },
     );
     req.on("error", reject);
-    armDownloadTimeout(req, reject);
+    cancelDeadline = armDownloadTimeout(req, reject);
     req.end();
-  });
+  }).finally(() => cancelDeadline());
 }
