@@ -7,11 +7,14 @@ import { usePanelTheme } from '../provider';
 import { FolioArtwork } from './folio-artwork';
 import { PANEL_TABLER_ASSETS } from './tabler-assets';
 
+type IconNode = readonly [tag: string, attributes: Record<string, string>];
+const iconAssets = PANEL_TABLER_ASSETS as unknown as Record<string, { nodes: readonly IconNode[] }>;
+
 export function MenuSymbol({ icon: Icon = Circle, menuKey }: { icon?: LucideIcon; menuKey: string }) {
   const { resolved } = usePanelTheme();
   const { family, menu, stroke, menuSize } = resolved.theme.icons;
   const name = menu[menuKey] ?? Icon.displayName ?? 'Circle';
-  const asset = PANEL_TABLER_ASSETS[name as keyof typeof PANEL_TABLER_ASSETS];
+  const asset = Object.hasOwn(iconAssets, name) ? iconAssets[name] : undefined;
   if (family === 'lucide' || !asset) return <Icon aria-hidden size={menuSize} strokeWidth={stroke} />;
   const nodes = asset.nodes.map(([tag, attrs], index) => createElement(tag, { ...attrs, key: index }));
   return (
