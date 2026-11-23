@@ -182,8 +182,8 @@ export const FullDbImportPanel: React.FC = () => {
       </CardHeader>
 
       <CardContent className="p-4 space-y-4">
-        <div className="flex items-start gap-3 p-3 rounded-lg border border-[var(--state-danger-border)] bg-[var(--state-danger-soft)] text-[color:var(--panel-danger-soft-ink)]">
-          <AlertCircle className="size-4 mt-0.5 shrink-0" />
+        <div className="flex items-start gap-3 p-3 rounded-lg border border-[var(--panel-danger-ink)] bg-card text-card-foreground">
+          <AlertCircle className="size-4 mt-0.5 shrink-0 text-[color:var(--panel-danger-ink)]" />
           <p className="text-xs leading-relaxed">
             <strong className="font-bold">{t('dangerLabel')}</strong> {t('warning')}
           </p>

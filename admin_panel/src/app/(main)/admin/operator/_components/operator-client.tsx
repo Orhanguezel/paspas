@@ -509,7 +509,7 @@ function MakineKuyruguTab() {
                           </div>
 
                           <div className="min-w-0 space-y-2">
-                             <div className="break-words text-2xl font-black leading-tight text-slate-900 sm:text-3xl md:text-5xl">{getJobTitle(activeJob)}</div>
+                             <div className="break-words text-2xl font-black leading-tight text-foreground sm:text-3xl md:text-5xl">{getJobTitle(activeJob)}</div>
                              <div className="break-words text-base font-medium text-muted-foreground sm:text-lg md:text-xl">{getJobSubtitle(activeJob)}</div>
                           </div>
 
@@ -523,9 +523,9 @@ function MakineKuyruguTab() {
                               <span className="text-xs font-bold text-primary uppercase">Üretilen</span>
                               <div className="text-2xl font-black text-primary tabular-nums sm:text-3xl">{formatQuantity(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)} {activeJob.birim??"adet"}</div>
                             </div>
-                             <div className="bg-[var(--state-danger-soft)] p-4 rounded-2xl border border-[var(--state-danger-border)]">
-                              <span className="text-xs font-bold text-[color:var(--panel-danger-soft-ink)] uppercase">Fire</span>
-                              <div className="text-2xl font-black text-[color:var(--panel-danger-soft-ink)] tabular-nums sm:text-3xl">{activeJob.fireMiktar}</div>
+                             <div className="bg-card p-4 rounded-2xl border border-[var(--panel-danger-ink)]">
+                              <span className="text-xs font-bold text-[color:var(--panel-danger-ink)] uppercase">Fire</span>
+                              <div className="text-2xl font-black text-[color:var(--panel-danger-ink)] tabular-nums sm:text-3xl">{activeJob.fireMiktar}</div>
                             </div>
                           </div>
                    
@@ -562,7 +562,7 @@ function MakineKuyruguTab() {
                               </Button>
                               <Button
                                 variant="outline"
-                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-sky-50 hover:border-sky-200 transition-all text-sky-700 border-sky-200"
+                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-accent hover:text-accent-foreground transition-shadow text-[color:var(--panel-info-ink)] border-[var(--state-info-border)]"
                                 onClick={() => openDailyEntry(activeJob)}
                               >
                                 <Clock className="size-5" />
@@ -590,7 +590,7 @@ function MakineKuyruguTab() {
                               </Button>
                               <Button
                                 variant="outline"
-                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-sky-50 hover:border-sky-200 transition-all text-sky-700 border-sky-200"
+                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-accent hover:text-accent-foreground transition-shadow text-[color:var(--panel-info-ink)] border-[var(--state-info-border)]"
                                 onClick={() => openDailyEntry(activeJob)}
                               >
                                 <Clock className="size-5" />

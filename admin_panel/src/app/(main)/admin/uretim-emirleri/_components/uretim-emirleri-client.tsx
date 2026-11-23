@@ -1230,7 +1230,7 @@ export default function UretimEmirleriClient() {
                           <TableCell>
                             {e.musteriAd ? (
                               <div
-                                className="truncate font-medium text-slate-700 text-sm"
+                                className="truncate font-medium text-foreground text-sm"
                                 title={e.musteriDetay || e.musteriAd || undefined}
                               >
                                 {e.musteriAd}
@@ -1285,7 +1285,7 @@ export default function UretimEmirleriClient() {
                           <TableCell>
                             <div className="flex items-center gap-2">
                               <Progress value={Math.min(100, agg.yuzde)} className="h-1.5 max-w-20 flex-1" />
-                              <span className="font-bold text-[length:var(--panel-appearance-text-38cb6b4a2)] text-slate-500 tabular-nums">{agg.yuzde}%</span>
+                              <span className="font-bold text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground tabular-nums">{agg.yuzde}%</span>
                             </div>
                           </TableCell>
 
