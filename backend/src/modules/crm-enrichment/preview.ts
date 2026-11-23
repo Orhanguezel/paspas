@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sourceEvidence } from "./source-evidence";
 import { snapshot, createJob } from "./repository";
 import { addProposal, inspectCompany, summarize } from "./research";
 import {
@@ -23,6 +24,7 @@ export const identitySchema = z
 export async function previewIdentity(
   actor: string,
   body: z.infer<typeof identitySchema>,
+  origin: "panel" | "assistant" = "panel",
 ) {
   const s = await snapshot(body.customerId);
   const code = countryCode(body.country);
@@ -58,7 +60,7 @@ export async function previewIdentity(
     actor,
     "identity",
     s.company.ad + " · Kimlik",
-    { customerId: body.customerId },
+    { customerId: body.customerId, origin },
     { items: [item], summary: summarize([item]) },
   );
 }
@@ -89,6 +91,7 @@ export const findingSchema = z
 export async function previewFindings(
   actor: string,
   body: z.infer<typeof findingSchema>,
+  origin: "panel" | "assistant" = "panel",
 ) {
   const s = await snapshot(body.customerId);
   const item = await inspectCompany(body.customerId, false);
@@ -149,7 +152,46 @@ export async function previewFindings(
     actor,
     "finding",
     s.company.ad + " · Araştırma bulguları",
-    { customerId: body.customerId },
+    { customerId: body.customerId, origin },
     { items: [item], summary: summarize([item]) },
   );
+}
+
+export const reconciliationSchema = z.object({
+  customerId: z.string().uuid(),
+  selected: z.array(z.object({
+    field: z.enum(['legal_name','country_code','domain','website_url','telefon','email','adres']),
+    value: z.string().trim().min(1).max(500),
+    sourceRef: z.string().trim().min(1).max(160),
+  })).min(1).max(30),
+}).strict();
+
+export async function readReconciliation(customerId: string) {
+  const state = await snapshot(customerId);
+  const found = await sourceEvidence(customerId, state, ['contact','people','profile']);
+  return { ...found, revision: state.revision, currentContactName: state.company.ilgili_kisi || null,
+    contacts: state.contacts.map(person => ({ id: person.id, name: person.name, title: person.title })),
+    identityStatus: state.identity.verification_status };
+}
+
+export async function previewReconciliation(actor: string, body: z.infer<typeof reconciliationSchema>, origin: 'panel' | 'assistant' = 'panel') {
+  const state = await snapshot(body.customerId);
+  const found = await sourceEvidence(body.customerId, state, ['contact','profile']);
+  const item: CompanyItem = {
+    customerId: body.customerId, code: state.company.kod, name: state.company.ad,
+    revision: state.revision, identityStatus: 'review', country: state.identity.country_code,
+    proposals: [], candidates: [], steps: [],
+  };
+  for (const wanted of body.selected) {
+    const value = found.alternatives.find(row => row.field === wanted.field &&
+      row.sourceRef === wanted.sourceRef && row.value === wanted.value);
+    if (!value) throw Error('Kaynak alanı değişmiş veya bu firmaya bağlı değil. Karşılaştırmayı yenileyin.');
+    addProposal(item, value.field, value.value, value.before, {
+      kind: 'erp', label: 'Aktarılan CRM kaynağı', record: value.sourceRef,
+      observedAt: new Date().toISOString(), note: 'Eski CRM beyanı; güncellik ve firma kimliği ayrıca kontrol edilmelidir.',
+    }, 'review');
+  }
+  if (!item.proposals.length) throw Error('Uygulanabilir kaynak değerleri seçin.');
+  return createJob(actor, 'reconciliation', state.company.ad + ' · Kaynak karşılaştırması',
+    { customerId: body.customerId, origin }, { items: [item], summary: summarize([item]) });
 }

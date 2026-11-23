@@ -1,4 +1,11 @@
 import { baseApi } from "@/integrations/baseApi";
+export const CRM_RESEARCH_GROUPS = {
+  contact: "İletişim", people: "Yetkililer", profile: "Firma profili", product: "Ürün ve tedarik araştırması",
+} as const;
+export type ResearchGroup = keyof typeof CRM_RESEARCH_GROUPS;
+export type ReconciliationValue = {
+  field: string; before: string | null; value: string; sourceRef: string; sourceSystem: string;
+};
 export type Evidence = {
   kind: string;
   label: string;
@@ -24,6 +31,8 @@ export type CompanyItem = {
   identityStatus: string;
   country: string | null;
   proposals: Proposal[];
+  sourceHighlights?: { id: string; label: string; value: string; sourceRef: string }[];
+  contacts?: {name: string; title?: string | null; source: Evidence}[];
   steps: { name: string; status: string; detail: string }[];
   candidates: {
     name: string;
@@ -51,7 +60,7 @@ export type Job = {
   revision: string | null;
   error_message?: string | null;
   created_at: string;
-  input: { ids?: string[]; sheets?: string[]; web?: boolean };
+  input: { ids?: string[]; sheets?: string[]; web?: boolean; groups?: ResearchGroup[]; origin?: string };
   result: {
     items?: CompanyItem[];
     rows?: ImportRow[];
@@ -114,7 +123,22 @@ const api = baseApi.injectEndpoints({
       query: (id) => BASE + "/isler/" + id,
       providesTags: [{ type: "Musteriler", id: "JOBS" }],
     }),
-    crmEnrichmentResearch: b.mutation<Job, { ids: string[]; web: boolean }>({
+    crmReconciliation: b.query<{
+      alternatives: ReconciliationValue[];
+      people: { id: string; name: string; title: string | null; sourceRef: string }[];
+      contacts: { id: string; name: string; title: string | null }[];
+      currentContactName: string | null;
+      highlights: { id: string; label: string; value: string; sourceRef: string }[];
+      revision: string;
+    }, string>({
+      query: id => `${BASE}/firmalar/${id}/kaynak-karsilastirma`,
+      providesTags: (_r, _e, id) => [{ type: "Musteri", id }],
+    }),
+    crmPreviewReconciliation: b.mutation<Job, {customerId: string; selected: Pick<ReconciliationValue, "field" | "value" | "sourceRef">[]}>({
+      query: body => ({ url: BASE + "/kaynak-karsilastirma-onizle", method: "POST", body }),
+      invalidatesTags: [{ type: "Musteriler", id: "JOBS" }],
+    }),
+    crmEnrichmentResearch: b.mutation<Job, { ids: string[]; web: boolean; groups: ResearchGroup[] }>({
       query: (body) => ({ url: BASE + "/arastir", method: "POST", body }),
       invalidatesTags: [{ type: "Musteriler", id: "JOBS" }],
     }),
@@ -167,6 +191,7 @@ export const {
   useCrmEnrichmentJobsQuery,
   useCrmEnrichmentJobQuery,
   useCrmEnrichmentResearchMutation,
+  useCrmReconciliationQuery, useCrmPreviewReconciliationMutation,
   useCrmEnrichmentIdentityMutation,
   useCrmEnrichmentImportMutation,
   useCrmEnrichmentApplyMutation,

@@ -146,6 +146,7 @@ export async function publicWebResearch(
   reason = "",
   fetchPage: typeof downloadPublic = downloadPublic,
   serperKey = "",
+  fields: readonly string[] = ["email", "telefon", "website_url", "adres", "ilgili_kisi"],
 ): Promise<WebFindings> {
   const roots: string[] = [];
   let searchFailed = false;
@@ -163,7 +164,7 @@ export async function publicWebResearch(
       : "";
     query.searchParams.set(
       "q",
-      coreName(name) + " " + label + " official contact",
+      coreName(name) + " " + label + (fields.every(field => field === "ilgili_kisi") ? " official company contact person" : " official contact"),
     );
     try {
       if (serperKey) {
@@ -270,7 +271,7 @@ export async function publicWebResearch(
     companyName: name,
     country,
     website: matchedWebsite,
-    facts,
+    facts: facts.filter(fact => fields.includes(fact.field)),
     unavailable: searchFailed && !matchedWebsite,
     note: searchFailed
       ? `Genel web araması kullanılamadı: ${searchError} ${reason} Resmî web adresini firma kimliğine ekleyin veya ChatGPT web araştırmasının kaynaklı bulgularını MCP ile gönderin.`

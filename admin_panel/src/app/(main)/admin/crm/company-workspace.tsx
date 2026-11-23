@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useGetMusteriAdminQuery } from '@/integrations/endpoints/admin/erp/musteriler_admin.endpoints';
 import { useCrmDealsQuery } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 import MusteriDetayClient from '../musteriler/[id]/_components/musteri-detay-client';
+import CompanyReconciliation from './company-reconciliation';
 import CompanyDesk from './company-desk';
 import CompanySourcePanel from './company-source-panel';
 
@@ -70,6 +71,7 @@ export default function CompanyWorkspace({ id, onBack }: { id: string; onBack: (
                     </div>
                   ))}
                 </dl>
+                <div className="mt-4"><CompanyReconciliation id={id} /></div>
               </section>
               <CompanyDesk id={id} section="profile" />
             </TabsContent>

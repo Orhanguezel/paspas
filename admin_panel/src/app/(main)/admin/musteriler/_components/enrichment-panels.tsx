@@ -329,7 +329,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
         overwrite,
         confirm: true,
       }).unwrap();
-      toast.success(job.kind === "research" ? `${r.fields} bilgi firma kartlarına kaydedildi.` : `${r.fields} alan kaydedildi; ${r.created} yeni aday.`);
+      toast.success(job.kind === "import" ? `${r.fields} alan kaydedildi; ${r.created} yeni aday.` : `${r.fields} bilgi firma kartlarına kaydedildi.`);
       onApplied();
     } catch (e) {
       setError(enrichmentError(e));
@@ -396,6 +396,18 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
               ))}
             </details>
           )}
+          {Boolean(i.sourceHighlights?.length) && <details className="rounded-md border p-3">
+            <summary className="cursor-pointer">Profil, ürün ve tedarik kaynakları ({i.sourceHighlights?.length})</summary>
+            <ul className="mt-2 space-y-1">{i.sourceHighlights?.map(record => <li className="break-words text-sm" key={record.id}>
+              <strong>{record.label}</strong> · {record.sourceRef}{record.value ? ` · ${record.value}` : ""}
+            </li>)}</ul>
+          </details>}
+          {Boolean(i.contacts?.length) && <details className="rounded-md border p-3">
+            <summary className="cursor-pointer">İncelenecek yetkili adları ({i.contacts?.length})</summary>
+            <ul className="mt-2 space-y-1">{i.contacts?.map((contact, index) => <li key={contact.name + index} className="text-sm">
+              {contact.name}{contact.title ? ` · ${contact.title}` : ""} · {contact.source.label}
+            </li>)}</ul>
+          </details>}
           {i.proposals.map((p) => (
             <div className="erp-item" key={p.id}>
               <label className="erp-check">
@@ -408,7 +420,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
                   }
                 />
                 <strong>
-                  {fieldNames[p.field] ?? p.field}: {p.value}
+                  {fieldNames[p.field] ?? p.field} · Bulunan: {p.value}
                 </strong>
               </label>
               <p>
@@ -534,7 +546,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
               checked={confirm}
               onChange={(e) => setConfirm(e.target.checked)}
             />
-            {job.kind === "research" ? "Seçilen bilgileri ve kaynaklarını inceledim; firma kartlarına kaydedilsin." : <>Seçtiğim alanları / {selectedRows.length} dosya satırını ve kaynaklarını inceledim; uygulanmasını onaylıyorum.</>}
+            {job.kind !== "import" ? "Seçilen bilgileri ve kaynaklarını inceledim; firma kartlarına kaydedilsin." : <>Seçtiğim alanları / {selectedRows.length} dosya satırını ve kaynaklarını inceledim; uygulanmasını onaylıyorum.</>}
           </label>
           {error && <p role="alert">{error}</p>}
           <Button

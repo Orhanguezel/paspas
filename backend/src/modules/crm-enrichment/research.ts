@@ -11,6 +11,8 @@ import {
 } from "./identity";
 import { snapshot, claimJob, finishJob, failJob, jobStep } from "./repository";
 import { webResearch } from "./web-research";
+import { defaultResearchGroups, type ResearchGroup } from "./types";
+import { selectedFields, sourceEvidence } from "./source-evidence";
 import type {
   CompanyItem,
   Evidence,
@@ -79,9 +81,11 @@ export async function inspectCompany(
     contacts: crmKnownContacts,
     web: webResearch,
   },
+  groups: readonly ResearchGroup[] = defaultResearchGroups,
 ): Promise<CompanyItem> {
   const s = await snapshot(id);
   const country = s.identity.country_code;
+  const enabled = selectedFields(groups);
   const item: CompanyItem = {
     customerId: id,
     code: s.company.kod,
@@ -100,43 +104,28 @@ export async function inspectCompany(
     record: id,
     observedAt,
   };
-  // Extract source labels into structured identity without promoting their verification status.
-  if (!s.rawIdentity?.country_code && country)
-    addProposal(
-      item,
-      "country_code",
-      country,
-      null,
-      {
-        ...erp,
-        note: "Kaynak listesindeki ülke; şirket kimliği ayrıca doğrulanmalı.",
+  const linked = await sourceEvidence(id, s, groups);
+  item.sourceHighlights = linked.highlights;
+  if (groups.includes("people")) {
+    item.contacts = linked.people.map(person => ({
+      name: person.name, title: person.title, source: {
+        kind: "erp", label: "Aktarılan CRM kişi kaydı", observedAt, record: person.sourceRef,
       },
-      "source",
-    );
-  if (!s.rawIdentity?.country_label && s.identity.country_label)
-    addProposal(
-      item,
-      "country_label",
-      s.identity.country_label,
-      null,
-      erp,
-      "source",
-    );
-  if (s.contacts.length === 1) {
-    const c = s.contacts[0];
-    for (const [field, value] of [
-      ["ilgili_kisi", c.name],
-      ["email", c.email],
-      ["telefon", c.phone],
-    ] as const)
-      addProposal(
-        item,
-        field,
-        value,
-        s.company[field],
-        { ...erp, record: String(c.id) },
-        "source",
-      );
+    }));
+  }
+  for (const alternative of linked.alternatives.filter(row => row.field !== "ilgili_kisi")) {
+    addProposal(item, alternative.field, alternative.value, alternative.before, {
+      kind: "erp", label: "Aktarılan CRM kaynak kaydı", observedAt, record: alternative.sourceRef,
+      note: "Kaynağın kayıt tarihi ve bilginin güncelliği ayrıca değerlendirilmelidir.",
+    }, "review");
+  }
+  if (enabled.has("country_code") && !s.rawIdentity?.country_code && country)
+    addProposal(item, "country_code", country, null, erp, "review");
+  if (enabled.has("country_label") && !s.rawIdentity?.country_label && s.identity.country_label)
+    addProposal(item, "country_label", s.identity.country_label, null, erp, "review");
+  if (!groups.includes("contact") && !groups.includes("people")) {
+    item.steps.push({ name: "erp", status: "done", detail: "Seçilen profil veya ürün/tedarik kapsamı ERP ve bağlı kaynak kayıtlarından okundu." });
+    return item;
   }
   await onStep?.("customs");
   let matches: Awaited<ReturnType<typeof crmFirmaAdaylari>>;
@@ -213,11 +202,11 @@ export async function inspectCompany(
       ["telefon", k.phones],
       ["adres", [k.address]],
     ] as const)
-      for (const v of values)
+      for (const v of enabled.has(field) ? values : [])
         addProposal(item, field, v, s.company[field], src, confidence);
     item.contacts ??= [];
     for (const person of k.people)
-      if (person.fullName)
+      if (person.fullName && groups.includes("people"))
         item.contacts.push({
           name: person.fullName,
           title: person.title,
@@ -233,7 +222,7 @@ export async function inspectCompany(
     "ilgili_kisi",
   ].filter(
     (field) =>
-      !textValue(s.company[field]) &&
+      enabled.has(field as Field) && !textValue(s.company[field]) &&
       !item.proposals.some(
         (p) => p.field === field && p.confidence === "source" && p.source.url,
       ),
@@ -245,6 +234,8 @@ export async function inspectCompany(
         s.identity.legal_name || s.company.ad,
         country,
         s.identity.domain ?? domainOf(known.find((k) => k.website)?.website),
+        undefined,
+        [...enabled].filter(field => ["email", "telefon", "website_url", "adres", "ilgili_kisi"].includes(field)),
       );
       item.steps.push({
         name: "web",
@@ -252,7 +243,7 @@ export async function inspectCompany(
         detail: found.note || "Resmî web kaynakları kontrol edildi.",
       });
       for (const f of found.facts)
-        if (!textValue(s.company[f.field]))
+        if (enabled.has(f.field) && !textValue(s.company[f.field]))
           addProposal(
             item,
             f.field,
@@ -307,6 +298,7 @@ export async function processNextResearch(
   try {
     const items = job.result?.items ?? [];
     const ids = job.input.ids as string[];
+    const groups = (job.input.groups ?? defaultResearchGroups) as ResearchGroup[];
     for (const id of ids) {
       if (items.some((i) => i.customerId === id)) continue;
       const item = await inspector(id, false, async (step) =>
@@ -314,6 +306,7 @@ export async function processNextResearch(
           items,
           summary: { ...summarize(items), total: ids.length },
         }),
+        undefined, groups,
       );
       items.push(item);
       await jobStep(job.id, "next", {
@@ -322,7 +315,7 @@ export async function processNextResearch(
       });
     }
     // Complete the source-database pass for every firm before starting any internet research.
-    if (job.input.web)
+    if (job.input.web && groups.some(group => group === "contact" || group === "people"))
       for (let index = 0; index < items.length; index++) {
         if (items[index].webChecked) continue;
         if (items[index].steps.some((s) => s.status === "error")) {
@@ -339,6 +332,7 @@ export async function processNextResearch(
                 webChecked: items.filter((i) => i.webChecked).length,
               },
             }),
+            undefined, groups,
           )),
           webChecked: true,
         };

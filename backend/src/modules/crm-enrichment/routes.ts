@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
+import { defaultResearchGroups, researchGroups } from "./types";
 import { makeAdminPermissionGuard } from "@/common/middleware/permissions";
 import {
   companies,
@@ -16,6 +17,7 @@ import {
   previewIdentity,
   previewFindings,
   findingSchema,
+  reconciliationSchema, previewReconciliation, readReconciliation,
 } from "./preview";
 export const researchSchema = z
   .object({
@@ -25,6 +27,8 @@ export const researchSchema = z
       .max(200)
       .transform((ids) => [...new Set(ids)]),
     web: z.boolean().default(true),
+    groups: z.array(z.enum(researchGroups)).min(1).max(4).default(defaultResearchGroups)
+      .transform(groups => [...new Set(groups)]),
   })
   .strict();
 const actor = (req: FastifyRequest) => (req.user as { sub: string }).sub;
@@ -32,13 +36,14 @@ const BASE = "/crm/veri-tamamlama";
 export async function startResearch(
   actorId: string,
   body: z.infer<typeof researchSchema>,
+  origin: "panel" | "assistant" = "panel",
 ) {
   for (const id of body.ids) await snapshot(id);
   return createJob(
     actorId,
     "research",
-    `${body.ids.length} firma · ${body.web ? "GTİP + iletişim + internet" : "GTİP + iletişim"}`,
-    body,
+    `${body.ids.length} firma · Kaynaklı bilgi araştırması`,
+    { ...body, origin },
   );
 }
 export async function registerCrmEnrichment(app: FastifyInstance) {
@@ -93,6 +98,16 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
     } catch (e) {
       return error(reply, e);
     }
+  });
+  app.get(BASE + "/firmalar/:id/kaynak-karsilastirma", { preHandler: guard }, async (req, reply) => {
+    try {
+      const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+      return await readReconciliation(id);
+    } catch (e) { return error(reply, e); }
+  });
+  app.post(BASE + "/kaynak-karsilastirma-onizle", { preHandler: guard }, async (req, reply) => {
+    try { return await previewReconciliation(actor(req), reconciliationSchema.parse(req.body)); }
+    catch (e) { return error(reply, e); }
   });
   app.post(BASE + "/arastir", { preHandler: guard }, async (req, reply) => {
     try {

@@ -26,6 +26,10 @@ export type Proposal = {
   conflict: boolean;
   selectedByDefault: boolean;
 };
+export const researchGroups = ['contact', 'people', 'profile', 'product'] as const;
+export type ResearchGroup = typeof researchGroups[number];
+export const defaultResearchGroups: ResearchGroup[] = ['contact', 'people', 'profile'];
+
 export type CompanyItem = {
   customerId: string;
   code: string;
@@ -34,6 +38,7 @@ export type CompanyItem = {
   identityStatus: "matched" | "review" | "unresolved";
   country: string | null;
   webChecked?: boolean;
+  sourceHighlights?: { id: string; label: string; value: string; sourceRef: string }[];
   proposals: Proposal[];
   candidates: unknown[];
   steps: {
