@@ -136,7 +136,7 @@ function RunHistoryItem({ run }: { run: TestCenterRun }) {
 
         <div className="flex flex-col items-end gap-2">
           <div className="grid grid-cols-4 gap-2">
-            <CountPill label="pass" value={countValue(run.passCount)} tone="text-emerald-700" />
+            <CountPill label="pass" value={countValue(run.passCount)} tone="text-[color:var(--panel-success-ink)]" />
             <CountPill label="fail" value={countValue(run.failCount)} tone={isFailed ? "text-destructive" : undefined} />
             <CountPill label="skip" value={countValue(run.skipCount)} />
             <CountPill label="expect" value={countValue(run.expectCount)} />
@@ -147,7 +147,7 @@ function RunHistoryItem({ run }: { run: TestCenterRun }) {
 
       <div
         className={`mt-3 flex gap-2 rounded-md border px-3 py-2 text-sm ${
-          isFailed ? "border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] text-destructive" : "bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] text-muted-foreground"
+          isFailed ? "border-[var(--state-danger-border)] bg-[var(--state-danger-soft)] text-[color:var(--panel-danger-soft-ink)]" : "bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] text-muted-foreground"
         }`}
       >
         {isFailed ? (

@@ -241,7 +241,7 @@ export default function UretimEmriDetayClient({ id }: Props) {
             </div>
             <div className="flex justify-between sm:flex-col sm:gap-0.5">
               <span className="text-muted-foreground">Üretilen Miktar</span>
-              <span className="font-semibold tabular-nums text-emerald-600">{emri.uretilenMiktar}</span>
+              <span className="font-semibold tabular-nums text-[color:var(--panel-success-ink)]">{emri.uretilenMiktar}</span>
             </div>
             <div className="flex justify-between sm:flex-col sm:gap-0.5">
               <span className="text-muted-foreground">Başlangıç</span>
@@ -340,7 +340,7 @@ export default function UretimEmriDetayClient({ id }: Props) {
                   </div>
                   <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2">
                     <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Eksik Kalem</div>
-                    <div className={`font-semibold tabular-nums ${eksikKalemSayisi > 0 ? "text-destructive" : "text-emerald-600"}`}>
+                    <div className={`font-semibold tabular-nums ${eksikKalemSayisi > 0 ? "text-destructive" : "text-[color:var(--panel-success-ink)]"}`}>
                       {eksikKalemSayisi}
                     </div>
                   </div>
@@ -459,11 +459,11 @@ export default function UretimEmriDetayClient({ id }: Props) {
               </div>
               <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2">
                 <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Fire</div>
-                <div className="font-semibold tabular-nums text-lg text-amber-600">{karsilastirma.toplamFire.toLocaleString("tr-TR")}</div>
+                <div className="font-semibold tabular-nums text-lg text-[color:var(--panel-warning-ink)]">{karsilastirma.toplamFire.toLocaleString("tr-TR")}</div>
               </div>
               <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2">
                 <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Net Fark</div>
-                <div className={`font-semibold tabular-nums text-lg ${karsilastirma.fark >= 0 ? "text-emerald-600" : "text-destructive"}`}>
+                <div className={`font-semibold tabular-nums text-lg ${karsilastirma.fark >= 0 ? "text-[color:var(--panel-success-ink)]" : "text-destructive"}`}>
                   {karsilastirma.fark >= 0 ? "+" : ""}{karsilastirma.fark.toLocaleString("tr-TR")}
                 </div>
               </div>

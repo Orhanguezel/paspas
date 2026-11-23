@@ -755,7 +755,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
                     <div className="flex flex-wrap gap-1.5">
                       <Badge variant={published ? 'default' : 'secondary'}>{published ? 'Yayında' : 'Taslak'}</Badge>
                       {!['texts', 'menu', 'home-sections', 'page-content'].includes(tab) && (
-                        <Badge variant={indexable ? 'outline' : 'destructive'} className={indexable ? 'border-emerald-300 text-emerald-700' : ''}>
+                        <Badge variant={indexable ? 'outline' : 'destructive'} className={indexable ? 'border-[var(--state-success-border)] text-[color:var(--panel-success-ink)]' : ''}>
                           {indexable ? <Eye className="mr-1 size-3" /> : <EyeOff className="mr-1 size-3" />}
                           {indexable ? 'İndekslenebilir' : 'İndekslenemez'}
                         </Badge>

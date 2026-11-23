@@ -106,7 +106,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                           contentStyle={{ fontSize: 12 }}
                           formatter={(v: number) => [`${v} adet`, "Üretim"]}
                         />
-                        <Bar {...chartStyle.motion} dataKey="miktar" fill="var(--panel-appearance-fill-8f584a861)" radius={[chartStyle.custom ? chartStyle.radius : 2, chartStyle.custom ? chartStyle.radius : 2, 0, 0]} />
+                        <Bar {...chartStyle.motion} dataKey="miktar" fill="var(--chart-1)" radius={[chartStyle.custom ? chartStyle.radius : 2, chartStyle.custom ? chartStyle.radius : 2, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

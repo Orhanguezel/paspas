@@ -565,22 +565,22 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       )}
 
       {data.aciklama ? (
-        <Card className="border-sky-200 bg-sky-50/[var(--panel-appearance-color-opacity-af0a16397)] shadow-sm">
+        <Card className="border-[var(--state-info-border)] bg-[var(--state-info-soft)] text-[color:var(--panel-info-soft-ink)] shadow-sm">
           <CardContent className="flex items-start justify-between gap-4 p-4">
             <div className="flex min-w-0 gap-3">
-              <MessageSquareQuote className="mt-0.5 size-5 shrink-0 text-sky-700" />
+              <MessageSquareQuote className="mt-0.5 size-5 shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">Müşteriden Gelen Mesaj</p>
-                <blockquote className="mt-2 whitespace-pre-wrap text-base font-medium leading-relaxed text-slate-900">
+                <p className="text-xs font-semibold uppercase tracking-wide">Müşteriden Gelen Mesaj</p>
+                <blockquote className="mt-2 whitespace-pre-wrap text-base font-medium leading-relaxed">
                   “{data.aciklama}”
                 </blockquote>
-                <p className="mt-2 text-xs text-sky-800/[var(--panel-appearance-color-opacity-af0a16397)]">Bu metin müşterinin teklif talebinde yazdığı mesajdır; Promats notu değildir.</p>
+                <p className="mt-2 text-xs">Bu metin müşterinin teklif talebinde yazdığı mesajdır; Promats notu değildir.</p>
               </div>
             </div>
             <Button
               size="sm"
               variant="ghost"
-              className="shrink-0 text-muted-foreground hover:text-destructive"
+              className="shrink-0"
               onClick={() => setClearMusteriMesajiOpen(true)}
               disabled={clearMusteriMesajiState.isLoading}
             >
