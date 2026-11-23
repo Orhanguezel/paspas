@@ -6,6 +6,7 @@
 import { baseApi } from '@/integrations/baseApi';
 import type {
   SatisSiparisDto,
+  TerminRiskiDetayDto,
   SatisSiparisListResponse,
   SatisSiparisCreatePayload,
   SatisSiparisPatchPayload,
@@ -56,6 +57,11 @@ export const satisSiparisleriAdminApi = baseApi.injectEndpoints({
               { type: 'SatisSiparisleri' as const, id: 'LIST' },
             ]
           : [{ type: 'SatisSiparisleri' as const, id: 'LIST' }],
+    }),
+
+    getTerminRiskiDetayAdmin: b.query<TerminRiskiDetayDto, string>({
+      query: (id) => ({ url: `${BASE}/${id}/termin-riski` }),
+      providesTags: (_r, _e, id) => [{ type: 'SatisSiparis', id }],
     }),
 
     getSatisSiparisiAdmin: b.query<SatisSiparisDto, string>({
@@ -137,6 +143,7 @@ export const {
   useListSiparisIslemleriAdminQuery,
   useUretimeAktarAdminMutation,
   useGetSatisSiparisiAdminQuery,
+  useGetTerminRiskiDetayAdminQuery,
   useCreateSatisSiparisiAdminMutation,
   useUpdateSatisSiparisiAdminMutation,
   useDeleteSatisSiparisiAdminMutation,

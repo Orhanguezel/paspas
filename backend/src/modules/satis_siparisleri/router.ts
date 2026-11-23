@@ -7,6 +7,7 @@ import {
   deleteSatisSiparisi,
   getNextSiparisNo,
   getSatisSiparisi,
+  getTerminRiskiDetay,
   listSatisSiparisleri,
   listSiparisIslemleri,
   updateSatisSiparisi,
@@ -21,6 +22,7 @@ export async function registerSatisSiparisleri(app: FastifyInstance) {
   app.get(`${BASE}/islemler`, { preHandler: guard }, listSiparisIslemleri);
   app.post(`${BASE}/islemler/uretime-aktar`, { preHandler: guard }, uretimeAktar);
   app.get(`${BASE}/next-no`, { preHandler: guard }, getNextSiparisNo);
+  app.get(`${BASE}/:id/termin-riski`, { preHandler: guard }, getTerminRiskiDetay);
   app.get(`${BASE}/:id`, { preHandler: guard }, getSatisSiparisi);
   app.post(`${BASE}`, { preHandler: guard }, createSatisSiparisi);
   app.patch(`${BASE}/:id`, { preHandler: guard }, updateSatisSiparisi);

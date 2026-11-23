@@ -5,9 +5,9 @@
 // Paspas ERP — Satış Siparişleri liste sayfası
 // =============================================================
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { Plus, RefreshCcw, Pencil, Trash2, Search, Eye, ShoppingCart, Factory, Truck, CheckCircle2, AlertTriangle, RotateCcw } from 'lucide-react';
+import { Plus, RefreshCcw, Pencil, Trash2, Search, Eye, ShoppingCart, AlertTriangle, RotateCcw, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
 
@@ -33,11 +33,8 @@ import {
   useUpdateSatisSiparisiAdminMutation,
 } from '@/integrations/endpoints/admin/erp/satis_siparisleri_admin.endpoints';
 import type { SatisSiparisDto, SiparisDurum } from '@/integrations/shared/erp/satis_siparisleri.types';
-import {
-  URETIM_DURUMU_LABELS, URETIM_DURUMU_BADGE,
-  SEVK_DURUMU_LABELS, SEVK_DURUMU_BADGE,
-} from '@/integrations/shared/erp/satis_siparisleri.types';
 import SiparisForm from './siparis-form';
+import TerminRiski from './termin-riski';
 
 const BADGE_VARIANT: Record<SiparisDurum, 'default' | 'secondary' | 'destructive'> = {
   taslak:       'secondary',
@@ -54,6 +51,7 @@ export default function SatisSiparisleriClient() {
   const { t } = useLocaleContext();
   const [search, setSearch]         = useState('');
   const [durum, setDurum]           = useState<SiparisDurum | 'hepsi'>('hepsi');
+  const [onlyRisky, setOnlyRisky] = useState(false);
   const [showCompleted, setShowCompleted] = useState(false);
   const [formOpen, setFormOpen]     = useState(false);
   const [editing, setEditing]       = useState<SatisSiparisDto | null>(null);
@@ -77,11 +75,18 @@ export default function SatisSiparisleriClient() {
     tamamlananlariGoster: showCompleted,
   };
 
-  const { data, isLoading, isFetching, refetch } = useListSatisSiparisleriAdminQuery(params);
+  const { currentData: data, isLoading, isFetching, refetch } = useListSatisSiparisleriAdminQuery(params, {
+    pollingInterval: 30_000,
+    skipPollingIfUnfocused: true,
+    refetchOnFocus: true,
+  });
   const [deleteSiparis, deleteState] = useDeleteSatisSiparisiAdminMutation();
   const [updateSiparis, updateState] = useUpdateSatisSiparisiAdminMutation();
 
   const items = data?.items ?? [];
+  const riskyOrders = items.filter((siparis) => siparis.terminRiskli);
+  const visibleItems = onlyRisky ? riskyOrders : items;
+  const loading = isLoading || (isFetching && !data);
 
   async function reopenSiparis(siparis: SatisSiparisDto) {
     try {
@@ -91,18 +96,6 @@ export default function SatisSiparisleriClient() {
       toast.error(t('admin.erp.common.operationFailed'));
     }
   }
-
-  const summary = useMemo(() => {
-    const toplam = items.length;
-    const terminRiskli = items.filter((s) => {
-      if (!s.terminTarihi || s.durum === 'tamamlandi' || s.durum === 'kapali' || s.durum === 'iptal') return false;
-      const termin = new Date(s.terminTarihi);
-      const bugun = new Date();
-      const farkGun = Math.ceil((termin.getTime() - bugun.getTime()) / (1000 * 60 * 60 * 24));
-      return farkGun <= 3;
-    }).length;
-    return { toplam, terminRiskli };
-  }, [items]);
 
   function openCreate() { setEditing(null); setFormOpen(true); }
   function openEdit(s: SatisSiparisDto) { setEditing(s); setFormOpen(true); }
@@ -144,7 +137,7 @@ export default function SatisSiparisleriClient() {
       </div>
 
       {/* Özet Kartları (Rev4: Temel Giriş Bilgileri) */}
-      {!isLoading && items.length > 0 && (
+      {!loading && (items.length > 0 || onlyRisky) && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-2 lg:grid-cols-3">
           <Card>
             <CardContent className="p-4">
@@ -152,18 +145,21 @@ export default function SatisSiparisleriClient() {
                 <ShoppingCart className="size-4" />
                 <span className="text-xs font-medium uppercase tracking-wide">Toplam Sipariş</span>
               </div>
-              <p className="mt-2 text-2xl font-semibold">{summary.toplam}</p>
+              <p className="mt-2 text-2xl font-semibold">{items.length}</p>
             </CardContent>
           </Card>
-          <Card className={summary.terminRiskli > 0 ? 'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950' : ''}>
-            <CardContent className="p-4">
-              <div className={`flex items-center gap-2 ${summary.terminRiskli > 0 ? 'text-red-600' : 'text-muted-foreground'}`}>
-                <AlertTriangle className="size-4" />
-                <span className="text-xs font-medium uppercase tracking-wide">Termin Riski</span>
-              </div>
-              <p className="mt-2 text-2xl font-semibold">{summary.terminRiskli}</p>
-            </CardContent>
-          </Card>
+          <button
+            type="button"
+            aria-pressed={onlyRisky}
+            onClick={() => setOnlyRisky((active) => !active)}
+            className={`rounded-xl border p-4 text-left shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${onlyRisky ? 'ring-2 ring-ring' : ''} ${riskyOrders.length ? 'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950' : 'bg-card'}`}
+          >
+            <span className={`flex items-center gap-2 ${riskyOrders.length ? 'text-red-700 dark:text-red-300' : 'text-muted-foreground'}`}>
+              <AlertTriangle className="size-4" aria-hidden="true" />
+              <span className="text-xs font-medium uppercase tracking-wide">Termin Riski</span>
+            </span>
+            <span className="mt-2 block text-2xl font-semibold">{riskyOrders.length}</span>
+          </button>
         </div>
       )}
 
@@ -188,6 +184,12 @@ export default function SatisSiparisleriClient() {
             ))}
           </SelectContent>
         </Select>
+
+        {onlyRisky && (
+          <Button variant="secondary" size="sm" onClick={() => setOnlyRisky(false)}>
+            <X className="size-4" aria-hidden="true" /> Termin riski filtresini kaldır
+          </Button>
+        )}
 
         <div className="flex items-center gap-2 ml-auto">
           <span className="text-sm text-muted-foreground">Tamamlananları Göster</span>
@@ -217,28 +219,33 @@ export default function SatisSiparisleriClient() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && Array.from({ length: 5 }).map((_, i) => (
+            {loading && Array.from({ length: 5 }).map((_, i) => (
               <TableRow key={i}>
                 {Array.from({ length: 7 }).map((__, j) => (
                   <TableCell key={j}><Skeleton className="h-4 w-full" /></TableCell>
                 ))}
               </TableRow>
             ))}
-            {!isLoading && items.length === 0 && (
+            {!loading && visibleItems.length === 0 && (
               <TableRow>
                 <TableCell colSpan={7} className="py-10 text-center text-sm text-muted-foreground">
-                  {t('admin.erp.satisSiparisleri.notFound')}
+                  {onlyRisky ? 'Bu filtrelerde termin riski olan sipariş yok.' : t('admin.erp.satisSiparisleri.notFound')}
                 </TableCell>
               </TableRow>
             )}
-            {!isLoading && items.map((s) => (
+            {!loading && visibleItems.map((s) => (
               <TableRow key={s.id}>
                 <TableCell className="font-mono font-medium">{s.siparisNo}</TableCell>
                 <TableCell className="font-medium">
                   {s.musteriAd ?? '—'}
                 </TableCell>
                 <TableCell>{s.siparisTarihi}</TableCell>
-                <TableCell>{s.terminTarihi ?? '—'}</TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-1.5 whitespace-nowrap">
+                    {s.terminTarihi ?? '—'}
+                    {s.terminRiskli && <TerminRiski siparisId={s.id} siparisNo={s.siparisNo} />}
+                  </div>
+                </TableCell>
                 <TableCell className="text-right tabular-nums text-sm">
                   {s.toplamFiyat > 0
                     ? s.toplamFiyat.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' })

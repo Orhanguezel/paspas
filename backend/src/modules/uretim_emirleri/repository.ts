@@ -1,4 +1,4 @@
-import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
+import { loadQueueEstimates, productionFinishEstimate } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
 import { and, asc, desc, eq, getTableColumns, inArray, like, sql } from 'drizzle-orm';
@@ -512,8 +512,7 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
       row.bitis_tarihi ??
       null;
     const pending = queueItems.filter(q=>q.emirId===row.id && ['bekliyor','calisiyor','duraklatildi'].includes(q.durum));
-    const ends = pending.map(q=>estimates.get(q.id)?.tahminiBitis);
-    const tahminiBitisTarihi = ends.length && ends.every((v):v is string=>!!v) ? [...ends].sort().at(-1)! : null;
+    const tahminiBitisTarihi = productionFinishEstimate(pending.map((item) => item.id), estimates);
     const etkinTermin = row.termin_tarihi ?? j?.terminTarihi ?? null;
     const terminRiski = Boolean(
       etkinTermin &&

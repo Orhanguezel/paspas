@@ -28,6 +28,15 @@ export type KuyrukTahmin = {
   tahminAciklama: string;
   sureAsildi: boolean;
 };
+export function productionFinishEstimate(
+  pendingQueueIds: readonly string[],
+  estimates: ReadonlyMap<string, KuyrukTahmin>,
+): string | null {
+  const finishes = pendingQueueIds.map((id) => estimates.get(id)?.tahminiBitis);
+  if (!finishes.every((finish): finish is string => Boolean(finish))) return null;
+  return finishes.sort().at(-1) ?? null;
+}
+
 export type TahminInput = {
   birim?: string;
   miktarHesabi?: MiktarHesabi;
