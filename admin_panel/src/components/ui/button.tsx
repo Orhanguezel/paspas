@@ -11,9 +11,9 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/[var(--panel-appearance-color-opacity-883caeb7c)]",
         destructive:
-          "bg-destructive text-white hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)] focus-visible:ring-destructive/[var(--panel-appearance-color-opacity-dc934fe30)] dark:focus-visible:ring-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] dark:bg-destructive/[var(--panel-appearance-color-opacity-f35864389)]",
+          "bg-destructive text-[color:var(--panel-on-destructive,white)] hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)] focus-visible:ring-destructive/[var(--panel-appearance-color-opacity-dc934fe30)] dark:focus-visible:ring-destructive/[var(--panel-appearance-color-opacity-b322f5a71)]",
         outline:
-          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/[var(--panel-appearance-color-opacity-aa57740de)] dark:border-input dark:hover:bg-input/[var(--panel-appearance-color-opacity-28fdae8de)]",
+          "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/[var(--panel-appearance-color-opacity-f39dda099)]",
         ghost:

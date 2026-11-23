@@ -47,7 +47,7 @@ const statusLabel: Record<TestCenterRunStatus | string, string> = {
 };
 
 function statusBadge(status: string) {
-  if (status === "passed") return <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">Geçti</Badge>;
+  if (status === "passed") return <Badge className="bg-[var(--state-success)] text-[color:var(--state-on-success)] hover:bg-[var(--state-success)]">Geçti</Badge>;
   if (status === "failed") return <Badge variant="destructive">Hatalı</Badge>;
   if (status === "expected_failing") {
     return <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">Beklenen hata</Badge>;
@@ -437,7 +437,7 @@ export function TestCenterClient() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Badge variant="outline">{runStats.total} kayıt</Badge>
-              <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">{runStats.passed} geçti</Badge>
+              <Badge className="bg-[var(--state-success)] text-[color:var(--state-on-success)] hover:bg-[var(--state-success)]">{runStats.passed} geçti</Badge>
               <Badge variant={runStats.failed > 0 ? "destructive" : "outline"}>{runStats.failed} hatalı</Badge>
               <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">{runStats.expected} beklenen</Badge>
             </div>

@@ -151,23 +151,13 @@ const NavItemCollapsed = ({
 
         <DropdownMenuContent className="w-50 space-y-1" side="right" align="start">
           {item.subItems?.map((subItem) => (
-            <DropdownMenuItem key={subItem.title} asChild>
-              <SidebarMenuSubButton
-                asChild
-                className="focus-visible:ring-0"
-                aria-disabled={subItem.comingSoon}
-                isActive={isActive(subItem.url)}
-              >
-                <Link
-                  prefetch={false}
-                  href={subItem.url}
-                  target={undefined}
-                >
-                  {subItem.icon && <subItem.icon className="[&>svg]:text-sidebar-foreground" />}
-                  <span>{subItem.title}</span>
-                  {subItem.comingSoon && <IsComingSoon text={comingSoonText} />}
-                </Link>
-              </SidebarMenuSubButton>
+            <DropdownMenuItem key={subItem.title} asChild disabled={subItem.comingSoon}>
+              <Link prefetch={false} href={subItem.url} aria-current={isActive(subItem.url) ? 'page' : undefined}
+                className="aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground [&>svg]:text-current">
+                {subItem.icon && <subItem.icon aria-hidden />}
+                <span>{subItem.title}</span>
+                {subItem.comingSoon && <IsComingSoon text={comingSoonText} />}
+              </Link>
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -239,7 +229,7 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
           onOpenChange={(open) => setOpenGroups((before) => ({ ...before, [group.key]: open }))}>
         <SidebarGroup>
           {group.label && <CollapsibleTrigger asChild>
-            <button type="button" className="flex w-full items-center justify-between rounded-md border-l-[length:var(--panel-appearance-border-l-ac33ff910)] border-primary/[var(--panel-appearance-color-opacity-af0a16397)] bg-sidebar-accent/[var(--panel-appearance-color-opacity-f35864389)] px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-sidebar-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:hidden"
+            <button type="button" className="flex w-full items-center justify-between rounded-md border-l-[length:var(--panel-appearance-border-l-ac33ff910)] border-primary/[var(--panel-appearance-color-opacity-af0a16397)] bg-sidebar-accent/[var(--panel-appearance-color-opacity-f35864389)] px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-[color:var(--panel-sidebar-group-ink,var(--sidebar-foreground))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden"
               aria-label={`${group.label} bölümünü aç veya kapat`}>
               <span>{group.label}</span><ChevronDown className="size-4 transition-transform [[data-state=closed]>&]:-rotate-90" />
             </button>

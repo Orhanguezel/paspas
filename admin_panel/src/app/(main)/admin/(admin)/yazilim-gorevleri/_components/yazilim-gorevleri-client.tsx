@@ -28,12 +28,12 @@ import { MatiMotionMark } from './mati-motion-mark';
 import { DeskPanel } from './desk-panel';
 
 const COLUMNS: Array<{ status: PageFeedbackStatus; label: string; color: string; header: string }> = [
-  { status: 'open', label: 'Açık', color: 'bg-blue-500', header: 'border-blue-200 bg-blue-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
-  { status: 'needs_info', label: 'Bilgi Bekliyor', color: 'bg-amber-500', header: 'border-amber-200 bg-amber-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
-  { status: 'in_review', label: 'İncelemede', color: 'bg-blue-500', header: 'border-blue-200 bg-blue-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
-  { status: 'planned', label: 'Planlandı', color: 'bg-blue-500', header: 'border-blue-200 bg-blue-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
-  { status: 'resolved', label: 'Çözüldü', color: 'bg-emerald-500', header: 'border-emerald-200 bg-emerald-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
-  { status: 'closed', label: 'Kapandı', color: 'bg-slate-500', header: 'border-slate-200 bg-slate-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
+  { status: 'open', label: 'Açık', color: 'bg-blue-500', header: 'border-[var(--state-info-border)] bg-[var(--state-info-soft)] text-[color:var(--panel-info-soft-ink)]' },
+  { status: 'needs_info', label: 'Bilgi Bekliyor', color: 'bg-amber-500', header: 'border-[var(--state-warning-border)] bg-[var(--state-warning-soft)] text-[color:var(--panel-warning-soft-ink)]' },
+  { status: 'in_review', label: 'İncelemede', color: 'bg-blue-500', header: 'border-[var(--state-info-border)] bg-[var(--state-info-soft)] text-[color:var(--panel-info-soft-ink)]' },
+  { status: 'planned', label: 'Planlandı', color: 'bg-blue-500', header: 'border-[var(--state-info-border)] bg-[var(--state-info-soft)] text-[color:var(--panel-info-soft-ink)]' },
+  { status: 'resolved', label: 'Çözüldü', color: 'bg-emerald-500', header: 'border-[var(--state-success-border)] bg-[var(--state-success-soft)] text-[color:var(--panel-success-soft-ink)]' },
+  { status: 'closed', label: 'Kapandı', color: 'bg-slate-500', header: 'border-border bg-muted text-muted-foreground' },
 ];
 
 function moduleName(thread: PageFeedbackThread) {
@@ -345,7 +345,7 @@ export default function YazilimGorevleriClient() {
 
   return (
     <div className="min-w-0 max-w-full space-y-4 overflow-x-hidden pb-8">
-      <div className="rounded-2xl border bg-card/[var(--panel-appearance-color-opacity-f35864389)] px-5 py-5 sm:px-7">
+      <div className="rounded-2xl border bg-card px-5 py-5 sm:px-7">
         <div className="flex flex-wrap items-start gap-4">
           <MatiMotionMark />
           <div className="min-w-0 flex-1">
@@ -417,7 +417,7 @@ export default function YazilimGorevleriClient() {
         <div className="grid min-w-[var(--panel-appearance-min-w-6248ba897)] grid-cols-6 gap-3">
           {COLUMNS.filter((column) => statusFilter === 'all' || statusFilter === column.status).map((column) => {
             const cards = visibleItems.filter((item) => item.status === column.status);
-            return <section key={column.status} className="min-w-0 rounded-2xl border border-blue-100 bg-slate-50/[var(--panel-appearance-color-opacity-af0a16397)] p-2" aria-label={column.label}
+            return <section key={column.status} className="min-w-0 rounded-2xl border border-blue-100 bg-background p-2" aria-label={column.label}
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -433,12 +433,12 @@ export default function YazilimGorevleriClient() {
                     draggable onDragStart={(event) => { draggingIdRef.current = item.id; setDragging(item.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', item.id); }}
                     onDragEnd={() => { draggingIdRef.current = null; setDragging(undefined); }}
                     onClick={() => setSelectedId(item.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedId(item.id); } }}
-                    className={`cursor-pointer rounded-2xl border bg-card p-3 text-left shadow-sm transition hover:border-blue-400 hover:shadow-md focus-visible:outline-none focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-blue-400 ${['high', 'critical'].includes(item.priority) ? 'border-red-300 bg-red-50/[var(--panel-appearance-color-opacity-28fdae8de)]' : 'border-blue-100'} ${dragging === item.id ? 'opacity-[var(--panel-appearance-opacity-d2cbad71f)]' : ''}`}>
+                    className={`cursor-pointer rounded-2xl border bg-card p-3 text-left shadow-sm transition hover:border-blue-400 hover:shadow-md focus-visible:outline-none focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-blue-400 ${['high', 'critical'].includes(item.priority) ? 'border-[var(--state-danger)]' : 'border-blue-100'} ${dragging === item.id ? 'opacity-[var(--panel-appearance-opacity-d2cbad71f)]' : ''}`}>
                     <div className="flex items-start justify-between gap-1"><h3 className="line-clamp-3 text-sm font-medium leading-5">{item.subject}</h3><span className="shrink-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">{item.comments.length} yorum</span></div>
                     <p className="mt-2 line-clamp-5 break-words text-xs leading-4 text-muted-foreground">{sourceLabel(item)} · {moduleName(item)} · {item.pagePath} · Son işlem: {new Date(item.updatedAt).toLocaleString('tr-TR')} · Sıradaki: {item.nextAction?.party === 'biz' ? 'Promats Desk' : item.nextAction?.party === 'talep_sahibi' ? 'Talep sahibi' : item.nextAction?.party === 'baska' ? 'Başka sorumlu' : item.nextAction?.party === 'kimse' ? 'Kimse' : 'Belirlenmedi'} · Son mesaj: {last?.createdByName || 'Kullanıcı'} · {last?.body || ''}</p>
                     <select aria-label={`${item.subject} durumunu değiştir`} value={item.status} onClick={(event) => event.stopPropagation()} onChange={(event) => { event.stopPropagation(); void move(item.id, event.target.value as PageFeedbackStatus); }} className="mt-2 h-9 w-full rounded-lg border bg-background px-2 text-xs">{COLUMNS.map((option) => <option key={option.status} value={option.status}>{option.label}</option>)}</select>
                   </article>;
-                }) : <p className="rounded-xl border border-dashed border-blue-100 bg-card/[var(--panel-appearance-color-opacity-f35864389)] px-3 py-5 text-center text-xs text-muted-foreground">Bu durumda yazılım görevi yok.</p>}
+                }) : <p className="rounded-xl border border-dashed border-blue-100 bg-card px-3 py-5 text-center text-xs text-muted-foreground">Bu durumda yazılım görevi yok.</p>}
               </div>
             </section>;
           })}
@@ -446,7 +446,7 @@ export default function YazilimGorevleriClient() {
       </div>}
 
       <Sheet open={Boolean(selected)} onOpenChange={(open) => !open && setSelectedId(undefined)}>
-        <SheetContent className="w-full overflow-y-auto bg-slate-50 sm:max-w-[var(--panel-appearance-max-w-d06240e19)]">
+        <SheetContent className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-[var(--panel-appearance-max-w-d06240e19)]">
           {selected ? <>
             <SheetHeader>
               <SheetTitle className="font-serif text-2xl">Promats Desk notu</SheetTitle>

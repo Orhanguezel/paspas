@@ -106,15 +106,15 @@ function progressTarget(job: MakineKuyruguDetayDto): number {
 function PreviousTotalsCard({ job, hint }: { job: MakineKuyruguDetayDto; hint?: string }) {
   return (
     <div className="rounded-xl border bg-slate-50 p-4 text-sm">
-      <div className="text-xs font-bold uppercase text-slate-500">Şu ana kadar</div>
+      <div className="text-xs font-bold uppercase text-muted-foreground">Şu ana kadar</div>
       <div className="mt-2 grid grid-cols-2 gap-3">
-        <div className="rounded-lg bg-white p-3 shadow-sm">
+        <div className="rounded-lg bg-card text-card-foreground p-3 shadow-sm">
           <div className="text-xs font-medium text-muted-foreground">Üretim</div>
           <div className="mt-1 text-2xl font-black tabular-nums text-slate-900">
             {formatQuantity(job.oncekiUretimToplam ?? 0)}
           </div>
         </div>
-        <div className="rounded-lg bg-white p-3 shadow-sm">
+        <div className="rounded-lg bg-card text-card-foreground p-3 shadow-sm">
           <div className="text-xs font-medium text-muted-foreground">Fire</div>
           <div className="mt-1 text-2xl font-black tabular-nums text-rose-600">
             {formatQuantity(job.oncekiFireToplam ?? 0)}
@@ -164,7 +164,7 @@ function VardiyaStatusBadge() {
 
   return (
     <div className="flex flex-col items-end gap-1 px-4 py-2 bg-slate-800/[var(--panel-appearance-color-opacity-28fdae8de)] rounded-xl border border-slate-700/[var(--panel-appearance-color-opacity-28fdae8de)]">
-      <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold text-slate-500 uppercase">Aktif Makineler</span>
+      <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold text-white uppercase">Aktif Makineler</span>
       <div className="flex items-center gap-2">
         <span className="size-2.5 rounded-full bg-emerald-500 animate-ping shadow-[var(--panel-appearance-shadow-b137b3398)]" />
         <span className="text-xl font-bold">{acikSayisi} / {makineler.length}</span>
@@ -489,20 +489,20 @@ function MakineKuyruguTab() {
                   <div className="px-5 py-2 bg-slate-900 text-white rounded-t-xl text-lg font-black tracking-tight border-b-0 border border-slate-900 shadow-md">
                     {first?.makineKod ?? machine?.makineKod}
                   </div>
-                  <div className="min-w-0 truncate text-lg font-bold text-slate-700 sm:text-xl">
+                  <div className="min-w-0 truncate text-lg font-bold text-foreground sm:text-xl">
                     {first?.makineAd ?? machine?.makineAd}
                   </div>
                   <div className="h-px flex-1 bg-slate-200" />
                 </div>
 
-                <div className="min-w-0 overflow-x-hidden rounded-2xl border border-slate-200 bg-slate-50/[var(--panel-appearance-color-opacity-28fdae8de)] p-3 shadow-sm space-y-4 sm:p-6 sm:space-y-6">
+                <div className="min-w-0 overflow-x-hidden rounded-2xl border border-slate-200 bg-background p-3 shadow-sm space-y-4 sm:p-6 sm:space-y-6">
                   {/* ACTIVE JOB - MEGA AREA */}
                   {activeJob ? (
-                    <div className={`relative overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] p-4 shadow-2xl transition-all sm:p-8 ${activeJob.durum === 'duraklatildi' ? 'border-amber-400 bg-amber-50' : 'border-primary bg-white'}`}>
+                    <div className={`relative overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] p-4 shadow-2xl transition-all sm:p-8 ${activeJob.durum === 'duraklatildi' ? 'border-[var(--state-warning)] bg-card text-card-foreground' : 'border-primary bg-card text-card-foreground'}`}>
                       <div className="relative z-10 grid min-w-0 gap-5 lg:grid-cols-[1fr_auto] lg:gap-8">
                         <div className="min-w-0 space-y-6">
                           <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
-                            <Badge className={`text-sm px-3 py-1 uppercase font-bold tracking-widest ${activeJob.durum === 'duraklatildi' ? 'bg-amber-500' : 'bg-primary animate-pulse'}`}>
+                            <Badge className={`text-sm px-3 py-1 uppercase font-bold tracking-widest ${activeJob.durum === 'duraklatildi' ? 'bg-[var(--state-warning)] text-[color:var(--state-on-warning)]' : 'bg-primary animate-pulse'}`}>
                               {activeJob.durum === 'duraklatildi' ? 'DURAKLATILDI' : 'ÜRETİMDE'}
                             </Badge>
                             <span className="text-sm font-mono whitespace-nowrap text-muted-foreground"># {activeJob.emirNo}</span>
@@ -514,25 +514,25 @@ function MakineKuyruguTab() {
                           </div>
 
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6">
-                            <div className="bg-slate-100/[var(--panel-appearance-color-opacity-28fdae8de)] p-4 rounded-2xl">
-                              <span className="text-xs font-bold text-slate-500 uppercase">Planlanan</span>
-                              <div className="text-2xl font-black text-slate-800 tabular-nums sm:text-3xl">{formatQuantity(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob))} {activeJob.birim??"adet"}</div>
-                              {activeJob.montaj && activeJob.planlananTakimMiktar != null && <div className="mt-1 text-xs text-slate-500">Operasyon planı: {formatQuantity(activeJob.planlananMiktar)}</div>}
+                            <div className="bg-muted p-4 rounded-2xl">
+                              <span className="text-xs font-bold text-muted-foreground uppercase">Planlanan</span>
+                              <div className="text-2xl font-black text-foreground tabular-nums sm:text-3xl">{formatQuantity(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob))} {activeJob.birim??"adet"}</div>
+                              {activeJob.montaj && activeJob.planlananTakimMiktar != null && <div className="mt-1 text-xs text-muted-foreground">Operasyon planı: {formatQuantity(activeJob.planlananMiktar)}</div>}
                             </div>
                             <div className="bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)] p-4 rounded-2xl border border-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)]">
                               <span className="text-xs font-bold text-primary uppercase">Üretilen</span>
                               <div className="text-2xl font-black text-primary tabular-nums sm:text-3xl">{formatQuantity(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)} {activeJob.birim??"adet"}</div>
                             </div>
-                             <div className="bg-rose-50 p-4 rounded-2xl border border-rose-100">
-                              <span className="text-xs font-bold text-rose-500 uppercase">Fire</span>
-                              <div className="text-2xl font-black text-rose-600 tabular-nums sm:text-3xl">{activeJob.fireMiktar}</div>
+                             <div className="bg-[var(--state-danger-soft)] p-4 rounded-2xl border border-[var(--state-danger-border)]">
+                              <span className="text-xs font-bold text-[color:var(--panel-danger-soft-ink)] uppercase">Fire</span>
+                              <div className="text-2xl font-black text-[color:var(--panel-danger-soft-ink)] tabular-nums sm:text-3xl">{activeJob.fireMiktar}</div>
                             </div>
                           </div>
                    
                           {/* Progress Mega Bar */}
                           <div className="space-y-2 pt-2">
                             <div className="flex justify-between items-end">
-                              <span className="text-sm font-bold text-slate-600">TAMAMLANMA</span>
+                              <span className="text-sm font-bold text-muted-foreground">TAMAMLANMA</span>
                               <span className="text-2xl font-black text-primary">{pct(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob), activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)}%</span>
                             </div>
                             <Progress value={pct(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob), activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)} className="h-4 bg-slate-200" />
@@ -570,7 +570,7 @@ function MakineKuyruguTab() {
                               </Button>
                               <Button 
                                 variant="outline" 
-                                className="h-20 text-xl font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-amber-50 hover:border-amber-200 transition-all text-amber-600 border-amber-200"
+                                className="h-20 text-xl font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-accent hover:text-accent-foreground transition-all text-[color:var(--panel-warning-ink)] border-[var(--state-warning-border)]"
                                 onClick={() => openPause(activeJob)}
                               >
                                 <Pause className="size-6" />
@@ -603,13 +603,13 @@ function MakineKuyruguTab() {
                     </div>
                   ) : (
                     /* EMPTY ACTIVE AREA -> SUGGEST NEXT */
-                    <div className="relative flex min-h-[var(--panel-appearance-min-h-9b10085a5)] flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] border-dashed border-slate-300 bg-slate-100/[var(--panel-appearance-color-opacity-28fdae8de)] p-6 text-center sm:min-h-[var(--panel-appearance-min-h-b113daae2)] sm:gap-8 sm:p-12">
-                      <div className="rounded-full border border-slate-200 bg-white p-5 shadow-xl sm:p-8">
+                    <div className="relative flex min-h-[var(--panel-appearance-min-h-9b10085a5)] flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] border-dashed border-slate-300 bg-muted p-6 text-center sm:min-h-[var(--panel-appearance-min-h-b113daae2)] sm:gap-8 sm:p-12">
+                      <div className="rounded-full border border-slate-200 bg-card text-card-foreground p-5 shadow-xl sm:p-8">
                         <RefreshCcw className={`size-14 sm:size-20 ${aktifKalip ? "text-amber-500 animate-spin" : "text-slate-300"}`} />
                       </div>
                       <div className="space-y-3 max-w-md">
-                        <h3 className="text-2xl font-black text-slate-800 sm:text-3xl">Şu an çalışan iş yok</h3>
-                        <p className="text-base font-medium leading-relaxed text-slate-500 sm:text-lg">
+                        <h3 className="text-2xl font-black text-foreground sm:text-3xl">Şu an çalışan iş yok</h3>
+                        <p className="text-base font-medium leading-relaxed text-muted-foreground sm:text-lg">
                           {aktifKalip 
                             ? "Kalıp değişimi süreci devam ediyor. Operasyon bitince sıradaki işi başlatabilirsiniz." 
                             : planliKapaliText
@@ -640,7 +640,7 @@ function MakineKuyruguTab() {
                             )}
                             <Button
                               variant="outline"
-                              className="h-20 px-10 rounded-2xl border-[length:var(--panel-appearance-border-747614001)] border-amber-200 text-lg font-black text-amber-700 hover:bg-amber-50 shadow-md transition-all"
+                              className="h-20 px-10 rounded-2xl border-[length:var(--panel-appearance-border-747614001)] border-amber-200 text-lg font-black text-[color:var(--panel-warning-ink)] hover:bg-accent hover:text-accent-foreground shadow-md transition-all"
                               onClick={() => handleKalipDegisimBaslat(makineId, firstBekleyenJob?.id)}
                             >
                               <RefreshCcw className="mr-3 size-6" />
@@ -656,7 +656,7 @@ function MakineKuyruguTab() {
                   {remainingJobs.length > 0 && (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between px-2">
-                        <h4 className="text-sm font-bold text-slate-500 uppercase tracking-widest">Sıradaki İşler ({remainingJobs.length})</h4>
+                        <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Sıradaki İşler ({remainingJobs.length})</h4>
                         <Button variant="ghost" size="sm" className="text-xs font-bold" onClick={() => refetch()}>YENİLE</Button>
                       </div>
                       <div className="grid gap-2 pb-4 sm:gap-4 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]">
@@ -665,9 +665,9 @@ function MakineKuyruguTab() {
                           const canStart = job.durum === "bekliyor" && !activeJob && !aktifKalip && !job.makinePlanliKapali && job.id === firstBekleyenId;
                           return (
                             <Fragment key={job.id}>
-                            <div className={`flex min-w-0 items-center gap-2 rounded-xl border bg-white p-2 sm:hidden ${canStart ? 'border-primary ring-[length:var(--panel-appearance-ring-93e20626b)] ring-primary' : 'opacity-[var(--panel-appearance-opacity-1e9d7c27c)]'}`}>
+                            <div className={`flex min-w-0 items-center gap-2 rounded-xl border bg-card text-card-foreground p-2 sm:hidden ${canStart ? 'border-primary ring-[length:var(--panel-appearance-ring-93e20626b)] ring-primary' : 'opacity-[var(--panel-appearance-opacity-1e9d7c27c)]'}`}>
                               <div className="min-w-0 flex-1">
-                                <div className="truncate text-sm font-black text-slate-800">{getJobTitle(job)}</div>
+                                <div className="truncate text-sm font-black text-foreground">{getJobTitle(job)}</div>
                                 <div className="mt-0.5 flex items-center gap-1 text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                                   <span className="truncate">{getJobSubtitle(job)}</span>
                                   <Badge variant="outline" className="h-5 shrink-0 px-1 text-[length:var(--panel-appearance-text-38cb6b4a2)]">{formatQuantity(job.miktarHesabi?.hesaplanabilir?job.miktarHesabi.hedefTakim:job.planlananMiktar)} {job.birim??"adet"}</Badge>
@@ -696,7 +696,7 @@ function MakineKuyruguTab() {
                                     <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">{formatQuantity(job.miktarHesabi?.hesaplanabilir?job.miktarHesabi.hedefTakim:job.planlananMiktar)} {job.birim??"adet"}</Badge>
                                   </div>
                                 </div>
-                                <CardTitle className="mt-1 truncate text-sm font-black text-slate-800 sm:text-base">{getJobTitle(job)}</CardTitle>
+                                <CardTitle className="mt-1 truncate text-sm font-black text-foreground sm:text-base">{getJobTitle(job)}</CardTitle>
                               </CardHeader>
                               <CardContent className="p-3 pt-0 sm:p-4 sm:pt-0">
                                 <p className="mb-3 truncate text-xs text-muted-foreground sm:mb-4">{getJobSubtitle(job)}</p>
@@ -973,13 +973,13 @@ function VardiyaPanel() {
 
   return (
     <>
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden mb-10">
+      <div className="bg-card text-card-foreground rounded-3xl border border-slate-200 shadow-xl overflow-hidden mb-10">
         <div className="bg-slate-50 border-b px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="size-3 rounded-full bg-emerald-500" />
-             <h3 className="text-lg font-black tracking-tight text-slate-800 uppercase italic">Vardiya Durumu</h3>
+             <h3 className="text-lg font-black tracking-tight text-foreground uppercase italic">Vardiya Durumu</h3>
           </div>
-          <p className="text-xs font-bold text-slate-500 tracking-widest">Vardiyalar sistem tarafından yönetilir, üretim takibi iş kartlarından yapılır</p>
+          <p className="text-xs font-bold text-muted-foreground tracking-widest">Vardiyalar sistem tarafından yönetilir, üretim takibi iş kartlarından yapılır</p>
         </div>
         
         <div className="p-4 md:p-8">
@@ -990,7 +990,7 @@ function VardiyaPanel() {
               ))}
             </div>
           ) : makineler.length === 0 ? (
-            <div className="py-12 text-center text-slate-400 italic">Aktif makine bulunamadı.</div>
+            <div className="py-12 text-center text-muted-foreground italic">Aktif makine bulunamadı.</div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {makineler.map((makine) => {
@@ -999,14 +999,14 @@ function VardiyaPanel() {
                 const vardiyaTipiLabel = makine.vardiyaAdi || (makine.vardiyaTipi === "gece" ? "Gece" : "Gündüz");
 
                 return (
-                  <div key={makine.makineId} className={`p-6 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] transition-all flex flex-col justify-between min-h-[var(--panel-appearance-min-h-74016a5f8)] ${isAcik ? 'border-emerald-200 bg-emerald-50/[var(--panel-appearance-color-opacity-aa57740de)]' : 'border-slate-100 bg-white'}`}>
+                  <div key={makine.makineId} className={`p-6 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] transition-all flex flex-col justify-between min-h-[var(--panel-appearance-min-h-74016a5f8)] ${isAcik ? 'border-emerald-200 bg-emerald-50/[var(--panel-appearance-color-opacity-aa57740de)]' : 'border-slate-100 bg-card text-card-foreground'}`}>
                     <div>
                       <div className="flex justify-between items-start mb-2">
                         <span className="px-3 py-1 bg-slate-900 text-white rounded-lg text-xs font-black font-mono shadow-sm">{makine.makineKod}</span>
                         {isAcik && <Badge className="bg-emerald-600 font-bold">{vardiyaTipiLabel} · {baslangicStr}</Badge>}
                       </div>
-                      <div className="text-lg font-black tracking-tight text-slate-800 truncate mb-4">{makine.makineAd}</div>
-                      <p className="text-sm text-slate-500">
+                      <div className="text-lg font-black tracking-tight text-foreground truncate mb-4">{makine.makineAd}</div>
+                      <p className="text-sm text-muted-foreground">
                         {isAcik
                           ? "Vardiya aktif. Üretim kaydını aşağıdaki iş kartlarından yönetin."
                           : "Uygun vardiya saatinde ve çalışma takvimi açıksa sistem otomatik açar."}
@@ -1015,8 +1015,8 @@ function VardiyaPanel() {
 
                     <div className={`flex-1 h-14 rounded-2xl border px-4 text-sm font-medium flex items-center justify-center text-center ${
                       isAcik
-                        ? "border-emerald-200 bg-white text-emerald-700"
-                        : "border-dashed border-slate-300 bg-slate-50 text-slate-500"
+                        ? "border-emerald-200 bg-card text-[color:var(--panel-success-ink)]"
+                        : "border-dashed border-slate-300 bg-slate-50 text-muted-foreground"
                     }`}>
                       {isAcik ? "Otomatik vardiya aktif" : "Otomatik vardiya bekleniyor"}
                     </div>

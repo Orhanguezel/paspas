@@ -287,7 +287,7 @@ export default function GorevlerClient() {
               </TableRow>
             )}
             {!gorevlerQ.isLoading && items.map((item) => (
-              <TableRow key={item.id} className={item.gecikti ? 'bg-red-50/[var(--panel-appearance-color-opacity-f35864389)]' : undefined}>
+              <TableRow key={item.id} className={item.gecikti ? 'bg-[var(--state-danger-soft)] text-[color:var(--panel-danger-soft-ink)]' : undefined}>
                 <TableCell>
                   <div className="space-y-0.5">
                     <button className="text-left font-medium hover:underline" onClick={() => openEdit(item)}>
@@ -375,10 +375,10 @@ function SummaryCard({
   critical?: boolean;
 }) {
   return (
-    <Card className={critical ? 'border-red-200 bg-red-50/[var(--panel-appearance-color-opacity-f35864389)]' : undefined}>
+    <Card className={critical ? 'border-red-200 bg-[var(--state-danger-soft)] text-[color:var(--panel-danger-soft-ink)]' : undefined}>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm">
-          <Icon className={`size-4 ${critical ? 'text-destructive' : 'text-muted-foreground'}`} />
+          <Icon className={`size-4 ${critical ? 'text-[color:var(--panel-danger-soft-ink)]' : 'text-muted-foreground'}`} />
           {title}
         </CardTitle>
       </CardHeader>

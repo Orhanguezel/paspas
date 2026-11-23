@@ -331,7 +331,7 @@ export default function AdminSiteSettingsClient() {
                   <button key={item.value} type="button" onClick={() => setTab(item.value)}
                     className={cn(
                       'flex w-full items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-left transition-colors',
-                      active ? 'border-primary/[var(--panel-appearance-color-opacity-dc934fe30)] bg-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)] text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      active ? 'border-primary/[var(--panel-appearance-color-opacity-dc934fe30)] bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     )}>
                     <item.icon className="size-4 shrink-0" />
                     <span className="min-w-0 flex-1">

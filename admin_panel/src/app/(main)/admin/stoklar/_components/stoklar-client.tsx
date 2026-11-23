@@ -281,7 +281,7 @@ export default function StoklarClient() {
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className={`text-right tabular-nums ${item.rezerveStok > 0 ? "text-amber-600" : ""}`}>
+                    <TableCell className={`text-right tabular-nums ${item.rezerveStok > 0 ? "text-[color:var(--panel-warning-ink)]" : ""}`}>
                       {item.rezerveStok > 0 ? formatAmount(item.rezerveStok) : "—"}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">

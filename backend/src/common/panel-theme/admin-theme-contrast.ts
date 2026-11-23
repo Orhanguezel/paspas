@@ -33,6 +33,67 @@ export function panelContrast(fg: string, bg: string, canvas: string): number | 
   const l1 = luminance(ink), l2 = luminance(surface);
   return (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
 }
+const toHex = (channels: number[]) => '#' + channels.slice(0, 3).map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('');
+
+function readableInk(ink: string, surfaces: string[], minimum = 4.55) {
+  const meets = (ink: string, surfaces: string[]) => surfaces.every(bg => (panelContrast(ink, bg, bg) ?? 0) >= minimum);
+  if (meets(ink, surfaces)) return ink;
+  const rgb = panelColorRgba(ink)!;
+  const target = meets('#000000', surfaces) ? 0
+    : meets('#ffffff', surfaces) ? 1 : null;
+  if (target === null) {
+    if (surfaces.length > 1) return readableInk(ink, surfaces.slice(0, 1), minimum);
+    return (panelContrast('#000000', surfaces[0], surfaces[0]) ?? 0) >= (panelContrast('#ffffff', surfaces[0], surfaces[0]) ?? 0) ? '#000000' : '#ffffff';
+  }
+  let low = 0, high = 1;
+  for (let iteration = 0; iteration < 10; iteration++) {
+    const amount = (low + high) / 2;
+    const candidate = toHex(rgb.map(channel => channel + (target - channel) * amount));
+    if (meets(candidate, surfaces)) high = amount;
+    else low = amount;
+  }
+  return toHex(rgb.map(channel => channel + (target - channel) * high));
+}
+
+export const PANEL_CONTRAST_PAIRS = [
+  ['foreground', 'background'], ['card-foreground', 'card'], ['popover-foreground', 'popover'],
+  ['primary-foreground', 'primary'], ['secondary-foreground', 'secondary'], ['accent-foreground', 'accent'],
+  ['muted-foreground', 'muted'], ['sidebar-foreground', 'sidebar'], ['sidebar-primary-foreground', 'sidebar-primary'],
+  ['sidebar-accent-foreground', 'sidebar-accent'], ['brand-on-gold', 'brand-gold'], ['brand-ink', 'brand-cream'],
+  ['state-on-warning', 'state-warning'], ['state-on-danger', 'state-danger'],
+  ['state-on-success', 'state-success'], ['state-on-info', 'state-info'],
+  ['dashboard-on-action', 'dashboard-action'], ['dashboard-on-quick', 'dashboard-quick'],
+  ['dashboard-on-safety', 'dashboard-safety'], ['dashboard-error-ink', 'dashboard-error-soft'],
+  ['dashboard-company-ink', 'dashboard-company-soft'], ['dashboard-employee-ink', 'dashboard-employee-soft'],
+  ['dashboard-success-ink', 'dashboard-success-soft'], ['dashboard-finance-ink', 'dashboard-finance-soft'],
+  ['dashboard-date-ink', 'dashboard-date-soft'], ['dashboard-status-ink', 'dashboard-status-soft'],
+] as const;
+
+export function compilePanelContrast(colors: PanelTokens['colors'], mode: 'light' | 'dark') {
+  const canvas = toHex(over(panelColorRgba(colors.background)!, mode === 'dark' ? [0, 0, 0, 1] : [1, 1, 1, 1]));
+  const surface = (name: keyof typeof colors) => toHex(over(panelColorRgba(colors[name])!, panelColorRgba(canvas)!));
+  const mainSurfaces = [canvas, surface('card'), surface('popover')];
+  const rgb = panelColorRgba(colors.primary)!;
+  const tints = mainSurfaces.map(bg => toHex(over([rgb[0], rgb[1], rgb[2], rgb[3] * 0.15], panelColorRgba(bg)!)));
+
+  const vars: Record<string, string> = {};
+  for (const [ink, bg] of PANEL_CONTRAST_PAIRS) {
+    const surfaces = ink === 'muted-foreground' ? [surface(bg), ...mainSurfaces, surface('sidebar')] : [surface(bg)];
+    vars['--' + ink] = readableInk(colors[ink], surfaces);
+  }
+  vars['--panel-primary-ink'] = readableInk(colors.primary, [...mainSurfaces, ...tints]);
+  vars['--panel-danger-ink'] = readableInk(colors.destructive, mainSurfaces);
+  vars['--panel-on-destructive'] = readableInk(colors['state-on-danger'], [surface('destructive')]);
+  vars['--panel-control-border'] = readableInk(colors.input, mainSurfaces, 3.05);
+  vars['--panel-focus-ring'] = readableInk(colors.ring, mainSurfaces, 3.05);
+  vars['--panel-sidebar-focus-ring'] = readableInk(colors['sidebar-ring'], [surface('sidebar')], 3.05);
+  for (const role of ['success', 'danger', 'warning', 'info'] as const) {
+    vars['--panel-' + role + '-ink'] = readableInk(colors['state-' + role], mainSurfaces);
+    vars['--panel-' + role + '-soft-ink'] = readableInk(colors['state-' + role], [surface('state-' + role + '-soft')]);
+  }
+  return vars;
+}
+
 export function compilePanelChatPalette(colors: PanelTokens['colors'], mode: 'light' | 'dark') {
   const flatten = (color: string, base: string) => {
     const surface = over(panelColorRgba(color)!, panelColorRgba(base)!);
@@ -61,12 +122,13 @@ export function compilePanelChatPalette(colors: PanelTokens['colors'], mode: 'li
   }
   return vars;
 }
-export const PANEL_CONTRAST_PAIRS = [['foreground', 'background'], ['card-foreground', 'card'], ['popover-foreground', 'popover'], ['primary-foreground', 'primary'], ['sidebar-foreground', 'sidebar'], ['state-on-warning','state-warning'], ['state-on-danger','state-danger'], ['state-on-success','state-success'], ['state-on-info','state-info']] as const;
 export function panelContrastWarnings(theme: PanelDefinition) {
   const warnings: { mode: string; foreground: string; background: string; ratio: number | null }[] = [];
   for (const [mode, tokens] of Object.entries(theme.modes)) {
+    const backdrop = mode === 'dark' ? [0, 0, 0, 1] as Rgba : [1, 1, 1, 1] as Rgba;
+    const canvas = panelColorRgba(tokens.colors.background);
     for (const [fg, bg] of PANEL_CONTRAST_PAIRS) {
-      const ratio = panelContrast(tokens.colors[fg], tokens.colors[bg], tokens.colors.background);
+      const ratio = canvas && panelContrast(tokens.colors[fg], tokens.colors[bg], toHex(over(canvas, backdrop)));
       if (ratio === null || ratio < 4.5) warnings.push({ mode, foreground: fg, background: bg, ratio });
     }
   }

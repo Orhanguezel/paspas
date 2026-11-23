@@ -295,10 +295,10 @@ function InfoCard({
   danger?: boolean;
 }) {
   return (
-    <Card className={danger ? 'border-amber-200 bg-amber-50/[var(--panel-appearance-color-opacity-28fdae8de)]' : undefined}>
+    <Card className={danger ? 'border-[var(--state-warning-border)] bg-[var(--state-warning-soft)] text-[color:var(--panel-warning-soft-ink)]' : undefined}>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm">
-          <Icon className={`size-4 ${danger ? 'text-amber-700' : 'text-muted-foreground'}`} />
+          <Icon className={`size-4 ${danger ? 'text-[color:var(--panel-warning-soft-ink)]' : 'text-muted-foreground'}`} />
           {title}
         </CardTitle>
       </CardHeader>

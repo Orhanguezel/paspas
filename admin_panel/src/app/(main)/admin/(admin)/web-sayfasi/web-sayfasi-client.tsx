@@ -47,15 +47,15 @@ type Field = { key: string; label: string; kind?: FieldKind; section?: EditorSec
 type Row = Record<string, unknown>;
 
 const tabs = [
-  { key: 'products', label: 'Ürünler', icon: ShoppingBag, tone: 'text-orange-700 bg-orange-50 border-orange-200' },
-  { key: 'pages', label: 'Sayfalar', icon: FileText, tone: 'text-blue-700 bg-blue-50 border-blue-200' },
-  { key: 'page-content', label: 'Sayfa İçerikleri', icon: FileJson2, tone: 'text-indigo-700 bg-indigo-50 border-indigo-200' },
-  { key: 'articles', label: 'Blog', icon: Newspaper, tone: 'text-violet-700 bg-violet-50 border-violet-200' },
-  { key: 'menu', label: 'Menü', icon: MenuIcon, tone: 'text-cyan-700 bg-cyan-50 border-cyan-200' },
-  { key: 'texts', label: 'Sabit Yazılar', icon: Languages, tone: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-  { key: 'theme', label: 'Tema', icon: Palette, tone: 'text-pink-700 bg-pink-50 border-pink-200' },
-  { key: 'home-sections', label: 'Ana Sayfa Bölümleri', icon: Home, tone: 'text-amber-700 bg-amber-50 border-amber-200' },
-  { key: 'files', label: 'Web Dosyaları', icon: FolderOpen, tone: 'text-slate-700 bg-slate-50 border-slate-200' },
+  { key: 'products', label: 'Ürünler', icon: ShoppingBag },
+  { key: 'pages', label: 'Sayfalar', icon: FileText },
+  { key: 'page-content', label: 'Sayfa İçerikleri', icon: FileJson2 },
+  { key: 'articles', label: 'Blog', icon: Newspaper },
+  { key: 'menu', label: 'Menü', icon: MenuIcon },
+  { key: 'texts', label: 'Sabit Yazılar', icon: Languages },
+  { key: 'theme', label: 'Tema', icon: Palette },
+  { key: 'home-sections', label: 'Ana Sayfa Bölümleri', icon: Home },
+  { key: 'files', label: 'Web Dosyaları', icon: FolderOpen },
 ] as const;
 
 // Canlı promats web sitesi — yalnızca ana (landing) sayfada anasayfa önizlemesi gösterilir.
@@ -514,9 +514,9 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
               <TabsTrigger
                 key={item.key}
                 value={item.key}
-                className={`h-auto min-h-20 flex-col gap-2 rounded-xl border px-3 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md data-[state=active]:ring-[length:var(--panel-appearance-ring-747614001)] data-[state=active]:ring-primary/[var(--panel-appearance-color-opacity-aa57740de)] data-[state=active]:shadow-md ${item.tone}`}
+                className={`h-auto min-h-20 flex-col gap-2 rounded-xl border px-3 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md data-[state=active]:ring-[length:var(--panel-appearance-ring-747614001)] data-[state=active]:ring-primary/[var(--panel-appearance-color-opacity-aa57740de)] data-[state=active]:shadow-md bg-card text-card-foreground border-border data-[state=active]:bg-accent data-[state=active]:text-accent-foreground`}
               >
-                <span className="flex size-9 items-center justify-center rounded-lg bg-white/[var(--panel-appearance-color-opacity-f39dda099)] shadow-sm">
+                <span className="flex size-9 items-center justify-center rounded-lg shadow-sm">
                   <Icon className="size-5" />
                 </span>
                 <span className="text-center text-xs font-semibold leading-tight">{item.label}</span>

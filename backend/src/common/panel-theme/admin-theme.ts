@@ -3,7 +3,7 @@ import { appearanceVariables, panelAppearanceDefaults, parseAppearance, type App
 import { emptyPanelDesign, parsePanelDesign, compilePanelDesign, panelDesignValue, type PanelDesign } from './admin-theme-design';
 import { panelColorValid } from './admin-theme-colors';
 export { panelColorValid } from './admin-theme-colors';
-import { compilePanelChatPalette, panelColorRgba, panelContrast } from './admin-theme-contrast';
+import { compilePanelChatPalette, compilePanelContrast, panelColorRgba, panelContrast } from './admin-theme-contrast';
 import { PANEL_DECORATION_DEFAULTS, panelDecorationRoles } from './admin-theme-decorations';
 import { LEGACY_PANEL_PRESETS } from './admin-theme-presets';
 import { createFolioTheme } from './admin-theme-folio';
@@ -155,16 +155,16 @@ export function resolvePanelTheme(catalog: PanelCatalog, preference: PanelPrefer
 export function compilePanelTheme(theme: PanelDefinition, mode: 'light' | 'dark'): Record<string, string> {
   const tokens = theme.modes[mode] ?? theme.modes.light;
   const vars = Object.fromEntries(PANEL_COLOR_KEYS.map(k => ['--' + k, tokens.colors[k]]));
-  Object.assign(vars, compilePanelChatPalette(tokens.colors, mode));
+  Object.assign(vars, compilePanelContrast(tokens.colors, mode), compilePanelChatPalette(tokens.colors, mode));
   for (const [key, role] of Object.entries({
     canvas: 'background', surface: 'card', ink: 'foreground', muted: 'muted-foreground',
     border: 'border', tint: 'accent', accent: 'primary', 'on-accent': 'primary-foreground',
-  })) vars['--panel-workspace-' + key] = tokens.colors[role as PanelColorKey];
+  })) vars['--panel-workspace-' + key] = vars['--' + role];
   const appearance = {
     ...appearanceVariables('panel', theme.appearance?.light),
     ...(mode === 'dark' ? appearanceVariables('panel', theme.appearance?.dark) : {}),
   };
-  if (theme.id !== 'default' || mode === 'dark') vars['--panel-text-dim'] = tokens.colors['muted-foreground'];
+  if (theme.id !== 'default' || mode === 'dark') vars['--panel-text-dim'] = vars['--muted-foreground'];
   for (const [key, value] of Object.entries(tokens.shadows)) vars[key === 'default' ? '--shadow' : '--shadow-' + key] = value;
   vars['--panel-wallpaper'] = theme.desktop.wallpaper === 'prism' ? 'url("/panel-themes/prism/wallpaper.webp")' : 'none';
   const card = panelColorRgba(tokens.colors.card)!, action = panelColorRgba(tokens.colors.primary)!, opacity = theme.desktop.glassOpacity / 100;
@@ -189,6 +189,16 @@ export function compilePanelTheme(theme: PanelDefinition, mode: 'light' | 'dark'
     }
   }
   Object.assign(vars, appearance);
+  const sidebar = panelColorRgba(vars['--sidebar'])!;
+  const sidebarAccent = panelColorRgba(vars['--sidebar-accent'])!;
+  const configuredOpacity = appearance['--panel-appearance-color-opacity-f35864389'] ?? panelAppearanceDefaults['color-opacity-f35864389'];
+  const numericOpacity = Number.parseFloat(configuredOpacity) / (configuredOpacity.endsWith('%') ? 100 : 1);
+  const groupOpacity = Number.isFinite(numericOpacity) ? Math.min(1, Math.max(0, numericOpacity)) : 1;
+  const groupSurface = '#' + sidebar.slice(0, 3).map((channel, i) =>
+    Math.round((channel + (sidebarAccent[i] - channel) * groupOpacity * sidebarAccent[3]) * 255).toString(16).padStart(2, '0'),
+  ).join('');
+  vars['--panel-sidebar-group-ink'] = [vars['--sidebar-foreground'], vars['--sidebar-accent-foreground'], '#000000', '#ffffff']
+    .find(color => (panelContrast(color, groupSurface, groupSurface) ?? 0) >= 4.55) ?? '#000000';
   vars['--panel-effective-h1'] = t.headingSize ? t.headingSize + 'px' : vars['--panel-type-h1'];
   vars['--panel-effective-row'] = (l.rowHeight || 44) + 'px';
   vars['--panel-effective-control'] = l.controlHeight ? l.controlHeight + 'px' : 'auto';

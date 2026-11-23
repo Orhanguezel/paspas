@@ -21,6 +21,7 @@ import {
   type PanelCatalog, type PanelDefinition, type PanelTokens,
 } from '@panel-theme/admin-theme';
 import { PANEL_DESIGN_FIELDS, panelDesignValue, type DesignField, type DesignGroup, type DesignValue } from '@panel-theme/admin-theme-design';
+import { panelContrastWarnings } from '@panel-theme/admin-theme-contrast';
 import { PANEL_SHELL_DEFAULTS, PANEL_SHELL_OPTIONS } from '@panel-theme/panel-shell';
 import { IconGallery } from './icon-gallery';
 import { ThemePreview } from './theme-preview';
@@ -129,6 +130,7 @@ export function ThemeEditor() {
   const defaultOptions = Object.fromEntries(activeThemes.map((theme) => [theme.id, theme.name]));
   const savedTheme = catalog.themes[selected.id];
   const validTheme = parsePanelDefinition(selected);
+  const contrastWarnings = section === 'colors' && validTheme ? panelContrastWarnings(validTheme).filter(warning => warning.mode === mode) : [];
 
   useEffect(() => () => setPreview(null), [setPreview]);
 
@@ -310,7 +312,18 @@ export function ThemeEditor() {
             </>,
           )}</TabsContent>
 
-          <TabsContent value="colors">{editable(
+          <TabsContent value="colors" className="space-y-4">
+            {contrastWarnings.length > 0 && (
+              <details className="space-y-2 rounded-md border p-3 text-sm">
+                <summary className="cursor-pointer font-medium">{contrastWarnings.length} renk eşleşmesinde kontrast ayarı uygulanıyor</summary>
+                <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+                  {contrastWarnings.map(({ foreground, background, ratio }) => (
+                    <li key={foreground}>{foreground} / {background}{ratio === null ? '' : ' · ' + ratio.toFixed(2).replace('.', ',') + ':1'}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {editable(
             <Fields>{PANEL_COLOR_KEYS.map((key) => (
               <label className="grid min-w-0 gap-1.5 text-sm" key={key}>{key}
                 <span className="flex items-center gap-2">

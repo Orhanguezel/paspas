@@ -48,7 +48,7 @@ export const ResourcesHeader: React.FC<ResourcesHeaderProps> = ({
           <div style={{ minWidth: 0, flex: 2 }}>
             <div className="mb-2">
               <h5 className="mb-0 small fw-semibold">Kaynaklar</h5>
-              <div className="text-muted small">Kaynakları filtrele ve yönet.</div>
+              <div className="text-muted-foreground small">Kaynakları filtrele ve yönet.</div>
             </div>
 
             <div className="row g-2 align-items-end">
@@ -146,7 +146,7 @@ export const ResourcesHeader: React.FC<ResourcesHeaderProps> = ({
               ) : null}
             </div>
 
-            <div className="text-muted small">
+            <div className="text-muted-foreground small">
               {loading ? <span className="badge bg-secondary">Yükleniyor...</span> : null}
             </div>
           </div>

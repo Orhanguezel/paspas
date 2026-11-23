@@ -111,10 +111,10 @@ function diffDaysFromToday(value: string | null | undefined) {
 }
 
 function planColorClass(days: number) {
-  if (days <= 2) return 'border-l-red-500 bg-red-50/[var(--panel-appearance-color-opacity-28fdae8de)]';
-  if (days <= 5) return 'border-l-orange-500 bg-orange-50/[var(--panel-appearance-color-opacity-28fdae8de)]';
-  if (days <= 10) return 'border-l-yellow-500 bg-yellow-50/[var(--panel-appearance-color-opacity-28fdae8de)]';
-  return 'border-l-emerald-500 bg-emerald-50/[var(--panel-appearance-color-opacity-28fdae8de)]';
+  if (days <= 2) return 'border-l-[var(--state-danger)]';
+  if (days <= 5) return 'border-l-[var(--state-warning)]';
+  if (days <= 10) return 'border-l-[var(--state-info)]';
+  return 'border-l-[var(--state-success)]';
 }
 
 function planBadgeClass(days: number) {

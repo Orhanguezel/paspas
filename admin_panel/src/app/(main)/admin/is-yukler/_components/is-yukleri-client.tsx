@@ -278,7 +278,7 @@ function MakineGrubuPanel({
   return (
     <div className="rounded-lg border">
       <div className="flex items-center gap-2 border-b bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-1">
-        <span className="font-mono text-sm font-bold text-slate-800">{group.makineKod}</span>
+        <span className="font-mono text-sm font-bold text-foreground">{group.makineKod}</span>
         <span className="text-sm font-medium">{group.makineAd}</span>
         <div className="ml-auto grid min-w-[var(--panel-appearance-min-w-99699e25e)] grid-cols-[40px_44px_100px_100px] items-center justify-between gap-3 text-xs max-sm:min-w-0 max-sm:grid-cols-2">
           <div className="text-center">
@@ -287,7 +287,7 @@ function MakineGrubuPanel({
           </div>
           <div className="text-center">
             <div className="text-muted-foreground">Aktif</div>
-            <div className="font-semibold tabular-nums text-emerald-600">{calisanSayisi}</div>
+            <div className="font-semibold tabular-nums text-[color:var(--panel-success-ink)]">{calisanSayisi}</div>
           </div>
           <div className="text-center">
             <div className="text-muted-foreground">Net kalan süre</div>
@@ -509,7 +509,7 @@ export default function IsYukleriClient() {
           <span>·</span>
           <span>{summary.totalJobs} iş</span>
           <span>·</span>
-          <span className="text-emerald-600">{summary.activeJobs} aktif</span>
+          <span className="text-[color:var(--panel-success-ink)]">{summary.activeJobs} aktif</span>
         </div>
 
         <div className="ml-auto flex items-center gap-2">

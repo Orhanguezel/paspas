@@ -455,3 +455,43 @@ html:not([data-panel-template="desktop"]) [data-admin-frame] {
   border-radius: var(--radius);
   outline: var(--panel-border-normal) solid var(--border);
 }
+
+/* Text painted with an action colour has a separate ink from the action surface. */
+html[data-panel-theme] :is(.text-primary, .hover\:text-primary:hover) {
+  color: var(--panel-primary-ink);
+}
+html[data-panel-theme] :is(.text-destructive, .hover\:text-destructive:hover) {
+  color: var(--panel-danger-ink);
+}
+html[data-panel-theme] :is(input, textarea)::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+html[data-panel-theme] :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="textarea"]).border-input {
+  border-color: var(--panel-control-border);
+}
+html[data-panel-theme] :is(
+  [data-slot="button"], [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"],
+  [data-slot="tabs-trigger"], [data-slot="dropdown-menu-item"], [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]
+):focus-visible {
+  outline: var(--panel-border-thick) solid var(--panel-focus-ring);
+  outline-offset: calc(var(--panel-border-thick) * -1);
+}
+html[data-panel-theme] :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]):focus-visible {
+  outline-color: var(--panel-sidebar-focus-ring);
+}
+html[data-panel-theme] :is([data-slot="button"], [data-slot="badge"]).bg-primary:hover {
+  background-color: var(--primary);
+  box-shadow: inset 0 0 0 var(--panel-border-normal) currentColor;
+}
+html[data-panel-theme] :is([data-slot="button"], [data-slot="badge"]).bg-destructive:hover {
+  background-color: var(--destructive);
+  box-shadow: inset 0 0 0 var(--panel-border-normal) currentColor;
+}
+
+html[data-panel-theme] :is(
+  [data-slot="button"].bg-primary, [data-slot="button"].bg-destructive,
+  [data-sidebar="menu-button"][data-active="true"], [data-sidebar="menu-sub-button"][data-active="true"]
+):focus-visible {
+  outline-color: currentColor;
+}
