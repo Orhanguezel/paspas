@@ -16,7 +16,8 @@ const builtins = createPanelCatalog();
 
 function usePanelState() {
   const { currentData: status } = useStatusQuery();
-  const account = normalizeMeFromStatus(status)?.id ?? '';
+  const identity = normalizeMeFromStatus(status);
+  const account = identity?.id ?? '';
   const query = panelThemeApi.usePanelCatalogQuery(account, {
     skip: !account, pollingInterval: 30_000, refetchOnFocus: true, refetchOnReconnect: true,
   });
@@ -41,7 +42,8 @@ function usePanelState() {
     return () => media.removeEventListener('change', sync);
   }, []);
 
-  const resolved = resolvePanelTheme(catalog, preview ? { ...preference, mode: preview.mode } : preference, systemDark, preview?.theme);
+  const accountTheme = resolvePanelTheme(catalog, preference, systemDark);
+  const resolved = preview ? resolvePanelTheme(catalog, { ...preference, mode: preview.mode }, systemDark, preview.theme) : accountTheme;
   const loading = query.isLoading || personal.isLoading;
   const error = query.isError || personal.isError;
   const activeTheme = resolved.theme;
@@ -97,7 +99,13 @@ function usePanelState() {
     }
   }
 
-  return { account, catalog, preference, resolved, preview, setPreview, loading, error, select, saving: saving.isLoading, refresh: query.refetch };
+  function selectTheme(themeId: string | null) {
+    const theme = catalog.themes[themeId ?? catalog.defaultThemeId];
+    if (!theme || theme.archived) return;
+    return select({ ...preference, themeId: theme.id, followDefault: themeId === null, mode: theme.defaultMode });
+  }
+
+  return { account, canManage: identity?.isAdmin === true, accountTheme, catalog, preference, resolved, preview, setPreview, loading, error, select, selectTheme, saving: saving.isLoading, refresh: query.refetch };
 }
 
 const Context = createContext<ReturnType<typeof usePanelState> | null>(null);

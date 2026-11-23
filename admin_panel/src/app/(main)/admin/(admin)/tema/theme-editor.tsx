@@ -1,11 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowUpRight, Check, ChevronDown, Copy, Eye, EyeOff, History, Moon, Settings2, Sun } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+import { availablePanelThemes, initialPreviewMode, themeModeLabels as modes } from '@/lib/panel-theme/picker';
+import { ThemePreview } from './theme-preview';
 import { usePanelTheme } from '@/lib/panel-theme/provider';
 import { AppearanceFields } from '@/lib/panel-theme/appearance-fields';
 import { panelAppearanceDefaults } from '@panel-theme/appearance';
@@ -25,7 +28,6 @@ const groupNames = {
   charts: 'Grafikler',
   extensions: 'Ek roller',
 };
-const modes = { light: 'Açık', dark: 'Koyu', system: 'Cihaz tercihi' } as const;
 const templates = { standard: 'Yan menü', top: 'Üst menü', desktop: 'Prizma masaüstü' };
 const fonts = { inherit: 'Panel varsayılanı', inter: 'Inter', roboto: 'Roboto', poppins: 'Poppins', geist: 'Geist', geistMono: 'Geist Mono', jakarta: 'Plus Jakarta Sans', nunito: 'Nunito', gabriela: 'Gabriela', outfit: 'Outfit', manrope: 'Manrope', dmSans: 'DM Sans', greatVibes: 'Great Vibes' };
 
@@ -71,23 +73,36 @@ function DesignInput({ field, value, change }: { field: DesignField; value: Desi
 
 export function ThemeEditor() {
   const state = usePanelTheme();
-  const { account, catalog, error, preference, resolved, saving, select, setPreview } = state;
+  const { account, accountTheme, catalog, error, saving, selectTheme, setPreview } = state;
   const { data: versions, refetch: refreshHistory } = panelThemeApi.usePanelThemeHistoryQuery(account, { skip: !account });
   const [save, savingCatalog] = panelThemeApi.useSavePanelCatalogMutation();
   const [restore, restoring] = panelThemeApi.useRestorePanelCatalogMutation();
   const [editing, setEditing] = useState<{ revision: string; theme: PanelDefinition } | null>(null);
-  const [previewMode, setPreviewMode] = useState<'light' | 'dark'>('light');
+  const [selection, setSelection] = useState<string | null>(null);
+  const [chosenMode, setPreviewMode] = useState<'light' | 'dark' | null>(null);
+  const inspectorRef = useRef<HTMLElement>(null);
+  const settingsRef = useRef<HTMLDetailsElement>(null);
   const [message, setMessage] = useState('');
   const [restoreId, setRestoreId] = useState('');
-  const available = Object.values(catalog.themes).filter((theme) => !theme.archived);
-  const themeOptions = Object.fromEntries(available.map((theme) => [theme.id, theme.name]));
-  const selected = editing?.theme ?? catalog.themes[catalog.defaultThemeId];
+  const available = availablePanelThemes(catalog);
+  const selected = editing?.theme ?? available.find((theme) => theme.id === selection) ?? accountTheme.theme;
+  const previewMode = chosenMode ?? initialPreviewMode(selected);
   const tokens = selected.modes[previewMode] ?? selected.modes.light;
+  const isSaved = !!catalog.themes[selected.id];
+  const isPersonal = accountTheme.theme.id === selected.id;
   const isBuiltIn = selected.id === PASPAS_CURRENT_THEME;
   const busy = savingCatalog.isLoading || restoring.isLoading;
   const revisionChanged = editing !== null && editing.revision !== catalog.revision;
 
   useEffect(() => () => setPreview(null), [setPreview]);
+
+  function openSettings() {
+    const settings = settingsRef.current;
+    if (!settings) return;
+    settings.open = true;
+    settings.scrollIntoView({ block: 'start' });
+    settings.querySelector('summary')?.focus({ preventScroll: true });
+  }
 
   function edit(theme: PanelDefinition) {
     setEditing({ revision: editing?.revision ?? catalog.revision, theme });
@@ -95,10 +110,16 @@ export function ThemeEditor() {
   }
 
   function changeTheme(id: string) {
-    setEditing({ revision: catalog.revision, theme: catalog.themes[id] });
+    setEditing(null);
+    setSelection(id);
     setPreview(null);
-    setPreviewMode('light');
+    setPreviewMode(null);
     setMessage('');
+    const inspector = inspectorRef.current;
+    if (inspector && inspector.getBoundingClientRect().top >= window.innerHeight) {
+      inspector.scrollIntoView({ block: 'start' });
+      inspector.focus({ preventScroll: true });
+    }
   }
 
   async function apply(asDefault: boolean) {
@@ -112,7 +133,8 @@ export function ThemeEditor() {
       const next = { ...catalog, defaultThemeId: asDefault ? selected.id : catalog.defaultThemeId, themes: { ...catalog.themes, [selected.id]: validated } };
       const result = await save({ catalog: next, operationId: crypto.randomUUID() }).unwrap();
       await Promise.all([state.refresh().unwrap(), refreshHistory().unwrap()]);
-      setEditing({ revision: result.catalog.revision, theme: result.catalog.themes[selected.id] });
+      setSelection(result.catalog.themes[selected.id].id);
+      setEditing(null);
       setPreview(null);
       setMessage('Tema kataloğu kaydedildi.');
     } catch {
@@ -126,6 +148,8 @@ export function ThemeEditor() {
       await restore({ revision: restoreId, expectedRevision: catalog.revision, operationId: crypto.randomUUID() }).unwrap();
       await Promise.all([state.refresh().unwrap(), refreshHistory().unwrap()]);
       setEditing(null);
+      setSelection(null);
+      setPreviewMode(null);
       setPreview(null);
       setRestoreId('');
       setMessage('Seçilen sürüm yeni bir kayıt olarak geri alındı.');
@@ -135,45 +159,99 @@ export function ThemeEditor() {
   }
 
   return (
-    <section className="mx-auto grid min-w-0 gap-4" aria-labelledby="theme-title">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 id="theme-title" className="text-2xl font-semibold">Tema Yönetimi</h1>
-        <Button asChild variant="outline"><Link href="/admin/web-sayfasi">Promats web ayarları</Link></Button>
+    <section className="mx-auto grid w-full max-w-screen-2xl min-w-0 gap-6" aria-labelledby="theme-title">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-4">
+        <div className="min-w-0 space-y-1">
+          <h1 id="theme-title" className="text-3xl font-semibold tracking-tight">Tema Yönetimi</h1>
+          <p className="text-sm text-muted-foreground">Panel görünümünü seçin, önizleyin veya düzenleyin.</p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link href="/admin/web-sayfasi">Promats web ayarları <ArrowUpRight aria-hidden /></Link>
+        </Button>
       </div>
       {error && <p role="alert" className="text-destructive">Tema kataloğu yüklenemedi.</p>}
-      <Card>
-        <CardHeader><CardTitle>Hesap görünümü</CardTitle></CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
-          <Options label="Hesap teması" value={preference.followDefault ? 'workspace' : resolved.theme.id} options={{ workspace: `Panel varsayılanı · ${catalog.themes[catalog.defaultThemeId].name}`, ...themeOptions }} disabled={saving || error} change={(id) => {
-            const next = id === 'workspace' ? catalog.themes[catalog.defaultThemeId] : catalog.themes[id];
-            void select({ ...preference, themeId: next.id, followDefault: id === 'workspace', mode: next.defaultMode });
-          }} />
-          <Options<PanelMode> label="Hesap renk modu" value={preference.mode} options={resolved.theme.modes.dark ? modes : { light: 'Açık' }} disabled={saving || error} change={(mode) => void select({ ...preference, mode })} />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader><CardTitle>Tema kataloğu</CardTitle></CardHeader>
-        <CardContent className="grid gap-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Options label="Düzenlenecek tema" value={catalog.themes[selected.id] ? selected.id : ''} options={catalog.themes[selected.id] ? themeOptions : { '': 'Yeni kopya', ...themeOptions }} change={changeTheme} />
-            <Options label="Önizleme modu" value={previewMode} options={selected.modes.dark ? { light: 'Açık', dark: 'Koyu' } : { light: 'Açık' } as const} change={(mode) => { setPreviewMode(mode); if (state.preview) setPreview({ theme: selected, mode }); }} />
+
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-3">
+        <section aria-labelledby="theme-catalog-title" className="min-w-0 space-y-3 lg:col-span-2">
+          <h2 id="theme-catalog-title" className="text-lg font-semibold tracking-tight">Tema kataloğu</h2>
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+            {available.map((theme) => {
+              const active = theme.id === accountTheme.theme.id;
+              const highlighted = theme.id === selected.id;
+              return (
+                <button key={theme.id} type="button" aria-pressed={highlighted} onClick={() => changeTheme(theme.id)}
+                  className={cn(
+                    'flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-2 text-left text-card-foreground transition-colors hover:border-ring focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-ring focus-visible:outline-none sm:p-3',
+                    highlighted && 'border-ring ring-[length:var(--panel-appearance-ring-93e20626b)] ring-ring',
+                  )}>
+                  <ThemePreview theme={theme} mode={initialPreviewMode(theme)} />
+                  <span className="flex min-w-0 items-start justify-between gap-2 px-1 text-sm font-semibold">
+                    <span className="min-w-0 break-words">{theme.name}</span>
+                    {active && <Check className="size-4 shrink-0 text-foreground" aria-label="Hesapta etkin" />}
+                  </span>
+                  {theme.id === catalog.defaultThemeId && <span className="px-1 text-xs text-muted-foreground">Panel varsayılanı</span>}
+                </button>
+              );
+            })}
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" disabled={error} onClick={() => {
-              const id = 'tema-' + crypto.randomUUID();
-              edit({ ...structuredClone(selected), id, name: selected.name.slice(0, 40) + ' · Kopya ' + id.slice(5, 11) });
-            }}>Kopyala</Button>
+        </section>
+
+        <section ref={inspectorRef} tabIndex={-1} aria-labelledby="theme-inspector-title"
+          className="min-w-0 scroll-mt-6 space-y-4 rounded-xl border bg-card p-4 text-card-foreground outline-none sm:p-5 lg:sticky lg:top-4">
+          <div className="space-y-1">
+            <h2 id="theme-inspector-title" className="break-words text-xl font-semibold tracking-tight">{selected.name}</h2>
+            {isPersonal && isSaved && <p className="text-sm text-muted-foreground">Hesabınızda etkin</p>}
+          </div>
+          <ThemePreview theme={selected} mode={previewMode} large />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-medium">Önizleme modu</span>
+            <div role="group" aria-label="Önizleme modu" className="flex gap-1 rounded-lg border bg-background p-1">
+              {(['light', 'dark'] as const).filter((mode) => selected.modes[mode]).map((mode) => {
+                const Icon = mode === 'light' ? Sun : Moon;
+                return (
+                  <Button key={mode} type="button" size="sm" variant={mode === previewMode ? 'secondary' : 'ghost'} aria-pressed={mode === previewMode} onClick={() => {
+                    setPreviewMode(mode);
+                    if (state.preview && parsePanelDefinition(selected)) setPreview({ theme: selected, mode });
+                  }}><Icon aria-hidden />{modes[mode]}</Button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="grid gap-2">
+            {isSaved && !isPersonal && <Button disabled={saving || error} onClick={() => void selectTheme(selected.id)}>Hesabımda kullan</Button>}
             <Button variant="outline" onClick={() => {
               if (state.preview) setPreview(null);
               else if (parsePanelDefinition(selected)) setPreview({ theme: selected, mode: previewMode });
               else setMessage('Önizleme için tema alanlarını düzeltin.');
-            }}>{state.preview ? 'Önizlemeyi kapat' : 'Önizle'}</Button>
-            <Button disabled={busy || error || isBuiltIn || !editing || revisionChanged} onClick={() => void apply(false)}>Temayı kaydet</Button>
-            <Button variant="secondary" disabled={busy || error || selected.id === catalog.defaultThemeId || revisionChanged} onClick={() => void apply(true)}>Panel varsayılanı yap</Button>
+            }}>{state.preview ? <EyeOff aria-hidden /> : <Eye aria-hidden />}{state.preview ? 'Önizlemeyi kapat' : 'Panelde önizle'}</Button>
           </div>
-          {isBuiltIn && <p className="text-sm text-muted-foreground">Paspas Mevcut başlangıç görünümünü korur. Düzenlemek için kopyalayın.</p>}
-          {!isBuiltIn && (
-            <>
+          <div className="flex flex-wrap gap-2 border-t pt-3">
+            <Button size="sm" variant="ghost" disabled={error} onClick={() => {
+              const id = 'tema-' + crypto.randomUUID();
+              edit({ ...structuredClone(selected), id, name: selected.name.slice(0, 40) + ' · Kopya ' + id.slice(5, 11) });
+              requestAnimationFrame(openSettings);
+            }}><Copy aria-hidden />Kopyala</Button>
+            {!isBuiltIn && (
+              <Button size="sm" variant="ghost" onClick={openSettings}><Settings2 aria-hidden />Ayarları düzenle</Button>
+            )}
+            {selected.id !== catalog.defaultThemeId && isSaved && (
+              <Button size="sm" variant="ghost" disabled={busy || error || revisionChanged} onClick={() => void apply(true)}>Panel varsayılanı yap</Button>
+            )}
+            {editing && !isBuiltIn && (
+              <Button size="sm" disabled={busy || error || revisionChanged} onClick={() => void apply(false)}>Temayı kaydet</Button>
+            )}
+          </div>
+          {isBuiltIn && <p className="text-xs text-muted-foreground">Bu temayı düzenlemek için bir kopya oluşturun.</p>}
+          {message && <p className="text-sm" role="status">{message}</p>}
+        </section>
+      </div>
+
+      {!isBuiltIn && (
+        <details ref={settingsRef} className="group scroll-mt-6 rounded-xl border bg-card p-4 text-card-foreground sm:p-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold">
+            Tema ayarları <ChevronDown className="size-4 group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="mt-4 space-y-3">
               <Details label="Tema ve yazı ailesi">
                 <label className="grid gap-1 text-sm">Tema adı<Input maxLength={60} value={selected.name} onChange={(event) => edit({ ...selected, name: event.target.value })} /></label>
                 <Options label="Yazı ailesi" value={selected.typography.font} options={Object.fromEntries(PANEL_FONT_IDS.map((id) => [id, fonts[id]])) as typeof fonts} change={(font) => edit({ ...selected, typography: { ...selected.typography, font } })} />
@@ -223,21 +301,29 @@ export function ThemeEditor() {
                   ))}
                 </Details>
               ))}
-            </>
-          )}
-          <p className="text-sm text-muted-foreground" role="status">{message}</p>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader><CardTitle>Sürüm geçmişi</CardTitle></CardHeader>
-        <CardContent className="flex flex-wrap items-end gap-3">
+            {editing && (
+              <div className="flex flex-wrap items-center justify-end gap-3 border-t pt-3">
+                {message && <p className="text-sm text-muted-foreground">{message}</p>}
+                <Button disabled={busy || error || revisionChanged} onClick={() => void apply(false)}>Temayı kaydet</Button>
+              </div>
+            )}
+          </div>
+        </details>
+      )}
+
+      <details className="group rounded-xl border bg-card p-4 text-card-foreground sm:p-5">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold">
+          <span className="flex items-center gap-2"><History className="size-4" aria-hidden />Sürüm geçmişi</span>
+          <ChevronDown className="size-4 group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="mt-4 flex flex-wrap items-end gap-3">
           <Options label="Geri yüklenecek sürüm" value={restoreId} options={{
             '': 'Sürüm seçin',
             ...Object.fromEntries((versions?.revisions ?? []).map((item) => [item.revision, item.revision === INITIAL_PANEL_REVISION ? 'Başlangıç kataloğu' : `${item.revision.slice(0, 8)} · ${item.operation === 'restore' ? 'Geri alma' : 'Kayıt'}`])),
           }} change={setRestoreId} />
           <Button variant="outline" disabled={!restoreId || restoreId === catalog.revision || busy || error} onClick={() => void restoreRevision()}>Sürümü geri yükle</Button>
-        </CardContent>
-      </Card>
+        </div>
+      </details>
     </section>
   );
 }
