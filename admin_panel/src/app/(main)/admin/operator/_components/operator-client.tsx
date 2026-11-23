@@ -105,7 +105,7 @@ function progressTarget(job: MakineKuyruguDetayDto): number {
 
 function PreviousTotalsCard({ job, hint }: { job: MakineKuyruguDetayDto; hint?: string }) {
   return (
-    <div className="rounded-xl border bg-slate-50 p-4 text-sm">
+    <div className="rounded-xl border bg-muted p-4 text-sm">
       <div className="text-xs font-bold uppercase text-muted-foreground">Şu ana kadar</div>
       <div className="mt-2 grid grid-cols-2 gap-3">
         <div className="rounded-lg bg-card text-card-foreground p-3 shadow-sm">
@@ -974,7 +974,7 @@ function VardiyaPanel() {
   return (
     <>
       <div className="bg-card text-card-foreground rounded-3xl border border-slate-200 shadow-xl overflow-hidden mb-10">
-        <div className="bg-slate-50 border-b px-8 py-4 flex items-center justify-between">
+        <div className="bg-muted border-b px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="size-3 rounded-full bg-emerald-500" />
              <h3 className="text-lg font-black tracking-tight text-foreground uppercase italic">Vardiya Durumu</h3>
@@ -1016,7 +1016,7 @@ function VardiyaPanel() {
                     <div className={`flex-1 h-14 rounded-2xl border px-4 text-sm font-medium flex items-center justify-center text-center ${
                       isAcik
                         ? "border-emerald-200 bg-card text-[color:var(--panel-success-ink)]"
-                        : "border-dashed border-slate-300 bg-slate-50 text-muted-foreground"
+                        : "border-dashed border-slate-300 bg-muted text-muted-foreground"
                     }`}>
                       {isAcik ? "Otomatik vardiya aktif" : "Otomatik vardiya bekleniyor"}
                     </div>

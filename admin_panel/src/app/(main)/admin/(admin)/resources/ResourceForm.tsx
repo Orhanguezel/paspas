@@ -106,7 +106,7 @@ export const ResourceForm: React.FC<ResourceFormProps> = ({
                     <h5 className="mb-1 small fw-semibold text-truncate">
                       {mode === 'create' ? 'Yeni Kaynak' : 'Kaynak Düzenle'}
                     </h5>
-                    <div className="text-muted small text-truncate">
+                    <div className="text-muted-foreground small text-truncate">
                       Kaynak adı, tipi ve aktiflik durumunu yönet.
                     </div>
                   </div>
@@ -152,7 +152,7 @@ export const ResourceForm: React.FC<ResourceFormProps> = ({
                       disabled={disabled}
                     />
                     {titleHelp ? (
-                      <div className="form-text small text-muted">{titleHelp}</div>
+                      <div className="form-text small text-muted-foreground">{titleHelp}</div>
                     ) : null}
                   </div>
 
