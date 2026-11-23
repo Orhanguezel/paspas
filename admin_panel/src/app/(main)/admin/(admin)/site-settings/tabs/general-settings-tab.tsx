@@ -388,10 +388,10 @@ export const GeneralSettingsTab: React.FC<GeneralSettingsTabProps> = ({ locale }
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[24%]">{t('admin.siteSettings.general.keyColumn')}</TableHead>
-                  <TableHead className="w-[16%]">{t('admin.siteSettings.general.sourceColumn')}</TableHead>
-                  <TableHead className="w-[40%]">{t('admin.siteSettings.general.effectiveColumn')}</TableHead>
-                  <TableHead className="w-[20%] text-right">{t('admin.siteSettings.general.actionsColumn')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-80a49661b)]">{t('admin.siteSettings.general.keyColumn')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-011fbf3ab)]">{t('admin.siteSettings.general.sourceColumn')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-b322f5a71)]">{t('admin.siteSettings.general.effectiveColumn')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-dc934fe30)] text-right">{t('admin.siteSettings.general.actionsColumn')}</TableHead>
                 </TableRow>
               </TableHeader>
 

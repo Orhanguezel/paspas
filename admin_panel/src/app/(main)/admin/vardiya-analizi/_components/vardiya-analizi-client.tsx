@@ -850,7 +850,7 @@ function VardiyaYoneticiGorunumu({
 
                 return (
                   <div key={`${makineId}-${shift}`} className={`overflow-hidden rounded-xl border shadow-sm ${shiftType === "gece" ? "border-indigo-200 dark:border-indigo-900" : "border-sky-200 dark:border-sky-900"}`}>
-                    <div className={`flex flex-wrap items-center justify-between gap-3 border-b p-3 ${shiftType === "gece" ? "border-indigo-200 bg-indigo-50 text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-100" : "border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-100"}`}>
+                    <div className={`flex flex-wrap items-center justify-between gap-3 border-b p-3 ${shiftType === "gece" ? "border-indigo-200 bg-indigo-50 text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/[var(--panel-appearance-color-opacity-b322f5a71)] dark:text-indigo-100" : "border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-900 dark:bg-sky-950/[var(--panel-appearance-color-opacity-b322f5a71)] dark:text-sky-100"}`}>
                       <h3 className="font-semibold text-sm">{vardiyaLabel(shiftType,vardiyaTotal?.vardiyaAdi??shiftRows[0]?.vardiyaAdi)} · {slotDateLabel(shift)}</h3>
                       <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-5">
                         <MiniMetric label="Net / Fire" value={`${(vardiyaTotal?.uretim.netToplam ?? netTotal).toLocaleString("tr-TR")} / ${(vardiyaTotal?.uretim.fireToplam ?? fireTotal).toLocaleString("tr-TR")}`} />
@@ -986,7 +986,7 @@ function TableSection({ title, children }: { title: string; children: React.Reac
 
 function MiniMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-24 rounded-md border bg-muted/40 px-2 py-1.5">
+    <div className="min-w-24 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-2 py-1.5">
       <div className="text-muted-foreground">{label}</div>
       <div className="font-semibold tabular-nums">{value}</div>
     </div>
@@ -1071,7 +1071,7 @@ function UretimKaydiEditDialog({
                   onChange={(event) => setKayitTarihi(event.target.value)} required />
               </div>
             )}
-            <div className="rounded-md border bg-muted/30 p-3 text-sm">
+            <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-sm">
               <div className="font-medium">{kayit.urunAd}</div>
               <div className="text-muted-foreground text-xs">
                 {kayit.makineAd ?? "Makine yok"} • {vardiyaLabel(kayit.vardiyaTipi,kayit.vardiyaAdi)} • {formatDateTimeLabel(kayit.baslangic)}
@@ -1163,13 +1163,13 @@ function KalipCard({ k }: { k: KalipRollup }) {
       </CardHeader>
       <CardContent className="space-y-3 pt-0">
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Üretim</div>
             <div className="font-semibold tabular-nums">
               {k.toplamUretim.toLocaleString("tr-TR")} adet
             </div>
           </div>
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Çalışma</div>
             <div className="font-semibold tabular-nums">{formatDk(k.calismaDk)}</div>
           </div>
@@ -1221,7 +1221,7 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
           : "dusuk";
   return (
     <Card
-      className={`cursor-pointer transition-colors hover:bg-muted/40 ${m.aktifVardiya ? "border-primary/40" : ""}`}
+      className={`cursor-pointer transition-colors hover:bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] ${m.aktifVardiya ? "border-primary/[var(--panel-appearance-color-opacity-b322f5a71)]" : ""}`}
       onClick={onOpenDetay}
     >
       <CardHeader className="pb-2">
@@ -1317,19 +1317,19 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
 
         {/* Çalışma / Duruş */}
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Çalışma</div>
             <div className="font-semibold tabular-nums">{formatDk(m.calismaSuresiDk)}</div>
           </div>
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Duruş</div>
             <div className="font-semibold tabular-nums">{formatDk(m.durusToplamDk)}</div>
           </div>
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Verim. Net</div>
             <div className="font-semibold tabular-nums">{formatPercent(m.verimlilikNet)}</div>
           </div>
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Verim. Vardiya</div>
             <div className="font-semibold tabular-nums">{formatPercent(m.verimlilikVardiya)}</div>
           </div>
@@ -1379,7 +1379,7 @@ function MetricCard({ icon, label, value }: { icon: React.ReactNode; label: stri
 function VardiyaCard({ v, onOpenDetay }: { v: VardiyaAnalizItem; onOpenDetay: () => void }) {
   return (
     <Card
-      className={`cursor-pointer transition-colors hover:bg-muted/40 ${v.aktif ? "border-primary/40" : ""}`}
+      className={`cursor-pointer transition-colors hover:bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] ${v.aktif ? "border-primary/[var(--panel-appearance-color-opacity-b322f5a71)]" : ""}`}
       onClick={onOpenDetay}
     >
       <CardHeader className="pb-2">
@@ -1453,11 +1453,11 @@ function VardiyaCard({ v, onOpenDetay }: { v: VardiyaAnalizItem; onOpenDetay: ()
 
         {/* Çalışma / Duruş */}
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Çalışma</div>
             <div className="font-semibold tabular-nums">{formatDk(v.calismaSuresiDk)}</div>
           </div>
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Duruş</div>
             <div className="font-semibold tabular-nums">{formatDk(v.durusToplamDk)}</div>
           </div>

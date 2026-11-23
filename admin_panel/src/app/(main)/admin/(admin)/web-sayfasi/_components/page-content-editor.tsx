@@ -75,7 +75,7 @@ export function PageContentEditor({ pageKey, jsonText, onJsonTextChange }: {
       <summary className="cursor-pointer px-4 py-3 text-sm font-medium">Gelişmiş — ham JSON</summary>
       <div className="border-t p-3">
         <Textarea
-          className="min-h-[420px] font-mono text-xs leading-5"
+          className="min-h-[var(--panel-appearance-min-h-c09f5af38)] font-mono text-xs leading-5"
           value={jsonText}
           onChange={(e) => onJsonTextChange(e.target.value)}
         />
@@ -122,7 +122,7 @@ export function PageContentEditor({ pageKey, jsonText, onJsonTextChange }: {
               <div key={list.path} className="space-y-2">
                 <Label>{list.label}</Label>
                 {rows.map((row, index) => (
-                  <div key={index} className="space-y-2 rounded-lg border bg-muted/10 p-3">
+                  <div key={index} className="space-y-2 rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)] p-3">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground text-xs">#{index + 1}</span>
                       <Button

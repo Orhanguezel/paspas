@@ -62,14 +62,14 @@ const BlogPageContent: React.FC = () => {
       {/* Tema-aware accent glow — her preset'te primary rengi parlatır */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] opacity-[var(--web-appearance-opacity-d2cbad71f)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[var(--web-appearance-h-d9ac1ac76)] opacity-[var(--web-appearance-opacity-d2cbad71f)]"
         style={{
           background:
             'radial-gradient(60% 60% at 50% 0%, color-mix(in srgb, var(--gm-primary) 18%, transparent) 0%, transparent 70%)',
         }}
       />
 
-      <div className="max-w-[1300px] mx-auto relative">
+      <div className="max-w-[var(--web-appearance-max-w-45cec2fed)] mx-auto relative">
         {/* Hero header — eyebrow + lead */}
         <header className="text-center mb-14 md:mb-20">
           <p className="text-[length:var(--web-appearance-text-38cb6b4a2)] md:text-[length:var(--web-appearance-text-6d3b65a0d)] font-bold tracking-[var(--web-appearance-tracking-a144f7d1a)] uppercase text-[var(--gm-primary)] mb-4">
@@ -82,7 +82,7 @@ const BlogPageContent: React.FC = () => {
                   : `${app} journal`,
             )}
           </p>
-          <h2 className="font-serif text-[clamp(2rem,5vw,3.5rem)] leading-[var(--web-appearance-leading-b05e24476)] text-[var(--gm-text)] max-w-3xl mx-auto mb-5">
+          <h2 className="font-serif text-[length:var(--web-appearance-text-04ad63d40)] leading-[var(--web-appearance-leading-b05e24476)] text-[var(--gm-text)] max-w-3xl mx-auto mb-5">
             {t(
               'ui_blog_hero_title',
               locale === 'tr'

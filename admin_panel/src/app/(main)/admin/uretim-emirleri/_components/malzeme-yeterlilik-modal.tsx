@@ -45,7 +45,7 @@ export function MalzemeYeterlilikModal({ emirId, onOpenChange }: Props) {
 
   return (
     <Dialog open={!!emirId} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] w-[min(96vw,1100px)] max-w-[min(96vw,1100px)] overflow-y-auto p-4 sm:p-6">
+      <DialogContent className="max-h-[var(--panel-appearance-max-h-fa63e23e6)] w-[min(96vw,1100px)] max-w-[min(96vw,1100px)] overflow-y-auto p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Package className="size-5" />
@@ -66,7 +66,7 @@ export function MalzemeYeterlilikModal({ emirId, onOpenChange }: Props) {
             </div>
           ) : (
             <>
-              <div className={`flex items-center gap-3 p-4 rounded-lg border ${data?.yeterli ? "bg-emerald-50 border-emerald-100" : "bg-destructive/5 border-destructive/10"}`}>
+              <div className={`flex items-center gap-3 p-4 rounded-lg border ${data?.yeterli ? "bg-emerald-50 border-emerald-100" : "bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] border-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)]"}`}>
                 {data?.yeterli ? (
                   <>
                     <CheckCircle2 className="size-6 text-emerald-600" />
@@ -80,7 +80,7 @@ export function MalzemeYeterlilikModal({ emirId, onOpenChange }: Props) {
                     <XCircle className="size-6 text-destructive" />
                     <div>
                       <div className="font-bold text-destructive">Eksik Malzeme Tespit Edildi</div>
-                      <div className="text-sm text-destructive/80">Bazı kalemler kuyruk sıralamasına göre serbest stoktan karşılanamıyor.</div>
+                      <div className="text-sm text-destructive/[var(--panel-appearance-color-opacity-f39dda099)]">Bazı kalemler kuyruk sıralamasına göre serbest stoktan karşılanamıyor.</div>
                     </div>
                   </>
                 )}
@@ -88,8 +88,8 @@ export function MalzemeYeterlilikModal({ emirId, onOpenChange }: Props) {
 
               <div className="rounded-md border">
                 <div className="overflow-x-auto">
-                  <Table className="min-w-[760px]">
-                    <TableHeader className="bg-muted/50">
+                  <Table className="min-w-[var(--panel-appearance-min-w-d06240e19)]">
+                    <TableHeader className="bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]">
                       <TableRow>
                         <TableHead className="w-16">Görsel</TableHead>
                         <TableHead>Malzeme</TableHead>
@@ -102,7 +102,7 @@ export function MalzemeYeterlilikModal({ emirId, onOpenChange }: Props) {
                     </TableHeader>
                     <TableBody>
                       {items.map((m) => (
-                        <TableRow key={m.urunId} className={m.eksikMiktar > 0 ? "bg-destructive/5" : undefined}>
+                        <TableRow key={m.urunId} className={m.eksikMiktar > 0 ? "bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)]" : undefined}>
                           <TableCell>
                             <div className="size-10 rounded border bg-slate-50 flex items-center justify-center overflow-hidden">
                               {m.urunGorsel ? (

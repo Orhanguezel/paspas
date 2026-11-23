@@ -73,7 +73,7 @@ export const FullDbHeader: React.FC<FullDbHeaderProps> = ({ onChanged }) => {
   };
 
   return (
-    <Card className="border-none shadow-none bg-muted/20">
+    <Card className="border-none shadow-none bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)]">
       <CardContent className="p-4">
         <div className="flex flex-col lg:flex-row gap-6 justify-between">
           {/* Snapshot Creation Section */}
@@ -88,7 +88,7 @@ export const FullDbHeader: React.FC<FullDbHeaderProps> = ({ onChanged }) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
               <div className="sm:col-span-5 space-y-1.5">
-                <Label className="text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider text-muted-foreground/70">{t('snapshotLabel')}</Label>
+                <Label className="text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider text-muted-foreground/[var(--panel-appearance-color-opacity-af0a16397)]">{t('snapshotLabel')}</Label>
                 <Input
                   type="text"
                   className="h-8 text-xs bg-background"
@@ -99,7 +99,7 @@ export const FullDbHeader: React.FC<FullDbHeaderProps> = ({ onChanged }) => {
                 />
               </div>
               <div className="sm:col-span-5 space-y-1.5">
-                <Label className="text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider text-muted-foreground/70">{t('noteLabel')}</Label>
+                <Label className="text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider text-muted-foreground/[var(--panel-appearance-color-opacity-af0a16397)]">{t('noteLabel')}</Label>
                 <Input
                   type="text"
                   className="h-8 text-xs bg-background"
@@ -131,7 +131,7 @@ export const FullDbHeader: React.FC<FullDbHeaderProps> = ({ onChanged }) => {
           </div>
 
           <Separator className="lg:hidden" />
-          <div className="hidden lg:block w-px self-stretch bg-border/50" />
+          <div className="hidden lg:block w-px self-stretch bg-border/[var(--panel-appearance-color-opacity-28fdae8de)]" />
 
           {/* Export Section */}
           <div className="lg:w-72 space-y-4">
@@ -143,7 +143,7 @@ export const FullDbHeader: React.FC<FullDbHeaderProps> = ({ onChanged }) => {
               <Button
                 size="sm"
                 variant="outline"
-                className="h-8 text-xs flex-1 min-w-[100px]"
+                className="h-8 text-xs flex-1 min-w-[var(--panel-appearance-min-w-cf197d3f2)]"
                 disabled={busy}
                 onClick={handleExportSql}
               >
@@ -157,7 +157,7 @@ export const FullDbHeader: React.FC<FullDbHeaderProps> = ({ onChanged }) => {
               <Button
                 size="sm"
                 variant="outline"
-                className="h-8 text-xs flex-1 min-w-[100px]"
+                className="h-8 text-xs flex-1 min-w-[var(--panel-appearance-min-w-cf197d3f2)]"
                 disabled={busy}
                 onClick={handleExportJson}
               >

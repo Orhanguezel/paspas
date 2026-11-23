@@ -328,7 +328,7 @@ const RichContentEditor: React.FC<RichContentEditorProps> = ({
 
           <div className="mt-3 rounded-md border">
             {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-1 border-b bg-muted/30 p-2">
+            <div className="flex flex-wrap items-center gap-1 border-b bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-2">
               <ToolbarButton
                 onMouseDown={(e) => (e.preventDefault(), exec('bold'))}
                 disabled={disabled || activeTab !== 'visual'}
@@ -436,7 +436,7 @@ const RichContentEditor: React.FC<RichContentEditorProps> = ({
                 ref={editorRef}
                 className={cn(
                   'px-3 py-2 text-sm outline-none',
-                  disabled ? 'cursor-not-allowed bg-muted/20' : 'bg-background',
+                  disabled ? 'cursor-not-allowed bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)]' : 'bg-background',
                 )}
                 style={{
                   minHeight: height,

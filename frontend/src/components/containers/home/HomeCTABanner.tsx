@@ -30,11 +30,11 @@ export default function HomeCTABanner({ locale: explicitLocale }: { locale?: str
           opacity: "var(--web-appearance-opacity-91539d744)",
         }}
       />
-      <div className="max-w-[700px] mx-auto text-center relative reveal">
-        <h2 className="font-serif text-[clamp(2rem,4.5vw,3.6rem)] font-light leading-[var(--web-appearance-leading-9f0e787f9)] mb-5">
+      <div className="max-w-[var(--web-appearance-max-w-38402fb8b)] mx-auto text-center relative reveal">
+        <h2 className="font-serif text-[length:var(--web-appearance-text-fb6151162)] font-light leading-[var(--web-appearance-leading-9f0e787f9)] mb-5">
           {copy.title}
         </h2>
-        <p className="text-text-secondary font-light leading-[var(--web-appearance-leading-a97b042d7)] text-base mb-10 max-w-[480px] mx-auto">
+        <p className="text-text-secondary font-light leading-[var(--web-appearance-leading-a97b042d7)] text-base mb-10 max-w-[var(--web-appearance-max-w-d9ac1ac76)] mx-auto">
           {copy.desc}
         </p>
         <div className="flex gap-4 justify-center flex-wrap">

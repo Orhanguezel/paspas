@@ -15,6 +15,9 @@ const classCandidate = /(?:[^\s"'\x60\[\]]|\[(?:[^\[\]]|\[[^\]]*\])*\])+/gu;
 const length = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|vh|vw|%|ch)$/i;
 const fallbackColor = /var\(\s*(--[\w-]+)\s*,\s*(#[\da-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^()]+\))\s*\)/gi;
 const color = /^(?:#[\da-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\(.+\))$/i;
+const colorUtility = /^(?:bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|outline|fill|stroke|from|via|to|decoration|accent|caret|placeholder|divide)-(.+)$/;
+const semanticColor = /^(?:transparent|black|white|foreground|background|input|ring|border|(?:card|popover|primary|secondary|muted|accent|destructive|sidebar)(?:-foreground|-primary|-primary-foreground|-accent|-accent-foreground|-border|-ring)?|chart-[1-5]|logo-[\w-]+|(?:gold|sand)-\d+|(?:bg|text|brand|border)-[\w-]+)$/;
+const scaledLength = /^(?:[wh]|size|min-[wh]|max-[wh]|basis|gap(?:-[xy])?|[pm][xytrblse]?|top|right|bottom|left|inset(?:-[xy])?|blur|backdrop-blur|translate-[xy])$/;
 const supportedClasses = /^(?:text|bg|font|tracking|leading|border(?:-[trblxy])?|rounded(?:-[\w-]+)?|shadow|drop-shadow|fill|stroke|outline|ring|opacity|duration|delay|ease|animate|from|via|to)$/;
 const jsxUnitless = new Set(['opacity', 'line-height', 'font-weight', 'stroke-width']);
 const jsxStyleLength = new Set(['font-size', 'letter-spacing', 'border-radius', 'border-width', 'outline-width']);
@@ -48,6 +51,15 @@ function transformApp(app) {
   };
 
   function classValue(raw) {
+    const opacity = /^(.+)\/(\d{1,3})(!?)$/.exec(raw);
+    if (opacity) {
+      const baseUtility = opacity[1].split(/:(?![^\[]*\])/).at(-1).replace(/^[!*]+/, '');
+      const paletteName = colorUtility.exec(baseUtility)?.[1];
+      const amount = Number(opacity[2]);
+      if (paletteName && amount <= 100 && (semanticColor.test(paletteName) || Object.hasOwn(entries, 'color-' + paletteName))) {
+        return opacity[1] + '/[' + token('color-opacity', amount + '%') + ']' + opacity[3];
+      }
+    }
     const named = /^(.*?)(duration|delay|opacity|rounded|border|ring|outline|stroke)-(\d+)(!?)$/.exec(raw);
     if (named && (!named[1] || /[:!]$/.test(named[1]))) {
       const [, variant, utility, amount, suffix] = named;
@@ -63,12 +75,12 @@ function transformApp(app) {
     const match = /^(.*?)([\w-]+)-\[(.+)\]((?:\/[^!]+)?!?)$/.exec(raw);
     if (!match) return raw;
     const [full, variant, utility, original, suffix] = match;
-    if ((variant && !/[:!]$/.test(variant)) || !supportedClasses.test(utility)) return full;
+    if ((variant && !/[:!]$/.test(variant)) || (!supportedClasses.test(utility) && !scaledLength.test(utility))) return full;
     const hint = /^(color|length|family-name|number):/.exec(original)?.[0] ?? '';
     const value = original.slice(hint.length).replaceAll('_', ' ');
-    if (!verbatimValue(value)) return raw;
+    if (!verbatimValue(value) || (scaledLength.test(utility) && !length.test(value))) return raw;
     let type = hint;
-    if (!type && utility === 'text') type = length.test(value) ? 'length:' : color.test(value) ? 'color:' : '';
+    if (!type && utility === 'text') type = length.test(value) || /^clamp\([\d., %wvhrem-]+\)$/.test(value) ? 'length:' : color.test(value) ? 'color:' : '';
     if (!type && utility === 'font') type = /^\d+$/.test(value) ? 'number:' : 'family-name:';
     if (!type && /^(?:bg|border|ring|outline|stroke|fill|from|via|to)/.test(utility)) {
       type = color.test(value) ? 'color:' : length.test(value) && /^(?:border|ring|outline|stroke)/.test(utility) ? 'length:' : '';

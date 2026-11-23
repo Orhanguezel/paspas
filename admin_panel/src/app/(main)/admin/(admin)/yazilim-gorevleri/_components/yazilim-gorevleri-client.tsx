@@ -28,12 +28,12 @@ import { MatiMotionMark } from './mati-motion-mark';
 import { DeskPanel } from './desk-panel';
 
 const COLUMNS: Array<{ status: PageFeedbackStatus; label: string; color: string; header: string }> = [
-  { status: 'open', label: 'Açık', color: 'bg-blue-500', header: 'border-blue-200 bg-blue-100/80' },
-  { status: 'needs_info', label: 'Bilgi Bekliyor', color: 'bg-amber-500', header: 'border-amber-200 bg-amber-100/80' },
-  { status: 'in_review', label: 'İncelemede', color: 'bg-blue-500', header: 'border-blue-200 bg-blue-100/80' },
-  { status: 'planned', label: 'Planlandı', color: 'bg-blue-500', header: 'border-blue-200 bg-blue-100/80' },
-  { status: 'resolved', label: 'Çözüldü', color: 'bg-emerald-500', header: 'border-emerald-200 bg-emerald-100/80' },
-  { status: 'closed', label: 'Kapandı', color: 'bg-slate-500', header: 'border-slate-200 bg-slate-100/80' },
+  { status: 'open', label: 'Açık', color: 'bg-blue-500', header: 'border-blue-200 bg-blue-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
+  { status: 'needs_info', label: 'Bilgi Bekliyor', color: 'bg-amber-500', header: 'border-amber-200 bg-amber-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
+  { status: 'in_review', label: 'İncelemede', color: 'bg-blue-500', header: 'border-blue-200 bg-blue-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
+  { status: 'planned', label: 'Planlandı', color: 'bg-blue-500', header: 'border-blue-200 bg-blue-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
+  { status: 'resolved', label: 'Çözüldü', color: 'bg-emerald-500', header: 'border-emerald-200 bg-emerald-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
+  { status: 'closed', label: 'Kapandı', color: 'bg-slate-500', header: 'border-slate-200 bg-slate-100/[var(--panel-appearance-color-opacity-f39dda099)]' },
 ];
 
 function moduleName(thread: PageFeedbackThread) {
@@ -345,7 +345,7 @@ export default function YazilimGorevleriClient() {
 
   return (
     <div className="min-w-0 max-w-full space-y-4 overflow-x-hidden pb-8">
-      <div className="rounded-2xl border bg-card/60 px-5 py-5 sm:px-7">
+      <div className="rounded-2xl border bg-card/[var(--panel-appearance-color-opacity-f35864389)] px-5 py-5 sm:px-7">
         <div className="flex flex-wrap items-start gap-4">
           <MatiMotionMark />
           <div className="min-w-0 flex-1">
@@ -407,17 +407,17 @@ export default function YazilimGorevleriClient() {
         <h2 className="text-sm font-semibold">Son konuşmalar</h2>
         {items.filter((item) => item.comments.length).sort((a, b) => b.lastCommentAt.localeCompare(a.lastCommentAt)).slice(0, 50).map((item) => {
           const last = item.comments.at(-1);
-          return <button key={item.id} type="button" onClick={() => setSelectedId(item.id)} className="w-full rounded-xl border border-blue-100 p-3 text-left hover:bg-blue-50/60"><span className="flex items-center justify-between gap-2 text-sm font-medium"><span>{item.subject}</span><span className="text-xs text-muted-foreground">{new Date(item.lastCommentAt).toLocaleString('tr-TR')}</span></span><span className="mt-1 block line-clamp-2 text-xs text-muted-foreground">{last?.createdByName || 'Kullanıcı'}: {last?.body}</span></button>;
+          return <button key={item.id} type="button" onClick={() => setSelectedId(item.id)} className="w-full rounded-xl border border-blue-100 p-3 text-left hover:bg-blue-50/[var(--panel-appearance-color-opacity-f35864389)]"><span className="flex items-center justify-between gap-2 text-sm font-medium"><span>{item.subject}</span><span className="text-xs text-muted-foreground">{new Date(item.lastCommentAt).toLocaleString('tr-TR')}</span></span><span className="mt-1 block line-clamp-2 text-xs text-muted-foreground">{last?.createdByName || 'Kullanıcı'}: {last?.body}</span></button>;
         })}
         {!items.length && <p className="py-6 text-center text-sm text-muted-foreground">Henüz konuşma yok.</p>}
       </Card> : layout === 'list' ? <Card className="overflow-x-auto p-2">
-        <table className="w-full min-w-[1180px] text-left text-sm"><thead className="bg-slate-100 text-xs text-muted-foreground"><tr><th className="p-3">Not no</th><th className="p-3">Başlık</th><th className="p-3">Talep sahibi</th><th className="p-3">Durum</th><th className="p-3">Yayın kanıtı</th><th className="p-3">Sıradaki aksiyon</th><th className="p-3">Son mesajı yazan</th><th className="p-3">Son işlem</th><th className="p-3">Son mesaj</th></tr></thead><tbody>{visibleItems.map((item) => { const last = item.comments.at(-1); return <tr key={item.id} className="border-t align-top"><td className="whitespace-nowrap p-3 font-mono text-xs">{item.id.slice(0, 8).toUpperCase()}</td><td className="min-w-52 p-3"><button type="button" className="text-left font-medium text-blue-600 hover:underline" onClick={() => setSelectedId(item.id)}>{item.subject}</button><p className="text-xs text-muted-foreground">{sourceLabel(item)} · {moduleName(item)}</p></td><td className="p-3">{item.createdByName || 'Kullanıcı'}</td><td className="whitespace-nowrap p-3">{COLUMNS.find((column) => column.status === item.status)?.label}</td><td className="max-w-48 p-3 text-xs">{item.release ? `${item.release.state === 'deployed' ? 'Yayın doğrulandı' : item.release.state === 'withdrawn' ? 'Yayından kaldırıldı' : 'Yayınlanmadı'} · ${item.release.evidence}` : 'Yayın doğrulanmadı'}</td><td className="p-3">{item.nextAction?.party === 'biz' ? 'Promats Desk' : item.nextAction?.party === 'talep_sahibi' ? 'Talep sahibi' : item.nextAction?.party === 'baska' ? 'Başka sorumlu' : item.nextAction?.party === 'kimse' ? 'Kimse' : 'Belirlenmedi'}</td><td className="p-3">{last?.createdByName || 'Kullanıcı'}</td><td className="whitespace-nowrap p-3 text-xs">{new Date(item.updatedAt).toLocaleString('tr-TR')}</td><td className="max-w-64 p-3 text-xs"><p className="line-clamp-3">{last?.body}</p></td></tr>; })}</tbody></table>
+        <table className="w-full min-w-[var(--panel-appearance-min-w-36bfad370)] text-left text-sm"><thead className="bg-slate-100 text-xs text-muted-foreground"><tr><th className="p-3">Not no</th><th className="p-3">Başlık</th><th className="p-3">Talep sahibi</th><th className="p-3">Durum</th><th className="p-3">Yayın kanıtı</th><th className="p-3">Sıradaki aksiyon</th><th className="p-3">Son mesajı yazan</th><th className="p-3">Son işlem</th><th className="p-3">Son mesaj</th></tr></thead><tbody>{visibleItems.map((item) => { const last = item.comments.at(-1); return <tr key={item.id} className="border-t align-top"><td className="whitespace-nowrap p-3 font-mono text-xs">{item.id.slice(0, 8).toUpperCase()}</td><td className="min-w-52 p-3"><button type="button" className="text-left font-medium text-blue-600 hover:underline" onClick={() => setSelectedId(item.id)}>{item.subject}</button><p className="text-xs text-muted-foreground">{sourceLabel(item)} · {moduleName(item)}</p></td><td className="p-3">{item.createdByName || 'Kullanıcı'}</td><td className="whitespace-nowrap p-3">{COLUMNS.find((column) => column.status === item.status)?.label}</td><td className="max-w-48 p-3 text-xs">{item.release ? `${item.release.state === 'deployed' ? 'Yayın doğrulandı' : item.release.state === 'withdrawn' ? 'Yayından kaldırıldı' : 'Yayınlanmadı'} · ${item.release.evidence}` : 'Yayın doğrulanmadı'}</td><td className="p-3">{item.nextAction?.party === 'biz' ? 'Promats Desk' : item.nextAction?.party === 'talep_sahibi' ? 'Talep sahibi' : item.nextAction?.party === 'baska' ? 'Başka sorumlu' : item.nextAction?.party === 'kimse' ? 'Kimse' : 'Belirlenmedi'}</td><td className="p-3">{last?.createdByName || 'Kullanıcı'}</td><td className="whitespace-nowrap p-3 text-xs">{new Date(item.updatedAt).toLocaleString('tr-TR')}</td><td className="max-w-64 p-3 text-xs"><p className="line-clamp-3">{last?.body}</p></td></tr>; })}</tbody></table>
         {!visibleItems.length && <p className="p-6 text-center text-sm text-muted-foreground">Bu filtrede yazılım görevi yok.</p>}
       </Card> : <div className="min-w-0 overflow-x-auto pb-2">
-        <div className="grid min-w-[1320px] grid-cols-6 gap-3">
+        <div className="grid min-w-[var(--panel-appearance-min-w-6248ba897)] grid-cols-6 gap-3">
           {COLUMNS.filter((column) => statusFilter === 'all' || statusFilter === column.status).map((column) => {
             const cards = visibleItems.filter((item) => item.status === column.status);
-            return <section key={column.status} className="min-w-0 rounded-2xl border border-blue-100 bg-slate-50/70 p-2" aria-label={column.label}
+            return <section key={column.status} className="min-w-0 rounded-2xl border border-blue-100 bg-slate-50/[var(--panel-appearance-color-opacity-af0a16397)] p-2" aria-label={column.label}
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
                 event.preventDefault();
@@ -426,19 +426,19 @@ export default function YazilimGorevleriClient() {
                 draggingIdRef.current = null; setDragging(undefined);
               }}>
               <div className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-sm font-medium ${column.header}`}><span>{column.label}</span><Badge variant="secondary" className="rounded-full">{cards.length}</Badge></div>
-              <div className="mt-2 max-h-[700px] min-h-32 space-y-2 overflow-y-auto pr-0.5">
+              <div className="mt-2 max-h-[var(--panel-appearance-max-h-38402fb8b)] min-h-32 space-y-2 overflow-y-auto pr-0.5">
                 {cards.length ? cards.map((item) => {
                   const last = item.comments.at(-1);
                   return <article key={item.id} role="button" tabIndex={0} aria-label={`${item.subject} notunu aç`}
                     draggable onDragStart={(event) => { draggingIdRef.current = item.id; setDragging(item.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', item.id); }}
                     onDragEnd={() => { draggingIdRef.current = null; setDragging(undefined); }}
                     onClick={() => setSelectedId(item.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedId(item.id); } }}
-                    className={`cursor-pointer rounded-2xl border bg-card p-3 text-left shadow-sm transition hover:border-blue-400 hover:shadow-md focus-visible:outline-none focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-blue-400 ${['high', 'critical'].includes(item.priority) ? 'border-red-300 bg-red-50/50' : 'border-blue-100'} ${dragging === item.id ? 'opacity-[var(--panel-appearance-opacity-d2cbad71f)]' : ''}`}>
+                    className={`cursor-pointer rounded-2xl border bg-card p-3 text-left shadow-sm transition hover:border-blue-400 hover:shadow-md focus-visible:outline-none focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-blue-400 ${['high', 'critical'].includes(item.priority) ? 'border-red-300 bg-red-50/[var(--panel-appearance-color-opacity-28fdae8de)]' : 'border-blue-100'} ${dragging === item.id ? 'opacity-[var(--panel-appearance-opacity-d2cbad71f)]' : ''}`}>
                     <div className="flex items-start justify-between gap-1"><h3 className="line-clamp-3 text-sm font-medium leading-5">{item.subject}</h3><span className="shrink-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">{item.comments.length} yorum</span></div>
                     <p className="mt-2 line-clamp-5 break-words text-xs leading-4 text-muted-foreground">{sourceLabel(item)} · {moduleName(item)} · {item.pagePath} · Son işlem: {new Date(item.updatedAt).toLocaleString('tr-TR')} · Sıradaki: {item.nextAction?.party === 'biz' ? 'Promats Desk' : item.nextAction?.party === 'talep_sahibi' ? 'Talep sahibi' : item.nextAction?.party === 'baska' ? 'Başka sorumlu' : item.nextAction?.party === 'kimse' ? 'Kimse' : 'Belirlenmedi'} · Son mesaj: {last?.createdByName || 'Kullanıcı'} · {last?.body || ''}</p>
                     <select aria-label={`${item.subject} durumunu değiştir`} value={item.status} onClick={(event) => event.stopPropagation()} onChange={(event) => { event.stopPropagation(); void move(item.id, event.target.value as PageFeedbackStatus); }} className="mt-2 h-9 w-full rounded-lg border bg-background px-2 text-xs">{COLUMNS.map((option) => <option key={option.status} value={option.status}>{option.label}</option>)}</select>
                   </article>;
-                }) : <p className="rounded-xl border border-dashed border-blue-100 bg-card/60 px-3 py-5 text-center text-xs text-muted-foreground">Bu durumda yazılım görevi yok.</p>}
+                }) : <p className="rounded-xl border border-dashed border-blue-100 bg-card/[var(--panel-appearance-color-opacity-f35864389)] px-3 py-5 text-center text-xs text-muted-foreground">Bu durumda yazılım görevi yok.</p>}
               </div>
             </section>;
           })}
@@ -446,7 +446,7 @@ export default function YazilimGorevleriClient() {
       </div>}
 
       <Sheet open={Boolean(selected)} onOpenChange={(open) => !open && setSelectedId(undefined)}>
-        <SheetContent className="w-full overflow-y-auto bg-slate-50 sm:max-w-[760px]">
+        <SheetContent className="w-full overflow-y-auto bg-slate-50 sm:max-w-[var(--panel-appearance-max-w-d06240e19)]">
           {selected ? <>
             <SheetHeader>
               <SheetTitle className="font-serif text-2xl">Promats Desk notu</SheetTitle>

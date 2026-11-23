@@ -64,7 +64,7 @@ export default function FaqsPage() {
 
       <Banner title={bannerTitle} />
 
-      <div className="bg-bg-primary min-h-[50vh]">
+      <div className="bg-bg-primary min-h-[var(--web-appearance-min-h-d906818e8)]">
         <section className="container mx-auto py-16 px-4">
           <FaqsPageContent />
         </section>

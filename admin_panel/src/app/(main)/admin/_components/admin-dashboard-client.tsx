@@ -110,10 +110,10 @@ function diffDaysFromToday(value: string | null | undefined) {
 }
 
 function planColorClass(days: number) {
-  if (days <= 2) return 'border-l-red-500 bg-red-50/50';
-  if (days <= 5) return 'border-l-orange-500 bg-orange-50/50';
-  if (days <= 10) return 'border-l-yellow-500 bg-yellow-50/50';
-  return 'border-l-emerald-500 bg-emerald-50/50';
+  if (days <= 2) return 'border-l-red-500 bg-red-50/[var(--panel-appearance-color-opacity-28fdae8de)]';
+  if (days <= 5) return 'border-l-orange-500 bg-orange-50/[var(--panel-appearance-color-opacity-28fdae8de)]';
+  if (days <= 10) return 'border-l-yellow-500 bg-yellow-50/[var(--panel-appearance-color-opacity-28fdae8de)]';
+  return 'border-l-emerald-500 bg-emerald-50/[var(--panel-appearance-color-opacity-28fdae8de)]';
 }
 
 function planBadgeClass(days: number) {
@@ -398,7 +398,7 @@ function StokWidget() {
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-primary/70 transition-all"
+                    className="h-full rounded-full bg-primary/[var(--panel-appearance-color-opacity-af0a16397)] transition-all"
                     style={{ width: `${Math.min(100, (item.stok / maxStok) * 100)}%` }}
                   />
                 </div>

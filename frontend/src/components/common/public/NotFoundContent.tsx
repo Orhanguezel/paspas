@@ -44,10 +44,10 @@ export function NotFoundContent({ locale, homePath }: Props) {
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-[75vh] px-4 text-center overflow-hidden">
+    <div className="relative flex flex-col items-center justify-center min-h-[var(--web-appearance-min-h-375165233)] px-4 text-center overflow-hidden">
       <div className="max-w-2xl w-full z-10 animate-fade-in">
         <div className="relative mb-6 overflow-hidden max-w-full">
-          <h1 className="text-8xl sm:text-9xl md:text-[length:var(--web-appearance-text-0eb654d1f)] font-serif font-light text-rose-100/40 select-none leading-none animate-slide-up">
+          <h1 className="text-8xl sm:text-9xl md:text-[length:var(--web-appearance-text-0eb654d1f)] font-serif font-light text-rose-100/[var(--web-appearance-color-opacity-b322f5a71)] select-none leading-none animate-slide-up">
             404
           </h1>
           <div className="absolute inset-0 flex items-center justify-center">
@@ -88,8 +88,8 @@ export function NotFoundContent({ locale, homePath }: Props) {
       </div>
 
       {/* Decorative animated backgrounds */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-rose-200/20 rounded-full blur-[120px] -z-10 animate-float" />
-      <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gold-200/10 rounded-full blur-[140px] -z-10 animate-float-delayed" />
+      <div className="absolute top-0 right-0 w-[var(--web-appearance-w-39b1d7f5c)] h-[var(--web-appearance-h-39b1d7f5c)] bg-rose-200/[var(--web-appearance-color-opacity-dc934fe30)] rounded-full blur-[var(--web-appearance-blur-9a631b0ae)] -z-10 animate-float" />
+      <div className="absolute bottom-0 left-0 w-[var(--web-appearance-w-4a89deeda)] h-[var(--web-appearance-h-4a89deeda)] bg-gold-200/[var(--web-appearance-color-opacity-3ccce1f4d)] rounded-full blur-[var(--web-appearance-blur-46bd065c3)] -z-10 animate-float-delayed" />
 
       <style jsx>{`
         @keyframes fade-in {

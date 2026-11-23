@@ -887,7 +887,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
                 <Textarea
                   {...form.register("aciklama")}
                   placeholder={tForm("aciklamaPlaceholder")}
-                  className="min-h-[150px] resize-y"
+                  className="min-h-[var(--panel-appearance-min-h-461c79188)] resize-y"
                 />
               </div>
 
@@ -968,7 +968,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
                       </div>
                       {/* Visual chain preview */}
                       {hedefVal && Number(carpanVal) > 0 && (
-                        <div className="rounded bg-muted/50 px-2 py-1 text-muted-foreground text-xs">
+                        <div className="rounded bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] px-2 py-1 text-muted-foreground text-xs">
                           1 <span className="font-medium text-foreground">{hedefVal}</span>
                           {" = "}
                           <span className="font-medium text-foreground">{carpanVal}</span>{" "}
@@ -1013,7 +1013,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
                 )}
 
                 {isRecipeDrivenFinalProduct && (
-                  <p className="rounded-md border border-dashed bg-muted/40 px-3 py-2 text-muted-foreground text-sm">
+                  <p className="rounded-md border border-dashed bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-2 text-muted-foreground text-sm">
                     Nihai urun operasyonlari recetedeki operasyonel YM kayitlarindan otomatik beslenir. Reçeteyi
                     kaydettiğinizde kalıp, çevrim ve operasyon sayısı buna göre güncellenir.
                   </p>
@@ -1024,7 +1024,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
                   <div className="space-y-3">
                     <h3 className="font-semibold text-sm">{tForm("operasyonlarTitle")}</h3>
                     {opFields.map((field, idx) => (
-                      <div key={field.id} className="space-y-3 rounded-lg border bg-muted/30 p-4">
+                      <div key={field.id} className="space-y-3 rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-4">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div className="space-y-1">
                             <Label className="text-xs">{tForm("operasyonAdi")}</Label>
@@ -1852,7 +1852,7 @@ function ReceteSection({ urunId, allowedCategoryCodes }: ReceteSectionProps) {
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleteState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>

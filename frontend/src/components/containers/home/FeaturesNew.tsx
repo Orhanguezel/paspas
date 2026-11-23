@@ -61,7 +61,7 @@ export default function FeaturesNew({
             {copy.eyebrow}
           </span>
           <h2
-            className="font-serif text-[clamp(2.5rem,5vw,4.5rem)] font-light leading-tight text-[var(--gm-text)]"
+            className="font-serif text-[length:var(--web-appearance-text-94944af38)] font-light leading-tight text-[var(--gm-text)]"
             dangerouslySetInnerHTML={{ __html: copy.title }}
           />
         </div>
@@ -95,9 +95,9 @@ export default function FeaturesNew({
                 <div
                   className={`flex justify-center w-full min-w-0 ${isRtl ? 'md:order-1 md:justify-start' : 'md:justify-end'}`}
                 >
-                  <div className="relative group w-full max-w-[440px]">
+                  <div className="relative group w-full max-w-[var(--web-appearance-max-w-b171dacc0)]">
                     <div className="absolute -inset-4 bg-gradient-to-r from-[var(--gm-primary)]/20 to-[var(--gm-gold)]/20 rounded-full blur-3xl opacity-[var(--web-appearance-opacity-d2cbad71f)] group-hover:opacity-[var(--web-appearance-opacity-1e9d7c27c)] transition-opacity duration-[var(--web-appearance-duration-e622b321b)]" />
-                    <div className="relative w-full aspect-[4/3] min-h-[220px] max-h-[360px] overflow-hidden rounded-2xl border border-[var(--gm-border)] bg-[var(--gm-bg-deep)] shadow-2xl">
+                    <div className="relative w-full aspect-[4/3] min-h-[var(--web-appearance-min-h-db2299b6d)] max-h-[var(--web-appearance-max-h-99699e25e)] overflow-hidden rounded-2xl border border-[var(--gm-border)] bg-[var(--gm-bg-deep)] shadow-2xl">
                       <Image
                         src={src}
                         alt={feat.imageAlt}
@@ -123,7 +123,7 @@ export default function FeaturesNew({
       </div>
 
       <div
-        className="absolute bottom-0 left-0 right-0 h-[300px] pointer-events-none opacity-[var(--web-appearance-opacity-f3e360d89)] mix-blend-screen overflow-hidden"
+        className="absolute bottom-0 left-0 right-0 h-[var(--web-appearance-h-273723a05)] pointer-events-none opacity-[var(--web-appearance-opacity-f3e360d89)] mix-blend-screen overflow-hidden"
         style={{
           backgroundImage: 'var(--gm-bg-image)',
           backgroundSize: 'contain',

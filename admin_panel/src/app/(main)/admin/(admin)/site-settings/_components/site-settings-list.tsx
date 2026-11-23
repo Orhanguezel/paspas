@@ -223,11 +223,11 @@ export const SiteSettingsList: React.FC<SiteSettingsListProps> = ({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[25%]">{t('admin.siteSettings.list.columns.key')}</TableHead>
-                  <TableHead className="w-[8%]">{t('admin.siteSettings.list.columns.locale')}</TableHead>
-                  <TableHead className="w-[35%]">{t('admin.siteSettings.list.columns.value')}</TableHead>
-                  <TableHead className="w-[15%]">{t('admin.siteSettings.list.columns.updatedAt')}</TableHead>
-                  <TableHead className="w-[17%] text-right">{t('admin.siteSettings.list.columns.actions')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-72da55d31)]">{t('admin.siteSettings.list.columns.key')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-23ec5e7f2)]">{t('admin.siteSettings.list.columns.locale')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-42a5b5735)]">{t('admin.siteSettings.list.columns.value')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-b5f6dbae0)]">{t('admin.siteSettings.list.columns.updatedAt')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-9ff68d1fb)] text-right">{t('admin.siteSettings.list.columns.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
 

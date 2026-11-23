@@ -330,7 +330,7 @@ function UretimOlusturGrid({
 
       <div className="overflow-auto rounded-md border">
         <Table>
-          <TableHeader className="bg-muted/30">
+          <TableHeader className="bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
             <TableRow>
               <TableHead className="w-12">Seç</TableHead>
               <TableHead>Sipariş No</TableHead>
@@ -488,7 +488,7 @@ class DialogErrorBoundary extends Component<{ children: ReactNode }, { hasError:
   render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+        <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-4 text-sm text-destructive">
           Bu kayıt açılırken beklenmeyen bir hata oluştu. Lütfen pencereyi kapatıp tekrar deneyin;
           sorun sürerse yazılım ekibine bildirin.
         </div>
@@ -636,7 +636,7 @@ class ListeErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-md border border-destructive/40 bg-destructive/5 p-6 text-sm text-destructive">
+        <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-6 text-sm text-destructive">
           Liste görüntülenirken beklenmeyen bir hata oluştu. Sayfayı yenileyip tekrar deneyin;
           sorun sürerse yazılım ekibine bildirin.
         </div>
@@ -1071,7 +1071,7 @@ export default function UretimEmirleriClient() {
       </div>
 
       <Dialog open={aktarModalOpen} onOpenChange={setAktarModalOpen}>
-        <DialogContent className="max-h-[92vh] w-[95vw] max-w-[95vw] overflow-auto sm:max-w-[95vw]">
+        <DialogContent className="max-h-[var(--panel-appearance-max-h-f449bc9fd)] w-[var(--panel-appearance-w-e65a83b73)] max-w-[var(--panel-appearance-max-w-e65a83b73)] overflow-auto sm:max-w-[var(--panel-appearance-max-w-e65a83b73)]">
           <DialogHeader>
             <DialogTitle>Yeni Üretim Oluştur</DialogTitle>
           </DialogHeader>
@@ -1090,7 +1090,7 @@ export default function UretimEmirleriClient() {
       {isLoading ? (
         <div className="rounded-md border bg-white shadow-sm overflow-hidden">
           <Table>
-            <TableHeader className="bg-muted/30">
+            <TableHeader className="bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
               <TableRow>
                 <TableHead className="w-32">{t("admin.erp.uretimEmirleri.columns.emirNo")}</TableHead>
                 <TableHead className="min-w-40">{t("admin.erp.uretimEmirleri.columns.urunId")}</TableHead>
@@ -1126,7 +1126,7 @@ export default function UretimEmirleriClient() {
           {partiGruplari.map((parti) => (
             <div key={parti.parti} className="space-y-2">
               <div className="rounded-md border bg-white shadow-sm overflow-hidden">
-                <div className="bg-muted/40 px-4 py-2 flex items-center justify-between gap-2">
+                <div className="bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-4 py-2 flex items-center justify-between gap-2">
                   <div className="flex items-baseline gap-2">
                     {/* Satırdaki emir no ile aynı biçim — daha belirgin (YN b23bee2e) */}
                     <span className="font-bold font-mono text-slate-900 text-sm">{parti.parti}</span>
@@ -1154,24 +1154,24 @@ export default function UretimEmirleriClient() {
                 {/* table-fixed: Urun sutunu artan tum genisligi yutup diger
                     sutunlari sikistirmasin; genislikler oransal dagilir
                     (YN 70fe2d32). */}
-                <Table className={`table-fixed ${isPlanlaTab ? "min-w-[1200px]" : "min-w-[980px]"}`}>
-                  <TableHeader className="bg-muted/30">
+                <Table className={`table-fixed ${isPlanlaTab ? "min-w-[var(--panel-appearance-min-w-ba72d8dd1)]" : "min-w-[var(--panel-appearance-min-w-828a3e491)]"}`}>
+                  <TableHeader className="bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
                     <TableRow>
-                      <TableHead className="w-[3%]" />
-                      <TableHead className="w-[12%]">{t("admin.erp.uretimEmirleri.columns.emirNo")}</TableHead>
-                      <TableHead className="w-[22%]">{t("admin.erp.uretimEmirleri.columns.urunId")}</TableHead>
-                      <TableHead className="w-[13%]">Müşteri</TableHead>
-                      <TableHead className="w-[11%]">Güncel tahmini bitiş</TableHead>
-                      <TableHead className="w-[9%] text-right">
+                      <TableHead className="w-[var(--panel-appearance-w-d1e1d77ec)]" />
+                      <TableHead className="w-[var(--panel-appearance-w-234d0e738)]">{t("admin.erp.uretimEmirleri.columns.emirNo")}</TableHead>
+                      <TableHead className="w-[var(--panel-appearance-w-a0e12e68c)]">{t("admin.erp.uretimEmirleri.columns.urunId")}</TableHead>
+                      <TableHead className="w-[var(--panel-appearance-w-1137d6133)]">Müşteri</TableHead>
+                      <TableHead className="w-[var(--panel-appearance-w-7f147472f)]">Güncel tahmini bitiş</TableHead>
+                      <TableHead className="w-[var(--panel-appearance-w-f9c014bef)] text-right">
                         {t("admin.erp.uretimEmirleri.columns.planlanan")}
                       </TableHead>
-                      <TableHead className="w-[10%] text-right">Üretilen</TableHead>
-                      <TableHead className="w-[12%]">{t("admin.erp.uretimEmirleri.columns.ilerleme")}</TableHead>
-                      <TableHead className="w-[8%] text-center">
+                      <TableHead className="w-[var(--panel-appearance-w-3ccce1f4d)] text-right">Üretilen</TableHead>
+                      <TableHead className="w-[var(--panel-appearance-w-234d0e738)]">{t("admin.erp.uretimEmirleri.columns.ilerleme")}</TableHead>
+                      <TableHead className="w-[var(--panel-appearance-w-23ec5e7f2)] text-center">
                         {t("admin.erp.uretimEmirleri.columns.malzeme")}
                       </TableHead>
-                      {isPlanlaTab && <TableHead className="w-[16%]">Makine</TableHead>}
-                      {isPlanlaTab && <TableHead className="w-[8%] text-right pr-4" />}
+                      {isPlanlaTab && <TableHead className="w-[var(--panel-appearance-w-011fbf3ab)]">Makine</TableHead>}
+                      {isPlanlaTab && <TableHead className="w-[var(--panel-appearance-w-23ec5e7f2)] text-right pr-4" />}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -1187,7 +1187,7 @@ export default function UretimEmirleriClient() {
                       return (
                         <Fragment key={mamul.key}>
                         <TableRow
-                          className={`group transition-colors hover:bg-slate-50/80 ${agg.terminRiski ? "bg-destructive/5" : ""}`}
+                          className={`group transition-colors hover:bg-slate-50/[var(--panel-appearance-color-opacity-f39dda099)] ${agg.terminRiski ? "bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)]" : ""}`}
                         >
                           {/* Detay panelini aç/kapat (YN a2b9aa7a) */}
                           <TableCell className="pr-0 align-top">
@@ -1359,7 +1359,7 @@ export default function UretimEmirleriClient() {
                         </TableRow>
                         {acikDetay.has(mamul.key) && (
                           <TableRow key={`${mamul.key}-detay`} className="hover:bg-transparent">
-                            <TableCell colSpan={isPlanlaTab ? 11 : 9} className="bg-slate-50/70 p-0">
+                            <TableCell colSpan={isPlanlaTab ? 11 : 9} className="bg-slate-50/[var(--panel-appearance-color-opacity-af0a16397)] p-0">
                               <MamulDetay emirId={mamul.emirler[0].id} />
                             </TableCell>
                           </TableRow>
@@ -1379,7 +1379,7 @@ export default function UretimEmirleriClient() {
           ))}
 
           {total > PAGE_SIZE && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/10 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)] px-4 py-3">
               <p className="text-muted-foreground text-sm">
                 {currentPage * PAGE_SIZE + 1}–{Math.min((currentPage + 1) * PAGE_SIZE, total)} / {total}
               </p>
@@ -1422,7 +1422,7 @@ export default function UretimEmirleriClient() {
       )}
 
       <Dialog open={!!editing} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-h-[92vh] w-[95vw] max-w-[95vw] overflow-auto sm:max-w-[95vw]">
+        <DialogContent className="max-h-[var(--panel-appearance-max-h-f449bc9fd)] w-[var(--panel-appearance-w-e65a83b73)] max-w-[var(--panel-appearance-max-w-e65a83b73)] overflow-auto sm:max-w-[var(--panel-appearance-max-w-e65a83b73)]">
           <DialogHeader>
             <DialogTitle>Üretimi Düzelt</DialogTitle>
           </DialogHeader>
@@ -1457,7 +1457,7 @@ export default function UretimEmirleriClient() {
             <AlertDialogAction
               onClick={confirmDelete}
               disabled={deleteState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>
@@ -1479,7 +1479,7 @@ export default function UretimEmirleriClient() {
             <AlertDialogAction
               onClick={confirmCikar}
               disabled={cikarLoading || kuyrukFetching}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {cikarLoading ? "Çıkarılıyor…" : kuyrukFetching ? "Yükleniyor…" : "Evet, Çıkar"}
             </AlertDialogAction>

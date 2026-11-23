@@ -39,17 +39,17 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
   return (
     <section className="bg-bg-secondary py-28 lg:py-36" style={{ padding: '7rem 4%' }}>
       {/* Header */}
-      <div className="text-center max-w-[600px] mx-auto mb-16 reveal">
+      <div className="text-center max-w-[var(--web-appearance-max-w-4a89deeda)] mx-auto mb-16 reveal">
         <span className="section-label justify-center">
           {safeStr(ui('ui_blog_home_sublabel', '')) || 'Blog'}
         </span>
-        <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[var(--web-appearance-leading-77ac319bf)] mb-5">
+        <h2 className="font-serif text-[length:var(--web-appearance-text-66c003dc7)] font-light leading-[var(--web-appearance-leading-77ac319bf)] mb-5">
           {title}
         </h2>
       </div>
 
       {/* Cards */}
-      <div className="max-w-[1300px] mx-auto">
+      <div className="max-w-[var(--web-appearance-max-w-45cec2fed)] mx-auto">
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
@@ -97,7 +97,7 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
                       </div>
                     )}
                     {/* Top gradient */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/[var(--web-appearance-color-opacity-aa57740de)] to-transparent pointer-events-none" />
                   </div>
 
                   {/* Content */}

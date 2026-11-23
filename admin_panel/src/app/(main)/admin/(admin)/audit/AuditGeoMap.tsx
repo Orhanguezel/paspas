@@ -145,11 +145,11 @@ export const AuditGeoMap: React.FC<Props> = ({ items, loading }) => {
   return (
     <div className="space-y-4">
       <div
-        className="relative rounded-lg border bg-card overflow-hidden min-h-[400px]"
+        className="relative rounded-lg border bg-card overflow-hidden min-h-[var(--panel-appearance-min-h-b113daae2)]"
         onMouseLeave={() => setTooltip(null)}
       >
         {loading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/60">
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/[var(--panel-appearance-color-opacity-f35864389)]">
             <span className="text-sm text-muted-foreground animate-pulse">Harita yükleniyor...</span>
           </div>
         )}

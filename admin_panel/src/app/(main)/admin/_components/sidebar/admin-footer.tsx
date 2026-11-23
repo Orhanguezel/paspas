@@ -13,7 +13,7 @@ export function AdminFooter() {
   const version = APP_CONFIG.version;
 
   return (
-    <footer className="mt-auto border-t py-4 px-6 bg-background/50 backdrop-blur-sm">
+    <footer className="mt-auto border-t py-4 px-6 bg-background/[var(--panel-appearance-color-opacity-28fdae8de)] backdrop-blur-sm">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
           <span className="font-semibold">{appName}</span>

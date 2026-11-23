@@ -464,7 +464,7 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
             </div>
           </div>
 
-          <div className="rounded-md border bg-muted/30 p-3">
+          <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3">
             <div className="space-y-1 text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Ara Toplam</span>

@@ -214,7 +214,7 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
               <SidebarMenuItem className="flex items-center gap-2">
                 <SidebarMenuButton
                   tooltip={t('admin.sidebar.quickCreate')}
-                  className="min-w-8 bg-primary text-primary-foreground duration-[var(--panel-appearance-duration-04c099054)] ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
+                  className="min-w-8 bg-primary text-primary-foreground duration-[var(--panel-appearance-duration-04c099054)] ease-linear hover:bg-primary/[var(--panel-appearance-color-opacity-883caeb7c)] hover:text-primary-foreground active:bg-primary/[var(--panel-appearance-color-opacity-883caeb7c)] active:text-primary-foreground"
                 >
                   <PlusCircleIcon />
                   <span>{t('admin.sidebar.quickCreate')}</span>
@@ -238,7 +238,7 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
           onOpenChange={(open) => setOpenGroups((before) => ({ ...before, [group.key]: open }))}>
         <SidebarGroup>
           {group.label && <CollapsibleTrigger asChild>
-            <button type="button" className="flex w-full items-center justify-between rounded-md border-l-[length:var(--panel-appearance-border-l-ac33ff910)] border-primary/70 bg-sidebar-accent/60 px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-sidebar-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:hidden"
+            <button type="button" className="flex w-full items-center justify-between rounded-md border-l-[length:var(--panel-appearance-border-l-ac33ff910)] border-primary/[var(--panel-appearance-color-opacity-af0a16397)] bg-sidebar-accent/[var(--panel-appearance-color-opacity-f35864389)] px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-sidebar-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:hidden"
               aria-label={`${group.label} bölümünü aç veya kapat`}>
               <span>{group.label}</span><ChevronDown className="size-4 transition-transform [[data-state=closed]>&]:-rotate-90" />
             </button>

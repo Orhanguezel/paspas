@@ -33,7 +33,7 @@ export default function CompanyReconciliation({ id }: { id: string }) {
   return (
     <Dialog open={open} onOpenChange={value => { setOpen(value); setSelected([]); setJob(null); setError(''); }}>
       <DialogTrigger asChild><Button variant="outline" className="min-h-11">Kimlik ve iletişim kaynaklarını karşılaştır</Button></DialogTrigger>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[var(--panel-appearance-max-h-58bca2bcd)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Kimlik ve iletişim kontrolü</DialogTitle>
           <DialogDescription>Mevcut firma alanlarını bağlı kaynaklarla karşılaştırın. Seçimler önce bir önizleme oluşturur.</DialogDescription>

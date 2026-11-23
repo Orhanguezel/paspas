@@ -46,10 +46,10 @@ export function DbRecentAudit() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[160px]">{t('columns.date')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-74016a5f8)]">{t('columns.date')}</TableHead>
                   <TableHead>{t('columns.user')}</TableHead>
                   <TableHead>{t('columns.action')}</TableHead>
-                  <TableHead className="w-[100px] text-center">{t('columns.status')}</TableHead>
+                  <TableHead className="w-[var(--panel-appearance-w-cf197d3f2)] text-center">{t('columns.status')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -646,7 +646,7 @@ export default function SiteSettingsDetailClient({ id }: { id: string }) {
       ) : (
         <div className="space-y-3">
           {isFallback ? (
-            <div className="rounded-md border bg-muted/30 p-3 text-sm text-muted-foreground">
+            <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-sm text-muted-foreground">
               {t('admin.siteSettings.detail.fallbackNotice', {
                 selectedLocale,
                 effectiveLocale,

@@ -442,8 +442,8 @@ export default function TanimlarClient() {
                           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedKalipId(kalip.id); } }}
                           className={`cursor-pointer rounded-xl border p-4 text-left transition ${
                             isSelected
-                              ? "border-primary bg-primary/5 shadow-sm"
-                              : "border-border hover:border-primary/40 hover:bg-muted/30"
+                              ? "border-primary bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)] shadow-sm"
+                              : "border-border hover:border-primary/[var(--panel-appearance-color-opacity-b322f5a71)] hover:bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]"
                           }`}
                         >
                           <div className="mb-3 flex items-start justify-between gap-3">
@@ -511,7 +511,7 @@ export default function TanimlarClient() {
                   </div>
                 ) : (
                   <>
-                    <div className="rounded-xl border bg-muted/20 p-4">
+                    <div className="rounded-xl border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-4">
                       <div className="font-mono text-xs text-muted-foreground">{selectedKalip.kod}</div>
                       <div className="mt-1 font-medium">{selectedKalip.ad}</div>
                       <p className="mt-2 text-sm text-muted-foreground">{selectedKalip.aciklama ?? "—"}</p>
@@ -531,7 +531,7 @@ export default function TanimlarClient() {
                         {makineler.map((makine) => (
                           <label
                             key={makine.id}
-                            className="flex items-start gap-3 rounded-xl border p-4 transition hover:border-primary/40 hover:bg-muted/20"
+                            className="flex items-start gap-3 rounded-xl border p-4 transition hover:border-primary/[var(--panel-appearance-color-opacity-b322f5a71)] hover:bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)]"
                           >
                             <Checkbox
                               checked={(matrixState[selectedKalip.id] ?? []).includes(makine.id)}
@@ -1027,7 +1027,7 @@ export default function TanimlarClient() {
             <AlertDialogAction
               onClick={confirmDeleteKalip}
               disabled={deleteKalipState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteKalipState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>
@@ -1049,7 +1049,7 @@ export default function TanimlarClient() {
             <AlertDialogAction
               onClick={confirmDeleteTatil}
               disabled={deleteTatilState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteTatilState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>
@@ -1071,7 +1071,7 @@ export default function TanimlarClient() {
             <AlertDialogAction
               onClick={confirmDeleteVardiya}
               disabled={deleteVardiyaState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteVardiyaState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>
@@ -1093,7 +1093,7 @@ export default function TanimlarClient() {
             <AlertDialogAction
               onClick={confirmDeleteDurus}
               disabled={deleteDurusState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteDurusState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>
@@ -1115,7 +1115,7 @@ export default function TanimlarClient() {
             <AlertDialogAction
               onClick={confirmDeleteHaftaSonu}
               disabled={deleteHaftaSonuState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteHaftaSonuState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>
@@ -1136,7 +1136,7 @@ export default function TanimlarClient() {
             <AlertDialogAction
               onClick={confirmDeleteKapaliAralik}
               disabled={deleteKapaliAralikState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteKapaliAralikState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>

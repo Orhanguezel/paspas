@@ -201,13 +201,13 @@ export default function UretimEmriDetayClient({ id }: Props) {
 
       {/* Montaj bekliyor uyarısı */}
       {emri.durum === "montaj_bekliyor" && (
-        <Card className="border-amber-500/50 bg-amber-50 dark:bg-amber-950/20">
+        <Card className="border-amber-500/[var(--panel-appearance-color-opacity-28fdae8de)] bg-amber-50 dark:bg-amber-950/[var(--panel-appearance-color-opacity-dc934fe30)]">
           <CardContent className="py-4">
             <div className="flex items-start gap-3">
               <div className="mt-0.5 size-2 shrink-0 rounded-full bg-amber-500" />
               <div className="space-y-1 text-sm">
                 <p className="font-semibold text-amber-900 dark:text-amber-200">Montaj bekliyor</p>
-                <p className="text-amber-800 dark:text-amber-300/80">
+                <p className="text-amber-800 dark:text-amber-300/[var(--panel-appearance-color-opacity-f39dda099)]">
                   Yarı mamul üretimi tamamlandı ancak montaj için gerekli karşı yarı mamul veya ambalaj
                   malzemesi yetersiz. Diğer yarı mamul üretimi bitince montaj otomatik olarak tetiklenecek
                   ve asıl ürün stoğu artacaktır.
@@ -333,12 +333,12 @@ export default function UretimEmriDetayClient({ id }: Props) {
               </div>
 
               {!yeterlilikLoading && yeterlilik && (
-                <div className="grid min-w-[320px] gap-2 sm:grid-cols-3">
-                  <div className="rounded-md border bg-muted/30 px-3 py-2">
+                <div className="grid min-w-[var(--panel-appearance-min-w-9b10085a5)] gap-2 sm:grid-cols-3">
+                  <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2">
                     <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Malzeme</div>
                     <div className="font-semibold tabular-nums">{yeterlilikKalemleri.length}</div>
                   </div>
-                  <div className="rounded-md border bg-muted/30 px-3 py-2">
+                  <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2">
                     <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Eksik Kalem</div>
                     <div className={`font-semibold tabular-nums ${eksikKalemSayisi > 0 ? "text-destructive" : "text-emerald-600"}`}>
                       {eksikKalemSayisi}
@@ -359,7 +359,7 @@ export default function UretimEmriDetayClient({ id }: Props) {
               <p className="py-4 text-center text-muted-foreground text-sm">Yeterlilik bilgisi alınamadı</p>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-md border bg-muted/20 px-3 py-3 text-xs text-muted-foreground">
+                <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-3 text-xs text-muted-foreground">
                   <span className="font-medium text-foreground">Ozet:</span>{' '}
                   Toplam gerekli {toplamGerekli} birim, stok {toplamStokHam} (toplam rezerve {toplamRezerve}, serbest {toplamSerbest}).
                   {!yeterlilik.tumYeterli && ` ${eksikKalemSayisi} kalemde stok acigi var.`}
@@ -449,19 +449,19 @@ export default function UretimEmriDetayClient({ id }: Props) {
           </CardHeader>
           <CardContent>
             <div className="grid gap-3 sm:grid-cols-4">
-              <div className="rounded-md border bg-muted/30 px-3 py-2">
+              <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2">
                 <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Planlanan</div>
                 <div className="font-semibold tabular-nums text-lg">{karsilastirma.planlananMiktar.toLocaleString("tr-TR")}</div>
               </div>
-              <div className="rounded-md border bg-muted/30 px-3 py-2">
+              <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2">
                 <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Toplam Üretilen</div>
                 <div className="font-semibold tabular-nums text-lg">{karsilastirma.toplamUretilen.toLocaleString("tr-TR")}</div>
               </div>
-              <div className="rounded-md border bg-muted/30 px-3 py-2">
+              <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2">
                 <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Fire</div>
                 <div className="font-semibold tabular-nums text-lg text-amber-600">{karsilastirma.toplamFire.toLocaleString("tr-TR")}</div>
               </div>
-              <div className="rounded-md border bg-muted/30 px-3 py-2">
+              <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2">
                 <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Net Fark</div>
                 <div className={`font-semibold tabular-nums text-lg ${karsilastirma.fark >= 0 ? "text-emerald-600" : "text-destructive"}`}>
                   {karsilastirma.fark >= 0 ? "+" : ""}{karsilastirma.fark.toLocaleString("tr-TR")}
@@ -469,7 +469,7 @@ export default function UretimEmriDetayClient({ id }: Props) {
               </div>
             </div>
             {karsilastirma.fark < 0 && (
-              <div className="mt-3 flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm">
+              <div className="mt-3 flex items-start gap-2 rounded-md border border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] px-3 py-2 text-sm">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-destructive" />
                 <span>
                   Vardiya kayıtlarında toplam <strong>{karsilastirma.netUretilen.toLocaleString("tr-TR")}</strong> net üretim girilmiş,
@@ -537,7 +537,7 @@ function KalanYarimamulKarti({ emirId }: { emirId: string }) {
         {items.map((item) => (
           <label
             key={item.urunId}
-            className="flex items-center justify-between gap-3 rounded-lg border bg-muted/30 p-3"
+            className="flex items-center justify-between gap-3 rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3"
           >
             <div className="flex items-center gap-3">
               <Checkbox

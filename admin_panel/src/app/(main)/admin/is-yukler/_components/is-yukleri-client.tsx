@@ -111,7 +111,7 @@ function ListRow({
   );
 
   const rowBorder = isDone
-    ? 'border-destructive/40 bg-destructive/5 dark:border-destructive/30 dark:bg-destructive/10 opacity-[var(--panel-appearance-opacity-973b372a5)]'
+    ? 'border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] dark:border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] dark:bg-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)] opacity-[var(--panel-appearance-opacity-973b372a5)]'
     : isRunning
       ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950'
       : 'bg-background';
@@ -127,7 +127,7 @@ function ListRow({
       {/* Grip */}
       <button
         type="button"
-        className={`shrink-0 ${isLocked ? 'text-muted-foreground/30 cursor-not-allowed' : 'text-muted-foreground hover:text-foreground'}`}
+        className={`shrink-0 ${isLocked ? 'text-muted-foreground/[var(--panel-appearance-color-opacity-aa57740de)] cursor-not-allowed' : 'text-muted-foreground hover:text-foreground'}`}
         {...attributes}
         {...(isLocked ? {} : listeners)}
       >
@@ -201,7 +201,7 @@ function GridRow({
   const style = { transform: CSS.Transform.toString(transform), transition };
 
   const cardBorder = isDone
-    ? 'border-destructive/40 bg-destructive/5 dark:border-destructive/30 dark:bg-destructive/10 opacity-[var(--panel-appearance-opacity-973b372a5)]'
+    ? 'border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] dark:border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] dark:bg-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)] opacity-[var(--panel-appearance-opacity-973b372a5)]'
     : isRunning
       ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950'
       : 'bg-background';
@@ -217,7 +217,7 @@ function GridRow({
       <div className="flex items-center gap-1.5 mb-1">
         <button
           type="button"
-          className={`shrink-0 ${isLocked ? 'text-muted-foreground/30 cursor-not-allowed' : 'text-muted-foreground hover:text-foreground'}`}
+          className={`shrink-0 ${isLocked ? 'text-muted-foreground/[var(--panel-appearance-color-opacity-aa57740de)] cursor-not-allowed' : 'text-muted-foreground hover:text-foreground'}`}
           {...attributes}
           {...(isLocked ? {} : listeners)}
         >
@@ -277,10 +277,10 @@ function MakineGrubuPanel({
 
   return (
     <div className="rounded-lg border">
-      <div className="flex items-center gap-2 border-b bg-muted/40 px-3 py-1">
+      <div className="flex items-center gap-2 border-b bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-1">
         <span className="font-mono text-sm font-bold text-slate-800">{group.makineKod}</span>
         <span className="text-sm font-medium">{group.makineAd}</span>
-        <div className="ml-auto grid min-w-[360px] grid-cols-[40px_44px_100px_100px] items-center justify-between gap-3 text-xs max-sm:min-w-0 max-sm:grid-cols-2">
+        <div className="ml-auto grid min-w-[var(--panel-appearance-min-w-99699e25e)] grid-cols-[40px_44px_100px_100px] items-center justify-between gap-3 text-xs max-sm:min-w-0 max-sm:grid-cols-2">
           <div className="text-center">
             <div className="text-muted-foreground">İş</div>
             <div className="font-semibold tabular-nums">{group.items.length}</div>
@@ -305,7 +305,7 @@ function MakineGrubuPanel({
       </div>
       <div
         ref={setNodeRef}
-        className={`p-1.5 transition ${viewMode === 'grid' ? 'space-y-1.5' : 'space-y-0.5'} ${isOver ? 'bg-primary/5' : ''}`}
+        className={`p-1.5 transition ${viewMode === 'grid' ? 'space-y-1.5' : 'space-y-0.5'} ${isOver ? 'bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)]' : ''}`}
       >
         <SortableContext items={group.items.map((item) => item.kuyrukId)} strategy={verticalListSortingStrategy}>
           {group.items.length === 0 ? (

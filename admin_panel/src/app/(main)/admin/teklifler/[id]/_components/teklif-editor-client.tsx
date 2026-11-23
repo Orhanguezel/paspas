@@ -556,7 +556,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
         </div>
       )}
       {data.donusenSiparisId && (
-        <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 p-3">
+        <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3">
           <p className="text-sm text-muted-foreground">Bu teklif satış siparişine dönüştürüldü.</p>
           <Button size="sm" variant="outline" asChild>
             <Link href={`/admin/satis-siparisleri/${data.donusenSiparisId}`}>Siparişi Aç</Link>
@@ -565,7 +565,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       )}
 
       {data.aciklama ? (
-        <Card className="border-sky-200 bg-sky-50/70 shadow-sm">
+        <Card className="border-sky-200 bg-sky-50/[var(--panel-appearance-color-opacity-af0a16397)] shadow-sm">
           <CardContent className="flex items-start justify-between gap-4 p-4">
             <div className="flex min-w-0 gap-3">
               <MessageSquareQuote className="mt-0.5 size-5 shrink-0 text-sky-700" />
@@ -574,7 +574,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
                 <blockquote className="mt-2 whitespace-pre-wrap text-base font-medium leading-relaxed text-slate-900">
                   “{data.aciklama}”
                 </blockquote>
-                <p className="mt-2 text-xs text-sky-800/70">Bu metin müşterinin teklif talebinde yazdığı mesajdır; Promats notu değildir.</p>
+                <p className="mt-2 text-xs text-sky-800/[var(--panel-appearance-color-opacity-af0a16397)]">Bu metin müşterinin teklif talebinde yazdığı mesajdır; Promats notu değildir.</p>
               </div>
             </div>
             <Button
@@ -591,8 +591,8 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       ) : null}
 
       {/* Ana çalışma alanı: kullanıcı ilk ekranda ürünü, miktarı ve fiyatı görür. */}
-      <Card className="overflow-hidden border-primary/20 shadow-sm">
-        <CardHeader className="border-b bg-muted/20 py-4">
+      <Card className="overflow-hidden border-primary/[var(--panel-appearance-color-opacity-dc934fe30)] shadow-sm">
+        <CardHeader className="border-b bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -626,7 +626,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
             </div>
           ) : null}
           {isLocked ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/20 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-4 py-3">
               <p className="text-sm text-muted-foreground">
                 Bu teklif {t(`admin.erp.teklifler.statuses.${data.durum}`).toLocaleLowerCase('tr-TR')} durumda. Fiyat değiştirmek için düzenlemeye açın.
               </p>
@@ -654,7 +654,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
                   <TableRow><TableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">Teklif kalemi bulunmuyor.</TableCell></TableRow>
                 ) : null}
                 {kalemler.map((kalem) => (
-                  <TableRow key={kalem.id} className={kalem.birimFiyat <= 0 ? 'bg-amber-50/40' : undefined}>
+                  <TableRow key={kalem.id} className={kalem.birimFiyat <= 0 ? 'bg-amber-50/[var(--panel-appearance-color-opacity-b322f5a71)]' : undefined}>
                     <TableCell>
                       <div className="font-medium">{kalem.aciklama}</div>
                       {kalem.urunKod ? <div className="text-xs text-muted-foreground">{kalem.urunKod} · {kalem.urunAd}</div> : null}
@@ -752,7 +752,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       </Card>
 
       {data.redNedeni && data.durum === 'red' && (
-        <Card className="border-destructive/40 bg-destructive/5">
+        <Card className="border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)]">
           <CardContent className="p-3 text-sm text-destructive">
             <strong>{t('admin.erp.teklifler.durumAksiyonlari.redNedeni')}:</strong> {data.redNedeni}
           </CardContent>
@@ -909,7 +909,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
             <AlertDialogAction
               onClick={confirmDeleteKalem}
               disabled={deleteKalemState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteKalemState.isLoading ? t('admin.erp.common.deleting') : t('admin.common.delete')}
             </AlertDialogAction>
@@ -971,7 +971,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
             <AlertDialogAction
               onClick={confirmClearMusteriMesaji}
               disabled={clearMusteriMesajiState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {clearMusteriMesajiState.isLoading ? 'Kaldırılıyor…' : 'Mesajı Kaldır'}
             </AlertDialogAction>

@@ -41,11 +41,11 @@ const CookiePolicyPageContent: React.FC = () => {
   }, [page]);
 
   return (
-    <section className="relative min-h-[60vh] py-16 lg:py-24 overflow-hidden">
+    <section className="relative min-h-[var(--web-appearance-min-h-e3566e611)] py-16 lg:py-24 overflow-hidden">
       {/* Background Decor - Spiritual/Celestial Theme */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-24 -right-24 w-[500px] h-[500px] bg-(--gm-gold)/5 rounded-full blur-[120px]" />
-        <div className="absolute top-1/2 -left-32 w-[400px] h-[400px] bg-(--gm-primary)/5 rounded-full blur-[100px]" />
+        <div className="absolute -top-24 -right-24 w-[var(--web-appearance-w-39b1d7f5c)] h-[var(--web-appearance-h-39b1d7f5c)] bg-(--gm-gold)/5 rounded-full blur-[var(--web-appearance-blur-9a631b0ae)]" />
+        <div className="absolute top-1/2 -left-32 w-[var(--web-appearance-w-b113daae2)] h-[var(--web-appearance-h-b113daae2)] bg-(--gm-primary)/5 rounded-full blur-[var(--web-appearance-blur-cf197d3f2)]" />
       </div>
 
       <div className="container mx-auto px-6 relative z-10">

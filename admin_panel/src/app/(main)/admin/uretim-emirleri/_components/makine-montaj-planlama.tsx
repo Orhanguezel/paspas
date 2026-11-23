@@ -310,7 +310,7 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
   // (henüz veri gelmemiş / cache tazelenmemiş olabilir; Yenile ile çözülür).
   if (satirlar.length === 0) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed bg-muted/20 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-4 py-3">
         <p className="text-muted-foreground text-xs">
           {yukleniyor
             ? "Planlama bilgileri yükleniyor…"
@@ -340,7 +340,7 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
       </div>
       <div className="overflow-hidden rounded-md border">
         <Table>
-          <TableHeader className="bg-muted/40">
+          <TableHeader className="bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)]">
             <TableRow>
               <TableHead>Parça / Yarı Mamul</TableHead>
               <TableHead className="text-right">Miktar</TableHead>

@@ -152,6 +152,10 @@ export function compilePanelTheme(theme: PanelDefinition, mode: 'light' | 'dark'
   const tokens = theme.modes[mode] ?? theme.modes.light;
   const vars = Object.fromEntries(PANEL_COLOR_KEYS.map(k => ['--' + k, tokens.colors[k]]));
   Object.assign(vars, compilePanelChatPalette(tokens.colors, mode));
+  for (const [key, role] of Object.entries({
+    canvas: 'background', surface: 'card', ink: 'foreground', muted: 'muted-foreground',
+    border: 'border', tint: 'accent', accent: 'primary', 'on-accent': 'primary-foreground',
+  })) vars['--panel-workspace-' + key] = tokens.colors[role as PanelColorKey];
   const appearance = {
     ...appearanceVariables('panel', theme.appearance?.light),
     ...(mode === 'dark' ? appearanceVariables('panel', theme.appearance?.dark) : {}),

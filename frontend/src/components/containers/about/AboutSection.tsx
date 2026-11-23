@@ -75,7 +75,7 @@ const AboutSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale })
 
   return (
     <section className="py-28 lg:py-36" style={{ padding: '7rem 4%' }}>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center max-w-[1300px] mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center max-w-[var(--web-appearance-max-w-45cec2fed)] mx-auto">
         {/* Image */}
         <div className="relative reveal">
           <div className="relative overflow-hidden" style={{ aspectRatio: '3/4' }}>
@@ -98,15 +98,15 @@ const AboutSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale })
             )}
           </div>
           {/* Decorative accents */}
-          <div className="absolute -top-6 -right-6 w-[120px] h-[120px] border border-brand-primary opacity-[var(--web-appearance-opacity-221764976)] pointer-events-none" />
-          <div className="absolute -bottom-6 -left-6 w-[80px] h-[80px] border border-brand-primary opacity-[var(--web-appearance-opacity-7932a07a8)] pointer-events-none" />
+          <div className="absolute -top-6 -right-6 w-[var(--web-appearance-w-9a631b0ae)] h-[var(--web-appearance-h-9a631b0ae)] border border-brand-primary opacity-[var(--web-appearance-opacity-221764976)] pointer-events-none" />
+          <div className="absolute -bottom-6 -left-6 w-[var(--web-appearance-w-686f5c06a)] h-[var(--web-appearance-h-686f5c06a)] border border-brand-primary opacity-[var(--web-appearance-opacity-7932a07a8)] pointer-events-none" />
         </div>
 
         {/* Content */}
         <div className="py-4 reveal reveal-delay-2">
           <span className="section-label">{subLabel}</span>
 
-          <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[var(--web-appearance-leading-77ac319bf)] mb-5 tracking-[var(--web-appearance-tracking-58f8f9e3c)]">
+          <h2 className="font-serif text-[length:var(--web-appearance-text-66c003dc7)] font-light leading-[var(--web-appearance-leading-77ac319bf)] mb-5 tracking-[var(--web-appearance-tracking-58f8f9e3c)]">
             {firstTitle}
           </h2>
 

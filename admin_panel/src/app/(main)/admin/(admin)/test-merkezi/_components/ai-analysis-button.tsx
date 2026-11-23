@@ -39,9 +39,9 @@ type Props = {
 };
 
 const severityTone: Record<string, { color: string; label: string }> = {
-  high: { color: "bg-destructive/10 text-destructive border-destructive/30", label: "Yüksek" },
-  medium: { color: "bg-amber-500/10 text-amber-700 border-amber-500/30", label: "Orta" },
-  low: { color: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30", label: "Düşük" },
+  high: { color: "bg-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)] text-destructive border-destructive/[var(--panel-appearance-color-opacity-aa57740de)]", label: "Yüksek" },
+  medium: { color: "bg-amber-500/[var(--panel-appearance-color-opacity-3ccce1f4d)] text-amber-700 border-amber-500/[var(--panel-appearance-color-opacity-aa57740de)]", label: "Orta" },
+  low: { color: "bg-emerald-500/[var(--panel-appearance-color-opacity-3ccce1f4d)] text-emerald-700 border-emerald-500/[var(--panel-appearance-color-opacity-aa57740de)]", label: "Düşük" },
 };
 
 function severityBadge(sev: TestCenterRunAnalysisSeverity) {
@@ -71,7 +71,7 @@ function AnalysisCard({ analysis }: { analysis: TestCenterRunAnalysis }) {
 
   if (analysis.errorMsg) {
     return (
-      <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4 space-y-2">
+      <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-4 space-y-2">
         <div className="flex items-center gap-2">
           <FileWarning className="size-4 text-destructive" />
           <span className="font-medium text-destructive text-sm">AI analizi başarısız</span>
@@ -105,7 +105,7 @@ function AnalysisCard({ analysis }: { analysis: TestCenterRunAnalysis }) {
       <p className="text-sm leading-5 font-medium">{analysis.summary}</p>
 
       {analysis.rootCause && (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-2.5 dark:border-amber-900 dark:bg-amber-950/30">
+        <div className="rounded-md border border-amber-200 bg-amber-50 p-2.5 dark:border-amber-900 dark:bg-amber-950/[var(--panel-appearance-color-opacity-aa57740de)]">
           <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200">
             Niye çalışmadı (kök sebep)
           </p>
@@ -200,7 +200,7 @@ export function AiAnalysisButton({ runId, runTitle }: Props) {
             <DialogDescription className="line-clamp-2">{runTitle}</DialogDescription>
           </DialogHeader>
 
-          <ScrollArea className="max-h-[60vh] pr-2">
+          <ScrollArea className="max-h-[var(--panel-appearance-max-h-e3566e611)] pr-2">
             <div className="space-y-3">
               {historyQuery.isLoading && (
                 <div className="flex items-center gap-2 text-muted-foreground text-sm">
@@ -210,7 +210,7 @@ export function AiAnalysisButton({ runId, runTitle }: Props) {
               )}
 
               {!historyQuery.isLoading && analyses.length === 0 && (
-                <div className="rounded-md border border-dashed bg-muted/20 p-6 text-center text-muted-foreground text-sm">
+                <div className="rounded-md border border-dashed bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-6 text-center text-muted-foreground text-sm">
                   <History className="mx-auto mb-2 size-6" />
                   Bu run için henüz AI analizi yapılmadı.
                   <br />

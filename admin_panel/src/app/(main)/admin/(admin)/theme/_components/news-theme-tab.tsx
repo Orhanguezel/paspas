@@ -78,7 +78,7 @@ function SortableNewsBlock({ section, index, onToggle, onUpdate, onRemove, busy 
       ref={setNodeRef}
       style={style}
       className={`rounded-xl border bg-card transition-all ${
-        isDragging ? "shadow-xl ring-[length:var(--panel-appearance-ring-747614001)] ring-primary/20" : "shadow-sm hover:shadow-md"
+        isDragging ? "shadow-xl ring-[length:var(--panel-appearance-ring-747614001)] ring-primary/[var(--panel-appearance-color-opacity-dc934fe30)]" : "shadow-sm hover:shadow-md"
       } ${!section.enabled ? "opacity-[var(--panel-appearance-opacity-b4af4e0d4)]" : ""}`}
     >
       {/* Header */}
@@ -86,7 +86,7 @@ function SortableNewsBlock({ section, index, onToggle, onUpdate, onRemove, busy 
         <button
           {...attributes}
           {...listeners}
-          className="cursor-grab touch-none shrink-0 text-muted-foreground/50 hover:text-muted-foreground active:cursor-grabbing"
+          className="cursor-grab touch-none shrink-0 text-muted-foreground/[var(--panel-appearance-color-opacity-28fdae8de)] hover:text-muted-foreground active:cursor-grabbing"
           disabled={busy}
           aria-label="Sırala"
         >
@@ -101,7 +101,7 @@ function SortableNewsBlock({ section, index, onToggle, onUpdate, onRemove, busy 
           type="button"
           variant="ghost"
           size="icon"
-          className="size-7 shrink-0 text-muted-foreground/50 hover:bg-destructive/10 hover:text-destructive"
+          className="size-7 shrink-0 text-muted-foreground/[var(--panel-appearance-color-opacity-28fdae8de)] hover:bg-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)] hover:text-destructive"
           onClick={onRemove}
           disabled={busy}
         >
@@ -111,7 +111,7 @@ function SortableNewsBlock({ section, index, onToggle, onUpdate, onRemove, busy 
 
       {/* Expanded */}
       {section.enabled && (
-        <div className={`border-t ${color.border} rounded-b-xl bg-muted/30 px-3 pb-3 pt-3 grid grid-cols-2 gap-3`}>
+        <div className={`border-t ${color.border} rounded-b-xl bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 pb-3 pt-3 grid grid-cols-2 gap-3`}>
           {/* Label */}
           <div className={`space-y-1 ${!showCount && !showCols ? "col-span-2" : ""}`}>
             <Label className="text-xs text-muted-foreground">Başlık</Label>
@@ -231,7 +231,7 @@ function ListPreview({ sections }: { sections: ThemeNewsSection[] }) {
           <div className="grid grid-cols-5 gap-1">
             <div className="col-span-3 h-8 rounded bg-blue-100" />
             <div className="col-span-2 space-y-1">
-              {[1,2,3].map((i) => <div key={i} className="h-[18px] rounded bg-blue-50" />)}
+              {[1,2,3].map((i) => <div key={i} className="h-[var(--panel-appearance-h-ab98c0477)] rounded bg-blue-50" />)}
             </div>
           </div>
         </div>
@@ -305,7 +305,7 @@ function DetailPreview({ sections }: { sections: ThemeNewsSection[] }) {
         {/* Main */}
         <div className="col-span-3 space-y-1">
           {main.map((s, i) => (
-            <div key={s.key} className="flex items-center gap-1.5 rounded bg-muted/60 px-2 py-1">
+            <div key={s.key} className="flex items-center gap-1.5 rounded bg-muted/[var(--panel-appearance-color-opacity-f35864389)] px-2 py-1">
               <div className={`h-1.5 w-1.5 rounded-full ${BLOCK_COLORS[i % BLOCK_COLORS.length].bg}`} />
               <span className="text-muted-foreground">{s.label}</span>
             </div>
@@ -314,7 +314,7 @@ function DetailPreview({ sections }: { sections: ThemeNewsSection[] }) {
         {/* Sidebar */}
         <div className="space-y-1">
           {sidebar.map((s, i) => (
-            <div key={s.key} className="flex items-center gap-1 rounded bg-muted/40 px-1.5 py-1">
+            <div key={s.key} className="flex items-center gap-1 rounded bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-1.5 py-1">
               <div className={`h-1.5 w-1.5 shrink-0 rounded-full ${BLOCK_COLORS[(i + 4) % BLOCK_COLORS.length].bg}`} />
               <span className="truncate text-[length:var(--panel-appearance-text-12a8299a9)] text-muted-foreground">{s.label}</span>
             </div>

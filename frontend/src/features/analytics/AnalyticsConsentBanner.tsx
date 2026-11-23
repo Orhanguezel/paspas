@@ -51,7 +51,7 @@ export default function AnalyticsConsentBanner() {
   return (
     <aside
       aria-label={english ? 'Cookie preferences' : 'Çerez tercihleri'}
-      className="promats-consent-banner fixed inset-x-4 bottom-4 z-[10000] mx-auto max-w-3xl rounded-2xl border border-white/15 bg-[color:var(--web-appearance-bg-dd15e6f7d)] p-5 text-white shadow-2xl sm:flex sm:items-center sm:gap-5"
+      className="promats-consent-banner fixed inset-x-4 bottom-4 z-[10000] mx-auto max-w-3xl rounded-2xl border border-white/[var(--web-appearance-color-opacity-b5f6dbae0)] bg-[color:var(--web-appearance-bg-dd15e6f7d)] p-5 text-white shadow-2xl sm:flex sm:items-center sm:gap-5"
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold leading-6">
@@ -66,7 +66,7 @@ export default function AnalyticsConsentBanner() {
       <div className="mt-4 flex shrink-0 gap-2 sm:mt-0">
         <button
           type="button"
-          className="rounded-xl border border-white/30 px-4 py-2.5 text-sm font-bold hover:bg-white/10 focus-visible:outline-none focus-visible:ring-[length:var(--web-appearance-ring-747614001)] focus-visible:ring-white"
+          className="rounded-xl border border-white/[var(--web-appearance-color-opacity-aa57740de)] px-4 py-2.5 text-sm font-bold hover:bg-white/[var(--web-appearance-color-opacity-3ccce1f4d)] focus-visible:outline-none focus-visible:ring-[length:var(--web-appearance-ring-747614001)] focus-visible:ring-white"
           onClick={() => choose('denied')}
         >
           {english ? 'Reject' : 'Reddet'}

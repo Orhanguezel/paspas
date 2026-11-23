@@ -195,7 +195,7 @@ export default function EmirAtamaDialog({ emir, onClose, t }: EmirAtamaDialogPro
               )}
             </div>
 
-            <div className="rounded-md border bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
+            <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-2 text-xs text-muted-foreground">
               {t('kuyrukYonetimi.atama.uyumlulukBilgi')}
             </div>
 
@@ -234,10 +234,10 @@ export default function EmirAtamaDialog({ emir, onClose, t }: EmirAtamaDialogPro
                     {/* Montaj radio — sadece çift taraflı emirlerde göster */}
                     {!isSingleOp && (
                       <div
-                        className={`flex items-center gap-1.5 cursor-pointer rounded-md border px-2.5 py-2 text-xs transition-colors ${montajOpId === op.id ? 'border-primary bg-primary/10 text-primary' : 'border-muted bg-muted/20 text-muted-foreground'}`}
+                        className={`flex items-center gap-1.5 cursor-pointer rounded-md border px-2.5 py-2 text-xs transition-colors ${montajOpId === op.id ? 'border-primary bg-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)] text-primary' : 'border-muted bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] text-muted-foreground'}`}
                         onClick={() => setMontajOpId(op.id)}
                       >
-                        <span className={`size-3.5 rounded-full border-[length:var(--panel-appearance-border-747614001)] flex items-center justify-center ${montajOpId === op.id ? 'border-primary' : 'border-muted-foreground/40'}`}>
+                        <span className={`size-3.5 rounded-full border-[length:var(--panel-appearance-border-747614001)] flex items-center justify-center ${montajOpId === op.id ? 'border-primary' : 'border-muted-foreground/[var(--panel-appearance-color-opacity-b322f5a71)]'}`}>
                           {montajOpId === op.id && <span className="size-2 rounded-full bg-primary" />}
                         </span>
                         <span className="whitespace-nowrap">Montaj</span>
@@ -252,7 +252,7 @@ export default function EmirAtamaDialog({ emir, onClose, t }: EmirAtamaDialogPro
             })}
 
             {/* Custom Start Time (Rev4 UE-2) */}
-            <div className="rounded-md border p-3 space-y-3 bg-amber-50/20">
+            <div className="rounded-md border p-3 space-y-3 bg-amber-50/[var(--panel-appearance-color-opacity-dc934fe30)]">
               <div className="flex items-center justify-between">
                 <Label className="text-xs font-semibold">Özel Başlangıç Saati (İstisnai)</Label>
                 <Switch checked={customStartTimeEnabled} onCheckedChange={setCustomStartTimeEnabled} />
@@ -290,7 +290,7 @@ export default function EmirAtamaDialog({ emir, onClose, t }: EmirAtamaDialogPro
             <AlertDialogDescription asChild>
               <div className="space-y-2">
                 <p>Aşağıdaki hammaddelerde stok yetersiz. Yine de atama yapmak istiyor musunuz?</p>
-                <div className="rounded-md border bg-destructive/5 p-3 text-sm space-y-1">
+                <div className="rounded-md border bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-3 text-sm space-y-1">
                   {hammaddeUyarilar.map((u) => (
                     <div key={u.urunId} className="flex justify-between">
                       <span className="font-medium">{u.urunKod} — {u.urunAd}</span>

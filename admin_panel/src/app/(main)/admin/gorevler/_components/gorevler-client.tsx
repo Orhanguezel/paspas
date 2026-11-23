@@ -287,13 +287,13 @@ export default function GorevlerClient() {
               </TableRow>
             )}
             {!gorevlerQ.isLoading && items.map((item) => (
-              <TableRow key={item.id} className={item.gecikti ? 'bg-red-50/60' : undefined}>
+              <TableRow key={item.id} className={item.gecikti ? 'bg-red-50/[var(--panel-appearance-color-opacity-f35864389)]' : undefined}>
                 <TableCell>
                   <div className="space-y-0.5">
                     <button className="text-left font-medium hover:underline" onClick={() => openEdit(item)}>
                       {item.baslik}
                     </button>
-                    <div className="line-clamp-1 max-w-[360px] text-xs text-muted-foreground">{item.aciklama ?? 'Açıklama yok'}</div>
+                    <div className="line-clamp-1 max-w-[var(--panel-appearance-max-w-99699e25e)] text-xs text-muted-foreground">{item.aciklama ?? 'Açıklama yok'}</div>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -375,7 +375,7 @@ function SummaryCard({
   critical?: boolean;
 }) {
   return (
-    <Card className={critical ? 'border-red-200 bg-red-50/60' : undefined}>
+    <Card className={critical ? 'border-red-200 bg-red-50/[var(--panel-appearance-color-opacity-f35864389)]' : undefined}>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm">
           <Icon className={`size-4 ${critical ? 'text-destructive' : 'text-muted-foreground'}`} />

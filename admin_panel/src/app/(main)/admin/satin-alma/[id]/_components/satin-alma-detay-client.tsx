@@ -178,7 +178,7 @@ export default function SatinAlmaDetayClient({ id }: Props) {
               </div>
             )}
             {isTamamlandi ? (
-              <div className="flex items-center gap-2 rounded-md bg-green-50 dark:bg-green-950/30 p-3 text-sm text-green-700 dark:text-green-400">
+              <div className="flex items-center gap-2 rounded-md bg-green-50 dark:bg-green-950/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-sm text-green-700 dark:text-green-400">
                 <CheckCircle2 className="size-4 shrink-0" />
                 <span>
                   {siparis.durum === 'tamamlandi'
@@ -218,7 +218,7 @@ export default function SatinAlmaDetayClient({ id }: Props) {
                   <TableHead className="text-right">Stok Durumu</TableHead>
                   <TableHead className="text-right">Birim Fiyat</TableHead>
                   <TableHead className="text-right">Toplam</TableHead>
-                  <TableHead className="w-[120px]" />
+                  <TableHead className="w-[var(--panel-appearance-w-9a631b0ae)]" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -226,7 +226,7 @@ export default function SatinAlmaDetayClient({ id }: Props) {
                   const isDone = k.kalanMiktar === 0 && k.kabulMiktar > 0;
                   const isPartial = k.kabulMiktar > 0 && k.kalanMiktar > 0;
                   return (
-                    <TableRow key={k.id} className={isDone ? 'bg-emerald-50/40 dark:bg-emerald-950/20' : ''}>
+                    <TableRow key={k.id} className={isDone ? 'bg-emerald-50/[var(--panel-appearance-color-opacity-b322f5a71)] dark:bg-emerald-950/[var(--panel-appearance-color-opacity-dc934fe30)]' : ''}>
                       <TableCell className="font-mono text-sm">{k.sira}</TableCell>
                       <TableCell>
                         <div className="space-y-0.5">
@@ -295,7 +295,7 @@ export default function SatinAlmaDetayClient({ id }: Props) {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="text-emerald-700 border-emerald-300 hover:bg-emerald-50 dark:text-emerald-400 dark:border-emerald-800 dark:hover:bg-emerald-950/30"
+                            className="text-emerald-700 border-emerald-300 hover:bg-emerald-50 dark:text-emerald-400 dark:border-emerald-800 dark:hover:bg-emerald-950/[var(--panel-appearance-color-opacity-aa57740de)]"
                             onClick={() => setTeslimKalem(k)}
                           >
                             <PackageCheck className="mr-1 size-3.5" />
@@ -307,7 +307,7 @@ export default function SatinAlmaDetayClient({ id }: Props) {
                   );
                 })}
                 {/* Toplam */}
-                <TableRow className="border-t-2 font-semibold bg-muted/30">
+                <TableRow className="border-t-2 font-semibold bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
                   <TableCell colSpan={8} className="text-right">Genel Toplam</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {kalemler.reduce((s, k) => s + k.miktar * k.birimFiyat, 0).toFixed(2)}
@@ -408,7 +408,7 @@ function TeslimAlSheet({
         </SheetHeader>
         <div className="space-y-4 px-4 py-4 sm:px-6">
           {/* Kalem bilgisi */}
-          <div className="rounded-md border p-3 space-y-1 bg-muted/30">
+          <div className="rounded-md border p-3 space-y-1 bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
             <p className="font-medium">{kalem.urunAd ?? kalem.urunId}</p>
             <p className="font-mono text-xs text-muted-foreground">{kalem.urunKod ?? '—'}</p>
             <div className="flex gap-4 text-xs text-muted-foreground mt-2">
@@ -463,7 +463,7 @@ function TeslimAlSheet({
           </div>
 
           {kaliteDurumu === 'red' && (
-            <div className="rounded-md border border-destructive/50 bg-destructive/5 p-3 text-sm text-destructive">
+            <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-28fdae8de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-3 text-sm text-destructive">
               Red durumunda stok artmaz, sadece kayıt oluşturulur.
             </div>
           )}

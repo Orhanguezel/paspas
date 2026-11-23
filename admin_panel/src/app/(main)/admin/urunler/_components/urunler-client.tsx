@@ -553,7 +553,7 @@ export default function UrunlerClient() {
             <AlertDialogAction
               onClick={confirmDelete}
               disabled={deleteState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>
@@ -564,14 +564,14 @@ export default function UrunlerClient() {
       {/* Lightbox */}
       {lightboxUrl && (
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 transition-opacity animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/[var(--panel-appearance-color-opacity-f39dda099)] p-4 transition-opacity animate-in fade-in"
           onClick={() => setLightboxUrl(null)}
         >
           <div className="relative max-h-full max-w-full">
             <img 
               src={resolveMediaUrl(lightboxUrl)} 
               alt="Büyük görsel" 
-              className="max-h-[90vh] max-w-[90vw] rounded-lg border-[length:var(--panel-appearance-border-356601538)] border-white/10 shadow-2xl transition-transform animate-in zoom-in-95"
+              className="max-h-[var(--panel-appearance-max-h-fa63e23e6)] max-w-[var(--panel-appearance-max-w-29f2598f5)] rounded-lg border-[length:var(--panel-appearance-border-356601538)] border-white/[var(--panel-appearance-color-opacity-3ccce1f4d)] shadow-2xl transition-transform animate-in zoom-in-95"
             />
             <Button
               variant="outline"
@@ -631,7 +631,7 @@ function ExpandableProductRow({
 
   return (
     <>
-      <TableRow className="hover:bg-muted/40">
+      <TableRow className="hover:bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)]">
         <TableCell className="w-8 px-1">
           <Button variant="ghost" size="icon" className="size-6" onClick={onToggle}>
             <ChevronRight className={`size-4 transition-transform ${isExpanded ? "rotate-90" : ""}`} />
@@ -701,7 +701,7 @@ function ExpandableProductRow({
             <Button
               variant="ghost"
               size="icon"
-              className={canDelete ? "text-destructive hover:text-destructive" : "text-muted-foreground/40 cursor-not-allowed"}
+              className={canDelete ? "text-destructive hover:text-destructive" : "text-muted-foreground/[var(--panel-appearance-color-opacity-b322f5a71)] cursor-not-allowed"}
               onClick={canDelete ? onDelete : undefined}
               disabled={!canDelete}
               title={!canDelete ? "Bu ürün sipariş veya üretim emri ile ilişkili, silinemez" : undefined}
@@ -713,7 +713,7 @@ function ExpandableProductRow({
       </TableRow>
 
       {isExpanded && (
-        <TableRow className="bg-muted/20 hover:bg-muted/30">
+        <TableRow className="bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] hover:bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
           <TableCell colSpan={12} className="p-0">
             <div className="space-y-2 px-6 py-3">
               <p className="font-semibold text-muted-foreground text-xs">{t("admin.erp.urunler.form.receteTitle")}</p>
@@ -744,7 +744,7 @@ function ExpandableProductRow({
                       const birimFiyat = item.malzemeBirimFiyat ?? 0;
                       const satirMaliyet = getReceteSatirMaliyeti(item);
                       return (
-                        <tr key={item.id} className="border-muted/50 border-b">
+                        <tr key={item.id} className="border-muted/[var(--panel-appearance-color-opacity-28fdae8de)] border-b">
                           <td className="py-1.5 pr-4">
                             <div className="flex flex-wrap items-center gap-2">
                               <span>

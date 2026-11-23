@@ -53,7 +53,7 @@ export default function PromatsMcpClient() {
     : '';
 
   return <div className="min-w-0 max-w-full space-y-5 overflow-x-hidden pb-8">
-    <div className="rounded-2xl border bg-card/60 px-5 py-5 sm:px-7">
+    <div className="rounded-2xl border bg-card/[var(--panel-appearance-color-opacity-f35864389)] px-5 py-5 sm:px-7">
       <div className="flex flex-wrap items-start gap-4"><MatiMotionMark /><div className="min-w-0 flex-1">
         <p className="text-xs text-muted-foreground">Sistem &gt; Promats MCP</p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight">Promats Bağlantıları</h1>

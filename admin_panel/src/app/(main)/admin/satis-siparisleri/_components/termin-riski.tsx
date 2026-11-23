@@ -38,7 +38,7 @@ function TerminRiskiDetayi({ siparisId }: { siparisId: string }) {
             </p>
             {kalem.emirler.length === 0 && <p>Bağlı üretim emri bulunamadı.</p>}
             {kalem.emirler.map((emir) => (
-              <div key={emir.id} className="rounded-md bg-muted/60 p-2">
+              <div key={emir.id} className="rounded-md bg-muted/[var(--panel-appearance-color-opacity-f35864389)] p-2">
                 <Link className="font-medium underline underline-offset-2 focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-ring"
                   href={`/admin/uretim-emirleri/${emir.id}`}>
                   {emir.emirNo}

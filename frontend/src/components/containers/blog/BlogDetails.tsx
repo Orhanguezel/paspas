@@ -311,7 +311,7 @@ export default function BlogDetails() {
 
   if (!hasPost) {
     return (
-      <div className="py-20 text-center bg-bg-primary min-h-[50vh] flex flex-col items-center justify-center">
+      <div className="py-20 text-center bg-bg-primary min-h-[var(--web-appearance-min-h-d906818e8)] flex flex-col items-center justify-center">
         <h3 className="text-xl font-bold text-text-primary mb-4">{t.notFound}</h3>
         <Link href={blogListHref} className="text-brand-primary font-bold hover:underline">
           {t.backToList}
@@ -387,8 +387,8 @@ export default function BlogDetails() {
                       className="object-cover transition-transform duration-[var(--web-appearance-duration-e622b321b)] group-hover:scale-105"
                       priority
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                      <span className="text-white opacity-[var(--web-appearance-opacity-5feceb66f)] group-hover:opacity-[var(--web-appearance-opacity-6b86b273f)] bg-black/50 px-3 py-1 rounded text-sm transition-opacity">
+                    <div className="absolute inset-0 bg-black/[var(--web-appearance-color-opacity-d9a847a1a)] group-hover:bg-black/[var(--web-appearance-color-opacity-3ccce1f4d)] transition-colors flex items-center justify-center">
+                      <span className="text-white opacity-[var(--web-appearance-opacity-5feceb66f)] group-hover:opacity-[var(--web-appearance-opacity-6b86b273f)] bg-black/[var(--web-appearance-color-opacity-28fdae8de)] px-3 py-1 rounded text-sm transition-opacity">
                         {t.galleryTitle}
                       </span>
                     </div>
@@ -462,7 +462,7 @@ export default function BlogDetails() {
 
               {/* Content */}
               <div className="bg-bg-secondary p-8 md:p-10 shadow-soft border border-border-light">
-                <div className="prose prose-lg prose-invert max-w-none prose-headings:font-serif prose-headings:font-light prose-headings:text-text-primary prose-a:text-brand-primary prose-p:text-text-secondary prose-p:font-light prose-p:text-base prose-p:leading-[var(--web-appearance-leading-a97b042d7)] prose-li:text-text-secondary prose-li:font-light prose-li:text-base prose-li:leading-[var(--web-appearance-leading-a97b042d7)] prose-ul:mb-6 prose-ol:mb-6 prose-p:mb-6 prose-strong:text-text-primary prose-em:text-brand-primary/80">
+                <div className="prose prose-lg prose-invert max-w-none prose-headings:font-serif prose-headings:font-light prose-headings:text-text-primary prose-a:text-brand-primary prose-p:text-text-secondary prose-p:font-light prose-p:text-base prose-p:leading-[var(--web-appearance-leading-a97b042d7)] prose-li:text-text-secondary prose-li:font-light prose-li:text-base prose-li:leading-[var(--web-appearance-leading-a97b042d7)] prose-ul:mb-6 prose-ol:mb-6 prose-p:mb-6 prose-strong:text-text-primary prose-em:text-brand-primary/[var(--web-appearance-color-opacity-f39dda099)]">
                   {contentHtml ? (
                     <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
                   ) : (

@@ -156,7 +156,7 @@ export function PromatsSeoSettings({ locale }: { locale: string }) {
             const open = expanded.has(key);
             return (
               <div key={key}>
-                <button type="button" className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-muted/40"
+                <button type="button" className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)]"
                   onClick={() => setExpanded((old) => {
                     const next = new Set(old);
                     next.has(key) ? next.delete(key) : next.add(key);
@@ -169,7 +169,7 @@ export function PromatsSeoSettings({ locale }: { locale: string }) {
                   </span>
                 </button>
                 {open && (
-                  <div className="grid gap-4 bg-muted/10 px-5 py-5 md:grid-cols-2">
+                  <div className="grid gap-4 bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)] px-5 py-5 md:grid-cols-2">
                     <div className="space-y-2"><Label>SEO başlığı</Label><Input value={page?.title ?? ''} onChange={(e) => updatePage(key, { title: e.target.value })} /></div>
                     <div className="space-y-2"><Label>OG görseli</Label><Input value={page?.og_image ?? ''} onChange={(e) => updatePage(key, { og_image: e.target.value })} /></div>
                     <div className="space-y-2 md:col-span-2"><Label>Meta açıklaması</Label><Textarea value={page?.description ?? ''} onChange={(e) => updatePage(key, { description: e.target.value })} /></div>

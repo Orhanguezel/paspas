@@ -182,13 +182,13 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
                         type="button"
                         className={`flex items-center gap-2 rounded-md border px-2.5 py-2 text-xs transition-colors ${
                           montajOpId === op.id
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-muted bg-muted/20 text-muted-foreground"
+                            ? "border-primary bg-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)] text-primary"
+                            : "border-muted bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] text-muted-foreground"
                         }`}
                         onClick={() => setMontajOpId(op.id)}
                       >
                         <span className={`flex size-3.5 items-center justify-center rounded-full border-[length:var(--panel-appearance-border-747614001)] ${
-                          montajOpId === op.id ? "border-primary" : "border-muted-foreground/40"
+                          montajOpId === op.id ? "border-primary" : "border-muted-foreground/[var(--panel-appearance-color-opacity-b322f5a71)]"
                         }`}>
                           {montajOpId === op.id && <span className="size-2 rounded-full bg-primary" />}
                         </span>

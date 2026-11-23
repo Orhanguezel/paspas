@@ -246,7 +246,7 @@ export default function UrunFullForm({ open, onClose, onSuccess }: Props) {
                 <SelectItem value="cift_tarafli">Çift Operasyonlu (sağ ≠ sol)</SelectItem>
               </SelectContent>
             </Select>
-            <div className="rounded border bg-muted/40 p-3 text-xs">
+            <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-3 text-xs">
               <p className="font-medium">Otomatik oluşturulacak operasyonel YM'ler:</p>
               <ul className="mt-1 list-disc pl-5 text-muted-foreground">
                 {yariMamulOnizleme.map((y) => (

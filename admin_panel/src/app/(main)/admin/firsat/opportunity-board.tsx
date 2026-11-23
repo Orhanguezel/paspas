@@ -24,7 +24,7 @@ function OpportunityCard({ deal, busy, onOpen }: { deal: CrmDeal; busy: boolean;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({ id: deal.id, disabled: busy });
   return (
     <article ref={setNodeRef} className={`flex ${cardClass} ${isDragging ? 'opacity-[var(--panel-appearance-opacity-f3e360d89)]' : ''}`}>
-      <button type="button" className="min-w-0 flex-1 rounded-l-xl p-3 text-left hover:bg-muted/50" onClick={onOpen}>
+      <button type="button" className="min-w-0 flex-1 rounded-l-xl p-3 text-left hover:bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]" onClick={onOpen}>
         <OpportunitySummary deal={deal} />
       </button>
       <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-label={`${deal.title} kartını taşı`}
@@ -40,7 +40,7 @@ function StageColumn({ stage, deals, busy, onOpen }: { stage: CrmStage; deals: C
   const { setNodeRef, isOver } = useDroppable({ id: stage.id, disabled: busy });
   return (
     <section ref={setNodeRef} aria-label={stage.name}
-      className={`min-h-80 w-64 shrink-0 space-y-2 rounded-xl border p-2 ${isOver ? 'border-primary bg-primary/10 ring-[length:var(--panel-appearance-ring-93e20626b)] ring-primary' : 'bg-muted/30'}`}>
+      className={`min-h-80 w-64 shrink-0 space-y-2 rounded-xl border p-2 ${isOver ? 'border-primary bg-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)] ring-[length:var(--panel-appearance-ring-93e20626b)] ring-primary' : 'bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]'}`}>
       <h2 className="flex items-start justify-between gap-2 px-2 py-2 text-sm font-semibold">
         <span className="min-w-0 break-words">{stage.name}</span><span className="text-muted-foreground">{deals.length}</span>
       </h2>

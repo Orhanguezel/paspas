@@ -41,7 +41,7 @@ export default function BaglanOnay({ istek }: { istek: string }) {
     }
   }
 
-  return <div className="flex min-h-dvh items-center justify-center bg-muted/30 p-4"><Card className="w-full max-w-lg min-w-0">
+  return <div className="flex min-h-dvh items-center justify-center bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-4"><Card className="w-full max-w-lg min-w-0">
     <CardHeader><CardTitle className="flex items-center gap-2"><ShieldCheck className="size-5" />Promats MCP bağlantı onayı</CardTitle></CardHeader>
     <CardContent className="space-y-5">
       {!valid ? <p role="alert" className="text-sm text-destructive">Bağlantı isteği eksik veya bozuk. Asistan üzerinden yeniden başlatın.</p>

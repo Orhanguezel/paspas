@@ -62,7 +62,7 @@ function MakineExpandedRow({ makine }: { makine: MakineDto }) {
   const weekendWorkDays = capacityData?.gunler.filter((g) => g.haftaSonuMu && g.calisiyor) ?? [];
 
   return (
-    <div className="px-4 py-4 bg-muted/30">
+    <div className="px-4 py-4 bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
       <div className="grid gap-4 md:grid-cols-2">
         {/* Uyumlu Kalıplar */}
         <Card>
@@ -174,7 +174,7 @@ function MakineExpandedRow({ makine }: { makine: MakineDto }) {
                 </TableHeader>
                 <TableBody>
                   {capacityData.gunler.map((gun) => (
-                    <TableRow key={gun.tarih} className={gun.calisiyor ? "" : "bg-muted/50"}>
+                    <TableRow key={gun.tarih} className={gun.calisiyor ? "" : "bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]"}>
                       <TableCell className="text-xs font-mono">{gun.tarih}</TableCell>
                       <TableCell className="text-xs">{gun.gunAdi}</TableCell>
                       <TableCell className="text-center">
@@ -337,7 +337,7 @@ export default function MakinelerClient() {
               items.map((makine) => (
                 <Fragment key={makine.id}>
                   <TableRow
-                    className="cursor-pointer hover:bg-muted/50"
+                    className="cursor-pointer hover:bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]"
                     onClick={() => toggleExpand(makine.id)}
                   >
                     <TableCell className="text-center">
@@ -421,7 +421,7 @@ export default function MakinelerClient() {
             <AlertDialogAction
               onClick={confirmDelete}
               disabled={deleteState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>

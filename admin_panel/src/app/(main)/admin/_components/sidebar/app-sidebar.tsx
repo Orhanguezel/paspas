@@ -51,7 +51,7 @@ function SidebarCompanyFooter({
   subtitle: string;
 }) {
   return (
-    <div className="mx-3 mb-3 border-t border-sidebar-border/60 px-1 pt-3 group-data-[collapsible=icon]:hidden">
+    <div className="mx-3 mb-3 border-t border-sidebar-border/[var(--panel-appearance-color-opacity-f35864389)] px-1 pt-3 group-data-[collapsible=icon]:hidden">
       <div className="truncate text-sm font-semibold text-sidebar-foreground">{title}</div>
       <div className="mt-1 line-clamp-2 text-[length:var(--panel-appearance-text-6d3b65a0d)] leading-4 text-muted-foreground">{subtitle}</div>
     </div>
@@ -74,8 +74,8 @@ function SidebarBrandBlock({
       {/* Brand Icon/Logo Box */}
       <div 
         className={cn(
-          "w-full overflow-hidden rounded-2xl transition-all duration-[var(--panel-appearance-duration-13a634fef)] shadow-sm ring-[length:var(--panel-appearance-ring-93e20626b)] ring-sidebar-border/60",
-          "bg-white/80 px-4 py-4 group-data-[collapsible=icon]:bg-primary group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0 group-data-[collapsible=icon]:rounded-xl",
+          "w-full overflow-hidden rounded-2xl transition-all duration-[var(--panel-appearance-duration-13a634fef)] shadow-sm ring-[length:var(--panel-appearance-ring-93e20626b)] ring-sidebar-border/[var(--panel-appearance-color-opacity-f35864389)]",
+          "bg-white/[var(--panel-appearance-color-opacity-f39dda099)] px-4 py-4 group-data-[collapsible=icon]:bg-primary group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0 group-data-[collapsible=icon]:rounded-xl",
           "group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:mx-auto"
         )}
       >
@@ -107,7 +107,7 @@ function SidebarBrandBlock({
  
       <div className="mt-4 flex flex-col gap-1 leading-none group-data-[collapsible=icon]:hidden">
         <span className="text-[length:var(--panel-appearance-text-0c0025b88)] font-semibold tracking-tight text-foreground">{title}</span>
-        <span className="max-w-[12rem] text-xs leading-4 text-muted-foreground">{subtitle}</span>
+        <span className="max-w-[var(--panel-appearance-max-w-2f2f4a6cf)] text-xs leading-4 text-muted-foreground">{subtitle}</span>
       </div>
     </div>
   );
@@ -185,7 +185,7 @@ export function AppSidebar({
         <Link
           prefetch={false}
           href={homeHref}
-          className="block px-4 py-5 transition-colors hover:bg-sidebar-accent/40 group-data-[collapsible=icon]:px-2"
+          className="block px-4 py-5 transition-colors hover:bg-sidebar-accent/[var(--panel-appearance-color-opacity-b322f5a71)] group-data-[collapsible=icon]:px-2"
         >
           <SidebarBrandBlock
             title={panelLabel || 'Admin Panel'}

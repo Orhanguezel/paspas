@@ -151,14 +151,14 @@ export const SnapshotsTable: React.FC<SnapshotsTableProps> = ({ items, loading, 
         {/* Desktop View */}
         <div className="hidden xl:block">
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader className="bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]">
               <TableRow>
-                <TableHead className="w-[60px] text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.index')}</TableHead>
-                <TableHead className="w-[280px] text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.labelNote')}</TableHead>
+                <TableHead className="w-[var(--panel-appearance-w-229a5dcb4)] text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.index')}</TableHead>
+                <TableHead className="w-[var(--panel-appearance-w-159d58b85)] text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.labelNote')}</TableHead>
                 <TableHead className="text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.file')}</TableHead>
-                <TableHead className="w-[180px] text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.created')}</TableHead>
-                <TableHead className="w-[100px] text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.size')}</TableHead>
-                <TableHead className="w-[200px] text-right text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.actions')}</TableHead>
+                <TableHead className="w-[var(--panel-appearance-w-a6e7588e1)] text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.created')}</TableHead>
+                <TableHead className="w-[var(--panel-appearance-w-cf197d3f2)] text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.size')}</TableHead>
+                <TableHead className="w-[var(--panel-appearance-w-96f55d5e4)] text-right text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider">{t('columns.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -167,20 +167,20 @@ export const SnapshotsTable: React.FC<SnapshotsTableProps> = ({ items, loading, 
                   <TableRow key={s.id || idx}>
                     <TableCell className="text-muted-foreground text-xs">{idx + 1}</TableCell>
                     <TableCell>
-                      <div className="font-medium text-xs truncate max-w-[260px]" title={s.label || ''}>
+                      <div className="font-medium text-xs truncate max-w-[var(--panel-appearance-max-w-b9d0f589e)]" title={s.label || ''}>
                         {s.label || <span className="text-muted-foreground italic font-normal">{t('noLabel')}</span>}
                       </div>
-                      <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground truncate max-w-[260px] mt-0.5" title={s.note || ''}>
+                      <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground truncate max-w-[var(--panel-appearance-max-w-b9d0f589e)] mt-0.5" title={s.note || ''}>
                         {s.note || t('noNote')}
                       </div>
                     </TableCell>
                     <TableCell>
-                      <div className="flex flex-col gap-0.5 max-w-[300px]">
+                      <div className="flex flex-col gap-0.5 max-w-[var(--panel-appearance-max-w-273723a05)]">
                       <div className="flex items-center gap-1.5 truncate" title={s.filename || undefined}>
                         <FileText className="size-3 text-muted-foreground shrink-0" />
-                        <code className="text-[length:var(--panel-appearance-text-6d3b65a0d)] bg-muted/50 px-1 rounded truncate">{s.filename}</code>
+                        <code className="text-[length:var(--panel-appearance-text-6d3b65a0d)] bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] px-1 rounded truncate">{s.filename}</code>
                       </div>
-                      <div className="flex items-center gap-1.5 truncate text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground/70" title={s.id || undefined}>
+                      <div className="flex items-center gap-1.5 truncate text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground/[var(--panel-appearance-color-opacity-af0a16397)]" title={s.id || undefined}>
                           <span className="shrink-0 uppercase opacity-[var(--panel-appearance-opacity-d2cbad71f)] font-bold">ID:</span>
                           <code className="truncate">{s.id}</code>
                         </div>
@@ -193,7 +193,7 @@ export const SnapshotsTable: React.FC<SnapshotsTableProps> = ({ items, loading, 
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 text-[length:var(--panel-appearance-text-6d3b65a0d)] border-green-500/20 hover:bg-green-500/10 hover:text-green-600 dark:hover:text-green-400"
+                          className="h-7 text-[length:var(--panel-appearance-text-6d3b65a0d)] border-green-500/[var(--panel-appearance-color-opacity-dc934fe30)] hover:bg-green-500/[var(--panel-appearance-color-opacity-3ccce1f4d)] hover:text-green-600 dark:hover:text-green-400"
                           disabled={busy}
                           onClick={() => handleRestore(s)}
                         >
@@ -202,7 +202,7 @@ export const SnapshotsTable: React.FC<SnapshotsTableProps> = ({ items, loading, 
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 text-[length:var(--panel-appearance-text-6d3b65a0d)] border-destructive/20 hover:bg-destructive/10 hover:text-destructive"
+                          className="h-7 text-[length:var(--panel-appearance-text-6d3b65a0d)] border-destructive/[var(--panel-appearance-color-opacity-dc934fe30)] hover:bg-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)] hover:text-destructive"
                           disabled={busy}
                           onClick={() => handleDelete(s)}
                         >
@@ -222,7 +222,7 @@ export const SnapshotsTable: React.FC<SnapshotsTableProps> = ({ items, loading, 
               )}
             </TableBody>
           </Table>
-          <div className="px-4 py-2 border-t bg-muted/10 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground italic">
+          <div className="px-4 py-2 border-t bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)] text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground italic">
             {t('scrollNote')}
           </div>
         </div>
@@ -240,7 +240,7 @@ export const SnapshotsTable: React.FC<SnapshotsTableProps> = ({ items, loading, 
           ) : (
             <div className="grid gap-3">
               {rows.map((s, idx) => (
-                <div key={s.id || idx} className="border rounded-lg p-4 bg-card/50 space-y-4">
+                <div key={s.id || idx} className="border rounded-lg p-4 bg-card/[var(--panel-appearance-color-opacity-28fdae8de)] space-y-4">
                   <div className="flex justify-between items-start gap-3">
                     <div className="flex flex-wrap gap-2">
                       <Badge variant="outline" className="h-5 text-[length:var(--panel-appearance-text-38cb6b4a2)] font-mono">#{idx + 1}</Badge>
@@ -287,7 +287,7 @@ export const SnapshotsTable: React.FC<SnapshotsTableProps> = ({ items, loading, 
                   <div className="grid grid-cols-1 gap-2 border-t pt-3 mt-3">
                     <div className="space-y-1">
                       <div className="text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold uppercase text-muted-foreground tracking-wider">{t('columns.file')}</div>
-                      <code className="text-[length:var(--panel-appearance-text-6d3b65a0d)] block break-all bg-muted/40 p-1.5 rounded">{s.filename || '-'}</code>
+                      <code className="text-[length:var(--panel-appearance-text-6d3b65a0d)] block break-all bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-1.5 rounded">{s.filename || '-'}</code>
                     </div>
                     <div className="space-y-1">
                       <div className="text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold uppercase text-muted-foreground tracking-wider">ID</div>

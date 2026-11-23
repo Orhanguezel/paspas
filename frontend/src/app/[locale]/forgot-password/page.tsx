@@ -81,8 +81,8 @@ export default function ForgotPasswordPage() {
   return (
     <section className="bg-bg-primary py-20 min-h-screen flex items-center justify-center relative overflow-hidden">
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-hidden">
-        <div className="absolute top-[-10%] right-[-5%] w-[500px] h-[500px] bg-brand-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-[-10%] left-[-5%] w-[500px] h-[500px] bg-bg-card-hover/20 rounded-full blur-3xl" />
+        <div className="absolute top-[-10%] right-[var(--web-appearance-right-1f00f4361)] w-[var(--web-appearance-w-39b1d7f5c)] h-[var(--web-appearance-h-39b1d7f5c)] bg-brand-primary/[var(--web-appearance-color-opacity-d1ce334b6)] rounded-full blur-3xl" />
+        <div className="absolute bottom-[var(--web-appearance-bottom-161660470)] left-[var(--web-appearance-left-1f00f4361)] w-[var(--web-appearance-w-39b1d7f5c)] h-[var(--web-appearance-h-39b1d7f5c)] bg-bg-card-hover/[var(--web-appearance-color-opacity-dc934fe30)] rounded-full blur-3xl" />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">
@@ -121,7 +121,7 @@ export default function ForgotPasswordPage() {
               <input
                 id="reset-email"
                 type="email"
-                className="w-full px-4 py-3 border border-border-light rounded-sm focus:outline-none focus:border-brand-primary focus:ring-[length:var(--web-appearance-ring-93e20626b)] focus:ring-brand-primary/20 transition-all bg-bg-card placeholder:text-text-muted text-text-primary"
+                className="w-full px-4 py-3 border border-border-light rounded-sm focus:outline-none focus:border-brand-primary focus:ring-[length:var(--web-appearance-ring-93e20626b)] focus:ring-brand-primary/[var(--web-appearance-color-opacity-dc934fe30)] transition-all bg-bg-card placeholder:text-text-muted text-text-primary"
                 placeholder={ui(
                   'login_email_placeholder',
                   getSampleEmailPlaceholder(locale),

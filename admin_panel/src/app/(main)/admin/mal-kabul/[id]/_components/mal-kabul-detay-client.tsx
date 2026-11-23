@@ -169,13 +169,13 @@ export default function MalKabulDetayClient({ id }: Props) {
               <InfoRow label="Kayıt Tarihi" value={data.createdAt.slice(0, 16).replace('T', ' ')} />
             </div>
             {data.notlar && (
-              <div className="rounded-md bg-muted/40 p-3">
+              <div className="rounded-md bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-3">
                 <p className="text-xs text-muted-foreground">Notlar</p>
                 <p className="mt-1 text-sm">{data.notlar}</p>
               </div>
             )}
             {data.kaliteNotu && (
-              <div className="rounded-md bg-muted/40 p-3">
+              <div className="rounded-md bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-3">
                 <p className="text-xs text-muted-foreground">Kalite Notu</p>
                 <p className="mt-1 text-sm">{data.kaliteNotu}</p>
               </div>

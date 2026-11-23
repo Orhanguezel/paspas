@@ -138,7 +138,7 @@ export default function OperatorClient() {
       {/* Premium Header - Industrial Glass Mode */}
       <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-900 text-white p-6 rounded-2xl shadow-xl border border-slate-800">
         <div className="flex items-center gap-5">
-          <div className="bg-primary/20 p-4 rounded-xl border border-primary/30">
+          <div className="bg-primary/[var(--panel-appearance-color-opacity-dc934fe30)] p-4 rounded-xl border border-primary/[var(--panel-appearance-color-opacity-aa57740de)]">
             <Clock className="size-10 text-primary animate-pulse" />
           </div>
           <div>
@@ -163,7 +163,7 @@ function VardiyaStatusBadge() {
   const acikSayisi = makineler.filter(m => m.acikVardiyaId).length;
 
   return (
-    <div className="flex flex-col items-end gap-1 px-4 py-2 bg-slate-800/50 rounded-xl border border-slate-700/50">
+    <div className="flex flex-col items-end gap-1 px-4 py-2 bg-slate-800/[var(--panel-appearance-color-opacity-28fdae8de)] rounded-xl border border-slate-700/[var(--panel-appearance-color-opacity-28fdae8de)]">
       <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold text-slate-500 uppercase">Aktif Makineler</span>
       <div className="flex items-center gap-2">
         <span className="size-2.5 rounded-full bg-emerald-500 animate-ping shadow-[var(--panel-appearance-shadow-b137b3398)]" />
@@ -495,7 +495,7 @@ function MakineKuyruguTab() {
                   <div className="h-px flex-1 bg-slate-200" />
                 </div>
 
-                <div className="min-w-0 overflow-x-hidden rounded-2xl border border-slate-200 bg-slate-50/50 p-3 shadow-sm space-y-4 sm:p-6 sm:space-y-6">
+                <div className="min-w-0 overflow-x-hidden rounded-2xl border border-slate-200 bg-slate-50/[var(--panel-appearance-color-opacity-28fdae8de)] p-3 shadow-sm space-y-4 sm:p-6 sm:space-y-6">
                   {/* ACTIVE JOB - MEGA AREA */}
                   {activeJob ? (
                     <div className={`relative overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] p-4 shadow-2xl transition-all sm:p-8 ${activeJob.durum === 'duraklatildi' ? 'border-amber-400 bg-amber-50' : 'border-primary bg-white'}`}>
@@ -514,12 +514,12 @@ function MakineKuyruguTab() {
                           </div>
 
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6">
-                            <div className="bg-slate-100/50 p-4 rounded-2xl">
+                            <div className="bg-slate-100/[var(--panel-appearance-color-opacity-28fdae8de)] p-4 rounded-2xl">
                               <span className="text-xs font-bold text-slate-500 uppercase">Planlanan</span>
                               <div className="text-2xl font-black text-slate-800 tabular-nums sm:text-3xl">{formatQuantity(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob))} {activeJob.birim??"adet"}</div>
                               {activeJob.montaj && activeJob.planlananTakimMiktar != null && <div className="mt-1 text-xs text-slate-500">Operasyon planı: {formatQuantity(activeJob.planlananMiktar)}</div>}
                             </div>
-                            <div className="bg-primary/5 p-4 rounded-2xl border border-primary/10">
+                            <div className="bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)] p-4 rounded-2xl border border-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)]">
                               <span className="text-xs font-bold text-primary uppercase">Üretilen</span>
                               <div className="text-2xl font-black text-primary tabular-nums sm:text-3xl">{formatQuantity(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)} {activeJob.birim??"adet"}</div>
                             </div>
@@ -603,7 +603,7 @@ function MakineKuyruguTab() {
                     </div>
                   ) : (
                     /* EMPTY ACTIVE AREA -> SUGGEST NEXT */
-                    <div className="relative flex min-h-[320px] flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] border-dashed border-slate-300 bg-slate-100/50 p-6 text-center sm:min-h-[400px] sm:gap-8 sm:p-12">
+                    <div className="relative flex min-h-[var(--panel-appearance-min-h-9b10085a5)] flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] border-dashed border-slate-300 bg-slate-100/[var(--panel-appearance-color-opacity-28fdae8de)] p-6 text-center sm:min-h-[var(--panel-appearance-min-h-b113daae2)] sm:gap-8 sm:p-12">
                       <div className="rounded-full border border-slate-200 bg-white p-5 shadow-xl sm:p-8">
                         <RefreshCcw className={`size-14 sm:size-20 ${aktifKalip ? "text-amber-500 animate-spin" : "text-slate-300"}`} />
                       </div>
@@ -630,7 +630,7 @@ function MakineKuyruguTab() {
                           <>
                             {firstBekleyenJob && (
                               <Button
-                                className="min-h-20 px-6 rounded-3xl bg-primary text-base font-black hover:bg-primary/90 shadow-xl hover:scale-[1.02] transition-transform flex-col gap-1 sm:h-24 sm:px-12 sm:text-2xl"
+                                className="min-h-20 px-6 rounded-3xl bg-primary text-base font-black hover:bg-primary/[var(--panel-appearance-color-opacity-883caeb7c)] shadow-xl hover:scale-[1.02] transition-transform flex-col gap-1 sm:h-24 sm:px-12 sm:text-2xl"
                                 disabled={!!planliKapaliText}
                                 onClick={() => handleBaslat(firstBekleyenJob)}
                               >
@@ -685,7 +685,7 @@ function MakineKuyruguTab() {
                                 {canResume ? 'Devam Et' : canStart ? 'Başlat' : activeJob?.durum === 'duraklatildi' ? 'Bu işe geç' : 'Sırada'}
                               </Button>
                             </div>
-                            <Card className={`hidden w-full border-[length:var(--panel-appearance-border-747614001)] transition-all sm:block ${canStart ? 'border-primary/30 ring-[length:var(--panel-appearance-ring-747614001)] ring-primary ring-offset-4' : 'opacity-[var(--panel-appearance-opacity-1e9d7c27c)]'}`}>
+                            <Card className={`hidden w-full border-[length:var(--panel-appearance-border-747614001)] transition-all sm:block ${canStart ? 'border-primary/[var(--panel-appearance-color-opacity-aa57740de)] ring-[length:var(--panel-appearance-ring-747614001)] ring-primary ring-offset-4' : 'opacity-[var(--panel-appearance-opacity-1e9d7c27c)]'}`}>
                               <CardHeader className="p-3 pb-2 sm:p-4 sm:pb-2">
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0 whitespace-nowrap text-sm font-mono font-bold text-slate-400"># {job.emirNo}</div>
@@ -818,7 +818,7 @@ function MakineKuyruguTab() {
               options={getVardiyaOptions(dailyEntry)}
               acikVardiyaId={dailyEntry ? vardiyaByMakine.get(dailyEntry.makineId)?.acikVardiyaId : null}
             />
-            <div className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
+            <div className="rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-sm text-muted-foreground">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>Bu alana toplam iş miktarını değil, yalnız bu vardiyada üretilen ek miktarı girin.</span>
               </div>
@@ -999,7 +999,7 @@ function VardiyaPanel() {
                 const vardiyaTipiLabel = makine.vardiyaAdi || (makine.vardiyaTipi === "gece" ? "Gece" : "Gündüz");
 
                 return (
-                  <div key={makine.makineId} className={`p-6 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] transition-all flex flex-col justify-between min-h-[160px] ${isAcik ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100 bg-white'}`}>
+                  <div key={makine.makineId} className={`p-6 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] transition-all flex flex-col justify-between min-h-[var(--panel-appearance-min-h-74016a5f8)] ${isAcik ? 'border-emerald-200 bg-emerald-50/[var(--panel-appearance-color-opacity-aa57740de)]' : 'border-slate-100 bg-white'}`}>
                     <div>
                       <div className="flex justify-between items-start mb-2">
                         <span className="px-3 py-1 bg-slate-900 text-white rounded-lg text-xs font-black font-mono shadow-sm">{makine.makineKod}</span>

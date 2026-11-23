@@ -161,7 +161,7 @@ export default function StokDetayDialog({ stok }: { stok: StokDto }) {
                   ) : (
                     <div className="space-y-2">
                       {detail.birimDonusumleri.map((item) => (
-                        <div key={item.hedefBirim} className="rounded-md bg-muted/40 p-2 text-sm">
+                        <div key={item.hedefBirim} className="rounded-md bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2 text-sm">
                           1 {item.hedefBirim} = {formatAmount(item.carpan)} {detail.birim}
                           <div className="text-muted-foreground text-xs">
                             Mevcut stok: {formatAmount(detail.stok / item.carpan)} {item.hedefBirim}
@@ -222,7 +222,7 @@ export default function StokDetayDialog({ stok }: { stok: StokDto }) {
             </TabsContent>
 
             <TabsContent value="duzelt" className="space-y-4">
-              <div className="rounded-lg border bg-muted/40 p-3 text-sm">
+              <div className="rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-3 text-sm">
                 <span className="text-muted-foreground">Mevcut Stok:</span>{" "}
                 <span className="font-semibold">{formatAmount(detail.stok)} {detail.birim}</span>
               </div>

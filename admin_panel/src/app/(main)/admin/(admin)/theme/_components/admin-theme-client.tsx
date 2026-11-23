@@ -309,7 +309,7 @@ function SortableBlock({ section, index, total, colorIdx, onToggle, onUpdate, on
       ref={setNodeRef}
       style={style}
       className={`rounded-xl border bg-card transition-all ${
-        isDragging ? "shadow-xl ring-[length:var(--panel-appearance-ring-747614001)] ring-primary/20" : "shadow-sm hover:shadow-md"
+        isDragging ? "shadow-xl ring-[length:var(--panel-appearance-ring-747614001)] ring-primary/[var(--panel-appearance-color-opacity-dc934fe30)]" : "shadow-sm hover:shadow-md"
       } ${!section.enabled ? "opacity-[var(--panel-appearance-opacity-b4af4e0d4)]" : ""}`}
     >
       {/* Header row */}
@@ -317,7 +317,7 @@ function SortableBlock({ section, index, total, colorIdx, onToggle, onUpdate, on
         <button
           {...attributes}
           {...listeners}
-          className="cursor-grab text-muted-foreground/50 hover:text-muted-foreground active:cursor-grabbing touch-none flex-shrink-0"
+          className="cursor-grab text-muted-foreground/[var(--panel-appearance-color-opacity-28fdae8de)] hover:text-muted-foreground active:cursor-grabbing touch-none flex-shrink-0"
           disabled={busy}
           aria-label="Sırala"
         >
@@ -359,7 +359,7 @@ function SortableBlock({ section, index, total, colorIdx, onToggle, onUpdate, on
           type="button"
           variant="ghost"
           size="icon"
-          className="size-7 flex-shrink-0 text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10"
+          className="size-7 flex-shrink-0 text-muted-foreground/[var(--panel-appearance-color-opacity-28fdae8de)] hover:text-destructive hover:bg-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)]"
           onClick={onRemove}
           disabled={busy}
         >
@@ -369,7 +369,7 @@ function SortableBlock({ section, index, total, colorIdx, onToggle, onUpdate, on
 
       {/* Expanded settings */}
       {section.enabled && (
-        <div className={`border-t ${color.border} bg-muted/30 rounded-b-xl px-3 pb-3 pt-3 space-y-3`}>
+        <div className={`border-t ${color.border} bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] rounded-b-xl px-3 pb-3 pt-3 space-y-3`}>
           {/* Label + count */}
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
@@ -462,7 +462,7 @@ function SortableBlock({ section, index, total, colorIdx, onToggle, onUpdate, on
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">
-                Satır Grubu <span className="font-normal text-muted-foreground/60">(aynı = yan yana)</span>
+                Satır Grubu <span className="font-normal text-muted-foreground/[var(--panel-appearance-color-opacity-f35864389)]">(aynı = yan yana)</span>
               </Label>
               <Input
                 className="h-8 text-xs font-mono"
@@ -474,7 +474,7 @@ function SortableBlock({ section, index, total, colorIdx, onToggle, onUpdate, on
             </div>
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">
-                Genişlik <span className="font-normal text-muted-foreground/60">(1-12 sütun)</span>
+                Genişlik <span className="font-normal text-muted-foreground/[var(--panel-appearance-color-opacity-f35864389)]">(1-12 sütun)</span>
               </Label>
               <Input
                 type="number"
@@ -496,7 +496,7 @@ function SortableBlock({ section, index, total, colorIdx, onToggle, onUpdate, on
             <div className="space-y-1">
               <Label className="text-xs text-muted-foreground">
                 Kampanya ID{" "}
-                <span className="font-normal text-muted-foreground/60">(virgülle ayır: 1,2 — boş = tümü)</span>
+                <span className="font-normal text-muted-foreground/[var(--panel-appearance-color-opacity-f35864389)]">(virgülle ayır: 1,2 — boş = tümü)</span>
               </Label>
               <Input
                 className="h-8 text-xs font-mono"
@@ -510,7 +510,7 @@ function SortableBlock({ section, index, total, colorIdx, onToggle, onUpdate, on
 
           {/* Reklam alanı bilgi notu — banner_row_* sections için */}
           {section.key.startsWith("banner_row") && (
-            <div className="rounded-md border border-border bg-muted/40 px-3 py-2">
+            <div className="rounded-md border border-border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-2">
               <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] leading-relaxed text-muted-foreground">
                 <strong className="text-foreground">Bannerlar</strong> sayfasına gidin →{" "}
                 banner ekle veya düzenle → <em>Satır Numarası</em> alanını{" "}
@@ -581,7 +581,7 @@ function SortableLayoutBlock({
       ref={setNodeRef}
       style={style}
       className={`rounded-lg border bg-card transition-shadow ${
-        isDragging ? "shadow-xl ring-[length:var(--panel-appearance-ring-747614001)] ring-primary/20" : "shadow-sm hover:shadow"
+        isDragging ? "shadow-xl ring-[length:var(--panel-appearance-ring-747614001)] ring-primary/[var(--panel-appearance-color-opacity-dc934fe30)]" : "shadow-sm hover:shadow"
       } ${!isEnabled ? "opacity-[var(--panel-appearance-opacity-a2cffa866)]" : ""}`}
     >
       {/* ── Ana satır ── */}
@@ -590,7 +590,7 @@ function SortableLayoutBlock({
         <button
           {...attributes}
           {...listeners}
-          className="cursor-grab text-muted-foreground/40 hover:text-muted-foreground active:cursor-grabbing touch-none flex-shrink-0"
+          className="cursor-grab text-muted-foreground/[var(--panel-appearance-color-opacity-b322f5a71)] hover:text-muted-foreground active:cursor-grabbing touch-none flex-shrink-0"
           disabled={busy}
           aria-label="Sırala"
         >
@@ -647,7 +647,7 @@ function SortableLayoutBlock({
             onValueChange={(v) => onSpanChange(Number(v))}
             disabled={busy}
           >
-            <SelectTrigger className="h-7 w-[68px] text-xs flex-shrink-0">
+            <SelectTrigger className="h-7 w-[var(--panel-appearance-w-45c49e2ee)] text-xs flex-shrink-0">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -698,7 +698,7 @@ function SortableLayoutBlock({
                       className={`w-5 h-5 rounded text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold transition-all border ${
                         current === n
                           ? "bg-primary text-primary-foreground border-transparent"
-                          : "bg-muted text-muted-foreground border-border hover:bg-muted/80"
+                          : "bg-muted text-muted-foreground border-border hover:bg-muted/[var(--panel-appearance-color-opacity-f39dda099)]"
                       }`}
                     >
                       {n}
@@ -725,7 +725,7 @@ function SortableLayoutBlock({
 
       {/* ── Genişletilmiş ayarlar (sütun / limit) ── */}
       {hasExtra && (
-        <div className="border-t border-dashed border-border/50 bg-muted/20 px-3 pb-2.5 pt-2 grid grid-cols-2 gap-x-3 gap-y-2">
+        <div className="border-t border-dashed border-border/[var(--panel-appearance-color-opacity-28fdae8de)] bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 pb-2.5 pt-2 grid grid-cols-2 gap-x-3 gap-y-2">
 
           {/* Satır başına kart (cols_lg) */}
           {hasCols && (
@@ -846,7 +846,7 @@ function LayoutPreview({ blocks }: { blocks: LayoutBlock[] }) {
                   </div>
                   {/* Meta bilgiler */}
                   <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5">
-                    <span className={`text-[length:var(--panel-appearance-text-eb4ebe481)] font-bold px-1 py-0.5 rounded ${color.text} bg-white/70`}>
+                    <span className={`text-[length:var(--panel-appearance-text-eb4ebe481)] font-bold px-1 py-0.5 rounded ${color.text} bg-white/[var(--panel-appearance-color-opacity-af0a16397)]`}>
                       {span}/12
                     </span>
                     {stackCount > 1 && (
@@ -877,9 +877,9 @@ function LayoutPreview({ blocks }: { blocks: LayoutBlock[] }) {
           {row.reduce((s, b) => s + getBlockSpan(b), 0) < 12 && (
             <div
               style={{ flex: `${12 - row.reduce((s, b) => s + getBlockSpan(b), 0)} 0 0%` }}
-              className="rounded-md border border-dashed border-border/40 flex items-center justify-center py-2"
+              className="rounded-md border border-dashed border-border/[var(--panel-appearance-color-opacity-b322f5a71)] flex items-center justify-center py-2"
             >
-              <span className="text-[length:var(--panel-appearance-text-12a8299a9)] text-muted-foreground/40">boş</span>
+              <span className="text-[length:var(--panel-appearance-text-12a8299a9)] text-muted-foreground/[var(--panel-appearance-color-opacity-b322f5a71)]">boş</span>
             </div>
           )}
         </div>
@@ -1390,7 +1390,7 @@ export default function AdminThemeClient() {
                 return (
                   <div key={k} className="rounded-xl border bg-card shadow-sm space-y-0 overflow-hidden">
                     {/* Header */}
-                    <div className="flex items-center gap-2.5 bg-muted/40 px-4 py-2.5 border-b">
+                    <div className="flex items-center gap-2.5 bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-4 py-2.5 border-b">
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-semibold">{friendlyName ?? k}</div>
                         {friendlyName && <div className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground font-mono">{k}</div>}
@@ -1399,7 +1399,7 @@ export default function AdminThemeClient() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="size-7 text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10"
+                        className="size-7 text-muted-foreground/[var(--panel-appearance-color-opacity-28fdae8de)] hover:text-destructive hover:bg-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)]"
                         onClick={() => removePage(k)}
                         disabled={busy}
                       >
@@ -1704,7 +1704,7 @@ export default function AdminThemeClient() {
                         const isFlash = b.type === "flash_sale";
                         return (
                           <React.Fragment key={b.id}>
-                            {i > 0 && <span className="mx-1 text-muted-foreground/30">›</span>}
+                            {i > 0 && <span className="mx-1 text-muted-foreground/[var(--panel-appearance-color-opacity-aa57740de)]">›</span>}
                             <span className={isFlash ? "text-orange-600 font-medium" : "font-medium text-foreground"}>
                               {isFlash ? "⚡ " : ""}{lbl}
                             </span>

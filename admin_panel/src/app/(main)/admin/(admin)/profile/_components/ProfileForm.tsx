@@ -118,7 +118,7 @@ export function ProfileForm() {
               </Avatar>
               <label 
                 htmlFor="avatar-upload" 
-                className="absolute inset-0 flex items-center justify-center bg-black/40 text-white rounded-full opacity-[var(--panel-appearance-opacity-5feceb66f)] group-hover:opacity-[var(--panel-appearance-opacity-6b86b273f)] cursor-pointer transition-opacity"
+                className="absolute inset-0 flex items-center justify-center bg-black/[var(--panel-appearance-color-opacity-b322f5a71)] text-white rounded-full opacity-[var(--panel-appearance-opacity-5feceb66f)] group-hover:opacity-[var(--panel-appearance-opacity-6b86b273f)] cursor-pointer transition-opacity"
               >
                 {isUploading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}
               </label>

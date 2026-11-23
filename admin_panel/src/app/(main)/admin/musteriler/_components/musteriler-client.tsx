@@ -196,7 +196,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
         </Select>
       </div>
 
-      {canEnrich && <div className="flex flex-wrap items-center gap-3 rounded-md border bg-muted/20 px-3 py-2 text-sm">
+      {canEnrich && <div className="flex flex-wrap items-center gap-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-2 text-sm">
         <label className="flex items-center gap-2"><input type="checkbox" aria-label="Listedeki müşteri firmalarının tümünü seç" checked={allSelected} disabled={!eligible.length} onChange={selectVisible} className="size-4 accent-primary" />Listedeki {eligible.length} firmayı seç</label>
         <span className="text-muted-foreground">{selectedCompanies.length} firma seçili</span>
         {selectedCompanies.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelectedCompanies([])}>Seçimi kaldır</Button>}
@@ -239,7 +239,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
       </div>
       <div className="hidden w-full min-w-0 max-w-full overflow-x-auto rounded-md border xl:block">
         <Table className="table-fixed">
-          <colgroup>{canEnrich && <col className="w-[4%]" />}<col className="w-[8%]" /><col className="w-[6%]" /><col className="w-[16%]" /><col className="w-[9%]" /><col className="w-[10%]" /><col className="w-[13%]" /><col className="w-[9%]" />{showTradeColumns && <><col className="w-[8%]" /><col className="w-[6%]" /></>}<col className="w-[11%]" /></colgroup>
+          <colgroup>{canEnrich && <col className="w-[var(--panel-appearance-w-461a6b36b)]" />}<col className="w-[var(--panel-appearance-w-23ec5e7f2)]" /><col className="w-[var(--panel-appearance-w-d9d689c78)]" /><col className="w-[var(--panel-appearance-w-011fbf3ab)]" /><col className="w-[var(--panel-appearance-w-f9c014bef)]" /><col className="w-[var(--panel-appearance-w-3ccce1f4d)]" /><col className="w-[var(--panel-appearance-w-1137d6133)]" /><col className="w-[var(--panel-appearance-w-f9c014bef)]" />{showTradeColumns && <><col className="w-[var(--panel-appearance-w-23ec5e7f2)]" /><col className="w-[var(--panel-appearance-w-d9d689c78)]" /></>}<col className="w-[var(--panel-appearance-w-7f147472f)]" /></colgroup>
           <TableHeader>
             <TableRow>
               {canEnrich && <TableHead><span className="sr-only">Firma seçimi</span></TableHead>}
@@ -325,7 +325,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
 
       <MusteriForm open={formOpen} onClose={() => setFormOpen(false)} musteri={editing} />
 
-      {!crmMode && selectedId && <div className="fixed inset-0 z-[90] bg-slate-950/50" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}><aside role="dialog" aria-modal="true" aria-label="Firma 360 detayı" className="absolute inset-y-0 right-0 w-full max-w-[800px] overflow-x-hidden overflow-y-auto bg-slate-50 p-4 shadow-2xl sm:p-6"><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-black">Firma 360</h2><Button variant="outline" size="icon" onClick={() => setSelectedId(null)} aria-label="Kapat"><X className="size-4"/></Button></div><MusteriDetayClient id={selectedId} embedded /></aside></div>}
+      {!crmMode && selectedId && <div className="fixed inset-0 z-[90] bg-slate-950/[var(--panel-appearance-color-opacity-28fdae8de)]" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}><aside role="dialog" aria-modal="true" aria-label="Firma 360 detayı" className="absolute inset-y-0 right-0 w-full max-w-[var(--panel-appearance-max-w-3c719bbe3)] overflow-x-hidden overflow-y-auto bg-slate-50 p-4 shadow-2xl sm:p-6"><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-black">Firma 360</h2><Button variant="outline" size="icon" onClick={() => setSelectedId(null)} aria-label="Kapat"><X className="size-4"/></Button></div><MusteriDetayClient id={selectedId} embedded /></aside></div>}
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(v) => !v && setDeleteTarget(null)}>
         <AlertDialogContent>
@@ -340,7 +340,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
             <AlertDialogAction
               onClick={confirmDelete}
               disabled={deleteState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteState.isLoading ? t('admin.erp.common.deleting') : t('admin.common.delete')}
             </AlertDialogAction>

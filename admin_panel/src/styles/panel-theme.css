@@ -155,3 +155,18 @@ html[data-panel-motion="off"] *, html[data-panel-motion="off"] *::before, html[d
   width: var(--panel-menu-icon-size);
   height: var(--panel-menu-icon-size);
 }
+
+html[data-panel-custom-layout="on"] .erp-workspace {
+  --erp-page: var(--panel-workspace-canvas);
+  --erp-panel: var(--panel-workspace-surface);
+  --erp-ink: var(--panel-workspace-ink);
+  --erp-muted: var(--panel-workspace-muted);
+  --erp-border: var(--panel-workspace-border);
+  --erp-tint: var(--panel-workspace-tint);
+  --erp-accent: var(--panel-workspace-accent);
+  --erp-open: var(--state-success);
+  --primary-foreground: var(--panel-workspace-on-accent);
+  font-family: var(--font-sans);
+  font-size: var(--panel-body-size);
+  line-height: var(--panel-line-height);
+}

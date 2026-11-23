@@ -356,7 +356,7 @@ export default function AuditLogsClient() {
             setPage(1);
           }}
         />
-        <div className="rounded-md border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+        <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2 text-sm text-muted-foreground">
           Moduller icin hazir filtre: satis, uretim, stok, satin alma, operator, ayarlar
         </div>
       </div>
@@ -410,7 +410,7 @@ export default function AuditLogsClient() {
               sortedItems.map((item) => (
                 <TableRow
                   key={item.id}
-                  className="cursor-pointer hover:bg-muted/50"
+                  className="cursor-pointer hover:bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]"
                   onClick={() => setSelectedLog(item)}
                 >
                   <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
@@ -422,8 +422,8 @@ export default function AuditLogsClient() {
                   <TableCell>
                     <Badge variant="outline">{item.method}</Badge>
                   </TableCell>
-                  <TableCell className="max-w-[280px] truncate font-mono text-xs">{item.path}</TableCell>
-                  <TableCell className="max-w-[240px] truncate">{item.action}</TableCell>
+                  <TableCell className="max-w-[var(--panel-appearance-max-w-159d58b85)] truncate font-mono text-xs">{item.path}</TableCell>
+                  <TableCell className="max-w-[var(--panel-appearance-max-w-1c8c76d1d)] truncate">{item.action}</TableCell>
                   <TableCell className="text-sm">
                     {item.actor_email || item.actor_user_id || '-'}
                   </TableCell>

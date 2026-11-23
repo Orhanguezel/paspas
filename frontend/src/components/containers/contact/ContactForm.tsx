@@ -54,7 +54,7 @@ const TOPIC_MAP: Record<TopicKey, keyof ContactFormTranslations> = {
 };
 
 const INPUT_CLS =
-  'w-full px-4 py-3 rounded-lg border bg-bg-primary text-text-primary focus:outline-none focus:border-brand-primary focus:ring-[length:var(--web-appearance-ring-93e20626b)] focus:ring-brand-primary/20';
+  'w-full px-4 py-3 rounded-lg border bg-bg-primary text-text-primary focus:outline-none focus:border-brand-primary focus:ring-[length:var(--web-appearance-ring-93e20626b)] focus:ring-brand-primary/[var(--web-appearance-color-opacity-dc934fe30)]';
 const INPUT_ERR = 'border-error/60';
 const INPUT_OK = 'border-border-light';
 
@@ -279,7 +279,7 @@ export default function ContactForm({ locale, t }: Props) {
           </label>
           <textarea
             id={ids.msg}
-            className={`${inputCls('message')} min-h-[140px]`}
+            className={`${inputCls('message')} min-h-[var(--web-appearance-min-h-46bd065c3)]`}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onBlur={() => touch('message')}

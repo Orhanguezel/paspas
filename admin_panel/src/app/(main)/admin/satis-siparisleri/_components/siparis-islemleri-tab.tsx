@@ -137,7 +137,7 @@ export default function SiparisIslemleriTab() {
   function renderTable(rows: SiparisIslemSatiri[]) {
     const emptyColSpan = 6 + (gorunum !== "musteri" ? 1 : 0) + (gorunum !== "urun" ? 1 : 0);
     return (
-      <Table className="min-w-[1120px] table-fixed">
+      <Table className="min-w-[var(--panel-appearance-min-w-b039fb63d)] table-fixed">
         <TableHeader>
           <TableRow>
             <TableHead className="w-32">Sipariş No</TableHead>
@@ -233,7 +233,7 @@ export default function SiparisIslemleriTab() {
       <Card>
         <CardContent className="pt-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[200px] flex-1">
+            <div className="relative min-w-[var(--panel-appearance-min-w-96f55d5e4)] flex-1">
               <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Sipariş, müşteri veya ürün ara..."
@@ -247,7 +247,7 @@ export default function SiparisIslemleriTab() {
               value={gorunum}
               onValueChange={(v) => setGorunum(v as Gorunum)}
             >
-              <SelectTrigger className="w-[160px]">
+              <SelectTrigger className="w-[var(--panel-appearance-w-74016a5f8)]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -260,7 +260,7 @@ export default function SiparisIslemleriTab() {
             </Select>
 
             <Select value={durumFiltre} onValueChange={setDurumFiltre}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[var(--panel-appearance-w-a6e7588e1)]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -514,9 +514,9 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
               <TabsTrigger
                 key={item.key}
                 value={item.key}
-                className={`h-auto min-h-20 flex-col gap-2 rounded-xl border px-3 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md data-[state=active]:ring-[length:var(--panel-appearance-ring-747614001)] data-[state=active]:ring-primary/30 data-[state=active]:shadow-md ${item.tone}`}
+                className={`h-auto min-h-20 flex-col gap-2 rounded-xl border px-3 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md data-[state=active]:ring-[length:var(--panel-appearance-ring-747614001)] data-[state=active]:ring-primary/[var(--panel-appearance-color-opacity-aa57740de)] data-[state=active]:shadow-md ${item.tone}`}
               >
-                <span className="flex size-9 items-center justify-center rounded-lg bg-white/80 shadow-sm">
+                <span className="flex size-9 items-center justify-center rounded-lg bg-white/[var(--panel-appearance-color-opacity-f39dda099)] shadow-sm">
                   <Icon className="size-5" />
                 </span>
                 <span className="text-center text-xs font-semibold leading-tight">{item.label}</span>
@@ -562,7 +562,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
       )}
 
       {!['settings', 'theme', 'home-sections', 'files'].includes(tab) && (
-        <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-muted/20 p-3">
+        <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-3">
           <div className="space-y-1">
             <Label>Dil</Label>
             <div className="flex gap-2">
@@ -650,7 +650,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
               </div>
             </section>
 
-            <section className="grid gap-4 rounded-xl border bg-muted/20 p-4 md:grid-cols-2">
+            <section className="grid gap-4 rounded-xl border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-4 md:grid-cols-2">
               <div className="md:col-span-2 flex items-center gap-2 font-semibold"><Type className="size-4 text-blue-600" /> Tipografi</div>
               {[
                 ['fontHeading', 'Başlık yazı tipi', 'DM Sans, system-ui, sans-serif'],
@@ -705,7 +705,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
           </CardContent>
         </Card>
       ) : <Card className="overflow-hidden">
-        <CardHeader className="border-b bg-muted/20">
+        <CardHeader className="border-b bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)]">
           <CardTitle className="text-base">{tabs.find((item) => item.key === tab)?.label} ({items.length})</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 p-4">
@@ -803,7 +803,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
                 </Tabs>
               </div>}
               {editorSection === 'seo' && (
-                <div className="mx-5 mt-4 flex items-center justify-between rounded-xl border bg-muted/20 p-4">
+                <div className="mx-5 mt-4 flex items-center justify-between rounded-xl border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-4">
                   <div>
                     <div className="font-medium">SEO içerik puanı</div>
                     <p className="text-muted-foreground text-xs">Başlık, açıklama, slug ve görsel bütünlüğüne göre hesaplanır.</p>

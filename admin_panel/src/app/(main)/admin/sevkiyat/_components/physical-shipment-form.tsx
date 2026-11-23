@@ -160,7 +160,7 @@ export function PhysicalShipmentForm({
                   <p className="mt-1 text-sm text-muted-foreground">{row.urunKod}</p>
                 </div>
                 <dl className="grid grid-cols-1 gap-3 text-base sm:grid-cols-2">
-                  <div className="rounded-xl bg-muted/50 p-3">
+                  <div className="rounded-xl bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-3">
                     <dt className="text-sm text-muted-foreground">
                       {row.planId && row.siparisKalan == null ? "Onaylı plan miktarı" : "Siparişten kalan"}
                     </dt>
@@ -216,7 +216,7 @@ export function PhysicalShipmentForm({
                     <p className="text-sm text-muted-foreground">Koli kullanmadan tüm miktarı girebilirsiniz.</p>
                   </div>
                 </div>
-                <p className="rounded-xl bg-primary/5 p-4 text-xl font-bold" aria-live="polite">
+                <p className="rounded-xl bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)] p-4 text-xl font-bold" aria-live="polite">
                   Toplam sevk: {formatShipmentNumber(quantities[i].miktar)} {unit}
                 </p>
                 {quantities[i].miktar > Math.max(0, Math.min(row.miktar, available)) && (

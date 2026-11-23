@@ -240,7 +240,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
           for (const h of o.sevkiyatlar) grouped.set(h.sevkiyatId, [...(grouped.get(h.sevkiyatId) ?? []), h]);
           return (
             <article key={o.id} className="min-w-0 overflow-hidden rounded-2xl border bg-card" data-order-id={o.id}>
-              <header className="flex min-w-0 flex-wrap items-center justify-between gap-3 bg-muted/40 p-4 sm:p-5">
+              <header className="flex min-w-0 flex-wrap items-center justify-between gap-3 bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-4 sm:p-5">
                 <div className="min-w-0 flex-1">
                   <h2 className="break-words text-lg font-bold">{o.musteriAd}</h2>
                   <p className="mt-1 break-words font-medium">{o.siparisNo}</p>
@@ -324,7 +324,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
                     <div className="space-y-3">
                       <h3 className="font-semibold">Gerçekleşen sevkiyatlar</h3>
                       {[...grouped].map(([id, events]) => (
-                        <div key={id} className="rounded-xl border bg-muted/20 p-4">
+                        <div key={id} className="rounded-xl border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-4">
                           <div className="flex flex-wrap justify-between gap-2 text-sm">
                             <strong>{events[0].sevkNo}</strong>
                             <span>{dates(events[0].tarih)}</span>
@@ -362,7 +362,7 @@ export function ShipmentOrders({ planning, canShip }: { planning: boolean; canSh
                         {o.planlar
                           .filter((p) => !planStatus || p.durum === planStatus)
                           .map((p) => (
-                            <div key={p.id} className="rounded-lg bg-muted/30 p-3 text-sm">
+                            <div key={p.id} className="rounded-lg bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-sm">
                               <p className="break-words font-medium">
                                 {p.sevkEmriNo} · {p.urunKod} · {p.urunAd}
                               </p>

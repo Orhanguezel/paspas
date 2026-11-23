@@ -569,7 +569,7 @@ export default function KategorilerTab() {
                     <div className="flex items-center justify-between px-4 py-3">
                       <button
                         type="button"
-                        className="flex flex-1 items-center gap-3 text-left hover:text-foreground/90"
+                        className="flex flex-1 items-center gap-3 text-left hover:text-foreground/[var(--panel-appearance-color-opacity-883caeb7c)]"
                         onClick={() => toggleExpand(cat.id)}
                       >
                         {isExpanded ? (
@@ -684,7 +684,7 @@ export default function KategorilerTab() {
                                     </TableCell>
                                   </TableRow>,
                                   ...children.map((child) => (
-                                    <TableRow key={child.id} className="bg-muted/30">
+                                    <TableRow key={child.id} className="bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
                                       <TableCell className="pl-20 font-medium">
                                         <span className="mr-2 text-muted-foreground">↳</span>
                                         {child.name}
@@ -774,7 +774,7 @@ export default function KategorilerTab() {
             <AlertDialogCancel>{t("admin.common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteCat}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {t("admin.common.delete")}
             </AlertDialogAction>
@@ -795,7 +795,7 @@ export default function KategorilerTab() {
             <AlertDialogCancel>{t("admin.common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteSub}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {t("admin.common.delete")}
             </AlertDialogAction>

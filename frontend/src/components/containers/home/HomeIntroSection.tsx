@@ -39,7 +39,7 @@ export default function HomeIntroSection({ locale = 'tr' }: { locale?: string })
 
   return (
     <section className="py-32 bg-[var(--gm-bg-deep)] border-y border-[var(--gm-border-soft)] relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--gm-gold)] opacity-[var(--web-appearance-opacity-773a15ec5)] blur-[120px] pointer-events-none rounded-full" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[var(--web-appearance-w-4a89deeda)] h-[var(--web-appearance-h-4a89deeda)] bg-[var(--gm-gold)] opacity-[var(--web-appearance-opacity-773a15ec5)] blur-[var(--web-appearance-blur-9a631b0ae)] pointer-events-none rounded-full" />
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="text-center mb-20">
@@ -56,7 +56,7 @@ export default function HomeIntroSection({ locale = 'tr' }: { locale?: string })
         </div>
 
         <div className="relative">
-          <div className="hidden lg:block absolute top-1/2 left-[15%] right-[15%] h-px bg-gradient-to-r from-transparent via-[var(--gm-border-soft)] to-transparent -translate-y-12" />
+          <div className="hidden lg:block absolute top-1/2 left-[var(--web-appearance-left-b5f6dbae0)] right-[var(--web-appearance-right-b5f6dbae0)] h-px bg-gradient-to-r from-transparent via-[var(--gm-border-soft)] to-transparent -translate-y-12" />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-16 relative z-10">
             {copy.steps.map((step, idx) => {
@@ -81,7 +81,7 @@ export default function HomeIntroSection({ locale = 'tr' }: { locale?: string })
                     {step.title}
                   </h3>
 
-                  <p className="text-[var(--gm-text-dim)] text-sm leading-relaxed max-w-[280px]">
+                  <p className="text-[var(--gm-text-dim)] text-sm leading-relaxed max-w-[var(--web-appearance-max-w-159d58b85)]">
                     {step.desc}
                   </p>
                 </div>

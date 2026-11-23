@@ -26,7 +26,7 @@ const Banner: React.FC<Props> = ({ title }) => {
       />
 
       {/* Gold line top */}
-      <div className="absolute top-0 left-[10%] right-[10%] h-px bg-gradient-to-r from-transparent via-brand-primary to-transparent opacity-[var(--web-appearance-opacity-44896b093)]" />
+      <div className="absolute top-0 left-[var(--web-appearance-left-3ccce1f4d)] right-[var(--web-appearance-right-3ccce1f4d)] h-px bg-gradient-to-r from-transparent via-brand-primary to-transparent opacity-[var(--web-appearance-opacity-44896b093)]" />
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
@@ -38,19 +38,19 @@ const Banner: React.FC<Props> = ({ title }) => {
             >
               {ui('ui_breadcrumb_home', 'Home')}
             </Link>
-            <span className="text-muted-foreground/50">/</span>
+            <span className="text-muted-foreground/[var(--web-appearance-color-opacity-28fdae8de)]">/</span>
             <span className="text-brand-primary">{title}</span>
           </div>
 
           {/* Title — theme-aware (dark/light contrast) */}
-          <h1 className="font-serif text-[clamp(2.4rem,5vw,4rem)] font-light leading-[var(--web-appearance-leading-b05e24476)] tracking-[var(--web-appearance-tracking-58f8f9e3c)] text-foreground">
+          <h1 className="font-serif text-[length:var(--web-appearance-text-201a93e30)] font-light leading-[var(--web-appearance-leading-b05e24476)] tracking-[var(--web-appearance-tracking-58f8f9e3c)] text-foreground">
             {title}
           </h1>
         </div>
       </div>
 
       {/* Gold line bottom */}
-      <div className="absolute bottom-0 left-[10%] right-[10%] h-px bg-gradient-to-r from-transparent via-brand-primary to-transparent opacity-[var(--web-appearance-opacity-7932a07a8)]" />
+      <div className="absolute bottom-0 left-[var(--web-appearance-left-3ccce1f4d)] right-[var(--web-appearance-right-3ccce1f4d)] h-px bg-gradient-to-r from-transparent via-brand-primary to-transparent opacity-[var(--web-appearance-opacity-7932a07a8)]" />
     </section>
   );
 };

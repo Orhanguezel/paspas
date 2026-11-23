@@ -242,7 +242,7 @@ export default function HareketlerClient() {
                 <TableCell className={miktarDisplay.className}>
                   {miktarDisplay.value}
                 </TableCell>
-                <TableCell className="max-w-[260px] truncate text-sm text-muted-foreground">{hareket.aciklama ?? '—'}</TableCell>
+                <TableCell className="max-w-[var(--panel-appearance-max-w-b9d0f589e)] truncate text-sm text-muted-foreground">{hareket.aciklama ?? '—'}</TableCell>
                 <TableCell className="text-sm">{hareket.createdByName ?? t('admin.erp.hareketler.system')}</TableCell>
               </TableRow>
               );

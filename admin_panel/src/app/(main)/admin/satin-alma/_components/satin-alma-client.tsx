@@ -279,7 +279,7 @@ export default function SatinAlmaClient({ initialTedarikciId }: SatinAlmaClientP
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div className="min-w-[220px] space-y-1">
+                  <div className="min-w-[var(--panel-appearance-min-w-db2299b6d)] space-y-1">
                     {(s.items?.length ?? 0) > 0 ? (
                       <>
                         {(s.items ?? []).slice(0, 2).map((item) => (
@@ -364,7 +364,7 @@ export default function SatinAlmaClient({ initialTedarikciId }: SatinAlmaClientP
             <AlertDialogAction
               onClick={confirmDelete}
               disabled={deleteState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteState.isLoading ? t('admin.erp.common.deleting') : t('admin.common.delete')}
             </AlertDialogAction>

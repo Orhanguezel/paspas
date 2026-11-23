@@ -81,7 +81,7 @@ export default function TeklifTalepleriClient() {
       </div>
 
       {/* Filtreler */}
-      <div className="grid gap-3 rounded-md border bg-muted/20 p-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-3 md:grid-cols-2 xl:grid-cols-4">
         <div className="relative flex-1 min-w-48 max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
@@ -147,7 +147,7 @@ export default function TeklifTalepleriClient() {
             {!isLoading && items.map((talep) => (
               <TableRow
                 key={talep.id}
-                className="cursor-pointer transition-colors hover:bg-muted/50"
+                className="cursor-pointer transition-colors hover:bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]"
                 title={talep.teklifId ? 'Teklif içeriğini aç' : 'Taslak teklife dönüştür'}
                 onClick={() => {
                   if (talep.teklifId) router.push(`/admin/teklifler/${talep.teklifId}`);

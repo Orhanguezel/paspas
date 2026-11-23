@@ -126,7 +126,7 @@ export default function Banner({
               <div
                 className={cn(
                   'absolute inset-y-0 left-0 flex flex-col justify-center',
-                  isSlim ? 'max-w-[70%]' : 'max-w-[60%]',
+                  isSlim ? 'max-w-[var(--web-appearance-max-w-af0a16397)]' : 'max-w-[var(--web-appearance-max-w-f35864389)]',
                   PADDINGS[variant],
                 )}
               >

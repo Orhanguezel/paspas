@@ -147,7 +147,7 @@ const AboutPageContent: React.FC = () => {
       {/* Tema-aware accent glow */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[600px] opacity-[var(--web-appearance-opacity-d2cbad71f)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[var(--web-appearance-h-4a89deeda)] opacity-[var(--web-appearance-opacity-d2cbad71f)]"
         style={{
           background:
             'radial-gradient(70% 60% at 50% 0%, color-mix(in srgb, var(--gm-primary) 16%, transparent) 0%, transparent 75%)',
@@ -227,7 +227,7 @@ const AboutPageContent: React.FC = () => {
                     prose-p:leading-relaxed prose-p:mb-5
                     prose-li:leading-relaxed
                     prose-strong:text-text-primary
-                    prose-em:text-brand-primary/80
+                    prose-em:text-brand-primary/[var(--web-appearance-color-opacity-f39dda099)]
                     prose-a:text-brand-primary"
                   dangerouslySetInnerHTML={{ __html: html }}
                 />

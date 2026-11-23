@@ -149,7 +149,7 @@ export default function SiparisDetayClient({ id }: { id: string }) {
       </div>
 
       {data.kaynakTeklif && (
-        <Card className="flex flex-wrap items-center justify-between gap-3 border-primary/30 p-4">
+        <Card className="flex flex-wrap items-center justify-between gap-3 border-primary/[var(--panel-appearance-color-opacity-aa57740de)] p-4">
           <div>
             <p className="text-xs text-muted-foreground">Kaynak teklif</p>
             <p className="font-semibold">{data.kaynakTeklif.teklifNo} · R{data.kaynakTeklif.revizyonNo}</p>

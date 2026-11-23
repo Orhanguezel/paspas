@@ -59,7 +59,7 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-[var(--panel-appearance-opacity-d2cbad71f)] data-[state=open]:hover:bg-accent data-[state=open]:text-accent-foreground data-[state=open]:focus:bg-accent data-[state=open]:bg-accent/50 focus-visible:ring-ring/50 outline-none transition-[color,box-shadow] focus-visible:ring-[length:var(--panel-appearance-ring-ac33ff910)] focus-visible:outline-[length:var(--panel-appearance-outline-93e20626b)]"
+  "group inline-flex h-9 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground disabled:pointer-events-none disabled:opacity-[var(--panel-appearance-opacity-d2cbad71f)] data-[state=open]:hover:bg-accent data-[state=open]:text-accent-foreground data-[state=open]:focus:bg-accent data-[state=open]:bg-accent/[var(--panel-appearance-color-opacity-28fdae8de)] focus-visible:ring-ring/[var(--panel-appearance-color-opacity-28fdae8de)] outline-none transition-[color,box-shadow] focus-visible:ring-[length:var(--panel-appearance-ring-ac33ff910)] focus-visible:outline-[length:var(--panel-appearance-outline-93e20626b)]"
 )
 
 function NavigationMenuTrigger({
@@ -129,7 +129,7 @@ function NavigationMenuLink({
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "data-[active=true]:focus:bg-accent data-[active=true]:hover:bg-accent data-[active=true]:bg-accent/50 data-[active=true]:text-accent-foreground hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-ring/50 [&_svg:not([class*='text-'])]:text-muted-foreground flex flex-col gap-1 rounded-sm p-2 text-sm transition-all outline-none focus-visible:ring-[length:var(--panel-appearance-ring-ac33ff910)] focus-visible:outline-[length:var(--panel-appearance-outline-93e20626b)] [&_svg:not([class*='size-'])]:size-4",
+        "data-[active=true]:focus:bg-accent data-[active=true]:hover:bg-accent data-[active=true]:bg-accent/[var(--panel-appearance-color-opacity-28fdae8de)] data-[active=true]:text-accent-foreground hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus-visible:ring-ring/[var(--panel-appearance-color-opacity-28fdae8de)] [&_svg:not([class*='text-'])]:text-muted-foreground flex flex-col gap-1 rounded-sm p-2 text-sm transition-all outline-none focus-visible:ring-[length:var(--panel-appearance-ring-ac33ff910)] focus-visible:outline-[length:var(--panel-appearance-outline-93e20626b)] [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

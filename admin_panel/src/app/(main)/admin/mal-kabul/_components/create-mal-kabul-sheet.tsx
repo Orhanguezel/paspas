@@ -246,7 +246,7 @@ export default function CreateMalKabulSheet({ open, onClose }: Props) {
 
               {/* Selected kalem info */}
               {selectedKalem && (
-                <div className="rounded-md border p-3 space-y-1 bg-muted/30">
+                <div className="rounded-md border p-3 space-y-1 bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
                   <p className="font-medium">{selectedKalem.urunAd ?? selectedKalem.urunId}</p>
                   <p className="font-mono text-xs text-muted-foreground">{selectedKalem.urunKod ?? '—'}</p>
                   <div className="flex gap-4 text-xs text-muted-foreground mt-2">
@@ -339,7 +339,7 @@ export default function CreateMalKabulSheet({ open, onClose }: Props) {
           </div>
 
           {kaliteDurumu === 'red' && (
-            <div className="rounded-md border border-destructive/50 bg-destructive/5 p-3 text-sm text-destructive">
+            <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-28fdae8de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-3 text-sm text-destructive">
               Red durumunda stok artmaz, sadece kayıt oluşturulur.
             </div>
           )}

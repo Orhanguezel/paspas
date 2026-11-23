@@ -157,7 +157,7 @@ export default function TalepDonusturDialog({ open, onClose, talep }: Props) {
           </TabsContent>
         </Tabs>
 
-        {talep.seciliUrunler.length > 0 && <div className="rounded-md border bg-muted/20 p-3 text-sm"><p className="font-medium">Taslak kalem önerileri ({talep.seciliUrunler.length})</p><p className="text-xs text-muted-foreground">Seçilen web ürünleri miktarlarıyla aktarılır; fiyatlar teklif editöründe yönetici tarafından doğrulanmalıdır.</p></div>}
+        {talep.seciliUrunler.length > 0 && <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-3 text-sm"><p className="font-medium">Taslak kalem önerileri ({talep.seciliUrunler.length})</p><p className="text-xs text-muted-foreground">Seçilen web ürünleri miktarlarıyla aktarılır; fiyatlar teklif editöründe yönetici tarafından doğrulanmalıdır.</p></div>}
 
         <div className="space-y-1">
           <Label>{t('admin.erp.teklifler.form.paraBirimi')}</Label>

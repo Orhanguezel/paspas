@@ -107,12 +107,12 @@ function PlanningControls() {
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 overflow-x-hidden pb-8">
         <div className="rounded-2xl bg-slate-950 p-4 text-white shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/[var(--panel-appearance-color-opacity-3ccce1f4d)]">
               <Truck className="size-6" />
             </div>
             <div className="min-w-0">
               <h1 className="text-xl font-black leading-tight">Yükle/Sevket</h1>
-              <p className="mt-1 text-sm text-white/70">Onaylı sevk emirlerini yükle ve sevk et.</p>
+              <p className="mt-1 text-sm text-white/[var(--panel-appearance-color-opacity-af0a16397)]">Onaylı sevk emirlerini yükle ve sevk et.</p>
             </div>
           </div>
         </div>
@@ -321,7 +321,7 @@ function GroupSection({ title, count, children, defaultOpen = false }: {
     <div className="rounded-md border">
       <button
         type="button"
-        className="flex items-center gap-2 w-full px-3 py-2 text-left text-sm font-medium hover:bg-muted/50 transition-colors"
+        className="flex items-center gap-2 w-full px-3 py-2 text-left text-sm font-medium hover:bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] transition-colors"
         onClick={() => setOpen(!open)}
       >
         {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
@@ -365,9 +365,9 @@ function FlatTable({ items, onSevkEt, compact }: {
             return (
               <TableRow key={row.siparisKalemId}>
                 <TableCell className="font-mono text-xs">{row.siparisNo}</TableCell>
-                {!compact && <TableCell className="text-xs truncate max-w-[150px]">{row.musteriAd}</TableCell>}
+                {!compact && <TableCell className="text-xs truncate max-w-[var(--panel-appearance-max-w-461c79188)]">{row.musteriAd}</TableCell>}
                 <TableCell className="font-mono text-xs">{row.urunKod}</TableCell>
-                <TableCell className="text-xs truncate max-w-[180px]">{row.urunAd}</TableCell>
+                <TableCell className="text-xs truncate max-w-[var(--panel-appearance-max-w-a6e7588e1)]">{row.urunAd}</TableCell>
                 <TableCell className="text-right text-xs">{row.siparisMiktar}</TableCell>
                 <TableCell className="text-right text-xs">{row.sevkEdilenMiktar}</TableCell>
                 <TableCell className="text-right text-xs font-medium text-violet-700">{row.onayliSevkEmriMiktar}</TableCell>
@@ -433,7 +433,7 @@ function UrunGrupTable({ items, onSevkEt }: {
           {items.map((row) => (
             <TableRow key={row.siparisKalemId}>
               <TableCell className="font-mono text-xs">{row.siparisNo}</TableCell>
-              <TableCell className="text-xs truncate max-w-[150px]">{row.musteriAd}</TableCell>
+              <TableCell className="text-xs truncate max-w-[var(--panel-appearance-max-w-461c79188)]">{row.musteriAd}</TableCell>
               <TableCell className="text-right text-xs">{row.siparisMiktar}</TableCell>
               <TableCell className="text-right text-xs">{row.sevkEdilenMiktar}</TableCell>
               <TableCell className="text-right text-xs font-medium text-violet-700">{row.onayliSevkEmriMiktar}</TableCell>
@@ -462,7 +462,7 @@ function UrunGrupTable({ items, onSevkEt }: {
           ))}
         </TableBody>
       </Table>
-      <div className="flex items-center gap-4 px-3 py-2 text-xs text-muted-foreground border-t bg-muted/30">
+      <div className="flex items-center gap-4 px-3 py-2 text-xs text-muted-foreground border-t bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
         <span>{t('admin.erp.sevkiyat.columns.toplamKalan')}: <strong>{toplamKalan}</strong></span>
         <span className={stokMiktar < toplamKalan ? 'text-amber-600 font-medium' : ''}>
           {t('admin.erp.sevkiyat.columns.stok')}: <strong>{stokMiktar}</strong>
@@ -878,7 +878,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                     </div>
                   </div>
 
-                  <div className="rounded-xl bg-muted/35 p-3">
+                  <div className="rounded-xl bg-muted/[var(--panel-appearance-color-opacity-42a5b5735)] p-3">
                     <div className="break-words text-base font-bold leading-snug">{row.urunAd ?? '—'}</div>
                     <div className="mt-1 break-words font-mono text-sm text-muted-foreground">{row.urunKod ?? '—'}</div>
                   </div>
@@ -908,7 +908,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                   </div>
                 </div>
 
-                <div className="border-t bg-muted/20 p-4">
+                <div className="border-t bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-4">
                   {row.durum === 'bekliyor' ? (
                     <Button className="min-h-14 w-full rounded-xl text-base font-bold" variant="outline" disabled>
                       <Check className="size-5" />
@@ -952,9 +952,9 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
               {items.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell className="font-mono text-xs">{row.sevkEmriNo}</TableCell>
-                  <TableCell className="text-xs truncate max-w-[150px]">{row.musteriAd ?? '—'}</TableCell>
+                  <TableCell className="text-xs truncate max-w-[var(--panel-appearance-max-w-461c79188)]">{row.musteriAd ?? '—'}</TableCell>
                   <TableCell className="font-mono text-xs">{row.urunKod ?? '—'}</TableCell>
-                  <TableCell className="text-xs truncate max-w-[180px]">{row.urunAd ?? '—'}</TableCell>
+                  <TableCell className="text-xs truncate max-w-[var(--panel-appearance-max-w-a6e7588e1)]">{row.urunAd ?? '—'}</TableCell>
                   <TableCell className="text-right text-xs">{row.miktar}</TableCell>
                   <TableCell className="text-xs">{formatShortDate(row.tarih)}</TableCell>
                   <TableCell>
@@ -1175,7 +1175,7 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
   const { t } = useLocaleContext();
 
   return (
-    <div className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-6 text-sm">
+    <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] px-4 py-6 text-sm">
       <div className="flex items-center gap-2 font-medium text-destructive">
         <AlertTriangle className="size-4" />
         <span>{t('admin.erp.common.operationFailed')}</span>

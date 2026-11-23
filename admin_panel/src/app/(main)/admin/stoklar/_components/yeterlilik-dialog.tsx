@@ -112,7 +112,7 @@ export default function YeterlilikDialog() {
                   </span>
                 </div>
                 {data.tumYeterli ? (
-                  <Badge className="bg-green-600 hover:bg-green-600/90">
+                  <Badge className="bg-green-600 hover:bg-green-600/[var(--panel-appearance-color-opacity-883caeb7c)]">
                     <CheckCircle2 className="mr-1 size-3" />
                     {t("admin.erp.stoklar.yeterlilik.yeterli")}
                   </Badge>
@@ -137,7 +137,7 @@ export default function YeterlilikDialog() {
                   </TableHeader>
                   <TableBody>
                     {data.kalemler.map((k) => (
-                      <TableRow key={k.malzemeId} className={!k.yeterli ? "bg-red-50/60 dark:bg-red-950/20" : ""}>
+                      <TableRow key={k.malzemeId} className={!k.yeterli ? "bg-red-50/[var(--panel-appearance-color-opacity-f35864389)] dark:bg-red-950/[var(--panel-appearance-color-opacity-dc934fe30)]" : ""}>
                         <TableCell className="whitespace-nowrap">
                           <div className="font-mono text-muted-foreground text-xs">{k.malzemeKod}</div>
                           <div className="text-sm">{k.malzemeAd}</div>

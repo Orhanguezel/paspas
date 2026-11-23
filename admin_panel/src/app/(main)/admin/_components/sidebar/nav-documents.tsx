@@ -72,8 +72,8 @@ export function NavDocuments({
           </SidebarMenuItem>
         ))}
         <SidebarMenuItem>
-          <SidebarMenuButton className="text-sidebar-foreground/70">
-            <Ellipsis className="text-sidebar-foreground/70" />
+          <SidebarMenuButton className="text-sidebar-foreground/[var(--panel-appearance-color-opacity-af0a16397)]">
+            <Ellipsis className="text-sidebar-foreground/[var(--panel-appearance-color-opacity-af0a16397)]" />
             <span>More</span>
           </SidebarMenuButton>
         </SidebarMenuItem>

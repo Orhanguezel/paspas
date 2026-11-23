@@ -147,7 +147,7 @@ function RunHistoryItem({ run }: { run: TestCenterRun }) {
 
       <div
         className={`mt-3 flex gap-2 rounded-md border px-3 py-2 text-sm ${
-          isFailed ? "border-destructive/30 bg-destructive/5 text-destructive" : "bg-muted/30 text-muted-foreground"
+          isFailed ? "border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] text-destructive" : "bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] text-muted-foreground"
         }`}
       >
         {isFailed ? (
@@ -159,7 +159,7 @@ function RunHistoryItem({ run }: { run: TestCenterRun }) {
       </div>
 
       {detailText ? (
-        <details className="mt-3 rounded-md border bg-muted/20">
+        <details className="mt-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)]">
           <summary className="cursor-pointer px-3 py-2 font-medium text-sm">Detay logu göster</summary>
           <pre className="max-h-72 overflow-auto whitespace-pre-wrap border-t p-3 text-muted-foreground text-xs leading-5">
             {detailText}

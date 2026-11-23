@@ -95,7 +95,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                     Bu aralıkta üretim kaydı yok
                   </p>
                 ) : (
-                  <div className="h-48 rounded border bg-muted/20 p-2">
+                  <div className="h-48 rounded border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-2">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={data.saatlikUretim}>
                         <XAxis dataKey="saat" tick={{ fontSize: 10 }} />
@@ -241,7 +241,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                     <h3 className="mb-2 font-semibold text-sm">Bağlı Üretim Emirleri</h3>
                     <div className="space-y-1">
                       {data.bagliEmirler.map((e) => (
-                        <div key={e.emirId} className="flex items-center justify-between rounded border bg-muted/20 p-2 text-xs">
+                        <div key={e.emirId} className="flex items-center justify-between rounded border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-2 text-xs">
                           <div>
                             <span className="font-mono">{e.emirNo}</span>
                             <span className="mx-2 text-muted-foreground">—</span>

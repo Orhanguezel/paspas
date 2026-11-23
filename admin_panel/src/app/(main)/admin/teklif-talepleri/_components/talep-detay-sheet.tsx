@@ -145,7 +145,7 @@ export default function TalepDetaySheet({ talep: initialTalep, onClose }: Props)
             {talep.utm && Object.keys(talep.utm).length > 0 && (
               <div>
                 <p className="text-xs font-medium text-muted-foreground mb-1">{t('admin.erp.teklifTalepleri.detail.utmBilgisi')}</p>
-                <pre className="rounded-md bg-muted/40 p-2 text-xs overflow-x-auto">{JSON.stringify(talep.utm, null, 2)}</pre>
+                <pre className="rounded-md bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2 text-xs overflow-x-auto">{JSON.stringify(talep.utm, null, 2)}</pre>
               </div>
             )}
 

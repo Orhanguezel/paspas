@@ -45,8 +45,8 @@ export default function CustomsCompanyDrawer({ company, onClose }: { company: Cu
     return () => { document.body.style.overflow = previous; document.removeEventListener('keydown', onKey); };
   }, [history.length, onClose]);
 
-  return createPortal(<div className="fixed inset-0 z-[120] flex justify-end bg-slate-950/55" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <aside ref={drawerRef} role="dialog" aria-modal="true" aria-label={`${active.name} gümrük firma kartı`} className="h-dvh w-full max-w-[760px] overflow-x-hidden overflow-y-auto bg-slate-50 shadow-2xl">
+  return createPortal(<div className="fixed inset-0 z-[120] flex justify-end bg-slate-950/[var(--panel-appearance-color-opacity-70c533bae)]" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <aside ref={drawerRef} role="dialog" aria-modal="true" aria-label={`${active.name} gümrük firma kartı`} className="h-dvh w-full max-w-[var(--panel-appearance-max-w-d06240e19)] overflow-x-hidden overflow-y-auto bg-slate-50 shadow-2xl">
       <header className="sticky top-0 z-10 flex items-start gap-3 border-b bg-white px-4 py-4 sm:px-6">
         {history.length > 0 && <button type="button" onClick={() => setHistory(previous => previous.slice(0, -1))} aria-label="Önceki firmaya dön" className="rounded-lg border p-2 hover:bg-slate-50"><ArrowLeft className="size-4" /></button>}
         <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700"><Building2 className="size-5" /></div>

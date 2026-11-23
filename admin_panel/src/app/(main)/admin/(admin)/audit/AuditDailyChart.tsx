@@ -139,7 +139,7 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
       </div>
 
       {!hasAny && !loading && (
-        <div className="rounded-md border border-muted bg-muted/40 px-3 py-2 text-sm">
+        <div className="rounded-md border border-muted bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-2 text-sm">
           Grafik verisi boş. (Backend response shape / date format uyumsuz olabilir.)
         </div>
       )}

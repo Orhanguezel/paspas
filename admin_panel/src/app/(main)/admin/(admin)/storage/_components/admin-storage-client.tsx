@@ -479,7 +479,7 @@ export default function AdminStorageClient() {
                     const isSelected = selectedIds.has(item.id);
 
                     return (
-                      <TableRow key={item.id} className={cn(isSelected && 'bg-muted/50')}>
+                      <TableRow key={item.id} className={cn(isSelected && 'bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]')}>
                         <TableCell>
                           <Button
                             variant="ghost"

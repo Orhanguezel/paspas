@@ -54,7 +54,7 @@ function FieldControl({
   onChange: (value: string) => void;
 }) {
   const commonClassName =
-    "border-border/70 bg-background/80 font-mono text-sm shadow-sm transition-colors focus-visible:border-primary/60 focus-visible:ring-primary/20";
+    "border-border/[var(--panel-appearance-color-opacity-af0a16397)] bg-background/[var(--panel-appearance-color-opacity-f39dda099)] font-mono text-sm shadow-sm transition-colors focus-visible:border-primary/[var(--panel-appearance-color-opacity-f35864389)] focus-visible:ring-primary/[var(--panel-appearance-color-opacity-dc934fe30)]";
 
   if (field.kind === "textarea") {
     return (
@@ -132,8 +132,8 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
   };
 
   return (
-    <Card className="overflow-hidden border-border/70 bg-card/95 shadow-sm">
-      <CardHeader className="gap-4 border-b bg-muted/30">
+    <Card className="overflow-hidden border-border/[var(--panel-appearance-color-opacity-af0a16397)] bg-card/[var(--panel-appearance-color-opacity-e747bb411)] shadow-sm">
+      <CardHeader className="gap-4 border-b bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
@@ -170,7 +170,7 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
       </CardHeader>
 
       <CardContent className="space-y-8 p-6">
-        <div className="rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-muted-foreground text-sm">
+        <div className="rounded-md border border-primary/[var(--panel-appearance-color-opacity-dc934fe30)] bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)] px-4 py-3 text-muted-foreground text-sm">
           AI anahtarları site ayarlarında global olarak saklanır. Backend yardımcı modülü önce bu kayıtları, boşsa
           `.env` değerlerini kullanır; Test Merkezi ileride log özeti ve risk önerisi için bu hattı çağırabilir.
         </div>
@@ -180,13 +180,13 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
             <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-primary/70" />
+                  <span className="size-2 rounded-full bg-primary/[var(--panel-appearance-color-opacity-af0a16397)]" />
                   <h3 className="font-semibold text-sm uppercase tracking-wide">{section.title}</h3>
                 </div>
                 <p className="text-muted-foreground text-sm">{section.description}</p>
               </div>
               {section.badge ? (
-                <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary">
+                <Badge variant="outline" className="border-primary/[var(--panel-appearance-color-opacity-aa57740de)] bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)] text-primary">
                   {section.badge}
                 </Badge>
               ) : null}

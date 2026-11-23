@@ -220,7 +220,7 @@ function ThreadCard({
 
       <div className="mt-3 space-y-3">
         {thread.comments.map((item) => (
-          <div key={item.id} className="rounded-md bg-muted/50 p-3">
+          <div key={item.id} className="rounded-md bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-3">
             <Badge variant={item.messageType === "question" ? "destructive" : "outline"} className="mb-2">
               {MESSAGE_TYPE_LABELS[item.messageType] ?? item.messageType}
             </Badge>

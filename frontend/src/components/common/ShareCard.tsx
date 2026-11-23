@@ -218,7 +218,7 @@ export default function ShareCard({
 
       {open && (
         <div
-          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/[var(--web-appearance-color-opacity-f35864389)] backdrop-blur-sm p-4"
           onClick={() => setOpen(false)}
         >
           <div

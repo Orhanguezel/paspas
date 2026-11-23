@@ -288,7 +288,7 @@ export default function AdminSiteSettingsClient() {
 
   return (
     <div className="w-full space-y-6 pb-8">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border bg-gradient-to-br from-card to-muted/30 p-5 md:flex-row md:items-end">
+      <div className="flex flex-col justify-between gap-4 rounded-2xl border bg-gradient-to-br from-card to-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-5 md:flex-row md:items-end">
         <div>
           <Badge variant="outline" className="mb-3">Sistem Yapılandırması</Badge>
           <h1 className="text-2xl font-semibold tracking-tight">{t('admin.siteSettings.title')}</h1>
@@ -320,7 +320,7 @@ export default function AdminSiteSettingsClient() {
       <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-4">
           <Card className="overflow-hidden">
-            <CardHeader className="border-b bg-muted/20 p-4">
+            <CardHeader className="border-b bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-4">
               <CardTitle className="text-sm">Ayar Kategorileri</CardTitle>
               <CardDescription>Yönetmek istediğiniz alanı seçin.</CardDescription>
             </CardHeader>
@@ -331,7 +331,7 @@ export default function AdminSiteSettingsClient() {
                   <button key={item.value} type="button" onClick={() => setTab(item.value)}
                     className={cn(
                       'flex w-full items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-left transition-colors',
-                      active ? 'border-primary/20 bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      active ? 'border-primary/[var(--panel-appearance-color-opacity-dc934fe30)] bg-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)] text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                     )}>
                     <item.icon className="size-4 shrink-0" />
                     <span className="min-w-0 flex-1">
@@ -343,13 +343,13 @@ export default function AdminSiteSettingsClient() {
               })}
             </CardContent>
           </Card>
-          <div className="mt-3 rounded-xl border border-dashed bg-muted/20 p-4 text-muted-foreground text-xs">
+          <div className="mt-3 rounded-xl border border-dashed bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-4 text-muted-foreground text-xs">
             Global ayarlar bütün dillerde ortaktır. Diğer kategoriler üstte seçilen dile göre düzenlenir.
           </div>
         </aside>
 
         <Card className="min-w-0 overflow-hidden">
-          <CardHeader className="border-b bg-muted/20">
+          <CardHeader className="border-b bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)]">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <CardTitle className="flex items-center gap-2 text-lg">

@@ -56,7 +56,7 @@ export function RatingBar({
       </div>
       {showScore && (
         <span className={cn(
-          'font-semibold tabular-nums min-w-[3ch] text-right',
+          'font-semibold tabular-nums min-w-[var(--web-appearance-min-w-9e3749610)] text-right',
           {
             'text-sm': size === 'sm',
             'text-base': size === 'md',

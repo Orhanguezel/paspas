@@ -53,7 +53,7 @@ export default function TeklifPrint({ open, onClose, teklif }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent showCloseButton={false} className="max-w-4xl p-0 max-h-[92vh] overflow-y-auto">
+      <DialogContent showCloseButton={false} className="max-w-4xl p-0 max-h-[var(--panel-appearance-max-h-f449bc9fd)] overflow-y-auto">
         <style>{`
           .tp-scope { --tp-ink:#17191e; --tp-muted:#626a75; --tp-faint:#8b929c; --tp-line:#dfe3e9;
             --tp-line2:#b9c0c9; --tp-accent:#0d4657; --tp-accent-ink:#0a3543; --tp-accent-soft:#eef4f6;

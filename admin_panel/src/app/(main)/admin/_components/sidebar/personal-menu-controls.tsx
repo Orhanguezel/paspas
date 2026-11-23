@@ -95,7 +95,7 @@ export function PersonalMenuControls({ groups, userId }: { groups: readonly NavG
           </nav>
         )}
         <NavMain items={visible} favorites={current.favorites} onToggleFavorite={toggleFavorite} showQuickCreate={false} />
-        <button type="button" className="mx-2 mb-2 flex h-9 items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden"
+        <button type="button" className="mx-2 mb-2 flex h-9 items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground/[var(--panel-appearance-color-opacity-f39dda099)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden"
           onClick={() => setOpen(true)}><Settings2 className="size-4" />Menüyü düzenle</button>
       </>
     )}

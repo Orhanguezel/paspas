@@ -20,7 +20,7 @@ export default function PromisesSection({ locale = 'tr' }: { locale?: string }) 
         <div className="text-center mb-24 reveal">
           <span className="section-label">{copy.eyebrow}</span>
           <h2 
-            className="font-serif text-[clamp(2.5rem,5vw,4rem)] italic font-light text-[var(--gm-text)] leading-tight"
+            className="font-serif text-[length:var(--web-appearance-text-9d4f7e96d)] italic font-light text-[var(--gm-text)] leading-tight"
             dangerouslySetInnerHTML={{ __html: titleHtml }}
           />
         </div>

@@ -38,7 +38,7 @@ export function VardiyaSecici({ value, onChange, options, disabled = false }: Pr
   }, [onChange, options, value]);
 
   return (
-    <div className="w-full space-y-2 rounded-xl border bg-muted/20 p-3">
+    <div className="w-full space-y-2 rounded-xl border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-3">
       <Label>{t("admin.erp.operator.shiftQuestion")}</Label>
       <Select
         disabled={disabled}

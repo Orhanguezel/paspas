@@ -213,26 +213,26 @@ function KapasiteTab({ makine, calisir24Saat }: { makine: MakineDto | null; cali
           <Separator className="my-4" />
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg bg-muted/50 p-3 text-center">
+            <div className="rounded-lg bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-3 text-center">
               <p className="text-xs text-muted-foreground">Toplam Çalışma Saati</p>
               <p className="mt-1 text-xl font-bold text-primary">{stats.totalHours}</p>
             </div>
-            <div className="rounded-lg bg-orange-100 dark:bg-orange-950/30 p-3 text-center">
+            <div className="rounded-lg bg-orange-100 dark:bg-orange-950/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-center">
               <p className="text-xs text-muted-foreground">Duruş Saati</p>
               <p className="mt-1 text-xl font-bold text-orange-600">{stats.durusHours}</p>
             </div>
-            <div className="rounded-lg bg-green-100 dark:bg-green-950/30 p-3 text-center">
+            <div className="rounded-lg bg-green-100 dark:bg-green-950/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-center">
               <p className="text-xs text-muted-foreground">Net Çalışma Saati</p>
               <p className="mt-1 text-xl font-bold text-green-600">{stats.netHours}</p>
             </div>
-            <div className="rounded-lg bg-muted/50 p-3 text-center">
+            <div className="rounded-lg bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-3 text-center">
               <p className="text-xs text-muted-foreground">H.Sonu Çalışma</p>
               <p className="mt-1 text-xl font-bold">{stats.weekendWorking} gün</p>
             </div>
           </div>
 
           {capacityData.saatlikKapasite ? (
-            <div className="mt-3 rounded-lg bg-primary/10 p-3 text-center">
+            <div className="mt-3 rounded-lg bg-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)] p-3 text-center">
               <p className="text-xs text-muted-foreground">Tahmini Net Üretim</p>
               <p className="mt-1 text-xl font-bold text-primary">
                 {(stats.netHours * capacityData.saatlikKapasite).toLocaleString('tr-TR')} adet
@@ -267,7 +267,7 @@ function KapasiteTab({ makine, calisir24Saat }: { makine: MakineDto | null; cali
                 {capacityData.gunler.map((gun) => {
                   const net = gun.calisiyor ? Math.max(0, capacityData.gunlukCalismaSaati - gun.durusSaati) : 0;
                   return (
-                    <TableRow key={gun.tarih} className={gun.calisiyor ? '' : 'bg-muted/30'}>
+                    <TableRow key={gun.tarih} className={gun.calisiyor ? '' : 'bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]'}>
                       <TableCell className="text-xs font-mono">{gun.tarih}</TableCell>
                       <TableCell className="text-xs">{gun.gunAdi}</TableCell>
                       <TableCell className="text-center">
