@@ -153,8 +153,8 @@ const NavItemCollapsed = ({
           {item.subItems?.map((subItem) => (
             <DropdownMenuItem key={subItem.title} asChild disabled={subItem.comingSoon}>
               <Link prefetch={false} href={subItem.url} aria-current={isActive(subItem.url) ? 'page' : undefined}
-                className="aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground [&>svg]:text-current">
-                {subItem.icon && <subItem.icon aria-hidden />}
+                className="aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground">
+                {subItem.icon && <subItem.icon className="text-current" aria-hidden />}
                 <span>{subItem.title}</span>
                 {subItem.comingSoon && <IsComingSoon text={comingSoonText} />}
               </Link>
