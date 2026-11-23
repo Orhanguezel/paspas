@@ -626,8 +626,8 @@ function UretimSevkiyatWidget() {
                   name === 'uretim' ? 'Üretim' : 'Sevkiyat',
                 ]}
               />
-              <Bar {...chartStyle.motion} dataKey="uretim" name="uretim" fill={chartStyle.custom ? "var(--chart-1)" : "var(--panel-appearance-color-emerald-500)"} radius={[chartStyle.custom ? chartStyle.radius : 3, chartStyle.custom ? chartStyle.radius : 3, 0, 0]} />
-              <Bar {...chartStyle.motion} dataKey="sevkiyat" name="sevkiyat" fill={chartStyle.custom ? "var(--chart-2)" : "var(--panel-appearance-color-blue-500)"} radius={[chartStyle.custom ? chartStyle.radius : 3, chartStyle.custom ? chartStyle.radius : 3, 0, 0]} />
+              <Bar {...chartStyle.motion} dataKey="uretim" name="uretim" fill="var(--chart-1)" radius={[chartStyle.custom ? chartStyle.radius : 3, chartStyle.custom ? chartStyle.radius : 3, 0, 0]} />
+              <Bar {...chartStyle.motion} dataKey="sevkiyat" name="sevkiyat" fill="var(--chart-2)" radius={[chartStyle.custom ? chartStyle.radius : 3, chartStyle.custom ? chartStyle.radius : 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}

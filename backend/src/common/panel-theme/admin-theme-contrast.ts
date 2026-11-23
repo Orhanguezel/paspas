@@ -87,6 +87,10 @@ export function compilePanelContrast(colors: PanelTokens['colors'], mode: 'light
   vars['--panel-control-border'] = readableInk(colors.input, mainSurfaces, 3.05);
   vars['--panel-focus-ring'] = readableInk(colors.ring, mainSurfaces, 3.05);
   vars['--panel-sidebar-focus-ring'] = readableInk(colors['sidebar-ring'], [surface('sidebar')], 3.05);
+  for (const key of ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'] as const) {
+    vars[`--${key}`] = readableInk(colors[key], mainSurfaces, 3.05);
+  }
+
   for (const role of ['success', 'danger', 'warning', 'info'] as const) {
     const ink = colors[`state-${role}`];
     vars[`--panel-${role}-ink`] = readableInk(ink, mainSurfaces);
