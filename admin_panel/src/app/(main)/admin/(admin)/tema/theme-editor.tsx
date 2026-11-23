@@ -36,7 +36,7 @@ function Options<T extends string>({ label, value, options, change, disabled }: 
     <label className="grid gap-1 text-sm">
       <span>{label}</span>
       <select className="rounded-md border bg-background px-3 py-2" value={value} disabled={disabled} onChange={(event) => change(event.target.value as T)}>
-        {Object.entries<string>(options).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        {Object.entries(options as Record<string, string>).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
       </select>
     </label>
   );

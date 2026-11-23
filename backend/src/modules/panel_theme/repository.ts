@@ -17,10 +17,8 @@ export function panelThemeRepository(database: Pool = pool, scope = 'panel') {
     },
     async history() {
       const [rows] = await database.query<RowDataPacket[]>('SELECT revision,parent_revision,actor_id,operation,created_at FROM admin_theme_revision WHERE scope_key=? ORDER BY created_at DESC,revision DESC LIMIT 50', [scope]);
-      if (!rows.some((row) => row.revision === INITIAL_PANEL_REVISION) && rows.length < 50) {
-        rows.push({ revision: INITIAL_PANEL_REVISION, parent_revision: '', actor_id: null, operation: 'initial', created_at: null });
-      }
-      return rows;
+      const initial = { revision: INITIAL_PANEL_REVISION, parent_revision: '', actor_id: null, operation: 'initial', created_at: null };
+      return rows.length < 50 ? [...rows, initial] : rows;
     },
     async version(revision: string): Promise<PanelCatalog> {
       if (revision === INITIAL_PANEL_REVISION) return createPanelCatalog();

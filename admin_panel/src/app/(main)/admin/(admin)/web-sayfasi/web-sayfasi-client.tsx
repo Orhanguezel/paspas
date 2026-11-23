@@ -265,7 +265,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
     }, null, 2));
   }
 
-  function updateThemeRoot(key: string, value: string) {
+  function updateThemeRoot(key: string, value: string | Appearance) {
     setThemeJson(JSON.stringify({ ...themeConfig, [key]: value }, null, 2));
   }
 
