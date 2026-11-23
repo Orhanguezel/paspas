@@ -185,6 +185,9 @@ html[data-panel-custom-layout="on"] .erp-workspace {
 html[data-panel-template="desktop"] [data-slot="sidebar-inner"] {
   background: color-mix(in srgb, var(--sidebar) var(--panel-glass-opacity), var(--background));
 }
+html[data-panel-theme] .recharts-cartesian-axis-tick text {
+  fill: var(--muted-foreground);
+}
 html[data-panel-custom-layout="on"] :is([data-slot="chart"], .recharts-wrapper) .recharts-cartesian-axis-tick text {
   font-size: var(--panel-type-chart);
 }

@@ -620,7 +620,9 @@ function UretimSevkiyatWidget() {
               <XAxis dataKey="label" tick={{ fontSize: 10 }} />
               <YAxis tick={{ fontSize: 10 }} />
               <Tooltip
-                contentStyle={{ fontSize: 12 }}
+                contentStyle={{ fontSize: 12, backgroundColor: 'var(--popover)', color: 'var(--popover-foreground)', borderColor: 'var(--border)' }}
+                itemStyle={{ color: 'var(--popover-foreground)' }}
+                labelStyle={{ color: 'var(--popover-foreground)' }}
                 formatter={(value: number, name: string) => [
                   value.toLocaleString('tr-TR'),
                   name === 'uretim' ? 'Üretim' : 'Sevkiyat',
@@ -633,11 +635,11 @@ function UretimSevkiyatWidget() {
         )}
         <div className="flex items-center gap-4 mt-2 justify-center text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
-            <span className={chartStyle.custom ? "inline-block size-2.5 rounded-sm bg-chart-1" : "inline-block size-2.5 rounded-sm bg-emerald-500"} />
+            <span className="inline-block size-2.5 rounded-sm bg-chart-1" />
             Üretim
           </span>
           <span className="flex items-center gap-1">
-            <span className={chartStyle.custom ? "inline-block size-2.5 rounded-sm bg-chart-2" : "inline-block size-2.5 rounded-sm bg-blue-500"} />
+            <span className="inline-block size-2.5 rounded-sm bg-chart-2" />
             Sevkiyat
           </span>
         </div>
