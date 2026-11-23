@@ -260,10 +260,6 @@ html[data-panel-template="desktop"] [data-admin-frame]:has(> [data-panel-desktop
   box-shadow: none;
 }
 
-html[data-panel-template="desktop"] [data-slot="admin-content"]:has(> [data-admin-frame] > [data-panel-desktop-launcher]) {
-  padding: 0;
-}
-
 .panel-prism-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -289,7 +285,7 @@ html[data-navbar-style="sticky"] .panel-prism-header {
   gap: var(--panel-token-cbbcfebb1086);
 }
 
-.panel-prism-header-actions { justify-content: flex-end; }
+.panel-prism-header-actions { justify-self: end; }
 
 .panel-desktop-rail, .panel-top-navigation { display: none; }
 
@@ -391,7 +387,7 @@ html[data-panel-template="desktop"] .panel-desktop-group {
 
 .panel-desktop-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--panel-token-1005f144725f) - var(--spacing))), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--panel-token-1005f144725f) - var(--panel-token-65f045788f55))), 1fr));
   gap: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
 }
 

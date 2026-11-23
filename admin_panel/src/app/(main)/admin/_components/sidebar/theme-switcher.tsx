@@ -23,7 +23,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
   if (compact) return (
     <div className="panel-prism-switcher">
       <Select value={preference.followDefault ? 'workspace' : theme.id} disabled={disabled} onValueChange={(id) => void selectTheme(id === 'workspace' ? null : id)}>
-        <SelectTrigger aria-label="Panel teması" className="w-36"><SelectValue /></SelectTrigger>
+        <SelectTrigger aria-label="Panel teması" className="w-40"><SelectValue /></SelectTrigger>
         <SelectContent>
           <SelectItem value="workspace">Panel varsayılanı</SelectItem>
           {availablePanelThemes(catalog).map((item) => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}

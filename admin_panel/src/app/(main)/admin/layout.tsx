@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { SidebarInset } from '@/components/ui/sidebar';
 import { PanelThemeProvider } from '@/lib/panel-theme/provider';
 import AdminAuthGate from './_components/admin-auth-gate';
 import { AdminSettingsProvider } from './_components/admin-settings-provider';
@@ -8,7 +7,7 @@ import { PageFeedbackWidget } from './_components/page-feedback/page-feedback-wi
 import { AdminFooter } from './_components/sidebar/admin-footer';
 import { AdminMenuProvider, AppSidebar } from './_components/sidebar/app-sidebar';
 import { PrismRail, PrismTopNavigation } from './_components/sidebar/panel-navigation';
-import { ThemeHeader, ThemeSidebarProvider } from './_components/sidebar/themed-shell';
+import { ThemeHeader, ThemeSidebarInset, ThemeSidebarProvider } from './_components/sidebar/themed-shell';
 
 export default function Layout({ children }: Readonly<{ children: ReactNode }>) {
   return (
@@ -20,7 +19,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
             <AdminMenuProvider>
               <AppSidebar />
               <PrismRail />
-              <SidebarInset className="min-w-0 flex flex-col [html[data-content-layout=centered]_&]:mx-auto! [html[data-content-layout=centered]_&]:max-w-screen-2xl! max-[113rem]:peer-data-[variant=inset]:mr-2! min-[101rem]:peer-data-[variant=inset]:peer-data-[state=collapsed]:peer-data-[state=collapsed]:mr-auto!">
+              <ThemeSidebarInset>
                 <ThemeHeader />
                 <PrismTopNavigation />
                 <div className="flex flex-1 flex-col overflow-hidden">
@@ -30,7 +29,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
                   <AdminFooter />
                 </div>
                 <PageFeedbackWidget />
-              </SidebarInset>
+              </ThemeSidebarInset>
             </AdminMenuProvider>
           </ThemeSidebarProvider>
         </PanelThemeProvider>

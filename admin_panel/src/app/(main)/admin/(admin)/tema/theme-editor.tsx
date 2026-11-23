@@ -369,7 +369,7 @@ export function ThemeEditor() {
 
           <TabsContent value="icons" className="space-y-5">
             {editable(
-              <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="grid min-w-0 items-start gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Options label="İkon ailesi" value={selected.icons.family} options={iconLabels} change={(family) => update({ ...selected, icons: { ...selected.icons, family } })} />
                 <Options label="Sunum biçimi" value={selected.icons.presentation} options={{ line: 'Çizgi', soft: 'Yumuşak', framed: 'Çerçeveli' }} change={(presentation) => update({ ...selected, icons: { ...selected.icons, presentation } })} />
                 <div className="grid content-start gap-2">

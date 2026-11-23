@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Separator } from '@/components/ui/separator';
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { usePanelTheme } from '@/lib/panel-theme/provider';
 import { AdminNotificationsLive } from '../admin-notifications-live';
@@ -17,6 +17,13 @@ import { ThemeSwitcher } from './theme-switcher';
 export function ThemeSidebarProvider({ children }: { children: ReactNode }) {
   const { shell } = usePanelTheme();
   return <SidebarProvider defaultOpen={shell.sidebarInitiallyOpen} data-admin-shell>{children}</SidebarProvider>;
+}
+
+export function ThemeSidebarInset({ children }: { children: ReactNode }) {
+  const { resolved } = usePanelTheme();
+  const className = resolved.theme.template === 'desktop' ? 'min-w-0'
+    : 'min-w-0 [html[data-content-layout=centered]_&]:mx-auto! [html[data-content-layout=centered]_&]:max-w-screen-2xl! max-[113rem]:peer-data-[variant=inset]:mr-2! min-[101rem]:peer-data-[variant=inset]:peer-data-[state=collapsed]:peer-data-[state=collapsed]:mr-auto!';
+  return <SidebarInset className={className}>{children}</SidebarInset>;
 }
 
 export function ThemeHeader() {

@@ -21,7 +21,7 @@ export function IconGallery({ icons, colors }: { icons: PanelDefinition['icons']
       <ul aria-label="İkon galerisi" className="grid max-h-96 grid-cols-2 content-start gap-3 overflow-y-auto sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8" style={style}>
         {visible.map((name) => (
           <li key={name} className="flex min-w-0 flex-col items-center justify-center gap-2 rounded-lg border bg-background p-3 text-center text-xs">
-            <PanelIconGlyph name={name} size={24 * icons.menuSize / 16} icons={icons} />
+            <PanelIconGlyph name={name} size={24} icons={icons} />
             <span className="w-full truncate" title={name}>{name}</span>
           </li>
         ))}
