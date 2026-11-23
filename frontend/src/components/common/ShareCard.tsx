@@ -185,18 +185,18 @@ export default function ShareCard({
         >
           <div style={{ position: 'absolute', top: 60, right: 60, opacity: "var(--web-appearance-opacity-bffb16d6f)" }}>
             <svg width="200" height="200" viewBox="0 0 200 200">
-              <circle cx="100" cy="100" r="98" fill="none" stroke={SHARE_THEME.gold} strokeWidth="0.5" strokeDasharray="3 3"/>
-              <circle cx="100" cy="100" r="70" fill="none" stroke={SHARE_THEME.gold} strokeWidth="0.5"/>
-              <circle cx="100" cy="100" r="40" fill="none" stroke={SHARE_THEME.gold} strokeWidth="0.5"/>
+              <circle cx="100" cy="100" r="98" fill="none" stroke={SHARE_THEME.gold} strokeWidth="var(--web-appearance-stroke-width-c3cc32117)" strokeDasharray="3 3"/>
+              <circle cx="100" cy="100" r="70" fill="none" stroke={SHARE_THEME.gold} strokeWidth="var(--web-appearance-stroke-width-c3cc32117)"/>
+              <circle cx="100" cy="100" r="40" fill="none" stroke={SHARE_THEME.gold} strokeWidth="var(--web-appearance-stroke-width-c3cc32117)"/>
               <circle cx="100" cy="100" r="4" fill={SHARE_THEME.gold}/>
             </svg>
           </div>
 
           <div>
-            <div style={{ fontSize: "var(--web-appearance-font-size-ab98c0477)", letterSpacing: "var(--web-appearance-letter-spacing-eb4ebe481)", color: SHARE_THEME.gold, textTransform: 'uppercase', marginBottom: 24 }}>
+            <div style={{ fontSize: "var(--web-appearance-font-size-ab98c0477)", letterSpacing: "var(--web-appearance-letter-spacing-eb4ebe481)", color: SHARE_THEME.gold, textTransform: "var(--web-appearance-text-transform-d2cf63c70)", marginBottom: 24 }}>
               {getPublicAppName()}
             </div>
-            <div style={{ fontFamily: "var(--web-appearance-font-family-470afa4fa)", fontSize: "var(--web-appearance-font-size-a7d674f81)", fontStyle: 'italic', lineHeight: "var(--web-appearance-line-height-00fef940a)", marginBottom: 16, color: SHARE_THEME.text }}>
+            <div style={{ fontFamily: "var(--web-appearance-font-family-470afa4fa)", fontSize: "var(--web-appearance-font-size-a7d674f81)", fontStyle: "var(--web-appearance-font-style-db2365bb7)", lineHeight: "var(--web-appearance-line-height-00fef940a)", marginBottom: 16, color: SHARE_THEME.text }}>
               {variantTitle}
             </div>
           </div>
@@ -209,7 +209,7 @@ export default function ShareCard({
             <div style={{ fontSize: "var(--web-appearance-font-size-ab98c0477)", color: SHARE_THEME.textMuted, fontFamily: "var(--web-appearance-font-family-03d84e201)" }}>
               {getSiteDisplayHostname()}
             </div>
-            <div style={{ fontSize: "var(--web-appearance-font-size-09f97395c)", letterSpacing: "var(--web-appearance-letter-spacing-356601538)", color: SHARE_THEME.gold, textTransform: 'uppercase' }}>
+            <div style={{ fontSize: "var(--web-appearance-font-size-09f97395c)", letterSpacing: "var(--web-appearance-letter-spacing-356601538)", color: SHARE_THEME.gold, textTransform: "var(--web-appearance-text-transform-d2cf63c70)" }}>
               {getShareCardFooterTagline()}
             </div>
           </div>
@@ -320,7 +320,7 @@ function GenericShareContent({ data }: { data: any }) {
         </div>
       )}
       {quote ? (
-        <div style={{ fontSize: "var(--web-appearance-font-size-9d9bfb352)", fontFamily: "var(--web-appearance-font-family-b8eeae90c)", fontStyle: 'italic', textAlign: 'center', lineHeight: "var(--web-appearance-line-height-1a948f1b4)", color: SHARE_THEME.textSoft }}>
+        <div style={{ fontSize: "var(--web-appearance-font-size-9d9bfb352)", fontFamily: "var(--web-appearance-font-family-b8eeae90c)", fontStyle: "var(--web-appearance-font-style-db2365bb7)", textAlign: 'center', lineHeight: "var(--web-appearance-line-height-1a948f1b4)", color: SHARE_THEME.textSoft }}>
           &ldquo;{quote}&rdquo;
         </div>
       ) : (
@@ -345,7 +345,7 @@ function NumBox({ label, value, color }: { label: string; value: number | string
       textAlign: 'center'
     }}>
       <div style={{ fontSize: "var(--web-appearance-font-size-7d2476403)", fontWeight: "var(--web-appearance-font-weight-e0007a5bc)", color: color, marginBottom: 8 }}>{value}</div>
-      <div style={{ fontSize: "var(--web-appearance-font-size-09f97395c)", letterSpacing: "var(--web-appearance-letter-spacing-ac33ff910)", textTransform: 'uppercase', color: SHARE_THEME.textMuted }}>{label}</div>
+      <div style={{ fontSize: "var(--web-appearance-font-size-09f97395c)", letterSpacing: "var(--web-appearance-letter-spacing-ac33ff910)", textTransform: "var(--web-appearance-text-transform-d2cf63c70)", color: SHARE_THEME.textMuted }}>{label}</div>
     </div>
   );
 }

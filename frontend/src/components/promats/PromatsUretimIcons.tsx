@@ -93,7 +93,7 @@ export function PromatsUretimIcon({ name }: { name: string }): React.JSX.Element
         cy={64}
         r={58}
         fill="none"
-        strokeWidth={3}
+        strokeWidth="var(--web-appearance-stroke-width-ac33ff910)"
         strokeLinecap="round"
         strokeDasharray="150 40"
         strokeDashoffset={40}
@@ -113,10 +113,10 @@ export function PromatsCheckCircle(): React.JSX.Element {
         d="M36 20a16 16 0 1 1-6.5-12.9"
         fill="none"
         stroke="currentColor"
-        strokeWidth={3.5}
+        strokeWidth="var(--web-appearance-stroke-width-df00c79fd)"
         strokeLinecap="round"
       />
-      <path d="M12 20.5 L18 27 L37 7" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 20.5 L18 27 L37 7" fill="none" stroke="currentColor" strokeWidth="var(--web-appearance-stroke-width-df00c79fd)" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

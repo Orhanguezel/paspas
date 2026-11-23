@@ -570,7 +570,7 @@ function MakineKuyruguTab() {
                               </Button>
                               <Button 
                                 variant="outline" 
-                                className="h-20 text-xl font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-amber-50 hover:border-amber-200 transition-all text-amber-600 border-amber-200" 
+                                className="h-20 text-xl font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-amber-50 hover:border-amber-200 transition-all text-amber-600 border-amber-200"
                                 onClick={() => openPause(activeJob)}
                               >
                                 <Pause className="size-6" />

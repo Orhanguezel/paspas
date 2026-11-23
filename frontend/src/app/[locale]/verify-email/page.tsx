@@ -71,7 +71,7 @@ export default function VerifyEmailPage() {
             <>
               <div className="w-16 h-16 bg-brand-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg className="w-8 h-8 text-brand-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="var(--web-appearance-stroke-width-747614001)" d="M3 8l9 6 9-6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>
               </div>
               <h2 className="text-2xl font-serif font-light text-text-primary mb-3">{titleText}</h2>
@@ -129,7 +129,7 @@ export default function VerifyEmailPage() {
             <>
               <div className="w-16 h-16 bg-success/15 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg className="w-8 h-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="var(--web-appearance-stroke-width-747614001)" d="M5 13l4 4L19 7" />
                 </svg>
               </div>
               <h2 className="text-2xl font-serif font-light text-text-primary mb-3">
@@ -157,7 +157,7 @@ export default function VerifyEmailPage() {
             <>
               <div className="w-16 h-16 bg-warning/15 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg className="w-8 h-8 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="var(--web-appearance-stroke-width-747614001)" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
               <h2 className="text-2xl font-serif font-light text-text-primary mb-3">
@@ -185,7 +185,7 @@ export default function VerifyEmailPage() {
             <>
               <div className="w-16 h-16 bg-error/15 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg className="w-8 h-8 text-error" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="var(--web-appearance-stroke-width-747614001)" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </div>
               <h2 className="text-2xl font-serif font-light text-text-primary mb-3">

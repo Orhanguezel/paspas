@@ -280,7 +280,7 @@ const RichContentEditor: React.FC<RichContentEditorProps> = ({
             disabled={disabled || activeTab !== 'visual'}
             title="Altı çizili"
           >
-            <span style={{ textDecoration: 'underline' }}>U</span>
+            <span style={{ textDecoration: "var(--web-appearance-text-decoration-944969efb)" }}>U</span>
           </button>
 
           <span className="w-px h-auto bg-gray-300 mx-1" />

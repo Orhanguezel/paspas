@@ -196,25 +196,25 @@ a, a:hover {
 .search-wrap input[type="search"]::-webkit-input-placeholder, .search-wrap input[type="text"]::-webkit-input-placeholder {
   /* Chrome/Opera/Safari */
   color: var(--web-appearance-color-a99a3936e);
-  font-style: italic;
+  font-style: var(--web-appearance-font-style-db2365bb7);
 }
 
 .search-wrap input[type="search"]::-moz-placeholder, .search-wrap input[type="text"]::-moz-placeholder {
   /* Firefox 19+ */
   color: var(--web-appearance-color-a99a3936e);
-  font-style: italic;
+  font-style: var(--web-appearance-font-style-db2365bb7);
 }
 
 .search-wrap input[type="search"]:-ms-input-placeholder, .search-wrap input[type="text"]:-ms-input-placeholder {
   /* IE 10+ */
   color: var(--web-appearance-color-a99a3936e);
-  font-style: italic;
+  font-style: var(--web-appearance-font-style-db2365bb7);
 }
 
 .search-wrap input[type="search"]:-moz-placeholder, .search-wrap input[type="text"]:-moz-placeholder {
   /* Firefox 18- */
   color: var(--web-appearance-color-a99a3936e);
-  font-style: italic;
+  font-style: var(--web-appearance-font-style-db2365bb7);
 }
 
 .search-wrap .heading {
@@ -710,7 +710,7 @@ a, a:hover {
 /* buttons */
 .readmore {
   color: var(--web-appearance-color-81ef715e3);
-  text-transform: uppercase;
+  text-transform: var(--web-appearance-text-transform-d2cf63c70);
   font-size: var(--web-appearance-font-size-6d3b65a0d);
   letter-spacing: var(--web-appearance-letter-spacing-4cd30ed9c);
   padding: 10px 0;
@@ -915,7 +915,7 @@ a, a:hover {
   padding: 10px 20px;
   display: block;
   color: var(--web-appearance-color-e08de7138);
-  text-transform: uppercase;
+  text-transform: var(--web-appearance-text-transform-d2cf63c70);
   letter-spacing: var(--web-appearance-letter-spacing-98939d120);
   font-size: var(--web-appearance-font-size-7769e8170);
   position: relative;
@@ -2030,7 +2030,7 @@ footer .form-subscribe .form-control:active, footer .form-subscribe .form-contro
 
 .media-29190 .label {
   font-size: var(--web-appearance-font-size-7769e8170);
-  text-transform: uppercase;
+  text-transform: var(--web-appearance-text-transform-d2cf63c70);
   display: block;
   color: var(--web-appearance-color-ed039adf1);
   margin-bottom: 10px;
@@ -2128,8 +2128,8 @@ h2.yellow-header{font-size:var(--web-appearance-font-size-929994f59);width:200px
 .section6_bg span em{font-style:normal;display:inline-block;margin:0px 15px}
 .footer{padding:3rem 0}
 .footer,.footer a{color:var(--web-appearance-color-81ef715e3)}
-.footer a{text-transform:lowercase}
-.footer-menu a:first-letter{text-transform:capitalize}
+.footer a{text-transform:var(--web-appearance-text-transform-46ede93b0)}
+.footer-menu a:first-letter{text-transform:var(--web-appearance-text-transform-3e94d01a6)}
 .footer a:hover{color:var(--web-appearance-color-1e986fca2)}
 .footer i{font-size:var(--web-appearance-font-size-2793cbc21);color:var(--web-appearance-color-1e986fca2);float:left;margin-right:10px}
 .copyright{font-size:var(--web-appearance-font-size-145f2f534)}

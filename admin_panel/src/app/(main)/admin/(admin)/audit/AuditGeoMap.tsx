@@ -83,16 +83,16 @@ function getCountryName(code: string): string {
   return COUNTRY_NAMES[code] || code;
 }
 
-/* Color scale: 0 → #e2e8f0, max → #1e40af */
+const densityColors = [
+  'var(--panel-appearance-audit-map-blue-100)', 'var(--panel-appearance-audit-map-blue-300)',
+  'var(--panel-appearance-audit-map-blue-500)', 'var(--panel-appearance-audit-map-blue-700)',
+  'var(--panel-appearance-audit-map-blue-900)',
+];
+
 function getColor(count: number, max: number): string {
-  if (count === 0 || max === 0) return '#e2e8f0';
+  if (count === 0 || max === 0) return 'var(--panel-appearance-audit-map-slate-200)';
   const ratio = Math.min(count / max, 1);
-  // interpolate between light blue and dark blue
-  const colors = ['#dbeafe', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'];
-  const idx = Math.min(Math.floor(ratio * (colors.length - 1)), colors.length - 2);
-  const t = ratio * (colors.length - 1) - idx;
-  // simple step
-  return colors[Math.round(ratio * (colors.length - 1))];
+  return densityColors[Math.round(ratio * (densityColors.length - 1))];
 }
 
 type Props = {
@@ -198,7 +198,7 @@ export const AuditGeoMap: React.FC<Props> = ({ items, loading }) => {
                       onMouseLeave={() => setTooltip(null)}
                       style={{
                         default: { outline: 'none' },
-                        hover: { fill: count > 0 ? '#f59e0b' : '#f1f5f9', outline: 'none' },
+                        hover: { fill: count > 0 ? 'var(--panel-appearance-audit-map-amber-500)' : 'var(--panel-appearance-audit-map-slate-100)', outline: 'none' },
                         pressed: { outline: 'none' },
                       }}
                     />
@@ -234,7 +234,7 @@ export const AuditGeoMap: React.FC<Props> = ({ items, loading }) => {
         <div className="rounded-lg border bg-card p-4">
           <div className="mb-2 text-sm font-medium">Renk Skalası</div>
           <div className="flex items-center gap-1">
-            {['#dbeafe', '#93c5fd', '#3b82f6', '#1d4ed8', '#1e3a8a'].map((c, i) => (
+            {densityColors.map((c, i) => (
               <div
                 key={c}
                 className="h-4 flex-1 first:rounded-l last:rounded-r"

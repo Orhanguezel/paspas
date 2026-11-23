@@ -16,7 +16,7 @@
     height: 2px;
     color: var(--web-appearance-color-81ef715e3);
     font: bold 14px/.4 Helvetica;
-    text-transform: uppercase;
+    text-transform: var(--web-appearance-text-transform-d2cf63c70);
     text-indent: -55px;
     background: var(--web-appearance-background-e08de7138);
     -webkit-transition: all .2s ease-out;
@@ -198,7 +198,7 @@
   #colorlib-main-nav .logo {
 	  font-size: var(--web-appearance-font-size-1db64320c);
     color: var(--web-appearance-color-e08de7138);
-    text-transform: uppercase;
+    text-transform: var(--web-appearance-text-transform-d2cf63c70);
     letter-spacing: var(--web-appearance-letter-spacing-747614001);
     font-weight: var(--web-appearance-font-weight-99ee50221);
     position: relative;
@@ -226,7 +226,7 @@
       font-weight: var(--web-appearance-font-weight-284b7e6d7);
       font-size: var(--web-appearance-font-size-09f97395c);
       letter-spacing: var(--web-appearance-letter-spacing-3772b3a11);
-      text-transform: uppercase; }
+      text-transform: var(--web-appearance-text-transform-d2cf63c70); }
       #colorlib-main-nav ul li a {
         display: block;
         color: var(--web-appearance-color-018fa96a4);

@@ -227,7 +227,7 @@ export function ReceteDetayModal({ emirId, urunId, urunAd, urunKod, onOpenChange
               <img 
                 src={resolveMediaUrl(previewUrl)} 
                 alt="Görsel" 
-                className="max-h-[85vh] max-w-full object-contain animate-in zoom-in-95 duration-[var(--panel-appearance-duration-04c099054)]" 
+                className="max-h-[85vh] max-w-full object-contain animate-in zoom-in-95 duration-[var(--panel-appearance-duration-04c099054)]"
               />
             </div>
           )}

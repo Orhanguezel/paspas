@@ -180,6 +180,15 @@ export function ThemeEditor() {
                 <Options label="Yerleşim" value={selected.template} options={templates} change={(template) => edit({ ...selected, template })} />
                 <Options<PanelMode> label="Başlangıç modu" value={selected.defaultMode} options={selected.modes.dark ? modes : { light: 'Açık' }} change={(defaultMode) => edit({ ...selected, defaultMode })} />
                 <Options label="Masaüstü arka planı" value={selected.desktop.wallpaper} options={{ prism: 'Prizma', none: 'Düz' }} change={(wallpaper) => edit({ ...selected, desktop: { ...selected.desktop, wallpaper } })} />
+                <Options label="Menü ikon ailesi" value={selected.icons.family} options={{ lucide: 'Lucide', tabler: 'Tabler', prism: 'Prizma', folio: 'Folio' }} change={(family) => edit({ ...selected, icons: { ...selected.icons, family } })} />
+                <label className="flex items-center gap-2 text-sm">
+                  <Input type="checkbox" className="size-4" checked={selected.layout.stickyHeader} onChange={(event) => edit({ ...selected, layout: { ...selected.layout, stickyHeader: event.target.checked } })} />
+                  Üst çubuğu sabitle
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <Input type="checkbox" className="size-4" checked={selected.layout.mobileShortcuts} onChange={(event) => edit({ ...selected, layout: { ...selected.layout, mobileShortcuts: event.target.checked } })} />
+                  Mobil menüde kısayollar
+                </label>
                 <Options label="Menü ikon görünümü" value={selected.icons.presentation} options={{ line: 'Çizgi', soft: 'Yumuşak', framed: 'Çerçeveli' }} change={(presentation) => edit({ ...selected, icons: { ...selected.icons, presentation } })} />
               </Details>
               <Details label="Panel ölçüleri">

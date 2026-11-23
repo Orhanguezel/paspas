@@ -141,3 +141,17 @@ html[data-panel-motion="off"] *, html[data-panel-motion="off"] *::before, html[d
     scroll-behavior: auto !important;
   }
 }
+
+[data-panel-navigation] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+  padding: calc(var(--spacing) * 2);
+}
+[data-panel-navigation="desktop"] {
+  flex-direction: column;
+}
+[data-panel-navigation] svg[data-panel-menu-symbol] {
+  width: var(--panel-menu-icon-size);
+  height: var(--panel-menu-icon-size);
+}

@@ -152,7 +152,10 @@ export function compilePanelTheme(theme: PanelDefinition, mode: 'light' | 'dark'
   const tokens = theme.modes[mode] ?? theme.modes.light;
   const vars = Object.fromEntries(PANEL_COLOR_KEYS.map(k => ['--' + k, tokens.colors[k]]));
   Object.assign(vars, compilePanelChatPalette(tokens.colors, mode));
-  Object.assign(vars, appearanceVariables('panel', theme.appearance?.light), mode === 'dark' && appearanceVariables('panel', theme.appearance?.dark));
+  const appearance = {
+    ...appearanceVariables('panel', theme.appearance?.light),
+    ...(mode === 'dark' ? appearanceVariables('panel', theme.appearance?.dark) : {}),
+  };
   if (theme.id !== 'default' || mode === 'dark') vars['--panel-text-dim'] = tokens.colors['muted-foreground'];
   for (const [key, value] of Object.entries(tokens.shadows)) vars[key === 'default' ? '--shadow' : '--shadow-' + key] = value;
   vars['--panel-wallpaper'] = theme.desktop.wallpaper === 'prism' ? 'url("/panel-themes/prism/wallpaper.webp")' : 'none';
@@ -165,6 +168,19 @@ export function compilePanelTheme(theme: PanelDefinition, mode: 'light' | 'dark'
   const l = theme.layout, t = theme.typography;
   Object.assign(vars, { '--radius': tokens.radius + 'px', '--panel-sidebar-width': l.sidebarWidth + 'px', '--panel-topbar-height': l.topbarHeight + 'px', '--panel-row-height': l.rowHeight ? l.rowHeight + 'px' : 'auto', '--panel-control-height': l.controlHeight ? l.controlHeight + 'px' : 'auto', '--panel-panel-radius': l.panelRadius + 'px', '--panel-content-width': l.contentWidth ? l.contentWidth + 'px' : 'none', '--panel-content-padding': l.padding + 'px', '--panel-body-size': t.bodySize + 'px', '--panel-heading-size': t.headingSize ? t.headingSize + 'px' : 'inherit', '--panel-line-height': String(t.lineHeight), '--panel-glass-opacity': theme.desktop.glassOpacity + '%', '--panel-menu-icon-size': theme.icons.menuSize + 'px' });
   Object.assign(vars, compilePanelDesign(theme.design ?? emptyPanelDesign(), mode, t.bodySize));
+  const motionScale = Number(panelDesignValue(theme.design, 'motion.scale', mode));
+  const typeScale = t.bodySize / 16;
+  for (const [key, fallback] of Object.entries(panelAppearanceDefaults)) {
+    const name = '--panel-appearance-' + key;
+    const value = appearance[name] ?? fallback;
+    if (/^(?:duration|delay|(?:animation|transition)-(?:duration|delay))-/.test(key) && motionScale !== 1 && /^\d*\.?\d+m?s$/.test(value)) {
+      appearance[name] = 'calc(' + value + ' * ' + motionScale + ')';
+    }
+    if (/^(?:font-size|text)-/.test(key) && typeScale !== 1 && /^\d*\.?\d+(?:px|rem|em)$/.test(value)) {
+      appearance[name] = 'calc(' + value + ' * ' + typeScale + ')';
+    }
+  }
+  Object.assign(vars, appearance);
   vars['--panel-effective-h1'] = t.headingSize ? t.headingSize + 'px' : vars['--panel-type-h1'];
   vars['--panel-effective-row'] = (l.rowHeight || 44) + 'px';
   vars['--panel-effective-control'] = l.controlHeight ? l.controlHeight + 'px' : 'auto';

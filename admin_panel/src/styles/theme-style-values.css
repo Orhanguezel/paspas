@@ -2,6 +2,14 @@
 :root {
   --panel-appearance-animation-duration-3fffd018d: 4s;
   --panel-appearance-animation-duration-c366c3c41: .6s;
+  --panel-appearance-audit-map-amber-500: #f59e0b;
+  --panel-appearance-audit-map-blue-100: #dbeafe;
+  --panel-appearance-audit-map-blue-300: #93c5fd;
+  --panel-appearance-audit-map-blue-500: #3b82f6;
+  --panel-appearance-audit-map-blue-700: #1d4ed8;
+  --panel-appearance-audit-map-blue-900: #1e3a8a;
+  --panel-appearance-audit-map-slate-100: #f1f5f9;
+  --panel-appearance-audit-map-slate-200: #e2e8f0;
   --panel-appearance-background-4df5d0539: radial-gradient(circle,#dff6fd 0%,#ecfaff88 55%,transparent 75%);
   --panel-appearance-border-33a3c91b4: 0px;
   --panel-appearance-border-356601538: 4px;
@@ -267,6 +275,8 @@
   --panel-appearance-duration-c189a1108: 500ms;
   --panel-appearance-duration-c37f7497d: 1000ms;
   --panel-appearance-fill-4370b0c0e: #212529;
+  --panel-appearance-fill-59f6d98ea: #0b5ed7;
+  --panel-appearance-fill-5b98aaee3: #0d6efd;
   --panel-appearance-fill-66faf337a: #6c757d;
   --panel-appearance-fill-898cd862e: #0d4657;
   --panel-appearance-fill-8f584a861: hsl(var(--primary));
@@ -311,6 +321,7 @@
   --panel-appearance-stroke-a1d29b357: #e9ecef;
   --panel-appearance-stroke-e08de7138: #fff;
   --panel-appearance-stroke-e2442d83b: #cbd5e1;
+  --panel-appearance-stroke-width-93e20626b: 1px;
   --panel-appearance-text-0a2e6e83b: 0.8rem;
   --panel-appearance-text-0c0025b88: 1.35rem;
   --panel-appearance-text-12a8299a9: 9px;

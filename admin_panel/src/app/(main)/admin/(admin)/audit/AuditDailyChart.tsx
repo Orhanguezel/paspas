@@ -158,8 +158,8 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
             const y = padT + (chartH * i) / yTicks;
             return (
               <g key={`t-${i}`}>
-                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="var(--panel-appearance-stroke-a1d29b357)" strokeWidth="1" />
-                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" fill="var(--panel-appearance-fill-66faf337a)">
+                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="var(--panel-appearance-stroke-a1d29b357)" strokeWidth="var(--panel-appearance-stroke-width-93e20626b)" />
+                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="var(--panel-appearance-font-size-6d3b65a0d)" fill="var(--panel-appearance-fill-66faf337a)">
                   {tv}
                 </text>
               </g>
@@ -184,7 +184,7 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
                   width={barW}
                   height={h}
                   rx="3"
-                  fill={isHover ? '#0b5ed7' : '#0d6efd'}
+                  fill={isHover ? "var(--panel-appearance-fill-59f6d98ea)" : "var(--panel-appearance-fill-5b98aaee3)"}
                   opacity={r.requests === 0 ? 0.25 : 0.9}
                 />
                 {(data.length <= 14 || idx % 2 === 0) && (
@@ -192,7 +192,7 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
                     x={x + barW / 2}
                     y={H - 10}
                     textAnchor="middle"
-                    fontSize="11"
+                    fontSize="var(--panel-appearance-font-size-6d3b65a0d)"
                     fill="var(--panel-appearance-fill-66faf337a)"
                   >
                     {r.label}
@@ -224,14 +224,14 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
                     fill="white"
                     stroke="var(--panel-appearance-stroke-03317be78)"
                   />
-                  <text x={px + 12} y={py + 20} fontSize="12" fill="var(--panel-appearance-fill-4370b0c0e)">
+                  <text x={px + 12} y={py + 20} fontSize="var(--panel-appearance-font-size-7769e8170)" fill="var(--panel-appearance-fill-4370b0c0e)">
                     <tspan fontWeight="600">{fmtIsoNice(r.date)}</tspan>
                   </text>
-                  <text x={px + 12} y={py + 40} fontSize="12" fill="var(--panel-appearance-fill-4370b0c0e)">
+                  <text x={px + 12} y={py + 40} fontSize="var(--panel-appearance-font-size-7769e8170)" fill="var(--panel-appearance-fill-4370b0c0e)">
                     requests: <tspan fontWeight="600">{r.requests}</tspan>
                   </text>
                   {(showUnique || showErrors) && (
-                    <text x={px + 12} y={py + 58} fontSize="12" fill="var(--panel-appearance-fill-4370b0c0e)">
+                    <text x={px + 12} y={py + 58} fontSize="var(--panel-appearance-font-size-7769e8170)" fill="var(--panel-appearance-fill-4370b0c0e)">
                       {showUnique ? (
                         <>
                           unique: <tspan fontWeight="600">{r.unique_ips}</tspan>
@@ -255,7 +255,7 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
             x2={W - padR}
             y2={padT + chartH}
             stroke="var(--panel-appearance-stroke-03317be78)"
-            strokeWidth="1"
+            strokeWidth="var(--panel-appearance-stroke-width-93e20626b)"
           />
         </svg>
 

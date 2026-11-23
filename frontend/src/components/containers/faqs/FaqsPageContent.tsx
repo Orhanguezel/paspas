@@ -188,7 +188,7 @@ const FaqsPageContent: React.FC = () => {
                           <path
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            strokeWidth="2"
+                            strokeWidth="var(--web-appearance-stroke-width-747614001)"
                             d="M19 9l-7 7-7-7"
                           ></path>
                         </svg>

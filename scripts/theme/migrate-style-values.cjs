@@ -7,12 +7,13 @@ const root = path.resolve(__dirname, '../..');
 const fromAdmin = (pkg) => require(require.resolve(pkg, { paths: [path.join(root, 'admin_panel')] }));
 const postcss = fromAdmin('postcss');
 const ts = fromAdmin('typescript');
-const selected = /^(?:color|background(?:-color|-image)?|font-(?:family|size|weight)|(?:line-height|letter-spacing)|border(?:-[a-z]+)*(?:-radius|-color|-width)?|(?:text|box)-shadow|filter|backdrop-filter|outline(?:-[a-z]+)?|opacity|fill|stroke(?:-width)?|(?:animation|transition)(?:-[a-z]+)?|transform)$/;
+const selected = /^(?:color|background(?:-color|-image)?|font-(?:family|size|weight|style)|(?:line-height|letter-spacing|text-transform|text-decoration(?:-[a-z]+)?|text-underline-offset)|border(?:-[a-z]+)*(?:-radius|-color|-width)?|(?:text|box)-shadow|filter|backdrop-filter|outline(?:-[a-z]+)?|opacity|fill|stroke(?:-width)?|(?:animation|transition)(?:-[a-z]+)?|transform)$/;
 const structural = /^(?:none|auto|inherit|initial|unset|transparent|currentcolor|normal|solid|dashed|collapse|separate|border-box|content-box|revert|0(?:px)?|1)$/i;
 const cssValue = /^[a-z\d\s#.,%+_()*:'"\/\-]+$/i;
 const excluded = /(?:\b(?:url|image-set|attr|env|var)\s*\(|\/\*|\*\/)/i;
 const classCandidate = /(?:[^\s"'\x60\[\]]|\[(?:[^\[\]]|\[[^\]]*\])*\])+/gu;
 const length = /^-?(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|vh|vw|%|ch)$/i;
+const fallbackColor = /var\(\s*(--[\w-]+)\s*,\s*(#[\da-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^()]+\))\s*\)/gi;
 const color = /^(?:#[\da-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\(.+\))$/i;
 const supportedClasses = /^(?:text|bg|font|tracking|leading|border(?:-[trblxy])?|rounded(?:-[\w-]+)?|shadow|drop-shadow|fill|stroke|outline|ring|opacity|duration|delay|ease|animate|from|via|to)$/;
 const jsxUnitless = new Set(['opacity', 'line-height', 'font-weight', 'stroke-width']);
@@ -107,9 +108,26 @@ function transformApp(app) {
           styleObject(init.expression);
           return;
         }
-        if (/^(?:fill|stroke|stopColor)$/.test(name) && ts.isStringLiteral(init) && color.test(init.text)) {
-          edit(init, JSON.stringify(token(cssProperty(name), init.text)));
-          return;
+        const property = cssProperty(name);
+        if (/^(?:fill|stroke|stopColor)$/.test(name)) {
+          if (ts.isStringLiteral(init) && color.test(init.text)) {
+            edit(init, JSON.stringify(token(property, init.text)));
+            return;
+          }
+          if (ts.isJsxExpression(init) && init.expression && ts.isConditionalExpression(init.expression)) {
+            for (const value of [init.expression.whenTrue, init.expression.whenFalse]) {
+              if (ts.isStringLiteral(value) && color.test(value.text)) edit(value, JSON.stringify(token(property, value.text)));
+            }
+            return;
+          }
+        }
+        const element = node.parent.parent.tagName?.getText(tree);
+        if (/^(?:text|tspan|path|rect|line|circle|ellipse|polygon|polyline)$/.test(element ?? '') && /^(?:fontSize|strokeWidth)$/.test(name)) {
+          const number = ts.isJsxExpression(init) ? init.expression : init;
+          if (number && (ts.isNumericLiteral(number) || ts.isStringLiteral(number)) && /^\d+(?:\.\d+)?$/.test(number.text)) {
+            edit(init, JSON.stringify(token(property, number.text + 'px')));
+            return;
+          }
         }
       }
       if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) {
@@ -128,6 +146,7 @@ function transformApp(app) {
     if (/\/(?:app\/globals|styles\/panel-theme|styles\/presets\/[^/]+)\.css$/.test(file)) return input;
     const css = postcss.parse(input, { from: file });
     css.walkDecls((decl) => {
+      decl.value = decl.value.replace(fallbackColor, (_, variable, value) => 'var(' + variable + ', ' + token('color', value) + ')');
       // Bundlers scope animation names inside CSS modules. Store their durations separately.
       if (file.endsWith('.module.css') && decl.prop === 'animation') {
         decl.value = decl.value.replace(/(?<![\w.-])(?:\d+(?:\.\d+)?|\.\d+)m?s\b/g, (value) => token('animation-duration', value));
