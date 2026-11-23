@@ -25,10 +25,10 @@ export default function GlobalError({
           }}
         >
           <div style={{ maxWidth: 640, textAlign: 'center' }}>
-            <h1 style={{ fontSize: '2rem', marginBottom: '1rem' }}>
+            <h1 style={{ fontSize: "var(--web-appearance-font-size-bca5ebd78)", marginBottom: '1rem' }}>
               Beklenmeyen bir hata oluştu.
             </h1>
-            <p style={{ marginBottom: '1.5rem', lineHeight: 1.6 }}>
+            <p style={{ marginBottom: '1.5rem', lineHeight: "var(--web-appearance-line-height-ec6c168f4)" }}>
               Lütfen sayfayı yeniden yükleyin. Sorun devam ederse daha sonra tekrar deneyin
               veya {appName} destek ekibi ile iletişime geçin.
             </p>
@@ -37,7 +37,7 @@ export default function GlobalError({
               onClick={() => reset()}
               style={{
                 padding: '0.875rem 1.25rem',
-                borderRadius: 9999,
+                borderRadius: "var(--web-appearance-border-radius-51188afc0)",
                 border: 'none',
                 background: 'var(--gm-primary)',
                 color: 'var(--gm-surface)',
@@ -55,7 +55,7 @@ export default function GlobalError({
                   textAlign: 'left',
                   background: 'var(--gm-surface-high)',
                   color: 'var(--gm-text)',
-                  borderRadius: 12,
+                  borderRadius: "var(--web-appearance-border-radius-7769e8170)",
                 }}
               >
                 {error.message}

@@ -125,7 +125,7 @@ export default function ProfilePrivacyPage() {
           <button
             onClick={onExportData}
             disabled={exportState.isLoading}
-            className="rounded bg-brand-primary px-4 py-2 text-sm font-semibold text-text-on-dark disabled:opacity-60"
+            className="rounded bg-brand-primary px-4 py-2 text-sm font-semibold text-text-on-dark disabled:opacity-[var(--web-appearance-opacity-b4af4e0d4)]"
           >
             {exportState.isLoading ? 'Hazırlanıyor...' : 'Verilerimi İndir'}
           </button>
@@ -156,7 +156,7 @@ export default function ProfilePrivacyPage() {
               <button
                 onClick={onCancelDelete}
                 disabled={cancelState.isLoading}
-                className="rounded bg-bg-surface text-sm px-4 py-2 font-semibold text-text hover:bg-bg-surface-high disabled:opacity-60"
+                className="rounded bg-bg-surface text-sm px-4 py-2 font-semibold text-text hover:bg-bg-surface-high disabled:opacity-[var(--web-appearance-opacity-b4af4e0d4)]"
               >
                 {cancelState.isLoading ? 'İptal ediliyor...' : 'Hesap Silme Talebini İptal Et'}
               </button>
@@ -179,7 +179,7 @@ export default function ProfilePrivacyPage() {
               <button
                 type="submit"
                 disabled={requestState.isLoading}
-                className="rounded bg-error px-4 py-2 text-sm font-semibold text-text-on-dark disabled:opacity-60"
+                className="rounded bg-error px-4 py-2 text-sm font-semibold text-text-on-dark disabled:opacity-[var(--web-appearance-opacity-b4af4e0d4)]"
               >
                 {requestState.isLoading ? 'İşleniyor...' : 'Hesabı Silme Talebi Oluştur'}
               </button>

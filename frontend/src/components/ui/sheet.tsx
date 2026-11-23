@@ -91,7 +91,7 @@ function SheetContent({
           className={cn(
             "btn btn-sm btn-outline-secondary position-absolute",
             "top-0 end-0 m-3 d-inline-flex align-items-center justify-content-center",
-            "opacity-75",
+            "opacity-[var(--web-appearance-opacity-ce5d3aa79)]",
           )}
         >
           <XIcon style={{ width: 16, height: 16 }} />

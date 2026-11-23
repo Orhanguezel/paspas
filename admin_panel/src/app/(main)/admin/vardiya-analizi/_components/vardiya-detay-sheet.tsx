@@ -104,7 +104,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                           contentStyle={{ fontSize: 12 }}
                           formatter={(v: number) => [`${v} adet`, "Üretim"]}
                         />
-                        <Bar dataKey="miktar" fill="hsl(var(--primary))" radius={[2, 2, 0, 0]} />
+                        <Bar dataKey="miktar" fill="var(--panel-appearance-fill-8f584a861)" radius={[2, 2, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -149,7 +149,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-2">
-                                <Badge variant={durusTipBadgeVariant(d.nedenKod, d.durusTipi)} className="text-[10px]">
+                                <Badge variant={durusTipBadgeVariant(d.nedenKod, d.durusTipi)} className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                                   {d.nedenKod === "ARIZ" || d.durusTipi === "ariza" ? (
                                     <AlertTriangle className="mr-1 size-3" />
                                   ) : d.nedenKod === "KALIP" ? (
@@ -198,15 +198,15 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                             <TableCell>
                               <div className="text-xs font-medium">{k.urunAd}</div>
                               {k.urunKod && (
-                                <div className="font-mono text-muted-foreground text-[10px]">{k.urunKod}</div>
+                                <div className="font-mono text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">{k.urunKod}</div>
                               )}
                               {k.notlar && (
-                                <div className="text-muted-foreground text-[10px] italic">{k.notlar}</div>
+                                <div className="text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)] italic">{k.notlar}</div>
                               )}
                             </TableCell>
                             <TableCell>
                               <div className="text-xs font-medium">{k.operasyonAdi ?? "Baskı"}</div>
-                              <div className="text-muted-foreground text-[10px]">
+                              <div className="text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                                 {k.operasyonTipi === "cift_tarafli"
                                   ? "Çift taraf"
                                   : k.operasyonTipi === "tek_tarafli"
@@ -215,7 +215,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                                 {k.kalipKod ? ` · ${k.kalipKod}` : ""}
                               </div>
                               {k.kalipAd && (
-                                <div className="truncate text-muted-foreground text-[10px]">{k.kalipAd}</div>
+                                <div className="truncate text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">{k.kalipAd}</div>
                               )}
                             </TableCell>
                             <TableCell className="text-right text-xs tabular-nums">

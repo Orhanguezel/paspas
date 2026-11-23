@@ -73,9 +73,9 @@ export function ReceteDetayModal({ emirId, urunId, urunAd, urunKod, onOpenChange
                 >
                   {displayUrunGorsel ? (
                     <>
-                      <img src={resolveMediaUrl(displayUrunGorsel)} alt={displayUrunAd} className="size-full object-contain p-2 transition-transform duration-500 group-hover:scale-110" />
+                      <img src={resolveMediaUrl(displayUrunGorsel)} alt={displayUrunAd} className="size-full object-contain p-2 transition-transform duration-[var(--panel-appearance-duration-c189a1108)] group-hover:scale-110" />
                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 flex items-center justify-center transition-colors">
-                        <Search className="size-8 text-white opacity-0 group-hover:opacity-100 drop-shadow-md" />
+                        <Search className="size-8 text-white opacity-[var(--panel-appearance-opacity-5feceb66f)] group-hover:opacity-[var(--panel-appearance-opacity-6b86b273f)] drop-shadow-md" />
                       </div>
                     </>
                   ) : (
@@ -141,7 +141,7 @@ export function ReceteDetayModal({ emirId, urunId, urunAd, urunKod, onOpenChange
                             .slice()
                             .sort((a, b) => a.sira - b.sira)
                             .map((kalem) => (
-                              <TableRow key={kalem.id} className="group hover:bg-primary/[0.02] transition-colors border-b last:border-0 h-24">
+                              <TableRow key={kalem.id} className="group hover:bg-primary/[0.02] transition-colors border-b last:border-[length:var(--panel-appearance-border-33a3c91b4)] h-24">
                                 <TableCell className="text-muted-foreground text-center font-mono font-medium">
                                   {kalem.sira.toString().padStart(2, '0')}
                                 </TableCell>
@@ -159,10 +159,10 @@ export function ReceteDetayModal({ emirId, urunId, urunAd, urunKod, onOpenChange
                                           <img
                                             src={resolveMediaUrl(kalem.malzemeGorselUrl)}
                                             alt={kalem.malzemeAd ?? ""}
-                                            className="size-full object-contain p-2 transition-transform duration-500 group-hover/btn:scale-110"
+                                            className="size-full object-contain p-2 transition-transform duration-[var(--panel-appearance-duration-c189a1108)] group-hover/btn:scale-110"
                                           />
                                           <div className="absolute inset-0 bg-black/0 group-hover/btn:bg-black/5 flex items-center justify-center transition-colors">
-                                            <Search className="size-5 text-white opacity-0 group-hover/btn:opacity-100 drop-shadow-md" />
+                                            <Search className="size-5 text-white opacity-[var(--panel-appearance-opacity-5feceb66f)] group-hover/btn:opacity-[var(--panel-appearance-opacity-6b86b273f)] drop-shadow-md" />
                                           </div>
                                         </>
                                       ) : (
@@ -174,7 +174,7 @@ export function ReceteDetayModal({ emirId, urunId, urunAd, urunKod, onOpenChange
                                         {kalem.malzemeAd ?? "—"}
                                       </div>
                                       {kalem.malzemeKod && (
-                                        <div className="text-[11px] text-muted-foreground font-mono bg-muted/50 px-2 py-0.5 rounded border border-border/50 w-fit uppercase tracking-tighter">
+                                        <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground font-mono bg-muted/50 px-2 py-0.5 rounded border border-border/50 w-fit uppercase tracking-tighter">
                                           {kalem.malzemeKod}
                                         </div>
                                       )}
@@ -203,13 +203,13 @@ export function ReceteDetayModal({ emirId, urunId, urunAd, urunKod, onOpenChange
 
               {(urunId || emri.receteId) && !recete && !receteLoading && (
                 <div className="py-20 flex flex-col items-center justify-center text-muted-foreground gap-4 bg-muted/10 rounded-3xl border border-dashed">
-                  <AlertTriangle className="size-12 opacity-20" />
+                  <AlertTriangle className="size-12 opacity-[var(--panel-appearance-opacity-44896b093)]" />
                   <p className="text-lg font-medium">Reçete bilgileri yüklenemedi.</p>
                 </div>
               )}
               {!urunId && !emri.receteId && (
                 <div className="py-20 flex flex-col items-center justify-center text-muted-foreground gap-4 bg-muted/10 rounded-3xl border border-dashed">
-                  <AlertTriangle className="size-12 opacity-20" />
+                  <AlertTriangle className="size-12 opacity-[var(--panel-appearance-opacity-44896b093)]" />
                   <p className="text-lg font-medium">Bu üretim emrine reçete tanımlı değil.</p>
                 </div>
               )}
@@ -227,7 +227,7 @@ export function ReceteDetayModal({ emirId, urunId, urunAd, urunKod, onOpenChange
               <img 
                 src={resolveMediaUrl(previewUrl)} 
                 alt="Görsel" 
-                className="max-h-[85vh] max-w-full object-contain animate-in zoom-in-95 duration-200" 
+                className="max-h-[85vh] max-w-full object-contain animate-in zoom-in-95 duration-[var(--panel-appearance-duration-04c099054)]" 
               />
             </div>
           )}

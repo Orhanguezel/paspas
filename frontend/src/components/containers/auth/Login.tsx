@@ -157,7 +157,7 @@ const Login: React.FC = () => {
               <input
                 id="login-email"
                 type="email"
-                className="w-full px-4 py-3 border border-border-light rounded-sm focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 transition-all bg-bg-card placeholder:text-text-muted text-text-primary"
+                className="w-full px-4 py-3 border border-border-light rounded-sm focus:outline-none focus:border-brand-primary focus:ring-[length:var(--web-appearance-ring-93e20626b)] focus:ring-brand-primary/20 transition-all bg-bg-card placeholder:text-text-muted text-text-primary"
                 placeholder={ui(
                   'login_email_placeholder',
                   getSampleEmailPlaceholder(locale),
@@ -177,7 +177,7 @@ const Login: React.FC = () => {
               <input
                 id="login-password"
                 type="password"
-                className="w-full px-4 py-3 border border-border-light rounded-sm focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 transition-all bg-bg-card placeholder:text-text-muted text-text-primary"
+                className="w-full px-4 py-3 border border-border-light rounded-sm focus:outline-none focus:border-brand-primary focus:ring-[length:var(--web-appearance-ring-93e20626b)] focus:ring-brand-primary/20 transition-all bg-bg-card placeholder:text-text-muted text-text-primary"
                 placeholder={ui('login_password_placeholder', 'Şifreniz')}
                 autoComplete="current-password"
                 value={password}
@@ -212,7 +212,7 @@ const Login: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full bg-brand-primary text-text-on-dark font-bold py-3.5 px-4 rounded-sm hover:bg-brand-hover transition-all duration-300 shadow-soft hover:shadow-medium disabled:opacity-70 disabled:cursor-not-allowed flex justify-center items-center uppercase tracking-widest text-sm"
+              className="w-full bg-brand-primary text-text-on-dark font-bold py-3.5 px-4 rounded-sm hover:bg-brand-hover transition-all duration-[var(--web-appearance-duration-13a634fef)] shadow-soft hover:shadow-medium disabled:opacity-[var(--web-appearance-opacity-973b372a5)] disabled:cursor-not-allowed flex justify-center items-center uppercase tracking-widest text-sm"
               disabled={isLoading}
             >
               {loginState.isLoading

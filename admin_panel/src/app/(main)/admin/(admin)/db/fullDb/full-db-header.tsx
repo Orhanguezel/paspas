@@ -88,7 +88,7 @@ export const FullDbHeader: React.FC<FullDbHeaderProps> = ({ onChanged }) => {
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
               <div className="sm:col-span-5 space-y-1.5">
-                <Label className="text-[11px] uppercase tracking-wider text-muted-foreground/70">{t('snapshotLabel')}</Label>
+                <Label className="text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider text-muted-foreground/70">{t('snapshotLabel')}</Label>
                 <Input
                   type="text"
                   className="h-8 text-xs bg-background"
@@ -99,7 +99,7 @@ export const FullDbHeader: React.FC<FullDbHeaderProps> = ({ onChanged }) => {
                 />
               </div>
               <div className="sm:col-span-5 space-y-1.5">
-                <Label className="text-[11px] uppercase tracking-wider text-muted-foreground/70">{t('noteLabel')}</Label>
+                <Label className="text-[length:var(--panel-appearance-text-6d3b65a0d)] uppercase tracking-wider text-muted-foreground/70">{t('noteLabel')}</Label>
                 <Input
                   type="text"
                   className="h-8 text-xs bg-background"
@@ -137,7 +137,7 @@ export const FullDbHeader: React.FC<FullDbHeaderProps> = ({ onChanged }) => {
           <div className="lg:w-72 space-y-4">
             <div className="space-y-1">
               <h6 className="text-xs font-semibold">{t('downloadTitle')}</h6>
-              <p className="text-[11px] text-muted-foreground">{t('downloadDesc')}</p>
+              <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">{t('downloadDesc')}</p>
             </div>
             <div className="flex flex-wrap gap-2 pt-1">
               <Button

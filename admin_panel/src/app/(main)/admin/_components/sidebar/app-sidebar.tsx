@@ -53,7 +53,7 @@ function SidebarCompanyFooter({
   return (
     <div className="mx-3 mb-3 border-t border-sidebar-border/60 px-1 pt-3 group-data-[collapsible=icon]:hidden">
       <div className="truncate text-sm font-semibold text-sidebar-foreground">{title}</div>
-      <div className="mt-1 line-clamp-2 text-[11px] leading-4 text-muted-foreground">{subtitle}</div>
+      <div className="mt-1 line-clamp-2 text-[length:var(--panel-appearance-text-6d3b65a0d)] leading-4 text-muted-foreground">{subtitle}</div>
     </div>
   );
 }
@@ -70,11 +70,11 @@ function SidebarBrandBlock({
   iconUrl?: string;
 }) {
   return (
-    <div className="w-full transition-all duration-300 group-data-[collapsible=icon]:w-auto">
+    <div className="w-full transition-all duration-[var(--panel-appearance-duration-13a634fef)] group-data-[collapsible=icon]:w-auto">
       {/* Brand Icon/Logo Box */}
       <div 
         className={cn(
-          "w-full overflow-hidden rounded-2xl transition-all duration-300 shadow-sm ring-1 ring-sidebar-border/60",
+          "w-full overflow-hidden rounded-2xl transition-all duration-[var(--panel-appearance-duration-13a634fef)] shadow-sm ring-[length:var(--panel-appearance-ring-93e20626b)] ring-sidebar-border/60",
           "bg-white/80 px-4 py-4 group-data-[collapsible=icon]:bg-primary group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-0 group-data-[collapsible=icon]:rounded-xl",
           "group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:mx-auto"
         )}
@@ -106,7 +106,7 @@ function SidebarBrandBlock({
       </div>
  
       <div className="mt-4 flex flex-col gap-1 leading-none group-data-[collapsible=icon]:hidden">
-        <span className="text-[1.35rem] font-semibold tracking-tight text-foreground">{title}</span>
+        <span className="text-[length:var(--panel-appearance-text-0c0025b88)] font-semibold tracking-tight text-foreground">{title}</span>
         <span className="max-w-[12rem] text-xs leading-4 text-muted-foreground">{subtitle}</span>
       </div>
     </div>

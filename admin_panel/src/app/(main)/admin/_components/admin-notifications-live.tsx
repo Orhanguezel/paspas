@@ -130,7 +130,7 @@ export function AdminNotificationsLive() {
           <Link href="/admin/notifications" aria-label={unreadLabel}>
             <Bell className="size-4" />
             {unreadCount > 0 ? (
-              <Badge className="absolute -right-1.5 -top-1.5 min-w-5 px-1.5 text-[10px]">
+              <Badge className="absolute -right-1.5 -top-1.5 min-w-5 px-1.5 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </Badge>
             ) : null}

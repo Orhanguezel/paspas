@@ -78,8 +78,8 @@ function SortableNewsBlock({ section, index, onToggle, onUpdate, onRemove, busy 
       ref={setNodeRef}
       style={style}
       className={`rounded-xl border bg-card transition-all ${
-        isDragging ? "shadow-xl ring-2 ring-primary/20" : "shadow-sm hover:shadow-md"
-      } ${!section.enabled ? "opacity-60" : ""}`}
+        isDragging ? "shadow-xl ring-[length:var(--panel-appearance-ring-747614001)] ring-primary/20" : "shadow-sm hover:shadow-md"
+      } ${!section.enabled ? "opacity-[var(--panel-appearance-opacity-b4af4e0d4)]" : ""}`}
     >
       {/* Header */}
       <div className="flex items-center gap-2 px-3 py-2.5">
@@ -195,7 +195,7 @@ function FullWidthBannerPreview({ item }: { item: ThemeNewsSection }) {
         {item.bannerIds && <span className="ml-auto font-mono text-rose-600">#{item.bannerIds}</span>}
       </div>
       <div className="h-5 w-full rounded border border-dashed border-rose-300 bg-rose-50 flex items-center justify-center">
-        <span className="text-[8px] text-rose-400">12/12 Tam Genişlik</span>
+        <span className="text-[length:var(--panel-appearance-text-eb4ebe481)] text-rose-400">12/12 Tam Genişlik</span>
       </div>
     </div>
   );
@@ -216,7 +216,7 @@ function ListPreview({ sections }: { sections: ThemeNewsSection[] }) {
   const hasSidebar = sidebarItems.length > 0;
 
   return (
-    <div className="space-y-1.5 text-[10px] text-muted-foreground">
+    <div className="space-y-1.5 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">
       {/* Full-width banners above */}
       {fullTop.map((item) => <FullWidthBannerPreview key={item.key} item={item} />)}
 
@@ -299,7 +299,7 @@ function DetailPreview({ sections }: { sections: ThemeNewsSection[] }) {
   const fullBottom = fullBanners.filter((s) => s.order >= mainMinOrder);
 
   return (
-    <div className="space-y-1 text-[10px]">
+    <div className="space-y-1 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
       {fullTop.map((item) => <FullWidthBannerPreview key={item.key} item={item} />)}
       <div className="grid grid-cols-4 gap-1">
         {/* Main */}
@@ -316,7 +316,7 @@ function DetailPreview({ sections }: { sections: ThemeNewsSection[] }) {
           {sidebar.map((s, i) => (
             <div key={s.key} className="flex items-center gap-1 rounded bg-muted/40 px-1.5 py-1">
               <div className={`h-1.5 w-1.5 shrink-0 rounded-full ${BLOCK_COLORS[(i + 4) % BLOCK_COLORS.length].bg}`} />
-              <span className="truncate text-[9px] text-muted-foreground">{s.label}</span>
+              <span className="truncate text-[length:var(--panel-appearance-text-12a8299a9)] text-muted-foreground">{s.label}</span>
             </div>
           ))}
         </div>
@@ -505,13 +505,13 @@ export function NewsThemeTab({
       <TabsList>
         <TabsTrigger value="list">
           Liste Sayfası
-          <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+          <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold text-primary-foreground">
             {listSections.filter((s) => s.enabled).length}
           </span>
         </TabsTrigger>
         <TabsTrigger value="detail">
           Detay Sayfası
-          <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+          <span className="ml-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold text-primary-foreground">
             {detailSections.filter((s) => s.enabled).length}
           </span>
         </TabsTrigger>
@@ -592,13 +592,13 @@ export function NewsThemeTab({
                   .filter((s) => s.enabled)
                   .map((s, i) => (
                     <div key={s.key} className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold text-muted-foreground">
                         {i + 1}
                       </span>
                       <div className={`h-2 w-2 shrink-0 rounded-full ${BLOCK_COLORS[listSections.indexOf(s) % BLOCK_COLORS.length].bg}`} />
                       <span className="flex-1 min-w-0 truncate text-xs font-medium">{s.label}</span>
-                      {s.count != null && <span className="shrink-0 text-[10px] text-muted-foreground">{s.count} adet</span>}
-                      {s.cols  != null && <span className="shrink-0 text-[10px] text-muted-foreground">{s.cols} sütun</span>}
+                      {s.count != null && <span className="shrink-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">{s.count} adet</span>}
+                      {s.cols  != null && <span className="shrink-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">{s.cols} sütun</span>}
                     </div>
                   ))}
               </CardContent>
@@ -682,12 +682,12 @@ export function NewsThemeTab({
                   .filter((s) => s.enabled)
                   .map((s, i) => (
                     <div key={s.key} className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold text-muted-foreground">
                         {i + 1}
                       </span>
                       <div className={`h-2 w-2 shrink-0 rounded-full ${BLOCK_COLORS[detailSections.indexOf(s) % BLOCK_COLORS.length].bg}`} />
                       <span className="flex-1 min-w-0 truncate text-xs font-medium">{s.label}</span>
-                      {s.count != null && <span className="shrink-0 text-[10px] text-muted-foreground">{s.count} adet</span>}
+                      {s.count != null && <span className="shrink-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">{s.count} adet</span>}
                     </div>
                   ))}
               </CardContent>

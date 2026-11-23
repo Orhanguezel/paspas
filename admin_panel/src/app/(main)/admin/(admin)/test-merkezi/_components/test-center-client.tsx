@@ -99,7 +99,7 @@ function CountPill({ label, value, tone }: { label: string; value: number; tone?
   return (
     <div className="min-w-16 rounded-md border bg-background px-2 py-1 text-center">
       <div className={`font-semibold text-sm ${tone ?? ""}`}>{value}</div>
-      <div className="text-[11px] text-muted-foreground leading-4">{label}</div>
+      <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground leading-4">{label}</div>
     </div>
   );
 }
@@ -120,7 +120,7 @@ function RunHistoryItem({ run }: { run: TestCenterRun }) {
               {formatDate(run.createdAt)}
             </span>
             {run.snapshotId ? (
-              <span className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                 <Hash className="size-3" />
                 {run.snapshotId}
               </span>

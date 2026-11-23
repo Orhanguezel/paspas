@@ -114,7 +114,7 @@ export function MalzemeYeterlilikModal({ emirId, onOpenChange }: Props) {
                           </TableCell>
                           <TableCell>
                             <div className="font-semibold text-sm leading-tight">{m.urunAd}</div>
-                            <div className="text-[10px] text-muted-foreground font-mono mt-0.5">{m.urunKod}</div>
+                            <div className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground font-mono mt-0.5">{m.urunKod}</div>
                           </TableCell>
                           <TableCell className="text-right font-bold text-sm tabular-nums">
                             {m.gerekliMiktar.toLocaleString("tr-TR")}
@@ -146,7 +146,7 @@ export function MalzemeYeterlilikModal({ emirId, onOpenChange }: Props) {
                 </div>
               </div>
               
-              <div className="flex items-start gap-2 text-[11px] text-muted-foreground bg-slate-50 p-3 rounded border border-slate-100">
+              <div className="flex items-start gap-2 text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground bg-slate-50 p-3 rounded border border-slate-100">
                 <AlertCircle className="size-3.5 mt-0.5 shrink-0" />
                 <p className="leading-relaxed">
                   <b>Analiz Mantığı:</b> Bu tablo, mevcut üretim emrinin <b>Planlanan Bitiş</b> tarihine göre kuyruktaki sırasını baz alır. 

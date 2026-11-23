@@ -63,7 +63,7 @@ export default function LanguageSwitcher() {
               <button
                 type="button"
                 onClick={() => switchLocale(router, asPath, code, activeLocales)}
-                className="bg-transparent border-0 p-0 cursor-pointer"
+                className="bg-transparent border-[length:var(--web-appearance-border-33a3c91b4)] p-0 cursor-pointer"
                 aria-current={isCurrent ? 'true' : undefined}
                 aria-label={`Switch language to ${code.toUpperCase()}`}
               >

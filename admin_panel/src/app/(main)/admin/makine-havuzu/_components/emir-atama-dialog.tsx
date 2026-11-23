@@ -237,7 +237,7 @@ export default function EmirAtamaDialog({ emir, onClose, t }: EmirAtamaDialogPro
                         className={`flex items-center gap-1.5 cursor-pointer rounded-md border px-2.5 py-2 text-xs transition-colors ${montajOpId === op.id ? 'border-primary bg-primary/10 text-primary' : 'border-muted bg-muted/20 text-muted-foreground'}`}
                         onClick={() => setMontajOpId(op.id)}
                       >
-                        <span className={`size-3.5 rounded-full border-2 flex items-center justify-center ${montajOpId === op.id ? 'border-primary' : 'border-muted-foreground/40'}`}>
+                        <span className={`size-3.5 rounded-full border-[length:var(--panel-appearance-border-747614001)] flex items-center justify-center ${montajOpId === op.id ? 'border-primary' : 'border-muted-foreground/40'}`}>
                           {montajOpId === op.id && <span className="size-2 rounded-full bg-primary" />}
                         </span>
                         <span className="whitespace-nowrap">Montaj</span>
@@ -265,7 +265,7 @@ export default function EmirAtamaDialog({ emir, onClose, t }: EmirAtamaDialogPro
                     onChange={(e) => setCustomStartTime(e.target.value)} 
                     className="text-sm"
                   />
-                  <p className="text-[10px] text-muted-foreground">Normalde son üretimin peşine eklenir. Bu kutu açıksa girdiğiniz saatte başlatılır (öncekileri kaydırır).</p>
+                  <p className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">Normalde son üretimin peşine eklenir. Bu kutu açıksa girdiğiniz saatte başlatılır (öncekileri kaydırır).</p>
                 </div>
               )}
             </div>

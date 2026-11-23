@@ -1,5 +1,5 @@
-import AdminThemeClient from './_components/admin-theme-client';
+import { redirect } from 'next/navigation';
 
-export default function Page() {
-  return <AdminThemeClient />;
+export default function LegacyThemePage() {
+  redirect('/admin/tema');
 }

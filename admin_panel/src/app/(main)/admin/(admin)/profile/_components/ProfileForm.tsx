@@ -112,13 +112,13 @@ export function ProfileForm() {
         <CardContent className="space-y-6">
           <div className="flex flex-col items-center gap-4 sm:flex-row">
             <div className="relative group">
-              <Avatar className="h-20 w-20 border-2 border-muted">
+              <Avatar className="h-20 w-20 border-[length:var(--panel-appearance-border-747614001)] border-muted">
                 <AvatarImage src={avatarUrl || undefined} alt={fullName} />
                 <AvatarFallback className="text-xl">{getInitials(fullName || email || 'A')}</AvatarFallback>
               </Avatar>
               <label 
                 htmlFor="avatar-upload" 
-                className="absolute inset-0 flex items-center justify-center bg-black/40 text-white rounded-full opacity-0 group-hover:opacity-100 cursor-pointer transition-opacity"
+                className="absolute inset-0 flex items-center justify-center bg-black/40 text-white rounded-full opacity-[var(--panel-appearance-opacity-5feceb66f)] group-hover:opacity-[var(--panel-appearance-opacity-6b86b273f)] cursor-pointer transition-opacity"
               >
                 {isUploading ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}
               </label>

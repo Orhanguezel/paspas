@@ -1,10 +1,10 @@
 .stage{position:relative;display:inline-grid;flex:none;width:96px;height:96px;place-items:center;isolation:isolate}
-.orbit{position:absolute;inset:8px;border:1px solid #009ed866;border-radius:50%;background:radial-gradient(circle,#dff6fd 0%,#ecfaff88 55%,transparent 75%)}
-.character{position:relative;z-index:1;width:76px;height:92px;object-fit:contain;transform-origin:50% 85%;filter:drop-shadow(0 12px 10px #00384b20);animation:idle 4s infinite}
+.orbit{position:absolute;inset:8px;border:var(--panel-appearance-border-fc8ea1138);border-radius:var(--panel-appearance-border-radius-28fdae8de);background:var(--panel-appearance-background-4df5d0539)}
+.character{position:relative;z-index:1;width:76px;height:92px;object-fit:contain;transform-origin:50% 85%;filter:var(--panel-appearance-filter-196149d92);animation:idle var(--panel-appearance-animation-duration-3fffd018d) infinite}
 .compact{width:30px;height:30px}
 .compact .orbit{inset:1px}
-.compact .character{width:27px;height:31px;filter:drop-shadow(0 3px 3px #00384b20)}
-.stage:hover .character{animation:hello .6s infinite alternate}
-@keyframes idle{50%{transform:translateY(-7px) rotate(2deg)}}
-@keyframes hello{from{transform:rotate(-4deg)}to{transform:translateY(-9px) rotate(4deg)}}
+.compact .character{width:27px;height:31px;filter:var(--panel-appearance-filter-b471f8600)}
+.stage:hover .character{animation:hello var(--panel-appearance-animation-duration-c366c3c41) infinite alternate}
+@keyframes idle{50%{transform:var(--panel-appearance-transform-1e268db6f)}}
+@keyframes hello{from{transform:var(--panel-appearance-transform-538b1e868)}to{transform:var(--panel-appearance-transform-0314dabdc)}}
 @media(prefers-reduced-motion:reduce){.character,.stage:hover .character{animation:none}}

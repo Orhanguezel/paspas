@@ -152,7 +152,7 @@ export default function SatisSiparisleriClient() {
             type="button"
             aria-pressed={onlyRisky}
             onClick={() => setOnlyRisky((active) => !active)}
-            className={`rounded-xl border p-4 text-left shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${onlyRisky ? 'ring-2 ring-ring' : ''} ${riskyOrders.length ? 'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950' : 'bg-card'}`}
+            className={`rounded-xl border p-4 text-left shadow-sm focus-visible:outline-none focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-ring ${onlyRisky ? 'ring-[length:var(--panel-appearance-ring-747614001)] ring-ring' : ''} ${riskyOrders.length ? 'border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950' : 'bg-card'}`}
           >
             <span className={`flex items-center gap-2 ${riskyOrders.length ? 'text-red-700 dark:text-red-300' : 'text-muted-foreground'}`}>
               <AlertTriangle className="size-4" aria-hidden="true" />
@@ -195,7 +195,7 @@ export default function SatisSiparisleriClient() {
           <span className="text-sm text-muted-foreground">Tamamlananları Göster</span>
           <button
             type="button"
-            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 ${showCompleted ? 'bg-primary' : 'bg-input'}`}
+            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-[var(--panel-appearance-opacity-d2cbad71f)] ${showCompleted ? 'bg-primary' : 'bg-input'}`}
             onClick={() => setShowCompleted(!showCompleted)}
           >
             <span

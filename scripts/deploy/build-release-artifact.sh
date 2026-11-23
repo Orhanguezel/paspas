@@ -40,7 +40,11 @@ copy_standalone() {
   mkdir -p "$output_dir"
   rsync -a "$standalone/" "$output_dir/"
   local server server_dir
-  server="$(find "$output_dir" -maxdepth 4 -type f -name server.js | head -n 1)"
+  server="$output_dir/server.js"
+  if [[ ! -f "$server" ]]; then
+    server="$output_dir/$(basename "$app_dir")/server.js"
+  fi
+  [[ -f "$server" ]] || server=''
   [[ -n "$server" ]] || die "server.js bulunamadi: $output_dir"
   server_dir="$(dirname "$server")"
   mkdir -p "$server_dir/.next"

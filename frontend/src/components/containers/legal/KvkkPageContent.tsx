@@ -76,7 +76,7 @@ const KvkkPageContent: React.FC = () => {
             <style>{CMS_FALLBACK_CSS}</style>
 
             <header className="mb-16 text-center">
-              <span className="font-display text-[10px] tracking-[0.4em] text-(--gm-gold-deep) uppercase mb-4 block">
+              <span className="font-display text-[length:var(--web-appearance-text-38cb6b4a2)] tracking-[var(--web-appearance-tracking-747c58571)] text-(--gm-gold-deep) uppercase mb-4 block">
                 {isTr ? 'YASAL BİLGİLENDİRME' : 'LEGAL INFORMATION'}
               </span>
               <h1 className="text-4xl md:text-6xl font-serif font-light text-(--gm-text) mb-8 leading-tight">
@@ -87,7 +87,7 @@ const KvkkPageContent: React.FC = () => {
 
             {html ? (
               <article
-                className="prose prose-stone prose-lg max-w-none bg-(--gm-surface) p-8 md:p-16 rounded-[2rem] shadow-card border border-(--gm-border-soft) cms-html text-(--gm-text-dim) leading-relaxed"
+                className="prose prose-stone prose-lg max-w-none bg-(--gm-surface) p-8 md:p-16 rounded-[var(--web-appearance-rounded-bca5ebd78)] shadow-card border border-(--gm-border-soft) cms-html text-(--gm-text-dim) leading-relaxed"
                 dangerouslySetInnerHTML={{ __html: html }}
               />
             ) : (

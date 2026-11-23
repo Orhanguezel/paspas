@@ -379,7 +379,7 @@ function MalzemeCombobox({
           <span className="truncate">
             {selected ? `${selected.kod} — ${selected.ad}` : 'Malzeme seçin'}
           </span>
-          <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-50" />
+          <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-[var(--panel-appearance-opacity-d2cbad71f)]" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
@@ -397,7 +397,7 @@ function MalzemeCombobox({
                     setOpen(false);
                   }}
                 >
-                  <Check className={`mr-2 size-4 ${value === urun.id ? 'opacity-100' : 'opacity-0'}`} />
+                  <Check className={`mr-2 size-4 ${value === urun.id ? 'opacity-[var(--panel-appearance-opacity-6b86b273f)]' : 'opacity-[var(--panel-appearance-opacity-5feceb66f)]'}`} />
                   <span className="truncate">
                     {urun.kod} — {urun.ad} (Stok: {urun.stok} {urun.birim})
                   </span>

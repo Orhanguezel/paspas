@@ -124,7 +124,7 @@ export default async function BlogDetailsPage({ params }: PageProps) {
       <FaqAccordion items={faqItems} title={locale === 'tr' ? 'Bu Yazı Hakkında Sorular' : 'Questions About This Article'} />
       <section className="container mx-auto px-4 pb-16">
         <div className="rounded-2xl border border-[var(--gm-border-soft)] bg-[var(--gm-surface)]/55 p-6">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gm-gold)]">
+          <p className="text-xs font-bold uppercase tracking-[var(--web-appearance-tracking-c1ecbe74d)] text-[var(--gm-gold)]">
             {locale === 'tr' ? 'Editoryal ekip' : 'Editorial team'}
           </p>
           <h2 className="mt-2 text-2xl font-semibold text-[var(--gm-text)]">{editorialName}</h2>

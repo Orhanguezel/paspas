@@ -23,7 +23,7 @@ export default function CrmGtipMatches({ id }: { id: string }) {
         <div className="grid min-w-0 gap-2 sm:grid-cols-2">
           {(showAll ? data.matches : data.matches.slice(0, 8)).map((match, index) => <button
             key={`${match.name}-${match.role}-${index}`} type="button"
-            className="min-w-0 rounded-md border p-3 text-left hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className="min-w-0 rounded-md border p-3 text-left hover:border-primary focus-visible:outline focus-visible:outline-[length:var(--panel-appearance-outline-747614001)] focus-visible:outline-primary"
             aria-expanded={selected?.name === match.name && selected.role === match.role}
             onClick={() => setSelected({ name: match.name, role: match.role, country: match.country, queryCountry: null })}
           >

@@ -147,7 +147,7 @@ const AboutPageContent: React.FC = () => {
       {/* Tema-aware accent glow */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[600px] opacity-50"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[600px] opacity-[var(--web-appearance-opacity-d2cbad71f)]"
         style={{
           background:
             'radial-gradient(70% 60% at 50% 0%, color-mix(in srgb, var(--gm-primary) 16%, transparent) 0%, transparent 75%)',
@@ -158,7 +158,7 @@ const AboutPageContent: React.FC = () => {
         {/* Header */}
         <div className="mb-12 text-center">
           <div className="mb-4">
-            <span className="block text-[var(--gm-primary)] font-bold uppercase tracking-[0.32em] mb-3 text-[10px] md:text-xs">
+            <span className="block text-[var(--gm-primary)] font-bold uppercase tracking-[var(--web-appearance-tracking-a144f7d1a)] mb-3 text-[length:var(--web-appearance-text-38cb6b4a2)] md:text-xs">
               <span>{headerSubtitlePrefix}</span>
               {headerSubtitleLabel ? ` ${headerSubtitleLabel}` : null}
             </span>
@@ -258,7 +258,7 @@ const AboutPageContent: React.FC = () => {
                     <div
                       key={src}
                       className={`relative overflow-hidden border border-border-light bg-bg-secondary shadow-soft
-                        transition-transform duration-500 hover:scale-[1.02] hover:shadow-medium
+                        transition-transform duration-[var(--web-appearance-duration-c189a1108)] hover:scale-[1.02] hover:shadow-medium
                         ${galleryThumbs.length === 3 && i === 0 ? 'col-span-2 md:col-span-1' : ''}`}
                     >
                       <div className="aspect-4/3 relative">
@@ -283,7 +283,7 @@ const AboutPageContent: React.FC = () => {
           {/* Manifesto card — mor accent + soft glow */}
           <div className="rounded-3xl border border-[var(--gm-primary)]/25 bg-[var(--gm-surface)] p-7 md:p-12 shadow-[var(--gm-shadow-card)] relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[var(--gm-primary)] via-[var(--gm-accent)] to-[var(--gm-gold)]" />
-            <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-[var(--gm-primary)]">
+            <p className="text-[length:var(--web-appearance-text-38cb6b4a2)] font-bold uppercase tracking-[var(--web-appearance-tracking-a144f7d1a)] text-[var(--gm-primary)]">
               {copy.eyebrow}
             </p>
             <h1 className="mt-4 text-3xl font-serif leading-tight text-[var(--gm-text)] md:text-5xl">
@@ -321,7 +321,7 @@ const AboutPageContent: React.FC = () => {
 
           <section className="mt-12">
             <div className="text-center mb-8">
-              <p className="text-[10px] font-bold uppercase tracking-[0.32em] text-[var(--gm-primary)] mb-2">
+              <p className="text-[length:var(--web-appearance-text-38cb6b4a2)] font-bold uppercase tracking-[var(--web-appearance-tracking-a144f7d1a)] text-[var(--gm-primary)] mb-2">
                 ✦ {locale === 'tr' ? 'Farkımız' : locale === 'de' ? 'Unsere Stärke' : 'Our Edge'} ✦
               </p>
               <h2 className="text-2xl md:text-3xl font-serif text-[var(--gm-text)]">{copy.differentiatorsTitle}</h2>
@@ -343,7 +343,7 @@ const AboutPageContent: React.FC = () => {
           </section>
 
           <div className="mt-12 rounded-3xl border border-[var(--gm-border-soft)] bg-[var(--gm-surface)] p-7 md:p-10 shadow-[var(--gm-shadow-soft)]">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gm-primary)]">
+            <p className="text-xs font-bold uppercase tracking-[var(--web-appearance-tracking-c1ecbe74d)] text-[var(--gm-primary)]">
               {locale === 'tr' ? 'Editoryal ekip' : locale === 'de' ? 'Redaktionsteam' : 'Editorial team'}
             </p>
             <h2 className="mt-2 text-2xl font-serif text-[var(--gm-text)]">{getPublicAppName()}</h2>
@@ -353,7 +353,7 @@ const AboutPageContent: React.FC = () => {
           <div className="mt-10 text-center">
             <Link
               href={localizePath(locale, '/editorial-policy')}
-              className="inline-flex items-center gap-3 rounded-full bg-[var(--gm-primary)] hover:bg-[var(--gm-primary-dark)] px-8 py-4 text-xs font-bold uppercase tracking-[0.24em] text-white shadow-[var(--gm-shadow-card)] hover:shadow-[var(--gm-shadow-gold)] transition-all"
+              className="inline-flex items-center gap-3 rounded-full bg-[var(--gm-primary)] hover:bg-[var(--gm-primary-dark)] px-8 py-4 text-xs font-bold uppercase tracking-[var(--web-appearance-tracking-beb123ea1)] text-white shadow-[var(--gm-shadow-card)] hover:shadow-[var(--gm-shadow-gold)] transition-all"
             >
               {locale === 'tr' ? 'Editoryal politika ve metodoloji' : locale === 'de' ? 'Redaktionelle Richtlinie und Methodik' : 'Editorial policy and methodology'}
               <span aria-hidden>→</span>

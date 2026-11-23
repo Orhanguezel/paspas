@@ -47,7 +47,7 @@ export function RatingBar({
         />
         <div
           className={cn(
-            'absolute top-0 left-0 h-full transition-all duration-500',
+            'absolute top-0 left-0 h-full transition-all duration-[var(--web-appearance-duration-c189a1108)]',
             getSizeClass(size),
             getColorClass(score)
           )}

@@ -228,7 +228,7 @@ const RichContentEditor: React.FC<RichContentEditorProps> = ({
       <div className="flex border-b mb-1 text-sm">
         <button
           type="button"
-          className={`px-3 py-1 border-0 rounded-t ${
+          className={`px-3 py-1 border-[length:var(--web-appearance-border-33a3c91b4)] rounded-t ${
             activeTab === 'visual'
               ? 'bg-bg-card-hover font-semibold text-gray-900'
               : 'text-text-muted hover:text-text-secondary'
@@ -240,7 +240,7 @@ const RichContentEditor: React.FC<RichContentEditorProps> = ({
         </button>
         <button
           type="button"
-          className={`px-3 py-1 border-0 rounded-t ${
+          className={`px-3 py-1 border-[length:var(--web-appearance-border-33a3c91b4)] rounded-t ${
             activeTab === 'source'
               ? 'bg-bg-card-hover font-semibold text-gray-900'
               : 'text-text-muted hover:text-text-secondary'
@@ -398,7 +398,7 @@ const RichContentEditor: React.FC<RichContentEditorProps> = ({
           />
         ) : (
           <textarea
-            className="w-full px-2 py-2 border-0 font-mono text-sm focus:outline-none"
+            className="w-full px-2 py-2 border-[length:var(--web-appearance-border-33a3c91b4)] font-mono text-sm focus:outline-none"
             style={{ height, maxHeight: '600px', resize: 'vertical' }}
             value={html}
             onChange={(e) => propagateChange(e.target.value)}

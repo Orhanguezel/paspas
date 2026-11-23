@@ -157,8 +157,8 @@ export default function TeklifPrint({ open, onClose, teklif }: Props) {
                 ) : (
                   <>
                     <svg className="tp-mark" viewBox="0 0 48 48" role="img" aria-label={firmaAd}>
-                      <rect x="1.5" y="1.5" width="45" height="45" rx="10" fill="#0d4657" />
-                      <g stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".92">
+                      <rect x="1.5" y="1.5" width="45" height="45" rx="10" fill="var(--panel-appearance-fill-898cd862e)" />
+                      <g stroke="var(--panel-appearance-stroke-e08de7138)" strokeWidth="2.4" strokeLinecap="round" opacity=".92">
                         <line x1="12" y1="16" x2="36" y2="16" />
                         <line x1="12" y1="24" x2="36" y2="24" />
                         <line x1="12" y1="32" x2="36" y2="32" />

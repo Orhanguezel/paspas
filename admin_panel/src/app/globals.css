@@ -1,7 +1,9 @@
 /* src/app/globals.css */
 
 @import "tailwindcss/index.css";
+@import "../styles/theme-style-values.css";
 @import "tw-animate-css";
+@import "../styles/panel-theme.css";
 
 /* Theme preset styles: these override CSS variables based on the selected data-theme-preset */
 @import "../styles/presets/brutalist.css";

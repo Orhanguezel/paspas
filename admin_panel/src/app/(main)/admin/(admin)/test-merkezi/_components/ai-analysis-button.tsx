@@ -47,7 +47,7 @@ const severityTone: Record<string, { color: string; label: string }> = {
 function severityBadge(sev: TestCenterRunAnalysisSeverity) {
   const tone = severityTone[sev] ?? severityTone.low;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-medium text-[11px] ${tone.color}`}>
+    <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-medium text-[length:var(--panel-appearance-text-6d3b65a0d)] ${tone.color}`}>
       <AlertOctagon className="size-3" />
       {tone.label}
     </span>
@@ -79,7 +79,7 @@ function AnalysisCard({ analysis }: { analysis: TestCenterRunAnalysis }) {
         <pre className="whitespace-pre-wrap break-words font-mono text-destructive text-xs">
           {analysis.errorMsg}
         </pre>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
           Provider: {analysis.provider} · Model: {analysis.model} · {formatDate(analysis.createdAt)}
         </p>
       </div>
@@ -90,14 +90,14 @@ function AnalysisCard({ analysis }: { analysis: TestCenterRunAnalysis }) {
     <div className="rounded-md border bg-background p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {severityBadge(analysis.severity)}
-        <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-1 text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
           <Clock3 className="size-3" />
           {formatDate(analysis.createdAt)}
         </span>
-        <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 font-mono text-[11px]">
+        <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 font-mono text-[length:var(--panel-appearance-text-6d3b65a0d)]">
           {analysis.provider}/{analysis.model}
         </span>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
           {tokens} · {cost} · {analysis.latencyMs ?? "—"}ms
         </span>
       </div>
@@ -106,7 +106,7 @@ function AnalysisCard({ analysis }: { analysis: TestCenterRunAnalysis }) {
 
       {analysis.rootCause && (
         <div className="rounded-md border border-amber-200 bg-amber-50 p-2.5 dark:border-amber-900 dark:bg-amber-950/30">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200">
+          <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200">
             Niye çalışmadı (kök sebep)
           </p>
           <p className="mt-1 text-sm leading-5 text-amber-900 dark:text-amber-100">
@@ -117,7 +117,7 @@ function AnalysisCard({ analysis }: { analysis: TestCenterRunAnalysis }) {
 
       {analysis.suggestedActions.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground tracking-wide">
+          <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] font-semibold uppercase text-muted-foreground tracking-wide">
             Yapılacaklar
           </p>
           <ul className="space-y-1 text-sm leading-5 list-disc list-inside text-foreground">
@@ -130,7 +130,7 @@ function AnalysisCard({ analysis }: { analysis: TestCenterRunAnalysis }) {
 
       {analysis.risks.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground tracking-wide">
+          <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] font-semibold uppercase text-muted-foreground tracking-wide">
             Riskler
           </p>
           <ul className="space-y-1 text-sm leading-5 list-disc list-inside text-amber-700">
@@ -143,7 +143,7 @@ function AnalysisCard({ analysis }: { analysis: TestCenterRunAnalysis }) {
 
       {analysis.relatedFiles.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-[11px] font-semibold uppercase text-muted-foreground tracking-wide">
+          <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] font-semibold uppercase text-muted-foreground tracking-wide">
             İlgili Dosyalar
           </p>
           <ul className="space-y-1 text-xs">

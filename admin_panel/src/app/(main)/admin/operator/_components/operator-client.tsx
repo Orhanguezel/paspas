@@ -164,9 +164,9 @@ function VardiyaStatusBadge() {
 
   return (
     <div className="flex flex-col items-end gap-1 px-4 py-2 bg-slate-800/50 rounded-xl border border-slate-700/50">
-      <span className="text-[10px] font-bold text-slate-500 uppercase">Aktif Makineler</span>
+      <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold text-slate-500 uppercase">Aktif Makineler</span>
       <div className="flex items-center gap-2">
-        <span className="size-2.5 rounded-full bg-emerald-500 animate-ping shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
+        <span className="size-2.5 rounded-full bg-emerald-500 animate-ping shadow-[var(--panel-appearance-shadow-b137b3398)]" />
         <span className="text-xl font-bold">{acikSayisi} / {makineler.length}</span>
       </div>
     </div>
@@ -498,7 +498,7 @@ function MakineKuyruguTab() {
                 <div className="min-w-0 overflow-x-hidden rounded-2xl border border-slate-200 bg-slate-50/50 p-3 shadow-sm space-y-4 sm:p-6 sm:space-y-6">
                   {/* ACTIVE JOB - MEGA AREA */}
                   {activeJob ? (
-                    <div className={`relative overflow-hidden rounded-3xl border-2 p-4 shadow-2xl transition-all sm:p-8 ${activeJob.durum === 'duraklatildi' ? 'border-amber-400 bg-amber-50' : 'border-primary bg-white'}`}>
+                    <div className={`relative overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] p-4 shadow-2xl transition-all sm:p-8 ${activeJob.durum === 'duraklatildi' ? 'border-amber-400 bg-amber-50' : 'border-primary bg-white'}`}>
                       <div className="relative z-10 grid min-w-0 gap-5 lg:grid-cols-[1fr_auto] lg:gap-8">
                         <div className="min-w-0 space-y-6">
                           <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
@@ -543,7 +543,7 @@ function MakineKuyruguTab() {
                         <div className="flex min-w-0 flex-col gap-3 sm:gap-4 lg:min-w-60">
                           <Button
                             variant="outline"
-                            className="h-14 text-base font-bold rounded-2xl border-2"
+                            className="h-14 text-base font-bold rounded-2xl border-[length:var(--panel-appearance-border-747614001)]"
                             onClick={() => setReceteDetayTarget({ emirId: activeJob.uretimEmriId, urunId: activeJob.asilUrunId, urunAd: getJobTitle(activeJob), urunKod: activeJob.asilUrunKod ?? activeJob.urunKod })}
                           >
                             Reçete Detayı
@@ -562,7 +562,7 @@ function MakineKuyruguTab() {
                               </Button>
                               <Button
                                 variant="outline"
-                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-2 hover:bg-sky-50 hover:border-sky-200 transition-all text-sky-700 border-sky-200"
+                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-sky-50 hover:border-sky-200 transition-all text-sky-700 border-sky-200"
                                 onClick={() => openDailyEntry(activeJob)}
                               >
                                 <Clock className="size-5" />
@@ -570,7 +570,7 @@ function MakineKuyruguTab() {
                               </Button>
                               <Button 
                                 variant="outline" 
-                                className="h-20 text-xl font-bold flex-col gap-1 rounded-3xl border-2 hover:bg-amber-50 hover:border-amber-200 transition-all text-amber-600 border-amber-200" 
+                                className="h-20 text-xl font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-amber-50 hover:border-amber-200 transition-all text-amber-600 border-amber-200" 
                                 onClick={() => openPause(activeJob)}
                               >
                                 <Pause className="size-6" />
@@ -590,7 +590,7 @@ function MakineKuyruguTab() {
                               </Button>
                               <Button
                                 variant="outline"
-                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-2 hover:bg-sky-50 hover:border-sky-200 transition-all text-sky-700 border-sky-200"
+                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-sky-50 hover:border-sky-200 transition-all text-sky-700 border-sky-200"
                                 onClick={() => openDailyEntry(activeJob)}
                               >
                                 <Clock className="size-5" />
@@ -603,7 +603,7 @@ function MakineKuyruguTab() {
                     </div>
                   ) : (
                     /* EMPTY ACTIVE AREA -> SUGGEST NEXT */
-                    <div className="relative flex min-h-[320px] flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border-2 border-dashed border-slate-300 bg-slate-100/50 p-6 text-center sm:min-h-[400px] sm:gap-8 sm:p-12">
+                    <div className="relative flex min-h-[320px] flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] border-dashed border-slate-300 bg-slate-100/50 p-6 text-center sm:min-h-[400px] sm:gap-8 sm:p-12">
                       <div className="rounded-full border border-slate-200 bg-white p-5 shadow-xl sm:p-8">
                         <RefreshCcw className={`size-14 sm:size-20 ${aktifKalip ? "text-amber-500 animate-spin" : "text-slate-300"}`} />
                       </div>
@@ -634,13 +634,13 @@ function MakineKuyruguTab() {
                                 disabled={!!planliKapaliText}
                                 onClick={() => handleBaslat(firstBekleyenJob)}
                               >
-                                <span className="text-xs font-bold opacity-70 uppercase tracking-widest">SIRADAKİ İŞİ BAŞLAT</span>
+                                <span className="text-xs font-bold opacity-[var(--panel-appearance-opacity-973b372a5)] uppercase tracking-widest">SIRADAKİ İŞİ BAŞLAT</span>
                                 {getJobTitle(firstBekleyenJob)}
                               </Button>
                             )}
                             <Button
                               variant="outline"
-                              className="h-20 px-10 rounded-2xl border-2 border-amber-200 text-lg font-black text-amber-700 hover:bg-amber-50 shadow-md transition-all"
+                              className="h-20 px-10 rounded-2xl border-[length:var(--panel-appearance-border-747614001)] border-amber-200 text-lg font-black text-amber-700 hover:bg-amber-50 shadow-md transition-all"
                               onClick={() => handleKalipDegisimBaslat(makineId, firstBekleyenJob?.id)}
                             >
                               <RefreshCcw className="mr-3 size-6" />
@@ -665,14 +665,14 @@ function MakineKuyruguTab() {
                           const canStart = job.durum === "bekliyor" && !activeJob && !aktifKalip && !job.makinePlanliKapali && job.id === firstBekleyenId;
                           return (
                             <Fragment key={job.id}>
-                            <div className={`flex min-w-0 items-center gap-2 rounded-xl border bg-white p-2 sm:hidden ${canStart ? 'border-primary ring-1 ring-primary' : 'opacity-80'}`}>
+                            <div className={`flex min-w-0 items-center gap-2 rounded-xl border bg-white p-2 sm:hidden ${canStart ? 'border-primary ring-[length:var(--panel-appearance-ring-93e20626b)] ring-primary' : 'opacity-[var(--panel-appearance-opacity-1e9d7c27c)]'}`}>
                               <div className="min-w-0 flex-1">
                                 <div className="truncate text-sm font-black text-slate-800">{getJobTitle(job)}</div>
-                                <div className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                                <div className="mt-0.5 flex items-center gap-1 text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                                   <span className="truncate">{getJobSubtitle(job)}</span>
-                                  <Badge variant="outline" className="h-5 shrink-0 px-1 text-[10px]">{formatQuantity(job.miktarHesabi?.hesaplanabilir?job.miktarHesabi.hedefTakim:job.planlananMiktar)} {job.birim??"adet"}</Badge>
+                                  <Badge variant="outline" className="h-5 shrink-0 px-1 text-[length:var(--panel-appearance-text-38cb6b4a2)]">{formatQuantity(job.miktarHesabi?.hesaplanabilir?job.miktarHesabi.hedefTakim:job.planlananMiktar)} {job.birim??"adet"}</Badge>
                                   {job.makinePlanliKapali ? (
-                                    <Badge variant="destructive" className="h-5 shrink-0 px-1 text-[10px]">Kapalı</Badge>
+                                    <Badge variant="destructive" className="h-5 shrink-0 px-1 text-[length:var(--panel-appearance-text-38cb6b4a2)]">Kapalı</Badge>
                                   ) : null}
                                 </div>
                               </div>
@@ -685,15 +685,15 @@ function MakineKuyruguTab() {
                                 {canResume ? 'Devam Et' : canStart ? 'Başlat' : activeJob?.durum === 'duraklatildi' ? 'Bu işe geç' : 'Sırada'}
                               </Button>
                             </div>
-                            <Card className={`hidden w-full border-2 transition-all sm:block ${canStart ? 'border-primary/30 ring-2 ring-primary ring-offset-4' : 'opacity-80'}`}>
+                            <Card className={`hidden w-full border-[length:var(--panel-appearance-border-747614001)] transition-all sm:block ${canStart ? 'border-primary/30 ring-[length:var(--panel-appearance-ring-747614001)] ring-primary ring-offset-4' : 'opacity-[var(--panel-appearance-opacity-1e9d7c27c)]'}`}>
                               <CardHeader className="p-3 pb-2 sm:p-4 sm:pb-2">
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0 whitespace-nowrap text-sm font-mono font-bold text-slate-400"># {job.emirNo}</div>
                                   <div className="flex shrink-0 flex-wrap justify-end gap-1">
                                     {job.makinePlanliKapali ? (
-                                      <Badge variant="destructive" className="text-[10px]">Kapalı</Badge>
+                                      <Badge variant="destructive" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">Kapalı</Badge>
                                     ) : null}
-                                    <Badge variant="outline" className="text-[10px]">{formatQuantity(job.miktarHesabi?.hesaplanabilir?job.miktarHesabi.hedefTakim:job.planlananMiktar)} {job.birim??"adet"}</Badge>
+                                    <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">{formatQuantity(job.miktarHesabi?.hesaplanabilir?job.miktarHesabi.hedefTakim:job.planlananMiktar)} {job.birim??"adet"}</Badge>
                                   </div>
                                 </div>
                                 <CardTitle className="mt-1 truncate text-sm font-black text-slate-800 sm:text-base">{getJobTitle(job)}</CardTitle>
@@ -999,7 +999,7 @@ function VardiyaPanel() {
                 const vardiyaTipiLabel = makine.vardiyaAdi || (makine.vardiyaTipi === "gece" ? "Gece" : "Gündüz");
 
                 return (
-                  <div key={makine.makineId} className={`p-6 rounded-3xl border-2 transition-all flex flex-col justify-between min-h-[160px] ${isAcik ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100 bg-white'}`}>
+                  <div key={makine.makineId} className={`p-6 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] transition-all flex flex-col justify-between min-h-[160px] ${isAcik ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100 bg-white'}`}>
                     <div>
                       <div className="flex justify-between items-start mb-2">
                         <span className="px-3 py-1 bg-slate-900 text-white rounded-lg text-xs font-black font-mono shadow-sm">{makine.makineKod}</span>

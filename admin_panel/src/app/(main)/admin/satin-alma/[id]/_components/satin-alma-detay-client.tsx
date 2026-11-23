@@ -89,7 +89,7 @@ export default function SatinAlmaDetayClient({ id }: Props) {
             <div className="mt-1 flex items-center gap-2">
               <p className="text-sm text-muted-foreground">Satın Alma Detayı</p>
               {isAutomaticOrder && (
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                   Otomatik Kritik Stok
                 </Badge>
               )}
@@ -263,22 +263,22 @@ export default function SatinAlmaDetayClient({ id }: Props) {
                         <div className="space-y-0.5 text-xs">
                           <span>{formatDate(k.etkinTerminTarihi)}</span>
                           {k.terminTarihi && k.terminTarihi !== siparis.terminTarihi && (
-                            <Badge variant="secondary" className="text-[10px]">Satır</Badge>
+                            <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">Satır</Badge>
                           )}
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
                         {k.kritikStok > 0 && k.stok <= k.kritikStok ? (
                           <div className="space-y-0.5">
-                            <Badge variant="destructive" className="text-[10px]">Kritik</Badge>
-                            <p className="text-[10px] tabular-nums text-muted-foreground">
+                            <Badge variant="destructive" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">Kritik</Badge>
+                            <p className="text-[length:var(--panel-appearance-text-38cb6b4a2)] tabular-nums text-muted-foreground">
                               {k.stok.toFixed(2)} / {k.kritikStok.toFixed(2)}
                             </p>
                           </div>
                         ) : k.kritikStok > 0 ? (
                           <div className="space-y-0.5">
-                            <Badge variant="outline" className="text-[10px] text-emerald-600 border-emerald-300">Yeterli</Badge>
-                            <p className="text-[10px] tabular-nums text-muted-foreground">
+                            <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-emerald-600 border-emerald-300">Yeterli</Badge>
+                            <p className="text-[length:var(--panel-appearance-text-38cb6b4a2)] tabular-nums text-muted-foreground">
                               {k.stok.toFixed(2)} / {k.kritikStok.toFixed(2)}
                             </p>
                           </div>

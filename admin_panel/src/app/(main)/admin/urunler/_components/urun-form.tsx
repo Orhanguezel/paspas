@@ -1085,7 +1085,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
                                 ))}
                               </SelectContent>
                             </Select>
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                               {tForm("uretilenYarimamulNot")}
                             </p>
                           </div>
@@ -1375,7 +1375,7 @@ function MalzemeCombobox({ malzemeOptions, value, onChange, placeholder, label }
         <PopoverTrigger asChild>
           <Button type="button" variant="outline" className="w-full justify-between font-normal">
             {selected ? `${selected.kod} — ${selected.ad}` : placeholder}
-            <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+            <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-[var(--panel-appearance-opacity-d2cbad71f)]" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
@@ -1404,7 +1404,7 @@ function MalzemeCombobox({ malzemeOptions, value, onChange, placeholder, label }
                       setOpen(false);
                     }}
                   >
-                    <Check className={`mr-2 size-4 ${value === option.id ? "opacity-100" : "opacity-0"}`} />
+                    <Check className={`mr-2 size-4 ${value === option.id ? "opacity-[var(--panel-appearance-opacity-6b86b273f)]" : "opacity-[var(--panel-appearance-opacity-5feceb66f)]"}`} />
                     {option.kod} — {option.ad} ({option.birim})
                   </CommandItem>
                 ))}

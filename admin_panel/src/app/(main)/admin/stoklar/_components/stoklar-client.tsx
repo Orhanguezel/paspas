@@ -260,7 +260,7 @@ export default function StoklarClient() {
                     <TableCell>
                       <span>{item.birim}</span>
                       {item.birimDonusumleri.length > 0 && (
-                        <div className="mt-0.5 space-y-0 text-[11px] text-muted-foreground leading-tight">
+                        <div className="mt-0.5 space-y-0 text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground leading-tight">
                           {item.birimDonusumleri.map((d) => (
                             <div key={d.hedefBirim}>
                               1 {d.hedefBirim} = {formatAmount(d.carpan)} {item.birim}
@@ -272,7 +272,7 @@ export default function StoklarClient() {
                     <TableCell className="text-right tabular-nums">
                       <span>{formatAmount(item.stok)}</span>
                       {item.birimDonusumleri.length > 0 && (
-                        <div className="mt-0.5 space-y-0 text-[11px] text-muted-foreground leading-tight">
+                        <div className="mt-0.5 space-y-0 text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground leading-tight">
                           {item.birimDonusumleri.map((d) => (
                             <div key={d.hedefBirim}>
                               {formatAmount(item.stok / d.carpan)} {d.hedefBirim}
@@ -389,7 +389,7 @@ function SummaryCard({ title, value, tone }: { title: string; value: string; ton
 
   return (
     <div className={`rounded-xl border p-4 ${toneClass}`}>
-      <p className="font-medium text-xs uppercase tracking-wide opacity-80">{title}</p>
+      <p className="font-medium text-xs uppercase tracking-wide opacity-[var(--panel-appearance-opacity-1e9d7c27c)]">{title}</p>
       <p className="mt-2 font-semibold text-2xl">{value}</p>
     </div>
   );

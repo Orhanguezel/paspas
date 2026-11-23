@@ -63,7 +63,7 @@ export default function SettingsPage() {
 
         <div className="space-y-8">
           {/* Kişisel Bilgiler */}
-          <section className="bg-surface/30 border border-border/20 rounded-[2.5rem] p-8 md:p-10 space-y-8">
+          <section className="bg-surface/30 border border-border/20 rounded-[var(--web-appearance-rounded-fb391dd7c)] p-8 md:p-10 space-y-8">
             <div className="flex items-center gap-4 text-brand-gold">
               <User className="w-6 h-6" />
               <h2 className={`${cinzel.className} text-xl tracking-wider`}>Kişisel Bilgiler</h2>
@@ -76,7 +76,7 @@ export default function SettingsPage() {
                     type="text"
                     value={formData.full_name}
                     onChange={(e) => setFormData({...formData, full_name: e.target.value})}
-                    className="w-full bg-surface-high/50 border border-border/20 rounded-2xl py-4 px-6 focus:ring-2 focus:ring-brand-gold/20 focus:border-brand-gold/50 transition-all text-foreground outline-none"
+                    className="w-full bg-surface-high/50 border border-border/20 rounded-2xl py-4 px-6 focus:ring-[length:var(--web-appearance-ring-747614001)] focus:ring-brand-gold/20 focus:border-brand-gold/50 transition-all text-foreground outline-none"
                   />
                </div>
 
@@ -84,7 +84,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Bildirim Tercihleri */}
-          <section className="bg-surface/30 border border-border/20 rounded-[2.5rem] p-8 md:p-10 space-y-8">
+          <section className="bg-surface/30 border border-border/20 rounded-[var(--web-appearance-rounded-fb391dd7c)] p-8 md:p-10 space-y-8">
             <div className="flex items-center gap-4 text-brand-gold">
               <Bell className="w-6 h-6" />
               <h2 className={`${cinzel.className} text-xl tracking-wider`}>Bildirimler</h2>
@@ -115,7 +115,7 @@ export default function SettingsPage() {
           </section>
 
           {/* Tehlikeli Bölge */}
-          <section className="bg-rose-500/5 border border-rose-500/10 rounded-[2.5rem] p-8 md:p-10 space-y-8">
+          <section className="bg-rose-500/5 border border-rose-500/10 rounded-[var(--web-appearance-rounded-fb391dd7c)] p-8 md:p-10 space-y-8">
             <div className="flex items-center gap-4 text-rose-400">
               <ShieldAlert className="w-6 h-6" />
               <h2 className={`${cinzel.className} text-xl tracking-wider`}>Tehlikeli Bölge</h2>

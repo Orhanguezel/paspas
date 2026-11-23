@@ -865,7 +865,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                           disabled={busy}
                           className={cn(
                             'group relative overflow-hidden rounded-lg border transition-all hover:border-primary',
-                            isSelected && 'border-primary ring-2 ring-primary/20'
+                            isSelected && 'border-primary ring-[length:var(--panel-appearance-ring-747614001)] ring-primary/20'
                           )}
                         >
                           <AspectRatio ratio={1}>
@@ -958,7 +958,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                 >
                   <iframe
                     src={pdfPreviewUrl}
-                    className="h-full w-full border-0"
+                    className="h-full w-full border-[length:var(--panel-appearance-border-33a3c91b4)]"
                     title="PDF önizleme"
                   />
                   <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">

@@ -161,7 +161,7 @@ const FaqsPageContent: React.FC = () => {
 
               return (
                 <div
-                  className="bg-bg-card border border-border-light shadow-soft overflow-hidden transition-all duration-300 hover:border-brand-primary/20 hover:shadow-medium"
+                  className="bg-bg-card border border-border-light shadow-soft overflow-hidden transition-all duration-[var(--web-appearance-duration-13a634fef)] hover:border-brand-primary/20 hover:shadow-medium"
                   key={id}
                 >
                   <h2>
@@ -177,7 +177,7 @@ const FaqsPageContent: React.FC = () => {
                     >
                       <span className="font-serif">{q}</span>
                       <span
-                        className={`ml-4 transform transition-transform duration-300 flex-shrink-0 w-8 h-8 flex items-center justify-center bg-bg-card ${isOpen ? 'rotate-180 bg-brand-primary/10 text-brand-primary' : 'text-text-muted'}`}
+                        className={`ml-4 transform transition-transform duration-[var(--web-appearance-duration-13a634fef)] flex-shrink-0 w-8 h-8 flex items-center justify-center bg-bg-card ${isOpen ? 'rotate-180 bg-brand-primary/10 text-brand-primary' : 'text-text-muted'}`}
                       >
                         <svg
                           className="w-4 h-4"
@@ -198,8 +198,8 @@ const FaqsPageContent: React.FC = () => {
 
                   <div
                     id={panelId}
-                    className={`transition-all duration-300 ease-in-out overflow-hidden bg-bg-card/50 ${
-                      isOpen ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'
+                    className={`transition-all duration-[var(--web-appearance-duration-13a634fef)] ease-in-out overflow-hidden bg-bg-card/50 ${
+                      isOpen ? 'max-h-[1000px] opacity-[var(--web-appearance-opacity-6b86b273f)]' : 'max-h-0 opacity-[var(--web-appearance-opacity-5feceb66f)]'
                     }`}
                     aria-labelledby={headingId}
                   >

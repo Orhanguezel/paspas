@@ -571,12 +571,12 @@ export default function UrunlerClient() {
             <img 
               src={resolveMediaUrl(lightboxUrl)} 
               alt="Büyük görsel" 
-              className="max-h-[90vh] max-w-[90vw] rounded-lg border-4 border-white/10 shadow-2xl transition-transform animate-in zoom-in-95"
+              className="max-h-[90vh] max-w-[90vw] rounded-lg border-[length:var(--panel-appearance-border-356601538)] border-white/10 shadow-2xl transition-transform animate-in zoom-in-95"
             />
             <Button
               variant="outline"
               size="icon"
-              className="absolute -top-4 -right-4 size-10 rounded-full border-2 bg-background shadow-lg hover:bg-muted"
+              className="absolute -top-4 -right-4 size-10 rounded-full border-[length:var(--panel-appearance-border-747614001)] bg-background shadow-lg hover:bg-muted"
               onClick={(e) => {
                 e.stopPropagation();
                 setLightboxUrl(null);
@@ -753,7 +753,7 @@ function ExpandableProductRow({
                                   : item.urunId}
                               </span>
                               {item.malzemeKategori && item.malzemeKategori !== "hammadde" && (
-                                <Badge variant="secondary" className="text-[10px]">
+                                <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                                   {tKategori(item.malzemeKategori)}
                                 </Badge>
                               )}

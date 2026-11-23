@@ -62,7 +62,7 @@ const BlogPageContent: React.FC = () => {
       {/* Tema-aware accent glow — her preset'te primary rengi parlatır */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] opacity-50"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] opacity-[var(--web-appearance-opacity-d2cbad71f)]"
         style={{
           background:
             'radial-gradient(60% 60% at 50% 0%, color-mix(in srgb, var(--gm-primary) 18%, transparent) 0%, transparent 70%)',
@@ -72,7 +72,7 @@ const BlogPageContent: React.FC = () => {
       <div className="max-w-[1300px] mx-auto relative">
         {/* Hero header — eyebrow + lead */}
         <header className="text-center mb-14 md:mb-20">
-          <p className="text-[10px] md:text-[11px] font-bold tracking-[0.32em] uppercase text-[var(--gm-primary)] mb-4">
+          <p className="text-[length:var(--web-appearance-text-38cb6b4a2)] md:text-[length:var(--web-appearance-text-6d3b65a0d)] font-bold tracking-[var(--web-appearance-tracking-a144f7d1a)] uppercase text-[var(--gm-primary)] mb-4">
             {t(
               'ui_blog_eyebrow',
               locale === 'tr'
@@ -82,7 +82,7 @@ const BlogPageContent: React.FC = () => {
                   : `${app} journal`,
             )}
           </p>
-          <h2 className="font-serif text-[clamp(2rem,5vw,3.5rem)] leading-[1.1] text-[var(--gm-text)] max-w-3xl mx-auto mb-5">
+          <h2 className="font-serif text-[clamp(2rem,5vw,3.5rem)] leading-[var(--web-appearance-leading-b05e24476)] text-[var(--gm-text)] max-w-3xl mx-auto mb-5">
             {t(
               'ui_blog_hero_title',
               locale === 'tr'
@@ -142,7 +142,7 @@ const BlogPageContent: React.FC = () => {
               return (
                 <article
                   key={String(post.id ?? slug)}
-                  className={`group bg-[var(--gm-surface)] border border-[var(--gm-border-soft)] rounded-2xl overflow-hidden transition-all duration-500 hover:border-[var(--gm-primary)]/40 hover:shadow-[var(--gm-shadow-card)] hover:-translate-y-1 flex flex-col reveal reveal-delay-${(i % 3) + 1}`}
+                  className={`group bg-[var(--gm-surface)] border border-[var(--gm-border-soft)] rounded-2xl overflow-hidden transition-all duration-[var(--web-appearance-duration-c189a1108)] hover:border-[var(--gm-primary)]/40 hover:shadow-[var(--gm-shadow-card)] hover:-translate-y-1 flex flex-col reveal reveal-delay-${(i % 3) + 1}`}
                 >
                   {/* Image */}
                   <Link href={href} className="relative h-56 overflow-hidden bg-[var(--gm-bg-deep)] block no-underline">
@@ -152,7 +152,7 @@ const BlogPageContent: React.FC = () => {
                         alt={title}
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        className="object-cover transition-transform duration-[var(--web-appearance-duration-e622b321b)] group-hover:scale-[1.04]"
                         loading="lazy"
                       />
                     ) : (
@@ -172,21 +172,21 @@ const BlogPageContent: React.FC = () => {
                   {/* Content */}
                   <div className="flex flex-col grow p-7">
                     {dateStr && (
-                      <p className="text-[0.7rem] tracking-[0.2em] uppercase text-[var(--gm-muted)] mb-3">{dateStr}</p>
+                      <p className="text-[length:var(--web-appearance-text-9e77a278d)] tracking-[var(--web-appearance-tracking-c1ecbe74d)] uppercase text-[var(--gm-muted)] mb-3">{dateStr}</p>
                     )}
 
-                    <h2 className="font-serif text-xl font-light leading-[1.3] mb-3 text-[var(--gm-text)] group-hover:text-[var(--gm-primary)] transition-colors">
+                    <h2 className="font-serif text-xl font-light leading-[var(--web-appearance-leading-9c193c604)] mb-3 text-[var(--gm-text)] group-hover:text-[var(--gm-primary)] transition-colors">
                       <Link href={href} className="no-underline">{title}</Link>
                     </h2>
 
                     {summary && (
-                      <p className="text-[0.9rem] text-[var(--gm-text-dim)] font-light leading-[1.7] mb-5 grow">{summary}</p>
+                      <p className="text-[length:var(--web-appearance-text-2e3bfe4f5)] text-[var(--gm-text-dim)] font-light leading-[var(--web-appearance-leading-8f6522300)] mb-5 grow">{summary}</p>
                     )}
 
                     <div className="pt-4 border-t border-[var(--gm-border-soft)] mt-auto">
                       <Link
                         href={href}
-                        className="text-[0.78rem] tracking-[0.15em] uppercase text-[var(--gm-primary)] hover:text-[var(--gm-primary-dark)] transition-colors inline-flex items-center gap-2 no-underline font-bold"
+                        className="text-[length:var(--web-appearance-text-54a01a1e9)] tracking-[var(--web-appearance-tracking-66d411962)] uppercase text-[var(--gm-primary)] hover:text-[var(--gm-primary-dark)] transition-colors inline-flex items-center gap-2 no-underline font-bold"
                       >
                         {readMore}
                         <span className="sr-only">: {title}</span>

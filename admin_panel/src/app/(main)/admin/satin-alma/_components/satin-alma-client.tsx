@@ -272,7 +272,7 @@ export default function SatinAlmaClient({ initialTedarikciId }: SatinAlmaClientP
                       {s.tedarikciAd ?? s.tedarikciId}
                     </Link>
                     {isAutomaticOrder(s) && (
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                         {t('admin.erp.satinAlma.badges.automatic')}
                       </Badge>
                     )}
@@ -293,7 +293,7 @@ export default function SatinAlmaClient({ initialTedarikciId }: SatinAlmaClientP
                           </div>
                         ))}
                         {(s.items?.length ?? 0) > 2 && (
-                          <div className="text-[11px] text-muted-foreground">
+                          <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                             {t('admin.erp.satinAlma.moreItems', { count: String((s.items?.length ?? 0) - 2) })}
                           </div>
                         )}

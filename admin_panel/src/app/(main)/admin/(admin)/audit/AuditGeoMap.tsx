@@ -177,7 +177,7 @@ export const AuditGeoMap: React.FC<Props> = ({ items, loading }) => {
                       key={geo.rsmKey}
                       geography={geo}
                       fill={getColor(count, maxCount)}
-                      stroke="#cbd5e1"
+                      stroke="var(--panel-appearance-stroke-e2442d83b)"
                       strokeWidth={0.4}
                       onMouseEnter={(evt) => {
                         const name = getCountryName(a2);

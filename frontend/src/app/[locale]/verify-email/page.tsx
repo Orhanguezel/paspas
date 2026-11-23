@@ -101,7 +101,7 @@ export default function VerifyEmailPage() {
                       setMessage(msg);
                     }
                   }}
-                  className="inline-flex w-full items-center justify-center bg-brand-primary text-text-on-dark font-bold py-3 px-6 rounded-sm hover:bg-brand-hover transition-all disabled:opacity-70"
+                  className="inline-flex w-full items-center justify-center bg-brand-primary text-text-on-dark font-bold py-3 px-6 rounded-sm hover:bg-brand-hover transition-all disabled:opacity-[var(--web-appearance-opacity-973b372a5)]"
                 >
                   {sendState.isLoading ? '...' : resendLabel}
                 </button>
@@ -116,7 +116,7 @@ export default function VerifyEmailPage() {
             </>
           ) : isLoading || status === 'pending' ? (
             <>
-              <div className="w-12 h-12 border-4 border-brand-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+              <div className="w-12 h-12 border-[length:var(--web-appearance-border-356601538)] border-brand-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
               <p className="text-text-secondary">
                 {locale === 'de'
                   ? 'E-Mail wird verifiziert...'

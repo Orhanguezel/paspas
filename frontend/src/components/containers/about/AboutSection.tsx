@@ -86,7 +86,7 @@ const AboutSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale })
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover brightness-[0.85] contrast-[1.05] transition-transform duration-700 hover:scale-[1.04]"
+                className="object-cover brightness-[0.85] contrast-[1.05] transition-transform duration-[var(--web-appearance-duration-e622b321b)] hover:scale-[1.04]"
 
               />
             ) : isLoading ? (
@@ -98,15 +98,15 @@ const AboutSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale })
             )}
           </div>
           {/* Decorative accents */}
-          <div className="absolute -top-6 -right-6 w-[120px] h-[120px] border border-brand-primary opacity-30 pointer-events-none" />
-          <div className="absolute -bottom-6 -left-6 w-[80px] h-[80px] border border-brand-primary opacity-15 pointer-events-none" />
+          <div className="absolute -top-6 -right-6 w-[120px] h-[120px] border border-brand-primary opacity-[var(--web-appearance-opacity-221764976)] pointer-events-none" />
+          <div className="absolute -bottom-6 -left-6 w-[80px] h-[80px] border border-brand-primary opacity-[var(--web-appearance-opacity-7932a07a8)] pointer-events-none" />
         </div>
 
         {/* Content */}
         <div className="py-4 reveal reveal-delay-2">
           <span className="section-label">{subLabel}</span>
 
-          <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[1.2] mb-5 tracking-[-0.01em]">
+          <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[var(--web-appearance-leading-77ac319bf)] mb-5 tracking-[var(--web-appearance-tracking-58f8f9e3c)]">
             {firstTitle}
           </h2>
 
@@ -117,7 +117,7 @@ const AboutSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale })
               <div className="h-4 bg-bg-card rounded w-3/4 animate-pulse" />
             </div>
           ) : hasFirstSummary ? (
-            <p className="text-text-secondary font-light leading-[1.9] mb-6">{firstSummary}</p>
+            <p className="text-text-secondary font-light leading-[var(--web-appearance-leading-eca06fdd2)] mb-6">{firstSummary}</p>
           ) : null}
 
           <Link

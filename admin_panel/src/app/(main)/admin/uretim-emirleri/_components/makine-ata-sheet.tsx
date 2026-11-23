@@ -129,7 +129,7 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium">{op.operasyonAdi}</span>
                       {(ciftTarafli ? montajOpId === op.id : op.montaj) && (
-                        <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-medium">
+                        <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-medium">
                           Montaj
                         </span>
                       )}
@@ -168,7 +168,7 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
                               </SelectContent>
                             </Select>
                             {kisitliVar && (
-                              <p className="text-[11px] text-amber-700">
+                              <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-amber-700">
                                 Bu kalıpla uyumlu {uyumluMakineler.length} makine gösteriliyor.
                               </p>
                             )}
@@ -187,7 +187,7 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
                         }`}
                         onClick={() => setMontajOpId(op.id)}
                       >
-                        <span className={`flex size-3.5 items-center justify-center rounded-full border-2 ${
+                        <span className={`flex size-3.5 items-center justify-center rounded-full border-[length:var(--panel-appearance-border-747614001)] ${
                           montajOpId === op.id ? "border-primary" : "border-muted-foreground/40"
                         }`}>
                           {montajOpId === op.id && <span className="size-2 rounded-full bg-primary" />}

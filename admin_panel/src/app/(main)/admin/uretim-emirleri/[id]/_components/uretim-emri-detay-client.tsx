@@ -335,11 +335,11 @@ export default function UretimEmriDetayClient({ id }: Props) {
               {!yeterlilikLoading && yeterlilik && (
                 <div className="grid min-w-[320px] gap-2 sm:grid-cols-3">
                   <div className="rounded-md border bg-muted/30 px-3 py-2">
-                    <div className="text-[11px] text-muted-foreground">Malzeme</div>
+                    <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Malzeme</div>
                     <div className="font-semibold tabular-nums">{yeterlilikKalemleri.length}</div>
                   </div>
                   <div className="rounded-md border bg-muted/30 px-3 py-2">
-                    <div className="text-[11px] text-muted-foreground">Eksik Kalem</div>
+                    <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Eksik Kalem</div>
                     <div className={`font-semibold tabular-nums ${eksikKalemSayisi > 0 ? "text-destructive" : "text-emerald-600"}`}>
                       {eksikKalemSayisi}
                     </div>
@@ -403,7 +403,7 @@ export default function UretimEmriDetayClient({ id }: Props) {
                         <TableCell className="text-right tabular-nums">
                           <div className="font-semibold">{Math.ceil(k.gerekliMiktarFireli)}</div>
                           {k.fireOrani > 0 && (
-                            <div className="text-[11px] text-muted-foreground">%{k.fireOrani.toFixed(0)} fire</div>
+                            <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">%{k.fireOrani.toFixed(0)} fire</div>
                           )}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">{Math.ceil(k.toplamStok)}</TableCell>
@@ -450,19 +450,19 @@ export default function UretimEmriDetayClient({ id }: Props) {
           <CardContent>
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="rounded-md border bg-muted/30 px-3 py-2">
-                <div className="text-[11px] text-muted-foreground">Planlanan</div>
+                <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Planlanan</div>
                 <div className="font-semibold tabular-nums text-lg">{karsilastirma.planlananMiktar.toLocaleString("tr-TR")}</div>
               </div>
               <div className="rounded-md border bg-muted/30 px-3 py-2">
-                <div className="text-[11px] text-muted-foreground">Toplam Üretilen</div>
+                <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Toplam Üretilen</div>
                 <div className="font-semibold tabular-nums text-lg">{karsilastirma.toplamUretilen.toLocaleString("tr-TR")}</div>
               </div>
               <div className="rounded-md border bg-muted/30 px-3 py-2">
-                <div className="text-[11px] text-muted-foreground">Fire</div>
+                <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Fire</div>
                 <div className="font-semibold tabular-nums text-lg text-amber-600">{karsilastirma.toplamFire.toLocaleString("tr-TR")}</div>
               </div>
               <div className="rounded-md border bg-muted/30 px-3 py-2">
-                <div className="text-[11px] text-muted-foreground">Net Fark</div>
+                <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">Net Fark</div>
                 <div className={`font-semibold tabular-nums text-lg ${karsilastirma.fark >= 0 ? "text-emerald-600" : "text-destructive"}`}>
                   {karsilastirma.fark >= 0 ? "+" : ""}{karsilastirma.fark.toLocaleString("tr-TR")}
                 </div>

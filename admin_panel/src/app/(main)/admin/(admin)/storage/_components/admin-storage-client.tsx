@@ -609,7 +609,7 @@ export default function AdminStorageClient() {
               const isSelected = selectedIds.has(item.id);
 
               return (
-                <Card key={item.id} className={cn(isSelected && 'ring-2 ring-primary')}>
+                <Card key={item.id} className={cn(isSelected && 'ring-[length:var(--panel-appearance-ring-747614001)] ring-primary')}>
                   <CardContent className="space-y-4 pt-6">
                     {/* Preview & Selection */}
                     <div className="flex items-start gap-4">

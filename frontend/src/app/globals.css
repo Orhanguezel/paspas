@@ -4,6 +4,7 @@
    etiketleriyle yukleniyor. Sebep: `@import url()` Tailwind v4 genisledikten
    sonra "bastan sonra" konuma dustugu icin CSS spec geregi tarayici tarafindan
    atiliyordu (tum site stilsiz kaliyordu). <link> en guvenilir + birebir css.asp. */
+@import '../styles/theme-style-values.css';
 @import '../styles/promats-legacy-bridge.css';
 @import '../styles/promats-modern.css';
 

@@ -204,7 +204,7 @@ export default function SiparisIslemleriTab() {
                           minute: "2-digit",
                         })}
                       </div>
-                      <div className="text-[10px]">
+                      <div className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                         {bitisDisplay.kind === "gercek" ? "Gerçek bitiş" : "Planlanan bitiş"}
                       </div>
                     </div>

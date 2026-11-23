@@ -27,14 +27,14 @@ export default function HomeCTABanner({ locale: explicitLocale }: { locale?: str
         className="absolute inset-0 pointer-events-none"
         style={{
           background: 'radial-gradient(ellipse 80% 60% at 50% 50%, var(--color-brand-primary) 0%, transparent 70%)',
-          opacity: 0.07,
+          opacity: "var(--web-appearance-opacity-91539d744)",
         }}
       />
       <div className="max-w-[700px] mx-auto text-center relative reveal">
-        <h2 className="font-serif text-[clamp(2rem,4.5vw,3.6rem)] font-light leading-[1.15] mb-5">
+        <h2 className="font-serif text-[clamp(2rem,4.5vw,3.6rem)] font-light leading-[var(--web-appearance-leading-9f0e787f9)] mb-5">
           {copy.title}
         </h2>
-        <p className="text-text-secondary font-light leading-[1.8] text-base mb-10 max-w-[480px] mx-auto">
+        <p className="text-text-secondary font-light leading-[var(--web-appearance-leading-a97b042d7)] text-base mb-10 max-w-[480px] mx-auto">
           {copy.desc}
         </p>
         <div className="flex gap-4 justify-center flex-wrap">

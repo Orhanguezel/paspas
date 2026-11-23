@@ -111,7 +111,7 @@ function ListRow({
   );
 
   const rowBorder = isDone
-    ? 'border-destructive/40 bg-destructive/5 dark:border-destructive/30 dark:bg-destructive/10 opacity-70'
+    ? 'border-destructive/40 bg-destructive/5 dark:border-destructive/30 dark:bg-destructive/10 opacity-[var(--panel-appearance-opacity-973b372a5)]'
     : isRunning
       ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950'
       : 'bg-background';
@@ -121,7 +121,7 @@ function ListRow({
       ref={setNodeRef}
       style={style}
       className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm leading-normal transition ${
-        isDragging ? 'opacity-60' : ''
+        isDragging ? 'opacity-[var(--panel-appearance-opacity-b4af4e0d4)]' : ''
       } ${rowBorder}`}
     >
       {/* Grip */}
@@ -155,7 +155,7 @@ function ListRow({
             {item.mamulAd ?? item.urunAd ?? '—'}
           </span>
           {item.montaj && (
-            <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[10px] gap-0.5 bg-amber-100 text-amber-800 border-amber-300">
+            <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] gap-0.5 bg-amber-100 text-amber-800 border-amber-300">
               <Wrench className="size-3" />
               Montaj
             </Badge>
@@ -201,7 +201,7 @@ function GridRow({
   const style = { transform: CSS.Transform.toString(transform), transition };
 
   const cardBorder = isDone
-    ? 'border-destructive/40 bg-destructive/5 dark:border-destructive/30 dark:bg-destructive/10 opacity-70'
+    ? 'border-destructive/40 bg-destructive/5 dark:border-destructive/30 dark:bg-destructive/10 opacity-[var(--panel-appearance-opacity-973b372a5)]'
     : isRunning
       ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950'
       : 'bg-background';
@@ -210,8 +210,8 @@ function GridRow({
     <div
       ref={setNodeRef}
       style={style}
-      className={`rounded-md border px-2.5 py-1.5 text-[11px] transition ${
-        isDragging ? 'opacity-50' : ''
+      className={`rounded-md border px-2.5 py-1.5 text-[length:var(--panel-appearance-text-6d3b65a0d)] transition ${
+        isDragging ? 'opacity-[var(--panel-appearance-opacity-d2cbad71f)]' : ''
       } ${cardBorder}`}
     >
       <div className="flex items-center gap-1.5 mb-1">
@@ -223,7 +223,7 @@ function GridRow({
         >
           <GripVertical className="size-3.5" />
         </button>
-        <span className="font-mono text-muted-foreground text-[10px]">{item.sira}</span>
+        <span className="font-mono text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">{item.sira}</span>
         <Link href={`/admin/uretim-emirleri/${item.uretimEmriId}`} className="font-mono font-semibold hover:underline">
           {item.emirNo}
         </Link>
@@ -234,14 +234,14 @@ function GridRow({
           </Badge>
         )}
         {item.durum !== 'bekliyor' && (
-          <Badge variant={IS_YUKU_DURUM_BADGE[item.durum] ?? 'outline'} className="ml-auto px-1.5 py-0 text-[10px]">
+          <Badge variant={IS_YUKU_DURUM_BADGE[item.durum] ?? 'outline'} className="ml-auto px-1.5 py-0 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
             {IS_YUKU_DURUM_LABELS[item.durum] ?? item.durum}
           </Badge>
         )}
       </div>
       <div className="ml-6 space-y-0.5">
         <div className="flex items-center gap-1.5">
-          <span className="font-mono text-muted-foreground text-[10px]">{item.urunKod}</span>
+          <span className="font-mono text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">{item.urunKod}</span>
           {item.operasyonAdi && <span className="font-bold text-base">{item.operasyonAdi}</span>}
         </div>
         <div className="py-3"><QuantitySummary item={item}/></div><ForecastEnd value={item.tahminiBitis}/><QueueEstimate {...item}/>

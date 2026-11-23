@@ -39,11 +39,11 @@ export default function HomeIntroSection({ locale = 'tr' }: { locale?: string })
 
   return (
     <section className="py-32 bg-[var(--gm-bg-deep)] border-y border-[var(--gm-border-soft)] relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--gm-gold)] opacity-[0.03] blur-[120px] pointer-events-none rounded-full" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--gm-gold)] opacity-[var(--web-appearance-opacity-773a15ec5)] blur-[120px] pointer-events-none rounded-full" />
 
       <div className="container mx-auto px-6 relative z-10">
         <div className="text-center mb-20">
-          <span className="font-display text-[10px] tracking-[0.5em] text-[var(--gm-gold-deep)] uppercase mb-4 block">
+          <span className="font-display text-[length:var(--web-appearance-text-38cb6b4a2)] tracking-[var(--web-appearance-tracking-33e7332fe)] text-[var(--gm-gold-deep)] uppercase mb-4 block">
             {copy.eyebrow}
           </span>
           <h2 className="font-display text-3xl md:text-5xl text-[var(--gm-text)] mb-6">
@@ -68,11 +68,11 @@ export default function HomeIntroSection({ locale = 'tr' }: { locale?: string })
                   style={{ transitionDelay: `${idx * 120}ms` }}
                 >
                   <div className="relative mb-10">
-                    <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-[var(--gm-bg-deep)] border border-[var(--gm-border-soft)] text-[var(--gm-gold)] text-[10px] font-bold flex items-center justify-center shadow-md">
+                    <div className="absolute -top-4 -right-4 w-8 h-8 rounded-full bg-[var(--gm-bg-deep)] border border-[var(--gm-border-soft)] text-[var(--gm-gold)] text-[length:var(--web-appearance-text-38cb6b4a2)] font-bold flex items-center justify-center shadow-md">
                       {idx + 1}
                     </div>
 
-                    <div className="w-24 h-24 rounded-[2rem] bg-[var(--gm-surface)] border border-[var(--gm-border-soft)] flex items-center justify-center text-[var(--gm-gold)] shadow-xl group-hover:border-[var(--gm-gold)]/40 transition-all duration-500 transform group-hover:rotate-[10deg]">
+                    <div className="w-24 h-24 rounded-[var(--web-appearance-rounded-bca5ebd78)] bg-[var(--gm-surface)] border border-[var(--gm-border-soft)] flex items-center justify-center text-[var(--gm-gold)] shadow-xl group-hover:border-[var(--gm-gold)]/40 transition-all duration-[var(--web-appearance-duration-c189a1108)] transform group-hover:rotate-[10deg]">
                       <Icon size={36} strokeWidth={1.5} />
                     </div>
                   </div>

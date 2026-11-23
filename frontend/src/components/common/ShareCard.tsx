@@ -159,7 +159,7 @@ export default function ShareCard({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="inline-flex items-center justify-center gap-2 rounded-full border border-(--gm-gold) bg-(--gm-gold)/10 px-5 py-2.5 text-xs font-bold uppercase tracking-[0.18em] text-(--gm-gold-deep) transition-colors hover:bg-(--gm-gold) hover:text-(--gm-bg-deep)"
+          className="inline-flex items-center justify-center gap-2 rounded-full border border-(--gm-gold) bg-(--gm-gold)/10 px-5 py-2.5 text-xs font-bold uppercase tracking-[var(--web-appearance-tracking-0cbfeddca)] text-(--gm-gold-deep) transition-colors hover:bg-(--gm-gold) hover:text-(--gm-bg-deep)"
         >
           <Share2 size={14} />
           Paylaş
@@ -175,7 +175,7 @@ export default function ShareCard({
             background: `linear-gradient(135deg, ${SHARE_THEME.bgAlt} 0%, color-mix(in srgb, ${SHARE_THEME.bgAlt} 65%, ${SHARE_THEME.gold}) 60%, ${SHARE_THEME.bg} 100%)`,
             color: SHARE_THEME.text,
             padding: 80,
-            fontFamily: 'Cinzel, Georgia, serif',
+            fontFamily: "var(--web-appearance-font-family-5c04a7ef0)",
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -183,7 +183,7 @@ export default function ShareCard({
             overflow: 'hidden',
           }}
         >
-          <div style={{ position: 'absolute', top: 60, right: 60, opacity: 0.45 }}>
+          <div style={{ position: 'absolute', top: 60, right: 60, opacity: "var(--web-appearance-opacity-bffb16d6f)" }}>
             <svg width="200" height="200" viewBox="0 0 200 200">
               <circle cx="100" cy="100" r="98" fill="none" stroke={SHARE_THEME.gold} strokeWidth="0.5" strokeDasharray="3 3"/>
               <circle cx="100" cy="100" r="70" fill="none" stroke={SHARE_THEME.gold} strokeWidth="0.5"/>
@@ -193,10 +193,10 @@ export default function ShareCard({
           </div>
 
           <div>
-            <div style={{ fontSize: 18, letterSpacing: 8, color: SHARE_THEME.gold, textTransform: 'uppercase', marginBottom: 24 }}>
+            <div style={{ fontSize: "var(--web-appearance-font-size-ab98c0477)", letterSpacing: "var(--web-appearance-letter-spacing-eb4ebe481)", color: SHARE_THEME.gold, textTransform: 'uppercase', marginBottom: 24 }}>
               {getPublicAppName()}
             </div>
-            <div style={{ fontFamily: 'Fraunces, Georgia, serif', fontSize: 64, fontStyle: 'italic', lineHeight: 1.05, marginBottom: 16, color: SHARE_THEME.text }}>
+            <div style={{ fontFamily: "var(--web-appearance-font-family-470afa4fa)", fontSize: "var(--web-appearance-font-size-a7d674f81)", fontStyle: 'italic', lineHeight: "var(--web-appearance-line-height-00fef940a)", marginBottom: 16, color: SHARE_THEME.text }}>
               {variantTitle}
             </div>
           </div>
@@ -206,10 +206,10 @@ export default function ShareCard({
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <div style={{ fontSize: 18, color: SHARE_THEME.textMuted, fontFamily: 'Manrope, sans-serif' }}>
+            <div style={{ fontSize: "var(--web-appearance-font-size-ab98c0477)", color: SHARE_THEME.textMuted, fontFamily: "var(--web-appearance-font-family-03d84e201)" }}>
               {getSiteDisplayHostname()}
             </div>
-            <div style={{ fontSize: 14, letterSpacing: 4, color: SHARE_THEME.gold, textTransform: 'uppercase' }}>
+            <div style={{ fontSize: "var(--web-appearance-font-size-09f97395c)", letterSpacing: "var(--web-appearance-letter-spacing-356601538)", color: SHARE_THEME.gold, textTransform: 'uppercase' }}>
               {getShareCardFooterTagline()}
             </div>
           </div>
@@ -234,7 +234,7 @@ export default function ShareCard({
             </button>
 
             <div className="mb-6">
-              <div className="font-display text-[10px] tracking-[0.32em] text-(--gm-gold-deep) uppercase">
+              <div className="font-display text-[length:var(--web-appearance-text-38cb6b4a2)] tracking-[var(--web-appearance-tracking-a144f7d1a)] text-(--gm-gold-deep) uppercase">
                 Paylaş
               </div>
               <h3 className="mt-1 font-serif text-2xl text-(--gm-text)">
@@ -252,7 +252,7 @@ export default function ShareCard({
                 type="button"
                 onClick={nativeShare}
                 disabled={busy}
-                className="inline-flex flex-col items-center gap-2 rounded-xl border border-(--gm-border-soft) bg-(--gm-bg-deep) p-4 text-(--gm-text) transition-colors hover:border-(--gm-gold)/50 disabled:opacity-50"
+                className="inline-flex flex-col items-center gap-2 rounded-xl border border-(--gm-border-soft) bg-(--gm-bg-deep) p-4 text-(--gm-text) transition-colors hover:border-(--gm-gold)/50 disabled:opacity-[var(--web-appearance-opacity-d2cbad71f)]"
               >
                 <Share2 size={20} className="text-(--gm-gold-deep)" />
                 <span className="text-xs font-medium">Hızlı paylaş</span>
@@ -261,7 +261,7 @@ export default function ShareCard({
                 type="button"
                 onClick={downloadImage}
                 disabled={busy}
-                className="inline-flex flex-col items-center gap-2 rounded-xl border border-(--gm-border-soft) bg-(--gm-bg-deep) p-4 text-(--gm-text) transition-colors hover:border-(--gm-gold)/50 disabled:opacity-50"
+                className="inline-flex flex-col items-center gap-2 rounded-xl border border-(--gm-border-soft) bg-(--gm-bg-deep) p-4 text-(--gm-text) transition-colors hover:border-(--gm-gold)/50 disabled:opacity-[var(--web-appearance-opacity-d2cbad71f)]"
               >
                 <Download size={20} className="text-(--gm-gold-deep)" />
                 <span className="text-xs font-medium">Görseli indir</span>
@@ -313,14 +313,14 @@ function GenericShareContent({ data }: { data: any }) {
       {chips.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'center' }}>
           {chips.slice(0, 6).map((s: string, i: number) => (
-            <div key={i} style={{ padding: '12px 24px', border: `1px solid ${SHARE_THEME.gold}`, borderRadius: 40, color: SHARE_THEME.gold, fontSize: 20 }}>
+            <div key={i} style={{ padding: '12px 24px', border: `1px solid ${SHARE_THEME.gold}`, borderRadius: "var(--web-appearance-border-radius-1db64320c)", color: SHARE_THEME.gold, fontSize: "var(--web-appearance-font-size-9bf0c8e6e)" }}>
               {s}
             </div>
           ))}
         </div>
       )}
       {quote ? (
-        <div style={{ fontSize: 32, fontFamily: 'Fraunces', fontStyle: 'italic', textAlign: 'center', lineHeight: 1.4, color: SHARE_THEME.textSoft }}>
+        <div style={{ fontSize: "var(--web-appearance-font-size-9d9bfb352)", fontFamily: "var(--web-appearance-font-family-b8eeae90c)", fontStyle: 'italic', textAlign: 'center', lineHeight: "var(--web-appearance-line-height-1a948f1b4)", color: SHARE_THEME.textSoft }}>
           &ldquo;{quote}&rdquo;
         </div>
       ) : (
@@ -336,16 +336,16 @@ function GenericShareContent({ data }: { data: any }) {
 
 function NumBox({ label, value, color }: { label: string; value: number | string; color: string }) {
   return (
-    <div style={{ 
-      width: 200, 
-      backgroundColor: 'color-mix(in srgb, var(--gm-surface) 3%, transparent)', 
-      border: `1px solid ${color}44`, 
-      borderRadius: 24, 
-      padding: '30px 20px', 
-      textAlign: 'center' 
+    <div style={{
+      width: 200,
+      backgroundColor: 'color-mix(in srgb, var(--gm-surface) 3%, transparent)',
+      border: `1px solid ${color}44`,
+      borderRadius: "var(--web-appearance-border-radius-2793cbc21)",
+      padding: '30px 20px',
+      textAlign: 'center'
     }}>
-      <div style={{ fontSize: 56, fontWeight: 'bold', color: color, marginBottom: 8 }}>{value}</div>
-      <div style={{ fontSize: 14, letterSpacing: 3, textTransform: 'uppercase', color: SHARE_THEME.textMuted }}>{label}</div>
+      <div style={{ fontSize: "var(--web-appearance-font-size-7d2476403)", fontWeight: "var(--web-appearance-font-weight-e0007a5bc)", color: color, marginBottom: 8 }}>{value}</div>
+      <div style={{ fontSize: "var(--web-appearance-font-size-09f97395c)", letterSpacing: "var(--web-appearance-letter-spacing-ac33ff910)", textTransform: 'uppercase', color: SHARE_THEME.textMuted }}>{label}</div>
     </div>
   );
 }

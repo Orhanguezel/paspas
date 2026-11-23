@@ -101,7 +101,7 @@ export const AdminJsonEditor: React.FC<AdminJsonEditorProps> = ({
           minHeight: height,
           whiteSpace: 'pre',
           fontFamily:
-            "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
+            "var(--panel-appearance-font-family-20e6974ba)",
         }}
       />
 

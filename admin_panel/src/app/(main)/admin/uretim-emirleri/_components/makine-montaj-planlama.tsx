@@ -357,7 +357,7 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
                     {/* Parça / Yarı Mamul: operasyon adı her zaman üretilen yarımamulü verir */}
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <div className="font-medium text-sm">{satir.operasyonAdi || satir.urunAd}</div>
-                      <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                      <Badge variant="secondary" className="h-5 px-1.5 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                         Stok: {formatMiktar(satir.urunStok)}
                       </Badge>
                     </div>

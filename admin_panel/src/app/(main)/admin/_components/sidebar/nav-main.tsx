@@ -76,7 +76,7 @@ const NavItemExpanded = ({
               {item.icon && <item.icon />}
               <span>{item.title}</span>
               {item.comingSoon && <IsComingSoon text={comingSoonText} />}
-              <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+              <ChevronRight className="ml-auto transition-transform duration-[var(--panel-appearance-duration-04c099054)] group-data-[state=open]/collapsible:rotate-90" />
             </SidebarMenuButton>
           ) : (
             <SidebarMenuButton
@@ -214,14 +214,14 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
               <SidebarMenuItem className="flex items-center gap-2">
                 <SidebarMenuButton
                   tooltip={t('admin.sidebar.quickCreate')}
-                  className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
+                  className="min-w-8 bg-primary text-primary-foreground duration-[var(--panel-appearance-duration-04c099054)] ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
                 >
                   <PlusCircleIcon />
                   <span>{t('admin.sidebar.quickCreate')}</span>
                 </SidebarMenuButton>
                 <Button
                   size="icon"
-                  className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
+                  className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-[var(--panel-appearance-opacity-5feceb66f)]"
                   variant="outline"
                 >
                   <MailIcon />
@@ -238,7 +238,7 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
           onOpenChange={(open) => setOpenGroups((before) => ({ ...before, [group.key]: open }))}>
         <SidebarGroup>
           {group.label && <CollapsibleTrigger asChild>
-            <button type="button" className="flex w-full items-center justify-between rounded-md border-l-[3px] border-primary/70 bg-sidebar-accent/60 px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-sidebar-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:hidden"
+            <button type="button" className="flex w-full items-center justify-between rounded-md border-l-[length:var(--panel-appearance-border-l-ac33ff910)] border-primary/70 bg-sidebar-accent/60 px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-sidebar-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:hidden"
               aria-label={`${group.label} bölümünü aç veya kapat`}>
               <span>{group.label}</span><ChevronDown className="size-4 transition-transform [[data-state=closed]>&]:-rotate-90" />
             </button>

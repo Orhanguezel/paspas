@@ -41,7 +41,7 @@ function LinkedDeals({ id }: { id: string }) {
 export default function CompanyWorkspace({ id, onBack }: { id: string; onBack: () => void }) {
   const { currentData: company, isFetching, isError, refetch } = useGetMusteriAdminQuery(id);
   return (
-    <section aria-label="Firma çalışma alanı" className="min-w-0 space-y-5 rounded-xl bg-muted/30 p-3 font-[Arial,sans-serif] sm:p-6">
+    <section aria-label="Firma çalışma alanı" className="min-w-0 space-y-5 rounded-xl bg-muted/30 p-3 font-[family-name:var(--panel-appearance-font-2af683de1)] sm:p-6">
       <Button variant="outline" className="min-h-11" onClick={onBack}><ArrowLeft className="size-4" /> Listeye dön</Button>
       {isFetching && !company && <p role="status">Firma yükleniyor…</p>}
       {isError && <p role="alert">Firma açılamadı. <Button variant="link" onClick={() => refetch()}>Yeniden dene</Button></p>}

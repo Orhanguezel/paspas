@@ -43,7 +43,7 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
         <span className="section-label justify-center">
           {safeStr(ui('ui_blog_home_sublabel', '')) || 'Blog'}
         </span>
-        <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[1.2] mb-5">
+        <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[var(--web-appearance-leading-77ac319bf)] mb-5">
           {title}
         </h2>
       </div>
@@ -78,7 +78,7 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
               return (
                 <article
                   key={safeStr(post.id) || href}
-                  className={`group bg-bg-card border border-border-light overflow-hidden transition-all duration-500 hover:border-border-hover reveal reveal-delay-${i + 1}`}
+                  className={`group bg-bg-card border border-border-light overflow-hidden transition-all duration-[var(--web-appearance-duration-c189a1108)] hover:border-border-hover reveal reveal-delay-${i + 1}`}
                 >
                   {/* Image */}
                   <div className="relative h-56 bg-bg-card-hover overflow-hidden">
@@ -88,7 +88,7 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
                         alt={imgAlt}
                         fill
                         sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                        className="object-cover transition-transform duration-[var(--web-appearance-duration-e622b321b)] group-hover:scale-[1.04]"
                         loading="lazy"
                       />
                     ) : (
@@ -103,19 +103,19 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
                   {/* Content */}
                   <div className="p-7">
                     {dateStr && (
-                      <p className="text-[0.7rem] tracking-[0.2em] uppercase text-text-muted mb-3">
+                      <p className="text-[length:var(--web-appearance-text-9e77a278d)] tracking-[var(--web-appearance-tracking-c1ecbe74d)] uppercase text-text-muted mb-3">
                         {dateStr}
                       </p>
                     )}
 
-                    <h2 className="font-serif text-xl font-light leading-[1.3] mb-3 text-text-primary group-hover:text-brand-primary transition-colors">
+                    <h2 className="font-serif text-xl font-light leading-[var(--web-appearance-leading-9c193c604)] mb-3 text-text-primary group-hover:text-brand-primary transition-colors">
                       <Link href={href} className="no-underline">
                         {titleText}
                       </Link>
                     </h2>
 
                     {summaryText && (
-                      <p className="text-[0.9rem] text-text-secondary font-light leading-[1.7] mb-5">
+                      <p className="text-[length:var(--web-appearance-text-2e3bfe4f5)] text-text-secondary font-light leading-[var(--web-appearance-leading-8f6522300)] mb-5">
                         {summaryText}
                       </p>
                     )}
@@ -123,7 +123,7 @@ export default function BlogHomeSection({ locale: explicitLocale }: { locale?: s
                     <div className="pt-4 border-t border-border-light">
                       <Link
                         href={href}
-                        className="text-[0.78rem] tracking-[0.15em] uppercase text-brand-primary hover:text-brand-hover transition-colors inline-flex items-center gap-2 no-underline"
+                        className="text-[length:var(--web-appearance-text-54a01a1e9)] tracking-[var(--web-appearance-tracking-66d411962)] uppercase text-brand-primary hover:text-brand-hover transition-colors inline-flex items-center gap-2 no-underline"
                       >
                         {readMore}
                         <span className="sr-only">: {titleText}</span>

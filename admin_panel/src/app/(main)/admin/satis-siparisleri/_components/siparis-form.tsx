@@ -531,11 +531,11 @@ function MusteriCombobox({ musteriler, value, onChange, placeholder, disabled, e
         <Button
           type="button"
           variant="outline"
-          className={`h-9 w-full justify-between text-sm font-normal ${error ? "border-destructive ring-1 ring-destructive" : ""}`}
+          className={`h-9 w-full justify-between text-sm font-normal ${error ? "border-destructive ring-[length:var(--panel-appearance-ring-93e20626b)] ring-destructive" : ""}`}
           disabled={disabled}
         >
           <span className="truncate">{selected ? selected.ad : placeholder}</span>
-          <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-50" />
+          <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-[var(--panel-appearance-opacity-d2cbad71f)]" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
@@ -550,7 +550,7 @@ function MusteriCombobox({ musteriler, value, onChange, placeholder, disabled, e
                   value={m.ad}
                   onSelect={() => { onChange(m.id); setOpen(false); }}
                 >
-                  <Check className={`mr-2 size-4 ${value === m.id ? "opacity-100" : "opacity-0"}`} />
+                  <Check className={`mr-2 size-4 ${value === m.id ? "opacity-[var(--panel-appearance-opacity-6b86b273f)]" : "opacity-[var(--panel-appearance-opacity-5feceb66f)]"}`} />
                   {m.ad}
                 </CommandItem>
               ))}
@@ -583,11 +583,11 @@ function UrunCombobox({ urunler, value, onChange, placeholder, disabled, error }
         <Button
           type="button"
           variant="outline"
-          className={`h-8 w-full justify-between text-sm font-normal ${error ? "border-destructive ring-1 ring-destructive" : ""}`}
+          className={`h-8 w-full justify-between text-sm font-normal ${error ? "border-destructive ring-[length:var(--panel-appearance-ring-93e20626b)] ring-destructive" : ""}`}
           disabled={disabled}
         >
           <span className="truncate">{selected ? `${selected.kod} — ${selected.ad}` : placeholder}</span>
-          <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-50" />
+          <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-[var(--panel-appearance-opacity-d2cbad71f)]" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
@@ -602,7 +602,7 @@ function UrunCombobox({ urunler, value, onChange, placeholder, disabled, error }
                   value={`${u.kod} ${u.ad}`}
                   onSelect={() => { onChange(u.id); setOpen(false); }}
                 >
-                  <Check className={`mr-2 size-4 ${value === u.id ? "opacity-100" : "opacity-0"}`} />
+                  <Check className={`mr-2 size-4 ${value === u.id ? "opacity-[var(--panel-appearance-opacity-6b86b273f)]" : "opacity-[var(--panel-appearance-opacity-5feceb66f)]"}`} />
                   {u.kod} — {u.ad}
                 </CommandItem>
               ))}

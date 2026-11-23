@@ -84,7 +84,7 @@ export default function TrendPaneli({ gunSayisi, onGunSayisiChange, data, isLoad
                   yAxisId="left"
                   type="monotone"
                   dataKey="Uretim"
-                  stroke="hsl(var(--primary))"
+                  stroke="var(--panel-appearance-stroke-8f584a861)"
                   strokeWidth={2}
                   dot={{ r: 3 }}
                 />
@@ -92,7 +92,7 @@ export default function TrendPaneli({ gunSayisi, onGunSayisiChange, data, isLoad
                   yAxisId="left"
                   type="monotone"
                   dataKey="Duruş_Dk"
-                  stroke="#f59e0b"
+                  stroke="var(--panel-appearance-stroke-251a7b850)"
                   strokeWidth={2}
                   dot={{ r: 3 }}
                 />
@@ -100,7 +100,7 @@ export default function TrendPaneli({ gunSayisi, onGunSayisiChange, data, isLoad
                   yAxisId="right"
                   type="monotone"
                   dataKey="OEE"
-                  stroke="#10b981"
+                  stroke="var(--panel-appearance-stroke-115e018f6)"
                   strokeWidth={2}
                   dot={{ r: 3 }}
                 />

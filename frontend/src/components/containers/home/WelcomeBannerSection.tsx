@@ -42,7 +42,7 @@ export default function WelcomeBannerSection({ locale: explicitLocale }: { local
           
           {/* Left Content */}
           <div className="flex flex-col items-start text-left reveal">
-            <h2 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.1] tracking-[0.1em] text-[var(--gm-text)] mb-6">
+            <h2 className="font-display text-[clamp(2.5rem,5vw,4.5rem)] leading-[var(--web-appearance-leading-b05e24476)] tracking-[var(--web-appearance-tracking-3f7d88386)] text-[var(--gm-text)] mb-6">
               {copy.title}
             </h2>
             <p 

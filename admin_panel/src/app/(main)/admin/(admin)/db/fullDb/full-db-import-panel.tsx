@@ -174,7 +174,7 @@ export const FullDbImportPanel: React.FC = () => {
         </div>
 
         {busy && (
-          <Badge variant="secondary" className="animate-pulse gap-1.5 h-6 text-[10px] font-normal">
+          <Badge variant="secondary" className="animate-pulse gap-1.5 h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] font-normal">
             <Loader2 className="size-3 animate-spin" />
             {t('processing')}
           </Badge>
@@ -363,13 +363,13 @@ export const FullDbImportPanel: React.FC = () => {
                     disabled={busy}
                   />
                   {file && (
-                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground animate-in fade-in slide-in-from-top-1">
+                    <div className="flex items-center gap-2 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground animate-in fade-in slide-in-from-top-1">
                       <FileText className="size-3" />
                       {t('file.selected')} <code className="text-primary font-bold">{file.name}</code>
                     </div>
                   )}
-                  <p className="text-[10px] text-muted-foreground/70 italic">
-                    <strong className="font-bold opacity-100 mr-1">{t('admin.common.note')}:</strong>
+                  <p className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground/70 italic">
+                    <strong className="font-bold opacity-[var(--panel-appearance-opacity-6b86b273f)] mr-1">{t('admin.common.note')}:</strong>
                     {t('file.note')}
                   </p>
                 </div>

@@ -1,5 +1,7 @@
 'use client';
 
+import { AppearanceFields } from '@/lib/panel-theme/appearance-fields';
+import { webAppearanceDefaults, type Appearance } from '@panel-theme/appearance';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -512,7 +514,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
               <TabsTrigger
                 key={item.key}
                 value={item.key}
-                className={`h-auto min-h-20 flex-col gap-2 rounded-xl border px-3 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md data-[state=active]:ring-2 data-[state=active]:ring-primary/30 data-[state=active]:shadow-md ${item.tone}`}
+                className={`h-auto min-h-20 flex-col gap-2 rounded-xl border px-3 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md data-[state=active]:ring-[length:var(--panel-appearance-ring-747614001)] data-[state=active]:ring-primary/30 data-[state=active]:shadow-md ${item.tone}`}
               >
                 <span className="flex size-9 items-center justify-center rounded-lg bg-white/80 shadow-sm">
                   <Icon className="size-5" />
@@ -551,7 +553,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
                 key={`${languageId}-${previewNonce}`}
                 src={`${PROMATS_WEB_BASE}/${languageId === 2 ? 'en' : 'tr'}`}
                 title="Promats web önizleme"
-                className="h-105 w-full border-0 bg-white sm:h-140"
+                className="h-105 w-full border-[length:var(--panel-appearance-border-33a3c91b4)] bg-white sm:h-140"
                 loading="lazy"
               />
             </CardContent>
@@ -687,7 +689,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
                 <div className="p-6">
                   <h3 className="text-2xl font-bold" style={{ color: String((themeConfig.colors as Row | undefined)?.textStrong ?? '#000'), fontFamily: String((themeConfig.typography as Row | undefined)?.fontHeading ?? 'sans-serif') }}>Araca özel paspas sistemleri</h3>
                   <p className="mt-2 text-sm">Seçtiğiniz renk ve yazı tiplerinin örnek görünümü.</p>
-                  <button type="button" className="mt-4 rounded-md px-4 py-2 text-sm font-semibold" style={{ background: String((themeConfig.colors as Row | undefined)?.primary ?? '#ffa001'), color: '#fff' }}>Ürünleri incele</button>
+                  <button type="button" className="mt-4 rounded-md px-4 py-2 text-sm font-semibold" style={{ background: String((themeConfig.colors as Row | undefined)?.primary ?? '#ffa001'), color: "var(--panel-appearance-color-e08de7138)" }}>Ürünleri incele</button>
                 </div>
               </div>
             </section>
@@ -698,6 +700,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
                 <Textarea className="min-h-80 font-mono text-xs" value={themeJson} onChange={(event) => setThemeJson(event.target.value)} />
               </div>
             </details>
+            <AppearanceFields defaults={webAppearanceDefaults} values={(themeConfig.appearance ?? {}) as Appearance} onChange={(value) => updateThemeRoot('appearance', value)} />
             <div className="flex justify-end"><Button onClick={() => void saveTheme()}><Save className="mr-2 size-4" /> Temayı kaydet</Button></div>
           </CardContent>
         </Card>
@@ -736,9 +739,9 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
                     {summary && <p className="mt-2 line-clamp-2 text-muted-foreground text-sm">{summary}</p>}
                   </div>
                   {!['settings', 'texts', 'page-content'].includes(tab) && (
-                    <div className={`flex size-14 shrink-0 flex-col items-center justify-center rounded-full border-2 ${seoTone(score)}`}>
+                    <div className={`flex size-14 shrink-0 flex-col items-center justify-center rounded-full border-[length:var(--panel-appearance-border-747614001)] ${seoTone(score)}`}>
                       <strong className="text-base leading-none">{score}</strong>
-                      <span className="mt-0.5 text-[9px] uppercase">SEO</span>
+                      <span className="mt-0.5 text-[length:var(--panel-appearance-text-12a8299a9)] uppercase">SEO</span>
                     </div>
                   )}
                 </div>
@@ -805,9 +808,9 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
                     <div className="font-medium">SEO içerik puanı</div>
                     <p className="text-muted-foreground text-xs">Başlık, açıklama, slug ve görsel bütünlüğüne göre hesaplanır.</p>
                   </div>
-                  <div className={`flex size-16 flex-col items-center justify-center rounded-full border-2 ${seoTone(seoScore(tab, editor.body))}`}>
+                  <div className={`flex size-16 flex-col items-center justify-center rounded-full border-[length:var(--panel-appearance-border-747614001)] ${seoTone(seoScore(tab, editor.body))}`}>
                     <strong className="text-xl leading-none">{seoScore(tab, editor.body)}</strong>
-                    <span className="text-[9px] uppercase">SEO</span>
+                    <span className="text-[length:var(--panel-appearance-text-12a8299a9)] uppercase">SEO</span>
                   </div>
                 </div>
               )}

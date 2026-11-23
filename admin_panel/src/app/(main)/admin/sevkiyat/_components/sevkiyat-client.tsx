@@ -326,7 +326,7 @@ function GroupSection({ title, count, children, defaultOpen = false }: {
       >
         {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
         <span className="truncate">{title}</span>
-        <Badge variant="secondary" className="ml-auto text-[10px]">{count}</Badge>
+        <Badge variant="secondary" className="ml-auto text-[length:var(--panel-appearance-text-38cb6b4a2)]">{count}</Badge>
       </button>
       {open && <div className="border-t">{children}</div>}
     </div>
@@ -381,7 +381,7 @@ function FlatTable({ items, onSevkEt, compact }: {
                 <TableCell>
                   {row.acikSevkEmriMiktar > 0 ? (
                     <div className="flex flex-col items-end gap-1">
-                      <Badge variant="secondary" className="h-6 whitespace-nowrap text-[10px]">
+                      <Badge variant="secondary" className="h-6 whitespace-nowrap text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                         {t('admin.erp.sevkiyat.actions.sevkEmriVar')}
                       </Badge>
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onSevkEt(row)}>
@@ -443,7 +443,7 @@ function UrunGrupTable({ items, onSevkEt }: {
               <TableCell>
                 {row.acikSevkEmriMiktar > 0 ? (
                   <div className="flex flex-col items-end gap-1">
-                    <Badge variant="secondary" className="h-6 whitespace-nowrap text-[10px]">
+                    <Badge variant="secondary" className="h-6 whitespace-nowrap text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                       {t('admin.erp.sevkiyat.actions.sevkEmriVar')}
                     </Badge>
                     <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onSevkEt(row)}>
@@ -868,7 +868,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       {row.otomatikOlusturuldu && (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                           Otomatik
                         </Badge>
                       )}
@@ -960,11 +960,11 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                   <TableCell>
                     <div className="flex flex-col items-start gap-1">
                       {row.otomatikOlusturuldu && (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                           Otomatik
                         </Badge>
                       )}
-                      <Badge variant={SEVK_DURUM_BADGE[row.durum] ?? 'outline'} className="text-[10px]">
+                      <Badge variant={SEVK_DURUM_BADGE[row.durum] ?? 'outline'} className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                         {SEVK_DURUM_LABELS[row.durum] ?? row.durum}
                       </Badge>
                     </div>
@@ -976,7 +976,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-6 text-[10px] px-2"
+                            className="h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] px-2"
                             onClick={() => handleDurumChange(row.id, 'onaylandi')}
                             disabled={updateState.isLoading}
                           >
@@ -985,7 +985,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-6 text-[10px] px-1 text-destructive hover:text-destructive"
+                            className="h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] px-1 text-destructive hover:text-destructive"
                             onClick={() => handleDurumChange(row.id, 'iptal')}
                             disabled={updateState.isLoading}
                           >
@@ -994,7 +994,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                         </>
                       )}
                       {row.durum === 'bekliyor' && !isAdmin && (
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">
                           {t('admin.erp.sevkiyat.messages.adminOnayiBekleniyor')}
                         </span>
                       )}
@@ -1002,7 +1002,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                         <>
                           <Button
                             size="sm"
-                            className="h-6 text-[10px] px-2"
+                            className="h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] px-2"
                             onClick={() => setPhysicalShipTarget(row)}
                             disabled={updateState.isLoading}
                           >
@@ -1011,7 +1011,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-6 text-[10px] px-1 text-destructive hover:text-destructive"
+                            className="h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] px-1 text-destructive hover:text-destructive"
                             onClick={() => handleDurumChange(row.id, 'iptal')}
                             disabled={updateState.isLoading}
                           >
@@ -1020,7 +1020,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                         </>
                       )}
                       {row.durum === 'onaylandi' && !canShipPhysically && (
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">
                           {t('admin.erp.sevkiyat.messages.fizikselSevkBekliyor')}
                         </span>
                       )}
@@ -1028,7 +1028,7 @@ function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?:
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-6 text-[10px] px-2"
+                          className="h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] px-2"
                           onClick={() => setEditTarget(row)}
                           disabled={updateState.isLoading}
                         >

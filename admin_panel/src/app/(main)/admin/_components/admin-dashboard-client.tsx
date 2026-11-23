@@ -208,7 +208,7 @@ function UretimWidget() {
                 <TableRow key={h.id} className="text-xs">
                   <TableCell className="text-muted-foreground">{fmtDate(h.baslangic)}</TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="text-[10px]">{shiftLabel(h.vardiyaTipi as ShiftFilter)}</Badge>
+                    <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">{shiftLabel(h.vardiyaTipi as ShiftFilter)}</Badge>
                   </TableCell>
                   <TableCell className="font-medium">{h.urunAd ?? h.urunKod ?? '—'}</TableCell>
                   <TableCell className="text-right tabular-nums font-medium text-emerald-700">
@@ -274,7 +274,7 @@ function SevkiyatWidget() {
                   <TableCell className="text-muted-foreground truncate max-w-30">{s.urunAd ?? s.urunKod ?? '—'}</TableCell>
                   <TableCell className="text-right tabular-nums">{s.miktar.toLocaleString('tr-TR')} {s.birim}</TableCell>
                   <TableCell>
-                    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium ${SEVK_DURUM_BADGE.sevk_edildi}`}>
+                    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[length:var(--panel-appearance-text-38cb6b4a2)] font-medium ${SEVK_DURUM_BADGE.sevk_edildi}`}>
                       {SEVK_DURUM_LABELS.sevk_edildi}
                     </span>
                   </TableCell>
@@ -348,7 +348,7 @@ function MalKabulWidget() {
                   <TableCell>
                     <Badge
                       variant={k.kaliteDurumu === 'kabul' ? 'outline' : k.kaliteDurumu === 'red' ? 'destructive' : 'secondary'}
-                      className="text-[10px]"
+                      className="text-[length:var(--panel-appearance-text-38cb6b4a2)]"
                     >
                       {k.kaliteDurumu === 'kabul' ? 'Kabul' : k.kaliteDurumu === 'red' ? 'Red' : 'Koşullu'}
                     </Badge>
@@ -476,20 +476,20 @@ function MakineDurumlariWidget() {
                       <span className="font-medium">{g.makineAd}</span>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant} className="text-[10px]">{status}</Badge>
+                      <Badge variant={statusVariant} className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">{status}</Badge>
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {g.items.length > 0 ? (
-                        <Badge variant="outline" className="text-[10px]">{g.items.length}</Badge>
+                        <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">{g.items.length}</Badge>
                       ) : (
                         <span className="text-muted-foreground">—</span>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      <span className={`inline-flex rounded border px-1.5 py-0.5 text-[10px] font-medium ${planBadgeClass(planDays)}`}>
+                      <span className={`inline-flex rounded border px-1.5 py-0.5 text-[length:var(--panel-appearance-text-38cb6b4a2)] font-medium ${planBadgeClass(planDays)}`}>
                         {lastItem ? `${planDays} gün` : '0 gün'}
                       </span>
-                      <div className="mt-0.5 text-[10px] text-muted-foreground">{lastItem ? fmtDateTime(lastItem.bitisTarihi) : '—'}</div>
+                      <div className="mt-0.5 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">{lastItem ? fmtDateTime(lastItem.bitisTarihi) : '—'}</div>
                     </TableCell>
                   </TableRow>
                 );

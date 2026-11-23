@@ -43,8 +43,8 @@ const PrivacyNoticePageContent: React.FC = () => {
     <section className="bg-bg-primary relative min-h-[60vh] py-20 lg:py-32">
       {/* Background Decor */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute -top-20 -right-20 w-96 h-96 bg-bg-card-hover rounded-full mix-blend-multiply filter blur-3xl opacity-50" />
-        <div className="absolute top-40 -left-20 w-72 h-72 bg-rose-50 rounded-full mix-blend-multiply filter blur-3xl opacity-50" />
+        <div className="absolute -top-20 -right-20 w-96 h-96 bg-bg-card-hover rounded-full mix-blend-multiply filter blur-3xl opacity-[var(--web-appearance-opacity-d2cbad71f)]" />
+        <div className="absolute top-40 -left-20 w-72 h-72 bg-rose-50 rounded-full mix-blend-multiply filter blur-3xl opacity-[var(--web-appearance-opacity-d2cbad71f)]" />
       </div>
 
       <div className="container mx-auto px-4 relative z-10">

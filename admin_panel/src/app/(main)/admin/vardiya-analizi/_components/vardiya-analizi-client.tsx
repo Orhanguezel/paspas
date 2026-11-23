@@ -894,7 +894,7 @@ function VardiyaYoneticiGorunumu({
                                   <div className="flex flex-wrap items-center gap-1">
                                     <span>{row.operasyonAdi ?? "—"}</span>
                                     {row.montaj && (
-                                      <Badge variant="secondary" className="text-[10px]">
+                                      <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                                         Montaj
                                       </Badge>
                                     )}
@@ -1181,7 +1181,7 @@ function KalipCard({ k }: { k: KalipRollup }) {
           </div>
           <div className="flex flex-wrap gap-1">
             {k.makineler.map((ad) => (
-              <Badge key={ad} variant="secondary" className="text-[10px]">
+              <Badge key={ad} variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 {ad}
               </Badge>
             ))}
@@ -1193,12 +1193,12 @@ function KalipCard({ k }: { k: KalipRollup }) {
             <div className="text-muted-foreground">Ürün ({k.urunSayisi})</div>
             <ul className="space-y-0.5">
               {k.urunler.slice(0, 5).map((u) => (
-                <li key={u} className="truncate text-[11px]">
+                <li key={u} className="truncate text-[length:var(--panel-appearance-text-6d3b65a0d)]">
                   • {u}
                 </li>
               ))}
               {k.urunler.length > 5 && (
-                <li className="text-muted-foreground text-[10px]">
+                <li className="text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                   +{k.urunler.length - 5} diğer ürün
                 </li>
               )}
@@ -1277,7 +1277,7 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
               </span>
             </div>
             {m.ortCevrimSaniye && (
-              <p className="text-muted-foreground text-[10px]">
+              <p className="text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 Ortalama çevrim: {m.ortCevrimSaniye}sn
               </p>
             )}
@@ -1298,7 +1298,7 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
                 <Badge
                   key={`${op.operasyonId ?? op.operasyonAdi}-${op.kalipId ?? "kalipsiz"}`}
                   variant="secondary"
-                  className="max-w-full text-[10px]"
+                  className="max-w-full text-[length:var(--panel-appearance-text-38cb6b4a2)]"
                 >
                   <span className="truncate">
                     {op.operasyonAdi} · {op.miktar.toLocaleString("tr-TR")}
@@ -1307,7 +1307,7 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
                 </Badge>
               ))}
               {m.operasyonKirilimi.length > 4 && (
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                   +{m.operasyonKirilimi.length - 4}
                 </Badge>
               )}
@@ -1339,19 +1339,19 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
         {(m.arizaSayisi > 0 || m.kalipDegisimSayisi > 0 || m.bakimDk > 0) && (
           <div className="flex flex-wrap gap-1 text-xs">
             {m.arizaSayisi > 0 && (
-              <Badge variant="destructive" className="text-[10px]">
+              <Badge variant="destructive" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 <AlertTriangle className="mr-1 size-3" />
                 {m.arizaSayisi}× Arıza ({formatDk(m.arizaDk)})
               </Badge>
             )}
             {m.kalipDegisimSayisi > 0 && (
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 <Wrench className="mr-1 size-3" />
                 {m.kalipDegisimSayisi}× Kalıp ({formatDk(m.kalipDegisimDk)})
               </Badge>
             )}
             {m.bakimDk > 0 && (
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 Bakım ({formatDk(m.bakimDk)})
               </Badge>
             )}
@@ -1468,19 +1468,19 @@ function VardiyaCard({ v, onOpenDetay }: { v: VardiyaAnalizItem; onOpenDetay: ()
           v.duruslar.bakimSayisi > 0) && (
           <div className="flex flex-wrap gap-1 text-xs">
             {v.duruslar.arizaSayisi > 0 && (
-              <Badge variant="destructive" className="text-[10px]">
+              <Badge variant="destructive" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 <AlertTriangle className="mr-1 size-3" />
                 {v.duruslar.arizaSayisi}× Arıza ({formatDk(v.duruslar.arizaDk)})
               </Badge>
             )}
             {v.duruslar.kalipDegisimSayisi > 0 && (
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 <Wrench className="mr-1 size-3" />
                 {v.duruslar.kalipDegisimSayisi}× Kalıp ({formatDk(v.duruslar.kalipDegisimDk)})
               </Badge>
             )}
             {v.duruslar.bakimSayisi > 0 && (
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 {v.duruslar.bakimSayisi}× Bakım ({formatDk(v.duruslar.bakimDk)})
               </Badge>
             )}

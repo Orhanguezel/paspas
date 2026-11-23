@@ -62,7 +62,7 @@ export default function PromatsProductCarousel({ locale, products, excludeId, se
     <div ref={containerRef} className="row" data-aos="fade-up" data-aos-delay="100">
       <button
         type="button"
-        className="small-left border-0 bg-transparent p-0"
+        className="small-left border-[length:var(--web-appearance-border-33a3c91b4)] bg-transparent p-0"
         aria-label={locale === 'en' ? 'Previous product' : 'Önceki ürün'}
         onClick={() => swiperRef.current?.slidePrev()}
       >
@@ -70,7 +70,7 @@ export default function PromatsProductCarousel({ locale, products, excludeId, se
       </button>
       <button
         type="button"
-        className="small-right border-0 bg-transparent p-0"
+        className="small-right border-[length:var(--web-appearance-border-33a3c91b4)] bg-transparent p-0"
         aria-label={locale === 'en' ? 'Next product' : 'Sonraki ürün'}
         onClick={() => swiperRef.current?.slideNext()}
       >

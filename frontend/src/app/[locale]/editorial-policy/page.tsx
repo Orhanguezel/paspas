@@ -55,11 +55,11 @@ export default async function EditorialPolicyPage({ params }: Props) {
       />
 
       <div className="mx-auto max-w-4xl">
-        <Link href={`/${locale}/about`} className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gm-gold)]">
+        <Link href={`/${locale}/about`} className="text-xs font-bold uppercase tracking-[var(--web-appearance-tracking-c1ecbe74d)] text-[var(--gm-gold)]">
           {copy.back}
         </Link>
         <section data-speakable className="mt-8 rounded-2xl border border-[var(--gm-border-soft)] bg-[var(--gm-surface)]/60 p-6 md:p-10">
-          <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[var(--gm-gold-dim)]">{app}</p>
+          <p className="text-[length:var(--web-appearance-text-38cb6b4a2)] font-bold uppercase tracking-[var(--web-appearance-tracking-beb123ea1)] text-[var(--gm-gold-dim)]">{app}</p>
           <h1 className="mt-3 text-3xl font-semibold leading-tight md:text-5xl">{copy.title}</h1>
           <p className="mt-6 text-lg leading-relaxed text-[var(--gm-text-dim)]">{copy.description}</p>
         </section>
@@ -80,7 +80,7 @@ export default async function EditorialPolicyPage({ params }: Props) {
         </div>
 
         <section className="mt-10 rounded-2xl border border-[var(--gm-border-soft)] bg-[var(--gm-surface)]/45 p-6 md:p-8">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gm-gold)]">{copy.authorRoleTitle}</p>
+          <p className="text-xs font-bold uppercase tracking-[var(--web-appearance-tracking-c1ecbe74d)] text-[var(--gm-gold)]">{copy.authorRoleTitle}</p>
           <h2 className="mt-2 text-2xl font-semibold">{editorialName}</h2>
           <p className="mt-4 leading-relaxed text-[var(--gm-text-dim)]">{copy.description}</p>
           <p className="mt-4 text-sm text-[var(--gm-muted)]">{copy.credentialsNote}</p>

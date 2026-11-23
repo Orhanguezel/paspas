@@ -3,9 +3,9 @@
   cursor: pointer;
   text-decoration: none; }
   .colorlib-nav-toggle.active i::before, .colorlib-nav-toggle.active i::after {
-    background: #000; }
+    background: var(--web-appearance-background-81ef715e3); }
   .colorlib-nav-toggle.dark.active i::before, .colorlib-nav-toggle.dark.active i::after {
-    background: #000; }
+    background: var(--web-appearance-background-81ef715e3); }
   .colorlib-nav-toggle:hover, .colorlib-nav-toggle:focus, .colorlib-nav-toggle:active {
     outline: none;
     border-bottom: none !important; }
@@ -14,29 +14,29 @@
     display: inline-block;
     width: 20px;
     height: 2px;
-    color: #000;
+    color: var(--web-appearance-color-81ef715e3);
     font: bold 14px/.4 Helvetica;
     text-transform: uppercase;
     text-indent: -55px;
-    background: #fff;
+    background: var(--web-appearance-background-e08de7138);
     -webkit-transition: all .2s ease-out;
     -o-transition: all .2s ease-out;
-    transition: all .2s ease-out; }
+    transition: var(--web-appearance-transition-7db98042a); }
     .menu-show .colorlib-nav-toggle i {
-      background: #fff;
-      color: #fff; }
+      background: var(--web-appearance-background-e08de7138);
+      color: var(--web-appearance-color-e08de7138); }
     .colorlib-nav-toggle i::before, .colorlib-nav-toggle i::after {
       content: '';
       width: 30px;
       height: 2px;
-      background: #fff;
+      background: var(--web-appearance-background-e08de7138);
       position: absolute;
       left: 0;
       -webkit-transition: 0.2s;
       -o-transition: 0.2s;
-      transition: 0.2s; }
+      transition: var(--web-appearance-transition-ac0c05302); }
       .menu-show .colorlib-nav-toggle i::before, .menu-show .colorlib-nav-toggle i::after {
-        background: #fff; }
+        background: var(--web-appearance-background-e08de7138); }
       @media (prefers-reduced-motion: reduce) {
         .colorlib-nav-toggle i::before, .colorlib-nav-toggle i::after {
           -webkit-transition: none;
@@ -44,16 +44,16 @@
           transition: none; } }
   .colorlib-nav-toggle.dark i {
     position: relative;
-    color: #fff;
-    background: #fff;
+    color: var(--web-appearance-color-e08de7138);
+    background: var(--web-appearance-background-e08de7138);
     -webkit-transition: all .2s ease-out;
     -o-transition: all .2s ease-out;
-    transition: all .2s ease-out; }
+    transition: var(--web-appearance-transition-7db98042a); }
     .colorlib-nav-toggle.dark i::before, .colorlib-nav-toggle.dark i::after {
-      background: #fff;
+      background: var(--web-appearance-background-e08de7138);
       -webkit-transition: 0.2s;
       -o-transition: 0.2s;
-      transition: 0.2s; }
+      transition: var(--web-appearance-transition-ac0c05302); }
       @media (prefers-reduced-motion: reduce) {
         .colorlib-nav-toggle.dark i::before, .colorlib-nav-toggle.dark i::after {
           -webkit-transition: none;
@@ -81,7 +81,7 @@
   -moz-transform: rotateZ(45deg);
   -ms-transform: rotateZ(45deg);
   -o-transform: rotateZ(45deg);
-  transform: rotateZ(45deg); }
+  transform: var(--web-appearance-transform-cf5f864c2); }
 
 .colorlib-nav-toggle.active i::after {
   bottom: 0;
@@ -89,7 +89,7 @@
   -moz-transform: rotateZ(-45deg);
   -ms-transform: rotateZ(-45deg);
   -o-transform: rotateZ(-45deg);
-  transform: rotateZ(-45deg); }
+  transform: var(--web-appearance-transform-5d3d560d2); }
 
 .colorlib-nav-toggle {
   float: right;
@@ -112,7 +112,7 @@
   padding: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.99);
+  background: var(--web-appearance-background-34f0ad7fe);
   z-index: 1002;
   text-align: center;
   visibility: hidden;
@@ -121,12 +121,12 @@
   -moz-transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   -ms-transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   -o-transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: var(--web-appearance-transition-dcc007a8f);
   -webkit-transform: scale(0.1);
   -moz-transform: scale(0);
   -ms-transform: scale(0);
   -o-transform: scale(0);
-  transform: scale(0);
+  transform: var(--web-appearance-transform-87de9ceec);
   overflow-y: auto; }
 #colorlib-main-nav .colorlib-table {
     display: table;
@@ -147,7 +147,7 @@
         bottom: 0;
         right: 0;
         content: '';
-        background: rgba(0, 0, 0, 0.3); }
+        background: var(--web-appearance-background-898052daf); }
     #colorlib-main-nav .colorlib-table .colorlib-table-cell {
       display: table-cell;
       vertical-align: middle; }
@@ -164,7 +164,7 @@
     opacity: 0;
     -webkit-transition: 0.3s;
     -o-transition: 0.3s;
-    transition: 0.3s; }
+    transition: var(--web-appearance-transition-76bdf630c); }
     @media (prefers-reduced-motion: reduce) {
       #colorlib-main-nav .colorlib-nav-toggle {
         -webkit-transition: none;
@@ -184,7 +184,7 @@
       content: '';
       width: 40px;
       height: 2px;
-      background: #fff;
+      background: var(--web-appearance-background-e08de7138);
       position: absolute;
       left: 0; }
   .menu-show #colorlib-main-nav {
@@ -194,24 +194,24 @@
     -moz-transform: scale(1);
     -ms-transform: scale(1);
     -o-transform: scale(1);
-    transform: scale(1); }
+    transform: var(--web-appearance-transform-4c34d3810); }
   #colorlib-main-nav .logo {
-	  font-size: 40px;
-    color: #fff;
+	  font-size: var(--web-appearance-font-size-1db64320c);
+    color: var(--web-appearance-color-e08de7138);
     text-transform: uppercase;
-    letter-spacing: 2px;
-    font-weight: 700;
+    letter-spacing: var(--web-appearance-letter-spacing-747614001);
+    font-weight: var(--web-appearance-font-weight-99ee50221);
     position: relative;
     display: inline-block;
     margin-bottom: 0;
-    line-height: 1.5;
-    font-family: "Poppins", Arial, sans-serif; }
+    line-height: var(--web-appearance-line-height-9f29a1304);
+    font-family: var(--web-appearance-font-family-db3b777f4); }
     #colorlib-main-nav .logo span {
-      font-size: 14px;
+      font-size: var(--web-appearance-font-size-09f97395c);
       display: block;
-      font-weight: 300;
-      color: rgba(255, 255, 255, 0.8);
-      letter-spacing: 8px; }
+      font-weight: var(--web-appearance-font-weight-983bd614b);
+      color: var(--web-appearance-color-9fdbe6f39);
+      letter-spacing: var(--web-appearance-letter-spacing-eb4ebe481); }
   #colorlib-main-nav ul {
     padding: 0;
     margin: 0;
@@ -223,25 +223,25 @@
       padding: 0;
       margin: 0;
       list-style: none;
-      font-weight: 600;
-      font-size: 14px;
-      letter-spacing: 5px;
+      font-weight: var(--web-appearance-font-weight-284b7e6d7);
+      font-size: var(--web-appearance-font-size-09f97395c);
+      letter-spacing: var(--web-appearance-letter-spacing-3772b3a11);
       text-transform: uppercase; }
       #colorlib-main-nav ul li a {
         display: block;
-        color: white;
+        color: var(--web-appearance-color-018fa96a4);
         padding: 5px 0; }
         #colorlib-main-nav ul li a span {
-          color: white;
+          color: var(--web-appearance-color-018fa96a4);
           position: relative;
           padding: 0 10px; }
           #colorlib-main-nav ul li a span small {
             position: absolute;
             bottom: 7px;
             left: -30px;
-            font-size: 16px;
-            color: rgba(255, 255, 255, 0.3);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.3); }
+            font-size: var(--web-appearance-font-size-67931646d);
+            color: var(--web-appearance-color-81123f39c);
+            border-bottom: var(--web-appearance-border-bottom-79753b7d9); }
         #colorlib-main-nav ul li a:hover, #colorlib-main-nav ul li a:active, #colorlib-main-nav ul li a:focus {
           outline: none;
           text-decoration: none; }
@@ -251,14 +251,14 @@
             -moz-transform: scaleX(1);
             -ms-transform: scaleX(1);
             -o-transform: scaleX(1);
-            transform: scaleX(1); }
+            transform: var(--web-appearance-transform-cad1d4642); }
       #colorlib-main-nav ul li.active a span {
-        color: #f8b500; }
+        color: var(--web-appearance-color-fbb6211e7); }
         #colorlib-main-nav ul li.active a span:before {
-          background: #fec771;
+          background: var(--web-appearance-background-ee167c8d1);
           visibility: visible;
           -webkit-transform: scaleX(1);
           -moz-transform: scaleX(1);
           -ms-transform: scaleX(1);
           -o-transform: scaleX(1);
-          transform: scaleX(1); }
+          transform: var(--web-appearance-transform-cad1d4642); }

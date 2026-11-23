@@ -205,7 +205,7 @@ export default function CreateMalKabulSheet({ open, onClose }: Props) {
                           <span className="font-mono">{s.siparisNo}</span>
                           <span className="ml-2 text-muted-foreground">—</span>
                           <span className="ml-2">{s.tedarikciAd ?? '—'}</span>
-                          <Badge variant={SATIN_ALMA_DURUM_BADGE[s.durum]} className="ml-2 text-[10px]">
+                          <Badge variant={SATIN_ALMA_DURUM_BADGE[s.durum]} className="ml-2 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                             {SATIN_ALMA_DURUM_LABELS[s.durum]}
                           </Badge>
                         </SelectItem>

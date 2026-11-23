@@ -199,7 +199,7 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
                     <Label htmlFor={field.key} className="font-medium text-xs uppercase tracking-wide">
                       {field.label}
                     </Label>
-                    <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                    <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                       {field.key}
                     </code>
                   </div>

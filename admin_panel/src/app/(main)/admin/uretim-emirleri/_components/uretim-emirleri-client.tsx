@@ -377,7 +377,7 @@ function UretimOlusturGrid({
                     <TableCell className="text-xs">{row.musteriAd}</TableCell>
                     <TableCell>
                       <div className="text-xs font-medium">{row.urunAd}</div>
-                      <div className="font-mono text-muted-foreground text-[10px]">{row.urunKod}</div>
+                      <div className="font-mono text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">{row.urunKod}</div>
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{row.miktar.toLocaleString("tr-TR")}</TableCell>
                     <TableCell className="text-right tabular-nums">
@@ -565,13 +565,13 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-slate-900">{op.operasyonUrunAd ?? emir.urunAd ?? op.operasyonAdi}</span>
                 {op.montaj && (
-                  <Badge variant="outline" className="border-amber-300 bg-amber-50 px-1.5 py-0 text-[10px] text-amber-700">
+                  <Badge variant="outline" className="border-amber-300 bg-amber-50 px-1.5 py-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-amber-700">
                     <Wrench className="mr-1 size-2.5" />
                     Montaj
                   </Badge>
                 )}
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                 {op.operasyonUrunKod ?? emir.urunKod ?? "—"} · {emir.emirNo}
               </div>
             </div>
@@ -583,14 +583,14 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
             </div>
 
             {/* Üretim durumu */}
-            <span className={`rounded px-2 py-0.5 font-medium text-[11px] ${durum.sinif}`}>{durum.metin}</span>
+            <span className={`rounded px-2 py-0.5 font-medium text-[length:var(--panel-appearance-text-6d3b65a0d)] ${durum.sinif}`}>{durum.metin}</span>
 
             {/* Üretilen miktar — plan aşımı kırpılmaz (S4) */}
             <div className="min-w-32 text-center tabular-nums">
               {op.uretilenMiktar > 0 ? (
                 <span className="font-semibold text-slate-900">
                   {op.uretilenMiktar.toLocaleString("tr-TR")}{" "}
-                  <span className="font-normal text-[10px] text-muted-foreground">{birim}</span>
+                  <span className="font-normal text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">{birim}</span>
                 </span>
               ) : (
                 <span className="text-muted-foreground text-xs">—</span>
@@ -609,7 +609,7 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
                 ? <div className="text-xs font-medium text-emerald-700">Gerçek bitiş: {gercekBitis.tarih} {gercekBitis.saat}</div>
                 : <div className="text-xs text-muted-foreground">Gerçek bitiş kaydı yok</div>}
               {!gercekBitis && <div className="text-xs font-medium">{tahminiBitis ? `Güncel tahmin: ${tahminiBitis.tarih} ${tahminiBitis.saat}` : 'Bitiş belirsiz'}</div>}
-              {planlananBitis && <div className="text-[10px] text-muted-foreground">İlk planlanan bitiş: {planlananBitis.tarih} {planlananBitis.saat}</div>}
+              {planlananBitis && <div className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">İlk planlanan bitiş: {planlananBitis.tarih} {planlananBitis.saat}</div>}
             </div>
           </div>
         );
@@ -1209,7 +1209,7 @@ export default function UretimEmirleriClient() {
                           <TableCell>
                             <div className="font-bold font-mono text-sm text-slate-900 leading-none">{e.emirNo}</div>
                             <Badge
-                              className="mt-1 px-2 py-0 text-[10px] font-semibold"
+                              className="mt-1 px-2 py-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] font-semibold"
                               variant={agg.terminRiski ? "destructive" : EMIR_DURUM_BADGE[agg.durum]}
                             >
                               {getDurumLabel(agg.durum)}
@@ -1252,7 +1252,7 @@ export default function UretimEmirleriClient() {
                             {agg.terminRiski && (
                               <div className="flex items-center gap-1 mt-0.5">
                                 <AlertTriangle className="size-3 text-destructive" />
-                                <span className="text-[10px] text-destructive font-medium">Termin riski</span>
+                                <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-destructive font-medium">Termin riski</span>
                               </div>
                             )}
                           </TableCell>
@@ -1264,7 +1264,7 @@ export default function UretimEmirleriClient() {
                             </span>
                             <div className="text-xs font-medium text-muted-foreground">{agg.uretilenBirim}</div>
                             {agg.asimetrik && (
-                              <div className="font-medium text-[10px] text-amber-600">Taraflar farklı planlı</div>
+                              <div className="font-medium text-[length:var(--panel-appearance-text-38cb6b4a2)] text-amber-600">Taraflar farklı planlı</div>
                             )}
                           </TableCell>
 
@@ -1274,7 +1274,7 @@ export default function UretimEmirleriClient() {
                             {agg.uretilenVar ? (
                               <span className="font-semibold text-slate-900 text-sm">
                                 {agg.uretilenMiktar.toLocaleString("tr-TR")}{" "}
-                                <span className="font-normal text-[10px] text-muted-foreground">{agg.uretilenBirim}</span>
+                                <span className="font-normal text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">{agg.uretilenBirim}</span>
                               </span>
                             ) : (
                               <span className="text-muted-foreground text-xs">—</span>
@@ -1285,7 +1285,7 @@ export default function UretimEmirleriClient() {
                           <TableCell>
                             <div className="flex items-center gap-2">
                               <Progress value={Math.min(100, agg.yuzde)} className="h-1.5 max-w-20 flex-1" />
-                              <span className="font-bold text-[10px] text-slate-500 tabular-nums">{agg.yuzde}%</span>
+                              <span className="font-bold text-[length:var(--panel-appearance-text-38cb6b4a2)] text-slate-500 tabular-nums">{agg.yuzde}%</span>
                             </div>
                           </TableCell>
 
@@ -1313,7 +1313,7 @@ export default function UretimEmirleriClient() {
                                   <Button
                                     size="sm"
                                     variant="ghost"
-                                    className="h-6 text-[11px] px-1.5 text-destructive hover:text-destructive gap-1"
+                                    className="h-6 text-[length:var(--panel-appearance-text-6d3b65a0d)] px-1.5 text-destructive hover:text-destructive gap-1"
                                     onClick={() => setCikarTarget({ emirNo: e.emirNo, emirIds: agg.emirIds })}
                                   >
                                     <X className="size-3" />

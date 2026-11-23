@@ -110,7 +110,7 @@ export function QuickLoginButtons() {
             <Button
               key={account.key}
               variant="outline"
-              className={`h-10 ${account.color} border-0`}
+              className={`h-10 ${account.color} border-[length:var(--panel-appearance-border-33a3c91b4)]`}
               disabled={busy !== null}
               onClick={() => handleQuickLogin(account)}
             >

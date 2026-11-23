@@ -343,19 +343,19 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
                 {selectedAdaylar.length > 0 && (
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div className="rounded-md border bg-muted/20 px-3 py-3">
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                         {t('admin.erp.uretimEmirleri.form.seciliKalem')}
                       </div>
                       <div className="mt-1 font-semibold tabular-nums">{selectedAdaylar.length}</div>
                     </div>
                     <div className="rounded-md border bg-muted/20 px-3 py-3">
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                         {t('admin.erp.uretimEmirleri.form.toplamMiktar')}
                       </div>
                       <div className="mt-1 font-semibold tabular-nums">{selectedToplamMiktar}</div>
                     </div>
                     <div className="rounded-md border bg-muted/20 px-3 py-3">
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                         {t('admin.erp.uretimEmirleri.form.enErkenTermin')}
                       </div>
                       <div className="mt-1 font-semibold tabular-nums">{selectedEnErkenTermin || '—'}</div>
@@ -388,7 +388,7 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
                             return (
                               <label
                                 key={kalem.siparisKalemId}
-                                className={`flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-accent/50 transition-colors ${isDisabled && !isChecked ? 'opacity-40 pointer-events-none' : ''}`}
+                                className={`flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-accent/50 transition-colors ${isDisabled && !isChecked ? 'opacity-[var(--panel-appearance-opacity-f3e360d89)] pointer-events-none' : ''}`}
                               >
                                 <Checkbox
                                   checked={isChecked}

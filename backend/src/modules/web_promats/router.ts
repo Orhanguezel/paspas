@@ -1,3 +1,4 @@
+import { parseAppearance, webAppearanceDefaults } from '@/common/panel-theme/appearance';
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -540,6 +541,9 @@ export async function registerWebPromatsAdmin(app: FastifyInstance): Promise<voi
   app.put('/web/promats/theme', async (req, reply) => {
     if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
       return reply.code(400).send({ error: { message: 'Tema ayarı JSON obje olmalıdır.' } });
+    }
+    if (!parseAppearance((req.body as Row).appearance, webAppearanceDefaults)) {
+      return reply.code(400).send({ error: { message: 'Görünüm ayarlarında geçersiz bir stil değeri var.' } });
     }
     const value = JSON.stringify(req.body);
     await app.mysql.query(

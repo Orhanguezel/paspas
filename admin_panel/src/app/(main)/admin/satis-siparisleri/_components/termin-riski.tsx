@@ -39,7 +39,7 @@ function TerminRiskiDetayi({ siparisId }: { siparisId: string }) {
             {kalem.emirler.length === 0 && <p>Bağlı üretim emri bulunamadı.</p>}
             {kalem.emirler.map((emir) => (
               <div key={emir.id} className="rounded-md bg-muted/60 p-2">
-                <Link className="font-medium underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ring"
+                <Link className="font-medium underline underline-offset-2 focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-ring"
                   href={`/admin/uretim-emirleri/${emir.id}`}>
                   {emir.emirNo}
                 </Link>
@@ -65,7 +65,7 @@ export default function TerminRiski({ siparisId, siparisNo }: { siparisId: strin
     <Popover>
       <PopoverTrigger asChild>
         <button type="button" aria-label={`${siparisNo} termin riski ayrıntısı`}
-          className="inline-flex min-h-7 items-center gap-1 rounded px-1 text-xs font-medium text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-red-300 dark:hover:bg-red-950">
+          className="inline-flex min-h-7 items-center gap-1 rounded px-1 text-xs font-medium text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-ring dark:text-red-300 dark:hover:bg-red-950">
           <AlertTriangle className="size-3.5" aria-hidden="true" /> Termin riski
         </button>
       </PopoverTrigger>

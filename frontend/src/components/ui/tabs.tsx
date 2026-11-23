@@ -43,8 +43,8 @@ function TabsTrigger(
         // Sade underline trigger — aktif: bold text + alt çizgi (primary), hover: text rengi koyulaşır
         "relative inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-3 text-sm font-medium transition-colors",
         "border-b-2 border-transparent -mb-px",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gm-primary)]/30 focus-visible:rounded-md",
-        "disabled:pointer-events-none disabled:opacity-50",
+        "focus-visible:outline-none focus-visible:ring-[length:var(--web-appearance-ring-747614001)] focus-visible:ring-[var(--gm-primary)]/30 focus-visible:rounded-md",
+        "disabled:pointer-events-none disabled:opacity-[var(--web-appearance-opacity-d2cbad71f)]",
         "hover:text-[var(--gm-text)]",
         "data-[state=active]:text-[var(--gm-primary)] data-[state=active]:border-[var(--gm-primary)] data-[state=active]:font-semibold",
         className,

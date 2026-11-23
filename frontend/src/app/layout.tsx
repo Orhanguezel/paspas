@@ -60,6 +60,7 @@ function cssUrlValue(value: string | undefined): string {
 function promatsTokensToCSS(tokens: Awaited<ReturnType<typeof fetchPromatsThemeTokens>>): string {
   if (!tokens) return '';
   const entries: Array<[string, string | undefined]> = [
+    ...Object.entries(tokens.appearance),
     ['--pm-brand', tokens.brand],
     ['--pm-section-s2', tokens.sectionBg?.s2],
     ['--pm-section-s4', tokens.sectionBg?.s4],
@@ -86,7 +87,7 @@ function promatsTokensToCSS(tokens: Awaited<ReturnType<typeof fetchPromatsThemeT
     .filter(Boolean)
     .join('\n');
 
-  return vars ? `:root,\n.promats-public {\n${vars}\n}` : '';
+  return vars ? `:root[data-theme],\n.promats-public {\n${vars}\n}` : '';
 }
 
 /** Extract locale from the request URL pathname (e.g. /en/about → "en") */
