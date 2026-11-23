@@ -1,6 +1,6 @@
 import { baseApi } from '@/integrations/baseApi';
 
-export type CrmStage = { id: string; name: string; sort: number; probability: number; is_won: number; is_lost: number; renk: string | null };
+export type CrmStage = { id: string; name: string; sort: number; probability: number; is_won: number; is_lost: number; is_postponed: number; renk: string | null };
 export type CrmPipeline = { id: string; name: string; stages: CrmStage[] };
 export type CrmDeal = {
   id: string; pipeline_id: string; stage_id: string; title: string; status: string;
@@ -9,15 +9,32 @@ export type CrmDeal = {
   stage_name: string; stage_color: string | null; source: string | null;
   lost_reason: string | null; created_at: string; updated_at: string;
   next_action: string | null; next_action_date: string | null;
+  company_product_interest_id: string | null; product_group: string | null;
 };
 export type CrmActivity = { id: string; type: string; subject: string; body: string | null; created_at: string; owner_name?: string };
+export type TaskView = 'today' | 'overdue' | 'waiting' | 'unscheduled' | 'all';
+export type CrmTask = CrmActivity & {
+  ref_type: string | null; ref_id: string | null; company_id: string | null; company_name: string | null;
+  deal_title: string | null; due_at: string | null; done: number; result: string | null; waiting_on_customer: number;
+};
+export type CrmTaskOutcome = { id: string; outcome: 'completed' | 'rescheduled'; result: string; next_due_at: string | null; created_at: string };
+export type CrmTaskOutcomeInput = { outcome: 'completed' | 'rescheduled'; result: string; nextDueAt?: string; waitingOnCustomer?: boolean };
 export type CrmLossReason = { id: string; name: string };
 
 const root = '/admin/crm';
-export const crmFirsatlarApi = baseApi.injectEndpoints({
+export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTasks', 'CrmCompanyDesk'] }).injectEndpoints({
   endpoints: (b) => ({
-    crmPipelines: b.query<CrmPipeline[], void>({ query: () => `${root}/pipelines` }),
-    crmDeals: b.query<{ items: CrmDeal[]; total: number }, { q?: string; limit?: number; offset?: number }>({
+    crmPipelines: b.query<CrmPipeline[], void>({ query: () => `${root}/pipelines`, providesTags: [{ type: 'Firsatlar', id: 'PIPELINES' }] }),
+    crmCanManageStages: b.query<{ allowed: boolean }, void>({ query: () => `${root}/asamalar/yonetim` }),
+    crmAddStage: b.mutation<CrmStage, { pipelineId: string; name: string }>({
+      query: ({ pipelineId, name }) => ({ url: `${root}/pipelines/${pipelineId}/asamalar`, method: 'POST', body: { name } }),
+      invalidatesTags: [{ type: 'Firsatlar', id: 'PIPELINES' }],
+    }),
+    crmRenameStage: b.mutation<CrmStage, { id: string; name: string }>({
+      query: ({ id, name }) => ({ url: `${root}/asamalar/${id}`, method: 'PATCH', body: { name } }),
+      invalidatesTags: [{ type: 'Firsatlar', id: 'PIPELINES' }, { type: 'Firsatlar', id: 'LIST' }, 'Firsat'],
+    }),
+    crmDeals: b.query<{ items: CrmDeal[]; total: number }, { q?: string; musteriId?: string; limit?: number; offset?: number }>({
       query: (params) => ({ url: `${root}/firsatlar`, params: { limit: 500, ...params } }),
       transformResponse: (items: CrmDeal[], meta) => ({
         items,
@@ -34,9 +51,22 @@ export const crmFirsatlarApi = baseApi.injectEndpoints({
       query: ({ id, body }) => ({ url: `${root}/firsatlar/${id}`, method: 'PATCH', body }),
       invalidatesTags: (_r, _e, { id }) => [{ type: 'Firsatlar' as const, id: 'LIST' }, { type: 'Firsat' as const, id }],
     }),
-    crmMoveDeal: b.mutation<CrmDeal, { id: string; stageId: string; lostReasonId?: string; nextActionDate?: string }>({
+    crmMoveDeal: b.mutation<CrmDeal, { id: string; stageId: string; expectedStageId?: string; lostReasonId?: string; nextActionDate?: string }>({
       query: ({ id, ...body }) => ({ url: `${root}/firsatlar/${id}/asama`, method: 'PATCH', body }),
       invalidatesTags: (_r, _e, { id }) => [{ type: 'Firsatlar' as const, id: 'LIST' }, { type: 'Firsat' as const, id }],
+    }),
+    crmTasks: b.query<{ items: CrmTask[]; total: number }, { taskView: TaskView; offset: number; companyId?: string }>({
+      query: ({ taskView, offset, companyId }) => ({ url: `${root}/aktiviteler`, params: { taskView, offset, limit: 30, ...(companyId ? { companyId } : {}) } }),
+      transformResponse: (items: CrmTask[], meta) => ({ items, total: Number(meta?.response?.headers.get('x-total-count') ?? items.length) }),
+      providesTags: [{ type: 'CrmTasks', id: 'LIST' }],
+    }),
+    crmTaskOutcomes: b.query<CrmTaskOutcome[], string>({
+      query: id => `${root}/aktiviteler/${id}/sonuclar`,
+      providesTags: (_r, _e, id) => [{ type: 'CrmTasks', id }],
+    }),
+    crmRecordTaskOutcome: b.mutation<void, { id: string; body: CrmTaskOutcomeInput }>({
+      query: ({ id, body }) => ({ url: `${root}/aktiviteler/${id}/sonuclar`, method: 'PATCH', body }),
+      invalidatesTags: (_r, _e, { id }) => ['CrmCompanyDesk', 'FirsatAktiviteler', { type: 'CrmTasks', id: 'LIST' }, { type: 'CrmTasks', id }],
     }),
     crmLossReasons: b.query<CrmLossReason[], void>({ query: () => `${root}/kaybetme-nedenleri` }),
     crmDealActivities: b.query<CrmActivity[], string>({ query: (id) => `${root}/aktiviteler?refType=firsat&refId=${encodeURIComponent(id)}`, providesTags: (_r, _e, id) => [{ type: 'FirsatAktiviteler' as const, id }] }),
@@ -52,6 +82,8 @@ export const crmFirsatlarApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useCrmTasksQuery, useCrmTaskOutcomesQuery, useCrmRecordTaskOutcomeMutation,
+  useCrmCanManageStagesQuery, useCrmAddStageMutation, useCrmRenameStageMutation,
   useCrmPipelinesQuery, useCrmDealsQuery, useCrmDealQuery, useCrmCreateDealMutation,
   useCrmUpdateDealMutation, useCrmMoveDealMutation, useCrmLossReasonsQuery,
   useCrmDealActivitiesQuery, useCrmAddActivityMutation, useCrmCustomersForDealsQuery,

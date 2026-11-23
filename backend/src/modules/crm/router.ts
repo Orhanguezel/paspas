@@ -1,8 +1,8 @@
 import {registerCrmSource} from '@/modules/crm-source/routes';
 import type { FastifyInstance } from 'fastify';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
-import { dealCreate, dealDelete, dealGet, dealMove, deals, dealUpdate, pipelines, talepConvert, products, productCreate, productUpdate, productDelete, needUpdate, dealToOffer } from './controller';
-import { activities, activityCreate, activityDelete, activityGet, activityTimeline, activityUpdate } from './controller';
+import { dealCreate, dealDelete, dealGet, dealMove, deals, dealUpdate, pipelines, stageCreate, stageRename, talepConvert, products, productCreate, productUpdate, productDelete, needUpdate, dealToOffer } from './controller';
+import { activities, activityCreate, activityDelete, activityGet, activityTimeline, activityUpdate, taskOutcomeCreate, taskOutcomeList } from './controller';
 import { reminderCancel, reminderCreate, reminders, remindersGenerate, remindersProcess } from './controller';
 import { communicationCreate, communications } from './controller';
 import { lossReasonCreate, lossReasonDelete, lossReasons, lossReasonUpdate } from './controller';
@@ -22,6 +22,9 @@ export async function registerCrm(app: FastifyInstance) {
   const activity = makeAdminPermissionGuard('admin.crm_aktiviteler');
   const pipeline=makeAdminPermissionGuard('admin.crm_pipeline'),dashboardGuard=makeAdminPermissionGuard('admin.crm_dashboard'),reportsGuard=makeAdminPermissionGuard('admin.crm_raporlar'),automationGuard=makeAdminPermissionGuard('admin.crm_otomasyon'),leadGuard=makeAdminPermissionGuard('admin.crm_talepler');
   app.get('/crm/pipelines', { preHandler: read }, pipelines);
+  app.get('/crm/asamalar/yonetim', { preHandler: pipeline }, async () => ({ allowed: true }));
+  app.post('/crm/pipelines/:pipelineId/asamalar', { preHandler: pipeline }, stageCreate);
+  app.patch('/crm/asamalar/:id', { preHandler: pipeline }, stageRename);
   app.get('/crm/firsatlar', { preHandler: read }, deals);
   app.post('/crm/firsatlar', { preHandler: read }, dealCreate);
   app.get('/crm/firsatlar/:id', { preHandler: [read,requireOwnDeal] }, dealGet);
@@ -38,6 +41,8 @@ export async function registerCrm(app: FastifyInstance) {
   app.get('/crm/aktiviteler', { preHandler: activity }, activities);
   app.post('/crm/aktiviteler', { preHandler: [activity,requireScopedReference] }, activityCreate);
   app.get('/crm/aktiviteler/:id', { preHandler: [activity,requireOwnActivity] }, activityGet);
+  app.get('/crm/aktiviteler/:id/sonuclar', { preHandler: [activity,requireOwnActivity] }, taskOutcomeList);
+  app.patch('/crm/aktiviteler/:id/sonuclar', { preHandler: [activity,requireOwnActivity] }, taskOutcomeCreate);
   app.patch('/crm/aktiviteler/:id', { preHandler: [activity,requireOwnActivity] }, activityUpdate);
   app.delete('/crm/aktiviteler/:id', { preHandler: [activity,requireOwnActivity] }, activityDelete);
   app.get('/crm/zaman-cizelgesi/:refType/:refId', { preHandler: [activity,requireOwnTimeline] }, activityTimeline);

@@ -21,9 +21,10 @@ import CompanySourcePanel from '../../../crm/company-source-panel';
 interface Props {
   id: string;
   embedded?: boolean;
+  commercialOnly?: boolean;
 }
 
-export default function MusteriDetayClient({ id, embedded = false }: Props) {
+export default function MusteriDetayClient({ id, embedded = false, commercialOnly = false }: Props) {
   const { t } = useLocaleContext();
   const { data: musteri, isLoading, refetch } = useGetMusteriAdminQuery(id);
   const { data: siparisler } = useListSatisSiparisleriAdminQuery({ musteriId: id });
@@ -55,7 +56,7 @@ export default function MusteriDetayClient({ id, embedded = false }: Props) {
 
   return (
     <div className="min-w-0 max-w-full space-y-6 overflow-x-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {!commercialOnly && <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           {!embedded && <Button variant="ghost" size="icon" asChild>
             <Link href="/admin/musteriler">
@@ -72,17 +73,12 @@ export default function MusteriDetayClient({ id, embedded = false }: Props) {
             <RefreshCcw className="mr-1 size-4" />
             {t('admin.erp.common.refresh')}
           </Button>
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`/admin/satis-siparisleri?musteriId=${musteri.id}`}>
-              <ExternalLink className="mr-1 size-4" />
-              {t('admin.erp.musteriler.salesOrders')}
-            </Link>
-          </Button>
+
         </div>
-      </div>
+      </div>}
 
       <div className="grid min-w-0 gap-4 md:grid-cols-3">
-        <Card>
+        {!commercialOnly && <Card>
           <CardHeader>
             <CardTitle className="text-sm">{t('admin.erp.musteriler.summary.contact')}</CardTitle>
           </CardHeader>
@@ -109,7 +105,7 @@ export default function MusteriDetayClient({ id, embedded = false }: Props) {
               ) : <span>—</span>}
             </div>
           </CardContent>
-        </Card>
+        </Card>}
 
         <Card>
           <CardHeader>
@@ -168,13 +164,13 @@ export default function MusteriDetayClient({ id, embedded = false }: Props) {
 
       <Tabs defaultValue={embedded ? 'ihracat' : 'teklifler'} className="min-w-0 space-y-4">
         <TabsList className="flex h-auto max-w-full flex-wrap justify-start gap-1">
-          <TabsTrigger value="ihracat">CRM ve araştırma</TabsTrigger>
+          {!commercialOnly && <TabsTrigger value="ihracat">CRM ve araştırma</TabsTrigger>}
           <TabsTrigger value="teklifler">Teklifler ({teklifler?.total ?? 0})</TabsTrigger>
           <TabsTrigger value="talepler">Talepler ({talepler?.total ?? 0})</TabsTrigger>
           <TabsTrigger value="siparisler">Siparişler ({items.length})</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="ihracat"><div className="flex min-w-0 flex-col gap-4"><CompanySourcePanel id={id}/><CompanyDesk id={id} /></div></TabsContent>
+        {!commercialOnly && <TabsContent value="ihracat"><div className="flex min-w-0 flex-col gap-4"><CompanySourcePanel id={id}/><CompanyDesk id={id} /></div></TabsContent>}
 
         <TabsContent value="teklifler">
           <Card>

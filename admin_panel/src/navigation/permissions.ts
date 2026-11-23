@@ -12,6 +12,7 @@ export type AdminNavKey =
   | "firma_bulma"
   | "firma_kurulumu"
   | "crm"
+  | "crm_takip"
   | "firsat"
   | "is_ortaklari"
   | "makineler"
@@ -74,6 +75,7 @@ const NAV_ROLES: Record<AdminNavKey, PanelRole[]> = {
   firma_bulma: ["admin", "nakliyeci"],
   firma_kurulumu: ["admin"],
   crm: ["admin"],
+  crm_takip: ["admin"],
   firsat: ["admin", "nakliyeci"],
   is_ortaklari: ["admin", "satin_almaci"],
   makineler: ["admin", "operator"],
@@ -147,6 +149,7 @@ export function canAccessAdminPath(role: PanelRole | PanelRole[], pathname: stri
     { prefix: "/admin/musteriler", key: "musteriler" },
     { prefix: "/admin/firma-bulma", key: "firma_bulma" },
     { prefix: "/admin/firma-kurulumu", key: "firma_kurulumu" },
+    { prefix: "/admin/crm/takip", key: "crm_takip" },
     { prefix: "/admin/crm", key: "crm" },
     { prefix: "/admin/firsat", key: "firsat" },
     { prefix: "/admin/dashboard", key: "dashboard" },

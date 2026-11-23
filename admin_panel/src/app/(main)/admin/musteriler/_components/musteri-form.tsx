@@ -110,6 +110,7 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
   });
 
   const watchTur = form.watch('tur');
+  const isProspect = watchTur === 'musteri' && form.watch('musteriDurumu') === 'aday';
   const { data: nextKodData } = useGetNextMusteriKodAdminQuery(
     { tur: watchTur },
     { skip: isEdit },
@@ -171,7 +172,8 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
       googleMapsUrl: values.googleMapsUrl?.trim() || undefined,
       instagramUrl: values.instagramUrl?.trim() || undefined,
       facebookUrl: values.facebookUrl?.trim() || undefined,
-      bayiSegment: values.bayiSegment || undefined,
+      bayiSegment: values.musteriDurumu === 'aday' ? undefined : values.bayiSegment || undefined,
+      iskonto: values.musteriDurumu === 'aday' ? undefined : values.iskonto,
       vadeGunu: values.vadeGunu ?? undefined,
     };
     try {
@@ -306,7 +308,7 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
             <div className="rounded-md border p-3">
               <h3 className="text-sm font-medium">{t('admin.erp.musteriler.form.dealerProfile')}</h3>
               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
+                {!isProspect && (<div className="space-y-2">
                   <Label>{t('admin.erp.musteriler.form.bayiSegment')}</Label>
                   <Select
                     value={form.watch('bayiSegment') || 'none'}
@@ -324,6 +326,7 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
                     </SelectContent>
                   </Select>
                 </div>
+)}
                 <div className="space-y-2">
                   <Label>{t('admin.erp.musteriler.form.portalStatus')}</Label>
                   <Select
@@ -383,7 +386,7 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
             </div>
 
             {/* İskonto */}
-            <div className="space-y-2">
+            {!isProspect && <div className="space-y-2">
               <Label>{t('admin.erp.musteriler.form.iskonto')}</Label>
               <Input
                 type="number"
@@ -393,7 +396,7 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
                 {...form.register('iskonto')}
                 placeholder={t('admin.erp.musteriler.form.iskontoPlaceholder')}
               />
-            </div>
+            </div>}
 
             {/* Aktif */}
             <div className="flex items-center gap-3">

@@ -28,16 +28,16 @@ export async function listDeals(q: DealList) {
     if (value) { where.push(`${column}=?`); values.push(value); }
   }
   if (q.q) { where.push('(d.title LIKE ? OR m.ad LIKE ?)'); values.push(`%${q.q}%`, `%${q.q}%`); }
-  const from = `FROM crm_deals d LEFT JOIN musteriler m ON m.id=d.musteri_id JOIN crm_pipelines p ON p.id=d.pipeline_id JOIN crm_stages s ON s.id=d.stage_id WHERE ${where.join(' AND ')}`;
-  const [items] = await pool.execute<Row[]>(`SELECT d.*,m.ad musteri_adi,p.name pipeline_name,s.name stage_name,s.renk stage_color ${from} ORDER BY d.updated_at DESC LIMIT ${q.limit} OFFSET ${q.offset}`, values);
+  const from = `FROM crm_deals d LEFT JOIN musteriler m ON m.id=d.musteri_id JOIN crm_pipelines p ON p.id=d.pipeline_id JOIN crm_stages s ON s.id=d.stage_id LEFT JOIN crm_company_product_interest i ON i.id=d.company_product_interest_id WHERE ${where.join(' AND ')}`;
+  const [items] = await pool.execute<Row[]>(`SELECT d.*,m.ad musteri_adi,p.name pipeline_name,s.name stage_name,s.renk stage_color,i.product_group ${from} ORDER BY d.updated_at DESC LIMIT ${q.limit} OFFSET ${q.offset}`, values);
   const [counts] = await pool.execute<Row[]>(`SELECT COUNT(*) count ${from}`, values);
   return { items, total: Number(counts[0]?.count ?? 0) };
 }
 
 export async function getDeal(id: string): Promise<(Record<string, unknown> & { id: string; erpAkisi: Awaited<ReturnType<typeof getDealErpFlow>> }) | null> {
   const [rows] = await pool.execute<Row[]>(
-    `SELECT d.*,m.ad musteri_adi,p.name pipeline_name,s.name stage_name,s.renk stage_color
-     FROM crm_deals d LEFT JOIN musteriler m ON m.id=d.musteri_id JOIN crm_pipelines p ON p.id=d.pipeline_id JOIN crm_stages s ON s.id=d.stage_id WHERE d.id=?`, [id],
+    `SELECT d.*,m.ad musteri_adi,p.name pipeline_name,s.name stage_name,s.renk stage_color,i.product_group
+     FROM crm_deals d LEFT JOIN musteriler m ON m.id=d.musteri_id JOIN crm_pipelines p ON p.id=d.pipeline_id JOIN crm_stages s ON s.id=d.stage_id LEFT JOIN crm_company_product_interest i ON i.id=d.company_product_interest_id WHERE d.id=?`, [id],
   );
   if (!rows[0]) return null;
   return { ...(rows[0] as Record<string, unknown>), id: String(rows[0].id), erpAkisi: await getDealErpFlow(id) };
@@ -78,34 +78,46 @@ export async function createDeal(body: DealCreate, userId: string | null) {
   const stageId = body.stageId ?? defaults.stage_id;
   const [stage] = await pool.execute<Row[]>('SELECT probability FROM crm_stages WHERE id=? AND pipeline_id=?', [stageId, pipelineId]);
   if (!stage[0]) throw new Error('asama_pipeline_uyumsuz');
+  if (body.productInterestId) {
+    const [interests] = await pool.execute<Row[]>(
+      'SELECT id FROM crm_company_product_interest WHERE id = ? AND customer_id = ?', [body.productInterestId, body.musteriId ?? null],
+    );
+    if (!interests.length) throw new Error('firma_urun_ilgisi_uyumsuz');
+  }
   const id = randomUUID();
   await pool.execute(
-    `INSERT INTO crm_deals(id,pipeline_id,stage_id,musteri_id,talep_id,title,amount,currency,probability,expected_close_date,next_action,next_action_date,owner_user_id,source,created_by)
-     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-    [id,pipelineId,stageId,body.musteriId??null,body.talepId??null,body.title,body.amount,body.currency,body.probability??stage[0].probability,body.expectedCloseDate??null,body.nextAction??null,body.nextActionDate??null,body.ownerUserId??userId,body.source??null,userId],
+    `INSERT INTO crm_deals(id,pipeline_id,stage_id,musteri_id,talep_id,title,amount,currency,probability,expected_close_date,next_action,next_action_date,owner_user_id,source,created_by,company_product_interest_id)
+     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    [id,pipelineId,stageId,body.musteriId??null,body.talepId??null,body.title,body.amount,body.currency,body.probability??stage[0].probability,body.expectedCloseDate??null,body.nextAction??null,body.nextActionDate??null,body.ownerUserId??userId,body.source??null,userId,body.productInterestId??null],
   );
   await emitAutomationEvent('deal_created','deal',id,userId,{},`deal_created:${id}`);
   return getDeal(id);
 }
 
 export async function updateDeal(id: string, body: DealPatch) {
+  if (body.musteriId !== undefined) {
+    const [rows] = await pool.execute<Row[]>('SELECT musteri_id,company_product_interest_id FROM crm_deals WHERE id = ?', [id]);
+    if (rows[0]?.company_product_interest_id && rows[0].musteri_id !== body.musteriId) throw new Error('firma_urun_ilgisi_uyumsuz');
+  }
   const map: Record<string, unknown> = { title: body.title, musteri_id: body.musteriId, amount: body.amount, currency: body.currency, probability: body.probability, expected_close_date: body.expectedCloseDate, next_action: body.nextAction, next_action_date: body.nextActionDate, owner_user_id: body.ownerUserId, source: body.source };
   const entries = Object.entries(map).filter(([,v]) => v !== undefined);
   if (entries.length) await pool.execute(`UPDATE crm_deals SET ${entries.map(([k]) => `${k}=?`).join(',')} WHERE id=?`, [...entries.map(([,v]) => v), id]);
   return getDeal(id);
 }
 
-export async function moveDeal(id: string, stageId: string, lostReasonId: string | undefined, nextActionDate?: string) {
-  const [stages] = await pool.execute<Row[]>('SELECT pipeline_id,probability,is_won,is_lost,name FROM crm_stages WHERE id=?', [stageId]);
+export async function moveDeal(id: string, stageId: string, lostReasonId: string | undefined, nextActionDate?: string, expectedStageId?: string) {
+  const [stages] = await pool.execute<Row[]>('SELECT pipeline_id,probability,is_won,is_lost,is_postponed FROM crm_stages WHERE id=?', [stageId]);
   const stage = stages[0]; if (!stage) throw new Error('asama_bulunamadi');
   const [deals]=await pool.execute<Row[]>('SELECT musteri_id,stage_id,updated_at FROM crm_deals WHERE id=?',[id]);if(!deals[0])return null;if(String(deals[0].stage_id)===stageId)return getDeal(id);
+  const beforeStageId = String(deals[0].stage_id);
+  if (expectedStageId && expectedStageId !== beforeStageId) throw new Error('firsat_asamasi_degisti');
   let lostReason:string|null=null;if(Number(stage.is_lost)===1){if(!lostReasonId)throw new Error('kaybetme_nedeni_gerekli');const[reasons]=await pool.execute<Row[]>('SELECT name FROM crm_loss_reasons WHERE id=? AND is_active=1',[lostReasonId]);if(!reasons[0])throw new Error('kaybetme_nedeni_gecersiz');lostReason=String(reasons[0].name);}
   if(Number(stage.is_won)===1&&!deals[0].musteri_id)throw new Error('kazanilan_firsat_musterisi_gerekli');
-  const postponed = String(stage.name) === 'Ertelendi';
+  const postponed = Number(stage.is_postponed) === 1;
   if (postponed && !nextActionDate) throw new Error('erteleme_takip_tarihi_gerekli');
   const status = Number(stage.is_won) === 1 ? 'won' : Number(stage.is_lost) === 1 ? 'lost' : postponed ? 'on_hold' : 'open';
-  const [result] = await pool.execute<ResultSetHeader>('UPDATE crm_deals SET pipeline_id=?,stage_id=?,probability=?,status=?,lost_reason=?,lost_reason_id=?,closed_at=?,next_action_date=IF(?, ?, next_action_date) WHERE id=?', [stage.pipeline_id,stageId,stage.probability,status,status==='lost'?lostReason:null,status==='lost'?lostReasonId:null,status==='won'||status==='lost'?new Date():null,postponed?1:0,nextActionDate??null,id]);
-  if(!result.affectedRows)return null;await emitAutomationEvent('stage_changed','deal',id,null,{fromStageId:deals[0].stage_id,toStageId:stageId},`stage_changed:${id}:${deals[0].updated_at}:${stageId}`);return getDeal(id);
+  const [result] = await pool.execute<ResultSetHeader>('UPDATE crm_deals SET pipeline_id=?,stage_id=?,probability=?,status=?,lost_reason=?,lost_reason_id=?,closed_at=?,next_action_date=IF(?, ?, next_action_date) WHERE id=? AND stage_id=?', [stage.pipeline_id,stageId,stage.probability,status,status==='lost'?lostReason:null,status==='lost'?lostReasonId:null,status==='won'||status==='lost'?new Date():null,postponed?1:0,nextActionDate??null,id,beforeStageId]);
+  if (!result.affectedRows) throw new Error('firsat_asamasi_degisti');await emitAutomationEvent('stage_changed','deal',id,null,{fromStageId:deals[0].stage_id,toStageId:stageId},`stage_changed:${id}:${deals[0].updated_at}:${stageId}`);return getDeal(id);
 }
 
 export async function deleteDeal(id: string) {

@@ -10,14 +10,15 @@ export const dealListSchema = z.object({
 });
 export const dealCreateSchema = z.object({
   pipelineId: z.string().uuid().optional(), stageId: z.string().uuid().optional(), musteriId: z.string().uuid().optional().nullable(),
-  talepId: z.string().uuid().optional().nullable(), title: z.string().trim().min(1).max(255), amount: z.coerce.number().min(0).default(0),
+  productInterestId: z.string().uuid().optional(), talepId: z.string().uuid().optional().nullable(), title: z.string().trim().min(1).max(255), amount: z.coerce.number().min(0).default(0),
   currency: currency.default('TRY'), probability: z.coerce.number().int().min(0).max(100).optional().nullable(),
   expectedCloseDate: z.string().date().optional().nullable(), ownerUserId: z.string().uuid().optional().nullable(), source: z.string().max(64).optional().nullable(),
   nextAction: z.string().trim().max(500).optional().nullable(), nextActionDate: z.string().date().optional().nullable(),
 });
-export const dealPatchSchema = dealCreateSchema.omit({ pipelineId: true, stageId: true, talepId: true }).partial()
+export const dealPatchSchema = dealCreateSchema.omit({ pipelineId: true, stageId: true, talepId: true, productInterestId: true }).partial()
   .refine((v) => Object.keys(v).length > 0, 'En az bir alan gerekli');
-export const dealMoveSchema = z.object({ stageId: z.string().uuid(), lostReasonId: z.string().uuid().optional(), nextActionDate: z.string().date().optional() });
+export const stageNameSchema = z.object({ name: z.string().trim().min(1).max(160) });
+export const dealMoveSchema = z.object({ expectedStageId: z.string().uuid().optional(), stageId: z.string().uuid(), lostReasonId: z.string().uuid().optional(), nextActionDate: z.string().date().optional() });
 export const lossReasonCreateSchema=z.object({code:z.string().trim().regex(/^[a-z0-9_]+$/).max(64),name:z.string().trim().min(1).max(160),sort:z.coerce.number().int().min(0).default(0),isActive:z.boolean().default(true)});
 export const lossReasonPatchSchema=lossReasonCreateSchema.partial().refine(v=>Object.keys(v).length>0,'En az bir alan gerekli');
 export const talepToDealSchema = z.object({
@@ -36,7 +37,14 @@ export const dealToOfferSchema = z.object({ dil: z.enum(['tr','en','de']).defaul
 
 const activityType = z.enum(['call','meeting','email','whatsapp','note','task']);
 const activityRef = z.enum(['musteri','talep','firsat','teklif','siparis']);
+export const taskViews = ['today','overdue','waiting','unscheduled','all'] as const;
+export const taskOutcomeSchema = z.discriminatedUnion('outcome', [
+  z.object({ outcome: z.literal('completed'), result: z.string().trim().min(1).max(500) }),
+  z.object({ outcome: z.literal('rescheduled'), result: z.string().trim().min(1).max(500), nextDueAt: z.string().datetime(), waitingOnCustomer: z.boolean().optional() }),
+]);
 export const activityListSchema = z.object({
+  taskView: z.enum(taskViews).optional(),
+  companyId: z.string().uuid().optional(),
   refType: activityRef.optional(), refId: z.string().uuid().optional(), type: activityType.optional(), done: z.preprocess((v)=>v==='true'||v==='1'?true:v==='false'||v==='0'?false:v,z.boolean()).optional(),
   ownerUserId: z.string().uuid().optional(), limit:z.coerce.number().int().min(1).max(500).default(100),offset:z.coerce.number().int().min(0).default(0),
 }).refine((v)=>!v.refId||Boolean(v.refType),'refId için refType gerekli');

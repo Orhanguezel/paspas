@@ -13,7 +13,7 @@ export type CrmGtipCandidates = { prefix: string; hasMore: boolean; matches: Arr
 
 const root = '/admin/crm/sirketler';
 const tag = (id: string) => [{ type: 'CrmCompanyDesk' as const, id }];
-export const crmCompanyDeskApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmCompanyDesk'] }).injectEndpoints({
+export const crmCompanyDeskApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmCompanyDesk', 'CrmTasks'] }).injectEndpoints({
   endpoints: (b) => ({
     companyResearchList: b.query<CompanyResearchListItem[], string>({ query: q => ({url:'/admin/crm/arastirmalar',params:q?{q}:undefined}), providesTags:[{type:'CrmCompanyDesk' as const,id:'RESEARCH_LIST'}] }),
     companyDesk: b.query<CompanyDesk, string>({ query: id => `${root}/${id}/masa`, providesTags: (_r,_e,id) => tag(id) }),
@@ -22,8 +22,8 @@ export const crmCompanyDeskApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmCo
     addCompanyContact: b.mutation<unknown,{id:string; body:{name:string;title?:string;email?:string;phone?:string;note?:string}}>({ query: ({id,body}) => ({url:`${root}/${id}/kisiler`,method:'POST',body}), invalidatesTags: (_r,_e,{id}) => tag(id) }),
     addCompanyResearch: b.mutation<unknown,{id:string; body:{finding:string;informationType:'research'|'customer_statement';sourceUrl?:string;sourceLabel?:string;observedAt?:string;verificationStatus:'unverified'|'verified'|'disputed'}}>({ query: ({id,body}) => ({url:`${root}/${id}/arastirmalar`,method:'POST',body}), invalidatesTags: (_r,_e,{id}) => [...tag(id),{type:'CrmCompanyDesk' as const,id:'RESEARCH_LIST'}] }),
     saveCompanyProduct: b.mutation<unknown,{id:string; body:{productGroup:'PROMATS'|'MEFATECH'|'WOGEN';interestStatus:'unknown'|'possible'|'confirmed'|'not_interested';currentSupplier?:string|null;blocker?:string|null;purchaseTiming?:string|null;evidenceNote?:string|null}}>({ query: ({id,body}) => ({url:`${root}/${id}/urun-ilgisi`,method:'PUT',body}), invalidatesTags: (_r,_e,{id}) => tag(id) }),
-    addCompanyActivity: b.mutation<unknown,{id:string;body:{type:'call'|'meeting'|'email'|'whatsapp'|'note'|'task';subject:string;body?:string;result?:string;dueAt?:string}}>({ query: ({id,body}) => ({url:'/admin/crm/aktiviteler',method:'POST',body:{...body,refType:'musteri',refId:id}}), invalidatesTags: (_r,_e,{id}) => tag(id) }),
-    completeCompanyActivity: b.mutation<unknown,{companyId:string;activityId:string;result:string}>({ query: ({activityId,result}) => ({url:`/admin/crm/aktiviteler/${activityId}`,method:'PATCH',body:{done:true,result}}), invalidatesTags: (_r,_e,{companyId}) => tag(companyId) }),
+    addCompanyActivity: b.mutation<unknown,{id:string;body:{type:'call'|'meeting'|'email'|'whatsapp'|'note'|'task';subject:string;body?:string;result?:string;dueAt?:string}}>({ query: ({id,body}) => ({url:'/admin/crm/aktiviteler',method:'POST',body:{...body,refType:'musteri',refId:id}}), invalidatesTags: (_r,_e,{id}) => [...tag(id), { type: 'CrmTasks', id: 'LIST' }] }),
+    completeCompanyActivity: b.mutation<unknown,{companyId:string;activityId:string;result:string}>({ query: ({activityId,result}) => ({url:`/admin/crm/aktiviteler/${activityId}`,method:'PATCH',body:{done:true,result}}), invalidatesTags: (_r,_e,{companyId}) => [...tag(companyId), { type: 'CrmTasks', id: 'LIST' }] }),
   }),
 });
 export const { useCompanyResearchListQuery, useCompanyDeskQuery, useCompanyGtipCandidatesQuery, useSaveCompanyProfileMutation, useAddCompanyContactMutation, useAddCompanyResearchMutation, useSaveCompanyProductMutation, useAddCompanyActivityMutation, useCompleteCompanyActivityMutation } = crmCompanyDeskApi;

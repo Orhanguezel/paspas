@@ -175,8 +175,9 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
     key: "sales",
     items: [
       { key: "firma_kurulumu", url: "/admin/firma-kurulumu", icon: Settings, roles: ["admin"] },
-      withConnections({ key: "firma_bulma", url: "/admin/firma-bulma", icon: Radar, roles: ["admin", "nakliyeci"] }),
-      withConnections({ key: "crm", url: "/admin/crm", icon: Users, roles: ["admin"] }),
+      { key: "firma_bulma", url: "/admin/firma-bulma", icon: Radar, roles: ["admin", "nakliyeci"] },
+      { key: "crm", url: "/admin/crm", icon: Users, roles: ["admin"] },
+      { key: "crm_takip", url: "/admin/crm/takip", icon: ClipboardCheck, roles: ["admin"] },
       { key: "firsat", url: "/admin/firsat", icon: Target, roles: ["admin", "nakliyeci"] },
       { key: "teklifler", url: "/admin/teklifler", icon: FileSignature, roles: ["admin", "nakliyeci"] },
     ],
@@ -262,9 +263,10 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   teklif_talepleri: "Teklif Talepleri",
   teklifler: "Teklifler",
   firma_kurulumu: "Firma Kurulumu",
-  crm: "CRM",
+  crm: "Firmalar",
   firma_bulma: "Firma Bulma",
-  firsat: "Fırsat ve Pipeline",
+  crm_takip: "Görev ve Takip",
+  firsat: "Satış Fırsatları",
 };
 
 export function buildAdminSidebarItems(

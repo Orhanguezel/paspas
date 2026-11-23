@@ -6,13 +6,14 @@
 // =============================================================
 
 import dynamic from 'next/dynamic';
-import { useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useStatusQuery } from '@/integrations/hooks';
 import { normalizeMeFromStatus } from '@/integrations/shared';
 const EnrichmentPanel = dynamic(() => import('./enrichment-panel'));
 import { Plus, RefreshCcw, Pencil, Trash2, Search, Eye, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
 
 import { Button } from '@/components/ui/button';
@@ -45,6 +46,7 @@ import {
 } from '@/integrations/endpoints/admin/erp/musteriler_admin.endpoints';
 import type { MusteriDto } from '@/integrations/shared/erp/musteriler.types';
 import MusteriForm from './musteri-form';
+import CompanyWorkspace from '../../crm/company-workspace';
 import SourcePackagePanel from '../../crm/source-package-panel';
 import MusteriDetayClient from '../[id]/_components/musteri-detay-client';
 
@@ -73,7 +75,24 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<MusteriDto | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MusteriDto | null>(null);
+  const listScroll = useRef(0);
   const [selectedId, setSelectedId] = useState<string | null>(() => /^[0-9a-f-]{36}$/i.test(searchParams.get('firma') ?? '') ? searchParams.get('firma') : null);
+
+  function openCompany(id: string) {
+    if (crmMode) listScroll.current = window.scrollY;
+    setSelectedId(id);
+    if (crmMode) window.scrollTo(0, 0);
+  }
+
+  function closeCompany() {
+    setSelectedId(null);
+    if (searchParams.has('firma')) {
+      const next = new URLSearchParams(searchParams.toString());
+      next.delete('firma');
+      router.replace(next.size ? pathname + '?' + next.toString() : pathname, { scroll: false });
+    }
+    requestAnimationFrame(() => window.scrollTo(0, listScroll.current));
+  }
 
   const queryParams = {
     ...(search ? { search } : {}),
@@ -87,6 +106,8 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const [deleteMusteri, deleteState] = useDeleteMusteriAdminMutation();
 
   const items = data?.items ?? [];
+  const showTradeColumns = crmView === 'musteriler';
+  const columnCount = 8 + Number(canEnrich) + (showTradeColumns ? 2 : 0);
   const eligible = items.filter(m => m.tur === 'musteri');
   const allSelected = eligible.length > 0 && eligible.every(m => selectedCompanies.includes(m.id));
   const toggleCompany = (id: string) => setSelectedCompanies(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]);
@@ -98,7 +119,6 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
     router.replace(pathname + '?' + next.toString(), { scroll: false });
   };
   const openEnrichment = () => {
-    if (!selectedCompanies.length) setSelectedCompanies(eligible.map(m => m.id));
     setEnrichmentMode('search');
   };
 
@@ -123,11 +143,13 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   }
 
   return (
-    <div className="min-w-0 max-w-full space-y-4 overflow-x-hidden">
+    <>
+    {crmMode && selectedId && <CompanyWorkspace key={selectedId} id={selectedId} onBack={closeCompany} />}
+    <div hidden={Boolean(crmMode && selectedId)} className="min-w-0 max-w-full space-y-4 overflow-x-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold">
-            {crmMode ? 'Satış ve CRM · İhracat Masası' : 'Firmalar'}
+            Firmalar
           </h1>
           <p className="text-sm text-muted-foreground">
             {data?.total ?? 0} {crmView === 'adaylar' ? 'aday ve araştırılan firma' : 'müşteri'}
@@ -180,7 +202,17 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
         {selectedCompanies.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelectedCompanies([])}>Seçimi kaldır</Button>}
         <span className="text-xs text-muted-foreground">Firma veritabanı → e-posta havuzu → internet</span>
       </div>}
-      {canEnrich && enrichmentMode && <EnrichmentPanel key={enrichmentMode} ids={selectedCompanies} mode={enrichmentMode} onClose={() => setEnrichmentMode(null)} onApplied={() => { setSelectedCompanies([]); refetch(); }} />}
+      {canEnrich && enrichmentMode && (
+        <Dialog open onOpenChange={open => { if (!open) setEnrichmentMode(null); }}>
+          <DialogContent className="max-h-[min(85vh,740px)] overflow-y-auto sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>{enrichmentMode === 'search' ? 'Eksik bilgileri doldur' : 'Excel’den firma ekle'}</DialogTitle>
+              <DialogDescription>{selectedCompanies.length} firma seçili</DialogDescription>
+            </DialogHeader>
+            <EnrichmentPanel key={enrichmentMode} ids={selectedCompanies} mode={enrichmentMode} onClose={() => setEnrichmentMode(null)} onApplied={() => { setSelectedCompanies([]); refetch(); }} />
+          </DialogContent>
+        </Dialog>
+      )}
 
       <div className="grid gap-3 xl:hidden sm:grid-cols-2">
         {isLoading && Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-40" />)}
@@ -195,11 +227,11 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
             <dt className="text-muted-foreground">Telefon</dt><dd className="min-w-0 break-all">{m.telefon ?? '—'}</dd>
             <dt className="text-muted-foreground">E-posta</dt><dd className="min-w-0 break-all">{m.email ?? '—'}</dd>
             <dt className="text-muted-foreground">Web sitesi</dt><dd className="min-w-0 break-all">{m.websiteUrl ? <a href={m.websiteUrl} target="_blank" rel="noreferrer" className="text-primary underline">{formatHost(m.websiteUrl)}</a> : '—'}</dd>
-            <dt className="text-muted-foreground">Bayi segmenti</dt><dd className="min-w-0 break-words">{m.bayiSegment ? t(`admin.erp.musteriler.segments.${m.bayiSegment}`) : '—'}</dd>
-            <dt className="text-muted-foreground">İskonto</dt><dd>{m.iskonto > 0 ? `%${m.iskonto}` : '—'}</dd>
+            {m.musteriDurumu !== 'aday' && <><dt className="text-muted-foreground">Bayi segmenti</dt><dd className="min-w-0 break-words">{m.bayiSegment ? t(`admin.erp.musteriler.segments.${m.bayiSegment}`) : '—'}</dd>
+            <dt className="text-muted-foreground">İskonto</dt><dd>{m.iskonto > 0 ? `%${m.iskonto}` : '—'}</dd></>}
           </dl>
           <div className="mt-3 flex flex-wrap gap-2 border-t pt-3">
-            <Button variant="outline" size="sm" onClick={() => setSelectedId(m.id)}><Eye className="mr-1 size-4" />Detay</Button>
+            <Button variant="outline" size="sm" onClick={() => openCompany(m.id)}><Eye className="mr-1 size-4" />Detay</Button>
             <Button variant="outline" size="sm" onClick={() => openEdit(m)}><Pencil className="mr-1 size-4" />Düzenle</Button>
             <Button variant="outline" size="sm" className="text-destructive" onClick={() => setDeleteTarget(m)}><Trash2 className="mr-1 size-4" />Sil</Button>
           </div>
@@ -207,7 +239,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
       </div>
       <div className="hidden w-full min-w-0 max-w-full overflow-x-auto rounded-md border xl:block">
         <Table className="table-fixed">
-          <colgroup>{canEnrich && <col className="w-[4%]" />}<col className="w-[8%]" /><col className="w-[6%]" /><col className="w-[16%]" /><col className="w-[9%]" /><col className="w-[10%]" /><col className="w-[13%]" /><col className="w-[9%]" /><col className="w-[8%]" /><col className="w-[6%]" /><col className="w-[11%]" /></colgroup>
+          <colgroup>{canEnrich && <col className="w-[4%]" />}<col className="w-[8%]" /><col className="w-[6%]" /><col className="w-[16%]" /><col className="w-[9%]" /><col className="w-[10%]" /><col className="w-[13%]" /><col className="w-[9%]" />{showTradeColumns && <><col className="w-[8%]" /><col className="w-[6%]" /></>}<col className="w-[11%]" /></colgroup>
           <TableHeader>
             <TableRow>
               {canEnrich && <TableHead><span className="sr-only">Firma seçimi</span></TableHead>}
@@ -218,15 +250,15 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
               <TableHead>{t('admin.erp.musteriler.columns.telefon')}</TableHead>
               <TableHead>{t('admin.erp.musteriler.columns.email')}</TableHead>
               <TableHead>{t('admin.erp.musteriler.columns.website')}</TableHead>
-              <TableHead className="whitespace-normal leading-tight">{t('admin.erp.musteriler.columns.bayiSegment')}</TableHead>
-              <TableHead className="text-right">{t('admin.erp.musteriler.columns.iskonto')}</TableHead>
+              {showTradeColumns && <><TableHead className="whitespace-normal leading-tight">{t('admin.erp.musteriler.columns.bayiSegment')}</TableHead>
+              <TableHead className="text-right">{t('admin.erp.musteriler.columns.iskonto')}</TableHead></>}
               <TableHead />
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading && Array.from({ length: 5 }).map((_, i) => (
               <TableRow key={i}>
-                {Array.from({ length: canEnrich ? 11 : 10 }).map((__, j) => (
+                {Array.from({ length: columnCount }).map((__, j) => (
                   <TableCell key={j}><Skeleton className="h-4 w-full" /></TableCell>
                 ))}
               </TableRow>
@@ -234,7 +266,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
 
             {!isLoading && items.length === 0 && (
               <TableRow>
-                <TableCell colSpan={canEnrich ? 11 : 10} className="py-10 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={columnCount} className="py-10 text-center text-sm text-muted-foreground">
                   {t('admin.erp.musteriler.notFound')}
                 </TableCell>
               </TableRow>
@@ -260,17 +292,17 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
                     </a>
                   ) : '—'}
                 </TableCell>
-                <TableCell className="break-words whitespace-normal">
+                {showTradeColumns && <><TableCell className="break-words whitespace-normal">
                   {m.bayiSegment ? (
                     <Badge variant="outline">{t(`admin.erp.musteriler.segments.${m.bayiSegment}`)}</Badge>
                   ) : '—'}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
                   {m.iskonto > 0 ? `%${m.iskonto}` : '—'}
-                </TableCell>
+                </TableCell></>}
                 <TableCell>
                   <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon-sm" aria-label={`${m.ad} detayını aç`} onClick={() => setSelectedId(m.id)}><Eye className="size-4" /></Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`${m.ad} detayını aç`} onClick={() => openCompany(m.id)}><Eye className="size-4" /></Button>
                     <Button variant="ghost" size="icon-sm" aria-label={`${m.ad} düzenle`} onClick={() => openEdit(m)}>
                       <Pencil className="size-4" />
                     </Button>
@@ -293,7 +325,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
 
       <MusteriForm open={formOpen} onClose={() => setFormOpen(false)} musteri={editing} />
 
-      {selectedId && <div className="fixed inset-0 z-[90] bg-slate-950/50" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}><aside role="dialog" aria-modal="true" aria-label="Firma 360 detayı" className="absolute inset-y-0 right-0 w-full max-w-[800px] overflow-x-hidden overflow-y-auto bg-slate-50 p-4 shadow-2xl sm:p-6"><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-black">Firma 360</h2><Button variant="outline" size="icon" onClick={() => setSelectedId(null)} aria-label="Kapat"><X className="size-4"/></Button></div><MusteriDetayClient id={selectedId} embedded /></aside></div>}
+      {!crmMode && selectedId && <div className="fixed inset-0 z-[90] bg-slate-950/50" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}><aside role="dialog" aria-modal="true" aria-label="Firma 360 detayı" className="absolute inset-y-0 right-0 w-full max-w-[800px] overflow-x-hidden overflow-y-auto bg-slate-50 p-4 shadow-2xl sm:p-6"><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-black">Firma 360</h2><Button variant="outline" size="icon" onClick={() => setSelectedId(null)} aria-label="Kapat"><X className="size-4"/></Button></div><MusteriDetayClient id={selectedId} embedded /></aside></div>}
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(v) => !v && setDeleteTarget(null)}>
         <AlertDialogContent>
@@ -316,5 +348,6 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
         </AlertDialogContent>
       </AlertDialog>
     </div>
+    </>
   );
 }

@@ -9,7 +9,7 @@ import "@/components/erp/workspace.css";
 
 export default function EnrichmentPanel({ ids, mode, onClose, onApplied }: { ids: string[]; mode: "search" | "import"; onClose: () => void; onApplied: () => void }) {
   const params = useSearchParams(), router = useRouter(), path = usePathname();
-  const [web, setWeb] = useState(true);
+  const [web, setWeb] = useState(false);
   const [jobId, setJobId] = useState(params.get("is") ?? "");
   const [start, starting] = useCrmEnrichmentResearchMutation();
   const job = useCrmEnrichmentJobQuery(jobId, { skip: !jobId, pollingInterval: 4000, skipPollingIfUnfocused: true });
