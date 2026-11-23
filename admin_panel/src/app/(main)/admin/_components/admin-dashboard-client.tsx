@@ -5,6 +5,7 @@
 // Paspas ERP — Dashboard widgetları (OZ-1..OZ-6)
 // =============================================================
 
+import { usePanelChartStyle } from '@/lib/panel-theme/chart-style';
 import { useMemo, useState } from 'react';
 import { reportingRange, turkeyDay } from '@/lib/reporting-period';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -556,6 +557,7 @@ function sumForBucket(items: { createdAt: string; miktar: number }[], match: (da
 }
 
 function UretimSevkiyatWidget() {
+  const chartStyle = usePanelChartStyle();
   const [chartPeriod, setChartPeriod] = useState<'week' | 'month' | 'all'>('month');
 
   const backendPeriod = chartPeriod === 'week' ? 'week' : chartPeriod === 'month' ? 'month' : undefined;
@@ -624,18 +626,18 @@ function UretimSevkiyatWidget() {
                   name === 'uretim' ? 'Üretim' : 'Sevkiyat',
                 ]}
               />
-              <Bar dataKey="uretim" name="uretim" fill="var(--color-emerald-500, #10b981)" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="sevkiyat" name="sevkiyat" fill="var(--color-blue-500, #3b82f6)" radius={[3, 3, 0, 0]} />
+              <Bar {...chartStyle.motion} dataKey="uretim" name="uretim" fill={chartStyle.custom ? "var(--chart-1)" : "var(--panel-appearance-color-emerald-500)"} radius={[chartStyle.custom ? chartStyle.radius : 3, chartStyle.custom ? chartStyle.radius : 3, 0, 0]} />
+              <Bar {...chartStyle.motion} dataKey="sevkiyat" name="sevkiyat" fill={chartStyle.custom ? "var(--chart-2)" : "var(--panel-appearance-color-blue-500)"} radius={[chartStyle.custom ? chartStyle.radius : 3, chartStyle.custom ? chartStyle.radius : 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}
         <div className="flex items-center gap-4 mt-2 justify-center text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
-            <span className="inline-block size-2.5 rounded-sm bg-emerald-500" />
+            <span className={chartStyle.custom ? "inline-block size-2.5 rounded-sm bg-chart-1" : "inline-block size-2.5 rounded-sm bg-emerald-500"} />
             Üretim
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block size-2.5 rounded-sm bg-blue-500" />
+            <span className={chartStyle.custom ? "inline-block size-2.5 rounded-sm bg-chart-2" : "inline-block size-2.5 rounded-sm bg-blue-500"} />
             Sevkiyat
           </span>
         </div>

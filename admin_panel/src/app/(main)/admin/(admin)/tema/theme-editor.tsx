@@ -2,143 +2,194 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowUpRight, Check, ChevronDown, Copy, Eye, EyeOff, History, Moon, Settings2, Sun } from 'lucide-react';
+import { Copy, Download, Eye, EyeOff, RefreshCw, Save, Upload } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
-import { availablePanelThemes, initialPreviewMode, themeModeLabels as modes } from '@/lib/panel-theme/picker';
-import { ThemePreview } from './theme-preview';
-import { usePanelTheme } from '@/lib/panel-theme/provider';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PANEL_TABLER_ASSETS } from '@/lib/panel-theme/icons/tabler-assets';
+import { adminNavConfig } from '@/navigation/sidebar/sidebar-items';
 import { AppearanceFields } from '@/lib/panel-theme/appearance-fields';
-import { panelAppearanceDefaults } from '@panel-theme/appearance';
 import { panelThemeApi } from '@/lib/panel-theme/api';
+import { availablePanelThemes, initialPreviewMode, themeModeLabels } from '@/lib/panel-theme/picker';
+import { usePanelTheme } from '@/lib/panel-theme/provider';
+import { cn } from '@/lib/utils';
+import { panelAppearanceDefaults } from '@panel-theme/appearance';
 import {
-  INITIAL_PANEL_REVISION, PANEL_COLOR_KEYS, PANEL_FONT_IDS, PASPAS_CURRENT_THEME,
-  parsePanelDefinition, updatePanelColor, type PanelDefinition, type PanelMode,
+  INITIAL_PANEL_REVISION, PANEL_COLOR_KEYS, PANEL_FONT_IDS, PANEL_ICON_FAMILIES, PASPAS_CURRENT_THEME,
+  panelColorValid, parsePanelCatalog, parsePanelDefinition, stablePanelJson, updatePanelColor,
+  type PanelCatalog, type PanelDefinition, type PanelTokens,
 } from '@panel-theme/admin-theme';
-import { PANEL_DESIGN_FIELDS, panelDesignValue, type DesignField, type DesignValue } from '@panel-theme/admin-theme-design';
+import { PANEL_DESIGN_FIELDS, panelDesignValue, type DesignField, type DesignGroup, type DesignValue } from '@panel-theme/admin-theme-design';
+import { PANEL_SHELL_DEFAULTS, PANEL_SHELL_OPTIONS } from '@panel-theme/panel-shell';
+import { ThemePreview } from './theme-preview';
 
-const groupNames = {
-  typography: 'Tipografi',
-  icons: 'İkon ve simgeler',
-  geometry: 'Yoğunluk, çerçeve ve ölçüler',
-  surfaces: 'Yüzey ve gölge',
-  motion: 'Animasyon ve geçiş',
-  charts: 'Grafikler',
-  extensions: 'Ek roller',
-};
+const sections = [
+  ['general', 'Genel'], ['colors', 'Renkler'], ['typography', 'Tipografi'], ['geometry', 'Ölçüler'],
+  ['menu', 'Menü ve header'], ['icons', 'İkonlar'], ['desktop', 'Masaüstü'], ['preview', 'Önizleme'],
+  ['surfaces', 'Görsel roller'], ['motion', 'Hareket'], ['charts', 'Grafikler'], ['history', 'Geçmiş'],
+] as const;
 const templates = { standard: 'Yan menü', top: 'Üst menü', desktop: 'Prizma masaüstü' };
-const fonts = { inherit: 'Panel varsayılanı', inter: 'Inter', roboto: 'Roboto', poppins: 'Poppins', geist: 'Geist', geistMono: 'Geist Mono', jakarta: 'Plus Jakarta Sans', nunito: 'Nunito', gabriela: 'Gabriela', outfit: 'Outfit', manrope: 'Manrope', dmSans: 'DM Sans', greatVibes: 'Great Vibes' };
+const fonts = { inherit: 'Tema varsayılanı', inter: 'Inter', roboto: 'Roboto', poppins: 'Poppins', geist: 'Geist', geistMono: 'Geist Mono', jakarta: 'Plus Jakarta Sans', nunito: 'Nunito', gabriela: 'Gabriela', outfit: 'Outfit', manrope: 'Manrope', dmSans: 'DM Sans', greatVibes: 'Great Vibes' };
+const iconLabels = { lucide: 'Lucide', tabler: 'Tabler', prism: 'Prizma', folio: 'Folio' };
+const menuEntries = [...new Map(adminNavConfig.flatMap((group) => group.items.map((item) => [item.key, item.url] as const))).entries()];
+const iconOptions = { '': 'Menü varsayılanı', ...Object.fromEntries(Object.keys(PANEL_TABLER_ASSETS).sort().map((name) => [name, name])) };
+const revisionDate = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
+const shadowNames = ['2xs', 'xs', 'sm', 'default', 'md', 'lg', 'xl', '2xl'];
 
 function Options<T extends string>({ label, value, options, change, disabled }: {
   label: string; value: T; options: Partial<Record<T, string>>; change: (value: T) => void; disabled?: boolean;
 }) {
   return (
-    <label className="grid gap-1 text-sm">
+    <label className="grid min-w-0 gap-1.5 text-sm">
       <span>{label}</span>
-      <select className="rounded-md border bg-background px-3 py-2" value={value} disabled={disabled} onChange={(event) => change(event.target.value as T)}>
+      <select className="h-9 min-w-0 rounded-md border border-input bg-background px-3 focus-visible:outline-ring disabled:opacity-[var(--panel-appearance-opacity-d2cbad71f)]"
+        value={value} disabled={disabled} onChange={(event) => change(event.target.value as T)}>
         {Object.entries(options as Record<string, string>).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
       </select>
     </label>
   );
 }
 
-function Details({ label, children }: { label: string; children: ReactNode }) {
+function Toggle({ label, value, change }: { label: string; value: boolean; change: (value: boolean) => void }) {
   return (
-    <details className="group rounded-md border p-3">
-      <summary className="cursor-pointer font-medium">{label}</summary>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
-    </details>
+    <label className="flex items-center gap-2 text-sm">
+      <Input type="checkbox" className="size-4 shrink-0" checked={value} onChange={(event) => change(event.target.checked)} />{label}
+    </label>
   );
 }
 
-function DesignInput({ field, value, change }: { field: DesignField; value: DesignValue; change: (value: DesignValue) => void }) {
-  if (field.kind === 'select') {
-    return <Options label={field.label} value={String(value)} options={Object.fromEntries((field.options ?? []).map((item) => [item, item]))} change={change} />;
-  }
+function NumberField({ label, value, min, max, step = 1, change }: {
+  label: string; value: number; min?: number; max?: number; step?: number | 'any'; change: (value: number) => void;
+}) {
   return (
-    <label className="grid gap-1 text-sm">
-      <span>{field.label}</span>
-      {field.kind === 'boolean' ? (
-        <Input type="checkbox" className="size-4" checked={value === true} onChange={(event) => change(event.target.checked)} />
-      ) : field.kind === 'number' ? (
-        <Input type="number" min={field.min} max={field.max} step={field.step ?? 'any'} value={Number(value)} onChange={(event) => change(event.target.valueAsNumber)} />
-      ) : (
-        <Input value={String(value)} onChange={(event) => change(event.target.value)} />
-      )}
+    <label className="grid gap-1.5 text-sm">{label}
+      <Input type="number" min={min} max={max} step={step} value={Number.isFinite(value) ? value : ''} onChange={(event) => change(event.target.valueAsNumber)} />
     </label>
   );
+}
+
+function Fields({ children }: { children: ReactNode }) {
+  return <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">{children}</div>;
+}
+
+function DesignInput({ field, value, change }: { field: DesignField; value: DesignValue; change: (value: DesignValue) => void }) {
+  if (field.kind === 'boolean') return <Toggle label={field.label} value={value === true} change={change} />;
+  if (field.kind === 'select') return <Options label={field.label} value={String(value)} options={Object.fromEntries((field.options ?? []).map((item) => [item, item]))} change={change} />;
+  if (field.kind === 'number') return <NumberField label={field.label} min={field.min} max={field.max} step={field.step ?? 'any'} value={Number(value)} change={change} />;
+  return <label className="grid gap-1.5 text-sm">{field.label}<Input value={String(value)} onChange={(event) => change(event.target.value)} /></label>;
+}
+
+function newTheme(theme: PanelDefinition, themes: PanelCatalog['themes']): PanelDefinition {
+  const suffix = ' · Kopya';
+  const base = theme.name.slice(0, 47).trim();
+  let name = base + suffix;
+  for (let index = 2; Object.values(themes).some((entry) => entry.name.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr')); index++) {
+    name = base + suffix + ' ' + index;
+  }
+  return { ...structuredClone(theme), id: 'tema-' + crypto.randomUUID(), name, archived: false };
 }
 
 export function ThemeEditor() {
   const state = usePanelTheme();
   const { account, accountTheme, catalog, error, saving, selectTheme, setPreview } = state;
-  const { data: versions, refetch: refreshHistory } = panelThemeApi.usePanelThemeHistoryQuery(account, { skip: !account });
+  const versions = panelThemeApi.usePanelThemeHistoryQuery(account, { skip: !account });
   const [save, savingCatalog] = panelThemeApi.useSavePanelCatalogMutation();
   const [restore, restoring] = panelThemeApi.useRestorePanelCatalogMutation();
-  const [editing, setEditing] = useState<{ revision: string; theme: PanelDefinition } | null>(null);
+  const [draft, setDraft] = useState<PanelCatalog | null>(null);
   const [selection, setSelection] = useState<string | null>(null);
-  const [chosenMode, setPreviewMode] = useState<'light' | 'dark' | null>(null);
-  const inspectorRef = useRef<HTMLElement>(null);
-  const settingsRef = useRef<HTMLDetailsElement>(null);
+  const [section, setSection] = useState<string>('general');
+  const [modeOverride, setMode] = useState<'light' | 'dark' | null>(null);
   const [message, setMessage] = useState('');
   const [restoreId, setRestoreId] = useState('');
-  const available = availablePanelThemes(catalog);
-  const selected = editing?.theme ?? available.find((theme) => theme.id === selection) ?? accountTheme.theme;
-  const previewMode = chosenMode ?? initialPreviewMode(selected);
-  const tokens = selected.modes[previewMode] ?? selected.modes.light;
-  const isSaved = !!catalog.themes[selected.id];
-  const isPersonal = accountTheme.theme.id === selected.id;
-  const isBuiltIn = selected.id === PASPAS_CURRENT_THEME;
+  const [iconMenu, setIconMenu] = useState<string>(menuEntries[0][0]);
+  const importRef = useRef<HTMLInputElement>(null);
+  const working = draft ?? catalog;
+  const selected = working.themes[selection ?? accountTheme.theme.id] ?? working.themes[working.defaultThemeId];
+  const shell = selected.shell ?? PANEL_SHELL_DEFAULTS;
+  const mode = modeOverride === 'dark' && !selected.modes.dark ? 'light' : modeOverride ?? initialPreviewMode(selected);
+  const tokens = selected.modes[mode] ?? selected.modes.light;
   const busy = savingCatalog.isLoading || restoring.isLoading;
-  const revisionChanged = editing !== null && editing.revision !== catalog.revision;
+  const protectedTheme = selected.id === PASPAS_CURRENT_THEME;
+  const stale = !!draft && draft.revision !== catalog.revision;
+  const activeThemes = availablePanelThemes(working);
+  const themeOptions = Object.fromEntries(Object.values(working.themes).map((theme) => [theme.id, theme.name + (theme.archived ? ' · Arşiv' : '')]));
+  const defaultOptions = Object.fromEntries(activeThemes.map((theme) => [theme.id, theme.name]));
+  const savedTheme = catalog.themes[selected.id];
+  const validTheme = parsePanelDefinition(selected);
 
   useEffect(() => () => setPreview(null), [setPreview]);
 
-  function openSettings() {
-    const settings = settingsRef.current;
-    if (!settings) return;
-    settings.open = true;
-    settings.scrollIntoView({ block: 'start' });
-    settings.querySelector('summary')?.focus({ preventScroll: true });
+  function update(theme: PanelDefinition) {
+    setDraft({ ...working, themes: { ...working.themes, [theme.id]: theme } });
+    if (state.preview && !theme.archived && parsePanelDefinition(theme)) setPreview({ theme, mode });
   }
 
-  function edit(theme: PanelDefinition) {
-    setEditing({ revision: editing?.revision ?? catalog.revision, theme });
-    if (state.preview && parsePanelDefinition(theme)) setPreview({ theme, mode: previewMode });
-  }
-
-  function changeTheme(id: string) {
-    setEditing(null);
+  function choose(id: string) {
     setSelection(id);
+    setMode(null);
     setPreview(null);
-    setPreviewMode(null);
     setMessage('');
-    const inspector = inspectorRef.current;
-    if (inspector && inspector.getBoundingClientRect().top >= window.innerHeight) {
-      inspector.scrollIntoView({ block: 'start' });
-      inspector.focus({ preventScroll: true });
-    }
   }
 
-  async function apply(asDefault: boolean) {
-    const validated = parsePanelDefinition(selected);
-    if (!validated || revisionChanged) {
-      setMessage(revisionChanged ? 'Katalog değişti. Temayı tekrar seçip düzenleyin.' : 'Bir veya daha fazla tema değeri geçersiz.');
+  function addTheme(theme: PanelDefinition, importing = false) {
+    if (Object.keys(working.themes).length >= 30) {
+      setMessage('Tema kataloğunun kayıt sınırına ulaşıldı.');
       return;
     }
-    if (!asDefault && isBuiltIn) return;
+    const next = newTheme(theme, working.themes);
+    if (importing && !Object.values(working.themes).some((existing) => existing.name.toLocaleLowerCase('tr') === theme.name.toLocaleLowerCase('tr'))) next.name = theme.name;
+    update(next);
+    choose(next.id);
+    setSection('general');
+  }
+
+  function exportTheme() {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 3, theme: selected }, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `panel-tema-${selected.id}.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  async function importTheme(file: File | undefined) {
+    if (!file) return;
     try {
-      const next = { ...catalog, defaultThemeId: asDefault ? selected.id : catalog.defaultThemeId, themes: { ...catalog.themes, [selected.id]: validated } };
-      const result = await save({ catalog: next, operationId: crypto.randomUUID() }).unwrap();
-      await Promise.all([state.refresh().unwrap(), refreshHistory().unwrap()]);
-      setSelection(result.catalog.themes[selected.id].id);
-      setEditing(null);
+      if (file.size > 180_000) throw new Error();
+      const payload = JSON.parse(await file.text()) as { version?: unknown; theme?: unknown };
+      const parsed = payload.version === 3 ? parsePanelDefinition(payload.theme) : null;
+      if (!parsed) throw new Error();
+      addTheme(parsed, true);
+    } catch {
+      setMessage('Tema dosyası geçerli bir v3 tema tanımı içermiyor.');
+    }
+  }
+
+  async function refresh() {
+    try {
+      await Promise.all([state.refresh().unwrap(), versions.refetch().unwrap()]);
+      setMessage('Katalog yenilendi.');
+    } catch {
+      setMessage('Katalog yenilenemedi.');
+    }
+  }
+
+  async function apply() {
+    const validated = parsePanelCatalog(working);
+    if (stale || !draft || !validated) {
+      setMessage(stale ? 'Katalog sürümü değişti. Taslağı geri alıp yeni sürümü düzenleyin.' : 'Tema alanlarını ve arşiv durumunu kontrol edin.');
+      return;
+    }
+    try {
+      const result = await save({ catalog: validated, operationId: crypto.randomUUID() }).unwrap();
+      await Promise.all([state.refresh().unwrap(), versions.refetch().unwrap()]);
+      setSelection(result.catalog.themes[selected.id] ? selected.id : null);
+      setDraft(null);
       setPreview(null);
       setMessage('Tema kataloğu kaydedildi.');
     } catch {
-      setMessage('Tema kaydedilemedi. Katalog sürümünü ve alan değerlerini kontrol edin.');
+      setMessage('Tema kaydedilemedi. Katalog sürümü ve alan değerlerini kontrol edin.');
     }
   }
 
@@ -146,184 +197,269 @@ export function ThemeEditor() {
     if (!restoreId) return;
     try {
       await restore({ revision: restoreId, expectedRevision: catalog.revision, operationId: crypto.randomUUID() }).unwrap();
-      await Promise.all([state.refresh().unwrap(), refreshHistory().unwrap()]);
-      setEditing(null);
-      setSelection(null);
-      setPreviewMode(null);
-      setPreview(null);
+      await Promise.all([state.refresh().unwrap(), versions.refetch().unwrap()]);
+      setDraft(null);
+      choose(accountTheme.theme.id);
       setRestoreId('');
       setMessage('Seçilen sürüm yeni bir kayıt olarak geri alındı.');
     } catch {
-      setMessage('Sürüm geri alınamadı. Kataloğu yenileyip yeniden deneyin.');
+      setMessage('Sürüm geri yüklenemedi. Kataloğu yenileyip tekrar deneyin.');
     }
   }
 
+  function updateTokens(next: PanelTokens) {
+    update({ ...selected, modes: { ...selected.modes, [mode]: next } });
+  }
+
+  function designFields(group: DesignGroup) {
+    return (
+      <Fields>
+        {PANEL_DESIGN_FIELDS.filter((field) => field.group === group && !field.alias && !field.deprecated).map((field) => (
+          <DesignInput key={field.key} field={field} value={panelDesignValue(selected.design, field.key, mode)} change={(value) => {
+            const set = mode === 'dark' ? 'dark' : 'values';
+            update({ ...selected, design: { ...selected.design, [set]: { ...selected.design[set], [field.key]: value } } });
+          }} />
+        ))}
+      </Fields>
+    );
+  }
+
+  function editable(children: ReactNode) {
+    return <fieldset disabled={protectedTheme || busy || stale} className="min-w-0 space-y-5 disabled:opacity-[var(--panel-appearance-opacity-973b372a5)]">{children}</fieldset>;
+  }
+
+  function modeChange(value: 'light' | 'dark') {
+    setMode(value);
+    if (state.preview && validTheme) setPreview({ theme: validTheme, mode: value });
+  }
+
   return (
-    <section className="mx-auto grid w-full max-w-screen-2xl min-w-0 gap-6" aria-labelledby="theme-title">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-4">
-        <div className="min-w-0 space-y-1">
-          <h1 id="theme-title" className="text-3xl font-semibold tracking-tight">Tema Yönetimi</h1>
-          <p className="text-sm text-muted-foreground">Panel görünümünü seçin, önizleyin veya düzenleyin.</p>
+    <section className="mx-auto grid min-w-0 max-w-screen-2xl gap-4" aria-labelledby="theme-title">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 id="theme-title" className="text-2xl font-semibold tracking-tight">Tema Yönetimi</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Panel şablonu, renkler ve görsel roller</p>
         </div>
-        <Button asChild variant="outline" size="sm">
-          <Link href="/admin/web-sayfasi">Promats web ayarları <ArrowUpRight aria-hidden /></Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" asChild variant="ghost"><Link href="/admin/web-sayfasi">Promats web ayarları</Link></Button>
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => void refresh()}><RefreshCw aria-hidden />Yenile</Button>
+          <Button size="sm" disabled={busy || error || stale || !draft} onClick={() => void apply()}><Save aria-hidden />Temaları kaydet</Button>
+        </div>
       </div>
-      {error && <p role="alert" className="text-destructive">Tema kataloğu yüklenemedi.</p>}
-
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-3">
-        <section aria-labelledby="theme-catalog-title" className="min-w-0 space-y-3 lg:col-span-2">
-          <h2 id="theme-catalog-title" className="text-lg font-semibold tracking-tight">Tema kataloğu</h2>
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
-            {available.map((theme) => {
-              const active = theme.id === accountTheme.theme.id;
-              const highlighted = theme.id === selected.id;
-              return (
-                <button key={theme.id} type="button" aria-pressed={highlighted} onClick={() => changeTheme(theme.id)}
-                  className={cn(
-                    'flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-2 text-left text-card-foreground transition-colors hover:border-ring focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-ring focus-visible:outline-none sm:p-3',
-                    highlighted && 'border-ring ring-[length:var(--panel-appearance-ring-93e20626b)] ring-ring',
-                  )}>
-                  <ThemePreview theme={theme} mode={initialPreviewMode(theme)} />
-                  <span className="flex min-w-0 items-start justify-between gap-2 px-1 text-sm font-semibold">
-                    <span className="min-w-0 break-words">{theme.name}</span>
-                    {active && <Check className="size-4 shrink-0 text-foreground" aria-label="Hesapta etkin" />}
-                  </span>
-                  {theme.id === catalog.defaultThemeId && <span className="px-1 text-xs text-muted-foreground">Panel varsayılanı</span>}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
-        <section ref={inspectorRef} tabIndex={-1} aria-labelledby="theme-inspector-title"
-          className="min-w-0 scroll-mt-6 space-y-4 rounded-xl border bg-card p-4 text-card-foreground outline-none sm:p-5 lg:sticky lg:top-4">
-          <div className="space-y-1">
-            <h2 id="theme-inspector-title" className="break-words text-xl font-semibold tracking-tight">{selected.name}</h2>
-            {isPersonal && isSaved && <p className="text-sm text-muted-foreground">Hesabınızda etkin</p>}
-          </div>
-          <ThemePreview theme={selected} mode={previewMode} large />
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-medium">Önizleme modu</span>
-            <div role="group" aria-label="Önizleme modu" className="flex gap-1 rounded-lg border bg-background p-1">
-              {(['light', 'dark'] as const).filter((mode) => selected.modes[mode]).map((mode) => {
-                const Icon = mode === 'light' ? Sun : Moon;
-                return (
-                  <Button key={mode} type="button" size="sm" variant={mode === previewMode ? 'secondary' : 'ghost'} aria-pressed={mode === previewMode} onClick={() => {
-                    setPreviewMode(mode);
-                    if (state.preview && parsePanelDefinition(selected)) setPreview({ theme: selected, mode });
-                  }}><Icon aria-hidden />{modes[mode]}</Button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="grid gap-2">
-            {isSaved && !isPersonal && <Button disabled={saving || error} onClick={() => void selectTheme(selected.id)}>Hesabımda kullan</Button>}
-            <Button variant="outline" onClick={() => {
-              if (state.preview) setPreview(null);
-              else if (parsePanelDefinition(selected)) setPreview({ theme: selected, mode: previewMode });
-              else setMessage('Önizleme için tema alanlarını düzeltin.');
-            }}>{state.preview ? <EyeOff aria-hidden /> : <Eye aria-hidden />}{state.preview ? 'Önizlemeyi kapat' : 'Panelde önizle'}</Button>
-          </div>
-          <div className="flex flex-wrap gap-2 border-t pt-3">
-            <Button size="sm" variant="ghost" disabled={error} onClick={() => {
-              const id = 'tema-' + crypto.randomUUID();
-              edit({ ...structuredClone(selected), id, name: selected.name.slice(0, 40) + ' · Kopya ' + id.slice(5, 11) });
-              requestAnimationFrame(openSettings);
-            }}><Copy aria-hidden />Kopyala</Button>
-            {!isBuiltIn && (
-              <Button size="sm" variant="ghost" onClick={openSettings}><Settings2 aria-hidden />Ayarları düzenle</Button>
-            )}
-            {selected.id !== catalog.defaultThemeId && isSaved && (
-              <Button size="sm" variant="ghost" disabled={busy || error || revisionChanged} onClick={() => void apply(true)}>Panel varsayılanı yap</Button>
-            )}
-            {editing && !isBuiltIn && (
-              <Button size="sm" disabled={busy || error || revisionChanged} onClick={() => void apply(false)}>Temayı kaydet</Button>
-            )}
-          </div>
-          {isBuiltIn && <p className="text-xs text-muted-foreground">Bu temayı düzenlemek için bir kopya oluşturun.</p>}
-          {message && <p className="text-sm" role="status">{message}</p>}
-        </section>
+      <div className="space-y-4 rounded-xl border bg-card p-4 text-card-foreground sm:p-5">
+        <h2 className="font-semibold">Tema kataloğu</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Options label="Düzenlenecek tema" value={selected.id} options={themeOptions} change={choose} />
+          <Options label="Panel varsayılanı" value={working.defaultThemeId} options={defaultOptions} disabled={busy || error || stale} change={(id) => setDraft({ ...working, defaultThemeId: id })} />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" disabled={busy || error || stale} onClick={() => addTheme(selected)}><Copy aria-hidden />Kopyala / yeni tema</Button>
+          <Button size="sm" variant="outline" disabled={!validTheme} onClick={exportTheme}><Download aria-hidden />Dışa aktar</Button>
+          <Button size="sm" variant="outline" disabled={busy || error || stale} onClick={() => importRef.current?.click()}><Upload aria-hidden />İçe aktar</Button>
+          <input ref={importRef} type="file" className="hidden" accept="application/json,.json" aria-label="Tema JSON dosyası" onChange={(event) => {
+            void importTheme(event.target.files?.[0]);
+            event.target.value = '';
+          }} />
+          <Button size="sm" variant="outline" aria-pressed={!!state.preview} disabled={(!validTheme || selected.archived) && !state.preview}
+            onClick={() => state.preview ? setPreview(null) : validTheme && setPreview({ theme: validTheme, mode })}>
+            {state.preview ? <EyeOff aria-hidden /> : <Eye aria-hidden />}{state.preview ? 'Önizlemeyi kapat' : 'Tüm ekranda önizle'}
+          </Button>
+          <Button size="sm" variant="outline" disabled={!savedTheme || savedTheme.archived || saving || error || stablePanelJson(savedTheme) !== stablePanelJson(selected)} onClick={() => void selectTheme(selected.id)}>Kayıtlı temayı hesabımda kullan</Button>
+          {draft && <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setDraft(null); choose(catalog.themes[selected.id] ? selected.id : catalog.defaultThemeId); }}>Taslağı geri al</Button>}
+        </div>
+        {(error || stale || message) && <p className="text-sm text-muted-foreground" role="status">{error ? 'Tema kataloğu yüklenemedi.' : stale ? 'Canlı katalog değişti. Bu taslak önceki sürüme ait.' : message}</p>}
       </div>
 
-      {!isBuiltIn && (
-        <details ref={settingsRef} className="group scroll-mt-6 rounded-xl border bg-card p-4 text-card-foreground sm:p-5">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold">
-            Tema ayarları <ChevronDown className="size-4 group-open:rotate-180" aria-hidden />
-          </summary>
-          <div className="mt-4 space-y-3">
-              <Details label="Tema ve yazı ailesi">
-                <label className="grid gap-1 text-sm">Tema adı<Input maxLength={60} value={selected.name} onChange={(event) => edit({ ...selected, name: event.target.value })} /></label>
-                <Options label="Yazı ailesi" value={selected.typography.font} options={Object.fromEntries(PANEL_FONT_IDS.map((id) => [id, fonts[id]])) as typeof fonts} change={(font) => edit({ ...selected, typography: { ...selected.typography, font } })} />
-                <Options label="Yerleşim" value={selected.template} options={templates} change={(template) => edit({ ...selected, template })} />
-                <Options<PanelMode> label="Başlangıç modu" value={selected.defaultMode} options={selected.modes.dark ? modes : { light: 'Açık' }} change={(defaultMode) => edit({ ...selected, defaultMode })} />
-                <Options label="Masaüstü arka planı" value={selected.desktop.wallpaper} options={{ prism: 'Prizma', none: 'Düz' }} change={(wallpaper) => edit({ ...selected, desktop: { ...selected.desktop, wallpaper } })} />
-                <Options label="Menü ikon ailesi" value={selected.icons.family} options={{ lucide: 'Lucide', tabler: 'Tabler', prism: 'Prizma', folio: 'Folio' }} change={(family) => edit({ ...selected, icons: { ...selected.icons, family } })} />
-                <label className="flex items-center gap-2 text-sm">
-                  <Input type="checkbox" className="size-4" checked={selected.layout.stickyHeader} onChange={(event) => edit({ ...selected, layout: { ...selected.layout, stickyHeader: event.target.checked } })} />
-                  Üst çubuğu sabitle
-                </label>
-                <label className="flex items-center gap-2 text-sm">
-                  <Input type="checkbox" className="size-4" checked={selected.layout.mobileShortcuts} onChange={(event) => edit({ ...selected, layout: { ...selected.layout, mobileShortcuts: event.target.checked } })} />
-                  Mobil menüde kısayollar
-                </label>
-                <Options label="Menü ikon görünümü" value={selected.icons.presentation} options={{ line: 'Çizgi', soft: 'Yumuşak', framed: 'Çerçeveli' }} change={(presentation) => edit({ ...selected, icons: { ...selected.icons, presentation } })} />
-              </Details>
-              <Details label="Panel ölçüleri">
+      <Tabs value={section} onValueChange={setSection} className="min-w-0">
+        <TabsList aria-label="Tema ayar bölümleri" className="h-auto w-full flex-wrap justify-start gap-1 self-start">
+          {sections.map(([key, label]) => <TabsTrigger key={key} value={key} className="h-auto flex-none">{label}</TabsTrigger>)}
+        </TabsList>
+        <div className="min-w-0 rounded-xl border bg-card p-4 text-card-foreground sm:p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-semibold">{sections.find(([key]) => key === section)?.[1]}</h2>
+            <Options label="Renk modu" value={mode} options={selected.modes.dark ? { light: 'Açık', dark: 'Koyu' } : { light: 'Açık' }} change={modeChange} />
+          </div>
+          {protectedTheme && section !== 'history' && section !== 'preview' && <p className="mb-4 text-sm text-muted-foreground">Başlangıç görünümünü düzenlemek için bir kopya oluşturun.</p>}
+
+          <TabsContent value="general">{editable(
+            <>
+              <Fields>
+                <label className="grid gap-1.5 text-sm">Tema adı<Input value={selected.name} maxLength={60} onChange={(event) => update({ ...selected, name: event.target.value })} /></label>
+                <Options label="İlk seçimde renk modu" value={selected.defaultMode} options={selected.modes.dark ? themeModeLabels : { light: 'Açık' }} change={(defaultMode) => update({ ...selected, defaultMode })} />
+                <Toggle label="Açık ve koyu modu birlikte kullan" value={!!selected.modes.dark} change={(enabled) => {
+                  update({ ...selected, defaultMode: enabled ? selected.defaultMode : 'light', modes: { light: selected.modes.light, ...(enabled ? { dark: structuredClone(working.themes[PASPAS_CURRENT_THEME].modes.dark ?? selected.modes.light) } : {}) } });
+                  if (!enabled) setMode(null);
+                }} />
+              </Fields>
+              <p className="break-all text-xs text-muted-foreground">Kimlik {selected.id} · Kaynak {selected.sourcePresetId}</p>
+              <Button size="sm" variant="outline" disabled={selected.id === working.defaultThemeId} onClick={() => { update({ ...selected, archived: !selected.archived }); setPreview(null); }}>
+                {selected.archived ? 'Arşivden çıkar' : 'Arşivle'}
+              </Button>
+            </>,
+          )}</TabsContent>
+
+          <TabsContent value="colors">{editable(
+            <Fields>{PANEL_COLOR_KEYS.map((key) => (
+              <label className="grid min-w-0 gap-1.5 text-sm" key={key}>{key}
+                <span className="flex items-center gap-2">
+                  <span aria-hidden className="size-6 shrink-0 rounded-md border" style={{ backgroundColor: panelColorValid(tokens.colors[key]) ? tokens.colors[key] : undefined }} />
+                  <Input value={tokens.colors[key]} onChange={(event) => updateTokens(updatePanelColor(tokens, key, event.target.value))} />
+                </span>
+              </label>
+            ))}</Fields>,
+          )}</TabsContent>
+
+          <TabsContent value="typography">{editable(
+            <>
+              <Fields>
+                <Options label="Yazı ailesi" value={selected.typography.font} options={Object.fromEntries(PANEL_FONT_IDS.map((id) => [id, fonts[id]])) as typeof fonts} change={(font) => update({ ...selected, typography: { ...selected.typography, font } })} />
+                {(['bodySize', 'headingSize', 'lineHeight'] as const).map((key, index) => (
+                  <NumberField key={key} label={['Gövde yazı boyutu', 'Ana başlık boyutu', 'Satır yüksekliği'][index]} value={selected.typography[key]} min={[12, 0, 1.2][index]} max={[20, 40, 2][index]} step={key === 'lineHeight' ? 0.05 : 1}
+                    change={(value) => update({ ...selected, typography: { ...selected.typography, [key]: value } })} />
+                ))}
+              </Fields>
+              {designFields('typography')}
+            </>,
+          )}</TabsContent>
+
+          <TabsContent value="geometry">{editable(
+            <>
+              <Fields>
                 {([
-                  ['Yazı boyutu', selected.typography.bodySize, 12, 20, (bodySize: number) => edit({ ...selected, typography: { ...selected.typography, bodySize } })],
-                  ['Başlık boyutu', selected.typography.headingSize, 0, 40, (headingSize: number) => edit({ ...selected, typography: { ...selected.typography, headingSize } })],
-                  ['Yan menü genişliği', selected.layout.sidebarWidth, 200, 360, (sidebarWidth: number) => edit({ ...selected, layout: { ...selected.layout, sidebarWidth } })],
-                  ['Üst çubuk yüksekliği', selected.layout.topbarHeight, 48, 96, (topbarHeight: number) => edit({ ...selected, layout: { ...selected.layout, topbarHeight } })],
-                  ['Tablo satır yüksekliği', selected.layout.rowHeight, 0, 64, (rowHeight: number) => edit({ ...selected, layout: { ...selected.layout, rowHeight } })],
-                  ['Kontrol yüksekliği', selected.layout.controlHeight, 0, 56, (controlHeight: number) => edit({ ...selected, layout: { ...selected.layout, controlHeight } })],
-                  ['Sayfa boşluğu', selected.layout.padding, 8, 32, (padding: number) => edit({ ...selected, layout: { ...selected.layout, padding } })],
-                  ['Köşe yarıçapı', tokens.radius, 0, 32, (radius: number) => edit({ ...selected, modes: { ...selected.modes, [previewMode]: { ...tokens, radius } } })],
-                ] as const).map(([label, value, min, max, change]) => (
-                  <label key={label} className="grid gap-1 text-sm">{label}<Input type="number" value={value} min={min} max={max} onChange={(event) => change(event.target.valueAsNumber)} /></label>
+                  ['sidebarWidth', 'Yan menü genişliği', 200, 360], ['topbarHeight', 'Header yüksekliği', 48, 96],
+                  ['rowHeight', 'Tablo satır yüksekliği', 0, 64], ['controlHeight', 'Kontrol yüksekliği', 0, 56],
+                  ['panelRadius', 'Panel köşesi', 0, 32], ['contentWidth', 'İçerik azami genişliği', 0, 2400],
+                  ['padding', 'İçerik kenar boşluğu', 8, 32],
+                ] as const).map(([key, label, min, max]) => (
+                  <NumberField key={key} label={label} min={min} max={max} value={selected.layout[key]} change={(value) => update({ ...selected, layout: { ...selected.layout, [key]: value } })} />
                 ))}
-              </Details>
-              <Details label="Renk rolleri">
-                {PANEL_COLOR_KEYS.map((key) => (
-                  <label key={key} className="grid gap-1 text-sm">{key}<Input value={tokens.colors[key]} onChange={(event) => edit({ ...selected, modes: { ...selected.modes, [previewMode]: updatePanelColor(tokens, key, event.target.value) } })} /></label>
-                ))}
-              </Details>
-              <AppearanceFields defaults={panelAppearanceDefaults} values={selected.appearance?.[previewMode] ?? {}} onChange={(values) => edit({
-                ...selected, appearance: { light: {}, dark: {}, ...selected.appearance, [previewMode]: values },
-              })} />
-              {Object.entries(groupNames).map(([group, name]) => (
-                <Details key={group} label={name}>
-                  {PANEL_DESIGN_FIELDS.filter((field) => field.group === group && !field.alias && !field.deprecated).map((field) => (
-                    <DesignInput key={field.key} field={field} value={panelDesignValue(selected.design, field.key, previewMode)} change={(value) => {
-                      const fieldset = previewMode === 'dark' ? 'dark' : 'values';
-                      edit({ ...selected, design: { ...selected.design, [fieldset]: { ...selected.design[fieldset], [field.key]: value } } });
-                    }} />
-                  ))}
-                </Details>
-              ))}
-            {editing && (
-              <div className="flex flex-wrap items-center justify-end gap-3 border-t pt-3">
-                {message && <p className="text-sm text-muted-foreground">{message}</p>}
-                <Button disabled={busy || error || revisionChanged} onClick={() => void apply(false)}>Temayı kaydet</Button>
-              </div>
-            )}
-          </div>
-        </details>
-      )}
+                <NumberField label="Tema köşe yarıçapı" min={0} max={32} value={tokens.radius} change={(radius) => updateTokens({ ...tokens, radius })} />
+              </Fields>
+              {designFields('geometry')}
+            </>,
+          )}</TabsContent>
 
-      <details className="group rounded-xl border bg-card p-4 text-card-foreground sm:p-5">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold">
-          <span className="flex items-center gap-2"><History className="size-4" aria-hidden />Sürüm geçmişi</span>
-          <ChevronDown className="size-4 group-open:rotate-180" aria-hidden />
-        </summary>
-        <div className="mt-4 flex flex-wrap items-end gap-3">
-          <Options label="Geri yüklenecek sürüm" value={restoreId} options={{
-            '': 'Sürüm seçin',
-            ...Object.fromEntries((versions?.revisions ?? []).map((item) => [item.revision, item.revision === INITIAL_PANEL_REVISION ? 'Başlangıç kataloğu' : `${item.revision.slice(0, 8)} · ${item.operation === 'restore' ? 'Geri alma' : 'Kayıt'}`])),
-          }} change={setRestoreId} />
-          <Button variant="outline" disabled={!restoreId || restoreId === catalog.revision || busy || error} onClick={() => void restoreRevision()}>Sürümü geri yükle</Button>
+          <TabsContent value="menu">{editable(
+            <Fields>
+              <Options label="Yerleşim şablonu" value={selected.template} options={templates} change={(template) => update({ ...selected, template })} />
+              <Options label="Yan menü konumu" value={shell.sidebarSide} options={PANEL_SHELL_OPTIONS.sidebarSide} change={(sidebarSide) => update({ ...selected, shell: { ...shell, sidebarSide } })} />
+              <Options label="Yan menü biçimi" value={shell.sidebarVariant} options={PANEL_SHELL_OPTIONS.sidebarVariant} change={(sidebarVariant) => update({ ...selected, shell: { ...shell, sidebarVariant } })} />
+              <Options label="Yan menüyü daraltma" value={shell.sidebarCollapse} options={PANEL_SHELL_OPTIONS.sidebarCollapse} change={(sidebarCollapse) => update({ ...selected, shell: { ...shell, sidebarCollapse } })} />
+              <Options label="Header başlık hizası" value={shell.headerAlignment} options={PANEL_SHELL_OPTIONS.headerAlignment} change={(headerAlignment) => update({ ...selected, shell: { ...shell, headerAlignment } })} />
+              <Toggle label="Yan menü başlangıçta açık" value={shell.sidebarInitiallyOpen} change={(sidebarInitiallyOpen) => update({ ...selected, shell: { ...shell, sidebarInitiallyOpen } })} />
+              <Toggle label="Yan menü markasını göster" value={shell.showSidebarBrand} change={(showSidebarBrand) => update({ ...selected, shell: { ...shell, showSidebarBrand } })} />
+              <Toggle label="Header başlığını göster" value={shell.showHeaderBrand} change={(showHeaderBrand) => update({ ...selected, shell: { ...shell, showHeaderBrand } })} />
+              <Toggle label="Header bildirimlerini göster" value={shell.showNotifications} change={(showNotifications) => update({ ...selected, shell: { ...shell, showNotifications } })} />
+              <Toggle label="Header’ı sabitle" value={selected.layout.stickyHeader} change={(stickyHeader) => update({ ...selected, layout: { ...selected.layout, stickyHeader } })} />
+              <Toggle label="Mobil menü kısayolları" value={selected.layout.mobileShortcuts} change={(mobileShortcuts) => update({ ...selected, layout: { ...selected.layout, mobileShortcuts } })} />
+            </Fields>,
+          )}</TabsContent>
+
+          <TabsContent value="icons">{editable(
+            <>
+              <Fields>
+                <Options label="İkon ailesi" value={selected.icons.family} options={Object.fromEntries(PANEL_ICON_FAMILIES.map((id) => [id, iconLabels[id]])) as typeof iconLabels} change={(family) => update({ ...selected, icons: { ...selected.icons, family } })} />
+                <Options label="İkon görünümü" value={selected.icons.presentation} options={{ line: 'Çizgi', soft: 'Yumuşak', framed: 'Çerçeveli' }} change={(presentation) => update({ ...selected, icons: { ...selected.icons, presentation } })} />
+                <NumberField label="Menü ikonu boyutu" min={16} max={32} value={selected.icons.menuSize} change={(menuSize) => update({ ...selected, icons: { ...selected.icons, menuSize } })} />
+                <NumberField label="İkon çizgi kalınlığı" min={1} max={3} step={0.5} value={selected.icons.stroke} change={(stroke) => update({ ...selected, icons: { ...selected.icons, stroke } })} />
+              </Fields>
+              <Fields>
+                <Options label="İkonu değiştirilecek menü" value={iconMenu} options={Object.fromEntries(menuEntries)} change={setIconMenu} />
+                <Options label="Menüye özel ikon" value={selected.icons.menu[iconMenu] ?? ''} options={iconOptions} change={(name) => {
+                  const menu = { ...selected.icons.menu };
+                  if (name) menu[iconMenu] = name;
+                  else delete menu[iconMenu];
+                  update({ ...selected, icons: { ...selected.icons, menu } });
+                }} />
+              </Fields>
+              {designFields('icons')}
+            </>,
+          )}</TabsContent>
+
+          <TabsContent value="desktop">{editable(
+            <Fields>
+              <Options label="Masaüstü arka planı" value={selected.desktop.wallpaper} options={{ prism: 'Prizma', none: 'Düz' }} change={(wallpaper) => update({ ...selected, desktop: { ...selected.desktop, wallpaper } })} />
+              <Options label="Masaüstü gezinmesi" value={shell.desktopNavigation} options={PANEL_SHELL_OPTIONS.desktopNavigation} change={(desktopNavigation) => update({ ...selected, shell: { ...shell, desktopNavigation } })} />
+              <NumberField label="Masaüstü cam opaklığı (%)" min={10} max={100} value={selected.desktop.glassOpacity} change={(glassOpacity) => update({ ...selected, desktop: { ...selected.desktop, glassOpacity } })} />
+            </Fields>,
+          )}</TabsContent>
+
+          <TabsContent value="preview">
+            <div className="grid gap-4 lg:grid-cols-2">
+              <ThemePreview theme={selected} mode={mode} large />
+              <div className="grid content-start grid-cols-2 gap-2 sm:grid-cols-3">
+                {activeThemes.map((theme) => (
+                  <button key={theme.id} type="button" aria-pressed={theme.id === selected.id} onClick={() => choose(theme.id)}
+                    className={cn('min-w-0 space-y-1 rounded-lg border p-2 text-left text-xs font-medium hover:border-ring', theme.id === selected.id && 'border-ring')}>
+                    <ThemePreview theme={theme} mode={initialPreviewMode(theme)} />
+                    <span className="block break-words">{theme.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="surfaces">{editable(
+            <>
+              <Fields>{shadowNames.map((key) => (
+                <label key={key} className="grid gap-1.5 text-sm">Gölge · {key}
+                  <Input value={tokens.shadows[key] ?? ''} onChange={(event) => {
+                    const value = event.target.value;
+                    const shadows = { ...tokens.shadows };
+                    if (value) shadows[key] = value;
+                    else delete shadows[key];
+                    updateTokens({ ...tokens, shadows });
+                  }} />
+                </label>
+              ))}</Fields>
+              <AppearanceFields defaults={panelAppearanceDefaults} values={selected.appearance?.[mode] ?? {}} onChange={(values) => update({
+                ...selected, appearance: { light: {}, dark: {}, ...selected.appearance, [mode]: values },
+              })} />
+              {designFields('surfaces')}
+              {designFields('extensions')}
+            </>,
+          )}</TabsContent>
+          <TabsContent value="motion">{editable(designFields('motion'))}</TabsContent>
+          <TabsContent value="charts">
+            <div className="mb-4 max-w-sm"><ThemePreview theme={selected} mode={mode} large /></div>
+            {editable(
+              <>
+                <Fields>{(['chart-1','chart-2','chart-3','chart-4','chart-5'] as const).map((key, index) => (
+                  <label key={key} className="grid gap-1.5 text-sm">Grafik serisi {index + 1}
+                    <Input value={tokens.colors[key]} onChange={(event) => updateTokens(updatePanelColor(tokens, key, event.target.value))} />
+                  </label>
+                ))}</Fields>
+                {designFields('charts')}
+              </>,
+            )}
+          </TabsContent>
+
+          <TabsContent value="history">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-end gap-3">
+                <Options label="Geri yüklenecek sürüm" value={restoreId} options={{
+                  '': 'Sürüm seçin',
+                  ...Object.fromEntries((versions.data?.revisions ?? []).map((item) => [item.revision, item.revision === INITIAL_PANEL_REVISION ? 'Başlangıç kataloğu' : `${item.revision.slice(0, 8)} · ${item.operation === 'restore' ? 'Geri alma' : 'Kayıt'}`])),
+                }} change={setRestoreId} />
+                <Button variant="outline" disabled={!restoreId || restoreId === catalog.revision || busy || error || !!draft} onClick={() => void restoreRevision()}>Sürümü geri yükle</Button>
+              </div>
+              {versions.isError && <p role="alert" className="text-sm text-destructive">Sürüm geçmişi alınamadı.</p>}
+              <ul className="divide-y rounded-md border">
+                {(versions.data?.revisions ?? []).map((item) => (
+                  <li key={item.revision} className="flex min-w-0 flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
+                    <span>{item.revision === INITIAL_PANEL_REVISION ? 'Başlangıç kataloğu' : item.operation === 'restore' ? 'Geri yükleme' : 'Katalog kaydı'}</span>
+                    <span className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      {item.created_at && <time dateTime={item.created_at}>{revisionDate.format(new Date(item.created_at))}</time>}
+                      <code title={item.revision}>{item.revision.slice(0, 8)}</code>
+                      {item.revision === catalog.revision && <span className="font-medium text-foreground">Etkin sürüm</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </TabsContent>
         </div>
-      </details>
+      </Tabs>
     </section>
   );
 }

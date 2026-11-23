@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 
+import { MenuSymbol } from '@/lib/panel-theme/icons/menu-symbol';
 import { ChevronDown, ChevronRight, MailIcon, PlusCircleIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -73,7 +74,7 @@ const NavItemExpanded = ({
               isActive={isActive(item.url, item.subItems)}
               tooltip={item.title}
             >
-              {item.icon && <item.icon />}
+              {item.icon && <MenuSymbol icon={item.icon} menuKey={item.key} />}
               <span>{item.title}</span>
               {item.comingSoon && <IsComingSoon text={comingSoonText} />}
               <ChevronRight className="ml-auto transition-transform duration-[var(--panel-appearance-duration-04c099054)] group-data-[state=open]/collapsible:rotate-90" />
@@ -86,7 +87,7 @@ const NavItemExpanded = ({
               tooltip={item.title}
             >
               <Link prefetch={false} href={item.url} target={undefined}>
-                {item.icon && <item.icon />}
+                {item.icon && <MenuSymbol icon={item.icon} menuKey={item.key} />}
                 <span>{item.title}</span>
                 {item.comingSoon && <IsComingSoon text={comingSoonText} />}
               </Link>
@@ -142,7 +143,7 @@ const NavItemCollapsed = ({
             tooltip={item.title}
             isActive={isActive(item.url, item.subItems)}
           >
-            {item.icon && <item.icon />}
+            {item.icon && <MenuSymbol icon={item.icon} menuKey={item.key} />}
             <span>{item.title}</span>
             <ChevronRight />
           </SidebarMenuButton>
@@ -263,7 +264,7 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
                             href={item.url}
                             target={undefined}
                           >
-                            {item.icon && <item.icon />}
+                            {item.icon && <MenuSymbol icon={item.icon} menuKey={item.key} />}
                             <span>{item.title}</span>
                             {item.comingSoon && <IsComingSoon text={t('admin.sidebar.comingSoon')} />}
                           </Link>

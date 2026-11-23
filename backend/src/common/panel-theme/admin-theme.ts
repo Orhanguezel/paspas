@@ -1,3 +1,4 @@
+import { parsePanelShell, type PanelShell } from './panel-shell';
 import { appearanceVariables, panelAppearanceDefaults, parseAppearance, type Appearance } from './appearance';
 import { emptyPanelDesign, parsePanelDesign, compilePanelDesign, panelDesignValue, type PanelDesign } from './admin-theme-design';
 import { panelColorValid } from './admin-theme-colors';
@@ -25,6 +26,7 @@ export type PanelDefinition = {
   id: string; name: string; sourcePresetId: string;
   defaultMode: PanelMode; archived: boolean;
   modes: { light: PanelTokens; dark?: PanelTokens };
+  shell?: PanelShell;
   template: 'standard' | 'top' | 'desktop';
   typography: { font: typeof PANEL_FONT_IDS[number]; bodySize: number; headingSize: number; lineHeight: number };
   layout: { sidebarWidth: number; topbarHeight: number; rowHeight: number; controlHeight: number; panelRadius: number; contentWidth: number; padding: number; stickyHeader: boolean; mobileShortcuts: boolean };
@@ -56,9 +58,10 @@ export function parsePanelDefinition(raw: unknown): PanelDefinition | null {
   if (appearance !== undefined && (!own(appearance) || !keys(appearance, ['light', 'dark']))) return null;
   const light = parseAppearance(own(appearance) ? appearance.light : undefined, panelAppearanceDefaults);
   const dark = parseAppearance(own(appearance) ? appearance.dark : undefined, panelAppearanceDefaults);
-  if (!design || !light || !dark) return null;
-  raw = { ...raw, design, appearance: { light, dark } };
-  if (!own(raw) || !keys(raw, ['design', 'appearance', 'id', 'name', 'sourcePresetId', 'defaultMode', 'archived', 'modes', 'template', 'typography', 'layout', 'icons', 'desktop'])) return null;
+  const shell = parsePanelShell(raw.shell);
+  if (!design || !light || !dark || !shell) return null;
+  raw = { ...raw, design, shell, appearance: { light, dark } };
+  if (!own(raw) || !keys(raw, ['design', 'appearance', 'id', 'name', 'sourcePresetId', 'defaultMode', 'archived', 'modes', 'shell', 'template', 'typography', 'layout', 'icons', 'desktop'])) return null;
   if (!panelIdValid(raw.id) || typeof raw.name !== 'string' || !raw.name.trim() || raw.name.trim().length > 60 || typeof raw.sourcePresetId !== 'string' || raw.sourcePresetId.length > 64 || typeof raw.archived !== 'boolean') return null;
   if (!own(raw.modes) || !Object.hasOwn(raw.modes, 'light') || Object.keys(raw.modes).some(k => k !== 'light' && k !== 'dark') || !tokensValid(raw.modes.light) || (raw.modes.dark !== undefined && !tokensValid(raw.modes.dark))) return null;
   if (!member(raw.defaultMode, ["light", "dark", "system"]) || (raw.defaultMode !== "light" && !raw.modes.dark)) return null;
@@ -206,4 +209,4 @@ export function updatePanelColor(tokens: PanelTokens, key: PanelColorKey, value:
 }
 
 /** Legacy readers keep the previous exact shape; stored history is never rewritten. */
-export function legacyPanelCatalog(catalog: PanelCatalog) { return { ...catalog, version: 2, themes: Object.fromEntries(Object.entries(catalog.themes).map(([id, theme]) => { const { design, appearance, ...legacy } = theme; return [id, legacy]; })) }; }
+export function legacyPanelCatalog(catalog: PanelCatalog) { return { ...catalog, version: 2, themes: Object.fromEntries(Object.entries(catalog.themes).map(([id, theme]) => { const { design, appearance, shell, ...legacy } = theme; return [id, legacy]; })) }; }

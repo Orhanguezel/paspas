@@ -13,8 +13,8 @@ import { MatiMotionMark } from '@/app/(main)/admin/(admin)/yazilim-gorevleri/_co
 import { useCreatePromatsMcpJetonMutation, useListPromatsMcpHistoryQuery, useListPromatsMcpJetonlarQuery, useRevokePromatsMcpJetonMutation, type PromatsMcpCreate, type PromatsMcpJeton } from '@/integrations/endpoints/admin/promats_mcp.endpoints';
 
 const formatDate = (value: string | null) => value ? new Date(value).toLocaleString('tr-TR') : 'Henüz kullanılmadı';
-const SCOPES = ['okuma','not','crm_okuma','crm_arastirma','crm_aktarim'] as const;
-const scopeNames={okuma:'ERP ve görev okuma',not:'Yazılım görevi (onaylı)',crm_okuma:'CRM firma ve iletişim okuma',crm_arastirma:'CRM bilgi tamamlama (onaylı)',crm_aktarim:'Excel/CSV aday aktarımı (onaylı)'};
+const SCOPES = ['okuma','not','crm_okuma','crm_arastirma','crm_aktarim','tema_oku','tema_yaz'] as const;
+const scopeNames={tema_oku:'Panel teması okuma',tema_yaz:'Panel teması yönetimi (onaylı)',okuma:'ERP ve görev okuma',not:'Yazılım görevi (onaylı)',crm_okuma:'CRM firma ve iletişim okuma',crm_arastirma:'CRM bilgi tamamlama (onaylı)',crm_aktarim:'Excel/CSV aday aktarımı (onaylı)'};
 
 export default function PromatsMcpClient() {
   const [all, setAll] = useState(false);
@@ -112,7 +112,7 @@ export default function PromatsMcpClient() {
         <Button onClick={close}>Tamam</Button></div>
       : <form className="space-y-5 px-4 pb-8" onSubmit={(event) => { event.preventDefault(); void createToken(); }}>
         <div className="space-y-2"><label htmlFor="mcp-name" className="text-sm font-medium">Jeton adı</label><Input id="mcp-name" minLength={3} maxLength={80} required value={name} onChange={(event) => setName(event.target.value)} placeholder="Örn. Orhan · Codex" /></div>
-        <fieldset className="space-y-2"><legend className="text-sm font-medium">Kapsamlar</legend>{SCOPES.map((scope) => <label key={scope} className="flex items-start gap-2 rounded-lg border p-3 text-sm"><input type="checkbox" checked={scopes.includes(scope)} onChange={(event) => setScopes((current) => event.target.checked ? [...new Set([...current, scope, ...(scope.startsWith('crm_') ? ['crm_okuma' as const] : [])])] : current.filter((value) => value !== scope && (scope !== 'crm_okuma' || !['crm_arastirma','crm_aktarim'].includes(value))))} /><span><strong>{scopeNames[scope]}</strong><span className="block text-xs text-muted-foreground">{list.data?.kapsamSecenekleri.find(s=>s.kod===scope)?.aciklama ?? ''}</span></span></label>)}</fieldset>
+        <fieldset className="space-y-2"><legend className="text-sm font-medium">Kapsamlar</legend>{SCOPES.map((scope) => <label key={scope} className="flex items-start gap-2 rounded-lg border p-3 text-sm"><input type="checkbox" checked={scopes.includes(scope)} onChange={(event) => setScopes((current) => event.target.checked ? [...new Set([...current, scope, ...(scope.startsWith('crm_') ? ['crm_okuma' as const] : []), ...(scope === 'tema_yaz' ? ['tema_oku' as const] : [])])] : current.filter((value) => value !== scope && (scope !== 'crm_okuma' || !['crm_arastirma','crm_aktarim'].includes(value)) && (scope !== 'tema_oku' || value !== 'tema_yaz')))} /><span><strong>{scopeNames[scope]}</strong><span className="block text-xs text-muted-foreground">{list.data?.kapsamSecenekleri.find(s=>s.kod===scope)?.aciklama ?? ''}</span></span></label>)}</fieldset>
         <div className="space-y-2"><label htmlFor="mcp-days" className="text-sm font-medium">Geçerlilik süresi</label><select id="mcp-days" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={days} onChange={(event) => setDays(Number(event.target.value))}>{[30, 90, 180, 365].map((value) => <option key={value} value={value}>{value} gün</option>)}</select></div>
         <Button type="submit" disabled={creating.isLoading || scopes.length === 0}>{creating.isLoading ? 'Oluşturuluyor…' : 'Jeton oluştur'}</Button>
       </form>}

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePanelChartStyle } from '@/lib/panel-theme/chart-style';
 import * as React from "react";
 
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
@@ -121,6 +122,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export function ChartAreaInteractive() {
+  const chartStyle = usePanelChartStyle();
   const isMobile = useIsMobile();
   const [timeRange, setTimeRange] = React.useState("90d");
 
@@ -229,8 +231,8 @@ export function ChartAreaInteractive() {
                 />
               }
             />
-            <Area dataKey="mobile" type="natural" fill="url(#fillMobile)" stroke="var(--color-mobile)" stackId="a" />
-            <Area dataKey="desktop" type="natural" fill="url(#fillDesktop)" stroke="var(--color-desktop)" stackId="a" />
+            <Area {...chartStyle.motion} dataKey="mobile" type="natural" fill="url(#fillMobile)" stroke="var(--color-mobile)" stackId="a" />
+            <Area {...chartStyle.motion} dataKey="desktop" type="natural" fill="url(#fillDesktop)" stroke="var(--color-desktop)" stackId="a" />
           </AreaChart>
         </ChartContainer>
       </CardContent>

@@ -1,3 +1,4 @@
+import { usePanelChartStyle } from '@/lib/panel-theme/chart-style';
 import { TrendingUp } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import type { z } from "zod";
@@ -43,6 +44,7 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export function TableCellViewer({ item }: { item: z.infer<typeof sectionSchema> }) {
+  const chartStyle = usePanelChartStyle();
   const isMobile = useIsMobile();
 
   return (
@@ -79,7 +81,7 @@ export function TableCellViewer({ item }: { item: z.infer<typeof sectionSchema> 
                     hide
                   />
                   <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="dot" />} />
-                  <Area
+                  <Area {...chartStyle.motion}
                     dataKey="mobile"
                     type="natural"
                     fill="var(--color-mobile)"
@@ -87,7 +89,7 @@ export function TableCellViewer({ item }: { item: z.infer<typeof sectionSchema> 
                     stroke="var(--color-mobile)"
                     stackId="a"
                   />
-                  <Area
+                  <Area {...chartStyle.motion}
                     dataKey="desktop"
                     type="natural"
                     fill="var(--color-desktop)"

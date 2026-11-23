@@ -7,6 +7,8 @@ export const KAPSAMLAR = [
   {kod:'crm_okuma',ad:'CRM firma ve iletişim okuma',aciklama:'Aday firmaları, iletişimleri ve araştırma kaynaklarını okur.'},
   {kod:'crm_arastirma',ad:'CRM bilgi tamamlama (onaylı)',aciklama:'GTİP, iletişim ve web araştırması; onaylanan alanları uygular. CRM okuma da seçilmelidir.'},
   {kod:'crm_aktarim',ad:'Excel/CSV aday aktarımı (onaylı)',aciklama:'Dosyayı önizler ve onaylanan satırları aday olarak aktarır. CRM okuma da seçilmelidir.'},
+  { kod: 'tema_oku', ad: 'Panel temasını okuma', aciklama: 'Panel temalarını, rollerini ve sürüm geçmişini okur.' },
+  { kod: 'tema_yaz', ad: 'Panel teması yönetimi (onaylı)', aciklama: 'Tema değişikliği ve geri yükleme önizler. Tema okuma kapsamı ile birlikte kullanılır.' },
   { kod: 'not', ad: 'Yazılım görevi (onaylı)', aciklama: 'Görev açma, yorum ve durum değişikliği için önce önizleme hazırlar.' },
 ] as const;
 export type Kapsam = typeof KAPSAMLAR[number]['kod'];

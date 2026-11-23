@@ -1,5 +1,6 @@
 "use client";
 
+import { usePanelChartStyle } from '@/lib/panel-theme/chart-style';
 import { AlertTriangle, Package, Wrench } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -54,6 +55,7 @@ function durusTipBadgeVariant(kod: string | null, tipi: string): "destructive" |
 }
 
 export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
+  const chartStyle = usePanelChartStyle();
   const query =
     target?.type === "vardiya"
       ? { vardiyaKayitId: target.vardiyaKayitId }
@@ -104,7 +106,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                           contentStyle={{ fontSize: 12 }}
                           formatter={(v: number) => [`${v} adet`, "Üretim"]}
                         />
-                        <Bar dataKey="miktar" fill="var(--panel-appearance-fill-8f584a861)" radius={[2, 2, 0, 0]} />
+                        <Bar {...chartStyle.motion} dataKey="miktar" fill="var(--panel-appearance-fill-8f584a861)" radius={[chartStyle.custom ? chartStyle.radius : 2, chartStyle.custom ? chartStyle.radius : 2, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

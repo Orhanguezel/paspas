@@ -9,6 +9,7 @@ import {
   compilePanelTheme, createPanelCatalog, parsePanelCatalog, resolvePanelTheme,
   type PanelDefinition, type PanelPreference,
 } from '@panel-theme/admin-theme';
+import { PANEL_SHELL_DEFAULTS } from '@panel-theme/panel-shell';
 import { PANEL_FONT_VARIABLES, panelDesignValue } from '@panel-theme/admin-theme-design';
 import { panelThemeApi } from './api';
 
@@ -50,6 +51,7 @@ function usePanelState() {
   const mode = resolved.mode;
   const font = (!preview && preference.font && preference.font !== 'inherit' ? preference.font : activeTheme.typography.font);
   const legacyLayout = activeTheme.id === builtins.defaultThemeId;
+  const shell = activeTheme.shell ?? PANEL_SHELL_DEFAULTS;
 
   useLayoutEffect(() => {
     if (loading) return;
@@ -59,6 +61,8 @@ function usePanelState() {
     const dataset: Record<string, string> = {
       'data-panel-theme': activeTheme.id,
       'data-panel-template': activeTheme.template,
+      'data-panel-sidebar-side': shell.sidebarSide,
+      'data-panel-header-alignment': shell.headerAlignment,
       'data-panel-icon-presentation': activeTheme.icons.presentation,
       'data-panel-motion': panelDesignValue(activeTheme.design, 'motion.enabled', mode) && Number(panelDesignValue(activeTheme.design, 'motion.scale', mode)) > 0 ? 'on' : 'off',
       'data-panel-preview': String(!!preview),
@@ -67,8 +71,8 @@ function usePanelState() {
       'data-panel-control-size': String(activeTheme.layout.controlHeight > 0),
       'data-font': font === 'inherit' ? 'inter' : font,
       'data-theme-preset': 'central',
+      'data-navbar-style': activeTheme.layout.stickyHeader ? 'sticky' : 'scroll',
     };
-    if (!legacyLayout) dataset['data-navbar-style'] = activeTheme.layout.stickyHeader ? 'sticky' : 'scroll';
     vars['--font-sans'] = 'var(' + (PANEL_FONT_VARIABLES[font] ?? PANEL_FONT_VARIABLES.inter) + ')';
     vars['--panel-menu-icon-stroke'] = String(activeTheme.icons.stroke);
     const oldStyle = Object.keys(vars).map((key) => [key, root.style.getPropertyValue(key)] as const);
@@ -87,7 +91,7 @@ function usePanelState() {
         else root.setAttribute(key, value);
       }
     };
-  }, [activeTheme, font, legacyLayout, loading, mode, preview]);
+  }, [activeTheme, font, legacyLayout, loading, mode, preview, shell]);
 
   async function select(next: PanelPreference) {
     try {
@@ -105,7 +109,7 @@ function usePanelState() {
     return select({ ...preference, themeId: theme.id, followDefault: themeId === null, mode: theme.defaultMode });
   }
 
-  return { account, canManage: identity?.isAdmin === true, accountTheme, catalog, preference, resolved, preview, setPreview, loading, error, select, selectTheme, saving: saving.isLoading, refresh: query.refetch };
+  return { account, shell, canManage: identity?.isAdmin === true, accountTheme, catalog, preference, resolved, preview, setPreview, loading, error, select, selectTheme, saving: saving.isLoading, refresh: query.refetch };
 }
 
 const Context = createContext<ReturnType<typeof usePanelState> | null>(null);

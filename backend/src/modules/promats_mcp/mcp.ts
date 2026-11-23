@@ -10,13 +10,14 @@ import { repoCreatePageFeedback, repoCreatePageFeedbackComment, repoGetPageFeedb
 import { threadRowToDto } from '@/modules/page_feedback/schema';
 import { createPageFeedbackCommentSchema, createPageFeedbackSchema, feedbackStatusSchema, listPageFeedbackQuerySchema, updatePageFeedbackSchema } from '@/modules/page_feedback/validation';
 import { codeDigest, jetonDogrula, type JetonBaglami } from './jeton';
+import { applyThemeAction, registerThemeTools, type ThemeAction } from './theme-tools';
 import { oauthAyar, oauthErisimDogrula } from './oauth';
 
 const MAX_OUTPUT = 40_000;
 const noteId = z.string().uuid();
 const pendingCode = z.string().regex(/^pmcpa_[A-Za-z0-9_-]{43}$/);
 const calls = new Map<string, { minute: number; count: number }>();
-type Action = 'not_ac' | 'not_yorum' | 'not_durum';
+type Action = 'not_ac' | 'not_yorum' | 'not_durum' | ThemeAction;
 type Pending = RowDataPacket & { id: string; jeton_id: string; user_id: string; islem: Action; govde: string | Record<string, unknown>; kayit_guncelleme: Date | null };
 const ERP_MODULES = { urunler: 'urunler', satis_siparisleri: 'satis-siparisleri', stoklar: 'stoklar', uretim_emirleri: 'uretim-emirleri' } as const;
 const erpModule = z.enum(['urunler', 'satis_siparisleri', 'stoklar', 'uretim_emirleri']);
@@ -50,7 +51,7 @@ function failure(error: unknown) {
 }
 function safe<T>(fn: () => Promise<T>) { return async () => { try { return result(await fn()); } catch (error) { return failure(error); } }; }
 
-async function preview(ctx: JetonBaglami, action: Action, body: Record<string, unknown>, id?: string) {
+async function preview(ctx: JetonBaglami, action: Action, body: Record<string, unknown>, id?: string, target?: string) {
   let snapshot: Date | null = null;
   let current: Awaited<ReturnType<typeof repoGetPageFeedback>>['thread'] = null;
   if (id) {
@@ -63,7 +64,7 @@ async function preview(ctx: JetonBaglami, action: Action, body: Record<string, u
     `INSERT INTO promats_mcp_onay (id,jeton_id,user_id,kod_ozeti,islem,govde,kayit_guncelleme,son_kullanma)
      VALUES (?,?,?,?,?,?,?,DATE_ADD(NOW(3), INTERVAL 10 MINUTE))`,
     [randomUUID(), ctx.jetonId, ctx.userId, codeDigest(code), action, JSON.stringify(body), snapshot]);
-  return { durum: 'onay_bekliyor', islem: action, nereye: id ? `Yazılım görevi ${id} (${current?.subject})` : 'Yeni yazılım görevi',
+  return { durum: 'onay_bekliyor', islem: action, nereye: target ?? (id ? `Yazılım görevi ${id} (${current?.subject})` : 'Yeni yazılım görevi'),
     nasil: body, onayKodu: code, sonGecerlilikDakika: 10,
     talimat: 'Bu önizlemeyi kullanıcıya gösterin. Yalnız açık onayından sonra islemi_onayla çağrısı yapın.' };
 }
@@ -74,10 +75,17 @@ async function confirm(ctx: JetonBaglami, code: string) {
      AND kullanildi_at IS NULL AND son_kullanma>NOW(3) LIMIT 1`, [codeDigest(code), ctx.jetonId, ctx.userId]);
   const pending = rows[0];
   if (!pending) throw new Error('onay_kodu_gecersiz_veya_suresi_dolmus');
+  const theme = pending.islem === 'tema_kaydet' || pending.islem === 'tema_geri_al';
+  if (theme ? !ctx.kapsamlar.includes('tema_oku') || !ctx.kapsamlar.includes('tema_yaz') : !ctx.kapsamlar.includes('not')) {
+    throw new Error('mcp_kapsam_yetersiz');
+  }
   const [claimed] = await pool.query<ResultSetHeader>(
     `UPDATE promats_mcp_onay SET kullanildi_at=NOW(3) WHERE id=? AND kullanildi_at IS NULL AND son_kullanma>NOW(3)`, [pending.id]);
   if (claimed.affectedRows !== 1) throw new Error('onay_kodu_kullanilmis');
   const body = typeof pending.govde === 'string' ? JSON.parse(pending.govde) as Record<string, unknown> : pending.govde;
+  if (pending.islem === 'tema_kaydet' || pending.islem === 'tema_geri_al') {
+    return applyThemeAction(pending.islem, body, ctx.userId, pending.id);
+  }
   if (pending.islem === 'not_ac') {
     const input = createPageFeedbackSchema.parse(body);
     const data = await repoCreatePageFeedback(input, ctx.userId);
@@ -147,10 +155,13 @@ function serverFor(app: FastifyInstance, ctx: JetonBaglami) {
     server.registerTool('not_durum_onizle', { title: 'Durum önizlemesi', description: 'Görev durumunu değiştirmek için önizleme üretir; durumu değiştirmez.',
       inputSchema: { id: noteId, status: feedbackStatusSchema }, annotations: { readOnlyHint: true } },
     async (input) => safe(async () => preview(ctx, 'not_durum', { id: input.id, status: input.status }, input.id))());
+  }
+  if (ctx.kapsamlar.includes('not') || (ctx.kapsamlar.includes('tema_oku') && ctx.kapsamlar.includes('tema_yaz'))) {
     server.registerTool('islemi_onayla', { title: 'Önizlenen işlemi uygula', description: 'Yalnız kullanıcının açık onayından sonra önizlemedeki işlemi bir kez uygular.',
       inputSchema: { onayKodu: pendingCode }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false } },
     async ({ onayKodu }) => safe(async () => confirm(ctx, onayKodu))());
   }
+  registerThemeTools(server, ctx, safe, (action, body, summary) => preview(ctx, action, body, undefined, summary));
   registerCrmTools(server,ctx);
   return server;
 }

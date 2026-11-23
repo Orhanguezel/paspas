@@ -33,6 +33,7 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
   app.post('/promats-mcp/jetonlar', protectedRoute, async (req, reply) => {
     samePanelOrigin(req);
     const body = bodySchema.parse(req.body);
+    if (body.kapsamlar.includes('tema_yaz') && !body.kapsamlar.includes('tema_oku')) return reply.code(400).send({error:'tema_oku_gerekli'});
     if(body.kapsamlar.some(s=>s==='crm_arastirma'||s==='crm_aktarim')&&!body.kapsamlar.includes('crm_okuma'))return reply.code(400).send({error:'crm_okuma_gerekli'});
     const result = await jetonOlustur(userId(req), body.ad, body.kapsamlar as import('./jeton').Kapsam[], body.gun);
     return reply.code(201).header('Cache-Control', 'no-store').send({ ...result,

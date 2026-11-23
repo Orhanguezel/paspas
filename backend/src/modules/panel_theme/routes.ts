@@ -3,9 +3,10 @@ import type { RowDataPacket } from 'mysql2/promise';
 import { z } from 'zod';
 
 import { requireAdmin, requireAuth } from '@/common/middleware/auth';
-import { createPanelCatalog, legacyPanelCatalog, parsePanelCatalog, parsePanelPreference, PASPAS_CURRENT_THEME, stablePanelJson } from '@/common/panel-theme/admin-theme';
+import { legacyPanelCatalog, parsePanelPreference } from '@/common/panel-theme/admin-theme';
 import { pool } from '@/db/client';
 import { panelThemeRepository } from './repository';
+import { validatePanelCatalogWrite } from './service';
 
 const write = z.object({ operationId: z.string().uuid(), catalog: z.unknown() }).strict();
 const restore = z.object({ operationId: z.string().uuid(), revision: z.string().uuid(), expectedRevision: z.string().max(64) }).strict();
@@ -31,12 +32,8 @@ export async function registerPanelTheme(app: FastifyInstance) {
   app.put<{ Querystring: { schema?: string } }>('/panel-theme', adminRoute, async (req, reply) => {
     if (req.query.schema !== '3') return reply.code(409).send({ error: { message: 'panel_theme_v3_required' } });
     const body = write.safeParse(req.body);
-    const catalog = body.success && (body.data.catalog as { version?: unknown } | null)?.version === 3 ? parsePanelCatalog(body.data.catalog) : null;
-    if (!body.success || !catalog) return reply.code(400).send({ error: { message: 'panel_theme_invalid' } });
-    const baseline = parsePanelCatalog(createPanelCatalog())!.themes[PASPAS_CURRENT_THEME];
-    if (stablePanelJson(catalog.themes[PASPAS_CURRENT_THEME]) !== stablePanelJson(baseline)) {
-      return reply.code(400).send({ error: { message: 'panel_theme_baseline_locked' } });
-    }
+    if (!body.success) return reply.code(400).send({ error: { message: 'panel_theme_invalid' } });
+    const catalog = validatePanelCatalogWrite(body.data.catalog);
     return { catalog: await repository.save(catalog, actor(req), body.data.operationId) };
   });
 

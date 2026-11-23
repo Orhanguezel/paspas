@@ -7,7 +7,7 @@ export function applyContentLayout(value: "centered" | "full-width") {
 
 export function applyNavbarStyle(value: "sticky" | "scroll") {
   const root = document.documentElement;
-  if (root.dataset.panelCustomLayout === "on") return;
+  if (root.hasAttribute("data-panel-theme")) return;
   root.setAttribute("data-navbar-style", value);
 }
 

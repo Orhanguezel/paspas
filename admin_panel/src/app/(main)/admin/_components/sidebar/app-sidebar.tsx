@@ -23,6 +23,7 @@ import type { TranslateFn } from '@/i18n';
 import { useGetMyProfileQuery, useStatusQuery } from '@/integrations/hooks';
 import { normalizeMeFromStatus } from '@/integrations/shared';
 import { resolveMediaUrl } from '@/lib/media-url';
+import { usePanelTheme } from '@/lib/panel-theme/provider';
 import { cn } from '@/lib/utils';
 import { ROLE_HOME, type PanelRole } from '@/navigation/permissions';
 import { buildAdminSidebarItems } from '@/navigation/sidebar/sidebar-items';
@@ -125,6 +126,7 @@ export function AppSidebar({
 }) {
   const { copy } = useAdminUiCopy();
   const t = useAdminT();
+  const { shell } = usePanelTheme();
 
   // Admin settings override for page titles
   const { pageMeta, branding, companyInfo } = useAdminSettings();
@@ -180,8 +182,8 @@ export function AppSidebar({
   const iconUrl = branding?.apple_touch_icon ? resolveMediaUrl(branding.apple_touch_icon) : '';
 
   return (
-    <Sidebar {...props} variant={variant} collapsible={collapsible}>
-      <SidebarHeader>
+    <Sidebar {...props} side={shell.sidebarSide} variant={variant ?? shell.sidebarVariant} collapsible={collapsible ?? shell.sidebarCollapse}>
+      {shell.showSidebarBrand && <SidebarHeader>
         <Link
           prefetch={false}
           href={homeHref}
@@ -194,7 +196,7 @@ export function AppSidebar({
             iconUrl={iconUrl}
           />
         </Link>
-      </SidebarHeader>
+      </SidebarHeader>}
 
       <SidebarContent>
         {/* ✅ NavMain NavGroup[] bekliyor */}
