@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowDown, ArrowUp, Eye, EyeOff, RotateCcw, Settings2, Star } from 'lucide-react';
@@ -18,12 +18,11 @@ import { emptyPersonalMenu, moveKey, normalizePersonalMenu, personalMenuView, so
 import { NavMain } from './nav-main';
 import { PanelNavigation } from './panel-navigation';
 
-export function PersonalMenuControls({ groups, userId }: { groups: readonly NavGroup[]; userId: string }) {
+import { PersonalMenuContext, usePersonalMenu } from './personal-menu-context';
+
+export function PersonalMenuProvider({ groups, userId, children }: { groups: readonly NavGroup[]; userId: string; children: ReactNode }) {
   const path = usePathname();
-  const { isMobile } = useSidebar();
-  const { resolved } = usePanelTheme();
-  const template = resolved.theme.template;
-  const query = useGetMenuPreferenceQuery(userId, { refetchOnFocus: true });
+  const query = useGetMenuPreferenceQuery(userId, { skip: !userId, refetchOnFocus: true });
   const [putPreference] = usePutMenuPreferenceMutation();
   const [local, setLocal] = useState<PersonalMenu | null>(null);
   const [open, setOpen] = useState(false);
@@ -51,7 +50,7 @@ export function PersonalMenuControls({ groups, userId }: { groups: readonly NavG
     return () => window.clearTimeout(timer);
   }, [local, putPreference, query.refetch]);
 
-  const current = normalizePersonalMenu(groups, local ?? query.data?.value);
+  const current = useMemo(() => normalizePersonalMenu(groups, local ?? query.currentData?.value), [groups, local, query.currentData]);
   const view = useMemo(() => personalMenuView(groups, current, path), [groups, current, path]);
   const update = (change: (before: PersonalMenu) => PersonalMenu) =>
     setLocal((before) => normalizePersonalMenu(groups, change(before ?? current)));
@@ -74,31 +73,15 @@ export function PersonalMenuControls({ groups, userId }: { groups: readonly NavG
     if (target) update((before) => ({ ...before, itemOrder: { ...before.itemOrder, [group.key]: moveKey(keys, key, target) } }));
   };
 
-  const visible = view.favorites.length
+  const visibleGroups = view.favorites.length
     ? [{ id: 0, key: 'favorites' as NavGroup['key'], label: 'Favorilerim', items: view.favorites }, ...view.groups]
     : view.groups;
-  const shortcuts = (view.favorites.length ? view.favorites : view.groups.flatMap((group) => group.items)).slice(0, 4);
 
-  return <>
-    {!isMobile && template !== 'standard' ? (
-      <PanelNavigation groups={visible} template={template} onCustomize={() => setOpen(true)} />
-    ) : (
-      <>
-        {isMobile && resolved.theme.layout.mobileShortcuts && (
-          <nav aria-label="Mobil kısayollar" className="grid grid-cols-2 gap-1 p-2">
-            {shortcuts.map((item) => (
-              <Link key={item.key} href={item.url} className="grid justify-items-center gap-1 rounded-md bg-accent p-2 text-center text-xs text-accent-foreground">
-                <MenuSymbol icon={item.icon} menuKey={item.key} />
-                {item.title}
-              </Link>
-            ))}
-          </nav>
-        )}
-        <NavMain items={visible} favorites={current.favorites} onToggleFavorite={toggleFavorite} showQuickCreate={false} />
-        <button type="button" className="mx-2 mb-2 flex h-9 items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground/[var(--panel-appearance-color-opacity-f39dda099)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden"
-          onClick={() => setOpen(true)}><Settings2 className="size-4" />Menüyü düzenle</button>
-      </>
-    )}
+  return <PersonalMenuContext.Provider value={{
+    groups: view.groups, favorites: view.favorites, visibleGroups, favoriteKeys: current.favorites,
+    openEditor: () => setOpen(true), toggleFavorite,
+  }}>
+    {children}
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
         <SheetHeader><SheetTitle>Kişisel menüm</SheetTitle>
@@ -135,5 +118,33 @@ export function PersonalMenuControls({ groups, userId }: { groups: readonly NavG
         </div>
       </SheetContent>
     </Sheet>
-  </>;
+  </PersonalMenuContext.Provider>;
+}
+
+
+export function PersonalMenuControls() {
+  const { isMobile } = useSidebar();
+  const { resolved } = usePanelTheme();
+  const menu = usePersonalMenu();
+  const shortcuts = (menu.favorites.length ? menu.favorites : menu.groups.flatMap((group) => group.items)).slice(0, 4);
+  if (!isMobile && resolved.theme.template === 'top') {
+    return <PanelNavigation groups={menu.visibleGroups} onCustomize={menu.openEditor} />;
+  }
+  return (
+    <>
+      {isMobile && resolved.theme.layout.mobileShortcuts && (
+        <nav aria-label="Mobil kısayollar" className="grid grid-cols-2 gap-1 p-2">
+          {shortcuts.map((item) => (
+            <Link key={item.key} href={item.url} className="grid justify-items-center gap-1 rounded-md bg-accent p-2 text-center text-xs text-accent-foreground">
+              <MenuSymbol icon={item.icon} menuKey={item.key} />
+              {item.title}
+            </Link>
+          ))}
+        </nav>
+      )}
+      <NavMain items={menu.visibleGroups} favorites={menu.favoriteKeys} onToggleFavorite={menu.toggleFavorite} showQuickCreate={false} />
+      <button type="button" className="mx-2 mb-2 flex h-9 items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground/[var(--panel-appearance-color-opacity-f39dda099)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden"
+        onClick={menu.openEditor}><Settings2 className="size-4" />Menüyü düzenle</button>
+    </>
+  );
 }

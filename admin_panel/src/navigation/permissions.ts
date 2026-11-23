@@ -133,6 +133,7 @@ export function getAdminNavRoles(key: AdminNavKey): PanelRole[] {
 export function canAccessAdminPath(role: PanelRole | PanelRole[], pathname: string): boolean {
   const roles = Array.isArray(role) ? role : [role];
   if (roles.includes("admin")) return true;
+  if (pathname === "/admin/masaustu") return roles.length > 0;
   if (pathname === '/admin/alan-sec') return roles.includes('operator') || roles.includes('satin_almaci');
 
   // Her modülün URL prefix'ini izinli rollerle eşleştir

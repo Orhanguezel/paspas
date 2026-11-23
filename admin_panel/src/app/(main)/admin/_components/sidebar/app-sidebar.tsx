@@ -7,7 +7,7 @@
 // =============================================================
 
 import Link from 'next/link';
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 import { LayoutDashboard } from 'lucide-react';
 
@@ -27,10 +27,9 @@ import { usePanelTheme } from '@/lib/panel-theme/provider';
 import { cn } from '@/lib/utils';
 import { ROLE_HOME, type PanelRole } from '@/navigation/permissions';
 import { buildAdminSidebarItems } from '@/navigation/sidebar/sidebar-items';
-import type { NavGroup } from '@/navigation/sidebar/sidebar-items';
 
 import { useAdminSettings } from '../admin-settings-provider';
-import { PersonalMenuControls } from './personal-menu-controls';
+import { PersonalMenuControls, PersonalMenuProvider } from './personal-menu-controls';
 import { NavUser } from './nav-user';
 
 const VALID_ROLES = new Set<string>(['admin', 'operator', 'satin_almaci', 'nakliyeci']);
@@ -114,29 +113,18 @@ function SidebarBrandBlock({
   );
 }
 
-export function AppSidebar({
-  me,
-  appName,
-  variant,
-  collapsible,
-  ...props
-}: React.ComponentProps<typeof Sidebar> & {
-  me: SidebarMe;
-  appName?: string;
-}) {
+const AdminMenuContext = createContext<{ user: SidebarMe; homeHref: string; appName: string } | null>(null);
+
+export function useAdminMenuIdentity() {
+  const identity = useContext(AdminMenuContext);
+  if (!identity) throw new Error('AdminMenuProvider gerekli');
+  return identity;
+}
+
+export function AdminMenuProvider({ children }: { children: ReactNode }) {
   const { copy } = useAdminUiCopy();
   const t = useAdminT();
-  const { shell } = usePanelTheme();
-
-  // Admin settings override for page titles
-  const { pageMeta, branding, companyInfo } = useAdminSettings();
-  const baseName = (
-    companyInfo.sidebarTitle ||
-    copy.app_name ||
-    branding?.app_name ||
-    appName ||
-    ''
-  ).trim();
+  const { pageMeta } = useAdminSettings();
 
   // ✅ Get real user data
   const { data: statusData } = useStatusQuery();
@@ -144,38 +132,43 @@ export function AppSidebar({
 
   const currentUser = useMemo(() => {
     const s = statusData?.user;
-    const statusMe = normalizeMeFromStatus(statusData as any);
+    const statusMe = normalizeMeFromStatus(statusData);
     const statusRole = statusMe?.isAdmin ? 'admin' : (statusMe?.role || s?.role);
     return {
-      id: s?.id || me?.id || 'me',
-      name: profileData?.full_name || s?.email?.split('@')[0] || me?.name || 'Admin',
-      email: s?.email || me?.email || 'admin',
-      role: statusRole || me?.role || 'admin',
-      avatar: profileData?.avatar_url || me?.avatar || '',
+      id: s?.id || '',
+      name: profileData?.full_name || s?.email?.split('@')[0] || '',
+      email: s?.email || '',
+      role: statusRole || '',
+      avatar: profileData?.avatar_url || '',
     };
-  }, [statusData, profileData, me]);
-
-  const wrappedT: TranslateFn = (key, params, fallback) => {
-    // Check pageMeta override for sidebar items: admin.dashboard.items.{key}
-    if (typeof key === 'string' && key.startsWith('admin.dashboard.items.')) {
-      const itemKey = key.replace('admin.dashboard.items.', '');
-      // Check if pageMeta has this key and a title
-      if (pageMeta?.[itemKey]?.title) {
-        return pageMeta[itemKey].title;
-      }
-    }
-    return t(key, params, fallback);
-  };
+  }, [statusData, profileData]);
 
   const mappedRole = DB_TO_PANEL[currentUser.role] ?? currentUser.role;
-  const resolvedRole: PanelRole = VALID_ROLES.has(mappedRole)
-    ? (mappedRole as PanelRole)
-    : 'admin';
-  const effectiveRoles = statusData?.user?.roles?.map((role) => DB_TO_PANEL[role] ?? role)
-    .filter((role): role is PanelRole => VALID_ROLES.has(role)) ?? [resolvedRole];
-  const groupsForMe: NavGroup[] = buildAdminSidebarItems(copy.nav, wrappedT, effectiveRoles);
-  const homeHref = ROLE_HOME[resolvedRole] ?? '/admin/dashboard';
-  const panelLabel = baseName || 'ERP';
+  const resolvedRole = VALID_ROLES.has(mappedRole) ? mappedRole as PanelRole : null;
+  const groups = useMemo(() => {
+    const effectiveRoles = (statusData?.user?.roles ?? []).map((role) => DB_TO_PANEL[role] ?? role)
+      .filter((role): role is PanelRole => VALID_ROLES.has(role));
+    if (resolvedRole && !effectiveRoles.includes(resolvedRole)) effectiveRoles.push(resolvedRole);
+    const translate: TranslateFn = (key, params, fallback) => {
+      const itemKey = key.replace('admin.dashboard.items.', '');
+      return key.startsWith('admin.dashboard.items.') && pageMeta?.[itemKey]?.title
+        ? pageMeta[itemKey].title : t(key, params, fallback);
+    };
+    return effectiveRoles.length ? buildAdminSidebarItems(copy.nav, translate, effectiveRoles) : [];
+  }, [statusData?.user?.roles, resolvedRole, pageMeta, t, copy.nav]);
+
+  return (
+    <AdminMenuContext.Provider value={{ user: currentUser, homeHref: resolvedRole ? ROLE_HOME[resolvedRole] : '/admin', appName: copy.app_name }}>
+      <PersonalMenuProvider groups={groups} userId={currentUser.id}>{children}</PersonalMenuProvider>
+    </AdminMenuContext.Provider>
+  );
+}
+
+export function AppSidebar({ variant, collapsible, ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { user: currentUser, homeHref, appName } = useAdminMenuIdentity();
+  const { shell } = usePanelTheme();
+  const { branding, companyInfo } = useAdminSettings();
+  const panelLabel = (companyInfo.sidebarTitle || appName || branding?.app_name || 'ERP').trim();
   const panelSub = companyInfo.sidebarSubtitle || 'Uretim Yonetim Sistemi';
 
   const logoUrl = branding?.logo_url ? resolveMediaUrl(branding.logo_url) : '';
@@ -200,7 +193,7 @@ export function AppSidebar({
 
       <SidebarContent>
         {/* ✅ NavMain NavGroup[] bekliyor */}
-        <PersonalMenuControls groups={groupsForMe} userId={currentUser.id} />
+        <PersonalMenuControls />
       </SidebarContent>
 
       <SidebarFooter>

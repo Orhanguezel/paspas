@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Bell } from 'lucide-react';
+import { MenuSymbol } from '@/lib/panel-theme/icons/menu-symbol';
 import { toast } from 'sonner';
 
 import { useAdminT } from '@/app/(main)/admin/_components/common/useAdminT';
@@ -128,7 +129,7 @@ export function AdminNotificationsLive() {
       <TooltipTrigger asChild>
         <Button asChild variant="outline" size="icon-sm" className="relative">
           <Link href="/admin/notifications" aria-label={unreadLabel}>
-            <Bell className="size-4" />
+            <MenuSymbol icon={Bell} menuKey="header-notifications" />
             {unreadCount > 0 ? (
               <Badge className="absolute -right-1.5 -top-1.5 min-w-5 px-1.5 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 {unreadCount > 99 ? '99+' : unreadCount}

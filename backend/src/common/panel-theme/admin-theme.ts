@@ -1,4 +1,4 @@
-import { parsePanelShell, type PanelShell } from './panel-shell';
+import { PANEL_SHELL_DEFAULTS, parsePanelShell, type PanelShell } from './panel-shell';
 import { appearanceVariables, panelAppearanceDefaults, parseAppearance, type Appearance } from './appearance';
 import { emptyPanelDesign, parsePanelDesign, compilePanelDesign, panelDesignValue, type PanelDesign } from './admin-theme-design';
 import { panelColorValid } from './admin-theme-colors';
@@ -16,6 +16,7 @@ export const PASPAS_CURRENT_THEME = 'paspas-mevcut';
 export const PANEL_COLOR_KEYS = [...Object.keys(LEGACY_PANEL_PRESETS.default.modes.light.colors), ...Object.keys(PANEL_DECORATION_DEFAULTS)] as (keyof typeof LEGACY_PANEL_PRESETS.default.modes.light.colors | keyof typeof PANEL_DECORATION_DEFAULTS)[];
 export type PanelColorKey = typeof PANEL_COLOR_KEYS[number];
 export const PANEL_FONT_IDS = ['inherit', 'inter', 'roboto', 'poppins', 'geist', 'geistMono', 'jakarta', 'nunito', 'gabriela', 'outfit', 'manrope', 'dmSans', 'greatVibes'] as const;
+export const PRISM_MENU_ICON_SIZE = 28;
 export const PANEL_ICON_FAMILIES = ['lucide', 'tabler', 'prism', 'folio'] as const;
 export type PanelIconFamily = typeof PANEL_ICON_FAMILIES[number];
 export type PanelMode = 'light' | 'dark' | 'system';
@@ -124,7 +125,7 @@ export function createPanelCatalog(): PanelCatalog {
     definition.defaultMode = dark ? "dark" : "light";
     definition.modes = { light: { colors, shadows: {}, radius: source.id === 'prism' ? 8 : 12 } };
     if (dark) { definition.modes.dark = clone(definition.modes.light); }
-    if (source.id === 'prism') { definition.template = 'desktop'; definition.icons.family = 'prism'; definition.icons.menuSize = 28; definition.desktop.wallpaper = 'prism'; definition.layout.topbarHeight = 60; definition.layout.panelRadius = 16; }
+    if (source.id === 'prism') { definition.template = 'desktop'; definition.shell = { ...PANEL_SHELL_DEFAULTS, desktopNavigation: 'launcher' }; definition.icons.family = 'prism'; definition.icons.menuSize = PRISM_MENU_ICON_SIZE; definition.desktop.wallpaper = 'prism'; definition.layout.topbarHeight = 60; definition.layout.panelRadius = 16; }
     themes[id] = definition;
   }
   themes['folio'] = createFolioTheme(themes.default);

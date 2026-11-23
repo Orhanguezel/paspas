@@ -7,7 +7,7 @@ import { Copy, Download, Eye, EyeOff, RefreshCw, Save, Upload } from 'lucide-rea
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { PANEL_TABLER_ASSETS } from '@/lib/panel-theme/icons/tabler-assets';
+import { ADMIN_ICON_IDS } from '@panel-theme/admin-icon-ids';
 import { adminNavConfig } from '@/navigation/sidebar/sidebar-items';
 import { AppearanceFields } from '@/lib/panel-theme/appearance-fields';
 import { panelThemeApi } from '@/lib/panel-theme/api';
@@ -16,12 +16,13 @@ import { usePanelTheme } from '@/lib/panel-theme/provider';
 import { cn } from '@/lib/utils';
 import { panelAppearanceDefaults } from '@panel-theme/appearance';
 import {
-  INITIAL_PANEL_REVISION, PANEL_COLOR_KEYS, PANEL_FONT_IDS, PANEL_ICON_FAMILIES, PASPAS_CURRENT_THEME,
+  INITIAL_PANEL_REVISION, PANEL_COLOR_KEYS, PANEL_FONT_IDS, PASPAS_CURRENT_THEME,
   panelColorValid, parsePanelCatalog, parsePanelDefinition, stablePanelJson, updatePanelColor,
   type PanelCatalog, type PanelDefinition, type PanelTokens,
 } from '@panel-theme/admin-theme';
 import { PANEL_DESIGN_FIELDS, panelDesignValue, type DesignField, type DesignGroup, type DesignValue } from '@panel-theme/admin-theme-design';
 import { PANEL_SHELL_DEFAULTS, PANEL_SHELL_OPTIONS } from '@panel-theme/panel-shell';
+import { IconGallery } from './icon-gallery';
 import { ThemePreview } from './theme-preview';
 
 const sections = [
@@ -32,8 +33,19 @@ const sections = [
 const templates = { standard: 'Yan menü', top: 'Üst menü', desktop: 'Prizma masaüstü' };
 const fonts = { inherit: 'Tema varsayılanı', inter: 'Inter', roboto: 'Roboto', poppins: 'Poppins', geist: 'Geist', geistMono: 'Geist Mono', jakarta: 'Plus Jakarta Sans', nunito: 'Nunito', gabriela: 'Gabriela', outfit: 'Outfit', manrope: 'Manrope', dmSans: 'DM Sans', greatVibes: 'Great Vibes' };
 const iconLabels = { lucide: 'Lucide', tabler: 'Tabler', prism: 'Prizma', folio: 'Folio' };
-const menuEntries = [...new Map(adminNavConfig.flatMap((group) => group.items.map((item) => [item.key, item.url] as const))).entries()];
-const iconOptions = { '': 'Menü varsayılanı', ...Object.fromEntries(Object.keys(PANEL_TABLER_ASSETS).sort().map((name) => [name, name])) };
+const shellIconEntries = [
+  ['masaustu', 'Masaüstü'],
+  ['desktop-search', 'Masaüstü araması'],
+  ['personal-menu', 'Menüyü düzenle'],
+  ['header-notifications', 'Header bildirimleri'],
+  ['theme-mode', 'Header renk modu'],
+  ['theme-picker', 'Header tema seçici'],
+] as const;
+const menuEntries = [...new Map([
+  ...adminNavConfig.flatMap((group) => group.items.map((item) => [item.key, item.url] as const)),
+  ...shellIconEntries,
+]).entries()];
+const iconOptions = { '': 'Menü varsayılanı', ...Object.fromEntries(ADMIN_ICON_IDS.map((name) => [name, name])) };
 const revisionDate = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
 const shadowNames = ['2xs', 'xs', 'sm', 'default', 'md', 'lg', 'xl', '2xl'];
 
@@ -355,26 +367,37 @@ export function ThemeEditor() {
             </Fields>,
           )}</TabsContent>
 
-          <TabsContent value="icons">{editable(
-            <>
-              <Fields>
-                <Options label="İkon ailesi" value={selected.icons.family} options={Object.fromEntries(PANEL_ICON_FAMILIES.map((id) => [id, iconLabels[id]])) as typeof iconLabels} change={(family) => update({ ...selected, icons: { ...selected.icons, family } })} />
-                <Options label="İkon görünümü" value={selected.icons.presentation} options={{ line: 'Çizgi', soft: 'Yumuşak', framed: 'Çerçeveli' }} change={(presentation) => update({ ...selected, icons: { ...selected.icons, presentation } })} />
-                <NumberField label="Menü ikonu boyutu" min={16} max={32} value={selected.icons.menuSize} change={(menuSize) => update({ ...selected, icons: { ...selected.icons, menuSize } })} />
-                <NumberField label="İkon çizgi kalınlığı" min={1} max={3} step={0.5} value={selected.icons.stroke} change={(stroke) => update({ ...selected, icons: { ...selected.icons, stroke } })} />
-              </Fields>
-              <Fields>
-                <Options label="İkonu değiştirilecek menü" value={iconMenu} options={Object.fromEntries(menuEntries)} change={setIconMenu} />
-                <Options label="Menüye özel ikon" value={selected.icons.menu[iconMenu] ?? ''} options={iconOptions} change={(name) => {
-                  const menu = { ...selected.icons.menu };
-                  if (name) menu[iconMenu] = name;
-                  else delete menu[iconMenu];
-                  update({ ...selected, icons: { ...selected.icons, menu } });
-                }} />
-              </Fields>
-              {designFields('icons')}
-            </>,
-          )}</TabsContent>
+          <TabsContent value="icons" className="space-y-5">
+            {editable(
+              <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <Options label="İkon ailesi" value={selected.icons.family} options={iconLabels} change={(family) => update({ ...selected, icons: { ...selected.icons, family } })} />
+                <Options label="Sunum biçimi" value={selected.icons.presentation} options={{ line: 'Çizgi', soft: 'Yumuşak', framed: 'Çerçeveli' }} change={(presentation) => update({ ...selected, icons: { ...selected.icons, presentation } })} />
+                <div className="grid content-start gap-2">
+                  <NumberField label="SVG çizgi kalınlığı" min={1} max={3} step={0.5} value={selected.icons.stroke} change={(stroke) => update({ ...selected, icons: { ...selected.icons, stroke } })} />
+                  <p className="text-sm text-muted-foreground">Çizgi kalınlığı seçili ikon ailesinin tamamına uygulanır.</p>
+                </div>
+                <NumberField label="Menü ikon boyutu" min={16} max={32} value={selected.icons.menuSize} change={(menuSize) => update({ ...selected, icons: { ...selected.icons, menuSize } })} />
+              </div>,
+            )}
+            <IconGallery icons={selected.icons} colors={tokens.colors} />
+            <details className="space-y-4">
+              <summary className="cursor-pointer font-medium">Bölüm simgelerini özelleştir</summary>
+              {editable(
+                <>
+                  <Fields>
+                    <Options label="İkonu değiştirilecek menü" value={iconMenu} options={Object.fromEntries(menuEntries)} change={setIconMenu} />
+                    <Options label="Menüye özel ikon" value={selected.icons.menu[iconMenu] ?? ''} options={iconOptions} change={(name) => {
+                      const menu = { ...selected.icons.menu };
+                      if (name) menu[iconMenu] = name;
+                      else delete menu[iconMenu];
+                      update({ ...selected, icons: { ...selected.icons, menu } });
+                    }} />
+                  </Fields>
+                  {designFields('icons')}
+                </>,
+              )}
+            </details>
+          </TabsContent>
 
           <TabsContent value="desktop">{editable(
             <Fields>

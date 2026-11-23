@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronDown, Palette } from 'lucide-react';
+import { ChevronDown, Moon, Palette, Sun } from 'lucide-react';
 
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { MenuSymbol } from '@/lib/panel-theme/icons/menu-symbol';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup,
@@ -12,11 +14,29 @@ import { availablePanelThemes, initialPreviewMode, themeModeLabels } from '@/lib
 import { usePanelTheme } from '@/lib/panel-theme/provider';
 import type { PanelMode } from '@panel-theme/admin-theme';
 
-export function ThemeSwitcher() {
+export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
   const { accountTheme, canManage, catalog, preference, select, selectTheme, saving, error } = usePanelTheme();
   const theme = accountTheme.theme;
   const disabled = saving || error;
   const modes: PanelMode[] = theme.modes.dark ? ['light', 'dark', 'system'] : ['light'];
+
+  if (compact) return (
+    <div className="panel-prism-switcher">
+      <Select value={preference.followDefault ? 'workspace' : theme.id} disabled={disabled} onValueChange={(id) => void selectTheme(id === 'workspace' ? null : id)}>
+        <SelectTrigger aria-label="Panel teması" className="w-36"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectItem value="workspace">Panel varsayılanı</SelectItem>
+          {availablePanelThemes(catalog).map((item) => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}
+        </SelectContent>
+      </Select>
+      <Button type="button" variant="ghost" size="icon" disabled={disabled || !theme.modes.dark}
+        aria-label={accountTheme.mode === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'}
+        onClick={() => void select({ ...preference, mode: accountTheme.mode === 'dark' ? 'light' : 'dark' })}>
+        <MenuSymbol icon={accountTheme.mode === 'dark' ? Sun : Moon} menuKey="theme-mode" size={16} />
+      </Button>
+      {canManage && <Button asChild variant="ghost" size="icon"><Link href="/admin/tema" aria-label="Tema yönetimi"><MenuSymbol icon={Palette} menuKey="theme-picker" size={16} /></Link></Button>}
+    </div>
+  );
 
   return (
     <DropdownMenu>
