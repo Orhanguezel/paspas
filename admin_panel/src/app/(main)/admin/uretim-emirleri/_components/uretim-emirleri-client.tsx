@@ -504,18 +504,18 @@ class DialogErrorBoundary extends Component<{ children: ReactNode }, { hasError:
 // (çift taraflı üretimde 2 satır). Tasarım Makine İş Yükleri görünümüne yakın.
 // YN a2b9aa7a.
 const OP_DURUM_ETIKET: Record<string, { metin: string; sinif: string }> = {
-  bekliyor: { metin: "Makineye atandı", sinif: "bg-slate-100 text-slate-700" },
-  planlandi: { metin: "Makineye atandı", sinif: "bg-slate-100 text-slate-700" },
-  calisiyor: { metin: "Üretiliyor", sinif: "bg-blue-100 text-blue-700" },
-  duraklatildi: { metin: "Duraklatıldı", sinif: "bg-amber-100 text-amber-800" },
-  tamamlandi: { metin: "Tamamlandı", sinif: "bg-emerald-100 text-emerald-700" },
+  bekliyor: { metin: "Makineye atandı", sinif: "bg-muted text-muted-foreground" },
+  planlandi: { metin: "Makineye atandı", sinif: "bg-muted text-muted-foreground" },
+  calisiyor: { metin: "Üretiliyor", sinif: "bg-[var(--state-info)] text-[color:var(--state-on-info)]" },
+  duraklatildi: { metin: "Duraklatıldı", sinif: "bg-[var(--state-warning)] text-[color:var(--state-on-warning)]" },
+  tamamlandi: { metin: "Tamamlandı", sinif: "bg-[var(--state-success)] text-[color:var(--state-on-success)]" },
 };
 
 function opDurumu(op: UretimEmriOperasyonOzet): { metin: string; sinif: string } {
   if (op.durum === "bekliyor" && !op.makineAd) {
-    return { metin: "Atanmadı", sinif: "bg-slate-100 text-slate-500" };
+    return { metin: "Atanmadı", sinif: "bg-muted text-muted-foreground" };
   }
-  return OP_DURUM_ETIKET[op.durum] ?? { metin: op.durum, sinif: "bg-slate-100 text-slate-700" };
+  return OP_DURUM_ETIKET[op.durum] ?? { metin: op.durum, sinif: "bg-muted text-muted-foreground" };
 }
 
 /** "17/08 Pazartesi" + saat (planlanan) veya "17/08/2026" + saat (gerçekleşen). */
@@ -546,7 +546,7 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
   return (
     <div className="divide-y border-slate-200 border-t">
       {emirler.length === 1 && (emirler[0].taraf === "sag" || emirler[0].taraf === "sol") && (
-        <div className="px-4 py-2 text-xs text-amber-700">Bu üretime bağlı eş parça kaydı bulunamadı.</div>
+        <div className="px-4 py-2 text-xs text-[color:var(--panel-warning-ink)]">Bu üretime bağlı eş parça kaydı bulunamadı.</div>
       )}
       {satirlar.map(({ emir, op }, i) => {
         const durum = opDurumu(op);
@@ -565,7 +565,7 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-foreground">{op.operasyonUrunAd ?? emir.urunAd ?? op.operasyonAdi}</span>
                 {op.montaj && (
-                  <Badge variant="outline" className="border-amber-300 bg-amber-50 px-1.5 py-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-amber-700">
+                  <Badge variant="outline" className="border-[var(--state-warning-border)] bg-card px-1.5 py-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-[color:var(--panel-warning-ink)]">
                     <Wrench className="mr-1 size-2.5" />
                     Montaj
                   </Badge>
@@ -577,8 +577,8 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
             </div>
 
             {/* Makine */}
-            <div className="flex min-w-32 items-center gap-1 text-slate-700 text-xs">
-              <Factory className="size-3 shrink-0 text-slate-400" />
+            <div className="flex min-w-32 items-center gap-1 text-foreground text-xs">
+              <Factory className="size-3 shrink-0 text-muted-foreground" />
               <span className="truncate">{op.makineAd ?? "Atama bekliyor"}</span>
             </div>
 
@@ -604,7 +604,7 @@ function UretimDetayPaneli({ emirler }: { emirler: UretimEmriDto[] }) {
 
             {/* Bitiş tarihi — planlanan ve gerçekleşen farklı renkte */}
             <div className="min-w-28 text-right">
-              {gercekBaslangic && <div className="text-xs text-slate-600">Başlangıç: {gercekBaslangic.tarih} {gercekBaslangic.saat}</div>}
+              {gercekBaslangic && <div className="text-xs text-muted-foreground">Başlangıç: {gercekBaslangic.tarih} {gercekBaslangic.saat}</div>}
               {gercekBitis
                 ? <div className="text-xs font-medium text-[color:var(--panel-success-ink)]">Gerçek bitiş: {gercekBitis.tarih} {gercekBitis.saat}</div>
                 : <div className="text-xs text-muted-foreground">Gerçek bitiş kaydı yok</div>}
@@ -1245,7 +1245,7 @@ export default function UretimEmirleriClient() {
                           {/* Planlanan Bitiş */}
                           <TableCell>
                             {planlananBitis ? (
-                              <div className="text-sm font-medium text-slate-700">{planlananBitis.tarih} {planlananBitis.saat}</div>
+                              <div className="text-sm font-medium text-foreground">{planlananBitis.tarih} {planlananBitis.saat}</div>
                             ) : (
                               <span className="text-xs text-muted-foreground">{activeEmirler.length ? "Bitiş belirsiz" : "Tamamlandı"}</span>
                             )}
@@ -1264,7 +1264,7 @@ export default function UretimEmirleriClient() {
                             </span>
                             <div className="text-xs font-medium text-muted-foreground">{agg.uretilenBirim}</div>
                             {agg.asimetrik && (
-                              <div className="font-medium text-[length:var(--panel-appearance-text-38cb6b4a2)] text-amber-600">Taraflar farklı planlı</div>
+                              <div className="font-medium text-[length:var(--panel-appearance-text-38cb6b4a2)] text-[color:var(--panel-warning-ink)]">Taraflar farklı planlı</div>
                             )}
                           </TableCell>
 
@@ -1306,8 +1306,8 @@ export default function UretimEmirleriClient() {
                                 <span className="text-xs text-muted-foreground">Atanmamış</span>
                               ) : (
                                 <div className="space-y-1">
-                                  <div className="text-xs font-medium text-slate-700 flex items-center gap-1">
-                                    <Factory className="size-3 text-slate-400 shrink-0" />
+                                  <div className="text-xs font-medium text-foreground flex items-center gap-1">
+                                    <Factory className="size-3 text-muted-foreground shrink-0" />
                                     <span className="truncate max-w-30">{agg.makineAdlari.join(", ")}</span>
                                   </div>
                                   <Button
