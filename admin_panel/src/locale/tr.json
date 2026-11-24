@@ -239,12 +239,24 @@
           "fileGeneric": "SQL import (dosya) sırasında hata oluştu."
         }
       },
+      "manualBackups": "Panelden Alınan Yedekler",
+      "automaticBackups": {
+        "title": "Otomatik Veritabanı Yedekleri",
+        "description": "Sunucunun oluşturduğu günlük SQL yedekleri ve dosya doğrulama durumu.",
+        "refresh": "Yenile",
+        "error": "Otomatik yedekler okunamadı. Listeyi yeniden yüklemeyi deneyin.",
+        "loading": "Otomatik yedekler kontrol ediliyor…",
+        "empty": "Sunucuda tamamlanmış otomatik yedek bulunamadı.",
+        "sqlSize": "SQL arşivi · {size}",
+        "verified": "Dosya doğrulandı",
+        "invalid": "Dosya doğrulanamadı"
+      },
       "info": {
         "title": "Veritabanı Bilgisi",
         "tables": "Tablo Sayısı",
         "rows": "Toplam Satır",
         "size": "DB Boyutu",
-        "snapshots": "Snapshot",
+        "snapshots": "Panel yedekleri",
         "environment": "Ortam",
         "envDemo": "Demo",
         "envSeed": "Başlangıç",

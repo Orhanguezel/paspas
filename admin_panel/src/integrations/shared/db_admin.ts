@@ -46,6 +46,15 @@ export type DbInfoResponse = {
   environmentReason: string;
 };
 
+export type AutomaticDbBackup = {
+  id: string;
+  createdAt: string;
+  host: string | null;
+  database: string | null;
+  sizeBytes: number | null;
+  integrity: 'verified' | 'invalid';
+};
+
 /* -------- Snapshot Types -------- */
 export type DbSnapshot = {
   id: string;

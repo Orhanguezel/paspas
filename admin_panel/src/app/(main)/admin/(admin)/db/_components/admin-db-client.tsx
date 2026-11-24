@@ -13,6 +13,7 @@ import { Lightbulb } from 'lucide-react';
 
 import { AdminDbAuthGate } from './admin-db-auth-gate';
 import { DbInfoCard } from './db-info-card';
+import { AutomaticBackupsCard } from './automatic-backups-card';
 import { DbRecentAudit } from './db-recent-audit';
 
 import { FullDbHeader } from '../fullDb/full-db-header';
@@ -68,6 +69,8 @@ export const AdminDbClient: React.FC = () => {
             </div>
           </div>
 
+          <AutomaticBackupsCard adminSkip={adminSkip} />
+
           {/* DB Info */}
           <DbInfoCard />
 
@@ -85,7 +88,7 @@ export const AdminDbClient: React.FC = () => {
           {/* Snapshots */}
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">Snapshots</CardTitle>
+              <CardTitle className="text-base">{t('manualBackups')}</CardTitle>
             </CardHeader>
             <CardContent>
               <SnapshotsPanel adminSkip={adminSkip} />

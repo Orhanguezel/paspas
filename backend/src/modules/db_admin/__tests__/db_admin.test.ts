@@ -1,7 +1,11 @@
 import { describe, expect, it } from "bun:test";
-import { existsSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+
+import { listAutomaticDbBackups } from "../automatic-backups";
 
 import { tmpFilePath, rmSafe, gunzipIfNeeded } from "../helpers";
 
@@ -51,5 +55,36 @@ describe("gunzipIfNeeded", () => {
   it("returns same path for non-.gz files", async () => {
     const p = "/tmp/test.sql";
     expect(await gunzipIfNeeded(p)).toBe(p);
+  });
+});
+
+
+describe("automatic backup inventory", () => {
+  it("lists complete daily directories in descending order and verifies the SQL checksum", async () => {
+    const root = mkdtempSync(join(tmpdir(), "paspas-backups-test-"));
+    const daily = join(root, "daily");
+    try {
+      for (const id of ["20261122T022406Z", "20261124T022441Z", "20261123T022321Z"]) {
+        const dir = join(daily, id);
+        mkdirSync(dir, { recursive: true });
+        const dump = gzipSync("SELECT 1;\n");
+        const checksum = createHash("sha256").update(dump).digest("hex");
+        writeFileSync(join(dir, "manifest.json"), JSON.stringify({ created_at: id, host: "test-host", database: "erp" }));
+        writeFileSync(join(dir, "SHA256SUMS"), checksum + "  database.sql.gz\n");
+        writeFileSync(join(dir, "database.sql.gz"), id === "20261123T022321Z" ? gzipSync("modified") : dump);
+      }
+      mkdirSync(join(daily, ".partial-20261125T022441Z"));
+      mkdirSync(join(daily, "20261131T022441Z"));
+      symlinkSync(join(daily, "20261124T022441Z"), join(daily, "20261125T022441Z"));
+
+      const records = await listAutomaticDbBackups(root);
+      expect(records.map(({ id, integrity }) => [id, integrity])).toEqual([
+        ["20261124T022441Z", "verified"], ["20261123T022321Z", "invalid"], ["20261122T022406Z", "verified"],
+      ]);
+      expect(records[0]).toMatchObject({ createdAt: "2026-11-24T02:24:41.000Z", host: "test-host", database: "erp" });
+      expect(records[0]?.sizeBytes).toBeGreaterThan(0);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

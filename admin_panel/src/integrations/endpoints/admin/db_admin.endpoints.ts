@@ -4,6 +4,7 @@
 import { baseApi } from '@/integrations/baseApi';
 import type {
   DbInfoResponse,
+  AutomaticDbBackup,
   DbImportResponse,
   SqlImportFileParams,
   SqlImportTextParams,
@@ -23,6 +24,14 @@ export const dbAdminApi = baseApi.injectEndpoints({
     getDbInfo: b.query<DbInfoResponse, void>({
       query: () => ({
         url: `${ADMIN_BASE}/info`,
+        method: 'GET',
+        credentials: 'include',
+      }),
+    }),
+
+    listAutomaticDbBackups: b.query<AutomaticDbBackup[], void>({
+      query: () => ({
+        url: `${ADMIN_BASE}/automatic-backups`,
         method: 'GET',
         credentials: 'include',
       }),
@@ -148,6 +157,7 @@ export const dbAdminApi = baseApi.injectEndpoints({
 
 export const {
   useGetDbInfoQuery,
+  useListAutomaticDbBackupsQuery,
   useExportSqlMutation,
   useImportSqlTextMutation,
   useImportSqlUrlMutation,
