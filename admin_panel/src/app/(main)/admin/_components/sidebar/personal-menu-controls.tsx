@@ -73,8 +73,8 @@ export function PersonalMenuProvider({ groups, userId, children }: { groups: rea
     if (target) update((before) => ({ ...before, itemOrder: { ...before.itemOrder, [group.key]: moveKey(keys, key, target) } }));
   };
 
-  const visibleGroups = view.favorites.length
-    ? [{ id: 0, key: 'favorites' as NavGroup['key'], label: 'Favorilerim', items: view.favorites }, ...view.groups]
+  const visibleGroups: NavGroup[] = view.favorites.length
+    ? [{ id: 0, key: 'favorites', menuKey: 'group-favorites', icon: Star, label: 'Favorilerim', items: view.favorites }, ...view.groups]
     : view.groups;
 
   return <PersonalMenuContext.Provider value={{

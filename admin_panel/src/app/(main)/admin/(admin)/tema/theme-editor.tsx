@@ -36,6 +36,7 @@ const fonts = { inherit: 'Tema varsayılanı', inter: 'Inter', roboto: 'Roboto',
 const iconLabels = { lucide: 'Lucide', tabler: 'Tabler', prism: 'Prizma', folio: 'Folio' };
 const shellIconEntries = [
   ['masaustu', 'Masaüstü'],
+  ['group-favorites', 'Favorilerim'],
   ['desktop-search', 'Masaüstü araması'],
   ['personal-menu', 'Menüyü düzenle'],
   ['header-notifications', 'Header bildirimleri'],

@@ -29,8 +29,8 @@ export interface NavMainItem extends NavSubItem {
 
 export interface NavGroup {
   id: number;
-  key: AdminNavGroupKey;
-  menuKey: `group-${AdminNavGroupKey}`;
+  key: AdminNavGroupKey | "favorites";
+  menuKey: `group-${AdminNavGroupKey | "favorites"}`;
   icon: LucideIcon;
   label?: string;
   items: NavMainItem[];
