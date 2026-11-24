@@ -311,7 +311,10 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
     const id = String(row.id);
     setChecking(id);
     try {
-      const response = await request('/admin/web/promats/articles/' + encodeURIComponent(id) + '/search-console', { method: 'POST' });
+      const response = await request('/admin/web/promats/articles/' + encodeURIComponent(id) + '/search-console', {
+        method: 'POST',
+        body: '{}',
+      });
       const data = await response.json() as ArticleInspection & { error?: { message?: string } };
       if (!response.ok) throw new Error(data.error?.message ?? 'Search Console kontrolü tamamlanamadı.');
       setInspections((old) => ({ ...old, [id]: data }));
