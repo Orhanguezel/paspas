@@ -18,7 +18,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Sheet,
-  SheetContent,
+  SheetContent, SheetBody, SheetForm,
   SheetFooter,
   SheetHeader,
   SheetTitle,
@@ -212,13 +212,13 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-lg flex flex-col">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{isEdit ? t('admin.erp.musteriler.editItem') : t('admin.erp.musteriler.newItem')}</SheetTitle>
         </SheetHeader>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-hidden">
-          <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-4">
+        <SheetForm onSubmit={form.handleSubmit(onSubmit)}>
+          <SheetBody className="space-y-4">
             <div className="space-y-2">
               <Label>Firma durumu</Label>
               <Select value={form.watch('musteriDurumu')} onValueChange={(v) => form.setValue('musteriDurumu', v as FormValues['musteriDurumu'], { shouldDirty: true })}>
@@ -406,9 +406,9 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
               />
               <Label>{t('admin.erp.musteriler.form.aktif')}</Label>
             </div>
-          </div>
+          </SheetBody>
 
-          <SheetFooter className="border-t px-4 py-4 sm:px-6 gap-2">
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy} className="flex-1">
               {t('admin.common.cancel')}
             </Button>
@@ -416,7 +416,7 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
               {busy ? t('admin.erp.common.saving') : t('admin.common.save')}
             </Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );

@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
 
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -103,12 +103,12 @@ export default function DurusNedeniForm({ open, onClose, durusNedeni }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-lg">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{isEdit ? 'Duruş Nedenini Düzenle' : 'Yeni Duruş Nedeni'}</SheetTitle>
         </SheetHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+        <SheetForm onSubmit={handleSubmit(onSubmit)}>
+          <SheetBody className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>Kod *</Label>
@@ -159,14 +159,14 @@ export default function DurusNedeniForm({ open, onClose, durusNedeni }: Props) {
               />
               <span className="text-sm">Aktif</span>
             </label>
-          </div>
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+          </SheetBody>
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose}>İptal</Button>
             <Button type="submit" disabled={loading}>
               {loading ? 'Kaydediliyor…' : 'Kaydet'}
             </Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );

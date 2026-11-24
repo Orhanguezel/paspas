@@ -23,7 +23,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import {
-  Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle,
+  Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle,
 } from '@/components/ui/sheet';
 
 import {
@@ -279,8 +279,8 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-2xl flex flex-col">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>
             {isEdit 
               ? t('admin.erp.uretimEmirleri.editItem') 
@@ -288,11 +288,11 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
             }
           </SheetTitle>
         </SheetHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+        <SheetForm onSubmit={handleSubmit(onSubmit)}>
           <input type="hidden" {...register('urunId')} />
           <input type="hidden" {...register('musteriOzet')} />
           <input type="hidden" {...register('musteriDetay')} />
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+          <SheetBody className="space-y-4">
             {/* Emir No */}
             <div className="space-y-1">
               <Label>{t('admin.erp.uretimEmirleri.form.emirNo')} *</Label>
@@ -490,15 +490,15 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
             {/* Hidden fields — tarihler ve üretilen miktar başka yerden yönetilecek */}
             <input type="hidden" {...register('terminTarihi')} />
             <input type="hidden" {...register('uretilenMiktar')} />
-          </div>
+          </SheetBody>
 
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose}>{t('admin.common.cancel')}</Button>
             <Button type="submit" disabled={loading || selectedAdayReceteMissing || manualReceteMissing}>
               {loading ? t('admin.erp.common.saving') : t('admin.common.save')}
             </Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );

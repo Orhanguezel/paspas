@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -399,14 +399,14 @@ function TeslimAlSheet({
 
   return (
     <Sheet open={open} onOpenChange={(state) => !state && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-lg">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent>
+        <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <PackageCheck className="size-5 text-emerald-600" />
             Kabul Emri
           </SheetTitle>
         </SheetHeader>
-        <div className="space-y-4 px-4 py-4 sm:px-6">
+        <SheetBody className="space-y-4">
           {/* Kalem bilgisi */}
           <div className="rounded-md border p-3 space-y-1 bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
             <p className="font-medium">{kalem.urunAd ?? kalem.urunId}</p>
@@ -467,8 +467,8 @@ function TeslimAlSheet({
               Red durumunda stok artmaz, sadece kayıt oluşturulur.
             </div>
           )}
-        </div>
-        <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+        </SheetBody>
+        <SheetFooter>
           <Button variant="outline" onClick={onClose}>İptal</Button>
           <Button
             onClick={handleSubmit}

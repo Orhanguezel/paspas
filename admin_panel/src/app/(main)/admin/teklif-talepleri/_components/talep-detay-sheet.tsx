@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
@@ -70,7 +70,7 @@ export default function TalepDetaySheet({ talep: initialTalep, onClose }: Props)
   return (
     <>
       <Sheet open={!!talep} onOpenChange={(v) => !v && onClose()}>
-        <SheetContent side="right" className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-xl">
+        <SheetContent>
           <SheetHeader>
             <SheetTitle className="flex flex-wrap items-center gap-2">
               {talep.firma || talep.ad}
@@ -81,7 +81,7 @@ export default function TalepDetaySheet({ talep: initialTalep, onClose }: Props)
             <SheetDescription>Web sitesinden gelen teklif talebinin iletişim ve ürün ayrıntıları.</SheetDescription>
           </SheetHeader>
 
-          <div className="space-y-5 px-4 pb-6">
+          <SheetBody className="space-y-5">
             <div className="grid gap-3 sm:grid-cols-2 text-sm">
               <div>
                 <p className="text-xs text-muted-foreground">Ad</p>
@@ -191,7 +191,7 @@ export default function TalepDetaySheet({ talep: initialTalep, onClose }: Props)
                 {t('admin.erp.teklifTalepleri.detail.donusturBaslik')}
               </Button>
             )}
-          </div>
+          </SheetBody>
         </SheetContent>
       </Sheet>
 

@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
 
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -71,12 +71,12 @@ export default function KalipForm({ open, onClose, kalip }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-lg">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{isEdit ? t('admin.erp.tanimlar.kaliplar.editItem') : t('admin.erp.tanimlar.kaliplar.newItem')}</SheetTitle>
         </SheetHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+        <SheetForm onSubmit={handleSubmit(onSubmit)}>
+          <SheetBody className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
               <Label>{t('admin.erp.tanimlar.kaliplar.form.kod')} *</Label>
@@ -97,12 +97,12 @@ export default function KalipForm({ open, onClose, kalip }: Props) {
             <Label>{t('admin.erp.tanimlar.kaliplar.form.aciklama')}</Label>
             <Textarea {...register('aciklama')} rows={2} />
           </div>
-          </div>
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+          </SheetBody>
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose}>{t('admin.common.cancel')}</Button>
             <Button type="submit" disabled={loading}>{loading ? t('admin.erp.common.saving') : isEdit ? t('admin.common.save') : t('admin.common.save')}</Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );

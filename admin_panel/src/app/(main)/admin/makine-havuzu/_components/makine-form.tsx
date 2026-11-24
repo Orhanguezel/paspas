@@ -17,7 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import {
-  Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle,
+  Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle,
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -381,8 +381,8 @@ export default function MakineForm({ open, onClose, makine }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-2xl">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{isEdit ? t('admin.erp.makineHavuzu.editItem') : t('admin.erp.makineHavuzu.newItem')}</SheetTitle>
         </SheetHeader>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
@@ -399,9 +399,9 @@ export default function MakineForm({ open, onClose, makine }: Props) {
             </TabsList>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+          <SheetForm onSubmit={handleSubmit(onSubmit)}>
             <TabsContent value="genel" className="m-0 flex-1 overflow-y-auto">
-              <div className="space-y-4 px-4 py-4 sm:px-6">
+              <SheetBody className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1">
                     <Label>{t('admin.erp.makineHavuzu.form.kod')} *</Label>
@@ -477,7 +477,7 @@ export default function MakineForm({ open, onClose, makine }: Props) {
                     )}
                   </div>
                 </div>
-              </div>
+              </SheetBody>
             </TabsContent>
 
             <TabsContent value="kapasite" className="m-0 flex-1 overflow-y-auto">
@@ -486,13 +486,13 @@ export default function MakineForm({ open, onClose, makine }: Props) {
               </div>
             </TabsContent>
 
-            <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+            <SheetFooter>
               <Button type="button" variant="outline" onClick={onClose}>{t('admin.common.cancel')}</Button>
               <Button type="submit" disabled={loading}>
                 {loading ? t('admin.erp.common.saving') : t('admin.common.save')}
               </Button>
             </SheetFooter>
-          </form>
+          </SheetForm>
         </Tabs>
       </SheetContent>
     </Sheet>

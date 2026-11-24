@@ -22,7 +22,7 @@ import { RichContentEditor } from '@/components/common/RichContentEditor';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
+  Sheet, SheetContent, SheetBody, SheetDescription, SheetFooter, SheetHeader, SheetTitle,
 } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
@@ -857,10 +857,10 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
       </Card>}
 
       <Sheet open={Boolean(editor)} onOpenChange={(open) => !open && setEditor(null)}>
-        <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-3xl">
+        <SheetContent scroll="body">
           {editor && (
             <>
-              <SheetHeader className="border-b px-5 py-4">
+              <SheetHeader>
                 <SheetTitle>{editor.id ? `${label(editor.body)} düzenle` : `Yeni ${tabs.find((item) => item.key === tab)?.label} kaydı`}</SheetTitle>
                 <SheetDescription>Promats web içeriğini Paspas standart formunda düzenleyin.</SheetDescription>
               </SheetHeader>
@@ -896,7 +896,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
                   </div>
                 </div>
               )}
-              <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+              <SheetBody>
                 {tab === 'articles' && editor.id && <div className="mb-4">{articleIndex({ ...editor.body, id: editor.id }, true)}</div>}
                 {tab === 'page-content' ? (
                   <div className="space-y-3">
@@ -1003,8 +1003,8 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
                 )}
                 </div>
                 )}
-              </div>
-              <SheetFooter className="border-t px-5 py-4 sm:flex-row sm:justify-end">
+              </SheetBody>
+              <SheetFooter>
                 <Button variant="outline" onClick={() => setEditor(null)}>Vazgeç</Button>
                 <Button onClick={() => void saveEditor()}><Save className="mr-2 size-4" /> Kaydet</Button>
               </SheetFooter>

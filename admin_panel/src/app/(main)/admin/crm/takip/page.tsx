@@ -44,19 +44,19 @@ export default function FollowUpPage() {
         {data?.items.map(task => (
           <li key={task.id} className="relative rounded-xl border bg-card text-card-foreground">
             <button type="button" aria-haspopup="dialog" aria-label={task.subject + ' görevini aç'}
-              className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl p-4 text-start hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+              className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl p-4 text-start hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
               onClick={event => {
                 trigger.current = event.currentTarget;
                 setSelected(task);
                 setDetailOpen(true);
               }}>
               <span className="min-w-0 space-y-1">
-                <span className="block break-words font-semibold">{task.subject}</span>
+                <span className="line-clamp-2 break-words font-semibold">{task.subject}</span>
                 <span className="flex flex-wrap gap-2 text-sm">
                   <span>{task.owner_name || 'Sorumlu atanmamış'}</span>
                   <span>{formatCrmDate(task.due_at)}</span>
                 </span>
-                {task.result && <span className="block break-words text-sm">{task.result}</span>}
+                {task.result && <span className="line-clamp-1 break-words text-sm">{task.result}</span>}
               </span>
               <span className="flex items-center gap-2">
                 <Badge variant="outline">{task.done ? 'Tamamlandı' : task.waiting_on_customer ? 'Müşteride' : 'Bizde'}</Badge>
@@ -79,7 +79,7 @@ export default function FollowUpPage() {
           <Button variant="outline" disabled={offset + 30 >= data.total} onClick={() => setOffset(offset + 30)}>Sonraki</Button>
         </div>
       )}
-      <TaskDetailSheet task={selected} open={detailOpen} onOpenChange={setDetailOpen} returnFocus={() => (trigger.current?.isConnected ? trigger.current : heading.current)?.focus()} />
+      <TaskDetailSheet task={selected} open={detailOpen} onOpenChange={setDetailOpen} returnFocus={() => trigger.current?.isConnected ? trigger.current : heading.current} />
     </main>
   );
 }

@@ -6,7 +6,7 @@ import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recha
 
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -72,13 +72,13 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-3xl">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>{target?.title ?? "Detay"}</SheetTitle>
           <SheetDescription>{target?.subtitle ?? ""}</SheetDescription>
         </SheetHeader>
 
-        <div className="space-y-6 px-4 py-4">
+        <SheetBody className="space-y-6">
           {isLoading || !data ? (
             <div className="space-y-3">
               <Skeleton className="h-40" />
@@ -260,7 +260,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
               )}
             </>
           )}
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

@@ -35,7 +35,7 @@ import {
 } from '@/components/ui/dialog';
 import {
   Sheet,
-  SheetContent,
+  SheetContent, SheetBody,
   SheetDescription,
   SheetHeader,
   SheetTitle,
@@ -774,15 +774,16 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
 
         {/* Upload/Library Modal */}
         <Sheet open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <SheetContent side="right" className="w-full p-0 sm:max-w-[var(--panel-appearance-max-w-9117197f5)]">
-            <SheetHeader className="border-b px-4 py-4 sm:px-6">
+          <SheetContent scroll="body">
+            <SheetHeader>
               <SheetTitle>{multiple ? 'Görseller Yükle' : 'Görsel Yükle'}</SheetTitle>
               <SheetDescription>
                 Bilgisayarınızdan yükleyin veya kütüphaneden seçin.
               </SheetDescription>
             </SheetHeader>
 
-            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'upload' | 'library')} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-6">
+            <SheetBody>
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'upload' | 'library')} className="flex min-h-0 flex-col">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="upload">
                   <Upload className="mr-2 size-4" />
@@ -939,6 +940,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                 ) : null}
               </TabsContent>
             </Tabs>
+            </SheetBody>
           </SheetContent>
         </Sheet>
 

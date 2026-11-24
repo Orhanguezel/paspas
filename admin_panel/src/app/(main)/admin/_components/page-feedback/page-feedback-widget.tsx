@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useAddPageFeedbackCommentMutation,
@@ -417,7 +417,7 @@ export function PageFeedbackWidget() {
           {openCount ? <Badge variant="secondary" className="absolute -top-2 -right-1 min-w-5 px-1 sm:static sm:min-w-0 sm:px-2">{openCount}</Badge> : null}
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>Promats Desk notları</SheetTitle>
           <SheetDescription>
@@ -425,7 +425,7 @@ export function PageFeedbackWidget() {
           </SheetDescription>
         </SheetHeader>
 
-        <div className="space-y-5 px-4 pb-6">
+        <SheetBody className="space-y-5">
           <div className="rounded-lg border bg-card p-3">
             <div className="mb-3 flex items-center gap-2 text-muted-foreground text-sm">
               <MessageSquarePlus className="size-4" />
@@ -520,7 +520,7 @@ export function PageFeedbackWidget() {
               </div>
             )}
           </div>
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

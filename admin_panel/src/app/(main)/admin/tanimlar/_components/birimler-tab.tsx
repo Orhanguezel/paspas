@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
@@ -85,12 +85,12 @@ function BirimForm({ open, onClose, birim }: BirimFormProps) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => { handleOpen(v); if (!v) onClose(); }}>
-      <SheetContent side="right" className="w-full sm:max-w-md flex flex-col">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>{isEdit ? "Birimi Düzenle" : "Yeni Birim Ekle"}</SheetTitle>
         </SheetHeader>
 
-        <div className="flex-1 space-y-4 py-4">
+        <SheetBody className="space-y-4">
           <div className="space-y-1.5">
             <Label>Kod *</Label>
             <Input
@@ -126,9 +126,9 @@ function BirimForm({ open, onClose, birim }: BirimFormProps) {
             <Switch id="birim-active" checked={isActive} onCheckedChange={setIsActive} disabled={busy} />
             <Label htmlFor="birim-active">Aktif</Label>
           </div>
-        </div>
+        </SheetBody>
 
-        <SheetFooter className="gap-2">
+        <SheetFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>İptal</Button>
           <Button onClick={handleSubmit} disabled={busy}>
             {isEdit ? "Güncelle" : "Ekle"}

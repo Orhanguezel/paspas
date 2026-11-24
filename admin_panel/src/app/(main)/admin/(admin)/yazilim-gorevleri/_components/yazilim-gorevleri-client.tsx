@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -447,13 +447,13 @@ export default function YazilimGorevleriClient() {
       </div>}
 
       <Sheet open={Boolean(selected)} onOpenChange={(open) => !open && setSelectedId(undefined)}>
-        <SheetContent className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-[var(--panel-appearance-max-w-d06240e19)]">
+        <SheetContent>
           {selected ? <>
             <SheetHeader>
-              <SheetTitle className="font-serif text-2xl">Promats Desk notu</SheetTitle>
+              <SheetTitle>Promats Desk notu</SheetTitle>
               <SheetDescription className="sr-only">Seçilen yazılım görevi, aksiyon, yayın kanıtı ve konuşma.</SheetDescription>
             </SheetHeader>
-            <DeskPanel key={selected.id} thread={selected} onStatus={(status) => void move(selected.id, status)} />
+            <SheetBody><DeskPanel key={selected.id} thread={selected} onStatus={(status) => void move(selected.id, status)} /></SheetBody>
           </> : null}
         </SheetContent>
       </Sheet>
@@ -462,12 +462,12 @@ export default function YazilimGorevleriClient() {
         setCreateOpen(open);
         if (!open && !saving) resetCreateForm();
       }}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
+        <SheetContent>
           <SheetHeader>
             <SheetTitle>Yeni yazılım görevi</SheetTitle>
             <SheetDescription>İlgili sayfayı, yapılacak işi ve destekleyici dosyaları tek görevde kaydedin.</SheetDescription>
           </SheetHeader>
-          <div className="space-y-5 px-4 pb-8">
+          <SheetBody className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="task-subject">Görev başlığı *</Label>
               <Input id="task-subject" value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Örn. Ürün detay mobil görünümü düzeltilecek" />
@@ -549,7 +549,7 @@ export default function YazilimGorevleriClient() {
               <Button variant="outline" onClick={() => setCreateOpen(false)} disabled={saving}>Vazgeç</Button>
               <Button onClick={() => void submitTask()} disabled={saving}>{saving ? 'Kaydediliyor…' : 'Görevi oluştur'}</Button>
             </div>
-          </div>
+          </SheetBody>
         </SheetContent>
       </Sheet>
     </div>

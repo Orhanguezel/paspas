@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/select';
 import {
   Sheet,
-  SheetContent,
+  SheetContent, SheetBody,
   SheetDescription,
   SheetHeader,
   SheetTitle,
@@ -440,8 +440,8 @@ export default function AuditLogsClient() {
       </div>
 
       <Sheet open={!!selectedLog} onOpenChange={(open) => !open && setSelectedLog(null)}>
-        <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-4xl">
-          <SheetHeader className="border-b px-4 py-4 sm:px-6">
+        <SheetContent>
+          <SheetHeader>
             <SheetTitle>Kayit Detayi</SheetTitle>
             <SheetDescription>
               {selectedLog ? `${selectedLog.method} ${selectedLog.path}` : ''}
@@ -449,7 +449,7 @@ export default function AuditLogsClient() {
           </SheetHeader>
 
           {selectedLog && (
-            <div className="space-y-4 px-4 py-4 text-sm sm:px-6">
+            <SheetBody className="space-y-4 text-sm">
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 <Card>
                   <CardHeader className="pb-2">
@@ -535,7 +535,7 @@ export default function AuditLogsClient() {
                   </CardContent>
                 </Card>
               </div>
-            </div>
+            </SheetBody>
           )}
         </SheetContent>
       </Sheet>

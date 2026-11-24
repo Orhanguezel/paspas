@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { MatiMotionMark } from '@/app/(main)/admin/(admin)/yazilim-gorevleri/_components/mati-motion-mark';
 import { useCreatePromatsMcpJetonMutation, useListPromatsMcpHistoryQuery, useListPromatsMcpJetonlarQuery, useRevokePromatsMcpJetonMutation, type PromatsMcpCreate, type PromatsMcpJeton } from '@/integrations/endpoints/admin/promats_mcp.endpoints';
@@ -105,17 +105,17 @@ export default function PromatsMcpClient() {
         : <div className="divide-y">{history.data.items.map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"><span>{item.islem.replaceAll('_', ' ')} · {formatDate(item.createdAt)}</span><Badge variant="outline">{item.kullanildiAt ? 'Onay kullanıldı' : new Date(item.sonKullanma).getTime() < Date.now() ? 'Süresi doldu' : 'Onay bekliyor'}</Badge></div>)}</div>}
     </Card>
 
-    <Sheet open={open} onOpenChange={(value) => { if (!value) close(); else setOpen(true); }}><SheetContent className="w-full overflow-y-auto sm:max-w-lg">
+    <Sheet open={open} onOpenChange={(value) => { if (!value) close(); else setOpen(true); }}><SheetContent>
       <SheetHeader><SheetTitle>{created ? 'Yeni jeton hazır' : 'Yeni MCP jetonu'}</SheetTitle><SheetDescription>{created ? 'Jetonu ve bağlantı komutlarını şimdi kopyalayın.' : 'Kişisel, süreli ve iptal edilebilir bir bağlantı oluşturun.'}</SheetDescription></SheetHeader>
-      {created ? <div className="space-y-5 px-4 pb-8"><p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Bu jeton bir daha gösterilmeyecek.</p>
+      {created ? <SheetBody className="space-y-5"><p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Bu jeton bir daha gösterilmeyecek.</p>
         {[['Jeton', created.jeton], ['Claude Code bağlantı komutu', created.komut], ['Codex CLI bağlantı komutu', codexCommand]].map(([label, value]) => <div key={label} className="min-w-0 space-y-2"><label className="text-sm font-medium">{label}</label><code className="block min-w-0 overflow-auto whitespace-pre-wrap break-all rounded bg-muted p-3 text-xs select-all">{value}</code><Button size="sm" variant="outline" onClick={() => void copy(value)}><Copy className="mr-2 size-4" /> Kopyala</Button></div>)}
-        <Button onClick={close}>Tamam</Button></div>
-      : <form className="space-y-5 px-4 pb-8" onSubmit={(event) => { event.preventDefault(); void createToken(); }}>
+        <Button onClick={close}>Tamam</Button></SheetBody>
+      : <SheetBody asChild><form className="space-y-5" onSubmit={(event) => { event.preventDefault(); void createToken(); }}>
         <div className="space-y-2"><label htmlFor="mcp-name" className="text-sm font-medium">Jeton adı</label><Input id="mcp-name" minLength={3} maxLength={80} required value={name} onChange={(event) => setName(event.target.value)} placeholder="Örn. Orhan · Codex" /></div>
         <fieldset className="space-y-2"><legend className="text-sm font-medium">Kapsamlar</legend>{SCOPES.map((scope) => <label key={scope} className="flex items-start gap-2 rounded-lg border p-3 text-sm"><input type="checkbox" checked={scopes.includes(scope)} onChange={(event) => setScopes((current) => event.target.checked ? [...new Set([...current, scope, ...(scope.startsWith('crm_') ? ['crm_okuma' as const] : []), ...(scope === 'tema_yaz' ? ['tema_oku' as const] : [])])] : current.filter((value) => value !== scope && (scope !== 'crm_okuma' || !['crm_arastirma','crm_aktarim'].includes(value)) && (scope !== 'tema_oku' || value !== 'tema_yaz')))} /><span><strong>{scopeNames[scope]}</strong><span className="block text-xs text-muted-foreground">{list.data?.kapsamSecenekleri.find(s=>s.kod===scope)?.aciklama ?? ''}</span></span></label>)}</fieldset>
         <div className="space-y-2"><label htmlFor="mcp-days" className="text-sm font-medium">Geçerlilik süresi</label><select id="mcp-days" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={days} onChange={(event) => setDays(Number(event.target.value))}>{[30, 90, 180, 365].map((value) => <option key={value} value={value}>{value} gün</option>)}</select></div>
         <Button type="submit" disabled={creating.isLoading || scopes.length === 0}>{creating.isLoading ? 'Oluşturuluyor…' : 'Jeton oluştur'}</Button>
-      </form>}
+      </form></SheetBody>}
     </SheetContent></Sheet>
 
     <AlertDialog open={Boolean(revokeTarget)} onOpenChange={(value) => { if (!value) setRevokeTarget(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Jeton iptal edilsin mi?</AlertDialogTitle><AlertDialogDescription>{revokeTarget?.ad} bağlantısı anında kapanır.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Vazgeç</AlertDialogCancel><AlertDialogAction disabled={revoking.isLoading} onClick={() => void revokeToken()}>İptal et</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>

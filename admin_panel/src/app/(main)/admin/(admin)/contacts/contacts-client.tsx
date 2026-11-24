@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { useListContactsAdminQuery, useUpdateContactAdminMutation } from '@/integrations/endpoints/admin/contacts_admin.endpoints';
 import type { ContactDto, ContactStatus } from '@/integrations/shared';
@@ -47,14 +47,14 @@ function ContactMessage({ contact }: { contact: ContactDto }) {
 
   return (
     <>
-      <SheetHeader className="shrink-0 border-b pe-12">
-        <SheetTitle tabIndex={-1} className="flex flex-wrap items-center gap-2 text-lg outline-none">
+      <SheetHeader>
+        <SheetTitle>
           Mesaj detayı <StatusBadge status={record.status} />
         </SheetTitle>
         <SheetDescription>{record.name} · {new Date(record.created_at).toLocaleString('tr-TR')}</SheetDescription>
       </SheetHeader>
 
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-4">
+      <SheetBody className="space-y-5">
         <dl className="grid gap-3 rounded-lg border bg-muted p-3 text-sm sm:grid-cols-2">
           <div className="min-w-0">
             <dt className="text-muted-foreground">Telefon</dt>
@@ -73,9 +73,9 @@ function ContactMessage({ contact }: { contact: ContactDto }) {
           <Label htmlFor="contact-admin-note">Yönetici notu</Label>
           <Textarea id="contact-admin-note" value={note} onChange={(event) => setNote(event.target.value)} rows={5} disabled={isLoading} />
         </div>
-      </div>
+      </SheetBody>
 
-      <SheetFooter className="shrink-0 border-t sm:flex-row sm:justify-end">
+      <SheetFooter>
         <Button type="button" disabled={isLoading} variant="outline" onClick={() => void save('in_progress')}>İşleme al</Button>
         <Button type="button" disabled={isLoading} onClick={() => void save('closed')}>Kapat</Button>
       </SheetFooter>
@@ -158,22 +158,7 @@ export default function ContactsClient() {
       </Card>
 
       <Sheet open={detailOpen} onOpenChange={setDetailOpen}>
-        <SheetContent
-          side="right"
-          className="w-full bg-card text-card-foreground sm:max-w-xl"
-          onOpenAutoFocus={(event) => {
-            const title = event.target instanceof HTMLElement
-              ? event.target.querySelector<HTMLElement>('[data-slot="sheet-title"]')
-              : null;
-            if (!title) return;
-            event.preventDefault();
-            title.focus();
-          }}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            (triggerRef.current?.isConnected ? triggerRef.current : searchRef.current)?.focus();
-          }}
-        >
+        <SheetContent scroll="body" returnFocus={() => triggerRef.current?.isConnected ? triggerRef.current : searchRef.current}>
           {selected && <ContactMessage key={selected.id} contact={selected} />}
         </SheetContent>
       </Sheet>

@@ -25,6 +25,8 @@ export const PANEL_DESIGN_FIELDS: readonly DesignField[] = [
   num('control.radius','geometry','Kontrol köşesi',6,0,48),
   num('control.textareaMinHeight','geometry','Metin alanı asgari yüksekliği',64,32,320),
   num('shape.pill','geometry','Yuvarlak / hap köşesi',9999,0,10000),num('shape.avatar','geometry','Avatar köşesi',9999,0,10000),num('shape.dialog','geometry','Pencere köşesi',8,0,48),num('shape.sheet','geometry','Sağ panel köşesi',0,0,48),num('shape.popover','geometry','Açılır alan köşesi',8,0,48),
+  num('sheet.width','geometry','Sağ panel genişliği',704,420,1200,'px','layout'),
+  num('sheet.padding','geometry','Sağ panel iç boşluğu',20,8,48,'px','layout'),
   num('border.normal','geometry','Standart kenarlık',1,0,6),num('border.thick','geometry','Kalın kenarlık',2,0,8),num('border.focus','geometry','Odak çizgisi',3,1,8),
   num('icon.scale','icons','İkon genel ölçeği',1,.5,2,''),
   ...[8,10,12,14,15,16,18,20,21,22,24,26,28,32,36,40,48,52,56,64,80,96,128].map(n=>num('icon.s'+n,'icons','İkon ölçeği '+n,n,8,128,'px','icon')),

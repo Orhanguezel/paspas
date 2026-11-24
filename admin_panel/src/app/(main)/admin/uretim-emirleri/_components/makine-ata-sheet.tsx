@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useAtaOperasyonAdminMutation,
@@ -107,12 +107,12 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <SheetContent side="right" className="w-full sm:max-w-lg flex flex-col">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>Makine Ata — {emirNo}</SheetTitle>
         </SheetHeader>
 
-        <div className="flex-1 overflow-auto py-4 space-y-5">
+        <SheetBody className="space-y-5">
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
@@ -199,9 +199,9 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
                 ))}
             </>
           )}
-        </div>
+        </SheetBody>
 
-        <SheetFooter className="gap-2">
+        <SheetFooter>
           <Button variant="outline" onClick={onClose} disabled={ataliyor}>
             İptal
           </Button>

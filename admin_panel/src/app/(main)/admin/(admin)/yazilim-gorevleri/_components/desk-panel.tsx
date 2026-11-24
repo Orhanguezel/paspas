@@ -111,7 +111,7 @@ export function DeskPanel({ thread, onStatus }: { thread: PageFeedbackThread; on
   }
 
   const selectedWatchers = watchers.data?.items ?? [];
-  return <div className="space-y-4 px-4 pb-8">
+  return <div className="space-y-4">
     <section className="space-y-2 rounded-2xl border border-blue-200 bg-blue-50/[var(--panel-appearance-color-opacity-aa57740de)] p-3">
       <h3 className="text-sm font-semibold">Sıradaki aksiyon kimde?</h3>
       <p className="text-xs text-muted-foreground">Durum ve son mesaj yazarı tek başına aksiyon sahibi sayılmaz. Belirlenmemiş notlar ayrıca incelenir.</p>

@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
@@ -333,11 +333,11 @@ function CreateHareketSheet({ open, onClose }: { open: boolean; onClose: () => v
 
   return (
     <Sheet open={open} onOpenChange={(state) => !state && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-xl">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent>
+        <SheetHeader>
           <SheetTitle>{t('admin.erp.hareketler.newItem')}</SheetTitle>
         </SheetHeader>
-        <div className="space-y-4 px-4 py-4 sm:px-6">
+        <SheetBody className="space-y-4">
           <div className="space-y-1">
             <Label>{t('admin.erp.hareketler.form.urun')}</Label>
             <Select value={urunId} onValueChange={setUrunId}>
@@ -390,8 +390,8 @@ function CreateHareketSheet({ open, onClose }: { open: boolean; onClose: () => v
             <Label>{t('admin.erp.hareketler.form.aciklama')}</Label>
             <Textarea rows={4} value={aciklama} onChange={(event) => setAciklama(event.target.value)} />
           </div>
-        </div>
-        <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+        </SheetBody>
+        <SheetFooter>
           <Button variant="outline" onClick={onClose}>{t('admin.common.cancel')}</Button>
           <Button onClick={handleSubmit} disabled={createState.isLoading}>
             {createState.isLoading ? t('admin.erp.common.saving') : t('admin.common.save')}

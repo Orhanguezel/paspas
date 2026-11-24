@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
   Sheet,
-  SheetContent,
+  SheetContent, SheetBody,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -49,12 +49,12 @@ export default function YeterlilikDialog() {
           <span className="ml-1.5">{t("admin.erp.stoklar.yeterlilik.button")}</span>
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full sm:max-w-2xl p-0 flex flex-col">
-        <SheetHeader className="px-6 py-4 border-b">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{t("admin.erp.stoklar.yeterlilik.title")}</SheetTitle>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+        <SheetBody className="space-y-5">
           <div className="flex items-end gap-3">
             <div className="flex-1">
               <label className="mb-1 block font-medium text-sm">
@@ -170,7 +170,7 @@ export default function YeterlilikDialog() {
               </div>
             </div>
           )}
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

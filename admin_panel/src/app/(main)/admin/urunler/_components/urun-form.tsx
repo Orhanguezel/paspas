@@ -31,7 +31,7 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -645,12 +645,13 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent className="flex w-full flex-col p-0 sm:max-w-5xl">
-        <SheetHeader className="border-b px-6 py-4">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{copyMode ? "Ürünü Kopyala" : isEdit ? t("admin.erp.urunler.editItem") : t("admin.erp.urunler.newItem")}</SheetTitle>
         </SheetHeader>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        <SheetForm onSubmit={form.handleSubmit(onSubmit)}>
+          <SheetBody className="space-y-5">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="w-full">
               <TabsTrigger value="bilgiler" className="flex-1">
@@ -1156,7 +1157,8 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
             </TabsContent>
           </Tabs>
 
-          <SheetFooter className="mt-2 border-t px-0 pt-4 pb-1">
+          </SheetBody>
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
               {t("admin.common.cancel")}
             </Button>
@@ -1164,7 +1166,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
               {busy ? t("admin.erp.common.saving") : t("admin.common.save")}
             </Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );

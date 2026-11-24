@@ -185,6 +185,7 @@ function Sidebar({
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
         <SheetContent
+          variant="navigation"
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"

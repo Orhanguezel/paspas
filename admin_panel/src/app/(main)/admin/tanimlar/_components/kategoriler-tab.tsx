@@ -26,7 +26,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useLocaleContext } from "@/i18n/LocaleProvider";
@@ -151,12 +151,12 @@ function CategoryForm({ open, onClose, category }: CategoryFormProps) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-lg">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{isEdit ? tK("editCategory") : tK("newCategory")}</SheetTitle>
         </SheetHeader>
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+        <SheetForm onSubmit={handleSubmit}>
+          <SheetBody className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>{tK("name")} *</Label>
@@ -249,8 +249,8 @@ function CategoryForm({ open, onClose, category }: CategoryFormProps) {
                 </Select>
               </div>
             )}
-          </div>
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+          </SheetBody>
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
               {t("admin.common.cancel")}
             </Button>
@@ -258,7 +258,7 @@ function CategoryForm({ open, onClose, category }: CategoryFormProps) {
               {busy ? t("admin.erp.common.saving") : t("admin.common.save")}
             </Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );
@@ -345,12 +345,12 @@ function SubCategoryForm({ open, onClose, categoryId, categoryName, parentId, su
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-lg">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{isEdit ? tK("editSubCategory") : tK("newSubCategoryWithName", { name: categoryName })}</SheetTitle>
         </SheetHeader>
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+        <SheetForm onSubmit={handleSubmit}>
+          <SheetBody className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>{tK("name")} *</Label>
@@ -370,8 +370,8 @@ function SubCategoryForm({ open, onClose, categoryId, categoryName, parentId, su
               <Input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="paspas" />
               <p className="text-muted-foreground text-xs">{tK("slugHelp")}</p>
             </div>
-          </div>
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+          </SheetBody>
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
               {t("admin.common.cancel")}
             </Button>
@@ -379,7 +379,7 @@ function SubCategoryForm({ open, onClose, categoryId, categoryName, parentId, su
               {busy ? t("admin.erp.common.saving") : t("admin.common.save")}
             </Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );

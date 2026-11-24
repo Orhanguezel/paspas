@@ -83,7 +83,7 @@ export function PersonalMenuProvider({ groups, userId, children }: { groups: rea
   }}>
     {children}
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+      <SheetContent>
         <SheetHeader><SheetTitle>Kişisel menüm</SheetTitle>
           <SheetDescription>Favorilerinizi, bölüm ve sayfa sırasını düzenleyin. Gizleme erişim yetkinizi değiştirmez.</SheetDescription>
         </SheetHeader>

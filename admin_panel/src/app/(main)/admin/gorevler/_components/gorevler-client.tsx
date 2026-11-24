@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
@@ -463,11 +463,11 @@ function GorevFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={(state) => !state && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-2xl">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent>
+        <SheetHeader>
           <SheetTitle>{item ? 'Görev Düzenle' : 'Yeni Görev'}</SheetTitle>
         </SheetHeader>
-        <div className="space-y-4 px-4 py-4 sm:px-6">
+        <SheetBody className="space-y-4">
           <div className="space-y-1">
             <Label>Başlık</Label>
             <Input value={baslik} onChange={(event) => setBaslik(event.target.value)} placeholder="Görev başlığı" />
@@ -530,8 +530,8 @@ function GorevFormSheet({
               <Input type="datetime-local" value={terminTarihi} onChange={(event) => setTerminTarihi(event.target.value)} />
             </div>
           </div>
-        </div>
-        <SheetFooter className="border-t px-4 py-4 sm:px-6">
+        </SheetBody>
+        <SheetFooter>
           <Button variant="outline" onClick={onClose}>İptal</Button>
           <Button onClick={handleSubmit} disabled={busy}>{item ? 'Güncelle' : 'Kaydet'}</Button>
         </SheetFooter>

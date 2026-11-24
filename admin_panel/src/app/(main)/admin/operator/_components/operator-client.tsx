@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useLocaleContext } from "@/i18n/LocaleProvider";
@@ -738,25 +738,25 @@ function MakineKuyruguTab() {
         </div>
       ))}</div>}
       <Sheet open={!!undoing} onOpenChange={open => { if (!open && !actionBusy) setUndoing(null); }}>
-        <SheetContent className="overflow-y-auto"><SheetHeader><SheetTitle>İşlemi geri al · {undoing?.emirNo}</SheetTitle></SheetHeader>
-          <div className="space-y-4 py-6"><p>{undoing && getJobTitle(undoing)} · {undoing?.makineAd}</p>
+        <SheetContent><SheetHeader><SheetTitle>İşlemi geri al · {undoing?.emirNo}</SheetTitle></SheetHeader>
+          <SheetBody className="space-y-4"><p>{undoing && getJobTitle(undoing)} · {undoing?.makineAd}</p>
           <p className="text-sm">Üretimsiz iş bekleyen sıraya döner; hatalı başlangıç/bitiş saatleri temizlenir, geçmiş denetim kaydında korunur. Kayıtlı üretim varsa tamamlanan iş duraklatılmış olarak açılır ve miktarlar korunur. Sıfır üretimle hatalı kapanışın oluşturduğu montaj hareketleri, güvenli kontrollerden sonra ters kayıtla düzeltilir.</p>
           <Label>Geri alma nedeni</Label><Textarea value={undoNeden} onChange={e => setUndoNeden(e.target.value)} />
-          <Button disabled={actionBusy || undoNeden.trim().length < 5} onClick={confirmUndo}>Geri almayı onayla</Button></div>
+          <Button disabled={actionBusy || undoNeden.trim().length < 5} onClick={confirmUndo}>Geri almayı onayla</Button></SheetBody>
         </SheetContent>
       </Sheet>
       <Sheet open={!!switching} onOpenChange={open => { if (!open && !actionBusy) setSwitching(null); }}>
         <SheetContent><SheetHeader><SheetTitle>Farklı işe geçişi onayla</SheetTitle></SheetHeader>
-          <div className="space-y-4 py-6"><p>Duraklatılmış iş duraklatılmış kalacak. Başlatılacak iş: {switching?.emirNo} · {switching && getJobTitle(switching)} · {switching?.makineAd}</p>
-          <Button disabled={actionBusy} onClick={() => switching && handleBaslat(switching, true)}>Bu işi başlatmayı onayla</Button></div>
+          <SheetBody className="space-y-4"><p>Duraklatılmış iş duraklatılmış kalacak. Başlatılacak iş: {switching?.emirNo} · {switching && getJobTitle(switching)} · {switching?.makineAd}</p>
+          <Button disabled={actionBusy} onClick={() => switching && handleBaslat(switching, true)}>Bu işi başlatmayı onayla</Button></SheetBody>
         </SheetContent>
       </Sheet>
       <Sheet open={!!finishing} onOpenChange={(v) => !v && setFinishing(null)}>
-        <SheetContent side="right" className="h-dvh w-full max-w-full overflow-y-auto p-0 sm:h-auto sm:max-w-2xl">
-          <SheetHeader className="border-b px-4 py-4">
+        <SheetContent>
+          <SheetHeader>
             <SheetTitle>Emri tamamla · {finishing?.emirNo}</SheetTitle>
           </SheetHeader>
-          <div className="space-y-4 px-4 py-4">
+          <SheetBody className="space-y-4">
             <p className="text-sm text-muted-foreground">
               <strong className="font-mono">{finishing?.emirNo}</strong> — {finishing ? getJobTitle(finishing) : ""}
             </p>
@@ -792,8 +792,8 @@ function MakineKuyruguTab() {
               <Label>{t("admin.erp.operator.notes")}</Label>
               <Textarea className="min-h-24 rounded-xl text-base" rows={3} value={notlar} onChange={(e) => setNotlar(e.target.value)} />
             </div>
-          </div>
-          <SheetFooter className="grid grid-cols-1 gap-2 border-t px-4 py-4 sm:grid-cols-2">
+          </SheetBody>
+          <SheetFooter actions="grid">
             <Button variant="outline" className="h-12 rounded-xl text-base font-semibold" onClick={() => setFinishing(null)}>
               {t("admin.common.cancel")}
             </Button>
@@ -803,11 +803,11 @@ function MakineKuyruguTab() {
       </Sheet>
 
       <Sheet open={!!dailyEntry} onOpenChange={(v) => !v && setDailyEntry(null)}>
-        <SheetContent side="right" className="h-dvh w-full max-w-full overflow-y-auto p-0 sm:h-auto sm:max-w-2xl">
-          <SheetHeader className="border-b px-4 py-4">
+        <SheetContent>
+          <SheetHeader>
             <SheetTitle>Günlük Üretim Girişi</SheetTitle>
           </SheetHeader>
-          <div className="space-y-4 px-4 py-4">
+          <SheetBody className="space-y-4">
             <p className="text-sm text-muted-foreground">
               <strong className="font-mono">{dailyEntry?.emirNo}</strong> — {dailyEntry ? getJobTitle(dailyEntry) : ""}
             </p>
@@ -854,8 +854,8 @@ function MakineKuyruguTab() {
               <Label>{t("admin.erp.operator.notes")}</Label>
               <Textarea className="min-h-24 rounded-xl text-base" rows={3} value={dailyNotlar} onChange={(e) => setDailyNotlar(e.target.value)} />
             </div>
-          </div>
-          <SheetFooter className="grid grid-cols-1 gap-2 border-t px-4 py-4 sm:grid-cols-2">
+          </SheetBody>
+          <SheetFooter actions="grid">
             <Button variant="outline" className="h-12 rounded-xl text-base font-semibold" onClick={() => setDailyEntry(null)}>
               {t("admin.common.cancel")}
             </Button>
@@ -866,11 +866,11 @@ function MakineKuyruguTab() {
 
       {/* Pause Sheet */}
       <Sheet open={!!pausing} onOpenChange={(v) => !v && setPausing(null)}>
-        <SheetContent side="right" className="h-dvh w-full max-w-full overflow-y-auto p-0 sm:h-auto sm:max-w-2xl">
-          <SheetHeader className="border-b px-4 py-4">
+        <SheetContent>
+          <SheetHeader>
             <SheetTitle>Duraklat · {pausing?.emirNo}</SheetTitle>
           </SheetHeader>
-          <div className="space-y-4 px-4 py-4">
+          <SheetBody className="space-y-4">
             <p className="text-sm text-muted-foreground">
               <strong className="font-mono">{pausing?.emirNo}</strong> — {pausing ? getJobTitle(pausing) : ""}
             </p>
@@ -910,8 +910,8 @@ function MakineKuyruguTab() {
               <Label>{t("admin.erp.operator.currentProduction")}</Label>
               <Input className="h-12 rounded-xl text-lg font-semibold" type="number" step="0.0001" value={pauseUretimMiktari} onChange={(e) => setPauseUretimMiktari(e.target.value)} />
             </div>
-          </div>
-          <SheetFooter className="grid grid-cols-1 gap-2 border-t px-4 py-4 sm:grid-cols-2">
+          </SheetBody>
+          <SheetFooter actions="grid">
             <Button variant="outline" className="h-12 rounded-xl text-base font-semibold" onClick={() => setPausing(null)}>
               {t("admin.common.cancel")}
             </Button>
@@ -922,11 +922,11 @@ function MakineKuyruguTab() {
 
       {/* Resume (DevamEt) Sheet */}
       <Sheet open={!!resuming} onOpenChange={(v) => !v && setResuming(null)}>
-        <SheetContent side="right" className="h-dvh w-full max-w-full p-0 sm:h-auto sm:max-w-2xl">
-          <SheetHeader className="border-b px-4 py-4">
+        <SheetContent scroll="body">
+          <SheetHeader>
             <SheetTitle>Devam et · {resuming?.emirNo}</SheetTitle>
           </SheetHeader>
-          <div className="space-y-4 px-4 py-4">
+          <SheetBody className="space-y-4">
             <p className="text-sm text-muted-foreground">
               <strong className="font-mono">{resuming?.emirNo}</strong> — {resuming ? getJobTitle(resuming) : ""}
             </p>
@@ -940,8 +940,8 @@ function MakineKuyruguTab() {
               <Label>{t("admin.erp.operator.notes")}</Label>
               <Textarea rows={2} value={resumeNotlar} onChange={(e) => setResumeNotlar(e.target.value)} />
             </div>
-          </div>
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end">
+          </SheetBody>
+          <SheetFooter>
             <Button variant="outline" onClick={() => setResuming(null)}>
               {t("admin.common.cancel")}
             </Button>

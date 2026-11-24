@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Dialog as SheetPrimitive } from "radix-ui"
+import { Dialog as SheetPrimitive, Slot } from "radix-ui"
 import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -44,41 +44,87 @@ function SheetOverlay({
   )
 }
 
+type SheetContentProps = React.ComponentProps<typeof SheetPrimitive.Content> & {
+  side?: "top" | "right" | "bottom" | "left";
+  variant?: "panel" | "navigation";
+  scroll?: "panel" | "body";
+  returnFocus?: () => HTMLElement | null;
+};
+
+const sideClasses = {
+  right: "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full border-l",
+  left: "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full border-r",
+  top: "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
+  bottom: "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t",
+};
+
 function SheetContent({
   className,
   children,
   side = "right",
+  variant = "panel",
+  scroll = "panel",
+  returnFocus,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Content> & {
-  side?: "top" | "right" | "bottom" | "left"
-}) {
+}: SheetContentProps) {
+  const panel = side === "right" && variant === "panel";
+  const close = React.useRef<HTMLButtonElement>(null);
+
   return (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay data-sheet-kind={panel ? "panel" : undefined} />
       <SheetPrimitive.Content
         data-slot="sheet-content"
+        data-sheet-kind={panel ? "panel" : undefined}
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 shadow-lg transition ease-in-out data-[state=closed]:duration-[var(--panel-appearance-duration-13a634fef)] data-[state=open]:duration-[var(--panel-appearance-duration-c189a1108)]",
-          side === "right" &&
-            "data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
-          side === "left" &&
-            "data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
-          side === "top" &&
-            "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
-          side === "bottom" &&
-            "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t",
-          className
+          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col shadow-lg transition ease-in-out data-[state=closed]:duration-[var(--panel-appearance-duration-13a634fef)] data-[state=open]:duration-[var(--panel-appearance-duration-c189a1108)]",
+          sideClasses[side],
+          !panel && "gap-4",
+          !panel && (side === "left" || side === "right") && "w-3/4 sm:max-w-sm",
+          className,
         )}
+        onOpenAutoFocus={(event) => {
+          onOpenAutoFocus?.(event);
+          if (!panel || event.defaultPrevented) return;
+          const title = event.target instanceof HTMLElement
+            ? event.target.querySelector<HTMLElement>('[data-slot="sheet-title"]')
+            : null;
+          event.preventDefault();
+          (title ?? close.current)?.focus();
+        }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event);
+          if (event.defaultPrevented) return;
+          const element = returnFocus?.();
+          if (!element?.isConnected) return;
+          event.preventDefault();
+          element.focus();
+        }}
         {...props}
       >
-        {children}
-        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-[var(--panel-appearance-opacity-973b372a5)] transition-opacity hover:opacity-[var(--panel-appearance-opacity-6b86b273f)] focus:ring-[length:var(--panel-appearance-ring-747614001)] focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
-          <XIcon className="size-4" />
-          <span className="sr-only">Close</span>
+        {panel ? <div data-slot="sheet-viewport" data-sheet-scroll={scroll}>{children}</div> : children}
+        <SheetPrimitive.Close
+          ref={close}
+          data-slot={panel ? "sheet-dismiss" : undefined}
+          className={panel ? undefined : "ring-offset-background focus:ring-ring absolute top-4 right-4 rounded-xs p-1 focus:outline-hidden focus:ring-2"}
+        >
+          <XIcon className="size-4" aria-hidden="true" />
+          <span className="sr-only">{panel ? "Paneli kapat" : "Close"}</span>
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
     </SheetPortal>
   )
+}
+
+function SheetBody({ asChild, ...props }: React.ComponentProps<"div"> & { asChild?: boolean }) {
+  const Component = asChild ? Slot.Root : "div";
+  return <Component data-slot="sheet-body" {...props} />;
+}
+
+function SheetForm(props: React.ComponentProps<"form">) {
+  return <form data-slot="sheet-form" {...props} />;
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -91,10 +137,11 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
+function SheetFooter({ className, actions = "row", ...props }: React.ComponentProps<"div"> & { actions?: "row" | "grid" }) {
   return (
     <div
       data-slot="sheet-footer"
+      data-sheet-actions={actions}
       className={cn("mt-auto flex flex-col gap-2 p-4", className)}
       {...props}
     />
@@ -108,6 +155,8 @@ function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
+      tabIndex={-1}
+      title={typeof props.children === "string" ? props.children : undefined}
       className={cn("text-foreground font-semibold", className)}
       {...props}
     />
@@ -133,6 +182,8 @@ export {
   SheetClose,
   SheetContent,
   SheetHeader,
+  SheetBody,
+  SheetForm,
   SheetFooter,
   SheetTitle,
   SheetDescription,

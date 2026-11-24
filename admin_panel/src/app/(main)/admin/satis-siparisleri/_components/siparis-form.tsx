@@ -19,7 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useLocaleContext } from "@/i18n/LocaleProvider";
 import { useListMusterilerAdminQuery } from "@/integrations/endpoints/admin/erp/musteriler_admin.endpoints";
 import {
@@ -268,14 +268,15 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent className="w-full sm:max-w-2xl p-0 flex flex-col">
-        <SheetHeader className="px-6 py-4 border-b">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>
             {isEdit ? t("admin.erp.satisSiparisleri.editItem") : t("admin.erp.satisSiparisleri.newItem")}
           </SheetTitle>
         </SheetHeader>
 
-        <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+        <SheetForm onSubmit={form.handleSubmit(onSubmit, onInvalid)}>
+          <SheetBody className="space-y-4">
           {/* Üst alanlar */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
@@ -495,7 +496,8 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
             </div>
           </div>
 
-          <SheetFooter className="pt-4 border-t mt-2 px-0 pb-1">
+          </SheetBody>
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
               {t("admin.common.cancel")}
             </Button>
@@ -504,7 +506,7 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
             </Button>
 
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );

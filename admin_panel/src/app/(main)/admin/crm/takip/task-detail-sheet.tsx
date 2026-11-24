@@ -11,7 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -21,6 +21,7 @@ import {
 import { TaskOutcomeContent, formatCrmDate } from './task-outcome';
 
 function TaskFields({ task, canAssign }: Pick<CrmTaskDetails, 'task' | 'canAssign'>) {
+  const [editing, setEditing] = useState(false);
   const [subject, setSubject] = useState(task.subject);
   const [body, setBody] = useState(task.body ?? '');
   const [owner, setOwner] = useState(task.owner_user_id ?? 'unassigned');
@@ -31,9 +32,11 @@ function TaskFields({ task, canAssign }: Pick<CrmTaskDetails, 'task' | 'canAssig
     try {
       await update({ id: task.id, body: patch }).unwrap();
       toast.success(message);
+      return true;
     } catch (error) {
       const status = error && typeof error === 'object' && 'status' in error ? error.status : null;
       toast.error(status === 422 ? 'Seçilen kullanıcı görev sorumlusu olarak atanamıyor.' : 'Görev değişiklikleri kaydedilemedi.');
+      return false;
     }
   }
 
@@ -53,23 +56,50 @@ function TaskFields({ task, canAssign }: Pick<CrmTaskDetails, 'task' | 'canAssig
         </div>
       )}
 
-      <form className="space-y-3" onSubmit={event => {
-        event.preventDefault();
-        const patch: CrmTaskPatch = {};
-        if (subject.trim() !== task.subject) patch.subject = subject.trim();
-        if (body.trim() !== (task.body ?? '').trim()) patch.body = body.trim() || null;
-        if (subject.trim() && Object.keys(patch).length) void save(patch, 'Görev detayları kaydedildi.');
-      }}>
-        <div className="space-y-1">
-          <Label htmlFor="crm-task-subject">Görev başlığı</Label>
-          <Input id="crm-task-subject" value={subject} onChange={event => setSubject(event.target.value)} required maxLength={255} disabled={state.isLoading} />
+      <section className="space-y-3 rounded-lg border p-4" aria-label="Görev metni">
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="font-semibold">Görev</h2>
+          {!editing && (
+            <Button type="button" variant="outline" size="sm" onClick={() => {
+              setSubject(task.subject);
+              setBody(task.body ?? '');
+              setEditing(true);
+            }}>
+              <Pencil aria-hidden="true" /> Düzenle
+            </Button>
+          )}
         </div>
-        <div className="space-y-1">
-          <Label htmlFor="crm-task-body">Açıklama</Label>
-          <Textarea id="crm-task-body" value={body} onChange={event => setBody(event.target.value)} rows={4} maxLength={5000} disabled={state.isLoading} />
-        </div>
-        <Button type="submit" disabled={state.isLoading || !subject.trim() || (subject.trim() === task.subject && body.trim() === (task.body ?? '').trim())}>Detayları kaydet</Button>
-      </form>
+
+        {editing ? (
+          <form className="space-y-3" onSubmit={async event => {
+            event.preventDefault();
+            const patch: CrmTaskPatch = {};
+            if (subject.trim() !== task.subject) patch.subject = subject.trim();
+            if (body.trim() !== (task.body ?? '').trim()) patch.body = body.trim() || null;
+            if (subject.trim() && Object.keys(patch).length && await save(patch, 'Görev detayları kaydedildi.')) setEditing(false);
+          }}>
+            <div className="space-y-1">
+              <Label htmlFor="crm-task-subject">Görev başlığı</Label>
+              <Textarea id="crm-task-subject" value={subject} onChange={event => setSubject(event.target.value)} required maxLength={255} rows={2} disabled={state.isLoading} />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="crm-task-body">Açıklama</Label>
+              <Textarea id="crm-task-body" value={body} onChange={event => setBody(event.target.value)} rows={4} maxLength={5000} disabled={state.isLoading} />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" onClick={() => setEditing(false)} disabled={state.isLoading}>Vazgeç</Button>
+              <Button type="submit" disabled={state.isLoading || !subject.trim() || (subject.trim() === task.subject && body.trim() === (task.body ?? '').trim())}>Detayları kaydet</Button>
+            </div>
+          </form>
+        ) : (
+          <div className="space-y-2 text-sm">
+            <p className="whitespace-pre-wrap break-words">{task.subject}</p>
+            {task.body?.trim() && task.body.trim() !== task.subject.trim() && (
+              <p className="whitespace-pre-wrap break-words text-muted-foreground">{task.body}</p>
+            )}
+          </div>
+        )}
+      </section>
 
       {canAssign && (
         <section className="space-y-2 border-t pt-4" aria-label="Görev ataması">
@@ -191,12 +221,12 @@ function TaskDetails({ initial }: { initial: CrmTask }) {
 
   return (
     <>
-      <SheetHeader className="shrink-0 border-b pe-12">
-        <SheetTitle tabIndex={-1} className="break-words text-lg outline-none">{task.subject}</SheetTitle>
-        <SheetDescription>Görev detayları, adımlar ve takip sonucu.</SheetDescription>
+      <SheetHeader>
+        <SheetTitle>{task.subject}</SheetTitle>
+        <SheetDescription>CRM · Görev ve Takip</SheetDescription>
         <Badge variant="outline" className="self-start">{task.done ? 'Tamamlandı' : task.waiting_on_customer ? 'Müşteride' : 'Bizde'}</Badge>
       </SheetHeader>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+      <SheetBody>
         {isError ? (
           <p className="text-sm" role="alert">Görev detayı yüklenemedi. <Button variant="link" onClick={() => void refetch()}>Yeniden dene</Button></p>
         ) : currentData ? (
@@ -211,7 +241,7 @@ function TaskDetails({ initial }: { initial: CrmTask }) {
             <TabsContent value="outcome" forceMount className="data-[state=inactive]:hidden"><TaskOutcomeContent id={task.id} done={Boolean(task.done)} /></TabsContent>
           </Tabs>
         ) : <p className="text-sm text-muted-foreground" role="status">Görev detayı yükleniyor…</p>}
-      </div>
+      </SheetBody>
     </>
   );
 }
@@ -220,21 +250,11 @@ export default function TaskDetailSheet({ task, open, onOpenChange, returnFocus 
   task?: CrmTask;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  returnFocus: () => void;
+  returnFocus: () => HTMLElement | null;
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full bg-card text-card-foreground sm:max-w-xl"
-        onOpenAutoFocus={event => {
-          const title = event.target instanceof HTMLElement ? event.target.querySelector<HTMLElement>('[data-slot="sheet-title"]') : null;
-          if (!title) return;
-          event.preventDefault();
-          title.focus();
-        }}
-        onCloseAutoFocus={event => {
-          event.preventDefault();
-          returnFocus();
-        }}>
+      <SheetContent scroll="body" returnFocus={returnFocus}>
         {task && <TaskDetails key={task.id} initial={task} />}
       </SheetContent>
     </Sheet>
