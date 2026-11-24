@@ -48,7 +48,7 @@ function ContactMessage({ contact }: { contact: ContactDto }) {
   return (
     <>
       <SheetHeader className="shrink-0 border-b pe-12">
-        <SheetTitle className="flex flex-wrap items-center gap-2 text-lg">
+        <SheetTitle tabIndex={-1} className="flex flex-wrap items-center gap-2 text-lg outline-none">
           Mesaj detayı <StatusBadge status={record.status} />
         </SheetTitle>
         <SheetDescription>{record.name} · {new Date(record.created_at).toLocaleString('tr-TR')}</SheetDescription>
@@ -158,10 +158,22 @@ export default function ContactsClient() {
       </Card>
 
       <Sheet open={detailOpen} onOpenChange={setDetailOpen}>
-        <SheetContent side="right" className="w-full bg-card text-card-foreground sm:max-w-xl" onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          (triggerRef.current?.isConnected ? triggerRef.current : searchRef.current)?.focus();
-        }}>
+        <SheetContent
+          side="right"
+          className="w-full bg-card text-card-foreground sm:max-w-xl"
+          onOpenAutoFocus={(event) => {
+            const title = event.target instanceof HTMLElement
+              ? event.target.querySelector<HTMLElement>('[data-slot="sheet-title"]')
+              : null;
+            if (!title) return;
+            event.preventDefault();
+            title.focus();
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            (triggerRef.current?.isConnected ? triggerRef.current : searchRef.current)?.focus();
+          }}
+        >
           {selected && <ContactMessage key={selected.id} contact={selected} />}
         </SheetContent>
       </Sheet>

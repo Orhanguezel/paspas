@@ -71,7 +71,7 @@ export const PANEL_CONTRAST_PAIRS = [
 
 export function compilePanelContrast(colors: PanelTokens['colors'], mode: 'light' | 'dark') {
   const canvas = toHex(over(panelColorRgba(colors.background)!, mode === 'dark' ? [0, 0, 0, 1] : [1, 1, 1, 1]));
-  const surface = (name: keyof typeof colors) => toHex(over(panelColorRgba(colors[name])!, panelColorRgba(canvas)!));
+  const surface = (name: keyof typeof colors, backdrop = canvas) => toHex(over(panelColorRgba(colors[name])!, panelColorRgba(backdrop)!));
   const mainSurfaces = [canvas, surface('card'), surface('popover')];
   const rgb = panelColorRgba(colors.primary)!;
   const tints = mainSurfaces.map(bg => toHex(over([rgb[0], rgb[1], rgb[2], rgb[3] * 0.15], panelColorRgba(bg)!)));
@@ -94,7 +94,8 @@ export function compilePanelContrast(colors: PanelTokens['colors'], mode: 'light
   for (const role of ['success', 'danger', 'warning', 'info'] as const) {
     const ink = colors[`state-${role}`];
     vars[`--panel-${role}-ink`] = readableInk(ink, mainSurfaces);
-    vars[`--panel-${role}-soft-ink`] = readableInk(ink, [surface(`state-${role}-soft`)]);
+    // Soft status fills can be translucent and also appear inside cards and dialogs.
+    vars[`--panel-${role}-soft-ink`] = readableInk(ink, mainSurfaces.map(bg => surface(`state-${role}-soft`, bg)));
   }
   return vars;
 }
