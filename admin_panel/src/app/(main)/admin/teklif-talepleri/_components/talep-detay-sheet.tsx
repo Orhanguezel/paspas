@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
@@ -70,18 +70,19 @@ export default function TalepDetaySheet({ talep: initialTalep, onClose }: Props)
   return (
     <>
       <Sheet open={!!talep} onOpenChange={(v) => !v && onClose()}>
-        <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
+        <SheetContent side="right" className="w-full overflow-y-auto bg-card text-card-foreground sm:max-w-xl">
           <SheetHeader>
-            <SheetTitle className="flex items-center gap-2">
+            <SheetTitle className="flex flex-wrap items-center gap-2">
               {talep.firma || talep.ad}
               <Badge variant={TALEP_DURUM_BADGE[talep.durum]}>
                 {t(`admin.erp.teklifTalepleri.statuses.${talep.durum}`)}
               </Badge>
             </SheetTitle>
+            <SheetDescription>Web sitesinden gelen teklif talebinin iletişim ve ürün ayrıntıları.</SheetDescription>
           </SheetHeader>
 
           <div className="space-y-5 px-4 pb-6">
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid gap-3 sm:grid-cols-2 text-sm">
               <div>
                 <p className="text-xs text-muted-foreground">Ad</p>
                 <p className="font-medium">{talep.ad || '—'}</p>
@@ -92,7 +93,7 @@ export default function TalepDetaySheet({ talep: initialTalep, onClose }: Props)
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">E-Posta</p>
-                <p className="font-medium">{talep.email || '—'}</p>
+                <p className="break-all font-medium">{talep.email || '—'}</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Telefon</p>
@@ -118,11 +119,11 @@ export default function TalepDetaySheet({ talep: initialTalep, onClose }: Props)
             )}
 
             {talep.formDetaylari && (
-              <div className="grid grid-cols-2 gap-3 rounded-md border p-3 text-sm">
+              <div className="grid gap-3 sm:grid-cols-2 rounded-md border p-3 text-sm">
                 <div><p className="text-xs text-muted-foreground">Ülke</p><p>{talep.formDetaylari.ulke || '—'}</p></div>
                 <div><p className="text-xs text-muted-foreground">Ürün ilgisi</p><p>{talep.formDetaylari.urunIlgisi || '—'}</p></div>
                 <div><p className="text-xs text-muted-foreground">Tahmini miktar</p><p>{talep.formDetaylari.miktar || '—'}</p></div>
-                <div><p className="text-xs text-muted-foreground">Web sitesi</p>{talep.formDetaylari.websiteUrl ? <a className="text-primary hover:underline" href={talep.formDetaylari.websiteUrl} target="_blank" rel="noreferrer">{talep.formDetaylari.websiteUrl}</a> : <p>—</p>}</div>
+                <div><p className="text-xs text-muted-foreground">Web sitesi</p>{talep.formDetaylari.websiteUrl ? <a className="break-all text-primary hover:underline" href={talep.formDetaylari.websiteUrl} target="_blank" rel="noreferrer">{talep.formDetaylari.websiteUrl}</a> : <p>—</p>}</div>
               </div>
             )}
 
@@ -151,7 +152,7 @@ export default function TalepDetaySheet({ talep: initialTalep, onClose }: Props)
 
             <Separator />
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <p className="text-xs font-medium text-muted-foreground">{t('admin.erp.teklifTalepleri.columns.durum')}</p>
                 <Select value={talep.durum} onValueChange={(v) => handleDurumChange(v as TalepDurum)} disabled={patchState.isLoading}>

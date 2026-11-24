@@ -2,8 +2,6 @@ import { parseAppearance, webAppearanceDefaults } from '@/common/panel-theme/app
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { sendTelegram } from '@/core/telegram';
-import { createAdminNotification } from '@/modules/notifications/controller';
 import { requireAdmin, requireAuth } from '@/common/middleware/auth';
 import { env } from '@/core/env';
 import { timingSafeEqual } from 'node:crypto';
@@ -401,26 +399,6 @@ export async function registerWebPromatsPublic(app: FastifyInstance): Promise<vo
     })) };
   });
 
-  // Eski istemciler için geçici uyumluluk; yeni form /api/contact kullanır.
-  app.post('/web/promats/contact', async (req, reply) => {
-    const body = req.body as Row;
-    const name = String(body.ad ?? body.name ?? '').trim();
-    const phone = String(body.telefon ?? body.phone ?? '').trim();
-    if (!name || !phone) return reply.code(400).send({ error: { message: 'İsim ve telefon zorunludur.' } });
-    const email = String(body.eposta ?? body.email ?? '').trim();
-    const message = String(body.mesaj ?? body.message ?? '').trim();
-    const notificationText = `${name} · ${phone}${email ? ` · ${email}` : ''}${message ? `\n${message}` : ''}`;
-    await Promise.allSettled([
-      createAdminNotification({
-        title: 'Promats web iletişim formu',
-        message: notificationText,
-        type: 'system',
-      }),
-      sendTelegram(`🌐 Promats web iletişim formu\n${notificationText}`),
-    ]);
-    req.log.info({ contact: body, source: 'promats-web' }, 'Web contact form received');
-    return reply.code(202).send({ ok: true });
-  });
 }
 
 export async function registerWebPromatsAdmin(app: FastifyInstance): Promise<void> {

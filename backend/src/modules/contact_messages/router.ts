@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, RouteHandler } from 'fastify';
 import { z } from 'zod';
 import { requireAdmin, requireAuth } from '@/common/middleware/auth';
+import { sendTelegram } from '@/core/telegram';
+import { createAdminNotification } from '@/modules/notifications/controller';
 
 const publicSchema = z.object({
   ad: z.string().trim().min(1).max(160),
@@ -27,8 +29,15 @@ function view(row: Record<string, unknown>) {
 }
 
 export async function registerContactMessagesPublic(app: FastifyInstance) {
-  app.post('/contact', async (req, reply) => {
-    const parsed = publicSchema.safeParse(req.body);
+  const createContact: RouteHandler = async (req, reply) => {
+    const body = req.body as Record<string, unknown> | null;
+    const parsed = publicSchema.safeParse(body && {
+      ...body,
+      ad: body.ad ?? body.name,
+      telefon: body.telefon ?? body.phone,
+      eposta: body.eposta ?? body.email,
+      mesaj: body.mesaj ?? body.message,
+    });
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_istek_govdesi', issues: parsed.error.flatten() } });
     if (parsed.data.website) return reply.code(202).send({ ok: true });
     const ip = req.ip;
@@ -43,17 +52,35 @@ export async function registerContactMessagesPublic(app: FastifyInstance) {
     }
     const id = randomUUID();
     const reference = `MSG-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}-${id.slice(0, 6).toUpperCase()}`;
-    await app.mysql.query(
-      `INSERT INTO contact_messages
-       (id,reference_no,idempotency_key,name,email,phone,subject,message,ip,user_agent,website,locale,source_page,kvkk_accepted_at)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,NOW())`,
-      [id, reference, key, parsed.data.ad, parsed.data.eposta || null, parsed.data.telefon,
-        parsed.data.konu || null, parsed.data.mesaj || null, ip, String(req.headers['user-agent'] ?? '').slice(0, 255),
-        null, parsed.data.locale || null, parsed.data.sourcePage || null],
-    );
+    try {
+      await app.mysql.query(
+        `INSERT INTO contact_messages
+         (id,reference_no,idempotency_key,name,email,phone,subject,message,ip,user_agent,website,locale,source_page,kvkk_accepted_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,NOW())`,
+        [id, reference, key, parsed.data.ad, parsed.data.eposta || null, parsed.data.telefon,
+          parsed.data.konu || null, parsed.data.mesaj || null, ip, String(req.headers['user-agent'] ?? '').slice(0, 255),
+          null, parsed.data.locale || null, parsed.data.sourcePage || null],
+      );
+    } catch (error) {
+      if (key && (error as { code?: string }).code === 'ER_DUP_ENTRY') {
+        const [[existing]] = await app.mysql.query<any[]>('SELECT * FROM contact_messages WHERE idempotency_key=? LIMIT 1', [key]);
+        if (existing) return reply.code(200).send(view(existing));
+      }
+      throw error;
+    }
     const [[created]] = await app.mysql.query<any[]>('SELECT * FROM contact_messages WHERE id=?', [id]);
+    if (req.routeOptions.url.endsWith('/web/promats/contact')) {
+      const { ad, telefon, eposta, mesaj } = parsed.data;
+      const summary = [ad, telefon, eposta].filter(Boolean).join(' · ') + (mesaj ? '\n' + mesaj : '');
+      await Promise.allSettled([
+        createAdminNotification({ title: 'Promats web iletişim formu', message: summary, type: 'system' }),
+        sendTelegram('🌐 Promats web iletişim formu\n' + summary),
+      ]);
+    }
     return reply.code(201).send(view(created));
-  });
+  };
+  app.post('/contact', createContact);
+  app.post('/web/promats/contact', createContact);
 }
 
 export async function registerContactMessagesAdmin(app: FastifyInstance) {

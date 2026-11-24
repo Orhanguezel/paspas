@@ -48,7 +48,6 @@ export type AdminNavKey =
   | "mal_kabul"
   | "storage"
   | "db_admin"
-  | "test_center"
   | "admin_documentation"
   | "vardiya_analizi"
   | "uretim_ozeti"
@@ -112,7 +111,6 @@ const NAV_ROLES: Record<AdminNavKey, PanelRole[]> = {
   mal_kabul: ["admin", "satin_almaci"],
   storage: ["admin"],
   db_admin: ["admin"],
-  test_center: ["admin"],
   admin_documentation: ["admin"],
   vardiya_analizi: ["admin"],
   uretim_ozeti: ["admin"],
@@ -166,7 +164,6 @@ export function canAccessAdminPath(role: PanelRole | PanelRole[], pathname: stri
     { prefix: "/admin/is-yukler", key: "is_yukler" },
     { prefix: "/admin/tanimlar", key: "tanimlar" },
     { prefix: "/admin/receteler", key: "urunler" },
-    { prefix: "/admin/test-merkezi", key: "test_center" },
     { prefix: "/admin/dokumantasyon", key: "admin_documentation" },
     { prefix: "/admin/tema", key: "panel_tema" },
     { prefix: "/admin/theme", key: "panel_tema" },

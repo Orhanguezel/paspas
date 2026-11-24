@@ -31,7 +31,6 @@ import { registerSiteSettings } from '@/modules/siteSettings/router';
 import { registerSiteSettingsAdmin } from '@/modules/siteSettings/admin.routes';
 import { registerAppSettingsAdmin } from '@/modules/appSettings/router';
 import { registerDbAdmin } from '@/modules/db_admin/admin.routes';
-import { registerTestCenterAdmin } from '@/modules/test_center/admin.routes';
 import { registerAdminAudit } from '@/modules/admin_audit/router';
 import { registerDashboardAdmin } from '@/modules/dashboard/admin.routes';
 import { registerMusteriler } from '@/modules/musteriler/router';
@@ -231,7 +230,6 @@ export async function createApp() {
     await api.register(registerAppSettingsAdmin,  { prefix: '/admin' });
     await api.register(registerStorageAdmin,      { prefix: '/admin' });
     await api.register(registerDbAdmin,           { prefix: '/admin' });
-    await api.register(registerTestCenterAdmin,   { prefix: '/admin' });
     await api.register(registerAdminAudit,        { prefix: '/admin' });
     await api.register(registerDashboardAdmin,    { prefix: '/admin' });
     await api.register(registerMusteriler,        { prefix: '/admin' });
