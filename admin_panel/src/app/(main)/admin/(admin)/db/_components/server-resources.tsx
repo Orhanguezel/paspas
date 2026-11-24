@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 const number = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
 const load = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const clock = new Intl.DateTimeFormat('tr-TR', { timeStyle: 'medium' });
+const resourceGrid = 'grid gap-3 @3xl:grid-cols-3';
 
 function formatCapacity(bytes: number) {
   const mib = bytes / 1024 ** 2;
@@ -36,7 +37,7 @@ function UsageCard({
 }) {
   return (
     <Card className={cn('min-w-0 gap-2 py-4', critical && 'border-destructive/50')}>
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 px-4 sm:px-5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
             <Icon aria-hidden="true" className="size-4" />
@@ -45,9 +46,9 @@ function UsageCard({
         </div>
         {critical && <Badge variant="destructive">{critical}</Badge>}
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className="flex flex-1 flex-col gap-2.5 px-4 sm:px-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-2xl font-semibold tabular-nums">{value}</p>
+          <p className="text-xl font-semibold tabular-nums xl:text-2xl">{value}</p>
           <span className="text-sm text-muted-foreground tabular-nums">{percent(usedPercent)}</span>
         </div>
         <Progress
@@ -56,7 +57,7 @@ function UsageCard({
           value={usedPercent}
           className={cn('h-1.5', critical && 'bg-destructive/15 [&_[data-slot=progress-indicator]]:bg-destructive')}
         />
-        <p className="min-h-5 text-sm text-muted-foreground">{detail}</p>
+        <p className="text-sm text-muted-foreground">{detail}</p>
       </CardContent>
     </Card>
   );
@@ -72,7 +73,7 @@ export function ServerResources({ enabled }: { enabled: boolean }) {
   });
 
   return (
-    <section className="min-w-0 space-y-3" aria-labelledby="server-resources-heading">
+    <section className="@container min-w-0 space-y-3" aria-labelledby="server-resources-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="server-resources-heading" className="text-base font-semibold">{t('title')}</h2>
         <div className="flex flex-wrap items-center gap-2">
@@ -88,12 +89,12 @@ export function ServerResources({ enabled }: { enabled: boolean }) {
       </div>
       {isError && <p role="alert" className="rounded-lg border border-destructive/40 bg-card p-3 text-sm text-destructive">{t(data ? 'stale' : 'error')}</p>}
       {!data && !isError && (
-        <div className="grid gap-3" role="status" aria-label={t('loading')}>
-          {[1, 2, 3].map((key) => <Skeleton key={key} className="h-32 w-full rounded-xl" />)}
+        <div className={resourceGrid} role="status" aria-label={t('loading')}>
+          {[1, 2, 3].map((key) => <Skeleton key={key} className="h-36 w-full rounded-xl" />)}
         </div>
       )}
       {data && (
-        <div className="grid gap-3">
+        <div className={resourceGrid}>
           <UsageCard
             icon={HardDrive} label={t('disk')} value={formatCapacity(data.disk.totalBytes)}
             usedPercent={data.disk.usedPercent}
