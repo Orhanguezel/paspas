@@ -178,7 +178,7 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
     setOpenGroups((before) => {
       const next = { ...before };
       for (const group of items) {
-        if (next[group.key] === undefined) next[group.key] = group.key !== 'other';
+        if (next[group.key] === undefined) next[group.key] = group.key !== 'system';
         if (group.items.some((item) => isPathActive(currentUrl, item.url) || item.subItems?.some((sub) => isPathActive(currentUrl, sub.url)))) next[group.key] = true;
       }
       return next;
@@ -225,7 +225,7 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
       )}
 
       {items.map((group) => (
-        <Collapsible key={group.id} open={state === 'collapsed' && !isMobile ? true : (openGroups[group.key] ?? group.key !== 'other')}
+        <Collapsible key={group.id} open={state === 'collapsed' && !isMobile ? true : (openGroups[group.key] ?? group.key !== 'system')}
           onOpenChange={(open) => setOpenGroups((before) => ({ ...before, [group.key]: open }))}>
         <SidebarGroup>
           {group.label && <CollapsibleTrigger asChild>

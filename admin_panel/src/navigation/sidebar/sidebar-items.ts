@@ -5,8 +5,8 @@
 
 import {
   ArrowLeftRight, BookOpen, BriefcaseBusiness, Building2, CalendarDays, CalendarRange,
-  ChartColumn, CircuitBoard, ClipboardList, Cpu, Factory, FilePenLine, FileSearch, Globe,
-  Handshake, Inbox, Layers3, LayoutGrid, Link2, ListTodo, Package, PackageCheck, Palette,
+  ChartColumn, CircuitBoard, ClipboardList, Cpu, Database, Factory, FilePenLine, FileSearch, Globe,
+  Handshake, HardDrive, Inbox, KeyRound, Layers3, LayoutGrid, Link2, ListTodo, Package, PackageCheck, Palette,
   Play, Radar, ReceiptText, Ruler, Settings, ShoppingCart, SlidersHorizontal, Target,
   TimerOff, Truck, UserRound, Users, Warehouse, Wrench, type LucideIcon,
 } from "lucide-react";
@@ -40,7 +40,7 @@ export type AdminSidebarRole = PanelRole;
 
 export type AdminNavItemKey = AdminNavKey;
 
-export type AdminNavGroupKey = "overview" | "production" | "logistics" | "sales" | "teklif" | "website" | "system" | "other";
+export type AdminNavGroupKey = "overview" | "production" | "logistics" | "sales" | "teklif" | "website" | "system";
 
 export type AdminNavConfigItem = {
   key: AdminNavItemKey;
@@ -100,6 +100,8 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
           {key:"calisma_duzeni",url:"/admin/calisma-duzeni",icon:CalendarDays,roles:["admin"]},
         ],
       },
+      { key: "yazilim_gorevleri", url: "/admin/yazilim-gorevleri", icon: ClipboardList, roles: ["admin"] },
+      { key: "admin_documentation", url: "/admin/dokumantasyon", icon: BookOpen, roles: ["admin"] },
     ],
   },
   // ─── Üretim Süreçleri ───
@@ -129,7 +131,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
       { key: "hareketler", url: "/admin/hareketler", icon: ArrowLeftRight, roles: ["admin", "satin_almaci"] },
     ],
   },
-  // ─── Seyrek kullanılan modüller ───
+  // ─── Satış ve CRM ───
   {
     id: 4,
     key: "sales",
@@ -141,21 +143,25 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
       { key: "crm_takip", url: "/admin/crm/takip", icon: ListTodo, roles: ["admin"] },
       { key: "firsat", url: "/admin/firsat", icon: Target, roles: ["admin", "nakliyeci"] },
       { key: "teklifler", url: "/admin/teklifler", icon: FilePenLine, roles: ["admin", "nakliyeci"] },
+      { key: "teklif_talepleri", url: "/admin/teklif-talepleri", icon: FileSearch, roles: ["admin", "nakliyeci"] },
+      { key: "iletisim_mesajlari", url: "/admin/contacts", icon: Inbox, roles: ["admin"] },
     ],
   },
+  // ─── Ayarlar ───
   {
     id: 5,
-    key: "other",
-    icon: ClipboardList,
+    key: "system",
+    icon: Settings,
     items: [
-      { key: "yazilim_gorevleri", url: "/admin/yazilim-gorevleri", icon: ClipboardList, roles: ["admin"] },
-      { key: "iletisim_mesajlari", url: "/admin/contacts", icon: Inbox, roles: ["admin"] },
-      { key: "teklif_talepleri", url: "/admin/teklif-talepleri", icon: FileSearch, roles: ["admin", "nakliyeci"] },
+      { key: "kullanicilar", url: "/admin/users", icon: Users },
+      { key: "giris_ayarlari", url: "/admin/giris-ayarlari", icon: KeyRound },
+      { key: "site_settings", url: "/admin/site-settings", icon: Settings },
+      { key: "baglantilar", url: "/admin/sistem?tab=site-ayarlari&ayar=api", icon: Link2 },
+      { key: "storage", url: "/admin/storage", icon: HardDrive },
+      { key: "db_admin", url: "/admin/db", icon: Database },
+      { key: "audit_logs", url: "/admin/audit-logs", icon: FileSearch },
       { key: "panel_tema", url: "/admin/tema", icon: Palette, roles: ["admin"] },
       { key: "web_sayfasi", url: "/admin/web-sayfasi", icon: Globe, roles: ["admin"] },
-      { key: "site_settings", url: "/admin/sistem", icon: Settings, roles: ["admin"] },
-      { key: "baglantilar", url: "/admin/sistem?tab=site-ayarlari&ayar=api", icon: Link2, roles: ["admin"] },
-      { key: "admin_documentation", url: "/admin/dokumantasyon", icon: BookOpen, roles: ["admin"] },
     ],
   },
 ];
@@ -170,10 +176,9 @@ const FALLBACK_GROUP_LABELS: Record<AdminNavGroupKey, string> = {
   production: "Üretim Süreçleri",
   logistics: "Lojistik & Stok",
   sales: "Satış ve CRM",
-  other: "Diğer Modüller",
   teklif: "Teklif Modülü",
   website: "Web Sitesi",
-  system: "Sistem Yönetimi",
+  system: "Ayarlar",
 };
 
 const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
@@ -212,10 +217,10 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   kullanicilar: "Kullanıcılar",
   giris_ayarlari: "Giriş Ayarları",
   storage: "Medyalar",
-  site_settings: "Sistem & Ayarlar",
+  site_settings: "Site Ayarları",
   baglantilar: "Bağlantılar",
   db_admin: "Veritabanı",
-  admin_documentation: "Dokumantasyon",
+  admin_documentation: "Dokümantasyon",
   vardiya_analizi: "Vardiya Analizi",
   uretim_ozeti: "Üretim Özeti",
   panel_tema: "Tema Yönetimi",

@@ -7,7 +7,7 @@
         "logistics": "Lojistik & Stok",
         "teklif": "Teklif Modülü",
         "website": "Web Sitesi",
-        "system": "Sistem Yönetimi"
+        "system": "Ayarlar"
       }
     },
     "dashboard": {
@@ -832,7 +832,7 @@
         "logistics": "Lojistik & Stok",
         "teklif": "Teklif Modülü",
         "website": "Web Sitesi",
-        "system": "Sistem Yönetimi"
+        "system": "Ayarlar"
       },
       "search": "Ara",
       "searchShortcut": "⌘J",
