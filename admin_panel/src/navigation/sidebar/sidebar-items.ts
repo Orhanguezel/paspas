@@ -4,7 +4,7 @@
 // =============================================================
 
 import {
-  ArrowLeftRight, BookOpen, Bot, BriefcaseBusiness, Building2, CalendarDays, CalendarRange,
+  ArrowLeftRight, BookOpen, BriefcaseBusiness, Building2, CalendarDays, CalendarRange,
   ChartColumn, CircuitBoard, ClipboardList, Cpu, Factory, FilePenLine, FileSearch, Globe,
   Handshake, Inbox, Layers3, LayoutGrid, Link2, ListTodo, Package, PackageCheck, Palette,
   Play, Radar, ReceiptText, Ruler, Settings, ShoppingCart, SlidersHorizontal, Target,
@@ -58,17 +58,6 @@ export type AdminNavConfigGroup = {
   items: AdminNavConfigItem[];
 };
 
-const connections = (source: string): AdminNavConfigItem => ({
-  key: "baglantilar",
-  url: `/admin/sistem?tab=site-ayarlari&ayar=api&kaynak=${source}`,
-  icon: Link2,
-  roles: ["admin"],
-});
-const withConnections = (item: AdminNavConfigItem): AdminNavConfigItem => ({
-  ...item,
-  subItems: [item, connections(item.key)],
-});
-
 export const adminNavConfig: AdminNavConfigGroup[] = [
   // ─── Genel ───
   {
@@ -86,7 +75,6 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
         subItems: [
           { key: "musteriler", url: "/admin/musteriler", icon: Users, roles: ["admin"] },
           { key: "tedarikci", url: "/admin/tedarikci", icon: Building2, roles: ["admin", "satin_almaci"] },
-          connections("is_ortaklari"),
         ],
       },
       { key: "urunler", url: "/admin/urunler", icon: Package, roles: ["admin"] },
@@ -164,9 +152,9 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
       { key: "iletisim_mesajlari", url: "/admin/contacts", icon: Inbox, roles: ["admin"] },
       { key: "teklif_talepleri", url: "/admin/teklif-talepleri", icon: FileSearch, roles: ["admin", "nakliyeci"] },
       { key: "panel_tema", url: "/admin/tema", icon: Palette, roles: ["admin"] },
-      withConnections({ key: "web_sayfasi", url: "/admin/web-sayfasi", icon: Globe, roles: ["admin"] }),
-      withConnections({ key: "site_settings", url: "/admin/sistem", icon: Settings, roles: ["admin"] }),
-      { key: "promats_mcp", url: "/admin/sistem?tab=site-ayarlari&ayar=mcp", icon: Bot, roles: ["admin"] },
+      { key: "web_sayfasi", url: "/admin/web-sayfasi", icon: Globe, roles: ["admin"] },
+      { key: "site_settings", url: "/admin/sistem", icon: Settings, roles: ["admin"] },
+      { key: "baglantilar", url: "/admin/sistem?tab=site-ayarlari&ayar=api", icon: Link2, roles: ["admin"] },
       { key: "admin_documentation", url: "/admin/dokumantasyon", icon: BookOpen, roles: ["admin"] },
     ],
   },
