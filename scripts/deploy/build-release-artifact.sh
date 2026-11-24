@@ -30,7 +30,8 @@ SRC="$BUILD_ROOT/source"
 STAGE="$BUILD_ROOT/$RELEASE_ID"
 ARTIFACT="$OUTPUT_DIR/paspas-release-$RELEASE_ID.tar.gz"
 
-mkdir -p "$OUTPUT_DIR" "$STAGE"
+mkdir -p "$OUTPUT_DIR"
+install -d -m 755 "$STAGE"
 git -C "$SOURCE_REPO" worktree add --detach "$SRC" "$COMMIT"
 
 copy_standalone() {
@@ -49,7 +50,11 @@ copy_standalone() {
   server_dir="$(dirname "$server")"
   mkdir -p "$server_dir/.next"
   rsync -a "$app_dir/.next/static/" "$server_dir/.next/static/"
-  [[ -d "$app_dir/public" ]] && rsync -a "$app_dir/public/" "$server_dir/public/"
+  if [[ -d "$app_dir/public" ]]; then
+    # Nginx serves public assets through the active release path.
+    chmod go+x "$output_dir" "$server_dir"
+    rsync -a --chmod=Dgo+rx,Fgo+r "$app_dir/public/" "$server_dir/public/"
+  fi
   [[ "$server" = "$output_dir/server.js" ]] || ln -s "${server#"$output_dir/"}" "$output_dir/server.js"
 }
 
