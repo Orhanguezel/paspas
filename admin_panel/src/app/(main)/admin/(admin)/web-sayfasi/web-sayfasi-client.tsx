@@ -39,8 +39,8 @@ import { PageGalleryEditor, ProductFeaturesEditor } from './_components/feature-
 import { PageContentEditor } from './_components/page-content-editor';
 import { HeroBannerForm, NedenPromatsForm } from './_components/web-detail-forms';
 import { parseHeroDetail, parseNedenDetail } from './_lib/promats-detail-html';
+import { sectionPath, type ContentTab } from './_lib/routes';
 
-type TableKey = 'products' | 'pages' | 'page-content' | 'articles' | 'menu' | 'texts' | 'settings' | 'theme' | 'home-sections' | 'files';
 type ArticleInspection = {
   verdict: string; coverageState?: string; indexingState?: string; slug: string;
   languageId: number; checkedAt: string; lastCrawlTime?: string; googleCanonical?: string;
@@ -75,7 +75,7 @@ const themeColors = [
   ['footerBg', 'Footer zemini'], ['footerFg', 'Footer yazısı'],
 ];
 
-const fields: Partial<Record<TableKey, Field[]>> = {
+const fields: Partial<Record<ContentTab, Field[]>> = {
   products: [
     { key: 'name', label: 'Ürün adı' },
     { key: 'slug', label: 'URL / Slug', section: 'seo' },
@@ -152,19 +152,6 @@ const fields: Partial<Record<TableKey, Field[]>> = {
   ],
 };
 
-const tabRoutes: Record<TableKey, string> = {
-  products: '/admin/web-sayfasi/urunler',
-  pages: '/admin/web-sayfasi/sayfalar',
-  'page-content': '/admin/web-sayfasi/sayfa-icerikleri',
-  articles: '/admin/web-sayfasi/makaleler',
-  menu: '/admin/web-sayfasi/menu',
-  texts: '/admin/web-sayfasi/sabit-yazilar',
-  settings: '/admin/sistem?tab=site-ayarlari',
-  theme: '/admin/web-sayfasi/tema',
-  'home-sections': '/admin/web-sayfasi/ana-sayfa',
-  files: '/admin/web-sayfasi/dosyalar',
-};
-
 function label(row: Row): string {
   return String(row.name ?? row.title ?? row.page_key ?? row.original_text ?? row.slug ?? row.key ?? `#${row.id}`);
 }
@@ -195,7 +182,7 @@ function adminMediaUrl(value: unknown): string {
   return `/userfiles/${raw.replace(/^\/+/, '')}`;
 }
 
-function seoScore(tab: TableKey, row: Row): number {
+function seoScore(tab: ContentTab, row: Row): number {
   if (!['products', 'pages', 'articles'].includes(tab)) return 100;
   const title = String(row.meta_title ?? row.name ?? row.title ?? '').trim();
   const description = plainText(row.meta_description ?? row.excerpt ?? row.s1_3_text ?? row.detail);
@@ -217,7 +204,7 @@ function seoTone(score: number): string {
   return 'border-red-200 bg-red-50 text-red-700';
 }
 
-function createTemplate(table: Exclude<TableKey, 'settings' | 'theme' | 'files'>, languageId: number): Row {
+function createTemplate(table: Exclude<ContentTab, 'theme' | 'files'>, languageId: number): Row {
   if (table === 'home-sections') return {
     slug: '', label: '', component_key: '', order_index: 0, is_active: 1, config: null,
   };
@@ -232,21 +219,33 @@ function createTemplate(table: Exclude<TableKey, 'settings' | 'theme' | 'files'>
   return { ...common, original_text: '', title: '' };
 }
 
-export default function WebSayfasiClient({ initialTab = 'products', landing = false }: { initialTab?: TableKey; landing?: boolean }) {
+export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; landing: boolean }) {
   const router = useRouter();
-  const [tab, setTab] = useState<TableKey>(initialTab);
   const [previewOpen, setPreviewOpen] = useState(true);
   const [previewNonce, setPreviewNonce] = useState(0);
   const [languageId, setLanguageId] = useState(1);
-  const [items, setItems] = useState<Row[]>([]);
+  const [list, setList] = useState<{ key: string; rows: Row[]; error?: boolean }>();
+  const [refresh, reload] = useState(0);
+  const query = ['theme', 'home-sections', 'page-content'].includes(tab) ? '' : `?languageId=${languageId}`;
+  const listKey = tab + query;
+  const currentList = list?.key === listKey ? list : undefined;
+  const items = currentList?.rows ?? [];
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [refreshing, setRefreshing] = useState(false);
+  const loading = tab !== 'files' && (refreshing || !currentList);
   const [editor, setEditor] = useState<{ id?: string | number; body: Row } | null>(null);
   const [editorSection, setEditorSection] = useState<EditorSection>('content');
   const [deleteRow, setDeleteRow] = useState<Row | null>(null);
   const [themeJson, setThemeJson] = useState('{}');
+  const [previousTab, setPreviousTab] = useState(tab);
+  const detailRequest = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  if (previousTab !== tab) {
+    setPreviousTab(tab);
+    setEditor(null);
+    setDeleteRow(null);
+  }
   const assets = useListAssetsAdminQuery(
     { bucket: 'web-promats', limit: 100, sort: 'created_at', order: 'desc' },
     { skip: tab !== 'files' },
@@ -275,7 +274,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
     setThemeJson(JSON.stringify({ ...themeConfig, [key]: value }, null, 2));
   }
 
-  useEffect(() => setTab(initialTab), [initialTab]);
+  useEffect(() => () => detailRequest.current?.abort(), [tab]);
 
   const request = useCallback(async (path: string, init?: RequestInit) => {
     const token = tokenStore.get();
@@ -354,53 +353,62 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
     );
   }
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      if (tab === 'files') {
-        setItems([]);
-        return;
-      }
-      const suffix = ['settings', 'theme', 'home-sections', 'page-content'].includes(tab) ? '' : `?languageId=${languageId}`;
-      const response = await request(`/admin/web/promats/${tab}${suffix}`);
-      if (!response.ok) throw new Error(String(response.status));
-      const payload = await response.json() as Row[] | Row;
-      if (tab === 'theme') {
-        setThemeJson(JSON.stringify(payload, null, 2));
-        setItems([]);
-        return;
-      }
-      const data = payload as Row[];
-      setItems(data);
-      if (tab === 'settings') {
-        setDrafts(Object.fromEntries(data.map((row) => [String(row.key), String(row.value ?? '')])));
-      }
-    } catch {
-      toast.error('Web sayfası verileri alınamadı.');
-    } finally {
-      setLoading(false);
+  useEffect(() => {
+    if (tab === 'files') {
+      setRefreshing(false);
+      return;
     }
-  }, [languageId, request, tab]);
+    const controller = new AbortController();
+    const { signal } = controller;
+    setRefreshing(true);
 
-  useEffect(() => { void load(); }, [load]);
+    async function fetchSection() {
+      try {
+        const response = await request(`/admin/web/promats/${listKey}`, { signal });
+        if (!response.ok) throw new Error(String(response.status));
+        const payload = await response.json() as Row[] | Row;
+        if (signal.aborted) return;
+        if (tab === 'theme') {
+          setThemeJson(JSON.stringify(payload, null, 2));
+          setList({ key: listKey, rows: [] });
+          return;
+        }
+        if (!Array.isArray(payload)) throw new Error('Invalid section response');
+        setList({ key: listKey, rows: payload });
+      } catch {
+        if (signal.aborted) return;
+        setList((previous) => ({ key: listKey, rows: previous?.key === listKey ? previous.rows : [], error: true }));
+        toast.error('Web sayfası verileri alınamadı.');
+      } finally {
+        if (!signal.aborted) setRefreshing(false);
+      }
+    }
 
-  async function saveSetting(key: string) {
-    const response = await request(`/admin/web/promats/settings/${encodeURIComponent(key)}`, {
-      method: 'PUT',
-      body: JSON.stringify({ value: drafts[key] ?? '' }),
-    });
-    if (response.ok) toast.success('Web ayarı kaydedildi.');
-    else toast.error('Ayar kaydedilemedi.');
+    void fetchSection();
+    return () => controller.abort();
+  }, [listKey, refresh, request, tab]);
+
+  function refreshSection() {
+    if (tab === 'files') {
+      void assets.refetch();
+    } else {
+      reload((value) => value + 1);
+    }
+  }
+
+  function openSection(next: ContentTab) {
+    router.push(sectionPath(next), { scroll: false });
   }
 
   function openCreate() {
-    if (tab === 'settings' || tab === 'theme' || tab === 'files' || tab === 'page-content') return;
+    if (tab === 'theme' || tab === 'files' || tab === 'page-content') return;
+    detailRequest.current?.abort();
     setEditorSection('content');
     setEditor({ body: createTemplate(tab, languageId) });
   }
 
   async function openEdit(row: Row) {
-    if (tab === 'settings' || tab === 'theme' || tab === 'files') return;
+    if (tab === 'theme' || tab === 'files') return;
     setEditorSection('content');
     if (tab === 'page-content') {
       setEditor({
@@ -419,16 +427,23 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
       setEditor({ id: String(row.id), body: editable });
       return;
     }
-    const response = await request(`/admin/web/promats/${tab}/${row.id}`);
-    if (!response.ok) return toast.error('Kayıt detayı alınamadı.');
-    const data = await response.json() as Row;
-    const { id, created_at, ...editable } = data;
-    void created_at;
-    setEditor({ id: Number(id), body: editable });
+    detailRequest.current?.abort();
+    const controller = new AbortController();
+    detailRequest.current = controller;
+    const { signal } = controller;
+    try {
+      const response = await request(`/admin/web/promats/${tab}/${row.id}`, { signal });
+      if (!response.ok) throw new Error(String(response.status));
+      const { id, created_at, ...editable } = await response.json() as Row;
+      void created_at;
+      if (!signal.aborted) setEditor({ id: Number(id), body: editable });
+    } catch {
+      if (!signal.aborted) toast.error('Kayıt detayı alınamadı.');
+    }
   }
 
   async function saveEditor() {
-    if (!editor || tab === 'settings' || tab === 'theme' || tab === 'files') return;
+    if (!editor || tab === 'theme' || tab === 'files') return;
     if (tab === 'page-content') {
       let content: Row;
       try {
@@ -445,8 +460,8 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
       );
       if (!response.ok) return toast.error('Sayfa içeriği kaydedilemedi.');
       toast.success('Sayfa içeriği kaydedildi.');
-      setEditor(null);
-      await load();
+      setEditor((current) => current === editor ? null : current);
+      refreshSection();
       return;
     }
     const body = editor.body;
@@ -459,17 +474,17 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
       return toast.error(payload?.error?.message ?? 'Kayıt kaydedilemedi.');
     }
     toast.success(editor.id ? 'Kayıt güncellendi.' : 'Kayıt oluşturuldu.');
-    setEditor(null);
-    await load();
+    setEditor((current) => current === editor ? null : current);
+    refreshSection();
   }
 
   async function confirmDelete() {
-    if (!deleteRow || tab === 'settings' || tab === 'theme' || tab === 'files') return;
+    if (!deleteRow || tab === 'theme' || tab === 'files') return;
     const response = await request(`/admin/web/promats/${tab}/${deleteRow.id}`, { method: 'DELETE' });
     if (response.ok) {
       toast.success('Kayıt silindi.');
-      setDeleteRow(null);
-      await load();
+      setDeleteRow((current) => current === deleteRow ? null : current);
+      refreshSection();
     } else {
       toast.error('Kayıt silinemedi.');
     }
@@ -540,8 +555,8 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
           <p className="text-sm text-muted-foreground">Promats sayfalarını, ürünlerini, blogunu, SEO ve yayın durumlarını yönetin.</p>
         </div>
         <div className="flex gap-2">
-          {!['settings', 'theme', 'files', 'page-content'].includes(tab) && <Button onClick={openCreate}><Plus className="mr-2 size-4" /> Yeni kayıt</Button>}
-          <Button variant="outline" onClick={() => void load()} disabled={loading}>
+          {!['theme', 'files', 'page-content'].includes(tab) && <Button onClick={openCreate}><Plus className="mr-2 size-4" /> Yeni kayıt</Button>}
+          <Button variant="outline" onClick={refreshSection} disabled={loading || (tab === 'files' && assets.isFetching)}>
             <RefreshCcw className={`mr-2 size-4 ${loading ? 'animate-spin' : ''}`} /> Yenile
           </Button>
         </div>
@@ -551,7 +566,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
           masaüstünde kompakt kart ızgarası. */}
       <div className="lg:hidden">
         <Label className="mb-1 block text-xs text-muted-foreground">Bölüm</Label>
-        <Select value={tab} onValueChange={(value) => { const next = value as TableKey; setTab(next); router.push(tabRoutes[next]); }}>
+        <Select value={tab} onValueChange={(value) => openSection(value as ContentTab)}>
           <SelectTrigger className="w-full">
             <SelectValue />
           </SelectTrigger>
@@ -570,11 +585,8 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
 
       <Tabs
         value={tab}
-        onValueChange={(value) => {
-          const next = value as TableKey;
-          setTab(next);
-          router.push(tabRoutes[next]);
-        }}
+        onValueChange={(value) => openSection(value as ContentTab)}
+        activationMode="manual"
         className="hidden lg:block"
       >
         <TabsList className="grid h-auto w-full grid-cols-5 gap-2 bg-transparent p-0 xl:grid-cols-9">
@@ -631,7 +643,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
         </Card>
       )}
 
-      {!['settings', 'theme', 'home-sections', 'files'].includes(tab) && (
+      {!['theme', 'home-sections', 'files'].includes(tab) && (
         <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-3">
           <div className="space-y-1">
             <Label>Dil</Label>
@@ -677,6 +689,8 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
             </div>
           </CardContent>
         </Card>
+      ) : tab === 'theme' && (!currentList || currentList.error) ? (
+        <p className="text-sm text-muted-foreground" role="status">{loading ? 'Tema yükleniyor…' : 'Tema yüklenemedi.'}</p>
       ) : tab === 'theme' ? (
         <Card className="overflow-hidden">
           <CardHeader className="border-b bg-gradient-to-r from-pink-50 via-orange-50 to-amber-50">
@@ -776,7 +790,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
         </Card>
       ) : <Card className="overflow-hidden">
         <CardHeader className="border-b bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)]">
-          <CardTitle className="text-base">{tabs.find((item) => item.key === tab)?.label} ({items.length})</CardTitle>
+          <CardTitle className="text-base">{tabs.find((item) => item.key === tab)?.label}{currentList ? ` (${items.length})` : ''}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 p-4">
           {items.filter((row) => {
@@ -794,7 +808,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
             return (
               <div key={key} className="group rounded-xl border bg-card p-4 transition-shadow hover:shadow-md">
                 <div className="flex items-start gap-3">
-                  {!['settings', 'texts', 'menu'].includes(tab) && (
+                  {!['texts', 'menu'].includes(tab) && (
                     image ? (
                       <img src={image} alt="" className="size-16 shrink-0 rounded-lg border object-cover" />
                     ) : (
@@ -808,40 +822,37 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
                     {detail(row) && <code className="mt-1 block truncate text-muted-foreground text-xs">/{detail(row).replace(/^\/+/, '')}</code>}
                     {summary && <p className="mt-2 line-clamp-2 text-muted-foreground text-sm">{summary}</p>}
                   </div>
-                  {!['settings', 'texts', 'page-content'].includes(tab) && (
+                  {!['texts', 'page-content'].includes(tab) && (
                     <div className={`flex size-14 shrink-0 flex-col items-center justify-center rounded-full border-[length:var(--panel-appearance-border-747614001)] ${seoTone(score)}`}>
                       <strong className="text-base leading-none">{score}</strong>
                       <span className="mt-0.5 text-[length:var(--panel-appearance-text-12a8299a9)] uppercase">SEO</span>
                     </div>
                   )}
                 </div>
-                {tab === 'settings' ? (
-                  <div className="mt-2 flex gap-2">
-                    <Input value={drafts[key] ?? ''} onChange={(event) => setDrafts((old) => ({ ...old, [key]: event.target.value }))} />
-                    <Button size="icon" onClick={() => void saveSetting(key)} aria-label="Kaydet"><Save className="size-4" /></Button>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    <Badge variant={published ? 'default' : 'secondary'}>{published ? 'Yayında' : 'Taslak'}</Badge>
+                    {!['texts', 'menu', 'home-sections', 'page-content'].includes(tab) && (
+                      <Badge variant={indexable ? 'outline' : 'destructive'} className={indexable ? 'border-[var(--state-success-border)] text-[color:var(--panel-success-ink)]' : ''}>
+                        {indexable ? <Eye className="mr-1 size-3" /> : <EyeOff className="mr-1 size-3" />}
+                        {indexable ? 'İndekslenebilir' : 'İndekslenemez'}
+                      </Badge>
+                    )}
                   </div>
-                ) : (
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-                    <div className="flex flex-wrap gap-1.5">
-                      <Badge variant={published ? 'default' : 'secondary'}>{published ? 'Yayında' : 'Taslak'}</Badge>
-                      {!['texts', 'menu', 'home-sections', 'page-content'].includes(tab) && (
-                        <Badge variant={indexable ? 'outline' : 'destructive'} className={indexable ? 'border-[var(--state-success-border)] text-[color:var(--panel-success-ink)]' : ''}>
-                          {indexable ? <Eye className="mr-1 size-3" /> : <EyeOff className="mr-1 size-3" />}
-                          {indexable ? 'İndekslenebilir' : 'İndekslenemez'}
-                        </Badge>
-                      )}
-                    </div>
-                    {tab === 'articles' && articleIndex(row)}
-                    <div className="flex shrink-0 gap-1">
-                      <Button size="icon" variant="outline" onClick={() => void openEdit(row)} aria-label="Düzenle"><Edit3 className="size-4" /></Button>
-                      {tab !== 'page-content' && <Button size="icon" variant="destructive" onClick={() => setDeleteRow(row)} aria-label="Sil"><Trash2 className="size-4" /></Button>}
-                    </div>
+                  {tab === 'articles' && articleIndex(row)}
+                  <div className="flex shrink-0 gap-1">
+                    <Button size="icon" variant="outline" onClick={() => void openEdit(row)} aria-label="Düzenle"><Edit3 className="size-4" /></Button>
+                    {tab !== 'page-content' && <Button size="icon" variant="destructive" onClick={() => setDeleteRow(row)} aria-label="Sil"><Trash2 className="size-4" /></Button>}
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
-          {!loading && items.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Kayıt bulunamadı.</p>}
+          {items.length === 0 && (
+            <p className="py-8 text-center text-sm text-muted-foreground" role="status">
+              {loading ? 'İçerik yükleniyor…' : currentList?.error ? 'İçerik yüklenemedi.' : 'Kayıt bulunamadı.'}
+            </p>
+          )}
         </CardContent>
       </Card>}
 
