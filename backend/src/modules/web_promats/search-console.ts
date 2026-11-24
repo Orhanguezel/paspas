@@ -53,7 +53,7 @@ export function registerArticleSearchConsole(app: FastifyInstance) {
       const status = provider.data.inspectionResult?.indexStatusResult;
       if (!status?.verdict) return reply.code(502).send({ error: { message: 'Google indeks durumu döndürmedi.' } });
       const result = { ...status, checkedAt: new Date().toISOString(), inspectionUrl, slug: article.slug, languageId: article.language_id };
-      await app.mysql.execute(
+      await app.mysql.query(
         'INSERT INTO site_settings (id, `key`, value) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE value=VALUES(value), updated_at=NOW(3)',
         [randomUUID(), settingPrefix + article.id, JSON.stringify(result)],
       );
