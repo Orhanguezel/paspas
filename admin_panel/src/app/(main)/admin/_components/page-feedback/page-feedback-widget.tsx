@@ -31,6 +31,8 @@ import { resolveMediaUrl } from "@/lib/media-url";
 import { cn } from "@/lib/utils";
 import { MatiMotionMark } from "@/app/(main)/admin/(admin)/yazilim-gorevleri/_components/mati-motion-mark";
 
+import { attachClipboardImages } from "./clipboard-images";
+
 const STATUS_LABELS: Record<string, string> = {
   open: "Acik",
   needs_info: "Bilgi bekliyor",
@@ -162,12 +164,12 @@ function FilePills({ files, onRemove }: { files: File[]; onRemove: (index: numbe
     <div className="flex flex-wrap gap-2">
       {files.map((file, index) => (
         <span
-          key={`${file.name}-${file.size}-${file.lastModified}`}
+          key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
           className="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs"
         >
           {file.type.startsWith("audio/") ? <LocalAudioPreview file={file} /> : null}
           {file.name}
-          <button type="button" onClick={() => onRemove(index)} className="text-muted-foreground hover:text-foreground">
+          <button type="button" aria-label={`${file.name} dosyasını kaldır`} onClick={() => onRemove(index)} className="text-muted-foreground hover:text-foreground">
             <X className="size-3" />
           </button>
         </span>
@@ -184,7 +186,7 @@ function ThreadCard({
   busy,
   onCommentChange,
   onMessageTypeChange,
-  onFilesChange,
+  onAddFiles,
   onRemoveFile,
   onSubmitComment,
   onStatus,
@@ -196,7 +198,7 @@ function ThreadCard({
   busy: boolean;
   onCommentChange: (value: string) => void;
   onMessageTypeChange: (value: PageFeedbackMessageType) => void;
-  onFilesChange: (files: File[]) => void;
+  onAddFiles: (files: File[]) => void;
   onRemoveFile: (index: number) => void;
   onSubmitComment: () => void;
   onStatus: (status: "in_review" | "resolved") => void;
@@ -241,7 +243,8 @@ function ThreadCard({
         <Textarea
           value={comment}
           onChange={(event) => onCommentChange(event.target.value)}
-          placeholder="Bu not icin yorum ekle"
+          onPaste={(event) => attachClipboardImages(event, onAddFiles)}
+          placeholder="Yorum yazın veya ekran görüntüsünü yapıştırın"
           className="min-h-20"
         />
         <FilePills files={files} onRemove={onRemoveFile} />
@@ -265,7 +268,10 @@ function ThreadCard({
                 multiple
                 accept="image/*"
                 className="hidden"
-                onChange={(event) => onFilesChange(Array.from(event.target.files ?? []))}
+                onChange={(event) => {
+                  onAddFiles(Array.from(event.target.files ?? []));
+                  event.target.value = "";
+                }}
               />
             </label>
           </div>
@@ -340,7 +346,7 @@ export function PageFeedbackWidget() {
 
   const submitNew = async () => {
     if (!subject.trim() || (!body.trim() && files.length === 0)) {
-      toast.error("Konu ile açıklama veya ses kaydı zorunlu.");
+      toast.error("Konu ile açıklama veya ek dosya zorunlu.");
       return;
     }
 
@@ -351,7 +357,7 @@ export function PageFeedbackWidget() {
         pageTitle,
         sourceApp,
         subject: subject.trim(),
-        body: body.trim() || "Sesli sorun kaydı eklendi.",
+        body: body.trim() || (files.every((file) => file.type.startsWith("audio/")) ? "Sesli sorun kaydı eklendi." : "Ek dosya eklendi."),
         priority,
         messageType: "report",
         attachments,
@@ -420,7 +426,8 @@ export function PageFeedbackWidget() {
               <Textarea
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
-                placeholder="Yazilimciya not / sorun aciklamasi"
+                onPaste={(event) => attachClipboardImages(event, (images) => setFiles((current) => [...current, ...images]))}
+                placeholder="Sorunu açıklayın veya ekran görüntüsünü yapıştırın"
                 className="min-h-28"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -442,7 +449,11 @@ export function PageFeedbackWidget() {
                     multiple
                     accept="image/*"
                     className="hidden"
-                    onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
+                    onChange={(event) => {
+                      const chosen = Array.from(event.target.files ?? []);
+                      setFiles((current) => [...current, ...chosen]);
+                      event.target.value = "";
+                    }}
                   />
                 </label>
                 <VoiceRecorder
@@ -476,7 +487,9 @@ export function PageFeedbackWidget() {
                   busy={busy}
                   onCommentChange={(value) => setCommentDrafts((current) => ({ ...current, [thread.id]: value }))}
                   onMessageTypeChange={(value) => setCommentTypes((current) => ({ ...current, [thread.id]: value }))}
-                  onFilesChange={(nextFiles) => setCommentFiles((current) => ({ ...current, [thread.id]: nextFiles }))}
+                  onAddFiles={(newFiles) =>
+                    setCommentFiles((current) => ({ ...current, [thread.id]: [...(current[thread.id] ?? []), ...newFiles] }))
+                  }
                   onRemoveFile={(index) =>
                     setCommentFiles((current) => ({
                       ...current,

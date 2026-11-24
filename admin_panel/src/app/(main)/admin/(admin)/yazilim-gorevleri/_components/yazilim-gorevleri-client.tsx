@@ -25,6 +25,7 @@ import type {
 } from '@/integrations/shared';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { MatiMotionMark } from './mati-motion-mark';
+import { attachClipboardImages } from '@/app/(main)/admin/_components/page-feedback/clipboard-images';
 import { DeskPanel } from './desk-panel';
 
 const COLUMNS: Array<{ status: PageFeedbackStatus; label: string; color: string; header: string }> = [
@@ -473,7 +474,14 @@ export default function YazilimGorevleriClient() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="task-description">Açıklama *</Label>
-              <Textarea id="task-description" value={description} onChange={(event) => setDescription(event.target.value)} className="min-h-36" placeholder="Beklenen sonucu ve mevcut problemi ayrıntılı yazın..." />
+              <Textarea
+                id="task-description"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                onPaste={(event) => attachClipboardImages(event, (images) => setFiles((current) => [...current, ...images]))}
+                className="min-h-36"
+                placeholder="Sorunu açıklayın. Ekran görüntüsünü buraya yapıştırabilirsiniz."
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="task-url">İlgili sayfa linki *</Label>
@@ -532,7 +540,7 @@ export default function YazilimGorevleriClient() {
                     {file.type.startsWith('image/') ? <ImageIcon className="size-4 text-violet-600" /> : file.type.startsWith('audio/') ? <Mic className="size-4 text-red-600" /> : <Paperclip className="size-4" />}
                     <span className="min-w-0 flex-1 truncate text-sm">{file.name}</span>
                     <span className="text-xs text-muted-foreground">{Math.ceil(file.size / 1024)} KB</span>
-                    <Button type="button" size="icon" variant="ghost" onClick={() => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))}><X className="size-4" /></Button>
+                    <Button type="button" size="icon" variant="ghost" aria-label={`${file.name} dosyasını kaldır`} onClick={() => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))}><X className="size-4" /></Button>
                   </div>
                 ))}
               </div>
