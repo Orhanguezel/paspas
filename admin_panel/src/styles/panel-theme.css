@@ -144,9 +144,8 @@ html[data-panel-motion="off"] *, html[data-panel-motion="off"] *::before, html[d
 [data-panel-navigation="desktop"] {
   flex-direction: column;
 }
-[data-panel-navigation] svg[data-panel-menu-symbol] {
-  width: var(--panel-menu-icon-size);
-  height: var(--panel-menu-icon-size);
+[data-panel-menu-symbol] {
+  flex-shrink: 0;
 }
 
 html[data-panel-custom-layout="on"] .erp-workspace {
@@ -330,6 +329,10 @@ html[data-navbar-style="sticky"] .panel-prism-header {
   padding: var(--panel-token-5fa7bd00fbad);
   border-radius: var(--radius);
   font-size: var(--panel-token-5e461f0709b6);
+}
+
+.panel-menu-sub-link {
+  padding-inline-start: calc(var(--panel-token-5fa7bd00fbad) + var(--panel-menu-icon-size));
 }
 
 .panel-menu-link:hover, .panel-menu-link:focus-visible,

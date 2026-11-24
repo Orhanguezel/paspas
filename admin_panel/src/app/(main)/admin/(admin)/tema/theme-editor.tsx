@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ADMIN_ICON_IDS } from '@panel-theme/admin-icon-ids';
-import { adminNavConfig } from '@/navigation/sidebar/sidebar-items';
+import { buildAdminSidebarItems } from '@/navigation/sidebar/sidebar-items';
 import { AppearanceFields } from '@/lib/panel-theme/appearance-fields';
 import { panelThemeApi } from '@/lib/panel-theme/api';
 import { availablePanelThemes, initialPreviewMode, themeModeLabels } from '@/lib/panel-theme/picker';
@@ -43,7 +43,13 @@ const shellIconEntries = [
   ['theme-picker', 'Header tema seçici'],
 ] as const;
 const menuEntries = [...new Map([
-  ...adminNavConfig.flatMap((group) => group.items.map((item) => [item.key, item.url] as const)),
+  ...buildAdminSidebarItems().flatMap((group) => [
+    [group.menuKey, group.label ?? 'Bölüm'] as const,
+    ...group.items.flatMap((item) => [
+      [item.key, item.title] as const,
+      ...(item.subItems ?? []).map((sub) => [sub.key, sub.title] as const),
+    ]),
+  ]),
   ...shellIconEntries,
 ]).entries()];
 const iconOptions = { '': 'Menü varsayılanı', ...Object.fromEntries(ADMIN_ICON_IDS.map((name) => [name, name])) };

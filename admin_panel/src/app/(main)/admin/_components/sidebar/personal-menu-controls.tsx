@@ -93,7 +93,8 @@ export function PersonalMenuProvider({ groups, userId, children }: { groups: rea
             <Button type="button" size="sm" variant="outline" onClick={() => update(() => emptyPersonalMenu())}><RotateCcw className="mr-1 size-4" />Varsayılana sıfırla</Button>
           </div>
           <div className="space-y-1.5">{orderedGroups.map((group, index) =>
-            <div key={group.key} className="flex items-center rounded-md border bg-background px-2 py-1.5">
+            <div key={group.key} className="flex items-center gap-2 rounded-md border bg-background px-2 py-1.5">
+              <MenuSymbol icon={group.icon} menuKey={group.menuKey} />
               <span className="min-w-0 flex-1 truncate text-sm font-medium">{group.label}</span>
               <Button type="button" size="icon" variant="ghost" className="size-7" disabled={index === 0} aria-label={`${group.label} yukarı taşı`} onClick={() => reorderGroups(group.key, -1)}><ArrowUp className="size-4" /></Button>
               <Button type="button" size="icon" variant="ghost" className="size-7" disabled={index === orderedGroups.length - 1} aria-label={`${group.label} aşağı taşı`} onClick={() => reorderGroups(group.key, 1)}><ArrowDown className="size-4" /></Button>
@@ -104,7 +105,8 @@ export function PersonalMenuProvider({ groups, userId, children }: { groups: rea
               <div className="space-y-1.5">{items.map((item, index) => {
                 const favorite = current.favorites.includes(item.key);
                 const hidden = current.hidden.includes(item.key);
-                return <div key={item.key} className="flex items-center rounded-md border bg-background px-2 py-1.5">
+                return <div key={item.key} className="flex items-center gap-2 rounded-md border bg-background px-2 py-1.5">
+                  <MenuSymbol icon={item.icon} menuKey={item.key} />
                   <span className={`min-w-0 flex-1 truncate text-sm ${hidden ? 'text-muted-foreground' : ''}`}>{item.title}</span>
                   <Button type="button" size="icon" variant="ghost" className="size-7" aria-label={`${item.title}: ${favorite ? 'favorilerden çıkar' : 'favorilere ekle'}`} onClick={() => toggleFavorite(item.key)}><Star className={`size-4 ${favorite ? 'fill-current text-amber-500' : ''}`} /></Button>
                   <Button type="button" size="icon" variant="ghost" className="size-7" aria-label={`${item.title}: ${hidden ? 'göster' : 'gizle'}`} onClick={() => toggleHidden(item.key)}>{hidden ? <EyeOff className="size-4" /> : <Eye className="size-4" />}</Button>
@@ -144,7 +146,7 @@ export function PersonalMenuControls() {
       )}
       <NavMain items={menu.visibleGroups} favorites={menu.favoriteKeys} onToggleFavorite={menu.toggleFavorite} showQuickCreate={false} />
       <button type="button" className="mx-2 mb-2 flex h-9 items-center gap-2 rounded-md px-2 text-sm text-sidebar-foreground/[var(--panel-appearance-color-opacity-f39dda099)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden"
-        onClick={menu.openEditor}><Settings2 className="size-4" />Menüyü düzenle</button>
+        onClick={menu.openEditor}><MenuSymbol icon={Settings2} menuKey="personal-menu" />Menüyü düzenle</button>
     </>
   );
 }

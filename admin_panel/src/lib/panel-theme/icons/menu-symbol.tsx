@@ -3,7 +3,7 @@
 import { Circle, type LucideIcon } from 'lucide-react';
 import { createElement, type CSSProperties } from 'react';
 
-import { PASPAS_CURRENT_THEME, PRISM_MENU_ICON_SIZE, type PanelDefinition } from '@panel-theme/admin-theme';
+import { PRISM_MENU_ICON_SIZE, type PanelDefinition } from '@panel-theme/admin-theme';
 import { panelDesignValue } from '@panel-theme/admin-theme-design';
 import { usePanelTheme } from '../provider';
 import { FolioArtwork } from './folio-artwork';
@@ -25,15 +25,16 @@ const generatedPrismIcons: Record<string, string> = {
   FileText: 'document', FileSignature: 'document', Palette: 'palette',
 };
 
-export function PanelIconGlyph({ name, icons, size, fallback: Fallback = Circle }: {
+export function PanelIconGlyph({ name, icons, size, menuKey, fallback: Fallback = Circle }: {
   name: string;
   icons: Pick<PanelDefinition['icons'], 'family' | 'stroke' | 'presentation'>;
   size: number;
+  menuKey?: string;
   fallback?: LucideIcon;
 }) {
   const { family, stroke, presentation } = icons;
   const style = { width: size, height: size } as CSSProperties;
-  const attributes = { 'aria-hidden': true as const, 'data-panel-menu-symbol': family, 'data-panel-symbol-presentation': presentation, style };
+  const attributes = { 'aria-hidden': true as const, 'data-panel-menu-symbol': family, 'data-panel-menu-key': menuKey, 'data-panel-icon-name': name, 'data-panel-symbol-presentation': presentation, style };
   const image = family === 'prism' && Object.hasOwn(generatedPrismIcons, name) ? generatedPrismIcons[name] : null;
   if (image) {
     const weight = stroke === 2 ? '' : stroke + '/';
@@ -60,10 +61,9 @@ export function PanelIconGlyph({ name, icons, size, fallback: Fallback = Circle 
 export function MenuSymbol({ icon: Icon = Circle, menuKey, size }: { icon?: LucideIcon; menuKey: string; size?: number }) {
   const { resolved } = usePanelTheme();
   const icons = resolved.theme.icons;
-  if (resolved.theme.id === PASPAS_CURRENT_THEME && size === undefined) return <Icon aria-hidden />;
   const name = icons.menu[menuKey] ?? Icon.displayName ?? 'Circle';
   const scale = Number(panelDesignValue(resolved.theme.design, 'icon.scale', resolved.mode));
   const referenceSize = resolved.theme.template === 'desktop' ? PRISM_MENU_ICON_SIZE : 16;
   const actualSize = size === undefined ? icons.menuSize : size * icons.menuSize / referenceSize;
-  return <PanelIconGlyph name={name} icons={icons} size={actualSize * scale} fallback={Icon} />;
+  return <PanelIconGlyph name={name} menuKey={menuKey} icons={icons} size={actualSize * scale} fallback={Icon} />;
 }

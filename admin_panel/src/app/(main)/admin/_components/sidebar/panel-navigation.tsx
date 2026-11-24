@@ -15,7 +15,7 @@ import { usePersonalMenu } from './personal-menu-context';
 
 const desktopHref = '/admin/masaustu';
 
-function GroupMenus({ groups, rail = false, legacy = false }: { groups: readonly NavGroup[]; rail?: boolean; legacy?: boolean }) {
+function GroupMenus({ groups, rail = false }: { groups: readonly NavGroup[]; rail?: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pointerOpen = useRef(false);
@@ -40,7 +40,7 @@ function GroupMenus({ groups, rail = false, legacy = false }: { groups: readonly
             } : undefined}
             onPointerLeave={rail ? scheduleClose : undefined}
             onKeyDown={rail ? () => { pointerOpen.current = false; } : undefined}>
-            {(rail || legacy) && <MenuSymbol icon={group.items[0]?.icon} menuKey={group.items[0]?.key ?? 'dashboard'} size={rail ? 18 : undefined} />}
+            <MenuSymbol icon={group.icon} menuKey={group.menuKey} />
             {!rail && name}
           </Button>
         </PopoverTrigger>
@@ -51,10 +51,12 @@ function GroupMenus({ groups, rail = false, legacy = false }: { groups: readonly
           {group.items.map((item) => (
             <div key={item.key} className="grid gap-1">
               <Link prefetch={false} href={item.url} className="panel-menu-link" onClick={() => setOpen(null)}>
-                <MenuSymbol icon={item.icon} menuKey={item.key} size={18} /><span>{item.title}</span>
+                <MenuSymbol icon={item.icon} menuKey={item.key} /><span>{item.title}</span>
               </Link>
               {item.subItems?.filter((sub) => sub.url !== item.url).map((sub) => (
-                <Link key={sub.url} prefetch={false} href={sub.url} className="panel-menu-link pl-8" onClick={() => setOpen(null)}>{sub.title}</Link>
+                <Link key={sub.url} prefetch={false} href={sub.url} className="panel-menu-link panel-menu-sub-link" onClick={() => setOpen(null)}>
+                  <MenuSymbol icon={sub.icon} menuKey={sub.key} /><span>{sub.title}</span>
+                </Link>
               ))}
             </div>
           ))}
@@ -67,8 +69,10 @@ function GroupMenus({ groups, rail = false, legacy = false }: { groups: readonly
 export function PanelNavigation({ groups, onCustomize }: { groups: readonly NavGroup[]; onCustomize: () => void }) {
   return (
     <nav data-panel-navigation="top" aria-label="Üst bölüm menüsü">
-      <GroupMenus groups={groups} legacy />
-      <Button variant="outline" size="sm" onClick={onCustomize}>Kişisel menüm</Button>
+      <GroupMenus groups={groups} />
+      <Button variant="outline" size="sm" onClick={onCustomize}>
+        <MenuSymbol icon={Settings2} menuKey="personal-menu" />Kişisel menüm
+      </Button>
     </nav>
   );
 }
