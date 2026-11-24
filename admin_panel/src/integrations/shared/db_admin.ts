@@ -46,6 +46,20 @@ export type DbInfoResponse = {
   environmentReason: string;
 };
 
+export type ResourceUsage = {
+  totalBytes: number;
+  usedBytes: number;
+  availableBytes: number;
+  usedPercent: number;
+};
+
+export type ServerResources = {
+  sampledAt: string;
+  disk: ResourceUsage;
+  memory: ResourceUsage;
+  cpu: { logicalCores: number; usedPercent: number; loadAverage: number[] };
+};
+
 export type AutomaticDbBackup = {
   id: string;
   createdAt: string;

@@ -115,7 +115,28 @@
     },
     "db": {
       "title": "Veritabanı Yönetimi",
-      "description": "Snapshot noktaları oluştur, tam yedek indir, SQL import uygula veya modül bazlı export/import yap.",
+      "description": "Sunucu kaynaklarını, veritabanı yedeklerini ve yönetim işlemlerini takip edin.",
+      "fullDbActions": "Dışa Aktarma ve İçe Aktarma",
+      "sections": {
+        "label": "Veritabanı yönetimi bölümleri",
+        "overview": "Genel Bakış",
+        "operations": "Veritabanı İşlemleri"
+      },
+      "serverResources": {
+        "title": "Sunucu Durumu",
+        "disk": "Ana Disk",
+        "memory": "Bellek (RAM)",
+        "cpu": "İşlemci",
+        "diskCritical": "Kritik doluluk",
+        "cores": "{count} mantıksal çekirdek",
+        "usedAvailable": "{used} kullanımda · {available} kullanılabilir",
+        "loadAverage": "Yük ortalaması (1 / 5 / 15 dk) · {values}",
+        "lastSample": "Son ölçüm {time}",
+        "refresh": "Ölçümü yenile",
+        "loading": "Sunucu kaynakları ölçülüyor…",
+        "error": "Sunucu ölçümü alınamadı.",
+        "stale": "Yeni ölçüm alınamadı. Son başarılı ölçüm gösteriliyor."
+      },
       "auth": {
         "loading": "Admin paneli yükleniyor..."
       },

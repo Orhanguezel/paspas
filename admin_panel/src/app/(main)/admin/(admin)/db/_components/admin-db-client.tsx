@@ -1,19 +1,12 @@
-// =============================================================
-// FILE: src/app/(main)/admin/(admin)/db/_components/admin-db-client.tsx
-// FINAL — App Router + shadcn standards
-// ✅ No Bootstrap classes (container-fluid, d-flex, etc.)
-// ✅ No inline styles
-// ✅ shadcn Card / UI components
-// ✅ Correct import path for AdminDbAuthGate
-// =============================================================
 'use client';
 
-import React from 'react';
-import { Lightbulb } from 'lucide-react';
+import { useState } from 'react';
+import { Activity, Database, Lightbulb } from 'lucide-react';
 
 import { AdminDbAuthGate } from './admin-db-auth-gate';
 import { DbInfoCard } from './db-info-card';
 import { AutomaticBackupsCard } from './automatic-backups-card';
+import { ServerResources } from './server-resources';
 import { DbRecentAudit } from './db-recent-audit';
 
 import { FullDbHeader } from '../fullDb/full-db-header';
@@ -25,19 +18,21 @@ import { useAdminT } from '@/app/(main)/admin/_components/common/useAdminT';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-export const AdminDbClient: React.FC = () => {
+export function AdminDbClient() {
   const t = useAdminT('admin.db');
+  const [section, setSection] = useState('overview');
 
   return (
     <AdminDbAuthGate>
       {({ adminSkip }) => (
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-5">
           {/* Page Header */}
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-semibold">{t('title')}</h1>
+                <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('title')}</h1>
 
                 {/* Help Popover */}
                 <Popover>
@@ -52,11 +47,11 @@ export const AdminDbClient: React.FC = () => {
                       <p className="text-sm font-semibold">{t('help.dbAdmin')}</p>
                       <ul className="space-y-2 text-sm text-muted-foreground">
                         <li>
-                          <span className="font-medium text-foreground">Full DB</span>:{' '}
+                          <span className="font-medium text-foreground">{t('fullDbActions')}</span> ·{' '}
                           {t('help.fullDbDesc')}
                         </li>
                         <li>
-                          <span className="font-medium text-foreground">Snapshot</span>:{' '}
+                          <span className="font-medium text-foreground">{t('manualBackups')}</span> ·{' '}
                           {t('help.snapshotDesc')}
                         </li>
                       </ul>
@@ -69,37 +64,45 @@ export const AdminDbClient: React.FC = () => {
             </div>
           </div>
 
-          <AutomaticBackupsCard adminSkip={adminSkip} />
+          <Tabs value={section} onValueChange={setSection} className="gap-4">
+            <TabsList aria-label={t('sections.label')} className="h-auto max-w-full flex-wrap justify-start">
+              <TabsTrigger value="overview" className="px-3"><Activity aria-hidden="true" /> {t('sections.overview')}</TabsTrigger>
+              <TabsTrigger value="operations" className="px-3"><Database aria-hidden="true" /> {t('sections.operations')}</TabsTrigger>
+            </TabsList>
 
-          {/* DB Info */}
-          <DbInfoCard />
+            <TabsContent value="overview" className="min-w-0 space-y-5">
+              <ServerResources enabled={!adminSkip && section === 'overview'} />
+              <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <AutomaticBackupsCard adminSkip={adminSkip} />
+                <DbInfoCard />
+              </div>
+            </TabsContent>
 
-          {/* Full DB Operations */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Full DB</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <FullDbHeader />
-              <FullDbImportPanel />
-            </CardContent>
-          </Card>
-
-          {/* Snapshots */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">{t('manualBackups')}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <SnapshotsPanel adminSkip={adminSkip} />
-            </CardContent>
-          </Card>
-
-          {/* Recent DB Audit Operations */}
-          <DbRecentAudit />
-
+            <TabsContent value="operations" forceMount className="space-y-4 data-[state=inactive]:hidden">
+              <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">{t('fullDbActions')}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <FullDbHeader />
+                    <FullDbImportPanel />
+                  </CardContent>
+                </Card>
+                <DbRecentAudit />
+              </div>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base">{t('manualBackups')}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <SnapshotsPanel adminSkip={adminSkip || section !== 'operations'} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       )}
     </AdminDbAuthGate>
   );
-};
+}
