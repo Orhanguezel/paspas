@@ -151,11 +151,11 @@ export const FullDbImportPanel: React.FC = () => {
   };
 
   return (
-    <Card className="border-none shadow-none">
-      <CardHeader className="flex flex-row items-center justify-between py-4 bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)]">
+    <Card>
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2 sm:flex-row">
         <div className="flex items-center gap-2">
           <Upload className="size-4 text-primary" />
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-base">
             {t('title')}
             <HelpHint icon="question" title={t('helpTitle')} align="start">
               <HelpBlock headline={t('helpHeadline')}>
@@ -181,7 +181,7 @@ export const FullDbImportPanel: React.FC = () => {
         )}
       </CardHeader>
 
-      <CardContent className="p-4 space-y-4">
+      <CardContent className="min-w-0 space-y-4">
         <div className="flex items-start gap-3 p-3 rounded-lg border border-[var(--panel-danger-ink)] bg-card text-card-foreground">
           <AlertCircle className="size-4 mt-0.5 shrink-0 text-[color:var(--panel-danger-ink)]" />
           <p className="text-xs leading-relaxed">
@@ -190,17 +190,17 @@ export const FullDbImportPanel: React.FC = () => {
         </div>
 
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabKey)} className="w-full">
-          <TabsList className="h-9 mb-4">
-            <TabsTrigger value="text" className="text-xs px-4" disabled={busy}>
-              <FileText className="size-3.5 mr-2" />
+          <TabsList className="h-auto max-w-full flex-wrap justify-start gap-1">
+            <TabsTrigger value="text" className="px-2 text-xs" disabled={busy}>
+              <FileText className="size-3.5" />
               {t('tabs.text')}
             </TabsTrigger>
-            <TabsTrigger value="url" className="text-xs px-4" disabled={busy}>
-              <Link2 className="size-3.5 mr-2" />
+            <TabsTrigger value="url" className="px-2 text-xs" disabled={busy}>
+              <Link2 className="size-3.5" />
               {t('tabs.url')}
             </TabsTrigger>
-            <TabsTrigger value="file" className="text-xs px-4" disabled={busy}>
-              <Upload className="size-3.5 mr-2" />
+            <TabsTrigger value="file" className="px-2 text-xs" disabled={busy}>
+              <Upload className="size-3.5" />
               {t('tabs.file')}
             </TabsTrigger>
           </TabsList>

@@ -35,7 +35,7 @@ function UsageCard({
   critical?: string;
 }) {
   return (
-    <Card className={cn('min-w-0 gap-3', critical && 'border-destructive/50')}>
+    <Card className={cn('min-w-0 gap-2 py-4', critical && 'border-destructive/50')}>
       <CardHeader className="flex flex-row items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="grid size-8 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
@@ -88,12 +88,12 @@ export function ServerResources({ enabled }: { enabled: boolean }) {
       </div>
       {isError && <p role="alert" className="rounded-lg border border-destructive/40 bg-card p-3 text-sm text-destructive">{t(data ? 'stale' : 'error')}</p>}
       {!data && !isError && (
-        <div className="grid gap-3 md:grid-cols-3" role="status" aria-label={t('loading')}>
-          {[1, 2, 3].map((key) => <Skeleton key={key} className="h-40 w-full rounded-xl" />)}
+        <div className="grid gap-3" role="status" aria-label={t('loading')}>
+          {[1, 2, 3].map((key) => <Skeleton key={key} className="h-32 w-full rounded-xl" />)}
         </div>
       )}
       {data && (
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3">
           <UsageCard
             icon={HardDrive} label={t('disk')} value={formatCapacity(data.disk.totalBytes)}
             usedPercent={data.disk.usedPercent}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Activity, Database, Lightbulb } from 'lucide-react';
+import { Activity, DatabaseBackup, History, Lightbulb, Upload } from 'lucide-react';
 
 import { AdminDbAuthGate } from './admin-db-auth-gate';
 import { DbInfoCard } from './db-info-card';
@@ -27,7 +27,7 @@ export function AdminDbClient() {
   return (
     <AdminDbAuthGate>
       {({ adminSkip }) => (
-        <div className="min-w-0 space-y-5">
+        <div className="w-full min-w-0 max-w-5xl space-y-5">
           {/* Page Header */}
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1">
@@ -42,7 +42,7 @@ export function AdminDbClient() {
                       <span className="sr-only">{t('help.pageTitle')}</span>
                     </Button>
                   </PopoverTrigger>
-                  <PopoverContent align="start" className="w-80">
+                  <PopoverContent align="start" className="w-80 max-w-[calc(100vw-2rem)]">
                     <div className="space-y-3">
                       <p className="text-sm font-semibold">{t('help.dbAdmin')}</p>
                       <ul className="space-y-2 text-sm text-muted-foreground">
@@ -64,41 +64,41 @@ export function AdminDbClient() {
             </div>
           </div>
 
-          <Tabs value={section} onValueChange={setSection} className="gap-4">
-            <TabsList aria-label={t('sections.label')} className="h-auto max-w-full flex-wrap justify-start">
-              <TabsTrigger value="overview" className="px-3"><Activity aria-hidden="true" /> {t('sections.overview')}</TabsTrigger>
-              <TabsTrigger value="operations" className="px-3"><Database aria-hidden="true" /> {t('sections.operations')}</TabsTrigger>
+          <Tabs value={section} onValueChange={setSection} className="min-w-0 gap-4">
+            <TabsList
+              aria-label={t('sections.label')}
+              className="grid h-auto w-full grid-cols-2 gap-1 sm:w-fit sm:grid-cols-4"
+            >
+              <TabsTrigger value="overview" className="px-2"><Activity aria-hidden="true" /> {t('sections.overview')}</TabsTrigger>
+              <TabsTrigger value="backups" className="px-2"><DatabaseBackup aria-hidden="true" /> {t('sections.backups')}</TabsTrigger>
+              <TabsTrigger value="import" className="px-2"><Upload aria-hidden="true" /> {t('sections.import')}</TabsTrigger>
+              <TabsTrigger value="history" className="px-2"><History aria-hidden="true" /> {t('sections.history')}</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="overview" className="min-w-0 space-y-5">
+            <TabsContent value="overview" className="min-w-0 space-y-4">
               <ServerResources enabled={!adminSkip && section === 'overview'} />
-              <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                <AutomaticBackupsCard adminSkip={adminSkip} />
-                <DbInfoCard />
-              </div>
+              <DbInfoCard />
             </TabsContent>
 
-            <TabsContent value="operations" forceMount className="space-y-4 data-[state=inactive]:hidden">
-              <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-base">{t('fullDbActions')}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <FullDbHeader />
-                    <FullDbImportPanel />
-                  </CardContent>
-                </Card>
-                <DbRecentAudit />
-              </div>
+            <TabsContent value="backups" forceMount className="min-w-0 space-y-4 data-[state=inactive]:hidden">
+              {section === 'backups' && <AutomaticBackupsCard adminSkip={adminSkip} />}
+              <FullDbHeader />
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base">{t('manualBackups')}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <SnapshotsPanel adminSkip={adminSkip || section !== 'operations'} />
+                  <SnapshotsPanel adminSkip={adminSkip || section !== 'backups'} />
                 </CardContent>
               </Card>
+            </TabsContent>
+
+            <TabsContent value="import" forceMount className="min-w-0 data-[state=inactive]:hidden">
+              <FullDbImportPanel />
+            </TabsContent>
+
+            <TabsContent value="history" className="min-w-0">
+              <DbRecentAudit />
             </TabsContent>
           </Tabs>
         </div>

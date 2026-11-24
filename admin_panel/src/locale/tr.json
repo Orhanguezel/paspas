@@ -120,7 +120,9 @@
       "sections": {
         "label": "Veritabanı yönetimi bölümleri",
         "overview": "Genel Bakış",
-        "operations": "Veritabanı İşlemleri"
+        "backups": "Yedekler",
+        "import": "SQL İçe Aktar",
+        "history": "İşlem Geçmişi"
       },
       "serverResources": {
         "title": "Sunucu Durumu",
@@ -151,16 +153,16 @@
         "closeButton": "Kapat"
       },
       "fullDb": {
-        "title": "Veritabanı Yedekleme & Snapshot Yönetimi",
-        "description": "Snapshot oluşturabilir ve tam veritabanı yedeği indirebilirsin.",
-        "snapshotLabel": "Snapshot etiketi",
+        "title": "Manuel Yedek Oluştur",
+        "description": "Veritabanının mevcut durumunu bir geri dönüş noktası olarak kaydedin.",
+        "snapshotLabel": "Yedek etiketi (isteğe bağlı)",
         "snapshotPlaceholder": "Örn: Güncel canlı sistem",
-        "notePlaceholder": "Bu snapshot neden alındı?",
+        "notePlaceholder": "Bu yedeği neden alıyorsunuz?",
         "noteLabel": "Not (opsiyonel)",
-        "createButton": "Snapshot Oluştur",
+        "createButton": "Yedek Oluştur",
         "creating": "Oluşturuluyor...",
-        "downloadTitle": "Tam Veritabanı Yedeği İndir",
-        "downloadDesc": "Şu anki DB durumunu tam dump olarak indir.",
+        "downloadTitle": "Veritabanı Yedeğini İndir",
+        "downloadDesc": "Veritabanının güncel bir kopyasını SQL dosyası olarak indirin.",
         "sqlButton": "SQL İndir (.sql)",
         "sqlPreparing": "SQL hazırlanıyor...",
         "jsonButton": "JSON İndir (.json)",
@@ -171,7 +173,7 @@
         "jsonNotImplemented": "JSON export özelliği henüz implement edilmedi. SQL export kullanabilirsiniz."
       },
       "import": {
-        "title": "SQL İçe Aktar (IMPORT)",
+        "title": "SQL İçe Aktarma",
         "titleWithMode": "SQL İçe Aktar (IMPORT) — {mode}",
         "warning": "Bu işlemler veritabanı içeriğini kalıcı olarak değiştirebilir. Özellikle truncate işaretliyken devam etmeden önce mutlaka bir snapshot al.",
         "dangerLabel": "DİKKAT:",
@@ -290,8 +292,11 @@
         "error": "DB bilgisi alınamadı."
       },
       "audit": {
-        "title": "Son DB İşlemleri",
-        "noData": "Henüz kayıtlı DB işlemi yok.",
+        "title": "Son Veritabanı İşlemleri",
+        "noData": "Henüz kayıtlı veritabanı işlemi yok.",
+        "error": "İşlem geçmişi yüklenemedi.",
+        "unknownActor": "Kullanıcı bilgisi yok",
+        "unknownAction": "Veritabanı işlemi",
         "loading": "Yükleniyor...",
         "columns": {
           "date": "Tarih",
