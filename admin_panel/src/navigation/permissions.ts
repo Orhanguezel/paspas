@@ -167,6 +167,8 @@ export function canAccessAdminPath(role: PanelRole | PanelRole[], pathname: stri
     { prefix: "/admin/dokumantasyon", key: "admin_documentation" },
     { prefix: "/admin/tema", key: "panel_tema" },
     { prefix: "/admin/theme", key: "panel_tema" },
+    { prefix: "/admin/site-settings", key: "site_settings" },
+    { prefix: "/admin/sistem", key: "site_settings" },
     { prefix: "/admin/web-sayfasi", key: "web_sayfasi" },
     { prefix: "/admin/yazilim-gorevleri", key: "yazilim_gorevleri" },
     { prefix: "/admin/promats-mcp", key: "promats_mcp" },

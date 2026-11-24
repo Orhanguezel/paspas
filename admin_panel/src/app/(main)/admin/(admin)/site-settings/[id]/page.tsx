@@ -1,13 +1,16 @@
-// =============================================================
-// FILE: src/app/(main)/admin/(admin)/site-settings/[id]/page.tsx
-// FINAL — App Router wrapper (params Promise safe)
-// =============================================================
+import { redirect } from 'next/navigation';
 
+import { isWebSetting, settingsQuery, WEB_SETTINGS_PATH, type SettingsSearchParams } from '@/navigation/settings-routes';
 import SiteSettingsDetailClient from '../_components/admin-site_settings-detail-client';
 
-type Params = { id: string };
-
-export default async function Page({ params }: { params: Promise<Params> | Params }) {
-  const p = (await params) as Params;
-  return <SiteSettingsDetailClient id={p.id} />;
+export default async function Page({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<SettingsSearchParams>;
+}) {
+  const { id } = await params;
+  if (isWebSetting(id)) {
+    const query = settingsQuery(await searchParams).toString();
+    redirect(`${WEB_SETTINGS_PATH}/${encodeURIComponent(id)}${query ? `?${query}` : ''}`);
+  }
+  return <SiteSettingsDetailClient id={id} scope="panel" />;
 }

@@ -14,7 +14,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAdminTranslations } from "@/i18n";
 import { useListSiteSettingsAdminQuery, useUpdateSiteSettingAdminMutation } from "@/integrations/hooks";
 import {
-  API_SETTING_KEYS,
   API_SETTING_SECTIONS,
   type ApiSettingField,
   type ApiSettingsForm,
@@ -23,6 +22,18 @@ import {
   parseApiSettingValue,
 } from "@/integrations/shared";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
+
+const panelSections = API_SETTING_SECTIONS.flatMap((section) => {
+  if (section.id === 'privacy') return [];
+  if (section.id !== 'google') return [section];
+  return [{
+    ...section,
+    title: 'Google ile Giriş',
+    description: 'Panelin Google OAuth bağlantısı.',
+    fields: section.fields.filter((field) => field.key.startsWith('google_client_')),
+  }];
+});
+const panelKeys = panelSections.flatMap((section) => section.fields.map((field) => field.key));
 
 export type ApiSettingsTabProps = {
   locale: string;
@@ -94,7 +105,7 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
     isFetching,
     refetch,
   } = useListSiteSettingsAdminQuery({
-    keys: [...API_SETTING_KEYS],
+    keys: panelKeys,
     locale: "*",
   });
 
@@ -114,7 +125,7 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
 
   const handleSave = async () => {
     try {
-      for (const section of API_SETTING_SECTIONS) {
+      for (const section of panelSections) {
         for (const field of section.fields) {
           await updateSetting({
             key: field.key,
@@ -175,7 +186,7 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
           `.env` değerlerini kullanır; Test Merkezi ileride log özeti ve risk önerisi için bu hattı çağırabilir.
         </div>
 
-        {API_SETTING_SECTIONS.map((section) => (
+        {panelSections.map((section) => (
           <section key={section.id} className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-3">
               <div className="space-y-1">

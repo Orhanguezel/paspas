@@ -40,28 +40,12 @@ import {
 
 /* ----------------------------- config ----------------------------- */
 
-const GENERAL_KEYS = [
-  'contact_info',
-  'socials',
-  'businessHours',
-  'company_profile',
-  'ui_header',
-] as const;
+const GENERAL_KEYS = ['contact_info', 'company_profile'] as const;
 
 type GeneralKey = (typeof GENERAL_KEYS)[number];
 
 const DEFAULTS_BY_KEY: Record<GeneralKey, SettingValue> = {
   contact_info: { phone: '', email: '', address: '', whatsapp: '' },
-  socials: { instagram: '', facebook: '', linkedin: '', youtube: '', x: '' },
-  businessHours: [
-    { day: 'mon', open: '09:00', close: '18:00', closed: false },
-    { day: 'tue', open: '09:00', close: '18:00', closed: false },
-    { day: 'wed', open: '09:00', close: '18:00', closed: false },
-    { day: 'thu', open: '09:00', close: '18:00', closed: false },
-    { day: 'fri', open: '09:00', close: '18:00', closed: false },
-    { day: 'sat', open: '10:00', close: '14:00', closed: false },
-    { day: 'sun', open: '00:00', close: '00:00', closed: true },
-  ],
   company_profile: {
     company_name: 'Paspas',
     legal_name: '',
@@ -83,13 +67,6 @@ const DEFAULTS_BY_KEY: Record<GeneralKey, SettingValue> = {
     finance_contact_name: '',
     finance_contact_email: '',
     about: '',
-  },
-  ui_header: {
-    nav_home: 'Home',
-    nav_products: 'Products',
-    nav_services: 'Services',
-    nav_contact: 'Contact',
-    cta_label: 'Get Offer',
   },
 };
 
@@ -129,7 +106,7 @@ function buildGroups(rows: any, locale: string): RowGroup[] {
   for (const r of only) {
     const key = r.key as GeneralKey;
     const entry = byKey.get(key) || {};
-    if (r.locale === '*') entry.global = r;
+    if (!r.locale || r.locale === '*') entry.global = r;
     if (r.locale === locale) entry.local = r;
     byKey.set(key, entry);
   }

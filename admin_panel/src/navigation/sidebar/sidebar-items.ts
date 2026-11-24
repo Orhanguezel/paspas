@@ -129,7 +129,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
       { key: "kullanicilar", url: "/admin/users", icon: Users },
       { key: "giris_ayarlari", url: "/admin/giris-ayarlari", icon: KeyRound },
       { key: "site_settings", url: "/admin/site-settings", icon: Settings },
-      { key: "baglantilar", url: "/admin/sistem?tab=site-ayarlari&ayar=api", icon: Link2 },
+      { key: "baglantilar", url: "/admin/site-settings?ayar=api", icon: Link2 },
       { key: "storage", url: "/admin/storage", icon: HardDrive },
       { key: "db_admin", url: "/admin/db", icon: Database },
       { key: "audit_logs", url: "/admin/audit-logs", icon: FileSearch },
@@ -190,7 +190,7 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   kullanicilar: "Kullanıcılar",
   giris_ayarlari: "Giriş Ayarları",
   storage: "Medyalar",
-  site_settings: "Site Ayarları",
+  site_settings: "Panel Ayarları",
   baglantilar: "Bağlantılar",
   db_admin: "Veritabanı",
   admin_documentation: "Dokümantasyon",
@@ -221,9 +221,8 @@ export function buildAdminSidebarItems(
   const getTitle = (item: AdminNavConfigItem): string => {
     const tKey = `admin.dashboard.items.${item.key}`;
     const translated = t ? t(tKey) : "";
-    return (
-      items[item.key] || (translated && translated !== tKey ? translated : "") || FALLBACK_TITLES[item.key] || item.key
-    );
+    const title = items[item.key] || (translated && translated !== tKey ? translated : "") || FALLBACK_TITLES[item.key] || item.key;
+    return item.key === "site_settings" && title === "Site Ayarları" ? FALLBACK_TITLES.site_settings : title;
   };
 
   const mapSubItems = (subItems: AdminNavConfigItem[] | undefined): NavSubItem[] | undefined => {

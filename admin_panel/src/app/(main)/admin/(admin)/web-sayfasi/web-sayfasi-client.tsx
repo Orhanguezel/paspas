@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import {
   Brush, Edit3, ExternalLink, Eye, EyeOff, FileJson2, FileText, FolderOpen, Globe2, Home,
   ImageIcon, Languages, LayoutList, Menu as MenuIcon, Monitor, Newspaper, Palette,
-  Plus, RefreshCcw, Save, Search, ShoppingBag, Trash2, Type,
+  Plus, RefreshCcw, Save, Search, Settings, ShoppingBag, Trash2, Type,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { BASE_URL } from '@/integrations/apiBase';
@@ -39,6 +39,7 @@ import { PageGalleryEditor, ProductFeaturesEditor } from './_components/feature-
 import { PageContentEditor } from './_components/page-content-editor';
 import { HeroBannerForm, NedenPromatsForm } from './_components/web-detail-forms';
 import { parseHeroDetail, parseNedenDetail } from './_lib/promats-detail-html';
+import { WEB_SETTINGS_PATH } from '@/navigation/settings-routes';
 import { sectionPath, type ContentTab } from './_lib/routes';
 
 type ArticleInspection = {
@@ -554,7 +555,8 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
           <h1 className="flex items-center gap-2 text-2xl font-semibold"><Globe2 className="size-6" /> Web Sitesi</h1>
           <p className="text-sm text-muted-foreground">Promats sayfalarını, ürünlerini, blogunu, SEO ve yayın durumlarını yönetin.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild><Link href={WEB_SETTINGS_PATH}><Settings aria-hidden="true" /> Web Ayarları</Link></Button>
           {!['theme', 'files', 'page-content'].includes(tab) && <Button onClick={openCreate}><Plus className="mr-2 size-4" /> Yeni kayıt</Button>}
           <Button variant="outline" onClick={refreshSection} disabled={loading || (tab === 'files' && assets.isFetching)}>
             <RefreshCcw className={`mr-2 size-4 ${loading ? 'animate-spin' : ''}`} /> Yenile

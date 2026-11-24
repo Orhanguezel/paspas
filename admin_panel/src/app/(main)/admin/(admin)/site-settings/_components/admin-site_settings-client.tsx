@@ -10,10 +10,11 @@
 
 import * as React from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import {
-  Bot, Braces, ChevronRight, Cloud, Database, Globe2, ImageIcon, Languages,
+  Activity, ArrowLeft, Bot, Braces, ChevronRight, Cloud, Database, Globe2, ImageIcon, Languages,
   Mail, Palette, RefreshCcw, Search, Settings2, ShieldCheck,
 } from 'lucide-react';
 import { useAdminTranslations } from '@/i18n';
@@ -27,6 +28,11 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import {
+  isWebSetting, PANEL_SETTINGS_TABS, settingDetailPath, WEB_SETTINGS_TABS,
+  type SettingsScope, type SettingsTab,
+} from '@/navigation/settings-routes';
+import { WEB_ADMIN_PATH } from '../../web-sayfasi/_lib/routes';
 
 import {
   Select,
@@ -44,7 +50,7 @@ import { SeoSettingsTab } from '../tabs/seo-settings-tab';
 import { PromatsSeoSettings } from '../tabs/promats-seo-settings';
 import { SmtpSettingsTab } from '../tabs/smtp-settings-tab';
 import { CloudinarySettingsTab } from '../tabs/cloudinary-settings-tab';
-import { BrandMediaTab } from '../tabs/brand-media-tab';
+import { WebSettingsLinks } from '../tabs/web-settings-links';
 import { ApiSettingsTab } from '../tabs/api-settings-tab';
 import { LocalesSettingsTab } from '../tabs/locales-settings-tab';
 import { BrandingSettingsTab } from '../tabs/branding-settings-tab';
@@ -59,21 +65,6 @@ import {
 } from '@/integrations/hooks';
 
 /* ----------------------------- helpers ----------------------------- */
-
-type SettingsTab =
-  | 'list'
-  | 'global_list'
-  | 'general'
-  | 'seo'
-  | 'smtp'
-  | 'cloudinary'
-  | 'brand_media'
-  | 'api'
-  | 'locales'
-  | 'branding'
-  | 'mcp';
-
-const SETTINGS_TABS: SettingsTab[] = ['list', 'global_list', 'general', 'seo', 'smtp', 'cloudinary', 'brand_media', 'api', 'locales', 'branding', 'mcp'];
 
 type LocaleOption = { value: string; label: string; isDefault?: boolean; isActive?: boolean };
 
@@ -142,18 +133,18 @@ function pickInitialLocale(appLocales: any[] | undefined, defaultLocale: any): s
   return firstActive ? String(firstActive) : FALLBACK_LOCALE;
 }
 
-function editHref(key: string, locale: string) {
-  return `/admin/site-settings/${encodeURIComponent(key)}?locale=${encodeURIComponent(locale)}`;
-}
-
 /* ----------------------------- list panels ----------------------------- */
 
 function ListPanel({
   locale,
+  scope,
+  tab,
   search,
   onDeleteRow,
 }: {
-  locale: string; // selected locale OR '*'
+  locale: string;
+  scope: SettingsScope;
+  tab: 'list' | 'global_list';
   search: string;
   onDeleteRow: (row: SiteSetting) => void;
 }) {
@@ -164,8 +155,7 @@ function ListPanel({
       q,
       sort: 'key' as const,
       order: 'asc' as const,
-      limit: 200,
-      offset: 0,
+
     };
   }, [locale, search]);
 
@@ -178,18 +168,23 @@ function ListPanel({
 
   return (
     <SiteSettingsList
-      settings={(listQ.data ?? []) as SiteSetting[]}
+      settings={((listQ.data ?? []) as SiteSetting[]).filter((setting) => {
+        if (isWebSetting(setting.key) !== (scope === 'web')) return false;
+        const recordLocale = setting.key.match(/\.locale\.([^.]*)$/)?.[1] || setting.locale || '*';
+        return recordLocale === locale;
+      })}
       loading={loading}
       selectedLocale={locale}
       onDelete={onDeleteRow}
-      getEditHref={(s) => editHref(String(s.key || ''), locale)}
+      getEditHref={(setting) => settingDetailPath(setting.key, locale, tab)}
     />
   );
 }
 
 /* ----------------------------- main component ----------------------------- */
 
-export default function AdminSiteSettingsClient() {
+export default function AdminSiteSettingsClient({ scope }: { scope: SettingsScope }) {
+  const web = scope === 'web';
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -207,15 +202,17 @@ export default function AdminSiteSettingsClient() {
   );
 
   const requestedTab = searchParams.get('ayar') as SettingsTab | null;
-  const tab: SettingsTab = requestedTab && SETTINGS_TABS.includes(requestedTab) ? requestedTab : 'general';
+  const allowedTabs: readonly SettingsTab[] = web ? WEB_SETTINGS_TABS : PANEL_SETTINGS_TABS;
+  const tab = !web && requestedTab === 'list' ? 'global_list' : requestedTab && allowedTabs.includes(requestedTab) ? requestedTab : 'general';
   const setTab = (nextTab: SettingsTab) => {
     const next = new URLSearchParams(searchParams.toString());
     next.set('ayar', nextTab);
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
   const [search, setSearch] = React.useState('');
-  const [locale, setLocale] = React.useState<string>('');
-  const [localeTouched, setLocaleTouched] = React.useState<boolean>(false);
+  const requestedLocale = searchParams.get('locale');
+  const [locale, setLocale] = React.useState<string>(requestedLocale ?? '');
+  const [localeTouched, setLocaleTouched] = React.useState(Boolean(requestedLocale));
 
   const [deleteSetting, { isLoading: isDeleting }] = useDeleteSiteSettingAdminMutation();
 
@@ -269,43 +266,53 @@ export default function AdminSiteSettingsClient() {
     }
   };
 
-  const localeReady = Boolean(locale && locale.trim());
-  const isGlobalTab = tab === 'global_list' || tab === 'smtp' || tab === 'locales';
-  const menuItems: { value: SettingsTab; label: string; description: string; icon: typeof Settings2 }[] = [
-    { value: 'general', label: t('admin.siteSettings.tabs.general'), description: t('admin.siteSettings.general.title'), icon: Settings2 },
-    { value: 'branding', label: t('admin.siteSettings.tabs.branding'), description: t('admin.siteSettings.branding.title'), icon: ShieldCheck },
-    { value: 'brand_media', label: t('admin.siteSettings.tabs.brandMedia'), description: t('admin.siteSettings.brandMedia.title'), icon: ImageIcon },
+  const webLocaleOptions = [{ value: 'tr', label: 'Türkçe' }, { value: 'en', label: 'İngilizce' }];
+  const selectedLocale = web ? (locale === 'en' ? 'en' : 'tr') : locale;
+  const localeReady = Boolean(selectedLocale.trim());
+  const localizedTab = web ? tab === 'seo' || tab === 'list' : tab === 'branding';
+  const categories: { value: SettingsTab; label: string; description: string; icon: typeof Settings2 }[] = [
+    { value: 'general', label: web ? 'Genel' : 'Firma Bilgileri', description: web ? 'İletişim, sosyal medya ve katalog bağlantıları' : 'Panel ve belgelerde kullanılan firma bilgileri', icon: Settings2 },
+    { value: 'branding', label: 'Panel Markası', description: t('admin.siteSettings.branding.title'), icon: ShieldCheck },
+    { value: 'brand_media', label: 'Web Logosu ve Görseller', description: 'Web sitesi logoları, tarayıcı simgesi ve paylaşım görseli', icon: ImageIcon },
     { value: 'seo', label: t('admin.siteSettings.tabs.seo'), description: 'Arama motoru ve sayfa meta ayarları', icon: Globe2 },
+    { value: 'analytics', label: 'Analitik ve Çerezler', description: 'Ziyaret ölçümü ve web sitesi çerez tercihleri', icon: Activity },
     { value: 'api', label: t('admin.siteSettings.tabs.api'), description: t('admin.siteSettings.api.title'), icon: Braces },
     { value: 'mcp', label: 'ChatGPT / MCP Bağlantıları', description: 'Bağlantılar, erişim yetkileri ve kullanım geçmişi', icon: Bot },
     { value: 'smtp', label: t('admin.siteSettings.tabs.smtp'), description: 'E-posta sunucusu ve gönderim ayarları', icon: Mail },
     { value: 'cloudinary', label: t('admin.siteSettings.tabs.cloudinary'), description: t('admin.siteSettings.cloudinary.title'), icon: Cloud },
     { value: 'locales', label: t('admin.siteSettings.tabs.locales'), description: t('admin.siteSettings.locales.title'), icon: Languages },
-    { value: 'list', label: t('admin.siteSettings.tabs.list'), description: t('admin.siteSettings.management.localeRecords'), icon: Database },
-    { value: 'global_list', label: t('admin.siteSettings.tabs.globalList'), description: t('admin.siteSettings.management.globalRecords'), icon: Palette },
+    { value: 'list', label: 'Dile Özel Kayıtlar', description: t('admin.siteSettings.management.localeRecords'), icon: Database },
+    { value: 'global_list', label: 'Ortak Kayıtlar', description: t('admin.siteSettings.management.globalRecords'), icon: Palette },
   ];
+  const menuItems = categories.filter((item) => allowedTabs.includes(item.value));
   const activeMenu = menuItems.find((item) => item.value === tab) ?? menuItems[0];
 
   return (
     <div className="w-full space-y-6 pb-8">
       <div className="flex flex-col justify-between gap-4 rounded-2xl border bg-gradient-to-br from-card to-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-5 md:flex-row md:items-end">
         <div>
-          <Badge variant="outline" className="mb-3">Sistem Yapılandırması</Badge>
-          <h1 className="text-2xl font-semibold tracking-tight">{t('admin.siteSettings.title')}</h1>
-          <p className="mt-1 max-w-2xl text-muted-foreground text-sm">{t('admin.siteSettings.description')}</p>
+          {web && (
+            <Link href={WEB_ADMIN_PATH} className="mb-2 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+              <ArrowLeft aria-hidden="true" className="size-4" /> Web Sitesi
+            </Link>
+          )}
+          <h1 className="text-2xl font-semibold tracking-tight">{web ? 'Web Ayarları' : t('admin.siteSettings.title')}</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            {web ? 'Promats web sitesinin iletişim, görünüm, SEO ve ölçüm ayarlarını yönetin.' : 'Panel markasını, firma bilgilerini, e-posta ve servis bağlantılarını yönetin.'}
+          </p>
         </div>
-        <div className="flex w-full items-end gap-2 md:w-auto">
-          <div className="min-w-52 flex-1 space-y-1.5">
+        {localizedTab && <div className="flex w-full items-end gap-2 md:w-auto">
+          <div className="min-w-0 flex-1 space-y-1.5 md:min-w-40">
             <Label>{t('admin.siteSettings.filters.language')}</Label>
-            <Select value={localeReady ? locale : ''} onValueChange={(value) => {
+            <Select value={selectedLocale} onValueChange={(value) => {
               setLocaleTouched(true);
               setLocale(value);
-            }} disabled={disabled || isGlobalTab}>
+            }} disabled={disabled && !web}>
               <SelectTrigger><SelectValue placeholder={t('admin.siteSettings.filters.selectLanguage')} /></SelectTrigger>
               <SelectContent>
-                {localeOptions.map((option) => (
+                {(web ? webLocaleOptions : localeOptions).map((option) => (
                   <SelectItem key={option.value} value={option.value}>
-                    {option.label}{option.isDefault ? ' • Varsayılan' : ''}
+                    {option.label}{'isDefault' in option && option.isDefault ? ' • Varsayılan' : ''}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -314,7 +321,7 @@ export default function AdminSiteSettingsClient() {
           <Button variant="outline" size="icon" onClick={() => void onRefresh()} disabled={disabled} title={t('admin.siteSettings.filters.refreshButton')}>
             <RefreshCcw className={cn('size-4', headerLoading && 'animate-spin')} />
           </Button>
-        </div>
+        </div>}
       </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
@@ -328,7 +335,7 @@ export default function AdminSiteSettingsClient() {
               {menuItems.map((item) => {
                 const active = item.value === tab;
                 return (
-                  <button key={item.value} type="button" onClick={() => setTab(item.value)}
+                  <button key={item.value} type="button" onClick={() => setTab(item.value)} aria-current={active ? 'page' : undefined}
                     className={cn(
                       'flex w-full items-center gap-3 rounded-lg border border-transparent px-3 py-3 text-left transition-colors',
                       active ? 'border-primary/[var(--panel-appearance-color-opacity-dc934fe30)] bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -343,9 +350,6 @@ export default function AdminSiteSettingsClient() {
               })}
             </CardContent>
           </Card>
-          <div className="mt-3 rounded-xl border border-dashed bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-4 text-muted-foreground text-xs">
-            Global ayarlar bütün dillerde ortaktır. Diğer kategoriler üstte seçilen dile göre düzenlenir.
-          </div>
         </aside>
 
         <Card className="min-w-0 overflow-hidden">
@@ -359,13 +363,13 @@ export default function AdminSiteSettingsClient() {
                 <CardDescription className="mt-1">{activeMenu.description}</CardDescription>
               </div>
               <div className="flex gap-2">
-                {isGlobalTab ? <Badge>Global</Badge> : <Badge variant="outline">{locale.toUpperCase()}</Badge>}
+                {localizedTab && <Badge variant="outline">{selectedLocale.toUpperCase()}</Badge>}
                 {disabled && <Badge variant="secondary">{t('admin.siteSettings.messages.loading')}</Badge>}
               </div>
             </div>
           </CardHeader>
           <CardContent className="p-4 md:p-6">
-            {!localeReady ? (
+            {localizedTab && !localeReady ? (
               <div className="rounded-lg border border-dashed p-8 text-center text-muted-foreground text-sm">
                 {t('admin.siteSettings.management.loadingMeta')}
               </div>
@@ -381,21 +385,21 @@ export default function AdminSiteSettingsClient() {
                     <Button variant="outline" onClick={() => setSearch('')}>{t('admin.siteSettings.filters.resetButton')}</Button>
                   </div>
                 )}
-                {tab === 'list' && <ListPanel locale={locale} search={search} onDeleteRow={handleDeleteRow} />}
-                {tab === 'global_list' && <ListPanel locale="*" search={search} onDeleteRow={handleDeleteRow} />}
-                {tab === 'general' && <GeneralSettingsTab locale={locale} />}
+                {tab === 'list' && <ListPanel scope={scope} tab={tab} locale={selectedLocale} search={search} onDeleteRow={handleDeleteRow} />}
+                {tab === 'global_list' && <ListPanel scope={scope} tab={tab} locale="*" search={search} onDeleteRow={handleDeleteRow} />}
+                {tab === 'general' && (web ? <WebSettingsLinks tab="general" /> : <GeneralSettingsTab locale={locale || initialLocale} />)}
                 {tab === 'seo' && (
                   <div className="space-y-6">
-                    <PromatsSeoSettings locale={locale} />
+                    <PromatsSeoSettings key={selectedLocale} locale={selectedLocale} />
                     <details className="rounded-lg border">
                       <summary className="cursor-pointer px-4 py-3 font-medium text-sm">Gelişmiş / eski SEO kayıtları</summary>
-                      <div className="border-t p-4"><SeoSettingsTab locale={locale} /></div>
+                      <div className="border-t p-4"><SeoSettingsTab locale={selectedLocale} /></div>
                     </details>
                   </div>
                 )}
                 {tab === 'smtp' && <SmtpSettingsTab locale={locale} />}
                 {tab === 'cloudinary' && <CloudinarySettingsTab locale={locale} />}
-                {tab === 'brand_media' && <BrandMediaTab locale={locale} />}
+                {(tab === 'brand_media' || tab === 'analytics') && <WebSettingsLinks tab={tab} />}
                 {tab === 'api' && <ApiSettingsTab locale={locale} />}
                 {tab === 'mcp' && <PromatsMcpClient />}
                 {tab === 'locales' && <LocalesSettingsTab />}

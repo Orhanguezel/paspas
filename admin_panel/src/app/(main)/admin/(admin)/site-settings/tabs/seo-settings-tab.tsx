@@ -15,6 +15,7 @@
 //   bu tab üzerinden de AdminImageUploadField ile yönetilebilir.
 // =============================================================
 
+import { settingDetailPath } from '@/navigation/settings-routes';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -146,9 +147,7 @@ function isPrimaryKey(k: string) {
 }
 
 function getEditHref(key: string, targetLocale: string) {
-  return `/admin/site-settings/${encodeURIComponent(key)}?locale=${encodeURIComponent(
-    targetLocale,
-  )}`;
+  return settingDetailPath(key, targetLocale, 'seo');
 }
 
 /* ----- media helpers (OG default image) ----- */

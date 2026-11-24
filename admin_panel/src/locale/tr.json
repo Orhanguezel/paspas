@@ -40,7 +40,7 @@
         "kullanicilar": "Kullanıcılar",
         "giris_ayarlari": "Giriş Ayarları",
         "storage": "Medyalar",
-        "site_settings": "Site Ayarları",
+        "site_settings": "Panel Ayarları",
         "db_admin": "Veritabanı",
         "hafta_sonu_planlari": "Takvim İstisnaları",
         "sevkiyat": "Sevkiyat",
@@ -957,7 +957,7 @@
         "sliders": "Slider",
         "footer_sections": "Footer",
         "custom_pages": "Özel Sayfalar",
-        "site_settings": "Site Ayarları",
+        "site_settings": "Panel Ayarları",
         "integration_settings": "API Entegrasyonları",
         "theme_management": "Tema Kontrolü",
         "email_templates": "E-posta Şablonları",
@@ -992,7 +992,7 @@
         "audit_logs": "İşlem Geçmişi",
         "giris_ayarlari": "Giriş Ayarları",
         "storage": "Medyalar",
-        "site_settings": "Site Ayarları",
+        "site_settings": "Panel Ayarları",
         "db_admin": "Veritabanı",
         "categories": "Kategoriler",
         "subcategories": "Alt Kategoriler",
@@ -2793,7 +2793,7 @@
       }
     },
     "siteSettings": {
-      "title": "Site Ayarları",
+      "title": "Panel Ayarları",
       "description": "Key-value ayarlarını yönetin. Liste sekmeleri arama ile filtrelenebilir.",
       "tabs": {
         "general": "Genel",

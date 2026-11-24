@@ -14,7 +14,6 @@ export const WEB_SECTIONS = {
 
 type WebSection = keyof typeof WEB_SECTIONS;
 export type ContentTab = typeof WEB_SECTIONS[WebSection];
-export const WEB_SETTINGS_PATH = '/admin/sistem?tab=site-ayarlari';
 
 export function contentTab(section: string): ContentTab | undefined {
   return Object.hasOwn(WEB_SECTIONS, section) ? WEB_SECTIONS[section as WebSection] : undefined;
