@@ -5809,6 +5809,8 @@
           "singular": "Kalıp",
           "newItem": "Yeni Kalıp",
           "editItem": "Kalıbı Düzenle",
+          "searchPlaceholder": "Kalıp kodu veya adı ara…",
+          "refresh": "Yenile",
           "notFound": "Kalıp bulunamadı",
           "deleteTitle": "Kalıbı sil?",
           "columns": {
@@ -5825,11 +5827,12 @@
             "aciklama": "Açıklama"
           },
           "matrix": {
-            "title": "Kalıp-Makine Uygunluk Matrisi",
-            "description": "Her kalıbın hangi makinelerde çalışabileceğini buradan yönetin.",
+            "title": "Uyumlu Makineler",
+            "description": "Bu kalıpla çalışabilen makineleri seçin.",
             "kalip": "Kalıp",
             "saved": "Uyumluluk kaydedildi",
-            "selectPrompt": "Uyumluluklarını düzenlemek için soldan bir kalıp seçin.",
+            "loadFailed": "Makine listesi yüklenemedi.",
+            "noMachines": "Aktif makine bulunamadı.",
             "machineCount": "uyumlu makine",
             "machine24h": "24 saat çalışır",
             "machineShift": "Normal mesai"

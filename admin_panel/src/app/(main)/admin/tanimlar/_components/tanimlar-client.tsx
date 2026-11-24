@@ -5,11 +5,11 @@
 // Paspas ERP — Tanımlar yönetim sayfası (Kalıplar + Tatiller + Vardiyalar + Duruş Nedenleri)
 // =============================================================
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { useSearchParams } from "next/navigation";
 
-import { Eye, Pencil, Plus, RefreshCcw, Save, Trash2 } from "lucide-react";
+import { ChevronRight, Eye, Pencil, Plus, RefreshCcw, Save, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -25,7 +25,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,7 +40,6 @@ import {
 import {
   useDeleteDurusNedeniAdminMutation,
   useDeleteHaftaSonuPlanAdminMutation,
-  useDeleteKalipAdminMutation,
   useDeleteTatilAdminMutation,
   useDeleteVardiyaAdminMutation,
   useListDurusNedenleriAdminQuery,
@@ -49,13 +47,11 @@ import {
   useListKaliplarAdminQuery,
   useListTatillerAdminQuery,
   useListVardiyalarAdminQuery,
-  useSetUyumluMakinelerAdminMutation,
 } from "@/integrations/endpoints/admin/erp/tanimlar_admin.endpoints";
 import {
   DURUS_KATEGORI_LABELS,
   type DurusNedeniDto,
   type HaftaSonuPlanDto,
-  type KalipDto,
   type TatilDto,
   type VardiyaDto,
 } from "@/integrations/shared/erp/tanimlar.types";
@@ -66,6 +62,7 @@ import DurusNedeniForm from "./durus-nedeni-form";
 import {CalendarExceptions} from "../../makineler/_components/machine-calendar";
 import HaftaSonuPlanForm from "./hafta-sonu-plan-form";
 import KalipForm from "./kalip-form";
+import KalipDetaySheet from "./kalip-detay-sheet";
 import KategorilerTab from "./kategoriler-tab";
 import TatilForm from "./tatil-form";
 import VardiyaForm from "./vardiya-form";
@@ -126,8 +123,9 @@ export default function TanimlarClient() {
   const isBirimler       = activeTab === "birimler";
 
   const [kalipFormOpen, setKalipFormOpen] = useState(false);
-  const [editingKalip, setEditingKalip] = useState<KalipDto | null>(null);
-  const [deleteKalip, setDeleteKalip] = useState<KalipDto | null>(null);
+  const [kalipDetailOpen, setKalipDetailOpen] = useState(false);
+  const kalipTrigger = useRef<HTMLButtonElement | null>(null);
+  const kalipSearchInput = useRef<HTMLInputElement>(null);
   const [selectedKalipId, setSelectedKalipId] = useState<string | null>(null);
   const [kalipSearch, setKalipSearch] = useState("");
 
@@ -152,15 +150,13 @@ export default function TanimlarClient() {
   const [editingKapaliAralik, setEditingKapaliAralik] = useState<MakineKapaliAralikDto | null>(null);
   const [deleteKapaliAralik, setDeleteKapaliAralik] = useState<MakineKapaliAralikDto | null>(null);
 
-  const { data: kaliplar, isLoading: kalipLoading, refetch: refetchKalip } = useListKaliplarAdminQuery({});
-  const { data: makineData, isLoading: makineLoading } = useListMakinelerAdminQuery({});
+  const { data: kaliplar, isLoading: kalipLoading, isError: kalipError, isFetching: kalipFetching, refetch: refetchKalip } = useListKaliplarAdminQuery({});
+  const { data: makineData, isLoading: makineLoading, isError: makineError, refetch: refetchMakineler } = useListMakinelerAdminQuery({});
   const { data: tatiller, isLoading: tatilLoading, refetch: refetchTatil } = useListTatillerAdminQuery();
   const { data: vardiyalar, isLoading: vardiyaLoading, refetch: refetchVardiya } = useListVardiyalarAdminQuery();
   const { data: durusNedenleri, isLoading: durusLoading, refetch: refetchDurus } = useListDurusNedenleriAdminQuery();
   const { data: haftaSonuPlanlari, isLoading: haftaSonuLoading, refetch: refetchHaftaSonu } = useListHaftaSonuPlanlariAdminQuery();
   const { data: kapaliAraliklar, isLoading: kapaliAralikLoading, refetch: refetchKapaliAralik } = useListMakineKapaliAraliklarAdminQuery();
-  const [doDeleteKalip, deleteKalipState] = useDeleteKalipAdminMutation();
-  const [setUyumluMakineler, setUyumluMakinelerState] = useSetUyumluMakinelerAdminMutation();
   const [doDeleteTatil, deleteTatilState] = useDeleteTatilAdminMutation();
   const [doDeleteVardiya, deleteVardiyaState] = useDeleteVardiyaAdminMutation();
   const [doDeleteDurus, deleteDurusState] = useDeleteDurusNedeniAdminMutation();
@@ -168,43 +164,18 @@ export default function TanimlarClient() {
   const [createKapaliAralik, createKapaliAralikState] = useCreateMakineKapaliAralikAdminMutation();
   const [updateKapaliAralik, updateKapaliAralikState] = useUpdateMakineKapaliAralikAdminMutation();
   const [doDeleteKapaliAralik, deleteKapaliAralikState] = useDeleteMakineKapaliAralikAdminMutation();
-  const [matrixState, setMatrixState] = useState<Record<string, string[]>>({});
-  const [dirtyKalipIds, setDirtyKalipIds] = useState<string[]>([]);
-
   const makineler = useMemo(() => (makineData?.items ?? []).filter((makine) => makine.isActive), [makineData?.items]);
-
-  useEffect(() => {
-    if (!makineData?.items?.length) return;
-    const next: Record<string, string[]> = {};
-    for (const makine of makineData.items) {
-      for (const kalipId of makine.kalipIds) {
-        next[kalipId] = [...(next[kalipId] ?? []), makine.id];
+  const compatibleMachineIds = useMemo(() => {
+    const byKalip = new Map<string, string[]>();
+    for (const machine of makineData?.items ?? []) {
+      for (const kalipId of machine.kalipIds) {
+        const ids = byKalip.get(kalipId);
+        if (ids) ids.push(machine.id);
+        else byKalip.set(kalipId, [machine.id]);
       }
     }
-    setMatrixState(next);
+    return byKalip;
   }, [makineData?.items]);
-
-  useEffect(() => {
-    if (!kaliplar?.items?.length) {
-      setSelectedKalipId(null);
-      return;
-    }
-    if (!selectedKalipId || !kaliplar.items.some((kalip) => kalip.id === selectedKalipId)) {
-      setSelectedKalipId(kaliplar.items[0]?.id ?? null);
-    }
-  }, [kaliplar?.items, selectedKalipId]);
-
-  async function confirmDeleteKalip() {
-    if (!deleteKalip) return;
-    try {
-      await doDeleteKalip(deleteKalip.id).unwrap();
-      toast.success(t("admin.erp.common.deleted"));
-    } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err) ?? t("admin.erp.common.deleteFailed"));
-    } finally {
-      setDeleteKalip(null);
-    }
-  }
 
   async function confirmDeleteTatil() {
     if (!deleteTatil) return;
@@ -310,32 +281,13 @@ export default function TanimlarClient() {
     }
   }
 
-  function toggleUyumluluk(kalipId: string, makineId: string, checked: boolean) {
-    setMatrixState((prev) => {
-      const current = prev[kalipId] ?? [];
-      const next = checked ? Array.from(new Set([...current, makineId])) : current.filter((id) => id !== makineId);
-      return { ...prev, [kalipId]: next };
-    });
-    setDirtyKalipIds((prev) => (prev.includes(kalipId) ? prev : [...prev, kalipId]));
-  }
-
-  async function kaydetUyumluluk(kalipId: string) {
-    try {
-      await setUyumluMakineler({
-        kalipId,
-        body: { makineIds: matrixState[kalipId] ?? [] },
-      }).unwrap();
-      setDirtyKalipIds((prev) => prev.filter((id) => id !== kalipId));
-      toast.success(t("admin.erp.tanimlar.kaliplar.matrix.saved"));
-    } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err) ?? t("admin.erp.common.operationFailed2"));
-    }
-  }
-
-  const selectedKalip = useMemo(
-    () => kaliplar?.items.find((kalip) => kalip.id === selectedKalipId) ?? null,
-    [kaliplar?.items, selectedKalipId],
+  const selectedKalip = kaliplar?.items.find((kalip) => kalip.id === selectedKalipId);
+  const kalipQuery = kalipSearch.trim().toLocaleLowerCase("tr");
+  const visibleKaliplar = (kaliplar?.items ?? []).filter((kalip) =>
+    [kalip.kod, kalip.ad].some((value) => value.toLocaleLowerCase("tr").includes(kalipQuery)),
   );
+  const returnToKalipList = () =>
+    kalipTrigger.current?.isConnected ? kalipTrigger.current : kalipSearchInput.current;
 
   return (
     <div className="space-y-4">
@@ -378,198 +330,97 @@ export default function TanimlarClient() {
 
       {isKaliplar ? (
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
-              {kaliplar?.total ?? 0} {t("admin.erp.tanimlar.kaliplar.count")}
-            </p>
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => refetchKalip()}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="relative w-full sm:max-w-sm">
+              <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                ref={kalipSearchInput}
+                type="search"
+                aria-label={t("admin.erp.tanimlar.kaliplar.searchPlaceholder")}
+                placeholder={t("admin.erp.tanimlar.kaliplar.searchPlaceholder")}
+                value={kalipSearch}
+                onChange={(event) => setKalipSearch(event.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              <span className="mr-1 text-sm text-muted-foreground" aria-live="polite">
+                {t("admin.erp.tanimlar.kaliplar.count", { count: kalipQuery ? visibleKaliplar.length : kaliplar?.total ?? 0 })}
+              </span>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label={t("admin.erp.tanimlar.kaliplar.refresh")}
+                disabled={kalipFetching}
+                onClick={() => void refetchKalip()}
+              >
                 <RefreshCcw className="size-4" />
               </Button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setEditingKalip(null);
-                  setKalipFormOpen(true);
-                }}
-              >
-                <Plus className="mr-1 size-4" /> {t("admin.erp.tanimlar.kaliplar.newItem")}
+              <Button onClick={(event) => {
+                kalipTrigger.current = event.currentTarget;
+                setKalipFormOpen(true);
+              }}>
+                <Plus className="size-4" /> {t("admin.erp.tanimlar.kaliplar.newItem")}
               </Button>
             </div>
           </div>
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
-            <Card className="overflow-hidden">
-              <CardHeader className="border-b">
-                <CardTitle>{t("admin.erp.tanimlar.tabs.kaliplar")}</CardTitle>
-                <CardDescription>{t("admin.erp.tanimlar.kaliplar.pageDescription")}</CardDescription>
-                <Input
-                  placeholder={t("admin.erp.tanimlar.kaliplar.searchPlaceholder")}
-                  value={kalipSearch}
-                  onChange={(e) => setKalipSearch(e.target.value)}
-                  className="mt-2 h-8"
-                />
-              </CardHeader>
-              <CardContent className="p-4">
-                {kalipLoading ? (
-                  <div className="grid gap-3 md:grid-cols-2">
-                    {["k1", "k2", "k3", "k4"].map((key) => (
-                      <div key={key} className="rounded-lg border p-4">
-                        <Skeleton className="mb-2 h-4 w-24" />
-                        <Skeleton className="mb-3 h-5 w-40" />
-                        <Skeleton className="h-4 w-full" />
-                      </div>
-                    ))}
-                  </div>
-                ) : !kaliplar?.items.length ? (
-                  <div className="py-8 text-center text-sm text-muted-foreground">
-                    {t("admin.erp.tanimlar.kaliplar.notFound")}
-                  </div>
-                ) : (
-                  <div className="grid gap-3 md:grid-cols-2">
-                    {kaliplar.items.filter((k) => {
-                      if (!kalipSearch.trim()) return true;
-                      const q = kalipSearch.toLowerCase();
-                      return k.kod.toLowerCase().includes(q) || k.ad.toLowerCase().includes(q);
-                    }).map((kalip) => {
-                      const isSelected = kalip.id === selectedKalipId;
-                      const uyumluSayisi = matrixState[kalip.id]?.length ?? 0;
-                      return (
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          key={kalip.id}
-                          onClick={() => setSelectedKalipId(kalip.id)}
-                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedKalipId(kalip.id); } }}
-                          className={`cursor-pointer rounded-xl border p-4 text-left transition ${
-                            isSelected
-                              ? "border-primary bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)] shadow-sm"
-                              : "border-border hover:border-primary/[var(--panel-appearance-color-opacity-b322f5a71)] hover:bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]"
-                          }`}
-                        >
-                          <div className="mb-3 flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <div className="font-mono text-xs text-muted-foreground">{kalip.kod}</div>
-                              <div className="truncate font-medium text-sm">{kalip.ad}</div>
-                            </div>
-                            {kalip.isActive ? (
-                              <Badge variant="default">{t("admin.erp.common.active")}</Badge>
-                            ) : (
-                              <Badge variant="secondary">{t("admin.erp.common.inactive")}</Badge>
-                            )}
-                          </div>
-                          <p className="mb-4 line-clamp-2 min-h-10 text-sm text-muted-foreground">
-                            {kalip.aciklama ?? "—"}
-                          </p>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs text-muted-foreground">
-                              {uyumluSayisi} {t("admin.erp.tanimlar.kaliplar.matrix.machineCount")}
-                            </span>
-                            <div className="flex gap-1">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setEditingKalip(kalip);
-                                  setKalipFormOpen(true);
-                                }}
-                              >
-                                <Pencil className="size-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="text-destructive hover:text-destructive"
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  setDeleteKalip(kalip);
-                                }}
-                              >
-                                <Trash2 className="size-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card className="overflow-hidden">
-              <CardHeader className="border-b">
-                <CardTitle>{t("admin.erp.tanimlar.kaliplar.matrix.title")}</CardTitle>
-                <CardDescription>{t("admin.erp.tanimlar.kaliplar.matrix.description")}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4 p-4">
-                {!selectedKalip ? (
-                  <div className="py-10 text-center text-sm text-muted-foreground">
-                    {t("admin.erp.tanimlar.kaliplar.matrix.selectPrompt")}
-                  </div>
-                ) : (
-                  <>
-                    <div className="rounded-xl border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-4">
-                      <div className="font-mono text-xs text-muted-foreground">{selectedKalip.kod}</div>
-                      <div className="mt-1 font-medium">{selectedKalip.ad}</div>
-                      <p className="mt-2 text-sm text-muted-foreground">{selectedKalip.aciklama ?? "—"}</p>
-                    </div>
-
-                    {makineLoading ? (
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {["m1", "m2", "m3", "m4"].map((key) => (
-                          <div key={key} className="rounded-lg border p-4">
-                            <Skeleton className="mb-2 h-4 w-20" />
-                            <Skeleton className="h-4 w-32" />
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {makineler.map((makine) => (
-                          <label
-                            key={makine.id}
-                            className="flex items-start gap-3 rounded-xl border p-4 transition hover:border-primary/[var(--panel-appearance-color-opacity-b322f5a71)] hover:bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)]"
-                          >
-                            <Checkbox
-                              checked={(matrixState[selectedKalip.id] ?? []).includes(makine.id)}
-                              onCheckedChange={(checked) =>
-                                toggleUyumluluk(selectedKalip.id, makine.id, checked === true)
-                              }
-                            />
-                            <div className="min-w-0">
-                              <div className="font-mono text-sm font-medium">{makine.kod}</div>
-                              <div className="mt-1 text-xs text-muted-foreground">
-                                {makine.calisir24Saat
-                                  ? t("admin.erp.tanimlar.kaliplar.matrix.machine24h")
-                                  : t("admin.erp.tanimlar.kaliplar.matrix.machineShift")}
-                              </div>
-                            </div>
-                          </label>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between rounded-xl border bg-background p-3">
-                      <span className="text-sm text-muted-foreground">
-                        {(matrixState[selectedKalip.id] ?? []).length} {t("admin.erp.tanimlar.kaliplar.matrix.machineCount")}
+          {kalipLoading ? (
+            <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+              {["k1", "k2", "k3", "k4"].map((key) => <Skeleton key={key} className="h-24 rounded-xl" />)}
+            </div>
+          ) : visibleKaliplar.length === 0 ? (
+            <p className="rounded-xl border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
+              {t(kalipError ? "admin.erp.common.operationFailed2" : "admin.erp.tanimlar.kaliplar.notFound")}
+            </p>
+          ) : (
+            <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+              {visibleKaliplar.map((kalip) => (
+                <li key={kalip.id} className="min-w-0">
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    className="group flex h-full w-full min-w-0 items-center gap-3 rounded-xl border bg-card px-4 py-3 text-left text-card-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+                    onClick={(event) => {
+                      kalipTrigger.current = event.currentTarget;
+                      setSelectedKalipId(kalip.id);
+                      setKalipDetailOpen(true);
+                    }}
+                  >
+                    <span className="min-w-0 flex-1 space-y-1">
+                      <span className="block break-words font-medium">{kalip.ad}</span>
+                      <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <span className="font-mono">{kalip.kod}</span>
+                        {makineData && (
+                          <span>
+                            {compatibleMachineIds.get(kalip.id)?.length ?? 0} {t("admin.erp.tanimlar.kaliplar.matrix.machineCount")}
+                          </span>
+                        )}
                       </span>
-                      <Button
-                        size="sm"
-                        disabled={!dirtyKalipIds.includes(selectedKalip.id) || setUyumluMakinelerState.isLoading}
-                        onClick={() => kaydetUyumluluk(selectedKalip.id)}
-                      >
-                        <Save className="mr-1 size-4" />
-                        {t("admin.common.save")}
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+                    </span>
+                    <Badge variant={kalip.isActive ? "default" : "secondary"}>
+                      {t(kalip.isActive ? "admin.erp.common.active" : "admin.erp.common.inactive")}
+                    </Badge>
+                    <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <KalipForm open={kalipFormOpen} onClose={() => setKalipFormOpen(false)} returnFocus={returnToKalipList} />
+          {selectedKalip && (
+            <KalipDetaySheet
+              key={selectedKalip.id}
+              open={kalipDetailOpen}
+              onClose={() => setKalipDetailOpen(false)}
+              returnFocus={returnToKalipList}
+              kalip={selectedKalip}
+              makineler={makineler}
+              machineIds={compatibleMachineIds.get(selectedKalip.id) ?? []}
+              machineLoading={makineLoading}
+              machineError={makineError}
+              onRefreshMachines={refetchMakineler}
+            />
+          )}
         </div>
       ) : isTatiller ? (
         <div className="space-y-3">
@@ -975,7 +826,6 @@ export default function TanimlarClient() {
         </div>
       )}
 
-      <KalipForm open={kalipFormOpen} onClose={() => setKalipFormOpen(false)} kalip={editingKalip} />
       <TatilForm open={tatilFormOpen} onClose={() => setTatilFormOpen(false)} tatil={editingTatil} />
       <VardiyaForm open={vardiyaFormOpen} onClose={() => setVardiyaFormOpen(false)} vardiya={editingVardiya} />
       <DurusNedeniForm open={durusFormOpen} onClose={() => setDurusFormOpen(false)} durusNedeni={editingDurus} />
@@ -1013,27 +863,6 @@ export default function TanimlarClient() {
         </DialogContent>
       </Dialog>
 
-      {/* Kalip sil */}
-      <AlertDialog open={!!deleteKalip} onOpenChange={(v) => !v && setDeleteKalip(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("admin.erp.tanimlar.kaliplar.deleteTitle")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              <strong>{deleteKalip?.ad}</strong> {t("admin.erp.common.deleteDescription")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("admin.common.cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDeleteKalip}
-              disabled={deleteKalipState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
-            >
-              {deleteKalipState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
 
       {/* Tatil sil */}
       <AlertDialog open={!!deleteTatil} onOpenChange={(v) => !v && setDeleteTatil(null)}>
