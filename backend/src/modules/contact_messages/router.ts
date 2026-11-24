@@ -69,7 +69,7 @@ export async function registerContactMessagesPublic(app: FastifyInstance) {
       throw error;
     }
     const [[created]] = await app.mysql.query<any[]>('SELECT * FROM contact_messages WHERE id=?', [id]);
-    if (req.routeOptions.url.endsWith('/web/promats/contact')) {
+    if (req.routeOptions.url?.endsWith('/web/promats/contact')) {
       const { ad, telefon, eposta, mesaj } = parsed.data;
       const summary = [ad, telefon, eposta].filter(Boolean).join(' · ') + (mesaj ? '\n' + mesaj : '');
       await Promise.allSettled([
