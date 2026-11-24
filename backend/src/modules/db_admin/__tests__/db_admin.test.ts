@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
-import { listAutomaticDbBackups } from "../automatic-backups";
+import { listAutomaticDbBackups, listLegacyDbSnapshots } from "../automatic-backups";
 
 import { tmpFilePath, rmSafe, gunzipIfNeeded } from "../helpers";
 
@@ -85,6 +85,27 @@ describe("automatic backup inventory", () => {
       expect(records[0]?.sizeBytes).toBeGreaterThan(0);
     } finally {
       rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+
+describe("legacy backup inventory", () => {
+  it("shows existing SQL files and ignores missing files or unsafe names", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "paspas-legacy-backups-test-"));
+    try {
+      const id = "784b7813c1855e9a";
+      const filename = `snapshot_20260515_1214_${id}.sql`;
+      const created_at = "2026-05-15T12:14:29.698Z";
+      writeFileSync(join(directory, filename), "SELECT 1;");
+      writeFileSync(join(directory, "index.json"), JSON.stringify([
+        { id, filename, created_at, note: "not part of the response" },
+        { id: "f598a272f936a521", filename: "snapshot_20260322_1020_f598a272f936a521.sql", created_at },
+        { id, filename: "../" + filename, created_at },
+      ]));
+      expect(await listLegacyDbSnapshots(directory)).toEqual([{ id, createdAt: created_at, sizeBytes: 9 }]);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
     }
   });
 });

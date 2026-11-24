@@ -87,3 +87,38 @@ export async function listAutomaticDbBackups(root = process.env.PASPAS_BACKUP_RO
 
   return result;
 }
+
+const legacySnapshotSchema = z.object({
+  id: z.string().regex(/^[a-f0-9]{16}$/),
+  filename: z.string().regex(/^snapshot_\d{8}_\d{4}_[a-f0-9]{16}\.sql$/),
+  created_at: z.string().datetime(),
+});
+
+export async function listLegacyDbSnapshots(directory = '/var/www/paspas/backend/uploads/db_snapshots') {
+  const raw = await readMetadata(join(directory, 'index.json')).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return '[]';
+    throw error;
+  });
+  const index: unknown = JSON.parse(raw);
+  if (!Array.isArray(index)) throw new Error('legacy_snapshot_index_invalid');
+
+  const records: { id: string; createdAt: string; sizeBytes: number }[] = [];
+  for (const entry of index) {
+    const parsed = legacySnapshotSchema.safeParse(entry);
+    if (!parsed.success) continue;
+    const { id, filename, created_at: createdAt } = parsed.data;
+    if (!filename.endsWith(`_${id}.sql`)) continue;
+    try {
+      const file = await open(join(directory, filename), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+      try {
+        const stat = await file.stat();
+        if (stat.isFile() && stat.size > 0) records.push({ id, createdAt, sizeBytes: stat.size });
+      } finally {
+        await file.close();
+      }
+    } catch (error) {
+      if (!['ENOENT', 'ELOOP'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error;
+    }
+  }
+  return records.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}

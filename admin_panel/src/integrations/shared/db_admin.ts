@@ -55,6 +55,8 @@ export type AutomaticDbBackup = {
   integrity: 'verified' | 'invalid';
 };
 
+export type LegacyDbBackup = Pick<AutomaticDbBackup, 'id' | 'createdAt'> & { sizeBytes: number };
+
 /* -------- Snapshot Types -------- */
 export type DbSnapshot = {
   id: string;

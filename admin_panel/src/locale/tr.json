@@ -249,7 +249,11 @@
         "empty": "Sunucuda tamamlanmış otomatik yedek bulunamadı.",
         "sqlSize": "SQL arşivi · {size}",
         "verified": "Dosya doğrulandı",
-        "invalid": "Dosya doğrulanamadı"
+        "invalid": "Dosya doğrulanamadı",
+        "legacyTitle": "Önceki Panel Yedekleri",
+        "legacyDescription": "Eski panelden alınan SQL arşivleri.",
+        "legacyError": "Önceki panel yedekleri okunamadı.",
+        "legacyPresent": "Dosya mevcut"
       },
       "info": {
         "title": "Veritabanı Bilgisi",

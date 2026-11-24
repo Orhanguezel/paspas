@@ -6,7 +6,7 @@ import { useAdminT } from '@/app/(main)/admin/_components/common/useAdminT';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useListAutomaticDbBackupsQuery } from '@/integrations/hooks';
+import { useListAutomaticDbBackupsQuery, useListLegacyDbBackupsQuery } from '@/integrations/hooks';
 
 import { formatDate, formatSize } from '../shared/format';
 
@@ -17,6 +17,8 @@ export function AutomaticBackupsCard({ adminSkip }: { adminSkip: boolean }) {
     refetchOnMountOrArgChange: true,
   });
 
+  const legacy = useListLegacyDbBackupsQuery(undefined, { skip: adminSkip });
+
   return (
     <Card>
       <CardHeader className="flex flex-wrap items-start justify-between gap-3 sm:flex-row">
@@ -24,7 +26,7 @@ export function AutomaticBackupsCard({ adminSkip }: { adminSkip: boolean }) {
           <CardTitle className="text-base">{t('title')}</CardTitle>
           <CardDescription>{t('description')}</CardDescription>
         </div>
-        <Button size="sm" variant="outline" disabled={adminSkip || isFetching} onClick={() => void refetch()}>
+        <Button size="sm" variant="outline" disabled={adminSkip || isFetching || legacy.isFetching} onClick={() => { void refetch(); void legacy.refetch(); }}>
           <RefreshCcw className="size-4" /> {t('refresh')}
         </Button>
       </CardHeader>
@@ -55,6 +57,27 @@ export function AutomaticBackupsCard({ adminSkip }: { adminSkip: boolean }) {
               </li>
             ))}
           </ul>
+        )}
+        {(legacy.isError || Boolean(legacy.data?.length)) && (
+          <details className="mt-4 rounded-xl border px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium">
+              {t('legacyTitle')}{legacy.data && ` · ${legacy.data.length}`}
+            </summary>
+            <p className="mt-2 text-xs text-muted-foreground">{t('legacyDescription')}</p>
+            {legacy.isError ? (
+              <p role="alert" className="mt-2 text-sm text-destructive">{t('legacyError')}</p>
+            ) : (
+              <ul className="mt-2 divide-y">
+                {legacy.data?.map((backup) => (
+                  <li key={backup.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                    <span>{formatDate(backup.createdAt)}</span>
+                    <span className="text-muted-foreground">{t('sqlSize', { size: formatSize(backup.sizeBytes) })}</span>
+                    <Badge variant="secondary">{t('legacyPresent')}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
         )}
       </CardContent>
     </Card>
