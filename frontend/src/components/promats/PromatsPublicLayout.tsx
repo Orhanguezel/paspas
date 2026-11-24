@@ -20,7 +20,7 @@ const MENU_POSITION = { header: 1, footer: 2 } as const;
 const SHELL_SETTING_KEYS = [
   'Yükleniyor', 'Bizi Takip Edin', 'E-Katalog', 'Görüntüle', 'Online incele',
   'PDF İndir', 'Kataloğu indir', 'Aranacak kelimeyi yazınız', 'Katalog Görüntüle',
-  'Promats A.Ş Tüm Hakları Saklıdır.',
+  'Promats A.Ş Tüm Hakları Saklıdır.', 'header_icon_menu', 'header_icon_search',
 ] as const;
 
 export default async function PromatsPublicLayout({ children, locale, title }: Props) {
