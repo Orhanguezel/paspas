@@ -1,15 +1,5 @@
 'use client';
 
-// =============================================================
-// FILE: src/app/(main)/admin/(admin)/storage/_components/admin-storage-client.tsx
-// FINAL — Admin Storage List (App Router + shadcn)
-// - Modern UI with shadcn/ui components
-// - File management system
-// - Image previews
-// - Bucket & folder filters
-// - Bulk operations
-// =============================================================
-
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -20,8 +10,8 @@ import {
   Trash2,
   Pencil,
   Loader2,
-  Image as ImageIcon,
-  File,
+  LayoutGrid,
+  List,
   Folder,
   Download,
   CheckSquare,
@@ -34,7 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 
 import {
   Select,
@@ -73,6 +63,14 @@ import {
 } from '@/integrations/hooks';
 import { useAdminT } from '@/app/(main)/admin/_components/common/useAdminT';
 
+import { Sheet, SheetBody, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { storageFileUrl, StorageFilePreview, StorageThumbnail } from './storage-preview';
+
+const PAGE_SIZE = 30;
+const EMPTY_ASSETS: StorageAsset[] = [];
+type ViewMode = 'list' | 'grid';
+
 type Filters = {
   search: string;
   bucket: string;
@@ -105,25 +103,6 @@ function fmtDate(val: string | null | undefined) {
   }
 }
 
-function truncate(text: string | null | undefined, max = 40) {
-  const t = text || '';
-  if (t.length <= max) return t || '-';
-  return t.slice(0, max - 1) + '…';
-}
-
-function getMimeIcon(mime: string) {
-  if (mime.startsWith('image/')) return ImageIcon;
-  return File;
-}
-
-function getMimeColor(mime: string): string {
-  if (mime.startsWith('image/')) return 'text-blue-600 dark:text-blue-400';
-  if (mime.startsWith('video/')) return 'text-purple-600 dark:text-purple-400';
-  if (mime.startsWith('audio/')) return 'text-green-600 dark:text-green-400';
-  if (mime.includes('pdf')) return 'text-red-600 dark:text-red-400';
-  return 'text-muted-foreground';
-}
-
 export default function AdminStorageClient() {
   const router = useRouter();
   const t = useAdminT('admin.storage');
@@ -145,6 +124,10 @@ export default function AdminStorageClient() {
     mime: 'all',
   });
 
+  const [view, setView] = React.useState<ViewMode>('list');
+  const [page, setPage] = React.useState(1);
+  const [preview, setPreview] = React.useState<StorageAsset | null>(null);
+  const previewTrigger = React.useRef<HTMLButtonElement | null>(null);
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set());
 
   // Build query params
@@ -156,15 +139,17 @@ export default function AdminStorageClient() {
       mime: filters.mime !== 'all' ? filters.mime : undefined,
       sort: 'created_at',
       order: 'desc',
-      limit: 100,
+      limit: PAGE_SIZE,
+      offset: (page - 1) * PAGE_SIZE,
     };
-  }, [filters]);
+  }, [filters, page]);
 
   // RTK Query
   const {
-    data: result,
+    currentData: result,
     isLoading,
     isFetching,
+    isError,
     refetch,
   } = useListAssetsAdminQuery(queryParams);
 
@@ -173,31 +158,36 @@ export default function AdminStorageClient() {
   const [deleteAsset] = useDeleteAssetAdminMutation();
   const [bulkDeleteAssets] = useBulkDeleteAssetsAdminMutation();
 
-  const items = result?.items || [];
+  const items = result?.items ?? EMPTY_ASSETS;
   const total = result?.total || 0;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  React.useEffect(() => {
+    if (result && page > pageCount) setPage(pageCount);
+  }, [page, pageCount, result]);
 
   // Delete dialog state
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [itemToDelete, setItemToDelete] = React.useState<StorageAsset | null>(null);
 
-  const handleSearch = (value: string) => {
-    setFilters((prev) => ({ ...prev, search: value }));
+  const updateFilter = <K extends keyof Filters>(key: K, value: Filters[K]) => {
+    setFilters((current) => ({ ...current, [key]: value }));
+    setSelectedIds(new Set());
+    setPage(1);
   };
 
-  const handleBucketChange = (value: string) => {
-    setFilters((prev) => ({ ...prev, bucket: value }));
-  };
+  function changePage(next: number) {
+    setSelectedIds(new Set());
+    setPage(next);
+  }
 
-  const handleFolderChange = (value: string) => {
-    setFilters((prev) => ({ ...prev, folder: value }));
-  };
-
-  const handleMimeChange = (value: string) => {
-    setFilters((prev) => ({ ...prev, mime: value }));
-  };
+  function openPreview(item: StorageAsset, trigger: HTMLButtonElement) {
+    previewTrigger.current = trigger;
+    setPreview(item);
+  }
 
   const handleSelectAll = () => {
-    if (selectedIds.size === items.length) {
+    if (items.every((item) => selectedIds.has(item.id))) {
       setSelectedIds(new Set());
     } else {
       setSelectedIds(new Set(items.map((item) => item.id)));
@@ -247,20 +237,60 @@ export default function AdminStorageClient() {
       toast.success(t('list.fileDeleted'));
       setDeleteDialogOpen(false);
       setItemToDelete(null);
+      setSelectedIds((current) => {
+        const next = new Set(current);
+        next.delete(itemToDelete.id);
+        return next;
+      });
       refetch();
     } catch (err) {
       toast.error(getErrMsg(err));
     }
   };
 
-  const busy = isLoading;
+  const busy = isLoading || (isFetching && !result);
   const hasSelection = selectedIds.size > 0;
 
   // Unique buckets from items
   const buckets = React.useMemo(() => {
     const set = new Set(items.map((item) => item.bucket).filter(Boolean));
+    if (filters.bucket !== 'all') set.add(filters.bucket);
     return Array.from(set);
-  }, [items]);
+  }, [filters.bucket, items]);
+
+  const allSelected = items.length > 0 && items.every((item) => selectedIds.has(item.id));
+
+  function renderSelection(item: StorageAsset) {
+    const selected = selectedIds.has(item.id);
+    return (
+      <Button
+        variant="ghost" size="icon-sm"
+        aria-label={t('list.selectFile', { name: item.name })}
+        aria-pressed={selected}
+        onClick={() => handleSelectItem(item.id)}
+      >
+        {selected ? <CheckSquare className="size-4" /> : <Square className="size-4" />}
+      </Button>
+    );
+  }
+
+  function renderActions(item: StorageAsset) {
+    return (
+      <div className="flex items-center justify-end gap-0.5">
+        <Button variant="ghost" size="icon-sm" asChild>
+          <a href={storageFileUrl(item)} download={item.name} target="_blank" rel="noopener noreferrer" aria-label={t('list.downloadTitle')} title={t('list.downloadTitle')}>
+            <Download className="size-4" />
+          </a>
+        </Button>
+        <Button variant="ghost" size="icon-sm" aria-label={t('list.editButton')} title={t('list.editButton')} onClick={() => handleEdit(item)}>
+          <Pencil className="size-4" />
+        </Button>
+        <Button variant="ghost" size="icon-sm" aria-label={t('list.deleteButton')} title={t('list.deleteButton')} onClick={() => handleDeleteClick(item)}>
+          <Trash2 className="size-4" />
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -270,12 +300,12 @@ export default function AdminStorageClient() {
           <CardHeader>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div className="space-y-1.5">
-                <CardTitle>{t('list.title')}</CardTitle>
+                <h1 className="text-lg font-semibold">{t('list.title')}</h1>
                 <CardDescription>
                   {t('list.description')}
                 </CardDescription>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {hasSelection && (
                   <Button
                     variant="destructive"
@@ -301,9 +331,9 @@ export default function AdminStorageClient() {
 
           <CardContent className="space-y-4">
             {/* Filters */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]">
               {/* Search */}
-              <div className="space-y-2 sm:col-span-2">
+              <div className="min-w-0 space-y-2 sm:col-span-2 xl:col-span-1">
                 <Label htmlFor="search" className="text-sm">
                   {t('list.searchLabel')}
                 </Label>
@@ -311,10 +341,10 @@ export default function AdminStorageClient() {
                   <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="search"
+                    type="search"
                     placeholder={t('list.searchPlaceholder')}
                     value={filters.search}
-                    onChange={(e) => handleSearch(e.target.value)}
-                    disabled={busy}
+                    onChange={(e) => updateFilter('search', e.target.value)}
                     className="pl-9"
                   />
                 </div>
@@ -327,10 +357,10 @@ export default function AdminStorageClient() {
                 </Label>
                 <Select
                   value={filters.bucket}
-                  onValueChange={handleBucketChange}
+                  onValueChange={(value) => updateFilter('bucket', value)}
                   disabled={busy}
                 >
-                  <SelectTrigger id="bucket">
+                  <SelectTrigger id="bucket" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -354,35 +384,33 @@ export default function AdminStorageClient() {
                 </Label>
                 <Select
                   value={filters.folder}
-                  onValueChange={handleFolderChange}
+                  onValueChange={(value) => updateFilter('folder', value)}
                   disabled={busy}
                 >
-                  <SelectTrigger id="folder">
+                  <SelectTrigger id="folder" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {folders.map((f) => (
+                    <SelectItem value="all">{t('list.allOption')}</SelectItem>
+                    {folders.filter(Boolean).map((f) => (
                       <SelectItem key={f} value={f}>
-                        {f || t('list.rootFolder')}
+                        {f}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
-            </div>
-
-            {/* MIME Filter */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {/* MIME Filter */}
               <div className="space-y-2">
                 <Label htmlFor="mime" className="text-sm">
                   {t('list.fileTypeLabel')}
                 </Label>
                 <Select
                   value={filters.mime}
-                  onValueChange={handleMimeChange}
+                  onValueChange={(value) => updateFilter('mime', value)}
                   disabled={busy}
                 >
-                  <SelectTrigger id="mime">
+                  <SelectTrigger id="mime" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -395,7 +423,7 @@ export default function AdminStorageClient() {
                 </Select>
               </div>
 
-              <div className="flex items-end lg:col-span-3">
+              <div className="flex items-end">
                 <Button
                   variant="outline"
                   onClick={() => refetch()}
@@ -426,282 +454,117 @@ export default function AdminStorageClient() {
           </CardContent>
         </Card>
 
-        {/* Table (Desktop) */}
-        <Card className="hidden xl:block">
-          <CardContent className="p-0">
-            <Table>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ToggleGroup
+            type="single" variant="outline" size="sm" value={view}
+            aria-label={t('list.viewMode')}
+            onValueChange={(value) => { if (value === 'grid' || value === 'list') setView(value); }}
+          >
+            <ToggleGroupItem value="list"><List className="size-4" /> {t('list.listView')}</ToggleGroupItem>
+            <ToggleGroupItem value="grid"><LayoutGrid className="size-4" /> {t('list.gridView')}</ToggleGroupItem>
+          </ToggleGroup>
+          <Button variant="ghost" size="sm" disabled={busy || !items.length} aria-pressed={allSelected} onClick={handleSelectAll}>
+            {allSelected ? <CheckSquare className="size-4" /> : <Square className="size-4" />}
+            {t('list.selectVisible')}
+          </Button>
+        </div>
+
+        {isError || busy || !items.length ? (
+          <div className="rounded-xl border bg-card px-4 py-12 text-center text-sm text-muted-foreground" role={isError ? 'alert' : 'status'}>
+            {t(isError ? 'list.loadError' : busy ? 'list.loading' : 'list.noFiles')}
+          </div>
+        ) : view === 'list' ? (
+          <div className="min-w-0 overflow-hidden rounded-xl border bg-card">
+            <Table className="table-fixed">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-12">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={handleSelectAll}
-                      disabled={busy}
-                    >
-                      {selectedIds.size === items.length && items.length > 0 ? (
-                        <CheckSquare className="size-4" />
-                      ) : (
-                        <Square className="size-4" />
-                      )}
-                    </Button>
-                  </TableHead>
-                  <TableHead className="w-16">{t('list.previewColumn')}</TableHead>
+                  <TableHead className="w-10"><span className="sr-only">{t('list.selectVisible')}</span></TableHead>
                   <TableHead>{t('list.fileColumn')}</TableHead>
-                  <TableHead className="w-32">{t('list.bucketColumn')}</TableHead>
-                  <TableHead className="w-32">{t('list.folderColumn')}</TableHead>
-                  <TableHead className="w-32">{t('list.typeColumn')}</TableHead>
-                  <TableHead className="w-24 text-right">{t('list.sizeColumn')}</TableHead>
-                  <TableHead className="w-44">{t('list.dateColumn')}</TableHead>
-                  <TableHead className="w-40 text-right">{t('list.actionsColumn')}</TableHead>
+                  <TableHead className="hidden w-28 md:table-cell">{t('list.bucketColumn')}</TableHead>
+                  <TableHead className="hidden w-32 lg:table-cell">{t('list.folderColumn')}</TableHead>
+                  <TableHead className="hidden w-24 text-right sm:table-cell">{t('list.sizeColumn')}</TableHead>
+                  <TableHead className="hidden w-36 xl:table-cell">{t('list.dateColumn')}</TableHead>
+                  <TableHead className="w-28 text-right">{t('list.actionsColumn')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {isLoading ? (
-                  <TableRow>
-                    <TableCell colSpan={9} className="h-24 text-center">
-                      <div className="flex items-center justify-center gap-2">
-                        <Loader2 className="size-5 animate-spin" />
-                        <span>{t('list.loading')}</span>
-                      </div>
+                {items.map((item) => (
+                  <TableRow key={item.id} data-state={selectedIds.has(item.id) ? 'selected' : undefined}>
+                    <TableCell className="p-0 pl-1">{renderSelection(item)}</TableCell>
+                    <TableCell>
+                      <button
+                        type="button" aria-haspopup="dialog" aria-label={t('list.previewFile', { name: item.name })}
+                        onClick={(event) => openPreview(item, event.currentTarget)}
+                        className="flex w-full min-w-0 items-center gap-2 rounded text-left hover:text-primary focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
+                          <StorageThumbnail key={item.url} item={item} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate font-medium" title={item.name}>{item.name}</span>
+                          <span className="block truncate text-xs text-muted-foreground">{item.mime.split('/')[1] || item.mime} · {formatBytes(item.size)}</span>
+                        </span>
+                      </button>
                     </TableCell>
+                    <TableCell className="hidden truncate md:table-cell"><Badge variant="outline">{item.bucket}</Badge></TableCell>
+                    <TableCell className="hidden truncate text-muted-foreground lg:table-cell">{item.folder || t('list.rootFolder')}</TableCell>
+                    <TableCell className="hidden text-right sm:table-cell">{formatBytes(item.size)}</TableCell>
+                    <TableCell className="hidden text-muted-foreground xl:table-cell">{fmtDate(item.created_at)}</TableCell>
+                    <TableCell className="px-1">{renderActions(item)}</TableCell>
                   </TableRow>
-                ) : items.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={9} className="h-24 text-center">
-                      {t('list.noFiles')}
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  items.map((item) => {
-                    const Icon = getMimeIcon(item.mime);
-                    const colorClass = getMimeColor(item.mime);
-                    const isSelected = selectedIds.has(item.id);
-
-                    return (
-                      <TableRow key={item.id} className={cn(isSelected && 'bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]')}>
-                        <TableCell>
-                          <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => handleSelectItem(item.id)}
-                            disabled={busy}
-                          >
-                            {isSelected ? (
-                              <CheckSquare className="size-4" />
-                            ) : (
-                              <Square className="size-4" />
-                            )}
-                          </Button>
-                        </TableCell>
-                        <TableCell>
-                          {item.url && item.mime.startsWith('image/') ? (
-                            <img
-                              src={item.url}
-                              alt={item.name}
-                              className="size-10 rounded object-cover"
-                            />
-                          ) : (
-                            <div className="flex size-10 items-center justify-center rounded bg-muted">
-                              <Icon className={cn('size-5', colorClass)} />
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <div className="space-y-1">
-                            <div className="font-medium">{truncate(item.name, 30)}</div>
-                            {item.path && (
-                              <div className="text-xs text-muted-foreground">
-                                {truncate(item.path, 40)}
-                              </div>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline">{item.bucket}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          {item.folder ? (
-                            <div className="flex items-center gap-1.5 text-xs">
-                              <Folder className="size-3" />
-                              {item.folder}
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground">-</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <span className="text-xs text-muted-foreground">
-                            {item.mime.split('/')[1] || item.mime}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-right text-sm">
-                          {formatBytes(item.size)}
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          <div>{fmtDate(item.created_at)}</div>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            {item.url && (
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                asChild
-                                title={t('list.downloadTitle')}
-                              >
-                                <a href={item.url} download target="_blank" rel="noopener noreferrer">
-                                  <Download className="size-3.5" />
-                                </a>
-                              </Button>
-                            )}
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleEdit(item)}
-                              disabled={busy}
-                              className="gap-2"
-                            >
-                              <Pencil className="size-3.5" />
-                              {t('list.editButton')}
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleDeleteClick(item)}
-                              disabled={busy}
-                              className="gap-2"
-                            >
-                              <Trash2 className="size-3.5" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
-                )}
+                ))}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
-
-        {/* Cards (Mobile) */}
-        <div className="space-y-4 xl:hidden">
-          {isLoading ? (
-            <Card>
-              <CardContent className="flex items-center justify-center py-12">
-                <div className="flex items-center gap-2">
-                  <Loader2 className="size-5 animate-spin" />
-                  <span>{t('admin.storage.list.loading')}</span>
+          </div>
+        ) : (
+          <ul className="grid gap-3 min-[380px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+            {items.map((item) => (
+              <li key={item.id} className={cn('relative min-w-0 overflow-hidden rounded-xl border bg-card', selectedIds.has(item.id) && 'border-primary ring-1 ring-primary')}>
+                <button
+                  type="button" aria-haspopup="dialog" aria-label={t('list.previewFile', { name: item.name })}
+                  className="group block w-full min-w-0 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                  onClick={(event) => openPreview(item, event.currentTarget)}
+                >
+                  <span className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-muted/70 p-2 transition-colors group-hover:bg-muted">
+                    <StorageThumbnail key={item.url} item={item} />
+                  </span>
+                  <span className="block min-w-0 px-3 pt-3">
+                    <span className="block truncate text-sm font-semibold group-hover:text-primary" title={item.name}>{item.name}</span>
+                    <span className="mt-1 block truncate text-xs text-muted-foreground">{item.mime.split('/')[1] || item.mime} · {formatBytes(item.size)}</span>
+                  </span>
+                </button>
+                <span className="absolute top-2 left-2 rounded-md border bg-card">{renderSelection(item)}</span>
+                <div className="flex flex-wrap items-center justify-between gap-1 px-2 py-2">
+                  <Badge className="max-w-full truncate" variant="outline">{item.folder || item.bucket}</Badge>
+                  {renderActions(item)}
                 </div>
-              </CardContent>
-            </Card>
-          ) : items.length === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                {t('list.noFiles')}
-              </CardContent>
-            </Card>
-          ) : (
-            items.map((item) => {
-              const Icon = getMimeIcon(item.mime);
-              const colorClass = getMimeColor(item.mime);
-              const isSelected = selectedIds.has(item.id);
+              </li>
+            ))}
+          </ul>
+        )}
 
-              return (
-                <Card key={item.id} className={cn(isSelected && 'ring-[length:var(--panel-appearance-ring-747614001)] ring-primary')}>
-                  <CardContent className="space-y-4 pt-6">
-                    {/* Preview & Selection */}
-                    <div className="flex items-start gap-4">
-                      <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => handleSelectItem(item.id)}
-                        disabled={busy}
-                      >
-                        {isSelected ? (
-                          <CheckSquare className="size-4" />
-                        ) : (
-                          <Square className="size-4" />
-                        )}
-                      </Button>
-
-                      {item.url && item.mime.startsWith('image/') ? (
-                        <img
-                          src={item.url}
-                          alt={item.name}
-                          className="size-20 rounded object-cover"
-                        />
-                      ) : (
-                        <div className="flex size-20 items-center justify-center rounded bg-muted">
-                          <Icon className={cn('size-8', colorClass)} />
-                        </div>
-                      )}
-
-                      <div className="flex-1 space-y-1">
-                        <h3 className="font-semibold">{item.name}</h3>
-                        <div className="flex flex-wrap gap-2">
-                          <Badge variant="outline">{item.bucket}</Badge>
-                          {item.folder && (
-                            <Badge variant="secondary">
-                              <Folder className="size-3" />
-                              {item.folder}
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {item.mime.split('/')[1]} • {formatBytes(item.size)}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Date */}
-                    <div className="text-xs text-muted-foreground">
-                      {fmtDate(item.created_at)}
-                    </div>
-
-                    {/* Actions */}
-                    <div className="flex gap-2">
-                      {item.url && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          asChild
-                          className="flex-1 gap-2"
-                        >
-                          <a href={item.url} download target="_blank" rel="noopener noreferrer">
-                            <Download className="size-3.5" />
-                            {t('list.downloadTitle')}
-                          </a>
-                        </Button>
-                      )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEdit(item)}
-                        disabled={busy}
-                        className="flex-1 gap-2"
-                      >
-                        <Pencil className="size-3.5" />
-                        {t('list.editButton')}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDeleteClick(item)}
-                        disabled={busy}
-                        className="gap-2"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })
-          )}
-        </div>
+        {result && pageCount > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-muted-foreground">{t('list.pageNumber', { page, pageCount })}</p>
+            <div className="flex gap-2">
+              <Button variant="outline" size="sm" disabled={page <= 1 || isFetching} onClick={() => changePage(page - 1)}>{t('list.previousPage')}</Button>
+              <Button variant="outline" size="sm" disabled={page >= pageCount || isFetching} onClick={() => changePage(page + 1)}>{t('list.nextPage')}</Button>
+            </div>
+          </div>
+        )}
       </div>
+
+      <Sheet open={!!preview} onOpenChange={(open) => { if (!open) setPreview(null); }}>
+        <SheetContent returnFocus={() => previewTrigger.current}>
+          <SheetHeader>
+            <SheetTitle>{preview?.name ?? t('detail.previewTitle')}</SheetTitle>
+            <SheetDescription>
+              {preview ? `${preview.mime.split('/')[1] || preview.mime} · ${formatBytes(preview.size)} · ${preview.folder || preview.bucket}` : t('detail.previewTitle')}
+            </SheetDescription>
+          </SheetHeader>
+          {preview && <SheetBody><StorageFilePreview key={preview.id} item={preview} /></SheetBody>}
+        </SheetContent>
+      </Sheet>
 
       {/* Delete Dialog */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
