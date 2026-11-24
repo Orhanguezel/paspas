@@ -186,7 +186,7 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   kategoriler: "Kategoriler",
   sevkiyat: "Sevkiyat",
   mal_kabul: "Mal Kabul",
-  audit_logs: "Audit Logları",
+  audit_logs: "İşlem Geçmişi",
   kullanicilar: "Kullanıcılar",
   giris_ayarlari: "Giriş Ayarları",
   storage: "Medyalar",

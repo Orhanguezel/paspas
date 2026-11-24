@@ -24,6 +24,7 @@ import {
 import { env } from "@/core/env";
 import { profiles } from "@/modules/profiles/schema";
 import { requireAuth } from "@/common/middleware/auth";
+import { setSignInAuditActor } from "@/common/hooks/adminAudit";
 import { requireAdmin } from "@/common/middleware/roles";
 import {
   sendWelcomeMail,
@@ -437,6 +438,8 @@ export function makeAuthController(app: FastifyInstance) {
 
       setAccessCookie(reply, access, req);
       setRefreshCookie(reply, refresh, req);
+
+      setSignInAuditActor(req, { userId: u.id, email: u.email, role });
 
       return reply.send({
         access_token: access,

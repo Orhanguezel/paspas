@@ -5,6 +5,14 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { insertAdminAuditLog } from '@/modules/admin_audit/repository';
 
 const AUDIT_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+const SIGN_IN_PATH = '/api/auth/token';
+type AuditActor = { userId: string | null; email: string | null; role: string | null };
+const signInActors = new WeakMap<FastifyRequest, AuditActor>();
+
+export function setSignInAuditActor(req: FastifyRequest, actor: AuditActor) {
+  signInActors.set(req, actor);
+}
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const REDACTED_KEYS = new Set([
   'password',
@@ -40,7 +48,8 @@ function extractClientIp(req: FastifyRequest): string | null {
 
 function shouldAudit(req: FastifyRequest): boolean {
   if (!AUDIT_METHODS.has(req.method.toUpperCase())) return false;
-  return req.url.startsWith('/api/admin');
+  const path = req.url.split('?')[0];
+  return path === '/api/admin' || path.startsWith('/api/admin/');
 }
 
 function sanitizeValue(value: unknown, depth = 0): unknown {
@@ -82,7 +91,7 @@ function pickResourceFromUrl(url: string): { resource: string | null; resourceId
   return { resource, resourceId };
 }
 
-function extractActor(req: FastifyRequest): { userId: string | null; email: string | null; role: string | null } {
+function extractActor(req: FastifyRequest): AuditActor {
   const user = ((req as unknown as { user?: JwtLikeUser }).user ?? {}) as JwtLikeUser;
   const roleFromArray = Array.isArray(user.roles) ? user.roles[0] : null;
   return {
@@ -94,11 +103,15 @@ function extractActor(req: FastifyRequest): { userId: string | null; email: stri
 
 export function registerAdminAuditHook(app: FastifyInstance): void {
   app.addHook('onResponse', async (req, reply) => {
-    if (!shouldAudit(req)) return;
+    const signInActor = req.method === 'POST' && req.url.split('?')[0] === SIGN_IN_PATH
+      && reply.statusCode >= 200 && reply.statusCode < 300
+      ? signInActors.get(req)
+      : undefined;
+    if (!signInActor && !shouldAudit(req)) return;
     if (process.env.ADMIN_AUDIT_ENABLED === '0') return;
 
     try {
-      const actor = extractActor(req);
+      const actor = signInActor ?? extractActor(req);
       const { resource, resourceId } = pickResourceFromUrl(req.url);
       const routePattern = (req as any).routeOptions?.url ?? null;
       const routeForAction = routePattern || req.url.split('?')[0] || 'unknown';
@@ -108,7 +121,7 @@ export function registerAdminAuditHook(app: FastifyInstance): void {
         actor_user_id: actor.userId,
         actor_email: actor.email,
         actor_role: actor.role,
-        action: `${req.method.toUpperCase()} ${routeForAction}`,
+        action: signInActor ? 'AUTH_SIGN_IN' : `${req.method.toUpperCase()} ${routeForAction}`,
         resource,
         resource_id: resourceId,
         method: req.method.toUpperCase(),
@@ -118,7 +131,7 @@ export function registerAdminAuditHook(app: FastifyInstance): void {
         request_id: req.id ?? null,
         ip: extractClientIp(req),
         user_agent: typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : null,
-        payload: sanitizeValue({
+        payload: signInActor ? null : sanitizeValue({
           params: req.params ?? null,
           query: req.query ?? null,
           body: req.body ?? null,

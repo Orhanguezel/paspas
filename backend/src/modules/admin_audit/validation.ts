@@ -1,29 +1,9 @@
 import { z } from 'zod';
+import { AUDIT_MODULE_KEYS } from './activity';
 
 const methodEnum = z.enum(['POST', 'PUT', 'PATCH', 'DELETE']);
 const orderEnum = z.enum(['asc', 'desc']);
-const moduleEnum = z.enum([
-  'dashboard',
-  'musteriler',
-  'urunler',
-  'satis_siparisleri',
-  'uretim_emirleri',
-  'makine_havuzu',
-  'is_yukler',
-  'gantt',
-  'stoklar',
-  'satin_alma',
-  'hareketler',
-  'operator',
-  'tanimlar',
-  'tedarikci',
-  'kullanicilar',
-  'site_ayarlari',
-  'medyalar',
-  'veritabani',
-  'audit',
-  'diger',
-]);
+const moduleEnum = z.enum(AUDIT_MODULE_KEYS);
 const entityIdSchema = z.string().trim().min(1);
 
 export const listAuditQuerySchema = z.object({
@@ -32,6 +12,7 @@ export const listAuditQuerySchema = z.object({
   method: methodEnum.optional(),
   moduleKey: moduleEnum.optional(),
   resource: z.string().trim().min(1).optional(),
+  result: z.enum(['success', 'failed']).optional(),
   statusCode: z.coerce.number().int().min(100).max(599).optional(),
   dateFrom: z.string().date().optional(),
   dateTo: z.string().date().optional(),

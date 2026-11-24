@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
+import { describeAuditActivity, detectAuditModule } from '../activity';
 import { listAdminAuditLogs } from '../controller';
 import { listAuditQuerySchema } from '../validation';
 
@@ -54,5 +55,29 @@ describe('admin_audit controller', () => {
     expect(reply.payload).toMatchObject({
       error: { message: 'gecersiz_sorgu_parametreleri' },
     });
+  });
+});
+
+describe('admin audit activity descriptions', () => {
+  it('recognizes stored module paths with and without the API prefix', () => {
+    expect(detectAuditModule('/api/admin/stoklar/123/duzelt').key).toBe('stoklar');
+    expect(detectAuditModule('/admin/crm/companies').key).toBe('crm');
+    expect(detectAuditModule('/api/admin/stoklar-baska-yol').key).toBe('diger');
+  });
+
+  it('describes a verified sign-in and an approved MCP theme change', () => {
+    expect(describeAuditActivity({
+      action: 'AUTH_SIGN_IN', method: 'POST', path: '/api/auth/token', route: '/api/auth/token', status_code: 200,
+    })).toBe('Panele giriş yaptı.');
+    expect(describeAuditActivity({
+      action: 'PANEL_THEME_MCP_SAVED', method: 'SYSTEM', path: '/api/admin/panel-theme', route: null, status_code: 200,
+    })).toBe('MCP üzerinden panel temasını kaydetti.');
+  });
+
+  it('does not describe a failed write as a completed change', () => {
+    expect(describeAuditActivity({
+      action: '', method: 'POST', path: '/api/admin/stoklar/123/duzelt',
+      route: '/api/admin/stoklar/:id/duzelt', status_code: 403,
+    })).toBe('Stoklar bölümündeki işlem tamamlanamadı.');
   });
 });

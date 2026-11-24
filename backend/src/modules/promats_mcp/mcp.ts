@@ -6,6 +6,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 import { pool } from '@/db/client';
+import { insertAdminAuditLog } from '@/modules/admin_audit/repository';
 import { repoCreatePageFeedback, repoCreatePageFeedbackComment, repoGetPageFeedback, repoListPageFeedback, repoUpdatePageFeedback } from '@/modules/page_feedback/repository';
 import { threadRowToDto } from '@/modules/page_feedback/schema';
 import { createPageFeedbackCommentSchema, createPageFeedbackSchema, feedbackStatusSchema, listPageFeedbackQuerySchema, updatePageFeedbackSchema } from '@/modules/page_feedback/validation';
@@ -69,7 +70,7 @@ async function preview(ctx: JetonBaglami, action: Action, body: Record<string, u
     talimat: 'Bu önizlemeyi kullanıcıya gösterin. Yalnız açık onayından sonra islemi_onayla çağrısı yapın.' };
 }
 
-async function confirm(ctx: JetonBaglami, code: string) {
+async function confirm(app: FastifyInstance, ctx: JetonBaglami, code: string) {
   const [rows] = await pool.query<Pending[]>(
     `SELECT * FROM promats_mcp_onay WHERE kod_ozeti=? AND jeton_id=? AND user_id=?
      AND kullanildi_at IS NULL AND son_kullanma>NOW(3) LIMIT 1`, [codeDigest(code), ctx.jetonId, ctx.userId]);
@@ -84,7 +85,22 @@ async function confirm(ctx: JetonBaglami, code: string) {
   if (claimed.affectedRows !== 1) throw new Error('onay_kodu_kullanilmis');
   const body = typeof pending.govde === 'string' ? JSON.parse(pending.govde) as Record<string, unknown> : pending.govde;
   if (pending.islem === 'tema_kaydet' || pending.islem === 'tema_geri_al') {
-    return applyThemeAction(pending.islem, body, ctx.userId, pending.id);
+    const applied = await applyThemeAction(pending.islem, body, ctx.userId, pending.id);
+    if (process.env.ADMIN_AUDIT_ENABLED !== '0') {
+      await insertAdminAuditLog({
+        id: pending.id,
+        actor_user_id: ctx.userId,
+        actor_role: 'admin',
+        action: pending.islem === 'tema_kaydet' ? 'PANEL_THEME_MCP_SAVED' : 'PANEL_THEME_MCP_RESTORED',
+        resource: 'panel-theme',
+        resource_id: applied.revision,
+        method: 'SYSTEM',
+        path: '/api/admin/panel-theme',
+        status_code: 200,
+        payload: { revision: applied.revision, defaultThemeId: applied.varsayilan },
+      }).catch((error: unknown) => app.log.warn({ error }, 'mcp_theme_audit_failed'));
+    }
+    return applied;
   }
   if (pending.islem === 'not_ac') {
     const input = createPageFeedbackSchema.parse(body);
@@ -159,7 +175,7 @@ function serverFor(app: FastifyInstance, ctx: JetonBaglami) {
   if (ctx.kapsamlar.includes('not') || (ctx.kapsamlar.includes('tema_oku') && ctx.kapsamlar.includes('tema_yaz'))) {
     server.registerTool('islemi_onayla', { title: 'Önizlenen işlemi uygula', description: 'Yalnız kullanıcının açık onayından sonra önizlemedeki işlemi bir kez uygular.',
       inputSchema: { onayKodu: pendingCode }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false } },
-    async ({ onayKodu }) => safe(async () => confirm(ctx, onayKodu))());
+    async ({ onayKodu }) => safe(async () => confirm(app, ctx, onayKodu))());
   }
   registerThemeTools(server, ctx, safe, (action, body, summary) => preview(ctx, action, body, undefined, summary));
   registerCrmTools(server,ctx);
