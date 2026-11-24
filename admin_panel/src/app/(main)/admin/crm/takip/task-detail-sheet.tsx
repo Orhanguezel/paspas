@@ -46,6 +46,13 @@ function TaskFields({ task, canAssign }: Pick<CrmTaskDetails, 'task' | 'canAssig
         {task.ref_type === 'firsat' && task.ref_id && <div><dt className="text-muted-foreground">Satış fırsatı</dt><dd><Link className="break-words underline" href={`/admin/firsat?firsat=${task.ref_id}`}>{task.deal_title || 'Satış fırsatını aç'}</Link></dd></div>}
       </dl>
 
+      {task.result && (
+        <div className="space-y-1 rounded-lg border p-3 text-sm">
+          <h3 className="font-semibold">Son kayıtlı sonuç</h3>
+          <p className="whitespace-pre-wrap break-words">{task.result}</p>
+        </div>
+      )}
+
       <form className="space-y-3" onSubmit={event => {
         event.preventDefault();
         const patch: CrmTaskPatch = {};
