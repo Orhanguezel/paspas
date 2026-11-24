@@ -5,7 +5,7 @@
 
 import {
   ArrowLeftRight, BookOpen, BriefcaseBusiness, Building2, CalendarDays, CalendarRange,
-  ChartColumn, CircuitBoard, ClipboardList, Cpu, Database, Factory, FilePenLine, FileSearch, Globe,
+  ChartColumn, ClipboardList, Cpu, Database, Factory, FilePenLine, FileSearch, Globe,
   Handshake, HardDrive, Inbox, KeyRound, Layers3, LayoutGrid, Link2, ListTodo, Package, PackageCheck, Palette,
   Play, Radar, ReceiptText, Ruler, Settings, ShoppingCart, SlidersHorizontal, Target,
   TimerOff, Truck, UserRound, Users, Warehouse, Wrench, type LucideIcon,
@@ -65,41 +65,14 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
     key: "overview",
     icon: LayoutGrid,
     items: [
-      // V2: görevler (tasks/notifications) buraya eklenecek
-      // { key: 'gorevler', url: '/admin/gorevler', icon: ClipboardList, roles: ['admin', 'operator', 'satin_almaci'] },
-      {
-        key: "is_ortaklari",
-        url: "/admin/musteriler",
-        icon: Handshake,
-        roles: ["admin", "satin_almaci"],
-        subItems: [
-          { key: "musteriler", url: "/admin/musteriler", icon: Users, roles: ["admin"] },
-          { key: "tedarikci", url: "/admin/tedarikci", icon: Building2, roles: ["admin", "satin_almaci"] },
-        ],
-      },
+      { key: "is_ortaklari", url: "/admin/musteriler", icon: Handshake, roles: ["admin"] },
+      { key: "tedarikci", url: "/admin/tedarikci", icon: Building2, roles: ["admin", "satin_almaci"] },
       { key: "urunler", url: "/admin/urunler", icon: Package, roles: ["admin"] },
-
-      {
-        key: "uretim_tanimlari",
-        url: "/admin/makineler",
-        icon: Wrench,
-        roles: ["admin"],
-        subItems: [
-          { key: "makineler", url: "/admin/makineler", icon: CircuitBoard, roles: ["admin"] },
-          { key: "kaliplar", url: "/admin/tanimlar?tab=kaliplar", icon: Layers3, roles: ["admin"] },
-          { key: "durus_nedenleri", url: "/admin/tanimlar?tab=durus-nedenleri", icon: TimerOff, roles: ["admin"] },
-          { key: "birimler", url: "/admin/tanimlar?tab=birimler", icon: Ruler, roles: ["admin"] },
-        ],
-      },
-      {
-        key: "calisma_planlari",
-        url: "/admin/calisma-duzeni",
-        icon: CalendarDays,
-        roles: ["admin"],
-        subItems: [
-          {key:"calisma_duzeni",url:"/admin/calisma-duzeni",icon:CalendarDays,roles:["admin"]},
-        ],
-      },
+      { key: "uretim_tanimlari", url: "/admin/makineler", icon: Wrench, roles: ["admin"] },
+      { key: "kaliplar", url: "/admin/tanimlar?tab=kaliplar", icon: Layers3, roles: ["admin"] },
+      { key: "durus_nedenleri", url: "/admin/tanimlar?tab=durus-nedenleri", icon: TimerOff, roles: ["admin"] },
+      { key: "birimler", url: "/admin/tanimlar?tab=birimler", icon: Ruler, roles: ["admin"] },
+      { key: "calisma_planlari", url: "/admin/calisma-duzeni", icon: CalendarDays, roles: ["admin"] },
       { key: "yazilim_gorevleri", url: "/admin/yazilim-gorevleri", icon: ClipboardList, roles: ["admin"] },
       { key: "admin_documentation", url: "/admin/dokumantasyon", icon: BookOpen, roles: ["admin"] },
     ],
