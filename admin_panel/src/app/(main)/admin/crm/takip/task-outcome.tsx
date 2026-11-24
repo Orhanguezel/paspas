@@ -13,15 +13,15 @@ export function formatCrmDate(value: string | null) {
   return Number.isNaN(date.valueOf()) ? '—' : date.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' });
 }
 
-export default function TaskOutcome({ id, subject, done = false }: { id: string; subject: string; done?: boolean }) {
-  const [open, setOpen] = useState(false);
+export function TaskOutcomeContent({ id, done = false, onSaved }: { id: string; done?: boolean; onSaved?: () => void }) {
   const [reschedule, setReschedule] = useState(false);
   const [saveOutcome, saving] = useCrmRecordTaskOutcomeMutation();
-  const history = useCrmTaskOutcomesQuery(id, { skip: !open });
+  const history = useCrmTaskOutcomesQuery(id);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const fields = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     const result = String(fields.get('result') ?? '').trim();
     const newDate = String(fields.get('nextDate') ?? '');
     if (saving.isLoading || !result || (reschedule && !newDate)) return;
@@ -31,7 +31,9 @@ export default function TaskOutcome({ id, subject, done = false }: { id: string;
         result,
         ...(reschedule ? { nextDueAt: new Date(newDate + '+03:00').toISOString(), waitingOnCustomer: fields.has('waiting') } : {}),
       } }).unwrap();
-      setOpen(false);
+      form.reset();
+      setReschedule(false);
+      onSaved?.();
       toast.success(reschedule ? 'Sonuç ve yeni takip tarihi kaydedildi.' : 'Görev sonucu kaydedildi.');
     } catch (error) {
       const status = error && typeof error === 'object' && 'status' in error ? error.status : null;
@@ -40,37 +42,46 @@ export default function TaskOutcome({ id, subject, done = false }: { id: string;
   }
 
   return (
-    <Dialog open={open} onOpenChange={value => { setOpen(value); if (value) setReschedule(false); }}>
+    <div className="space-y-4">
+    {!done && (
+      <form onSubmit={save} className="space-y-3">
+        <label className="block space-y-1 text-sm">İşlem
+          <select aria-label="İşlem" className="block min-h-11 w-full rounded-md border bg-background px-3" value={reschedule ? 'reschedule' : 'complete'} onChange={e => setReschedule(e.target.value === 'reschedule')}>
+            <option value="complete">Görevi tamamla</option><option value="reschedule">Sonuç alınamadı, yeniden takip et</option>
+          </select>
+        </label>
+        <label className="block space-y-1 text-sm">Sonuç
+          <Input name="result" className="min-h-11" required maxLength={500} />
+        </label>
+        {reschedule && (
+          <>
+            <label className="block space-y-1 text-sm">Yeni takip tarihi (Türkiye saati)
+              <Input type="datetime-local" name="nextDate" className="min-h-11" required />
+            </label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="waiting" /> Müşteriden yanıt bekleniyor</label>
+          </>
+        )}
+        <Button className="min-h-11" type="submit" disabled={saving.isLoading}>Kaydet</Button>
+      </form>
+    )}
+    {history.isError && <p role="alert">Sonuç geçmişi yüklenemedi.</p>}
+    {history.data?.length ? (
+      <ul className="max-h-48 divide-y overflow-y-auto">
+        {history.data.map(item => <li key={item.id} className="py-2 text-sm"><p>{item.result}</p><p className="text-muted-foreground">{formatCrmDate(item.created_at)}{item.next_due_at ? ` · Sonraki takip ${formatCrmDate(item.next_due_at)}` : ''}</p></li>)}
+      </ul>
+    ) : done && <p className="text-sm text-muted-foreground">Yeni sonuç geçmişi kaydı bulunmuyor.</p>}
+    </div>
+  );
+}
+
+export default function TaskOutcome({ id, subject, done = false }: { id: string; subject: string; done?: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild><Button variant="outline" className="min-h-11">{done ? 'Sonuç geçmişi' : 'Sonuç işle'}</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>{done ? 'Görev sonuçları' : 'Görev sonucu'}</DialogTitle><DialogDescription>{subject}</DialogDescription></DialogHeader>
-        {!done && (
-          <form onSubmit={save} className="space-y-3">
-            <label className="block space-y-1 text-sm">İşlem
-              <select aria-label="İşlem" className="block min-h-11 w-full rounded-md border bg-background px-3" value={reschedule ? 'reschedule' : 'complete'} onChange={e => setReschedule(e.target.value === 'reschedule')}>
-                <option value="complete">Görevi tamamla</option><option value="reschedule">Sonuç alınamadı, yeniden takip et</option>
-              </select>
-            </label>
-            <label className="block space-y-1 text-sm">Sonuç
-              <Input name="result" className="min-h-11" required maxLength={500} />
-            </label>
-            {reschedule && (
-              <>
-                <label className="block space-y-1 text-sm">Yeni takip tarihi (Türkiye saati)
-                  <Input type="datetime-local" name="nextDate" className="min-h-11" required />
-                </label>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="waiting" /> Müşteriden yanıt bekleniyor</label>
-              </>
-            )}
-            <Button className="min-h-11" type="submit" disabled={saving.isLoading}>Kaydet</Button>
-          </form>
-        )}
-        {history.isError && <p role="alert">Sonuç geçmişi yüklenemedi.</p>}
-        {history.data?.length ? (
-          <ul className="max-h-48 divide-y overflow-y-auto">
-            {history.data.map(item => <li key={item.id} className="py-2 text-sm"><p>{item.result}</p><p className="text-muted-foreground">{formatCrmDate(item.created_at)}{item.next_due_at ? ` · Sonraki takip ${formatCrmDate(item.next_due_at)}` : ''}</p></li>)}
-          </ul>
-        ) : done && <p className="text-sm text-muted-foreground">Yeni sonuç geçmişi kaydı bulunmuyor.</p>}
+        {open && <TaskOutcomeContent id={id} done={done} onSaved={() => setOpen(false)} />}
       </DialogContent>
     </Dialog>
   );

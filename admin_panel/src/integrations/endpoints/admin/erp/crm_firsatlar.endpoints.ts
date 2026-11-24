@@ -16,7 +16,11 @@ export type TaskView = 'today' | 'overdue' | 'waiting' | 'unscheduled' | 'all';
 export type CrmTask = CrmActivity & {
   ref_type: string | null; ref_id: string | null; company_id: string | null; company_name: string | null;
   deal_title: string | null; due_at: string | null; done: number; result: string | null; waiting_on_customer: number;
+  owner_user_id: string | null;
 };
+export type CrmTaskStep = { id: string; title: string; completed_at: string | null };
+export type CrmTaskDetails = { task: CrmTask; steps: CrmTaskStep[]; canAssign: boolean };
+export type CrmTaskPatch = { subject?: string; body?: string | null; ownerUserId?: string | null };
 export type CrmTaskOutcome = { id: string; outcome: 'completed' | 'rescheduled'; result: string; next_due_at: string | null; created_at: string };
 export type CrmTaskOutcomeInput = { outcome: 'completed' | 'rescheduled'; result: string; nextDueAt?: string; waitingOnCustomer?: boolean };
 export type CrmLossReason = { id: string; name: string };
@@ -60,6 +64,25 @@ export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTask
       transformResponse: (items: CrmTask[], meta) => ({ items, total: Number(meta?.response?.headers.get('x-total-count') ?? items.length) }),
       providesTags: [{ type: 'CrmTasks', id: 'LIST' }],
     }),
+    crmTaskDetails: b.query<CrmTaskDetails, string>({
+      query: id => `${root}/aktiviteler/${id}/gorev`,
+      providesTags: (_r, _e, id) => [{ type: 'CrmTasks', id }],
+    }),
+    crmTaskOwners: b.query<Array<{ id: string; name: string }>, void>({
+      query: () => `${root}/gorev-sorumlulari`,
+    }),
+    crmUpdateTask: b.mutation<void, { id: string; body: CrmTaskPatch }>({
+      query: ({ id, body }) => ({ url: `${root}/aktiviteler/${id}/gorev`, method: 'PATCH', body }),
+      invalidatesTags: (_r, error, { id }) => error ? [] : ['CrmCompanyDesk', 'FirsatAktiviteler', { type: 'CrmTasks', id: 'LIST' }, { type: 'CrmTasks', id }],
+    }),
+    crmAddTaskStep: b.mutation<void, { id: string; body: { id: string; title: string } }>({
+      query: ({ id, body }) => ({ url: `${root}/aktiviteler/${id}/gorev/adimlar`, method: 'POST', body }),
+      invalidatesTags: (_r, error, { id }) => error ? [] : [{ type: 'CrmTasks', id }],
+    }),
+    crmUpdateTaskStep: b.mutation<void, { id: string; stepId: string; body: { title?: string; completed?: boolean } }>({
+      query: ({ id, stepId, body }) => ({ url: `${root}/aktiviteler/${id}/gorev/adimlar/${stepId}`, method: 'PATCH', body }),
+      invalidatesTags: (_r, error, { id }) => error ? [] : [{ type: 'CrmTasks', id }],
+    }),
     crmTaskOutcomes: b.query<CrmTaskOutcome[], string>({
       query: id => `${root}/aktiviteler/${id}/sonuclar`,
       providesTags: (_r, _e, id) => [{ type: 'CrmTasks', id }],
@@ -82,6 +105,7 @@ export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTask
 });
 
 export const {
+  useCrmTaskDetailsQuery, useCrmTaskOwnersQuery, useCrmUpdateTaskMutation, useCrmAddTaskStepMutation, useCrmUpdateTaskStepMutation,
   useCrmTasksQuery, useCrmTaskOutcomesQuery, useCrmRecordTaskOutcomeMutation,
   useCrmCanManageStagesQuery, useCrmAddStageMutation, useCrmRenameStageMutation,
   useCrmPipelinesQuery, useCrmDealsQuery, useCrmDealQuery, useCrmCreateDealMutation,
