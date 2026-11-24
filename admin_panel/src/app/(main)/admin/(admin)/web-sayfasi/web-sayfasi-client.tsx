@@ -41,6 +41,12 @@ import { HeroBannerForm, NedenPromatsForm } from './_components/web-detail-forms
 import { parseHeroDetail, parseNedenDetail } from './_lib/promats-detail-html';
 
 type TableKey = 'products' | 'pages' | 'page-content' | 'articles' | 'menu' | 'texts' | 'settings' | 'theme' | 'home-sections' | 'files';
+type ArticleInspection = {
+  verdict: string; coverageState?: string; indexingState?: string; slug: string;
+  languageId: number; checkedAt: string; lastCrawlTime?: string; googleCanonical?: string;
+  userCanonical?: string; inspectionUrl: string;
+};
+
 type FieldKind = 'text' | 'textarea' | 'richtext' | 'number' | 'date' | 'toggle';
 type EditorSection = 'content' | 'media' | 'seo' | 'publishing' | 'features' | 'gallery';
 type Field = { key: string; label: string; kind?: FieldKind; section?: EditorSection };
@@ -283,6 +289,67 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
       },
     });
   }, []);
+
+  const [inspections, setInspections] = useState<Record<string, ArticleInspection>>({});
+  const [gscConfigured, setGscConfigured] = useState<boolean>();
+  const [checking, setChecking] = useState<string>();
+  useEffect(() => {
+    if (tab !== 'articles') return;
+    const controller = new AbortController();
+    void request('/admin/web/promats/articles/search-console', { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok || controller.signal.aborted) return;
+        const data = await response.json() as { configured: boolean; inspections: Record<string, ArticleInspection> };
+        setGscConfigured(data.configured);
+        setInspections(data.inspections);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [request, tab]);
+
+  async function inspectArticle(row: Row) {
+    const id = String(row.id);
+    setChecking(id);
+    try {
+      const response = await request('/admin/web/promats/articles/' + encodeURIComponent(id) + '/search-console', { method: 'POST' });
+      const data = await response.json() as ArticleInspection & { error?: { message?: string } };
+      if (!response.ok) throw new Error(data.error?.message ?? 'Search Console kontrolü tamamlanamadı.');
+      setInspections((old) => ({ ...old, [id]: data }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Search Console kontrolü tamamlanamadı.');
+    } finally {
+      setChecking(undefined);
+    }
+  }
+
+  function articleIndex(row: Row, full = false) {
+    const id = String(row.id);
+    const entry = inspections[id];
+    const result = entry && entry.slug === row.slug && entry.languageId === Number(row.language_id) ? entry : undefined;
+    const status = result?.verdict === 'PASS' ? 'Google’da indeksli'
+      : result ? result.coverageState || 'Google incelemesi sonuçlandı'
+      : gscConfigured === false ? 'Search Console bağlı değil' : 'İndeks durumu kontrol edilmedi';
+    return (
+      <div className={full ? 'space-y-2 rounded-lg border p-3' : 'flex flex-wrap items-center gap-2'}>
+        {full && adminMediaUrl(mediaValue(row)) && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={adminMediaUrl(mediaValue(row))} alt="" className="max-h-44 w-full rounded-md object-contain" />
+        )}
+        <Badge variant={result?.verdict === 'PASS' ? 'default' : 'outline'}>{status}</Badge>
+        <Button size="sm" variant="outline" type="button"
+          disabled={checking !== undefined || Number(row.status) !== 0}
+          onClick={() => void inspectArticle(row)}>
+          {checking === id ? 'Kontrol ediliyor…' : 'GSC’de kontrol et'}
+        </Button>
+        {full && result && <dl className="grid gap-2 break-all text-sm">
+          <div><dt className="text-muted-foreground">Son kontrol</dt><dd>{new Date(result.checkedAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}</dd></div>
+          {result.lastCrawlTime && <div><dt className="text-muted-foreground">Google son tarama</dt><dd>{new Date(result.lastCrawlTime).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}</dd></div>}
+          {result.googleCanonical && <div><dt className="text-muted-foreground">Google’ın seçtiği adres</dt><dd>{result.googleCanonical}</dd></div>}
+          <div><dt className="text-muted-foreground">Kontrol edilen adres</dt><dd>{result.inspectionUrl}</dd></div>
+        </dl>}
+      </div>
+    );
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -761,6 +828,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
                         </Badge>
                       )}
                     </div>
+                    {tab === 'articles' && articleIndex(row)}
                     <div className="flex shrink-0 gap-1">
                       <Button size="icon" variant="outline" onClick={() => void openEdit(row)} aria-label="Düzenle"><Edit3 className="size-4" /></Button>
                       {tab !== 'page-content' && <Button size="icon" variant="destructive" onClick={() => setDeleteRow(row)} aria-label="Sil"><Trash2 className="size-4" /></Button>}
@@ -815,6 +883,7 @@ export default function WebSayfasiClient({ initialTab = 'products', landing = fa
                 </div>
               )}
               <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+                {tab === 'articles' && editor.id && <div className="mb-4">{articleIndex({ ...editor.body, id: editor.id }, true)}</div>}
                 {tab === 'page-content' ? (
                   <div className="space-y-3">
                     <div className="rounded-lg border bg-indigo-50 p-3 text-sm text-indigo-800">

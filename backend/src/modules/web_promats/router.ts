@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { requireAdmin, requireAuth } from '@/common/middleware/auth';
 import { env } from '@/core/env';
+import { registerArticleSearchConsole } from './search-console';
 import { timingSafeEqual } from 'node:crypto';
 
 const localeQuery = z.object({
@@ -404,6 +405,7 @@ export async function registerWebPromatsPublic(app: FastifyInstance): Promise<vo
 export async function registerWebPromatsAdmin(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', requireAuth);
   app.addHook('preHandler', requireAdmin);
+  registerArticleSearchConsole(app);
 
   const replaceProductFeatures = async (productId: number, value: unknown) => {
     if (!Array.isArray(value)) return;

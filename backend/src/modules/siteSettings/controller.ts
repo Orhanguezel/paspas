@@ -2,7 +2,7 @@
 import type { RouteHandler } from 'fastify';
 import { randomUUID } from 'crypto';
 import { db } from '@/db/client';
-import { eq, ne, like, inArray, asc, desc, and, sql } from 'drizzle-orm';
+import { eq, ne, like, notLike, inArray, asc, desc, and, sql } from 'drizzle-orm';
 import { siteSettings } from './schema';
 import {
   siteSettingUpsertSchema,
@@ -77,7 +77,7 @@ export const listSiteSettings: RouteHandler = async (req, reply) => {
   };
 
   let qb = db.select().from(siteSettings).$dynamic();
-  const conditions: unknown[] = [ne(siteSettings.key, 'serper_api_key')];
+  const conditions: unknown[] = [ne(siteSettings.key, 'serper_api_key'), notLike(siteSettings.key, 'web.promats.gsc.article.%')];
 
   if (q.prefix) conditions.push(like(siteSettings.key, `${q.prefix}%`));
   if (q.key)    conditions.push(eq(siteSettings.key, q.key));
@@ -123,7 +123,7 @@ export const getSiteSettingByKey: RouteHandler = async (req, reply) => {
   const { key } = req.params as { key: string };
 
   const rows = await db.select().from(siteSettings)
-    .where(and(eq(siteSettings.key, key), ne(siteSettings.key, 'serper_api_key')))
+    .where(and(eq(siteSettings.key, key), ne(siteSettings.key, 'serper_api_key'), notLike(siteSettings.key, 'web.promats.gsc.article.%')))
     .limit(1);
 
   if (!rows.length) return reply.code(404).send({ error: { message: 'not_found' } });
