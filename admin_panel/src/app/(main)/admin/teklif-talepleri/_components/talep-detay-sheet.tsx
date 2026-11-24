@@ -36,8 +36,8 @@ interface Props {
 export default function TalepDetaySheet({ talep: initialTalep, onClose }: Props) {
   const { t } = useLocaleContext();
   const [donusturOpen, setDonusturOpen] = useState(false);
-  const { data: freshTalep } = useGetTeklifTalebiAdminQuery(initialTalep?.id ?? '', { skip: !initialTalep });
-  const talep = freshTalep ?? initialTalep;
+  const { currentData: freshTalep } = useGetTeklifTalebiAdminQuery(initialTalep?.id ?? '', { skip: !initialTalep });
+  const talep = initialTalep ? freshTalep ?? initialTalep : null;
   const { data: usersData } = useListUsersAdminQuery(undefined, { skip: !initialTalep });
   const [patchTalep, patchState] = usePatchTeklifTalebiAdminMutation();
 
