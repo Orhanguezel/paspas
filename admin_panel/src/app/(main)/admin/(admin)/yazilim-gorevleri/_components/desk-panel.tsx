@@ -18,6 +18,8 @@ import {
 } from '@/integrations/hooks';
 import type { PageFeedbackAttachment, PageFeedbackMessageType, PageFeedbackStatus, PageFeedbackThread } from '@/integrations/shared';
 import { attachClipboardImages } from '@/app/(main)/admin/_components/page-feedback/clipboard-images';
+import { deskReplyBadge, deskReplySurface, isPromatsDeskReply } from '@/app/(main)/admin/_components/page-feedback/desk-reply';
+import { cn } from '@/lib/utils';
 import { resolveMediaUrl } from '@/lib/media-url';
 
 const statusLabels: Record<PageFeedbackStatus, string> = { open: 'Açık', needs_info: 'Bilgi Bekliyor', in_review: 'İncelemede', planned: 'Planlandı', resolved: 'Çözüldü', closed: 'Kapandı' };
@@ -139,7 +141,31 @@ export function DeskPanel({ thread, onStatus }: { thread: PageFeedbackThread; on
     <section className="rounded-2xl border border-blue-200 bg-card p-3">
       <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><p className="text-sm font-semibold text-blue-600">Not No: {thread.id.slice(0, 8).toUpperCase()}</p><p className="mt-1 font-medium">{thread.subject}</p><p className="text-xs text-muted-foreground">Talep sahibi: {thread.createdByName || 'Kullanıcı'}<br />{thread.pagePath}</p></div><div className="flex gap-1"><Badge variant="outline">{statusLabels[thread.status]}</Badge><Badge variant="outline">{priorityLabels[thread.priority]}</Badge></div></div>
       <Button asChild variant="outline" size="sm" className="mt-3 w-full"><Link href={relatedUrl(thread)}><ExternalLink className="mr-2 size-4" />İlgili modüle git</Link></Button>
-      <div className="mt-3 space-y-3 border-t pt-3">{thread.comments.map((item) => <div key={item.id} className="rounded-xl border border-blue-100 bg-blue-50/[var(--panel-appearance-color-opacity-b322f5a71)] p-3"><p className="text-xs font-medium">{item.createdByName || 'Kullanıcı'} <span className="font-normal text-muted-foreground">· {date(item.createdAt)}</span></p><p className="mt-2 whitespace-pre-wrap text-sm leading-6">{item.body}</p>{item.attachments.map((attachment) => { const url = resolveMediaUrl(attachment.url); return attachment.mime.startsWith('image/') ? <a key={attachment.assetId} href={url} target="_blank" rel="noreferrer"><img src={url} alt={attachment.name} className="mt-2 max-h-72 rounded-lg border object-contain" /></a> : attachment.mime.startsWith('audio/') ? <audio key={attachment.assetId} controls src={url} className="mt-2 w-full" /> : <a key={attachment.assetId} href={url} target="_blank" rel="noreferrer" className="mt-2 block text-sm underline">{attachment.name}</a>; })}</div>)}</div>
+      <div className="mt-3 space-y-3 border-t pt-3">
+        {thread.comments.map((item) => {
+          const deskReply = isPromatsDeskReply(item.createdByUserId);
+          return (
+            <article key={item.id} className={cn('rounded-xl border p-3', deskReply ? deskReplySurface : 'bg-muted')}>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                <span className="font-semibold">{item.createdByName || 'Kullanıcı'}</span>
+                {deskReply && <Badge variant="outline" className={deskReplyBadge}>Desk yanıtı</Badge>}
+                <time dateTime={item.createdAt} className={deskReply ? undefined : 'text-muted-foreground'}>{date(item.createdAt)}</time>
+              </div>
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6">{item.body}</p>
+              {item.attachments.map((attachment) => {
+                const url = resolveMediaUrl(attachment.url);
+                if (attachment.mime.startsWith('image/')) return (
+                  <a key={attachment.assetId} href={url} target="_blank" rel="noreferrer">
+                    <img src={url} alt={attachment.name} className="mt-2 max-h-72 rounded-lg border object-contain" />
+                  </a>
+                );
+                if (attachment.mime.startsWith('audio/')) return <audio key={attachment.assetId} controls src={url} className="mt-2 w-full" />;
+                return <a key={attachment.assetId} href={url} target="_blank" rel="noreferrer" className="mt-2 block text-sm underline">{attachment.name}</a>;
+              })}
+            </article>
+          );
+        })}
+      </div>
       <div className="mt-4 space-y-2 rounded-xl border p-2"><Textarea
           aria-label="Mesaj yaz"
           className="min-h-20 resize-y border-[length:var(--panel-appearance-border-33a3c91b4)] shadow-none"

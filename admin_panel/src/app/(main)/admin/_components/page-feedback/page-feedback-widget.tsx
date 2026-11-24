@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { MatiMotionMark } from "@/app/(main)/admin/(admin)/yazilim-gorevleri/_components/mati-motion-mark";
 
 import { attachClipboardImages } from "./clipboard-images";
+import { deskReplyBadge, deskReplySurface, isPromatsDeskReply } from "./desk-reply";
 
 const STATUS_LABELS: Record<string, string> = {
   open: "Acik",
@@ -221,22 +222,31 @@ function ThreadCard({
       </div>
 
       <div className="mt-3 space-y-3">
-        {thread.comments.map((item) => (
-          <div key={item.id} className="rounded-md bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-3">
-            <Badge variant={item.messageType === "question" ? "destructive" : "outline"} className="mb-2">
-              {MESSAGE_TYPE_LABELS[item.messageType] ?? item.messageType}
-            </Badge>
-            <p className="whitespace-pre-wrap text-sm leading-6">{item.body}</p>
-            {item.attachments.length ? (
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {item.attachments.map((attachment) => (
-                  <AttachmentPreview key={attachment.assetId} attachment={attachment} />
-                ))}
+        {thread.comments.map((item) => {
+          const deskReply = isPromatsDeskReply(item.createdByUserId);
+          return (
+            <article key={item.id} className={cn("rounded-md border p-3", deskReply ? deskReplySurface : "bg-muted")}>
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                {item.createdByName && <span className="font-semibold">{item.createdByName}</span>}
+                {deskReply && <Badge variant="outline" className={deskReplyBadge}>Desk yanıtı</Badge>}
+                <Badge variant={item.messageType === "question" ? "destructive" : "outline"} className={item.messageType === "question" ? undefined : "text-inherit"}>
+                  {MESSAGE_TYPE_LABELS[item.messageType] ?? item.messageType}
+                </Badge>
               </div>
-            ) : null}
-            <p className="mt-2 text-muted-foreground text-xs">{new Date(item.createdAt).toLocaleString("tr-TR")}</p>
-          </div>
-        ))}
+              <p className="whitespace-pre-wrap break-words text-sm leading-6">{item.body}</p>
+              {item.attachments.length > 0 && (
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {item.attachments.map((attachment) => (
+                    <AttachmentPreview key={attachment.assetId} attachment={attachment} />
+                  ))}
+                </div>
+              )}
+              <time dateTime={item.createdAt} className={cn("mt-2 block text-xs", !deskReply && "text-muted-foreground")}>
+                {new Date(item.createdAt).toLocaleString("tr-TR")}
+              </time>
+            </article>
+          );
+        })}
       </div>
 
       <div className="mt-3 space-y-2">
