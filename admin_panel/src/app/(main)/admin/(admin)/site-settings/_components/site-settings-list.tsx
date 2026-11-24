@@ -81,6 +81,7 @@ function coercePreviewValue(input: SettingValue): SettingValue {
 export type SiteSettingsListProps = {
   settings?: SiteSetting[];
   loading: boolean;
+  showValues?: boolean;
 
   onEdit?: (setting: SiteSetting) => void;
   onDelete?: (setting: SiteSetting) => void;
@@ -99,6 +100,7 @@ export type SiteSettingsListProps = {
 export const SiteSettingsList: React.FC<SiteSettingsListProps> = ({
   settings,
   loading,
+  showValues = true,
   onEdit,
   onDelete,
   getEditHref,
@@ -225,7 +227,7 @@ export const SiteSettingsList: React.FC<SiteSettingsListProps> = ({
                 <TableRow>
                   <TableHead className="w-[var(--panel-appearance-w-72da55d31)]">{t('admin.siteSettings.list.columns.key')}</TableHead>
                   <TableHead className="w-[var(--panel-appearance-w-23ec5e7f2)]">{t('admin.siteSettings.list.columns.locale')}</TableHead>
-                  <TableHead className="w-[var(--panel-appearance-w-42a5b5735)]">{t('admin.siteSettings.list.columns.value')}</TableHead>
+                  {showValues && <TableHead className="w-[var(--panel-appearance-w-42a5b5735)]">{t('admin.siteSettings.list.columns.value')}</TableHead>}
                   <TableHead className="w-[var(--panel-appearance-w-b5f6dbae0)]">{t('admin.siteSettings.list.columns.updatedAt')}</TableHead>
                   <TableHead className="w-[var(--panel-appearance-w-9ff68d1fb)] text-right">{t('admin.siteSettings.list.columns.actions')}</TableHead>
                 </TableRow>
@@ -247,13 +249,15 @@ export const SiteSettingsList: React.FC<SiteSettingsListProps> = ({
                         )}
                       </TableCell>
 
-                      <TableCell className="align-top">
-                        <div className="max-w-md overflow-hidden text-ellipsis text-xs text-muted-foreground">
-                          <code className="rounded bg-muted px-1.5 py-0.5">
-                            {formatValuePreviewI18n(s.value)}
-                          </code>
-                        </div>
-                      </TableCell>
+                      {showValues && (
+                        <TableCell className="align-top">
+                          <div className="max-w-md overflow-hidden text-ellipsis text-xs text-muted-foreground">
+                            <code className="rounded bg-muted px-1.5 py-0.5">
+                              {formatValuePreviewI18n(s.value)}
+                            </code>
+                          </div>
+                        </TableCell>
+                      )}
 
                       <TableCell className="align-top">
                         <span className="text-xs text-muted-foreground">
@@ -280,7 +284,7 @@ export const SiteSettingsList: React.FC<SiteSettingsListProps> = ({
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
+                    <TableCell colSpan={showValues ? 5 : 4} className="py-10 text-center text-muted-foreground">
                       {t('admin.siteSettings.list.noRecords')}
                     </TableCell>
                   </TableRow>
@@ -306,9 +310,11 @@ export const SiteSettingsList: React.FC<SiteSettingsListProps> = ({
                             {s.locale ? <Badge variant="outline">{s.locale}</Badge> : null}
                           </div>
 
-                          <div className="text-xs text-muted-foreground wrap-break-word">
-                            {formatValuePreviewI18n(s.value)}
-                          </div>
+                          {showValues && (
+                            <div className="text-xs text-muted-foreground wrap-break-word">
+                              {formatValuePreviewI18n(s.value)}
+                            </div>
+                          )}
 
                           <div className="text-xs text-muted-foreground">
                             {t('admin.siteSettings.list.updatedAtLabel')}: {formatDateI18n(s.updated_at)}
