@@ -9,6 +9,7 @@ export const KAPSAMLAR = [
   {kod:'crm_aktarim',ad:'Excel/CSV aday aktarımı (onaylı)',aciklama:'Dosyayı önizler ve onaylanan satırları aday olarak aktarır. CRM okuma da seçilmelidir.'},
   { kod: 'tema_oku', ad: 'Panel temasını okuma', aciklama: 'Panel temalarını, rollerini ve sürüm geçmişini okur.' },
   { kod: 'tema_yaz', ad: 'Panel teması yönetimi (onaylı)', aciklama: 'Tema değişikliği ve geri yükleme önizler. Tema okuma kapsamı ile birlikte kullanılır.' },
+  { kod: 'panel_sayfa', ad: 'Özel ERP sayfaları', aciklama: 'Panel sayfalarını okur ve onayla taslak kaydeder. Yayın işlemi panelden yapılır.' },
   { kod: 'not', ad: 'Yazılım görevi (onaylı)', aciklama: 'Görev açma, yorum ve durum değişikliği için önce önizleme hazırlar.' },
 ] as const;
 export type Kapsam = typeof KAPSAMLAR[number]['kod'];

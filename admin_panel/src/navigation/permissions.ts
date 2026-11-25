@@ -51,6 +51,7 @@ export type AdminNavKey =
   | "admin_documentation"
   | "vardiya_analizi"
   | "uretim_ozeti"
+  | "ozel_sayfalar"
   | "panel_tema"
   | "web_sayfasi"
   | "yazilim_gorevleri"
@@ -115,6 +116,7 @@ const NAV_ROLES: Record<AdminNavKey, PanelRole[]> = {
   vardiya_analizi: ["admin"],
   uretim_ozeti: ["admin"],
   panel_tema: ["admin"],
+  ozel_sayfalar: ["admin"],
   web_sayfasi: ["admin"],
   yazilim_gorevleri: ["admin"],
   promats_mcp: ["admin"],
@@ -165,6 +167,7 @@ export function canAccessAdminPath(role: PanelRole | PanelRole[], pathname: stri
     { prefix: "/admin/tanimlar", key: "tanimlar" },
     { prefix: "/admin/receteler", key: "urunler" },
     { prefix: "/admin/dokumantasyon", key: "admin_documentation" },
+    { prefix: "/admin/ozel-sayfalar", key: "ozel_sayfalar" },
     { prefix: "/admin/tema", key: "panel_tema" },
     { prefix: "/admin/theme", key: "panel_tema" },
     { prefix: "/admin/site-settings", key: "site_settings" },

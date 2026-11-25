@@ -58,6 +58,7 @@ import { registerSevkiyat } from '@/modules/sevkiyat/router';
 import { registerMalKabul } from '@/modules/mal_kabul/router';
 import { registerVardiyaAnalizi } from '@/modules/vardiya_analizi/router';
 import { registerPageFeedbackAdmin } from '@/modules/page_feedback/router';
+import { registerPanelPages } from '@/modules/panel_pages';
 import { registerPanelTheme } from '@/modules/panel_theme/routes';
 import { registerMenuPreferencesAdmin } from '@/modules/menu_preferences/router';
 import { registerPromatsMcpAdmin } from '@/modules/promats_mcp/admin.routes';
@@ -258,6 +259,7 @@ export async function createApp() {
     await api.register(registerPageFeedbackAdmin, { prefix: '/admin' });
     await api.register(registerMenuPreferencesAdmin, { prefix: '/admin' });
     await api.register(registerPanelTheme, { prefix: '/admin' });
+    await api.register(registerPanelPages, { prefix: '/admin' });
     await api.register(registerPromatsMcpAdmin, { prefix: '/admin' });
     await api.register(registerWebPromatsAdmin, { prefix: '/admin' });
     await api.register(registerCrm, { prefix: '/admin' });
