@@ -4,7 +4,6 @@ import { AppearanceFields } from '@/lib/panel-theme/appearance-fields';
 import { webAppearanceDefaults, type Appearance } from '@panel-theme/appearance';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   Brush, Edit3, ExternalLink, Eye, EyeOff, FileJson2, FileText, FolderOpen, Globe2, Home,
   ImageIcon, Languages, LayoutList, Menu as MenuIcon, Monitor, Newspaper, Palette,
@@ -52,6 +51,8 @@ type FieldKind = 'text' | 'textarea' | 'richtext' | 'number' | 'date' | 'toggle'
 type EditorSection = 'content' | 'media' | 'seo' | 'publishing' | 'features' | 'gallery';
 type Field = { key: string; label: string; kind?: FieldKind; section?: EditorSection };
 type Row = Record<string, unknown>;
+type SectionList = { rows: Row[]; loadedAt: number; error?: boolean };
+const SECTION_CACHE_MS = 30_000;
 
 const tabs = [
   { key: 'products', label: 'Ürünler', icon: ShoppingBag },
@@ -221,15 +222,13 @@ function createTemplate(table: Exclude<ContentTab, 'theme' | 'files'>, languageI
 }
 
 export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; landing: boolean }) {
-  const router = useRouter();
-  const [previewOpen, setPreviewOpen] = useState(true);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [previewNonce, setPreviewNonce] = useState(0);
   const [languageId, setLanguageId] = useState(1);
-  const [list, setList] = useState<{ key: string; rows: Row[]; error?: boolean }>();
-  const [refresh, reload] = useState(0);
+  const [lists, setLists] = useState<Partial<Record<string, SectionList>>>({});
   const query = ['theme', 'home-sections', 'page-content'].includes(tab) ? '' : `?languageId=${languageId}`;
   const listKey = tab + query;
-  const currentList = list?.key === listKey ? list : undefined;
+  const currentList = lists[listKey];
   const items = currentList?.rows ?? [];
   const [search, setSearch] = useState('');
   const [refreshing, setRefreshing] = useState(false);
@@ -355,7 +354,9 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
   }
 
   useEffect(() => {
-    if (tab === 'files') {
+    const cached = currentList && currentList.loadedAt > 0
+      && (tab === 'theme' || Date.now() - currentList.loadedAt < SECTION_CACHE_MS);
+    if (tab === 'files' || cached) {
       setRefreshing(false);
       return;
     }
@@ -371,14 +372,17 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
         if (signal.aborted) return;
         if (tab === 'theme') {
           setThemeJson(JSON.stringify(payload, null, 2));
-          setList({ key: listKey, rows: [] });
+          setLists((previous) => ({ ...previous, [listKey]: { rows: [], loadedAt: Date.now() } }));
           return;
         }
         if (!Array.isArray(payload)) throw new Error('Invalid section response');
-        setList({ key: listKey, rows: payload });
+        setLists((previous) => ({ ...previous, [listKey]: { rows: payload, loadedAt: Date.now() } }));
       } catch {
         if (signal.aborted) return;
-        setList((previous) => ({ key: listKey, rows: previous?.key === listKey ? previous.rows : [], error: true }));
+        setLists((previous) => ({
+          ...previous,
+          [listKey]: { rows: previous[listKey]?.rows ?? [], loadedAt: Date.now(), error: true },
+        }));
         toast.error('Web sayfası verileri alınamadı.');
       } finally {
         if (!signal.aborted) setRefreshing(false);
@@ -387,18 +391,23 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
 
     void fetchSection();
     return () => controller.abort();
-  }, [listKey, refresh, request, tab]);
+  }, [currentList, listKey, request, tab]);
 
   function refreshSection() {
     if (tab === 'files') {
       void assets.refetch();
     } else {
-      reload((value) => value + 1);
+      setLists((previous) => {
+        const entry = previous[listKey];
+        return entry ? { ...previous, [listKey]: { ...entry, loadedAt: 0 } } : previous;
+      });
     }
   }
 
   function openSection(next: ContentTab) {
-    router.push(sectionPath(next), { scroll: false });
+    const path = sectionPath(next);
+    // Sections are rendered by the shared layout from the pathname.
+    if (window.location.pathname !== path) window.history.pushState(null, '', path);
   }
 
   function openCreate() {
@@ -557,6 +566,11 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild><Link href={WEB_SETTINGS_PATH}><Settings aria-hidden="true" /> Web Ayarları</Link></Button>
+          {landing && (
+            <Button type="button" variant="outline" aria-expanded={previewOpen} onClick={() => setPreviewOpen((open) => !open)}>
+              <Monitor aria-hidden="true" /> Canlı Önizleme
+            </Button>
+          )}
           {!['theme', 'files', 'page-content'].includes(tab) && <Button onClick={openCreate}><Plus className="mr-2 size-4" /> Yeni kayıt</Button>}
           <Button variant="outline" onClick={refreshSection} disabled={loading || (tab === 'files' && assets.isFetching)}>
             <RefreshCcw className={`mr-2 size-4 ${loading ? 'animate-spin' : ''}`} /> Yenile
@@ -610,9 +624,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
         </TabsList>
       </Tabs>
 
-      {/* Canlı önizleme — YALNIZCA ana (landing) sayfada, promats anasayfasını gösterir.
-          Bölüm sekmelerine geçilince (menü tıklaması) önizleme gösterilmez. */}
-      {landing && (
+      {landing && previewOpen && (
         <Card className="overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between gap-2 border-b py-3">
             <CardTitle className="flex items-center gap-2 text-sm">
@@ -626,13 +638,12 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
               <Button asChild variant="ghost" size="icon" title="Yeni sekmede aç">
                 <a href={`${PROMATS_WEB_BASE}/${languageId === 2 ? 'en' : 'tr'}`} target="_blank" rel="noreferrer"><ExternalLink className="size-4" /></a>
               </Button>
-              <Button variant="ghost" size="icon" onClick={() => setPreviewOpen((v) => !v)} title={previewOpen ? 'Önizlemeyi gizle' : 'Önizlemeyi göster'}>
-                {previewOpen ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              <Button variant="ghost" size="icon" onClick={() => setPreviewOpen((v) => !v)} aria-label="Önizlemeyi gizle" title="Önizlemeyi gizle">
+                <EyeOff className="size-4" />
               </Button>
             </div>
           </CardHeader>
-          {previewOpen && (
-            <CardContent className="p-0">
+          <CardContent className="p-0">
               <iframe
                 key={`${languageId}-${previewNonce}`}
                 src={`${PROMATS_WEB_BASE}/${languageId === 2 ? 'en' : 'tr'}`}
@@ -640,8 +651,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
                 className="h-105 w-full border-[length:var(--panel-appearance-border-33a3c91b4)] bg-white sm:h-140"
                 loading="lazy"
               />
-            </CardContent>
-          )}
+          </CardContent>
         </Card>
       )}
 
@@ -654,7 +664,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
               <Button size="sm" variant={languageId === 2 ? 'default' : 'outline'} onClick={() => setLanguageId(2)}>English</Button>
             </div>
           </div>
-          <div className="min-w-64 flex-1 space-y-1">
+          <div className="min-w-0 flex-[1_1_16rem] space-y-1">
             <Label htmlFor="web-content-search">İçerik ara</Label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" />
