@@ -17,6 +17,7 @@ import { createSavedView, deleteSavedView, listSavedViews, updateSavedView } fro
 import { writeCrmAudit } from './audit';
 import { crmScope } from './scope';
 import { stageNameSchema, taskOutcomeSchema } from './validation';
+import { taskContactPlan } from './contact-plans';
 import { recordTaskOutcome, taskOutcomes } from './task-outcomes.repository';
 import { addCrmStage, crmStage, renameCrmStage } from './stages.repository';
 
@@ -24,7 +25,7 @@ function userId(req: FastifyRequest) { return ((req as { user?: { sub?: string }
 async function audit(req:FastifyRequest,action:string,resource:string,resourceId:string,before:unknown,after:unknown){await writeCrmAudit({actorUserId:userId(req),action,resource,resourceId,before,after}).catch(error=>req.log.warn({error},'crm_domain_audit_failed'));}
 function error(reply: FastifyReply, err: unknown) {
   const message = err instanceof Error ? err.message : 'sunucu_hatasi';
-  const status: Record<string, number> = { asama_adi_kullanimda:409, gorev_zaten_tamamlandi:409, pipeline_bulunamadi:404, firsat_asamasi_degisti:409, firma_urun_ilgisi_uyumsuz:400, erteleme_takip_tarihi_gerekli:400, kaybetme_nedeni_gecersiz:400, kazanilan_firsat_musterisi_gerekli:400, kaybetme_nedeni_kullanimda:409, hatirlatma_kaynagi_bulunamadi:404, gecersiz_hatirlatma_kaynagi:400, talep_bulunamadi:404, firsat_bulunamadi:404, aktivite_kaynagi_bulunamadi:404, asama_bulunamadi:404, gecersiz_aktivite_kaynagi:400, musteri_gerekli:400, firsat_musterisi_gerekli:400, firsat_urunu_gerekli:400, asama_pipeline_uyumsuz:400, kaybetme_nedeni_gerekli:400, varsayilan_pipeline_bulunamadi:409, talep_zaten_firsata_donustu:409, firsat_zaten_teklife_donustu:409 };
+  const status: Record<string, number> = { asama_adi_kullanimda:409, bagli_temas_degistirilemez:409, gercek_temas_gerekli:422, gecersiz_temas_plani:422, temas_tarihi_gelecekte:422, firma_yetkilisi_uyumsuz:422, gorev_zaten_tamamlandi:409, pipeline_bulunamadi:404, firsat_asamasi_degisti:409, firma_urun_ilgisi_uyumsuz:400, erteleme_takip_tarihi_gerekli:400, kaybetme_nedeni_gecersiz:400, kazanilan_firsat_musterisi_gerekli:400, kaybetme_nedeni_kullanimda:409, hatirlatma_kaynagi_bulunamadi:404, gecersiz_hatirlatma_kaynagi:400, talep_bulunamadi:404, firsat_bulunamadi:404, aktivite_kaynagi_bulunamadi:404, asama_bulunamadi:404, gecersiz_aktivite_kaynagi:400, musteri_gerekli:400, firsat_musterisi_gerekli:400, firsat_urunu_gerekli:400, asama_pipeline_uyumsuz:400, kaybetme_nedeni_gerekli:400, varsayilan_pipeline_bulunamadi:409, talep_zaten_firsata_donustu:409, firsat_zaten_teklife_donustu:409 };
   return reply.code(status[message] ?? 500).send({ error: { message } });
 }
 export const pipelines: RouteHandler = async (_req, reply) => reply.send(await listPipelines());
@@ -72,6 +73,9 @@ export const activities:RouteHandler=async(req,reply)=>{const p=activityListSche
 export const activityGet:RouteHandler=async(req,reply)=>{const r=await getActivity((req.params as{id:string}).id);return r?reply.send(r):reply.code(404).send({error:{message:'aktivite_bulunamadi'}});};
 export const activityCreate:RouteHandler=async(req,reply)=>{const p=activityCreateSchema.safeParse(req.body);if(!p.success)return reply.code(400).send({error:{message:'gecersiz_istek_govdesi',issues:p.error.flatten()}});try{const s=crmScope(req),body=s.isTeam?p.data:{...p.data,ownerUserId:s.userId};return reply.code(201).send(await createActivity(body,userId(req)));}catch(e){return error(reply,e);}};
 export const activityUpdate:RouteHandler=async(req,reply)=>{const p=activityPatchSchema.safeParse(req.body);if(!p.success)return reply.code(400).send({error:{message:'gecersiz_istek_govdesi',issues:p.error.flatten()}});try{const s=crmScope(req),body=s.isTeam?p.data:{...p.data,ownerUserId:s.userId},r=await updateActivity((req.params as{id:string}).id,body);return r?reply.send(r):reply.code(404).send({error:{message:'aktivite_bulunamadi'}});}catch(e){return error(reply,e);}};
+export const getTaskContactPlan: RouteHandler = async (req, reply) => {
+  return reply.send(await taskContactPlan((req.params as {id:string}).id));
+};
 export const taskOutcomeList: RouteHandler = async (req, reply) => {
   const { id } = req.params as { id: string };
   return reply.send(await taskOutcomes(id));
@@ -85,7 +89,12 @@ export const taskOutcomeCreate: RouteHandler = async (req, reply) => {
     return reply.code(204).send();
   } catch (err) { return error(reply, err); }
 };
-export const activityDelete:RouteHandler=async(req,reply)=>(await deleteActivity((req.params as{id:string}).id))?reply.code(204).send():reply.code(404).send({error:{message:'aktivite_bulunamadi'}});
+export const activityDelete: RouteHandler = async (req, reply) => {
+  try {
+    return await deleteActivity((req.params as {id:string}).id)
+      ? reply.code(204).send() : reply.code(404).send({error:{message:'aktivite_bulunamadi'}});
+  } catch (err) { return error(reply, err); }
+};
 export const activityTimeline:RouteHandler=async(req,reply)=>{const{refType,refId}=req.params as{refType:string;refId:string};try{return reply.send(await timeline(refType,refId));}catch(e){return error(reply,e);}};
 export const reminders:RouteHandler=async(req,reply)=>{const p=reminderListSchema.safeParse(req.query);if(!p.success)return reply.code(400).send({error:{message:'gecersiz_sorgu_parametreleri',issues:p.error.flatten()}});const uid=userId(req);if(!uid)return reply.code(401).send({error:{message:'yetkisiz'}});const r=await listReminders(uid,p.data);reply.header('x-total-count',String(r.total));return reply.send(r.items);};
 export const reminderCreate:RouteHandler=async(req,reply)=>{const p=reminderCreateSchema.safeParse(req.body);if(!p.success)return reply.code(400).send({error:{message:'gecersiz_istek_govdesi',issues:p.error.flatten()}});const uid=userId(req);if(!uid)return reply.code(401).send({error:{message:'yetkisiz'}});try{return reply.code(201).send(await createReminder(uid,p.data));}catch(e){return error(reply,e);}};

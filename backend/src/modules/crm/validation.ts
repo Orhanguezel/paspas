@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { actualContactSchema } from './contact-plan.validation';
 
 const status = z.enum(['open', 'won', 'lost', 'on_hold', 'cancelled']);
 const currency = z.enum(['TRY', 'USD', 'EUR', 'GBP']);
@@ -39,7 +40,7 @@ const activityType = z.enum(['call','meeting','email','whatsapp','note','task'])
 const activityRef = z.enum(['musteri','talep','firsat','teklif','siparis']);
 export const taskViews = ['today','overdue','waiting','unscheduled','all'] as const;
 export const taskOutcomeSchema = z.discriminatedUnion('outcome', [
-  z.object({ outcome: z.literal('completed'), result: z.string().trim().min(1).max(500) }),
+  z.object({ outcome: z.literal('completed'), result: z.string().trim().min(1).max(500), actualContact: actualContactSchema.optional() }),
   z.object({ outcome: z.literal('rescheduled'), result: z.string().trim().min(1).max(500), nextDueAt: z.string().datetime(), waitingOnCustomer: z.boolean().optional() }),
 ]);
 export const activityListSchema = z.object({

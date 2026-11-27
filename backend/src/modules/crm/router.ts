@@ -2,7 +2,7 @@ import {registerCrmSource} from '@/modules/crm-source/routes';
 import type { FastifyInstance } from 'fastify';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 import { dealCreate, dealDelete, dealGet, dealMove, deals, dealUpdate, pipelines, stageCreate, stageRename, talepConvert, products, productCreate, productUpdate, productDelete, needUpdate, dealToOffer } from './controller';
-import { activities, activityCreate, activityDelete, activityGet, activityTimeline, activityUpdate, taskOutcomeCreate, taskOutcomeList } from './controller';
+import { activities, activityCreate, activityDelete, activityGet, activityTimeline, activityUpdate, getTaskContactPlan, taskOutcomeCreate, taskOutcomeList } from './controller';
 import { reminderCancel, reminderCreate, reminders, remindersGenerate, remindersProcess } from './controller';
 import { communicationCreate, communications } from './controller';
 import { lossReasonCreate, lossReasonDelete, lossReasons, lossReasonUpdate } from './controller';
@@ -43,6 +43,7 @@ export async function registerCrm(app: FastifyInstance) {
   app.get('/crm/aktiviteler', { preHandler: activity }, activities);
   app.post('/crm/aktiviteler', { preHandler: [activity,requireScopedReference] }, activityCreate);
   app.get('/crm/aktiviteler/:id', { preHandler: [activity,requireOwnActivity] }, activityGet);
+  app.get('/crm/aktiviteler/:id/temas-plani', { preHandler: [activity,requireOwnActivity] }, getTaskContactPlan);
   app.get('/crm/aktiviteler/:id/sonuclar', { preHandler: [activity,requireOwnActivity] }, taskOutcomeList);
   app.patch('/crm/aktiviteler/:id/sonuclar', { preHandler: [activity,requireOwnActivity] }, taskOutcomeCreate);
   app.patch('/crm/aktiviteler/:id', { preHandler: [activity,requireOwnActivity] }, activityUpdate);

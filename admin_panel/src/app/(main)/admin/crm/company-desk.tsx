@@ -7,11 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { useAddCompanyActivityMutation, useAddCompanyResearchMutation, useCompanyDeskQuery, useCompleteCompanyActivityMutation, useSaveCompanyProductMutation, useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
+import { useAddCompanyActivityMutation, usePlanCompanyContactMutation, useAddCompanyResearchMutation, useCompanyDeskQuery, useCompleteCompanyActivityMutation, useSaveCompanyProductMutation, useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import {useCrmEnrichmentFirmQuery} from '@/integrations/endpoints/admin/erp/crm_enrichment.endpoints';
 import CrmGtipMatches from './crm-gtip-matches';
 import CompanyContacts, { CompanyWhatsapp } from './company-contacts';
-import TaskOutcome from './takip/task-outcome';
+import TaskOutcome, { formatCrmDate } from './takip/task-outcome';
+import { contactChannels, type ContactChannel } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 
 const groups = [
   { id: 'PROMATS', label: 'PROMATS · Oto paspas' },
@@ -27,12 +28,16 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   const [saveProduct] = useSaveCompanyProductMutation();
   const [saveProfile] = useSaveCompanyProfileMutation();
   const [addActivity] = useAddCompanyActivityMutation();
+  const [planContact] = usePlanCompanyContactMutation();
   const [completeActivity] = useCompleteCompanyActivityMutation();
   const [finding, setFinding] = useState('');
   const [source, setSource] = useState('');
   const [sourceType, setSourceType] = useState<'research' | 'customer_statement'>('research');
   const [taskSubject, setTaskSubject] = useState('');
   const [taskDate, setTaskDate] = useState('');
+  const [taskContact, setTaskContact] = useState('');
+  const [taskTopic, setTaskTopic] = useState('');
+  const [taskChannel, setTaskChannel] = useState<ContactChannel>('call');
   const [actualSubject, setActualSubject] = useState('');
   const [actualResult, setActualResult] = useState('');
   const [actualContact, setActualContact] = useState('');
@@ -96,7 +101,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
     </div>
     {followup && <div className="grid gap-4 lg:grid-cols-2">
       <Card><CardHeader><CardTitle className="text-sm">Gerçekleşen temaslar ve sonuçlar</CardTitle></CardHeader><CardContent className="space-y-3">
-        {actual.map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.type} · {new Date(a.created_at).toLocaleDateString('tr-TR')}{a.body ? ` · ${a.body}` : ''}</p><p>{a.result || 'Sonuç kaydı yok'}</p></div>)}
+        {actual.map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.channel ? contactChannels[a.channel] : a.type} · {formatCrmDate(a.occurred_at ?? a.created_at)}{a.contact_name ? ` · ${a.contact_name}` : ''}{a.topic ? ` · ${a.topic}` : ''}{a.body ? ` · ${a.body}` : ''}</p><p>{a.result || 'Sonuç kaydı yok'}</p></div>)}
         <div className="grid gap-2 sm:grid-cols-2"><select className={fieldClass} aria-label="Temas kanalı" value={actualChannel} onChange={e=>setActualChannel(e.target.value as typeof actualChannel)}><option value="email">E-posta</option><option value="whatsapp">WhatsApp</option><option value="call">Telefon</option><option value="meeting">Toplantı</option></select><Input placeholder="Görüşülen kişi" value={actualContact} onChange={e=>setActualContact(e.target.value)} /></div><Input placeholder="Görüşme konusu" value={actualSubject} onChange={e=>setActualSubject(e.target.value)} /><Input placeholder="Gerçekleşen sonuç" value={actualResult} onChange={e=>setActualResult(e.target.value)} />
         <Button size="sm" disabled={busy||!actualSubject.trim()||!actualResult.trim()||!actualContact.trim()} onClick={()=>run(async()=>{await addActivity({id,body:{type:actualChannel,subject:actualSubject.trim(),body:actualContact.trim(),result:actualResult.trim()}}).unwrap();setActualSubject('');setActualResult('');setActualContact('');},'Temas kaydedildi.')}>Sonuç işle</Button>
       </CardContent></Card>
@@ -109,12 +114,34 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
         </details>}
         {section === 'followup' && planned.map(a => (
           <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
-            <span className="font-medium">{a.subject}</span><TaskOutcome id={a.id} subject={a.subject} />
+            <div>
+              <span className="font-medium">{a.subject}</span>
+              <p className="text-xs text-muted-foreground">{[a.contact_name, a.topic, a.channel && contactChannels[a.channel], a.due_at && formatCrmDate(a.due_at)].filter(Boolean).join(' · ')}</p>
+            </div>
+            <TaskOutcome id={a.id} subject={a.subject} />
           </div>
         ))}
         {section !== 'followup' && planned.map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.due_at ? new Date(a.due_at).toLocaleString('tr-TR') : 'Tarih belirlenmedi'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>run(()=>completeActivity({companyId:id,activityId:a.id,result:'Tamamlandı'}).unwrap(),'Takip tamamlandı.')}>Tamamlandı</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>run(()=>completeActivity({companyId:id,activityId:a.id,result:'Sonuç alınamadı'}).unwrap(),'Sonuç alınamadı kaydedildi.')}>Sonuç alınamadı</Button></div></div>)}
-        <Input placeholder="Sonraki adım" value={taskSubject} onChange={e=>setTaskSubject(e.target.value)} /><Input type="datetime-local" aria-label="Takip tarihi" value={taskDate} onChange={e=>setTaskDate(e.target.value)} />
-        <Button size="sm" disabled={busy||!taskSubject.trim()||!taskDate} onClick={()=>run(async()=>{await addActivity({id,body:{type:'task',subject:taskSubject.trim(),dueAt:new Date(taskDate).toISOString()}}).unwrap();setTaskSubject('');setTaskDate('');},'Takip planlandı.')}>Takip planla</Button>
+        <Input aria-label="Sonraki adım" placeholder="Sonraki adım" maxLength={255} value={taskSubject} onChange={e=>setTaskSubject(e.target.value)} />
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="text-sm">Görüşülecek yetkili
+            <select className={fieldClass} value={taskContact} onChange={e=>setTaskContact(e.target.value)}>
+              <option value="">Genel</option>
+              {data.contacts.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
+            </select>
+          </label>
+          <label className="text-sm">Kanal
+            <select className={fieldClass} value={taskChannel} onChange={e=>setTaskChannel(e.target.value as ContactChannel)}>
+              {Object.entries(contactChannels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>
+          <label className="text-sm">Konu (isteğe bağlı)<Input value={taskTopic} maxLength={255} onChange={e=>setTaskTopic(e.target.value)} /></label>
+          <label className="text-sm">Takip tarihi (Türkiye saati)<Input type="datetime-local" value={taskDate} onChange={e=>setTaskDate(e.target.value)} /></label>
+        </div>
+        <Button size="sm" disabled={busy||!taskSubject.trim()||!taskDate} onClick={()=>run(async()=>{
+          await planContact({id,body:{nextAction:taskSubject.trim(),plannedAt:new Date(taskDate+'+03:00').toISOString(),channel:taskChannel,topic:taskTopic.trim()||null,contactId:taskContact||null}}).unwrap();
+          setTaskSubject('');setTaskDate('');setTaskContact('');setTaskTopic('');
+        },'Takip planlandı.')}>Takip planla</Button>
       </CardContent></Card>
     </div>}
   </div>;

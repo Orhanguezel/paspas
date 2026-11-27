@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { productionUnitLabel } from '@/lib/production-unit';
 import { useListMakinelerAdminQuery } from '@/integrations/endpoints/admin/erp/makine_havuzu_admin.endpoints';
 import { useGetVardiyaAnaliziAdminQuery, type UretimKaydiOzet } from '@/integrations/endpoints/admin/erp/vardiya_analizi_admin.endpoints';
 import VardiyaAnaliziClient from '../../vardiya-analizi/_components/vardiya-analizi-client';
@@ -56,14 +57,14 @@ function RenderRecords({ records }: { records: UretimKaydiOzet[] }) {
                         <p className="font-medium">{record.kayitUrunAd ?? record.urunAd}</p>
                         <p className="text-xs text-muted-foreground">{[record.kayitUrunKod ?? record.urunKod, record.emirNo, record.vardiyaAdi ?? SHIFTS.find((shift) => shift.key === record.vardiyaSinifi)?.label].filter(Boolean).join(' · ')}</p>
                       </div>
-                      <Badge variant="secondary">{record.netMiktar.toLocaleString('tr-TR')} {record.urunBirim}</Badge>
+                      <Badge variant="secondary">{record.netMiktar.toLocaleString('tr-TR')} {productionUnitLabel(record.urunBirim)}</Badge>
                     </div>
                   </summary>
                   <div className="mt-3 grid gap-1 border-t pt-2 text-xs text-muted-foreground">
                     <div>Kayıt zamanı {recordTime(record.baslangic)}</div>
                     {record.vardiyaBaslangic && <div>Vardiya başlangıcı {recordTime(record.vardiyaBaslangic)}</div>}
                     {record.vardiyaBitis && <div>Vardiya bitişi {recordTime(record.vardiyaBitis)}</div>}
-                    <div>Fire {record.fireMiktar.toLocaleString('tr-TR')} {record.urunBirim}</div>
+                    <div>Fire {record.fireMiktar.toLocaleString('tr-TR')} {productionUnitLabel(record.urunBirim)}</div>
                     {record.operatorAd && <div>Operatör {record.operatorAd}</div>}
                   </div>
                 </details>
@@ -177,7 +178,7 @@ export default function UretimOzetiClient({ initialTab }: { initialTab: 'uretim'
                                 onClick={() => setSelection({ day, shift: shift.key, machineId: machine.id })}>
                                 {totals.size ? <>
                                   {current && <span className="block text-xs">Şu ana kadar</span>}
-                                  {[...totals].map(([unit, total]) => <span key={unit} className="block whitespace-nowrap text-lg font-semibold tabular-nums">{total.toLocaleString('tr-TR')} {unit}</span>)}
+                                  {[...totals].map(([unit, total]) => <span key={unit} className="block whitespace-nowrap text-lg font-semibold tabular-nums">{total.toLocaleString('tr-TR')} {productionUnitLabel(unit)}</span>)}
                                   <span className="block text-xs text-muted-foreground">{products} ürün</span>
                                   {closed && <span className="block text-xs text-muted-foreground">Takvim dışında</span>}
                                 </> : <span className="text-sm">{label}</span>}

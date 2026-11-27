@@ -22,7 +22,12 @@ export type CrmTaskStep = { id: string; title: string; completed_at: string | nu
 export type CrmTaskDetails = { task: CrmTask; steps: CrmTaskStep[]; canAssign: boolean };
 export type CrmTaskPatch = { subject?: string; body?: string | null; ownerUserId?: string | null };
 export type CrmTaskOutcome = { id: string; outcome: 'completed' | 'rescheduled'; result: string; next_due_at: string | null; created_at: string };
-export type CrmTaskOutcomeInput = { outcome: 'completed' | 'rescheduled'; result: string; nextDueAt?: string; waitingOnCustomer?: boolean };
+export const contactChannels = { call: 'Telefon', meeting: 'Toplantı', email: 'E-posta', whatsapp: 'WhatsApp' } as const;
+export type ContactChannel = keyof typeof contactChannels;
+export type CrmContactPlan = { subject: string; plannedAt: string | null; topic: string | null; channel: ContactChannel;
+  contactId: string | null; contacts: { id: string; name: string }[];
+};
+export type CrmTaskOutcomeInput = { outcome: 'completed' | 'rescheduled'; result: string; nextDueAt?: string; waitingOnCustomer?: boolean; actualContact?: { contactId: string | null; topic: string | null; channel: ContactChannel; subject: string; occurredAt: string } };
 export type CrmLossReason = { id: string; name: string };
 
 const root = '/admin/crm';
@@ -83,6 +88,10 @@ export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTask
       query: ({ id, stepId, body }) => ({ url: `${root}/aktiviteler/${id}/gorev/adimlar/${stepId}`, method: 'PATCH', body }),
       invalidatesTags: (_r, error, { id }) => error ? [] : [{ type: 'CrmTasks', id }],
     }),
+    crmTaskContactPlan: b.query<CrmContactPlan | null, string>({
+      query: id => `${root}/aktiviteler/${id}/temas-plani`,
+      providesTags: (_r, _e, id) => [{ type: 'CrmTasks', id }],
+    }),
     crmTaskOutcomes: b.query<CrmTaskOutcome[], string>({
       query: id => `${root}/aktiviteler/${id}/sonuclar`,
       providesTags: (_r, _e, id) => [{ type: 'CrmTasks', id }],
@@ -106,7 +115,7 @@ export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTask
 
 export const {
   useCrmTaskDetailsQuery, useCrmTaskOwnersQuery, useCrmUpdateTaskMutation, useCrmAddTaskStepMutation, useCrmUpdateTaskStepMutation,
-  useCrmTasksQuery, useCrmTaskOutcomesQuery, useCrmRecordTaskOutcomeMutation,
+  useCrmTasksQuery, useCrmTaskContactPlanQuery, useCrmTaskOutcomesQuery, useCrmRecordTaskOutcomeMutation,
   useCrmCanManageStagesQuery, useCrmAddStageMutation, useCrmRenameStageMutation,
   useCrmPipelinesQuery, useCrmDealsQuery, useCrmDealQuery, useCrmCreateDealMutation,
   useCrmUpdateDealMutation, useCrmMoveDealMutation, useCrmLossReasonsQuery,

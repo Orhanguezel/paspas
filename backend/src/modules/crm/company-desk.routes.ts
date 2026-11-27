@@ -1,5 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { planCompanyContact } from './contact-plans';
+import { planContactSchema } from './contact-plan.validation';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 import { addCompanyContact, addCompanyResearch, editCompanyContact, getCompanyDesk, saveCompanyWhatsapp, listCompanyResearch, saveCompanyProduct, saveCompanyProfile } from './company-desk.repository';
 import { writeCrmAudit } from './audit';
@@ -48,6 +50,22 @@ async function record(req: FastifyRequest, action: string, resource: string, res
 }
 export async function registerCompanyDesk(app: FastifyInstance) {
   const guard = makeAdminPermissionGuard('admin.crm_pipeline');
+  app.post('/crm/sirketler/:id/temas-planlari', { preHandler: guard }, async (req, reply) => {
+    const id = customerId(req, reply);
+    if (!id) return;
+    const body = parse(planContactSchema, req.body, reply);
+    if (!body) return;
+    try {
+      const task = await planCompanyContact(id, actor(req), body);
+      return reply.code(201).send(task);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      if (message === 'firma_bulunamadi' || message === 'firma_yetkilisi_uyumsuz') {
+        return reply.code(message === 'firma_bulunamadi' ? 404 : 422).send({ error: { message } });
+      }
+      throw error;
+    }
+  });
   app.get('/crm/arastirmalar', { preHandler: guard }, async (req,reply) => { const p=z.object({q:z.string().trim().max(160).optional()}).safeParse(req.query); if(!p.success)return reply.code(400).send({error:{message:'gecersiz_sorgu_parametreleri'}}); return reply.send(await listCompanyResearch(p.data.q)); });
   app.get('/crm/sirketler/:id/masa', { preHandler: guard }, async (req, reply) => { const id=customerId(req,reply); if(!id)return; const data=await getCompanyDesk(id); return data?reply.send(data):reply.code(404).send({error:{message:'firma_bulunamadi'}}); });
   app.get('/crm/sirketler/:id/gtip-adaylari', { preHandler: guard }, async (req, reply) => {

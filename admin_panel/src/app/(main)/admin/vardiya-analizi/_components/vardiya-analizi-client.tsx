@@ -1,5 +1,7 @@
 "use client";
 
+import { productionUnitLabel } from "@/lib/production-unit";
+
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import {
@@ -154,7 +156,7 @@ function vardiyaLabel(tipi: string,ad?:string|null): string {
 function formatNetFire(records: UretimKaydiOzet[]): string {
   const totals = new Map<string, { net: number; fire: number }>();
   for (const record of records) {
-    const unit = record.urunBirim;
+    const unit = productionUnitLabel(record.urunBirim);
     const total = totals.get(unit) ?? { net: 0, fire: 0 };
     total.net += record.netMiktar;
     total.fire += record.fireMiktar;
@@ -914,8 +916,8 @@ function VardiyaYoneticiGorunumu({
                                     )}
                                   </div>
                                 </TableCell>
-                                <TableCell className="text-right tabular-nums">{row.netMiktar.toLocaleString("tr-TR")} {row.urunBirim}</TableCell>
-                                <TableCell className="text-right tabular-nums">{row.fireMiktar.toLocaleString("tr-TR")} {row.urunBirim}</TableCell>
+                                <TableCell className="text-right tabular-nums">{row.netMiktar.toLocaleString("tr-TR")} {productionUnitLabel(row.urunBirim)}</TableCell>
+                                <TableCell className="text-right tabular-nums">{row.fireMiktar.toLocaleString("tr-TR")} {productionUnitLabel(row.urunBirim)}</TableCell>
                                 <TableCell>{row.operatorAd ?? "—"}</TableCell>
                                 <TableCell className="text-right">
                                   <Button size="sm" variant="outline" onClick={() => onEditUretim(row)}>

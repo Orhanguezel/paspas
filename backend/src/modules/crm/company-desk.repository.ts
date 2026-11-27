@@ -21,7 +21,15 @@ export async function getCompanyDesk(customerId: string) {
     pool.execute<Row[]>('SELECT * FROM crm_company_contacts WHERE customer_id=? ORDER BY created_at, id', [customerId]),
     pool.execute<Row[]>('SELECT * FROM crm_company_research WHERE customer_id=? ORDER BY created_at DESC, id DESC', [customerId]),
     pool.execute<Row[]>('SELECT * FROM crm_company_product_interest WHERE customer_id=? ORDER BY FIELD(product_group,\'PROMATS\',\'MEFATECH\',\'WOGEN\')', [customerId]),
-    pool.execute<Row[]>('SELECT id,type,subject,body,result,done,done_at,planned_start_at,due_at,created_at FROM crm_activities WHERE ref_type=? AND ref_id=? ORDER BY created_at DESC', ['musteri', customerId]),
+    pool.execute<Row[]>(`
+      SELECT a.id,a.type,a.subject,a.body,a.result,a.done,a.done_at,a.planned_start_at,a.due_at,a.created_at,
+        x.channel,x.topic,x.occurred_at,x.source_task_id,c.name AS contact_name
+      FROM crm_activities a
+      LEFT JOIN crm_activity_contacts x ON x.activity_id=a.id
+      LEFT JOIN crm_company_contacts c ON c.id=x.contact_id AND c.customer_id=a.ref_id
+      WHERE a.ref_type=? AND a.ref_id=?
+      ORDER BY COALESCE(x.occurred_at,a.created_at) DESC,a.id DESC
+    `, ['musteri', customerId]),
   ]);
   if (!company[0]) return null;
   return { company: company[0], profile: profile[0] ?? null, contacts, research, products, activities };
