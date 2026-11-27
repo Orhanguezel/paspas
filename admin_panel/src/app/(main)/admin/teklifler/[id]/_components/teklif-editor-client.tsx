@@ -112,6 +112,7 @@ function apiErrorMessage(err: unknown): string | undefined {
 
 const GONDERIM_HATALARI: Record<string, string> = {
   iskonto_onayi_gerekli: 'İskonto için yönetici onayı alınmadan teklif gönderilemez.',
+  firma_iskonto_onayi_gerekli: 'Kalem ve genel iskonto toplamı şirket limitini aşıyor. Teklifi yönetici onayına gönderin.',
   pdf_servisi_kullanilamiyor: 'PDF servisi şu anda kullanılamıyor. Birkaç dakika sonra yeniden deneyin.',
   gecersiz_istek_govdesi: 'Alıcı e-posta adresini kontrol edin.',
   teklif_bulunamadi: 'Teklif bulunamadı veya artık erişilemiyor.',
@@ -459,7 +460,9 @@ export default function TeklifEditorClient({ id }: { id: string }) {
   // 'onay_bekliyor' aşağıdaki özel İskonto Onayı bloğuyla (gerçek ihtiyaç kontrolüyle) yönetilir.
   const gecisler = (TEKLIF_DURUM_GECISLERI[data.durum] ?? []).filter((d) => d !== 'onay_bekliyor' && d !== 'revizyon');
   const iskontoLimiti = TEKLIF_ISKONTO_LIMITLERI_UI[currentRole] ?? 0;
-  const iskontoOnayGerekiyor = data.iskontoOrani > iskontoLimiti && !data.iskontoOnaylandi;
+  const firmaIskonto = data.firmaIskonto;
+  const firmaOnayiBekliyor = firmaIskonto?.onayGerekli && !firmaIskonto.onayGecerli;
+  const iskontoOnayGerekiyor = firmaOnayiBekliyor || (data.iskontoOrani > iskontoLimiti && !data.iskontoOnaylandi);
   const revizyonUygunDurumlar: TeklifDurum[] = ['gonderildi', 'goruntulendi', 'red', 'suresi_doldu'];
   const changedPriceCount = kalemler.filter((kalem) => Number(priceDrafts[kalem.id]) !== kalem.birimFiyat).length;
   const unpricedCount = kalemler.filter((kalem) => kalem.birimFiyat <= 0).length;
@@ -517,7 +520,10 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       {data.durum === 'taslak' && iskontoOnayGerekiyor && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">
           <p className="text-sm text-amber-900">
-            Bu teklifin iskontosu (%{data.iskontoOrani}) yetki limitinizi (%{iskontoLimiti}) aşıyor. Gönderebilmek için önce onaya gönderin.
+            {firmaOnayiBekliyor && firmaIskonto
+              ? `Toplam iskonto (%${firmaIskonto.toplamOran.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}) şirket limitini (%${firmaIskonto.limit}) aşıyor.`
+              : `Genel iskonto (%${data.iskontoOrani}) yetki limitinizi (%${iskontoLimiti}) aşıyor.`}
+            {' '}Gönderebilmek için önce onaya gönderin.
           </p>
           <Button size="sm" onClick={handleOnayaGonder} disabled={onayaGonderState.isLoading}>
             Onaya Gönder
@@ -527,7 +533,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       {data.durum === 'onay_bekliyor' && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">
           <p className="text-sm text-amber-900">
-            İskonto onayı bekleniyor (%{data.iskontoOrani}). Yalnız yönetici onaylayabilir/reddedebilir.
+            İskonto onayı bekleniyor (%{(firmaIskonto?.toplamOran ?? data.iskontoOrani).toLocaleString('tr-TR', { maximumFractionDigits: 2 })}). Yalnız yönetici onaylayabilir/reddedebilir.
           </p>
           {currentRole === 'admin' && (
             <div className="flex gap-2">
@@ -537,7 +543,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
           )}
         </div>
       )}
-      {data.iskontoOnaylandi && data.iskontoOnayAt && (
+      {data.iskontoOnaylandi && data.iskontoOnayAt && !firmaOnayiBekliyor && (
         <p className="text-xs text-muted-foreground">
           İskonto onaylandı · {new Date(data.iskontoOnayAt).toLocaleString('tr-TR')}
         </p>

@@ -55,6 +55,7 @@ function mapError(reply: Parameters<RouteHandler>[1], err: unknown): void {
     sadece_taslak_silinir: 409,
     onay_gerekmiyor: 409,
     iskonto_onayi_gerekli: 422,
+    firma_iskonto_onayi_gerekli: 422,
     teklif_bulunamadi: 404,
     kalem_bulunamadi: 404,
     talep_bulunamadi: 404,

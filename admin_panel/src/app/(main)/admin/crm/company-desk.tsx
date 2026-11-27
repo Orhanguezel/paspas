@@ -7,9 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { useAddCompanyActivityMutation, useAddCompanyContactMutation, useAddCompanyResearchMutation, useCompanyDeskQuery, useCompleteCompanyActivityMutation, useSaveCompanyProductMutation, useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
+import { useAddCompanyActivityMutation, useAddCompanyResearchMutation, useCompanyDeskQuery, useCompleteCompanyActivityMutation, useSaveCompanyProductMutation, useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import {useCrmEnrichmentFirmQuery} from '@/integrations/endpoints/admin/erp/crm_enrichment.endpoints';
 import CrmGtipMatches from './crm-gtip-matches';
+import CompanyContacts, { CompanyWhatsapp } from './company-contacts';
 import TaskOutcome from './takip/task-outcome';
 
 const groups = [
@@ -23,7 +24,6 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   const { data, isLoading, isError, refetch } = useCompanyDeskQuery(id);
   const enriched=useCrmEnrichmentFirmQuery(id, { skip: section === 'followup' });
   const [addResearch] = useAddCompanyResearchMutation();
-  const [addContact] = useAddCompanyContactMutation();
   const [saveProduct] = useSaveCompanyProductMutation();
   const [saveProfile] = useSaveCompanyProfileMutation();
   const [addActivity] = useAddCompanyActivityMutation();
@@ -31,9 +31,6 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   const [finding, setFinding] = useState('');
   const [source, setSource] = useState('');
   const [sourceType, setSourceType] = useState<'research' | 'customer_statement'>('research');
-  const [contactName, setContactName] = useState('');
-  const [contactTitle, setContactTitle] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
   const [taskSubject, setTaskSubject] = useState('');
   const [taskDate, setTaskDate] = useState('');
   const [actualSubject, setActualSubject] = useState('');
@@ -87,11 +84,8 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
       })}
     </div>}
     <div className="grid gap-4">
-      {profile && <Card><CardHeader><CardTitle className="text-sm">Yetkililer ({data.contacts.length})</CardTitle></CardHeader><CardContent className="space-y-3">
-        {data.contacts.map(c => <div key={c.id} className="rounded-md border p-2 text-sm"><strong>{c.name}</strong> {c.title && <span className="text-muted-foreground">· {c.title}</span>}<p>{c.email || c.phone || 'İletişim bilgisi yok'}</p></div>)}
-        <div className="grid gap-2 sm:grid-cols-2"><Input placeholder="Ad soyad" value={contactName} onChange={e=>setContactName(e.target.value)} /><Input placeholder="Görev" value={contactTitle} onChange={e=>setContactTitle(e.target.value)} /><Input className="sm:col-span-2" type="email" placeholder="E-posta" value={contactEmail} onChange={e=>setContactEmail(e.target.value)} /></div>
-        <Button size="sm" disabled={busy || !contactName.trim()} onClick={()=>run(async()=>{await addContact({id,body:{name:contactName.trim(),title:contactTitle.trim()||undefined,email:contactEmail.trim()||undefined}}).unwrap();setContactName('');setContactTitle('');setContactEmail('');},'Yetkili eklendi.')}>Kişi ekle</Button>
-      </CardContent></Card>}
+      {profile && <CompanyContacts id={id} contacts={data.contacts} />}
+      {profile && <Card><CardContent className="p-4"><CompanyWhatsapp id={id} phone={data.company.telefon} details={data.profile} /></CardContent></Card>}
       {research && <Card><CardHeader><CardTitle className="text-sm">Araştırmalar ({data.research.length})</CardTitle></CardHeader><CardContent className="space-y-3">
         {data.research.map(r => <div key={r.id} className="rounded-md border p-2 text-sm"><div className="mb-1 flex flex-wrap gap-1"><Badge variant="outline">{r.information_type === 'research' ? 'Araştırma' : 'Müşteri beyanı'}</Badge><Badge variant="secondary">{r.verification_status === 'verified' ? 'Doğrulandı' : r.verification_status === 'disputed' ? 'Çelişkili' : 'Doğrulanmadı'}</Badge></div><p>{r.finding}</p><p className="mt-1 text-xs text-muted-foreground">Kaynak: {r.source_url ? <a href={r.source_url} target="_blank" rel="noreferrer" className="underline">{r.source_label || r.source_url}</a> : r.source_label || 'Belirtilmedi'}{r.observed_at ? ` · ${r.observed_at.slice(0,10)}` : ''}</p></div>)}
         <select className={fieldClass} value={sourceType} onChange={e=>setSourceType(e.target.value as typeof sourceType)}><option value="research">Araştırma bulgusu</option><option value="customer_statement">Müşterinin söylediği</option></select>

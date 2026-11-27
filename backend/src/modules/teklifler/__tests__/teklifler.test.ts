@@ -3,12 +3,33 @@ import { describe, expect, it } from 'bun:test';
 import {
   assertGecis,
   assertTeklifGonderilebilir,
+  effectiveDiscountPercent,
   hesaplaToplamlar,
   iskontoOnayGerekli,
 } from '../repository';
+import { deliveryTerms } from '../defaults';
 import { teklifRevizyonRowToDto } from '../schema';
 import { talepPublicSchema, teklifCreateSchema } from '../validation';
 import { renderTeklifHtml } from '../pdfTemplate';
+
+describe('Firma teklif kuralları', () => {
+  it('kalem ve genel iskontoyu ağırlıklı ve bileşik hesaplar', () => {
+    const lines = [{ miktar: 1, birimFiyat: 100, iskontoOrani: 20 }, { miktar: 2, birimFiyat: 50, iskontoOrani: 0 }];
+    expect(effectiveDiscountPercent(lines, 10)).toBe(19);
+    expect(effectiveDiscountPercent(lines, 12)).toBe(20.8);
+    expect(effectiveDiscountPercent([], 50)).toBe(0);
+  });
+  it('şirket sınırı aşılınca önceki veya geçersiz yönetici onayıyla gönderime izin vermez', () => {
+    const quote = { iskontoOrani: 10, iskontoOnaylandi: true, firmaIskonto: { onayGerekli: true, onayGecerli: false } };
+    expect(() => assertTeklifGonderilebilir(quote, 'admin')).toThrow('firma_iskonto_onayi_gerekli');
+    expect(() => assertTeklifGonderilebilir({ ...quote, firmaIskonto: { onayGerekli: true, onayGecerli: true } }, 'admin')).not.toThrow();
+  });
+  it('teslim ayarlarını teklif dilinde kullanır', () => {
+    expect(deliveryTerms({ deliveryDays: 15, incoterm: 'EXW' }, 'tr')).toBe('EXW · 15 gün');
+    expect(deliveryTerms({ deliveryDays: 15, incoterm: 'EXW' }, 'en')).toBe('EXW · 15 days');
+    expect(deliveryTerms({ deliveryDays: null, incoterm: null }, 'tr')).toBeNull();
+  });
+});
 
 describe('Teklif toplam motoru', () => {
   it('satır ve genel iskontoyu, nakliyeyi ve hariç KDVyi hesaplar', () => {

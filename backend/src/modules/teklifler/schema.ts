@@ -53,6 +53,7 @@ export const teklifler = mysqlTable('teklifler', {
   iskonto_onaylandi: tinyint('iskonto_onaylandi', { unsigned: true }).notNull().default(0),
   iskonto_onaylayan_user_id: char('iskonto_onaylayan_user_id', { length: 36 }),
   iskonto_onay_at: datetime('iskonto_onay_at'),
+  iskonto_onay_imzasi: char('iskonto_onay_imzasi', { length: 64 }),
   kdv_orani: decimal('kdv_orani', { precision: 5, scale: 2 }).notNull().default('20.00'),
   kdv_dahil: tinyint('kdv_dahil', { unsigned: true }).notNull().default(0),
   kdv_tutari: decimal('kdv_tutari', { precision: 14, scale: 2 }).notNull().default('0.00'),
@@ -195,6 +196,7 @@ export function teklifRowToDto(
   extras?: {
     musteriAd?: string | null;
     ownerName?: string | null;
+    firmaIskonto?: { limit: number; toplamOran: number; onayGerekli: boolean; onayGecerli: boolean } | null;
     revizyonNo?: number;
     kalemler?: ReturnType<typeof teklifKalemRowToDto>[];
     gonderimler?: ReturnType<typeof teklifGonderimRowToDto>[];
@@ -216,6 +218,7 @@ export function teklifRowToDto(
     paraBirimi: row.para_birimi,
     araToplam: Number(row.ara_toplam),
     iskontoOrani: Number(row.iskonto_orani),
+    firmaIskonto: extras?.firmaIskonto ?? null,
     iskontoTutari: Number(row.iskonto_tutari),
     iskontoOnaylandi: row.iskonto_onaylandi === 1,
     iskontoOnaylayanUserId: row.iskonto_onaylayan_user_id ?? null,

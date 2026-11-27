@@ -71,6 +71,7 @@ export interface TeklifDto {
   araToplam: number;
   iskontoOrani: number;
   iskontoTutari: number;
+  firmaIskonto?: { limit: number; toplamOran: number; onayGerekli: boolean; onayGecerli: boolean } | null;
   iskontoOnaylandi: boolean;
   iskontoOnaylayanUserId: string | null;
   iskontoOnayAt: string | null;
@@ -333,6 +334,12 @@ export function normalizeTeklif(raw: unknown): TeklifDto {
     araToplam:     toNum(r.araToplam),
     iskontoOrani:  toNum(r.iskontoOrani),
     iskontoTutari: toNum(r.iskontoTutari),
+    firmaIskonto: isRecord(r.firmaIskonto) ? {
+      limit: toNum(r.firmaIskonto.limit),
+      toplamOran: toNum(r.firmaIskonto.toplamOran),
+      onayGerekli: toBool(r.firmaIskonto.onayGerekli, false),
+      onayGecerli: toBool(r.firmaIskonto.onayGecerli, false),
+    } : null,
     iskontoOnaylandi: toBool(r.iskontoOnaylandi, false),
     iskontoOnaylayanUserId: r.iskontoOnaylayanUserId != null ? toStr(r.iskontoOnaylayanUserId) : null,
     iskontoOnayAt: r.iskontoOnayAt != null ? toStr(r.iskontoOnayAt) : null,

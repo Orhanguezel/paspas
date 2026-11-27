@@ -21,6 +21,26 @@ import {
 
 const BASE = '/admin/satis-siparisleri';
 
+type KapatmaMiktari = { urunAd: string | null; birim: string | null; miktar: number };
+export type KapatmaOnizlemeDto = {
+  siparisNo: string;
+  durum: string;
+  kalemler: Array<{
+    id: string; urunAd: string | null; urunKod: string | null; birim: string | null;
+    siparisMiktari: number; sevkMiktari: number; bakiye: number;
+    uretim: Array<{
+      id: string; emirNo: string; durum: string; urunAd: string | null; urunKod: string | null; birim: string | null;
+      tahsis: number; digerSiparisTahsisi: number; planlanan: number; gerceklesen: number;
+      operasyonlar: Array<{
+        id: string; ad: string; makine: string | null; urunKod: string | null; durum: string; birim: string;
+        planlanan: number; gerceklesen: number;
+      }>;
+      rezervasyonlar: Array<KapatmaMiktari & { urunId: string }>;
+    }>;
+  }>;
+  bekleyenSevkler: Array<KapatmaMiktari & { id: string; emirNo: string; durum: string }>;
+};
+
 export interface SiparisIslemleriParams {
   q?: string;
   musteriId?: string;
@@ -62,6 +82,10 @@ export const satisSiparisleriAdminApi = baseApi.injectEndpoints({
     getTerminRiskiDetayAdmin: b.query<TerminRiskiDetayDto, string>({
       query: (id) => ({ url: `${BASE}/${id}/termin-riski` }),
       providesTags: (_r, _e, id) => [{ type: 'SatisSiparis', id }],
+    }),
+
+    getKapatmaOnizlemeAdmin: b.query<KapatmaOnizlemeDto, string>({
+      query: (id) => ({ url: `${BASE}/${id}/kapatma-onizleme` }),
     }),
 
     getSatisSiparisiAdmin: b.query<SatisSiparisDto, string>({
@@ -143,6 +167,7 @@ export const {
   useListSiparisIslemleriAdminQuery,
   useUretimeAktarAdminMutation,
   useGetSatisSiparisiAdminQuery,
+  useGetKapatmaOnizlemeAdminQuery,
   useGetTerminRiskiDetayAdminQuery,
   useCreateSatisSiparisiAdminMutation,
   useUpdateSatisSiparisiAdminMutation,

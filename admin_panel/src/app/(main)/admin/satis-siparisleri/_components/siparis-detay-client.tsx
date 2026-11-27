@@ -23,6 +23,7 @@ import {
 import { useGetSatisSiparisiAdminQuery } from '@/integrations/endpoints/admin/erp/satis_siparisleri_admin.endpoints';
 import type { SiparisDurum, SiparisKalemDto } from '@/integrations/shared/erp/satis_siparisleri.types';
 import SiparisForm from './siparis-form';
+import KapatmaOnizleme from './kapatma-onizleme';
 
 const BADGE_VARIANT: Record<SiparisDurum, 'default' | 'secondary' | 'destructive'> = {
   taslak:       'secondary',
@@ -61,6 +62,7 @@ export default function SiparisDetayClient({ id }: { id: string }) {
   const { t } = useLocaleContext();
   const { data, isLoading, refetch, isFetching } = useGetSatisSiparisiAdminQuery(id);
   const [editOpen, setEditOpen] = useState(false);
+  const [kapatmaOnizlemeOpen, setKapatmaOnizlemeOpen] = useState(false);
 
   if (isLoading) {
     return (
@@ -114,7 +116,8 @@ export default function SiparisDetayClient({ id }: { id: string }) {
             {t(`admin.erp.satisSiparisleri.statuses.${data.durum}`)}
           </Badge>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          {data.durum !== 'kapali' && data.durum !== 'iptal' && <Button variant="outline" size="sm" onClick={() => setKapatmaOnizlemeOpen(true)}>Kapatma önizlemesi</Button>}
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCcw className={`size-4${isFetching ? ' animate-spin' : ''}`} />
           </Button>
@@ -123,6 +126,8 @@ export default function SiparisDetayClient({ id }: { id: string }) {
           </Button>
         </div>
       </div>
+
+      <KapatmaOnizleme id={id} open={kapatmaOnizlemeOpen} onOpenChange={setKapatmaOnizlemeOpen} />
 
       {/* Özet kartları — SP-9: üretim/sevk kartları kaldırıldı */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

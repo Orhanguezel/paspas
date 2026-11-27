@@ -3,7 +3,7 @@
 // Teklif Modülü — DB mantığı (transpalet hesaplama/durum motorundan uyarlanmıştır)
 // =============================================================
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { RowDataPacket } from 'mysql2';
 
 import { and, asc, desc, eq, gt, gte, inArray, isNull, like, lt, or, sql } from 'drizzle-orm';
@@ -17,7 +17,7 @@ import { musteriler } from '@/modules/musteriler/schema';
 import { repoGetNextSiparisNo } from '@/modules/satis_siparisleri/repository';
 import { satisSiparisleri, siparisKalemleri } from '@/modules/satis_siparisleri/schema';
 import { urunler } from '@/modules/urunler/schema';
-import { siteSettings } from '@/modules/siteSettings/schema';
+import { deliveryTerms, salesDefaults } from './defaults';
 
 import {
   type TeklifKalemRow,
@@ -74,16 +74,13 @@ export function iskontoOnayGerekli(iskontoOrani: number, role: string): boolean 
   return iskontoOrani > limit;
 }
 
-function assertIskontoOnayiEngelYok(row: TeklifRow, role: string): void {
-  if (iskontoOnayGerekli(Number(row.iskonto_orani), role) && row.iskonto_onaylandi !== 1) {
-    throw new Error('iskonto_onayi_gerekli');
-  }
-}
-
 /** Controller'ın /gonder eyleminden çağırdığı public gate — DTO alanları üzerinden. */
 export function assertTeklifGonderilebilir(
-  teklif: { iskontoOrani: number; iskontoOnaylandi: boolean }, actorRole: string,
+  teklif: { iskontoOrani: number; iskontoOnaylandi: boolean; firmaIskonto?: { onayGerekli: boolean; onayGecerli: boolean } | null }, actorRole: string,
 ): void {
+  if (teklif.firmaIskonto?.onayGerekli && !teklif.firmaIskonto.onayGecerli) {
+    throw new Error('firma_iskonto_onayi_gerekli');
+  }
   if (iskontoOnayGerekli(teklif.iskontoOrani, actorRole) && !teklif.iskontoOnaylandi) {
     throw new Error('iskonto_onayi_gerekli');
   }
@@ -125,30 +122,8 @@ function satirToplamHesapla(miktar: number, birimFiyat: number, iskontoOrani: nu
 
 // ── Yıllık numara (TK-YYYY-NNNN) — yarış-güvenli sayaç ───────
 
-async function salesDefaults() {
-  const rows = await db.select({ key: siteSettings.key, value: siteSettings.value })
-    .from(siteSettings).where(inArray(siteSettings.key, ['promats_setup_quote', 'promats_setup_numbers']));
-  const get = (key: string): Record<string, unknown> => {
-    try { return JSON.parse(rows.find((row) => row.key === key)?.value ?? '{}') as Record<string, unknown>; }
-    catch { return {}; }
-  };
-  const quote = get('promats_setup_quote');
-  const numbers = get('promats_setup_numbers');
-  let seriesRows: unknown = numbers.rows;
-  if (typeof seriesRows === 'string') { try { seriesRows = JSON.parse(seriesRows); } catch { seriesRows = []; } }
-  const offerSeries = Array.isArray(seriesRows) ? seriesRows.find((row) => Array.isArray(row) && String(row[0]).toLocaleLowerCase('tr') === 'teklif') : null;
-  const rawPrefix = String((offerSeries as unknown[])?.[1] ?? quote.quote_prefix ?? 'TK').trim().toUpperCase();
-  const prefix = /^[A-Z0-9-]{1,8}$/.test(rawPrefix) ? rawPrefix : 'TK';
-  const requestedNext = Number((offerSeries as unknown[])?.[2] ?? 0);
-  const nextNumber = Number.isSafeInteger(requestedNext) && requestedNext > 0 && requestedNext <= 999999 ? requestedNext : 1;
-  const validity = Number(quote.validity_days);
-  const validityDays = Number.isInteger(validity) && validity > 0 && validity <= 365 ? validity : null;
-  return { prefix, nextNumber, validityDays, paymentTerms: String(quote.payment_terms ?? '').trim().slice(0, 500) };
-}
-
-async function generateTeklifNo(): Promise<string> {
+async function generateTeklifNo(defaults: Awaited<ReturnType<typeof salesDefaults>>): Promise<string> {
   const year = new Date().getFullYear();
-  const defaults = await salesDefaults();
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
@@ -184,6 +159,39 @@ async function getKalemRows(teklifId: string): Promise<TeklifKalemRow[]> {
 async function getMusteriAd(musteriId: string): Promise<string | null> {
   const rows = await db.select({ ad: musteriler.ad }).from(musteriler).where(eq(musteriler.id, musteriId)).limit(1);
   return rows[0]?.ad ?? null;
+}
+
+export function effectiveDiscountPercent(
+  lines: Array<{ miktar: number; birimFiyat: number; iskontoOrani: number }>,
+  headlineDiscount: number,
+): number {
+  const gross = lines.reduce((total, line) => total + line.miktar * line.birimFiyat, 0);
+  if (gross <= 0) return 0;
+  const net = lines.reduce((total, line) => total + line.miktar * line.birimFiyat * (1 - line.iskontoOrani / 100), 0);
+  return Number(((1 - net * (1 - headlineDiscount / 100) / gross) * 100).toFixed(8));
+}
+
+function firmaIskonto(row: TeklifRow, kalemler: TeklifKalemRow[], maximum: number | null) {
+  if (maximum === null) return null;
+  const lines = kalemler.slice().sort((a, b) => a.id.localeCompare(b.id)).map((line) => ({
+    id: line.id,
+    product: line.urun_id,
+    birim: line.birim,
+    miktar: Number(line.miktar),
+    birimFiyat: Number(line.birim_fiyat),
+    iskontoOrani: Number(line.iskonto_orani),
+  }));
+  const toplamOran = effectiveDiscountPercent(lines, Number(row.iskonto_orani));
+  const imza = createHash('sha256').update(JSON.stringify([
+    row.id, row.musteri_id, row.para_birimi, Number(row.iskonto_orani), maximum, lines,
+  ])).digest('hex');
+  return {
+    limit: maximum,
+    toplamOran,
+    onayGerekli: toplamOran > maximum,
+    onayGecerli: row.iskonto_onaylandi === 1 && row.iskonto_onay_imzasi === imza,
+    imza,
+  };
 }
 
 /** Kalemlerden ve başlıktan toplamları yeniden hesaplayıp teklifi günceller. */
@@ -243,14 +251,17 @@ export async function repoListTeklifler(q: TeklifListQuery): Promise<{ items: Re
 export async function repoGetTeklif(id: string): Promise<ReturnType<typeof teklifRowToDto> | null> {
   const row = await getTeklifRow(id);
   if (!row) return null;
-  const [kalemler, musteriAd, gonderimler, revizyonlar, kararlar] = await Promise.all([
+  const [kalemler, musteriAd, gonderimler, revizyonlar, kararlar, defaults] = await Promise.all([
     getKalemRows(id),
     getMusteriAd(row.musteri_id),
     db.select().from(teklifGonderimleri).where(eq(teklifGonderimleri.teklif_id, id)).orderBy(desc(teklifGonderimleri.created_at)),
     db.select().from(teklifRevizyonlari).where(eq(teklifRevizyonlari.teklif_id, id)).orderBy(desc(teklifRevizyonlari.revizyon_no)),
     db.select().from(teklifKararlari).where(eq(teklifKararlari.teklif_id,id)).orderBy(desc(teklifKararlari.created_at)),
+    salesDefaults(),
   ]);
+  const rule = firmaIskonto(row, kalemler, defaults.maximumDiscount);
   return teklifRowToDto(row, {
+    firmaIskonto: rule && { limit: rule.limit, toplamOran: rule.toplamOran, onayGerekli: rule.onayGerekli, onayGecerli: rule.onayGecerli },
     musteriAd,
     revizyonNo: Number(revizyonlar[0]?.revizyon_no ?? 0),
     kalemler: kalemler.map(teklifKalemRowToDto),
@@ -333,7 +344,7 @@ export async function repoCreateTeklif(body: TeklifCreateBody, userId: string | 
   if (!musteriId) throw new Error('musteri_gerekli');
 
   const id = randomUUID();
-  const teklifNo = await generateTeklifNo();
+  const teklifNo = await generateTeklifNo(defaults);
   await db.insert(teklifler).values({
     id,
     teklif_no: teklifNo,
@@ -345,7 +356,8 @@ export async function repoCreateTeklif(body: TeklifCreateBody, userId: string | 
     kdv_orani: String(body.kdvOrani),
     kdv_dahil: body.kdvDahil ? 1 : 0,
     gecerlilik_tarihi: body.gecerlilikTarihi ? new Date(body.gecerlilikTarihi) : defaults.validityDays ? new Date(Date.now() + defaults.validityDays * 86_400_000) : null,
-    odeme_kosullari: defaults.paymentTerms || null,
+    odeme_kosullari: defaults.paymentTerms,
+    teslim_kosullari: deliveryTerms(defaults, body.dil),
     goruntuleme_token: randomUUID(),
     goruntuleme_token_expires_at: new Date(Date.now() + 30 * 86_400_000),
     created_by: userId,
@@ -380,6 +392,7 @@ export async function repoPatchTeklif(id: string, body: TeklifPatchBody): Promis
     set.iskonto_onaylandi = 0;
     set.iskonto_onaylayan_user_id = null;
     set.iskonto_onay_at = null;
+    set.iskonto_onay_imzasi = null;
   }
   if (body.nakliye !== undefined) set.nakliye = String(body.nakliye);
   if (body.gecerlilikTarihi !== undefined) set.gecerlilik_tarihi = body.gecerlilikTarihi ? new Date(body.gecerlilikTarihi) : null;
@@ -419,7 +432,14 @@ export async function repoSetTeklifDurum(
   assertGecis(row.durum, durum);
   // 'gonderildi' hedefi — hem generic durum hem /gonder üzerinden ulaşılabilir;
   // iskonto onay kapısı her iki yoldan da geçerli olsun.
-  if (durum === 'gonderildi') assertIskontoOnayiEngelYok(row, actorRole);
+  if (durum === 'gonderildi') {
+    const [lines, defaults] = await Promise.all([getKalemRows(id), salesDefaults()]);
+    assertTeklifGonderilebilir({
+      iskontoOrani: Number(row.iskonto_orani),
+      iskontoOnaylandi: row.iskonto_onaylandi === 1,
+      firmaIskonto: firmaIskonto(row, lines, defaults.maximumDiscount),
+    }, actorRole);
+  }
   await db.transaction(async (tx) => {
     await tx.update(teklifler).set({
       durum,
@@ -436,9 +456,18 @@ export async function repoSetTeklifDurum(
 export async function repoOnayaGonder(id: string, actorRole: string): Promise<ReturnType<typeof teklifRowToDto> | null> {
   const row = await getTeklifRow(id);
   if (!row) return null;
-  if (!iskontoOnayGerekli(Number(row.iskonto_orani), actorRole)) throw new Error('onay_gerekmiyor');
+  const [lines, defaults] = await Promise.all([getKalemRows(id), salesDefaults()]);
+  const rule = firmaIskonto(row, lines, defaults.maximumDiscount);
+  if (!rule?.onayGerekli && !iskontoOnayGerekli(Number(row.iskonto_orani), actorRole)) throw new Error('onay_gerekmiyor');
   assertGecis(row.durum, 'onay_bekliyor');
-  await db.update(teklifler).set({ durum: 'onay_bekliyor' }).where(eq(teklifler.id, id));
+  const [changed] = await db.update(teklifler).set({
+    durum: 'onay_bekliyor',
+    iskonto_onaylandi: 0,
+    iskonto_onay_imzasi: null,
+    iskonto_onaylayan_user_id: null,
+    iskonto_onay_at: null,
+  }).where(and(eq(teklifler.id, id), eq(teklifler.durum, 'taslak')));
+  if (!changed.affectedRows) throw new Error('gecersiz_teklif_gecisi');
   return repoGetTeklif(id);
 }
 
@@ -447,12 +476,15 @@ export async function repoOnaylaIskonto(id: string, userId: string | null): Prom
   const row = await getTeklifRow(id);
   if (!row) return null;
   if (row.durum !== 'onay_bekliyor') throw new Error('gecersiz_teklif_gecisi');
-  await db.update(teklifler).set({
+  const [lines, defaults] = await Promise.all([getKalemRows(id), salesDefaults()]);
+  const [changed] = await db.update(teklifler).set({
     durum: 'taslak',
+    iskonto_onay_imzasi: firmaIskonto(row, lines, defaults.maximumDiscount)?.imza ?? null,
     iskonto_onaylandi: 1,
     iskonto_onaylayan_user_id: userId,
     iskonto_onay_at: new Date(),
-  }).where(eq(teklifler.id, id));
+  }).where(and(eq(teklifler.id, id), eq(teklifler.durum, 'onay_bekliyor')));
+  if (!changed.affectedRows) throw new Error('gecersiz_teklif_gecisi');
   return repoGetTeklif(id);
 }
 
@@ -461,7 +493,9 @@ export async function repoReddetIskonto(id: string, neden: string): Promise<Retu
   const row = await getTeklifRow(id);
   if (!row) return null;
   if (row.durum !== 'onay_bekliyor') throw new Error('gecersiz_teklif_gecisi');
-  await db.update(teklifler).set({ durum: 'taslak', red_nedeni: neden }).where(eq(teklifler.id, id));
+  const [changed] = await db.update(teklifler).set({ durum: 'taslak', red_nedeni: neden })
+    .where(and(eq(teklifler.id, id), eq(teklifler.durum, 'onay_bekliyor')));
+  if (!changed.affectedRows) throw new Error('gecersiz_teklif_gecisi');
   return repoGetTeklif(id);
 }
 
@@ -493,7 +527,7 @@ export async function repoCreateRevizyon(
     id: randomUUID(), teklif_id: id, revizyon_no: nextNo,
     snapshot: { teklif:dto, musteri:musteriSnapshot, pdfSablon:sablonSnapshot }, neden, created_by: userId,
   });
-  await db.update(teklifler).set({ durum: 'taslak' }).where(eq(teklifler.id, id));
+  await db.update(teklifler).set({ durum: 'taslak', iskonto_onaylandi: 0, iskonto_onay_imzasi: null, iskonto_onaylayan_user_id: null, iskonto_onay_at: null }).where(eq(teklifler.id, id));
   return repoGetTeklif(id);
 }
 
@@ -760,7 +794,7 @@ export async function repoDonusturTalep(
     if(!musteriId&&body.yeniMusteri){musteriId=randomUUID();const kod=`MUS-WEB-${musteriId.replaceAll('-','').slice(0,12).toUpperCase()}`;await connection.execute("INSERT INTO musteriler(id,tur,musteri_durumu,kod,ad,telefon,email,adres,is_active)VALUES(?,'musteri','aday',?,?,?,?,?,1)",[musteriId,kod,body.yeniMusteri.ad,body.yeniMusteri.telefon??null,body.yeniMusteri.email??null,body.yeniMusteri.adres??null]);}
     if(!musteriId)throw new Error('musteri_gerekli');
     const year=new Date().getFullYear();await connection.execute('INSERT INTO teklif_no_sayaclari(yil,son_no)VALUES(?,LAST_INSERT_ID(?)) ON DUPLICATE KEY UPDATE son_no=LAST_INSERT_ID(GREATEST(son_no+1,?))',[year,defaults.nextNumber,defaults.nextNumber]);const[numbers]=await connection.execute<RowDataPacket[]>('SELECT LAST_INSERT_ID() no');const teklifNo=`${defaults.prefix}-${year}-${String(numbers[0].no).padStart(4,'0')}`;
-    const teklifId=randomUUID();await connection.execute("INSERT INTO teklifler(id,teklif_no,musteri_id,talep_id,durum,dil,para_birimi,aciklama,gecerlilik_tarihi,odeme_kosullari,goruntuleme_token,goruntuleme_token_expires_at,created_by)VALUES(?,?,?,?,'taslak',?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 30 DAY),?)",[teklifId,teklifNo,musteriId,talepId,talep.dil??'tr',body.paraBirimi,talep.mesaj??null,defaults.validityDays?new Date(Date.now()+defaults.validityDays*86_400_000):null,defaults.paymentTerms||null,randomUUID(),userId]);
+    const teklifId=randomUUID();await connection.execute("INSERT INTO teklifler(id,teklif_no,musteri_id,talep_id,durum,dil,para_birimi,aciklama,gecerlilik_tarihi,odeme_kosullari,teslim_kosullari,goruntuleme_token,goruntuleme_token_expires_at,created_by)VALUES(?,?,?,?,'taslak',?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 30 DAY),?)",[teklifId,teklifNo,musteriId,talepId,talep.dil??'tr',body.paraBirimi,talep.mesaj??null,defaults.validityDays?new Date(Date.now()+defaults.validityDays*86_400_000):null,defaults.paymentTerms,deliveryTerms(defaults, talep.dil??'tr'),randomUUID(),userId]);
     const selected=Array.isArray(talep.secili_urunler)?talep.secili_urunler:[];let aktarilanKalemSayisi=0;
     for(const raw of selected){const item=raw&&typeof raw==='object'?raw as Record<string,unknown>:{};const ref=typeof item.urunId==='string'?item.urunId:null;let product:RowDataPacket|undefined;if(ref){const[products]=await connection.execute<RowDataPacket[]>('SELECT id,kod,ad,birim FROM urunler WHERE id=? AND is_active=1 LIMIT 1',[ref]);product=products[0];}const ad=String(item.ad??product?.ad??item.slug??'Web ürün önerisi').slice(0,255),miktar=Math.max(1,Number(item.miktar??1)||1);await connection.execute('INSERT INTO teklif_kalemleri(id,teklif_id,urun_id,urun_kod,urun_ad,aciklama,birim,miktar,birim_fiyat,iskonto_orani,satir_toplam,sira)VALUES(?,?,?,?,?,?,?,?,0,0,0,?)',[randomUUID(),teklifId,product?.id??null,product?.kod??null,product?.ad??ad,ad,product?.birim??'adet',miktar,aktarilanKalemSayisi]);aktarilanKalemSayisi++;}
     await connection.execute("UPDATE teklif_talepleri SET durum='teklife_donustu',musteri_id=?,teklif_id=? WHERE id=?",[musteriId,teklifId,talepId]);

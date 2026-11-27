@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '@/db/client';
+import { deliveryTerms, salesDefaults } from '@/modules/teklifler/defaults';
 import type { DealCreate, DealList, DealPatch, TalepToDeal } from './validation';
 import { emitAutomationEvent } from './automation.repository';
 
@@ -204,6 +205,7 @@ export async function upsertDealNeed(dealId:string,body:{ihtiyacNotu?:string|nul
 }
 
 export async function convertDealToOffer(dealId:string,body:{dil:string;kdvOrani:number},userId:string|null) {
+  const defaults = await salesDefaults();
   const connection=await pool.getConnection();
   try{
     await connection.beginTransaction();
@@ -215,12 +217,12 @@ export async function convertDealToOffer(dealId:string,body:{dil:string;kdvOrani
       FROM firsat_urunleri f JOIN urunler u ON u.id=f.urun_id WHERE f.firsat_id=? ORDER BY f.sira FOR UPDATE`,[dealId]);
     if(!items.length)throw new Error('firsat_urunu_gerekli');
     const year=new Date().getFullYear();
-    await connection.execute('INSERT INTO teklif_no_sayaclari(yil,son_no) VALUES(?,LAST_INSERT_ID(1)) ON DUPLICATE KEY UPDATE son_no=LAST_INSERT_ID(son_no+1)',[year]);
-    const [numbers]=await connection.execute<Row[]>('SELECT LAST_INSERT_ID() no'); const teklifNo=`TK-${year}-${String(numbers[0].no).padStart(4,'0')}`;
+    await connection.execute('INSERT INTO teklif_no_sayaclari(yil,son_no) VALUES(?,LAST_INSERT_ID(?)) ON DUPLICATE KEY UPDATE son_no=LAST_INSERT_ID(GREATEST(son_no+1,?))',[year,defaults.nextNumber,defaults.nextNumber]);
+    const [numbers]=await connection.execute<Row[]>('SELECT LAST_INSERT_ID() no'); const teklifNo=`${defaults.prefix}-${year}-${String(numbers[0].no).padStart(4,'0')}`;
     const teklifId=randomUUID(); const paraBirimi=String(deal.currency||items[0].para_birimi||'TRY');
     const araToplam=items.reduce((sum,x)=>sum+Number(x.miktar)*Number(x.birim_fiyat??0),0); const kdv=araToplam*body.kdvOrani/100;
-    await connection.execute(`INSERT INTO teklifler(id,teklif_no,musteri_id,durum,dil,para_birimi,ara_toplam,kdv_orani,kdv_tutari,genel_toplam,aciklama,goruntuleme_token,goruntuleme_token_expires_at,created_by)
-      VALUES(?,?,?,'taslak',?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 30 DAY),?)`,[teklifId,teklifNo,deal.musteri_id,body.dil,paraBirimi,araToplam,body.kdvOrani,kdv,araToplam+kdv,`CRM fırsatı: ${deal.title}`,randomUUID(),userId]);
+    await connection.execute(`INSERT INTO teklifler(id,teklif_no,musteri_id,durum,dil,para_birimi,ara_toplam,kdv_orani,kdv_tutari,genel_toplam,aciklama,gecerlilik_tarihi,odeme_kosullari,teslim_kosullari,goruntuleme_token,goruntuleme_token_expires_at,created_by)
+      VALUES(?,?,?,'taslak',?,?,?,?,?,?,?,?,?,?,?,DATE_ADD(CURRENT_TIMESTAMP,INTERVAL 30 DAY),?)`,[teklifId,teklifNo,deal.musteri_id,body.dil,paraBirimi,araToplam,body.kdvOrani,kdv,araToplam+kdv,`CRM fırsatı: ${deal.title}`,defaults.validityDays ? new Date(Date.now() + defaults.validityDays * 86_400_000) : null,defaults.paymentTerms,deliveryTerms(defaults,body.dil),randomUUID(),userId]);
     for(const item of items)await connection.execute(`INSERT INTO teklif_kalemleri(id,teklif_id,urun_id,urun_kod,urun_ad,aciklama,birim,miktar,birim_fiyat,iskonto_orani,satir_toplam,sira)
       VALUES(?,?,?,?,?,?,?,?,?,0,?,?)`,[randomUUID(),teklifId,item.urun_id,item.urun_kodu,item.urun_adi,item.aciklama??item.urun_adi,item.birim??'adet',item.miktar,item.birim_fiyat??0,Number(item.miktar)*Number(item.birim_fiyat??0),item.sira]);
     await connection.execute('INSERT INTO crm_deal_teklifleri(firsat_id,teklif_id) VALUES(?,?)',[dealId,teklifId]);
