@@ -36,6 +36,19 @@ export interface MusteriDto {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
+  crmOzet?: CrmFirmaOzeti;
+}
+
+export interface CrmFirmaOzeti {
+  country: string | null;
+  profile: string | null;
+  scale: string | null;
+  source: string | null;
+  contactTitle: string | null;
+  nextFollowup: string | null;
+  contactStatus: 'mutual' | 'one_way' | 'none' | null;
+  worldImport: 'yes' | 'no' | null;
+  turkeyImport: 'yes' | 'no' | null;
 }
 
 export interface MusteriListResponse {
@@ -97,6 +110,7 @@ export function normalizeMusteri(raw: unknown): MusteriDto {
     musteriDurumu: (toStr(r.musteriDurumu, 'aktif') as MusteriDurumu),
     kod:      toStr(r.kod),
     ad:       toStr(r.ad),
+    crmOzet: isRecord(r.crmOzet) ? r.crmOzet as unknown as CrmFirmaOzeti : undefined,
     ilgiliKisi: r.ilgiliKisi != null ? toStr(r.ilgiliKisi) : null,
     telefon:  r.telefon != null ? toStr(r.telefon) : null,
     email:    r.email != null ? toStr(r.email) : null,

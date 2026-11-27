@@ -1,7 +1,7 @@
 import type { FastifyReply, RouteHandler } from 'fastify';
 
 import { rowToDto } from './schema';
-import { repoCreate, repoDelete, repoGetById, repoGetNextKod, repoList, repoUpdate } from './repository';
+import { repoCreate, repoCrmOzet, repoDelete, repoGetById, repoGetNextKod, repoList, repoUpdate } from './repository';
 import { createSchema, listQuerySchema, nextKodQuerySchema, patchSchema } from './validation';
 
 function sendInternalError(reply: FastifyReply) {
@@ -22,7 +22,9 @@ export const listMusteriler: RouteHandler = async (req, reply) => {
 
     const { items, total } = await repoList(parsed.data);
     reply.header('x-total-count', String(total));
-    return reply.send(items.map(rowToDto));
+    if (!parsed.data.crmOzet) return reply.send(items.map(rowToDto));
+    const overview = await repoCrmOzet(items.map((item) => item.id));
+    return reply.send(items.map((item) => ({ ...rowToDto(item), crmOzet: overview.get(item.id) ?? null })));
   } catch (error) {
     req.log.error({ error }, 'list_musteriler_failed');
     return sendInternalError(reply);

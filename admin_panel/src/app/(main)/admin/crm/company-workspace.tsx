@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useGetMusteriAdminQuery } from '@/integrations/endpoints/admin/erp/musteriler_admin.endpoints';
+import { useCrmEnrichmentFirmQuery } from '@/integrations/endpoints/admin/erp/crm_enrichment.endpoints';
 import { useCrmDealsQuery } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 import MusteriDetayClient from '../musteriler/[id]/_components/musteri-detay-client';
 import CompanyReconciliation from './company-reconciliation';
@@ -40,9 +41,12 @@ function LinkedDeals({ id }: { id: string }) {
 
 export default function CompanyWorkspace({ id, onBack }: { id: string; onBack: () => void }) {
   const { currentData: company, isFetching, isError, refetch } = useGetMusteriAdminQuery(id);
+  const { currentData: enriched } = useCrmEnrichmentFirmQuery(id);
+  const code = enriched?.identity?.country_code;
+  const country = code && /^[A-Z]{2}$/.test(code) ? new Intl.DisplayNames(['tr'], { type: 'region' }).of(code) : code;
   return (
     <section aria-label="Firma çalışma alanı" className="min-w-0 space-y-5 rounded-xl bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 font-[family-name:var(--panel-appearance-font-2af683de1)] sm:p-6">
-      <Button variant="outline" className="min-h-11" onClick={onBack}><ArrowLeft className="size-4" /> Listeye dön</Button>
+      <Button variant="outline" className="min-h-11" onClick={onBack}><ArrowLeft className="size-4" /> Firmalara dön</Button>
       {isFetching && !company && <p role="status">Firma yükleniyor…</p>}
       {isError && <p role="alert">Firma açılamadı. <Button variant="link" onClick={() => refetch()}>Yeniden dene</Button></p>}
       {company && (
@@ -52,7 +56,7 @@ export default function CompanyWorkspace({ id, onBack }: { id: string; onBack: (
               <h1 className="break-words text-2xl font-semibold">{company.ad}</h1>
               <Badge variant="outline">{company.musteriDurumu === 'aday' ? 'Aday' : company.musteriDurumu === 'pasif' ? 'Pasif müşteri' : 'Müşteri'}</Badge>
             </div>
-            <p className="mt-2 break-words text-sm text-muted-foreground">{[company.telefon, company.email].filter(Boolean).join(' · ') || 'Kayıtlı telefon veya e-posta yok.'}</p>
+            <p className="mt-2 break-words text-sm text-muted-foreground">{[country, company.kod].filter(Boolean).join(' · ')}</p>
           </header>
           <Tabs key={id} defaultValue="profil" className="min-w-0">
             <TabsList className="sticky top-0 z-10 flex h-auto w-full flex-wrap justify-start gap-1 border bg-card p-1">
@@ -64,14 +68,22 @@ export default function CompanyWorkspace({ id, onBack }: { id: string; onBack: (
               <section className={surface}>
                 <h2 className="mb-3 text-lg font-semibold">İletişim</h2>
                 <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {[['Adres', company.adres], ['Web sitesi', company.websiteUrl], ['Kayıtlı ana yetkili', company.ilgiliKisi]].map(([label, value]) => (
-                    <div key={label} className="min-w-0">
+                  {[
+                    ['Adres', company.adres],
+                    ['Web sitesi', company.websiteUrl && /^https?:\/\//i.test(company.websiteUrl)
+                      ? <a href={company.websiteUrl} target="_blank" rel="noreferrer" className="underline">{company.websiteUrl}</a> : company.websiteUrl],
+                    ['Ana yetkili', company.ilgiliKisi],
+                    ['Telefon', company.telefon && /^\+?[0-9 ().-]+$/.test(company.telefon)
+                      ? <a href={'tel:' + company.telefon.replace(/[^0-9+]/g, '')} className="underline">{company.telefon}</a> : company.telefon],
+                    ['E-posta', company.email ? <a href={'mailto:' + company.email} className="underline">{company.email}</a> : null],
+                  ].filter(([, value]) => Boolean(value)).map(([label, value]) => (
+                    <div key={String(label)} className="min-w-0">
                       <dt className="text-sm text-muted-foreground">{label}</dt>
                       <dd className="break-words">{value || '—'}</dd>
                     </div>
                   ))}
                 </dl>
-                <div className="mt-4"><CompanyReconciliation id={id} /></div>
+
               </section>
               <CompanyDesk id={id} section="profile" />
             </TabsContent>
@@ -89,7 +101,7 @@ export default function CompanyWorkspace({ id, onBack }: { id: string; onBack: (
           </Tabs>
           <details className={surface}>
             <summary className="cursor-pointer font-medium">Kaynak ve değişiklik geçmişi</summary>
-            <div className="mt-4"><CompanySourcePanel id={id} /></div>
+            <div className="mt-4 space-y-3"><CompanyReconciliation id={id} /><CompanySourcePanel id={id} /></div>
           </details>
         </>
       )}

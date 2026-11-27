@@ -6,12 +6,13 @@
 // =============================================================
 
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useRef, useState, useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useStatusQuery } from '@/integrations/hooks';
 import { normalizeMeFromStatus } from '@/integrations/shared';
 const EnrichmentPanel = dynamic(() => import('./enrichment-panel'));
-import { Plus, RefreshCcw, Pencil, Trash2, Search, Eye, X } from 'lucide-react';
+import { Plus, RefreshCcw, Pencil, Trash2, Search, Eye, Ellipsis, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
@@ -19,6 +20,7 @@ import { useLocaleContext } from '@/i18n/LocaleProvider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Table,
@@ -44,7 +46,8 @@ import {
   useListMusterilerAdminQuery,
   useDeleteMusteriAdminMutation,
 } from '@/integrations/endpoints/admin/erp/musteriler_admin.endpoints';
-import type { MusteriDto } from '@/integrations/shared/erp/musteriler.types';
+import { useCompanyResearchListQuery } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
+import type { CrmFirmaOzeti, MusteriDto } from '@/integrations/shared/erp/musteriler.types';
 import MusteriForm from './musteri-form';
 import CompanyWorkspace from '../../crm/company-workspace';
 import SourcePackagePanel from '../../crm/source-package-panel';
@@ -58,6 +61,137 @@ function formatHost(url: string): string {
   }
 }
 
+type FirmaGorunumu = 'tumu' | 'musteriler' | 'adaylar' | 'arastirmalar';
+
+function firmaGorunumu(value: string | null, crmMode: boolean): FirmaGorunumu {
+  if (value === 'musteriler' || value === 'adaylar') return value;
+  if (value === 'arastirmalar') return crmMode ? value : 'adaylar';
+  return crmMode ? 'tumu' : 'musteriler';
+}
+
+const contactLabels = { mutual: 'Karşılıklı görüşme', one_way: 'Tek yönlü temas', none: 'Temas yok' } as const;
+const contactColors = { mutual: 'bg-emerald-500', one_way: 'bg-amber-500', none: 'bg-slate-400' } as const;
+const importLabel = (value: 'yes' | 'no' | null | undefined) => value === 'yes' ? 'Evet' : value === 'no' ? 'Hayır' : 'Belirsiz';
+
+function CrmTemas({ overview }: { overview?: CrmFirmaOzeti }) {
+  const status = overview?.contactStatus;
+  return (
+    <>
+      {status ? <span className="flex items-center gap-1.5"><span aria-hidden="true" className={'size-2 rounded-full ' + contactColors[status]} />{contactLabels[status]}</span> : <span>—</span>}
+      {overview?.nextFollowup && <div className="mt-1 text-xs text-slate-600">Takip {new Date(overview.nextFollowup).toLocaleDateString('tr-TR')}</div>}
+    </>
+  );
+}
+
+function CrmIthalat({ overview }: { overview?: CrmFirmaOzeti }) {
+  return <div className="space-y-1 text-xs">
+    <div>Dünyadan ithalat · {importLabel(overview?.worldImport)}</div>
+    <div>Türkiye’den ithalat · {importLabel(overview?.turkeyImport)}</div>
+  </div>;
+}
+
+function CrmFirmaListesi({
+  firms, loading, showType, selection, selected, onToggle, onOpen, onEdit, onDelete,
+}: {
+  firms: MusteriDto[];
+  loading: boolean;
+  showType: boolean;
+  selection: boolean;
+  selected: string[];
+  onToggle: (id: string) => void;
+  onOpen: (id: string) => void;
+  onEdit: (firm: MusteriDto) => void;
+  onDelete: (firm: MusteriDto) => void;
+}) {
+  const columns = 6 + Number(selection);
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900">
+      <Table aria-label="CRM firmaları">
+        <TableHeader className="bg-slate-50">
+          <TableRow>
+            {selection && <TableHead className="w-12"><span className="sr-only">Firma seçimi</span></TableHead>}
+            <TableHead className="pl-4 text-slate-600">Firma</TableHead>
+            <TableHead className="hidden text-slate-600 lg:table-cell">Ana yetkili</TableHead>
+            <TableHead className="hidden text-slate-600 lg:table-cell">Profil / Ölçek</TableHead>
+            <TableHead className="hidden text-slate-600 lg:table-cell">Nasıl alıyor?</TableHead>
+            <TableHead className="hidden text-slate-600 lg:table-cell">Temas / Takip</TableHead>
+            <TableHead className="w-12"><span className="sr-only">İşlemler</span></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {loading ? <TableRow><TableCell colSpan={columns} className="p-4"><Skeleton className="h-14" /></TableCell></TableRow> :
+            !firms.length ? <TableRow><TableCell colSpan={columns} className="p-5 text-center text-sm text-slate-600">Bu görünümde firma bulunamadı.</TableCell></TableRow> :
+            firms.map((firm) => (
+              <TableRow key={firm.id} className="border-slate-200 hover:bg-slate-50" data-state={selected.includes(firm.id) ? 'selected' : undefined}>
+                {selection && <TableCell><input type="checkbox" aria-label={firm.ad + ' firmasını seç'} checked={selected.includes(firm.id)} onChange={() => onToggle(firm.id)} className="size-4 accent-[#557467]" /></TableCell>}
+                <TableCell className="whitespace-normal break-words py-3 pl-4">
+                  <button type="button" className="block text-left text-base font-semibold text-slate-900 hover:underline" onClick={() => onOpen(firm.id)}>{firm.ad}</button>
+                  <div className="mt-0.5 text-xs text-slate-600">{[firm.crmOzet?.country, firm.kod, showType ? (firm.musteriDurumu === 'aday' ? 'Aday' : 'Müşteri') : null].filter(Boolean).join(' · ')}</div>
+                  {firm.crmOzet?.source && <div className="mt-0.5 text-xs text-slate-600">{firm.crmOzet.source}</div>}
+                  <div className="mt-2 space-y-1 text-xs lg:hidden">
+                    {firm.ilgiliKisi && <div>{firm.ilgiliKisi}{firm.crmOzet?.contactTitle ? ' · ' + firm.crmOzet.contactTitle : ''}</div>}
+                    {(firm.crmOzet?.profile || firm.crmOzet?.scale) && <div>{[firm.crmOzet.profile, firm.crmOzet.scale].filter(Boolean).join(' · ')}</div>}
+                    <CrmIthalat overview={firm.crmOzet} />
+                    {(firm.crmOzet?.contactStatus || firm.crmOzet?.nextFollowup) && <CrmTemas overview={firm.crmOzet} />}
+                  </div>
+                </TableCell>
+                <TableCell className="hidden whitespace-normal break-words text-sm lg:table-cell">
+                  {firm.ilgiliKisi || '—'}
+                  {firm.crmOzet?.contactTitle && <div className="mt-1 text-xs text-slate-600">{firm.crmOzet.contactTitle}</div>}
+                </TableCell>
+                <TableCell className="hidden whitespace-normal break-words text-sm lg:table-cell">
+                  {firm.crmOzet?.profile || '—'}
+                  {firm.crmOzet?.scale && <div className="mt-1 text-xs text-slate-600">{firm.crmOzet.scale}</div>}
+                </TableCell>
+                <TableCell className="hidden whitespace-normal text-sm lg:table-cell"><CrmIthalat overview={firm.crmOzet} /></TableCell>
+                <TableCell className="hidden whitespace-normal text-sm lg:table-cell"><CrmTemas overview={firm.crmOzet} /></TableCell>
+                <TableCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={firm.ad + ' işlemleri'}><Ellipsis className="size-4" /></Button></DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => onEdit(firm)}>Düzenle</DropdownMenuItem>
+                      <DropdownMenuItem className="text-destructive" onSelect={() => onDelete(firm)}>Sil</DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function CrmArastirmaCalismaAlani({ canImport, onOpen }: { canImport: boolean; onOpen: (id: string) => void }) {
+  const [query, setQuery] = useState('');
+  const [search, setSearch] = useState('');
+  const { currentData, isFetching, isError } = useCompanyResearchListQuery(search);
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" asChild><Link href="/admin/firma-bulma">Firma bulma ekranını aç</Link></Button>
+        <SourcePackagePanel canImport={canImport} />
+      </div>
+      <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); setSearch(query.trim()); }}>
+        <Input aria-label="Araştırma kayıtlarında ara" value={query} onChange={(event) => setQuery(event.target.value)} className="w-full max-w-md bg-white" placeholder="Firma veya bulgu ara" />
+        <Button type="submit" variant="outline">Ara</Button>
+      </form>
+      {isError ? <p role="alert" className="text-sm text-destructive">Araştırma kayıtları yüklenemedi.</p> :
+        isFetching ? <p role="status" className="text-sm">Araştırma kayıtları yükleniyor…</p> :
+        currentData?.length ? <ul className="divide-y rounded-xl border border-slate-200 bg-white">
+          {currentData.map((record) => <li key={record.id} className="p-3">
+            <button type="button" onClick={() => onOpen(record.customer_id)} className="text-left text-sm font-semibold hover:underline">{record.company_name}</button>
+            <span className="ml-2 text-xs text-slate-600">{record.company_code}</span>
+            <details className="mt-1 text-sm">
+              <summary className="cursor-pointer">{record.source_label || 'Araştırma bulgusu'}</summary>
+              <p className="mt-1 whitespace-pre-wrap break-words">{record.finding}</p>
+            </details>
+          </li>)}
+        </ul> : <p className="text-sm">Bu aramada araştırma kaydı yok.</p>}
+    </section>
+  );
+}
+
 export default function MusterilerClient({ crmMode = false }: { crmMode?: boolean }) {
   const { t } = useLocaleContext();
   const searchParams = useSearchParams();
@@ -68,8 +202,11 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const initialTur = searchParams.get('tur') ?? 'musteri';
   const [search, setSearch] = useState('');
   const [turFilter, setTurFilter] = useState(initialTur);
-  const [crmView, setCrmView] = useState<'musteriler'|'adaylar'>(() => { const view = searchParams.get('gorunum'); return (!view && crmMode) || view === 'adaylar' || view === 'arastirmalar' ? 'adaylar' : 'musteriler'; });
-  useEffect(() => { const view = searchParams.get('gorunum'); setCrmView((!view && crmMode) || view === 'adaylar' || view === 'arastirmalar' ? 'adaylar' : 'musteriler'); }, [searchParams, crmMode]);
+  const viewFromUrl = searchParams.get('gorunum');
+  const [crmView, setCrmView] = useState(() => firmaGorunumu(viewFromUrl, crmMode));
+  useEffect(() => { setCrmView(firmaGorunumu(viewFromUrl, crmMode)); }, [viewFromUrl, crmMode]);
+  const [crmFilters, setCrmFilters] = useState({ country: '', source: '', profile: '', contactStatus: '' });
+  const [selectMode, setSelectMode] = useState(() => searchParams.has('tamamla'));
   const [enrichmentMode, setEnrichmentMode] = useState<'search' | 'import' | null>(() => searchParams.has('is') || searchParams.has('bilgi') || searchParams.has('tamamla') ? 'search' : null);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>(() => searchParams.get('tamamla') ? [searchParams.get('tamamla')!] : []);
   const [formOpen, setFormOpen] = useState(false);
@@ -96,24 +233,34 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
 
   const queryParams = {
     ...(search ? { search } : {}),
-    ...(turFilter ? { tur: turFilter } : {}),
-    gorunum: crmView,
+    ...(crmMode ? { tur: 'musteri', crmOzet: true } : turFilter ? { tur: turFilter } : {}),
+    ...(crmMode
+      ? crmView === 'adaylar' ? { musteriDurumu: 'aday' }
+        : crmView === 'musteriler' ? { gorunum: 'musteriler' as const } : {}
+      : { gorunum: crmView === 'adaylar' ? 'adaylar' as const : 'musteriler' as const }),
     limit: 500,
   };
-  const { data, isLoading, isFetching, refetch } = useListMusterilerAdminQuery(
-    Object.keys(queryParams).length > 0 ? queryParams : undefined,
+  const { currentData: data, isLoading, isFetching, isError, refetch } = useListMusterilerAdminQuery(
+    queryParams, { skip: crmMode && crmView === 'arastirmalar' },
   );
   const [deleteMusteri, deleteState] = useDeleteMusteriAdminMutation();
 
-  const items = data?.items ?? [];
+  const rows = data?.items ?? [];
+  const filterLabels = { country: 'Ülke', source: 'Kaynak', profile: 'Profil', contactStatus: 'Temas' } as const;
+  const filterKeys = Object.keys(filterLabels) as Array<keyof typeof filterLabels>;
+  const items = crmMode ? rows.filter((row) => filterKeys.every((key) => !crmFilters[key] || row.crmOzet?.[key] === crmFilters[key])) : rows;
   const showTradeColumns = crmView === 'musteriler';
   const columnCount = 8 + Number(canEnrich) + (showTradeColumns ? 2 : 0);
   const eligible = items.filter(m => m.tur === 'musteri');
   const allSelected = eligible.length > 0 && eligible.every(m => selectedCompanies.includes(m.id));
   const toggleCompany = (id: string) => setSelectedCompanies(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]);
   const selectVisible = () => setSelectedCompanies(allSelected ? [] : eligible.map(m => m.id));
-  const changeView = (view: 'musteriler' | 'adaylar') => {
-    setCrmView(view); setSelectedCompanies([]); setEnrichmentMode(null);
+  const changeView = (view: FirmaGorunumu) => {
+    setCrmView(view);
+    setSelectedCompanies([]);
+    setSelectMode(false);
+    setCrmFilters({ country: '', source: '', profile: '', contactStatus: '' });
+    setEnrichmentMode(null);
     const next = new URLSearchParams(searchParams.toString()); next.set('gorunum', view);
     for (const key of ['is', 'bilgi', 'tamamla']) next.delete(key);
     router.replace(pathname + '?' + next.toString(), { scroll: false });
@@ -142,46 +289,69 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
     }
   }
 
+  const research = crmMode && crmView === 'arastirmalar';
+  const companyTabs: Array<[FirmaGorunumu, string]> = crmMode
+    ? [['tumu', 'Tümü'], ['musteriler', 'Müşteriler'], ['adaylar', 'Adaylar']]
+    : [['musteriler', 'Müşteriler'], ['adaylar', 'Adaylar ve Araştırmalar']];
+  const listLoading = isLoading || (isFetching && !data);
   return (
     <>
     {crmMode && selectedId && <CompanyWorkspace key={selectedId} id={selectedId} onBack={closeCompany} />}
-    <div hidden={Boolean(crmMode && selectedId)} className="min-w-0 max-w-full space-y-4 overflow-x-hidden">
+    <div hidden={Boolean(crmMode && selectedId)} className={crmMode ? 'min-w-0 max-w-full space-y-4 rounded-xl bg-[#f5f7f5] p-3 text-slate-900 sm:p-5' : 'min-w-0 max-w-full space-y-4 overflow-x-hidden'}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold">
-            Firmalar
+            {research ? 'Araştırmalar' : 'Firmalar'}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {data?.total ?? 0} {crmView === 'adaylar' ? 'aday ve araştırılan firma' : 'müşteri'}
-          </p>
+          {!research && data && <p className="text-sm text-muted-foreground">
+            {crmMode && filterKeys.some((key) => crmFilters[key]) ? items.length : data.total} {crmView === 'adaylar' ? (crmMode ? 'aday' : 'aday ve araştırılan firma') : crmView === 'tumu' ? 'firma' : 'müşteri'}
+          </p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
+          {crmMode && <Button variant="outline" size="sm" onClick={() => changeView(research ? 'tumu' : 'arastirmalar')}>{research ? 'Firmalara dön' : 'Firma araştır'}</Button>}
+          {!research && <><Button variant="outline" size="sm" aria-label="Yenile" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCcw className={`size-4${isFetching ? ' animate-spin' : ''}`} />
           </Button>
-          {canEnrich && <><Button variant="outline" size="sm" onClick={() => setEnrichmentMode('import')}>Excel'den ekle</Button><Button size="sm" variant='outline' onClick={openEnrichment} disabled={!eligible.length}>Eksik bilgileri doldur</Button></>}
+          {canEnrich && <><Button variant="outline" size="sm" onClick={() => setEnrichmentMode('import')}>Excel'den ekle</Button>{crmMode ? (
+            <Button size="sm" variant="outline" aria-pressed={selectMode} onClick={() => { setSelectMode(!selectMode); setSelectedCompanies([]); }}>
+              {selectMode ? 'Seçimi bitir' : 'Firmaları seç'}
+            </Button>
+          ) : <Button size="sm" variant="outline" onClick={openEnrichment} disabled={!eligible.length}>Eksik bilgileri doldur</Button>}</>}
           <Button size="sm" onClick={openCreate}>
             <Plus className="mr-1 size-4" /> Yeni firma
-          </Button>
+          </Button></>}
         </div>
       </div>
 
+      {research ? <CrmArastirmaCalismaAlani canImport={canEnrich} onOpen={openCompany} /> : <>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Firma görünümleri">
-        {([['musteriler','Müşteriler'],['adaylar','Adaylar ve Araştırmalar']] as const).map(([value,label]) => <Button key={value} size="sm" variant={crmView===value?'default':'outline'} role="tab" aria-selected={crmView===value} onClick={()=>changeView(value)}>{label}</Button>)}
+        {companyTabs.map(([value, label]) => <Button key={value} size="sm" variant={crmView === value ? 'default' : 'outline'} className={crmMode && crmView === value ? 'bg-[#dce9df] text-[#203e2f] hover:bg-[#cdded2]' : undefined} role="tab" aria-selected={crmView === value} onClick={() => changeView(value)}>{label}</Button>)}
       </div>
 
-      {crmView === 'adaylar' && <SourcePackagePanel canImport={canEnrich} />}
+      {!crmMode && crmView === 'adaylar' && <SourcePackagePanel canImport={canEnrich} />}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative max-w-sm flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
+            aria-label="Firma ara"
             className="pl-9"
             placeholder={t('admin.erp.musteriler.searchPlaceholder')}
             value={search}
             onChange={(e) => { setSearch(e.target.value); setSelectedCompanies([]); }}
           />
         </div>
-        <Select
+        {crmMode && filterKeys.map((key) => {
+          const values = [...new Set(rows.map((firm) => firm.crmOzet?.[key]).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, 'tr'));
+          return (
+            <select key={key} aria-label={filterLabels[key]} className="h-9 max-w-48 rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-900"
+              value={crmFilters[key]}
+              onChange={(event) => { setCrmFilters((current) => ({ ...current, [key]: event.target.value })); setSelectedCompanies([]); }}>
+              <option value="">{filterLabels[key]}</option>
+              {values.map((value) => <option key={value} value={value}>{key === 'contactStatus' ? contactLabels[value as keyof typeof contactLabels] : value}</option>)}
+            </select>
+          );
+        })}
+        {!crmMode && <Select
           value={turFilter || 'all'}
           onValueChange={(v) => { setTurFilter(v === 'all' ? '' : v); setSelectedCompanies([]); }}
         >
@@ -193,14 +363,14 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
             <SelectItem value="musteri">{t('admin.erp.musteriler.types.musteri')}</SelectItem>
             <SelectItem value="tedarikci">{t('admin.erp.musteriler.types.tedarikci')}</SelectItem>
           </SelectContent>
-        </Select>
+        </Select>}
       </div>
 
-      {canEnrich && <div className="flex flex-wrap items-center gap-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-2 text-sm">
+      {canEnrich && (!crmMode || selectMode) && <div className="flex flex-wrap items-center gap-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-2 text-sm">
         <label className="flex items-center gap-2"><input type="checkbox" aria-label="Listedeki müşteri firmalarının tümünü seç" checked={allSelected} disabled={!eligible.length} onChange={selectVisible} className="size-4 accent-primary" />Listedeki {eligible.length} firmayı seç</label>
         <span className="text-muted-foreground">{selectedCompanies.length} firma seçili</span>
         {selectedCompanies.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelectedCompanies([])}>Seçimi kaldır</Button>}
-        <span className="text-xs text-muted-foreground">Firma veritabanı → e-posta havuzu → internet</span>
+        {crmMode ? <Button size="sm" variant="outline" onClick={openEnrichment} disabled={!selectedCompanies.length}>Eksik bilgileri doldur</Button> : <span className="text-xs text-muted-foreground">Firma veritabanı → e-posta havuzu → internet</span>}
       </div>}
       {canEnrich && enrichmentMode && (
         <Dialog open onOpenChange={open => { if (!open) setEnrichmentMode(null); }}>
@@ -214,6 +384,11 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
         </Dialog>
       )}
 
+      {crmMode ? (
+        isError ? <p role="alert" className="text-sm text-destructive">Firmalar yüklenemedi.</p> :
+          <CrmFirmaListesi firms={items} loading={listLoading} showType={crmView === 'tumu'} selection={canEnrich && selectMode} selected={selectedCompanies}
+            onToggle={toggleCompany} onOpen={openCompany} onEdit={openEdit} onDelete={setDeleteTarget} />
+      ) : <>
       <div className="grid gap-3 xl:hidden sm:grid-cols-2">
         {isLoading && Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-40" />)}
         {!isLoading && items.length === 0 && <p className="text-sm text-muted-foreground">{t('admin.erp.musteriler.notFound')}</p>}
@@ -323,6 +498,8 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
         </Table>
       </div>
 
+      </>}
+      </>}
       <MusteriForm open={formOpen} onClose={() => setFormOpen(false)} musteri={editing} />
 
       {!crmMode && selectedId && <div className="fixed inset-0 z-[90] bg-slate-950/[var(--panel-appearance-color-opacity-28fdae8de)]" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}><aside role="dialog" aria-modal="true" aria-label="Firma 360 detayı" className="absolute inset-y-0 right-0 w-full max-w-[var(--panel-appearance-max-w-3c719bbe3)] overflow-x-hidden overflow-y-auto bg-slate-50 p-4 shadow-2xl sm:p-6"><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-black">Firma 360</h2><Button variant="outline" size="icon" onClick={() => setSelectedId(null)} aria-label="Kapat"><X className="size-4"/></Button></div><MusteriDetayClient id={selectedId} embedded /></aside></div>}

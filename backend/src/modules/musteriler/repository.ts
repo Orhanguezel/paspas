@@ -3,7 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { and, asc, desc, eq, like, ne, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
-import { db } from '@/db/client';
+import { db, pool } from '@/db/client';
+import type { RowDataPacket } from 'mysql2';
 
 import { musteriler, type MusteriRow } from './schema';
 import type { CreateBody, ListQuery, PatchBody } from './validation';
@@ -139,6 +140,67 @@ export async function repoList(query: ListQuery): Promise<ListResult> {
   ]);
 
   return { items, total: Number(countResult[0]?.count ?? 0) };
+}
+
+export async function repoCrmOzet(ids: string[]) {
+  type Row = RowDataPacket & {
+    id: string;
+    country: string | null;
+    profile: string | null;
+    source: unknown;
+    contactTitle: string | null;
+    nextFollowup: Date | string | null;
+  };
+  if (!ids.length) return new Map();
+  const [rows] = await pool.query<Row[]>(`
+    SELECT m.id, COALESCE(i.country_label, i.country_code) country, p.buyer_type profile,
+      (SELECT JSON_OBJECT(
+          'Kaynak', JSON_EXTRACT(s.payload_json, '$.data.company."Kaynak"'),
+          'scale', JSON_EXTRACT(s.payload_json, '$.data.company.scale'),
+          'communication', JSON_EXTRACT(s.payload_json, '$.data.company.communication'),
+          'importStatus', JSON_EXTRACT(s.payload_json, '$.data.company.importStatus'),
+          'turkeySupply', JSON_EXTRACT(s.payload_json, '$.data.company.turkeySupply')
+        ) FROM crm_source_items s
+       WHERE s.customer_id=m.id AND s.kind='company' AND s.source_system='crm'
+       ORDER BY s.created_at, s.id LIMIT 1) source,
+      (SELECT c.title FROM crm_company_contacts c
+       WHERE c.customer_id=m.id AND c.name=m.ilgili_kisi AND c.title IS NOT NULL
+       ORDER BY c.created_at,c.id LIMIT 1) contactTitle,
+      (SELECT MIN(a.due_at) FROM crm_activities a
+       WHERE a.ref_type='musteri' AND a.ref_id=m.id AND a.type='task' AND a.done=0
+         AND a.due_at IS NOT NULL) nextFollowup
+    FROM musteriler m
+    LEFT JOIN crm_company_identity i ON i.customer_id=m.id
+    LEFT JOIN crm_company_profiles p ON p.customer_id=m.id
+    WHERE m.id IN (?)
+  `, [ids]);
+  const stringValue = (value: unknown) => typeof value === 'string' && value.trim() ? value.trim() : null;
+  const importValue = (value: unknown) => {
+    const normalized = stringValue(value)?.toLocaleLowerCase('tr');
+    return normalized === 'evet' ? 'yes' : normalized === 'hayır' ? 'no' : null;
+  };
+  return new Map(rows.map(({ id, country, profile, source, contactTitle, nextFollowup }) => {
+    let fields: Record<string, unknown> = {};
+    try {
+      const decoded = typeof source === 'string' ? JSON.parse(source) : source;
+      if (decoded && typeof decoded === 'object' && !Array.isArray(decoded)) fields = decoded as Record<string, unknown>;
+    } catch {}
+    const communication = stringValue(fields.communication)?.toLocaleLowerCase('tr');
+    const contactStatus = communication?.startsWith('karşılıklı görüşme') ? 'mutual'
+      : communication?.startsWith('tek yönlü temas') ? 'one_way'
+      : communication === 'temas yok' ? 'none' : null;
+    return [id, {
+      country,
+      profile: profile?.replace(/^P\d+\s*·\s*/i, '') ?? null,
+      scale: stringValue(fields.scale),
+      source: stringValue(fields.Kaynak),
+      contactTitle,
+      nextFollowup,
+      contactStatus,
+      worldImport: importValue(fields.importStatus),
+      turkeyImport: importValue(fields.turkeySupply),
+    }] as const;
+  }));
 }
 
 export async function repoGetById(id: string): Promise<MusteriRow | null> {
