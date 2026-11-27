@@ -516,6 +516,20 @@ export default function TeklifEditorClient({ id }: { id: string }) {
         </div>
       )}
 
+      {data.durum === 'taslak' && !!data.paketlemeUyarilari?.length && (
+        <div className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-medium">Paketleme kontrolü</p>
+          <ul className="list-disc pl-5">
+            {data.paketlemeUyarilari.map(issue => (
+              <li key={issue.kalemId + ':' + issue.paket}>
+                {issue.urun} · {issue.neden === 'eksik_donusum' ? `${issue.paket} dönüşümü doğrulanamadı` : `miktar tam ${issue.paket} katı değil`}
+                {issue.zorunlu ? ' · gönderim için düzeltin' : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* İskonto onayı — rol limitini aşan genel iskonto admin onayı gerektirir */}
       {data.durum === 'taslak' && iskontoOnayGerekiyor && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">

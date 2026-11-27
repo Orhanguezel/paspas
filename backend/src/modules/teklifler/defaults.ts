@@ -1,6 +1,11 @@
 import { inArray } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { siteSettings } from '@/modules/siteSettings/schema';
+import type { PackagePolicy } from './packaging';
+
+function packagePolicy(value: unknown): PackagePolicy {
+  return value === 'warn' || value === 'enforce' ? value : 'allow';
+}
 
 export async function salesDefaults() {
   const rows = await db.select({ key: siteSettings.key, value: siteSettings.value })
@@ -27,6 +32,7 @@ export async function salesDefaults() {
   const limit = maximumDiscount ? Number(maximumDiscount) : NaN;
   return {
     prefix, nextNumber, validityDays, deliveryDays,
+    packaging: { koli: packagePolicy(quote.full_carton_policy), palet: packagePolicy(quote.full_pallet_policy) },
     incoterm: new Set(['EXW', 'FCA', 'CPT', 'CIP', 'DAP', 'DPU', 'DDP', 'FAS', 'FOB', 'CFR', 'CIF']).has(incoterm) ? incoterm : null,
     paymentTerms: String(quote.payment_terms ?? '').trim().slice(0, 500) || null,
     maximumDiscount: Number.isFinite(limit) && limit >= 0 && limit <= 100 ? limit : null,

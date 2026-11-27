@@ -1,3 +1,4 @@
+import type { PackagingIssue } from './packaging';
 // =============================================================
 // FILE: src/modules/teklifler/schema.ts
 // Teklif Modülü — Drizzle tablo tanımları + rowToDto (camelCase)
@@ -197,6 +198,7 @@ export function teklifRowToDto(
     musteriAd?: string | null;
     ownerName?: string | null;
     firmaIskonto?: { limit: number; toplamOran: number; onayGerekli: boolean; onayGecerli: boolean } | null;
+    paketlemeUyarilari?: PackagingIssue[];
     revizyonNo?: number;
     kalemler?: ReturnType<typeof teklifKalemRowToDto>[];
     gonderimler?: ReturnType<typeof teklifGonderimRowToDto>[];
@@ -219,6 +221,7 @@ export function teklifRowToDto(
     araToplam: Number(row.ara_toplam),
     iskontoOrani: Number(row.iskonto_orani),
     firmaIskonto: extras?.firmaIskonto ?? null,
+    paketlemeUyarilari: extras?.paketlemeUyarilari ?? [],
     iskontoTutari: Number(row.iskonto_tutari),
     iskontoOnaylandi: row.iskonto_onaylandi === 1,
     iskontoOnaylayanUserId: row.iskonto_onaylayan_user_id ?? null,

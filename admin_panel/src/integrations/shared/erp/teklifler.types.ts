@@ -71,6 +71,7 @@ export interface TeklifDto {
   araToplam: number;
   iskontoOrani: number;
   iskontoTutari: number;
+  paketlemeUyarilari?: { kalemId: string; urun: string; paket: string; neden: string; zorunlu: boolean }[];
   firmaIskonto?: { limit: number; toplamOran: number; onayGerekli: boolean; onayGecerli: boolean } | null;
   iskontoOnaylandi: boolean;
   iskontoOnaylayanUserId: string | null;
@@ -334,6 +335,13 @@ export function normalizeTeklif(raw: unknown): TeklifDto {
     araToplam:     toNum(r.araToplam),
     iskontoOrani:  toNum(r.iskontoOrani),
     iskontoTutari: toNum(r.iskontoTutari),
+    paketlemeUyarilari: Array.isArray(r.paketlemeUyarilari) ? r.paketlemeUyarilari.filter(isRecord).map(issue => ({
+      kalemId: toStr(issue.kalemId),
+      urun: toStr(issue.urun),
+      paket: toStr(issue.paket),
+      neden: toStr(issue.neden),
+      zorunlu: toBool(issue.zorunlu, false),
+    })) : [],
     firmaIskonto: isRecord(r.firmaIskonto) ? {
       limit: toNum(r.firmaIskonto.limit),
       toplamOran: toNum(r.firmaIskonto.toplamOran),

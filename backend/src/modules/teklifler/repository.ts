@@ -16,7 +16,8 @@ import { repoCreate as musteriRepoCreate } from '@/modules/musteriler/repository
 import { musteriler } from '@/modules/musteriler/schema';
 import { repoGetNextSiparisNo } from '@/modules/satis_siparisleri/repository';
 import { satisSiparisleri, siparisKalemleri } from '@/modules/satis_siparisleri/schema';
-import { urunler } from '@/modules/urunler/schema';
+import { urunBirimDonusumleri, urunler } from '@/modules/urunler/schema';
+import { canonicalPackageUnit, quotePackagingIssues, type PackagingIssue } from './packaging';
 import { deliveryTerms, salesDefaults } from './defaults';
 
 import {
@@ -76,8 +77,9 @@ export function iskontoOnayGerekli(iskontoOrani: number, role: string): boolean 
 
 /** Controller'ın /gonder eyleminden çağırdığı public gate — DTO alanları üzerinden. */
 export function assertTeklifGonderilebilir(
-  teklif: { iskontoOrani: number; iskontoOnaylandi: boolean; firmaIskonto?: { onayGerekli: boolean; onayGecerli: boolean } | null }, actorRole: string,
+  teklif: { iskontoOrani: number; iskontoOnaylandi: boolean; paketlemeUyarilari?: PackagingIssue[]; firmaIskonto?: { onayGerekli: boolean; onayGecerli: boolean } | null }, actorRole: string,
 ): void {
+  if (teklif.paketlemeUyarilari?.some(issue => issue.zorunlu)) throw new Error('teklif_paketleme_kurali');
   if (teklif.firmaIskonto?.onayGerekli && !teklif.firmaIskonto.onayGecerli) {
     throw new Error('firma_iskonto_onayi_gerekli');
   }
@@ -154,6 +156,33 @@ async function getKalemRows(teklifId: string): Promise<TeklifKalemRow[]> {
   return db.select().from(teklifKalemleri)
     .where(eq(teklifKalemleri.teklif_id, teklifId))
     .orderBy(asc(teklifKalemleri.sira), asc(teklifKalemleri.created_at));
+}
+
+async function getPackagingIssues(lines: TeklifKalemRow[], policy: Awaited<ReturnType<typeof salesDefaults>>['packaging']) {
+  if (policy.koli === 'allow' && policy.palet === 'allow') return [];
+  const ids = [...new Set(lines.flatMap(line => line.urun_id ? [line.urun_id] : []))];
+  const products = new Map<string, { unit: string; factors: Map<string, number | null> }>();
+  if (ids.length) {
+    const rows = await db.select({ id: urunler.id, unit: urunler.birim, target: urunBirimDonusumleri.hedef_birim, factor: urunBirimDonusumleri.carpan })
+      .from(urunler)
+      .leftJoin(urunBirimDonusumleri, eq(urunBirimDonusumleri.urun_id, urunler.id))
+      .where(inArray(urunler.id, ids));
+    for (const row of rows) {
+      let product = products.get(row.id);
+      if (!product) {
+        product = { unit: row.unit, factors: new Map() };
+        products.set(row.id, product);
+      }
+      if (!row.target) continue;
+      const target = canonicalPackageUnit(row.target);
+      const factor = Number(row.factor);
+      const current = product.factors.get(target);
+      product.factors.set(target, factor > 0 && (current === undefined || current === factor) ? factor : null);
+    }
+  }
+  return quotePackagingIssues(lines.map(line => ({
+    id: line.id, productId: line.urun_id, name: line.urun_ad ?? line.urun_kod ?? 'Teklif kalemi', unit: line.birim, amount: line.miktar,
+  })), products, policy);
 }
 
 async function getMusteriAd(musteriId: string): Promise<string | null> {
@@ -261,6 +290,7 @@ export async function repoGetTeklif(id: string): Promise<ReturnType<typeof tekli
   ]);
   const rule = firmaIskonto(row, kalemler, defaults.maximumDiscount);
   return teklifRowToDto(row, {
+    paketlemeUyarilari: await getPackagingIssues(kalemler, defaults.packaging),
     firmaIskonto: rule && { limit: rule.limit, toplamOran: rule.toplamOran, onayGerekli: rule.onayGerekli, onayGecerli: rule.onayGecerli },
     musteriAd,
     revizyonNo: Number(revizyonlar[0]?.revizyon_no ?? 0),
@@ -438,6 +468,7 @@ export async function repoSetTeklifDurum(
       iskontoOrani: Number(row.iskonto_orani),
       iskontoOnaylandi: row.iskonto_onaylandi === 1,
       firmaIskonto: firmaIskonto(row, lines, defaults.maximumDiscount),
+      paketlemeUyarilari: await getPackagingIssues(lines, defaults.packaging),
     }, actorRole);
   }
   await db.transaction(async (tx) => {

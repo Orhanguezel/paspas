@@ -112,7 +112,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
         {outcomes.length > 0 && <details><summary className="cursor-pointer">Tamamlanan takipler ({outcomes.length})</summary>
           {outcomes.map(task => <div key={task.id} className="border-t py-2 text-sm"><strong>{task.subject}</strong><p>{task.result || 'Sonuç kaydı yok'}</p></div>)}
         </details>}
-        {section === 'followup' && planned.map(a => (
+        {planned.filter(a => section === 'followup' || a.channel).map(a => (
           <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
             <div>
               <span className="font-medium">{a.subject}</span>
@@ -121,7 +121,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
             <TaskOutcome id={a.id} subject={a.subject} />
           </div>
         ))}
-        {section !== 'followup' && planned.map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.due_at ? new Date(a.due_at).toLocaleString('tr-TR') : 'Tarih belirlenmedi'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>run(()=>completeActivity({companyId:id,activityId:a.id,result:'Tamamlandı'}).unwrap(),'Takip tamamlandı.')}>Tamamlandı</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>run(()=>completeActivity({companyId:id,activityId:a.id,result:'Sonuç alınamadı'}).unwrap(),'Sonuç alınamadı kaydedildi.')}>Sonuç alınamadı</Button></div></div>)}
+        {section !== 'followup' && planned.filter(a => !a.channel).map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.due_at ? new Date(a.due_at).toLocaleString('tr-TR') : 'Tarih belirlenmedi'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>run(()=>completeActivity({companyId:id,activityId:a.id,result:'Tamamlandı'}).unwrap(),'Takip tamamlandı.')}>Tamamlandı</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>run(()=>completeActivity({companyId:id,activityId:a.id,result:'Sonuç alınamadı'}).unwrap(),'Sonuç alınamadı kaydedildi.')}>Sonuç alınamadı</Button></div></div>)}
         <Input aria-label="Sonraki adım" placeholder="Sonraki adım" maxLength={255} value={taskSubject} onChange={e=>setTaskSubject(e.target.value)} />
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="text-sm">Görüşülecek yetkili
