@@ -76,6 +76,7 @@ const emptyNav: AdminNavCopy = {
     teklif: "",
     website: "",
     system: "",
+    support: "",
   },
   items: {
     dashboard: "",
@@ -148,6 +149,7 @@ export function normalizeAdminUiCopy(raw: unknown): AdminUiCopy {
     teklif: uiText(labelsRaw.teklif),
     website: uiText(labelsRaw.website),
     system: uiText(labelsRaw.system),
+    support: uiText(labelsRaw.support),
   };
 
   const items: AdminNavCopy["items"] = {

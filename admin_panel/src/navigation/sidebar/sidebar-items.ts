@@ -7,7 +7,7 @@ import {
   ArrowLeftRight, BookOpen, BriefcaseBusiness, Building2, CalendarDays, CalendarRange,
   ChartColumn, ClipboardList, Cpu, Database, Factory, FilePenLine, FileSearch, Globe,
   Handshake, HardDrive, Inbox, KeyRound, Layers3, LayoutGrid, Link2, ListTodo, Package, PackageCheck, Palette,
-  Play, Radar, ReceiptText, Ruler, Settings, ShoppingCart, SlidersHorizontal, Target,
+  LifeBuoy, Play, Radar, ReceiptText, Ruler, Settings, ShoppingCart, SlidersHorizontal, Target,
   TimerOff, Truck, UserRound, Users, Warehouse, Wrench, type LucideIcon,
 } from "lucide-react";
 
@@ -40,7 +40,7 @@ export type AdminSidebarRole = PanelRole;
 
 export type AdminNavItemKey = AdminNavKey;
 
-export type AdminNavGroupKey = "overview" | "production" | "logistics" | "sales" | "teklif" | "website" | "system";
+export type AdminNavGroupKey = "overview" | "production" | "logistics" | "sales" | "teklif" | "website" | "system" | "support";
 
 export type AdminNavConfigItem = {
   key: AdminNavItemKey;
@@ -73,7 +73,6 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
       { key: "durus_nedenleri", url: "/admin/tanimlar?tab=durus-nedenleri", icon: TimerOff, roles: ["admin"] },
       { key: "birimler", url: "/admin/tanimlar?tab=birimler", icon: Ruler, roles: ["admin"] },
       { key: "calisma_planlari", url: "/admin/calisma-duzeni", icon: CalendarDays, roles: ["admin"] },
-      { key: "yazilim_gorevleri", url: "/admin/yazilim-gorevleri", icon: ClipboardList, roles: ["admin"] },
       { key: "admin_documentation", url: "/admin/dokumantasyon", icon: BookOpen, roles: ["admin"] },
     ],
   },
@@ -138,6 +137,14 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
       { key: "web_sayfasi", url: "/admin/web-sayfasi", icon: Globe, roles: ["admin"] },
     ],
   },
+  {
+    id: 6,
+    key: "support",
+    icon: LifeBuoy,
+    items: [
+      { key: "yazilim_gorevleri", url: "/admin/yazilim-gorevleri", icon: ClipboardList, roles: ["admin"] },
+    ],
+  },
 ];
 
 export type AdminNavCopy = {
@@ -153,6 +160,7 @@ const FALLBACK_GROUP_LABELS: Record<AdminNavGroupKey, string> = {
   teklif: "Teklif Modülü",
   website: "Web Sitesi",
   system: "Ayarlar",
+  support: "Destek",
 };
 
 const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
@@ -200,7 +208,7 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   panel_tema: "Tema Yönetimi",
   ozel_sayfalar: "Özel ERP Sayfaları",
   web_sayfasi: "Promats İçerik Yönetimi",
-  yazilim_gorevleri: "Yazılım Görevleri",
+  yazilim_gorevleri: "Yazılımcı Notları",
   promats_mcp: "Promats Bağlantıları",
   teklif_talepleri: "Teklif Talepleri",
   teklifler: "Teklifler",

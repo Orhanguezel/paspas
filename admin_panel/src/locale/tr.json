@@ -7,7 +7,8 @@
         "logistics": "Lojistik & Stok",
         "teklif": "Teklif Modülü",
         "website": "Web Sitesi",
-        "system": "Ayarlar"
+        "system": "Ayarlar",
+        "support": "Destek"
       }
     },
     "dashboard": {
@@ -46,7 +47,7 @@
         "sevkiyat": "Sevkiyat",
         "mal_kabul": "Mal Kabul",
         "web_sayfasi": "Promats İçerik Yönetimi",
-        "yazilim_gorevleri": "Yazılım Görevleri",
+        "yazilim_gorevleri": "Yazılımcı Notları",
         "promats_mcp": "Promats Bağlantıları",
         "iletisim_mesajlari": "İletişim Mesajları"
       }
