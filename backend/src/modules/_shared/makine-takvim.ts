@@ -4,6 +4,7 @@ import { db } from "@/db/client";
 import { vardiyalar, vardiyaTarihceleri } from "@/modules/tanimlar/schema";
 import type { TxOrDb, WeekendPlanMap } from "./planlama";
 export type Window = { start: Date; end: Date };
+type PlannedShiftWindow = Window & { workday: string; name?: string };
 export type Week = {
   modelId?:string;modelVersionId?:string;modelName?:string;workdayStart?:string;
 	days?: string[][];
@@ -102,13 +103,12 @@ export function calendarEngine(
 	const exceptions = data.exceptions.filter((e) => e.makine_id === machine && e.kapsam!=='kapama');
     const effectiveClosures=[...closures,...data.exceptions.filter(e=>e.makine_id===machine&&e.kapsam==='kapama'&&e.kesin_baslangic&&e.kesin_bitis).map(e=>({start:localDate(e.kesin_baslangic!),end:localDate(e.kesin_bitis!)}))];
 	const cache = new Map<string, Window[]>();
-	const intervals = (day: Date): Window[] => {
+	const plannedIntervals = (day: Date): PlannedShiftWindow[] => {
 		const key = dayKey(day);
-		if (cache.has(key)) return cache.get(key)!;
 		const midnight = localDate(key + "T00:00:00");
 		const tomorrow = new Date(+midnight + 86400000);
 		// Overnight shifts are attached to their STARTING work day. Include yesterday's tail.
-		const requested: Window[] = [];
+		const requested: PlannedShiftWindow[] = [];
 		for (let offset = -1; offset <= 0; offset++) {
 			const workday = new Date(+midnight + offset * 86400000);
 			const date = dayKey(workday);
@@ -138,7 +138,7 @@ export function calendarEngine(
 				const exception = exceptions
 					.filter((e) => e.baslangic <= date && e.bitis >= date)
 					.at(-1);
-				let spans: { start: string; end: string }[] = [];
+				let spans: { start: string; end: string; name?: string }[] = [];
 				const ids =
 					exception?.vardiyalar ?? version.haftalik.days?.[workday.getDay()];
 				for (const id of ids ?? []) {
@@ -156,9 +156,9 @@ export function calendarEngine(
 						)
 						.at(-1);
 					const modelShift=data.models?.find(m=>m.id===version.haftalik.modelVersionId)?.vardiyalar.find(s=>s.id===id);
-                    const s = modelShift?{baslangic_saati:modelShift.start,bitis_saati:modelShift.end,is_active:modelShift.active?1:0}:h??current;
+                    const s = modelShift?{ad:modelShift.ad,baslangic_saati:modelShift.start,bitis_saati:modelShift.end,is_active:modelShift.active?1:0}:h??current;
 					if (s && s.is_active === 1)
-						spans.push({ start: s.baslangic_saati, end: s.bitis_saati });
+						spans.push({ start: s.baslangic_saati, end: s.bitis_saati, name: s.ad });
 				}
 				if (exception) spans.push(...exception.saatler);
 				else if (!version.haftalik.days) {
@@ -189,13 +189,25 @@ export function calendarEngine(
 					const end = nextChange ?? b;
 					if (b > from && rawStart < to)
 						requested.push({
+							workday: date,
+							name: s.name,
 							start: new Date(Math.max(+a, +from, +midnight)),
 							end: new Date(Math.min(+end, +tomorrow)),
 						});
 				}
 			}
 		}
-		const result = subtractWindows(mergeWindows(requested), effectiveClosures);
+		return requested.flatMap(({ start, end, workday, name }) =>
+			subtractWindows([{ start, end }], effectiveClosures)
+				.filter((interval) => interval.start < interval.end)
+				.map((interval) => ({ ...interval, workday, name })),
+		);
+	};
+	const intervals = (day: Date): Window[] => {
+		const key = dayKey(day);
+		const cached = cache.get(key);
+		if (cached) return cached;
+		const result = mergeWindows(plannedIntervals(day).map(({ start, end }) => ({ start, end })));
 		cache.set(key, result);
 		return result;
 	};
@@ -228,7 +240,7 @@ export function calendarEngine(
 		}
 		return null;
 	};
-	return { intervals, next, advance };
+	return { intervals, plannedIntervals, next, advance };
 }
 
 /** Hard closures always win over exceptions, including overnight tails. */

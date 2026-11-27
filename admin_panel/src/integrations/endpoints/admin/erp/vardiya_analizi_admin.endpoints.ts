@@ -39,6 +39,8 @@ export type VardiyaAnalizItem = {
   operatorAd: string | null;
   vardiyaTipi: string;
   vardiyaAdi?:string|null;
+  vardiyaSinifi: 'gunduz' | 'gece' | null;
+  vardiyaGunu: string;
   baslangic: string;
   bitis: string | null;
   aktif: boolean;
@@ -113,6 +115,8 @@ export type UretimKaydiOzet = {
   id: string;
   vardiyaTipi: string;
   vardiyaAdi?:string|null;
+  vardiyaSinifi: 'gunduz' | 'gece' | null;
+  vardiyaGunu: string;
   vardiyaBaslangic: string | null;
   vardiyaBitis: string | null;
   makineId: string | null;
@@ -122,6 +126,9 @@ export type UretimKaydiOzet = {
   bitis: string | null;
   urunAd: string;
   urunBirim: string;
+  emirNo: string;
+  kayitUrunKod: string | null;
+  kayitUrunAd: string;
   urunKod: string | null;
   operasyonAdi: string | null;
   montaj: boolean;
@@ -167,6 +174,11 @@ export type KalipRollup = {
 
 export type VardiyaAnalizResponse = {
   tarih: string;
+  makineVardiyaTakvimi?: Record<string, Record<string, Array<{
+    vardiyaSinifi: 'gunduz' | 'gece' | null;
+    baslangic: string;
+    bitis: string;
+  }>>>;
   vardiyalar: VardiyaAnalizItem[];
   makineler: MakineRollup[];
   kaliplar: KalipRollup[];
@@ -239,7 +251,7 @@ export const vardiyaAnaliziAdminApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
     getVardiyaAnaliziAdmin: b.query<
       VardiyaAnalizResponse,
-      { tarih?: string; baslangicTarih?: string; bitisTarih?: string; vardiyaCifti?: "gunduz-gece" | "gece-gunduz"; makineId?: string[]; vardiyaTipi?: string[] } | undefined
+      { tarih?: string; baslangicTarih?: string; bitisTarih?: string; makineTakvimi?: "true"; vardiyaCifti?: "gunduz-gece" | "gece-gunduz"; makineId?: string[]; vardiyaTipi?: string[] } | undefined
     >({
       query: (params) => ({ url: BASE, params: params ?? undefined }),
       providesTags: [{ type: "Vardiyalar", id: "ANALIZ" }],

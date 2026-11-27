@@ -12,6 +12,7 @@ const optionalStringArray = z
 
 export const listQuerySchema = z.object({
   tarih: z.string().date().optional(),
+  makineTakvimi: z.enum(['true']).optional(),
   baslangicTarih: z.string().date().optional(),
   bitisTarih: z.string().date().optional(),
   vardiyaCifti: z.enum(['gunduz-gece', 'gece-gunduz']).optional(),

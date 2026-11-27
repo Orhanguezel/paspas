@@ -151,6 +151,19 @@ function vardiyaLabel(tipi: string,ad?:string|null): string {
   return tipi;
 }
 
+function formatNetFire(records: UretimKaydiOzet[]): string {
+  const totals = new Map<string, { net: number; fire: number }>();
+  for (const record of records) {
+    const unit = record.urunBirim;
+    const total = totals.get(unit) ?? { net: 0, fire: 0 };
+    total.net += record.netMiktar;
+    total.fire += record.fireMiktar;
+    totals.set(unit, total);
+  }
+  return [...totals].map(([unit, { net, fire }]) =>
+    `${net.toLocaleString("tr-TR")} / ${fire.toLocaleString("tr-TR")} ${unit}`).join(" · ") || "0 / 0";
+}
+
 function operasyonTipiLabel(tip: string | null): string {
   if (tip === "cift_tarafli") return "Çift taraf";
   if (tip === "tek_tarafli") return "Tek taraf";
@@ -262,7 +275,7 @@ export default function VardiyaAnaliziClient() {
   const analizQuery = useMemo(() => ({
     ...range.query,
     makineId: selectedMakineIds.length > 0 ? selectedMakineIds : undefined,
-    vardiyaTipi: selectedVardiyaTipleri.length > 0 ? selectedVardiyaTipleri : undefined,
+    vardiyaTipi: selectedVardiyaTipleri.length === 1 ? selectedVardiyaTipleri : undefined,
   }), [range.query, selectedMakineIds, selectedVardiyaTipleri]);
 
   const { data, isLoading, isFetching, refetch } = useGetVardiyaAnaliziAdminQuery(
@@ -631,7 +644,7 @@ export default function VardiyaAnaliziClient() {
         </div>
       ) : ozet ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <MetricCard icon={<Package className="size-4" />} label="Net Üretim / Fire" value={`${ozet.toplamUretim.toLocaleString("tr-TR")} / ${ozet.toplamFire.toLocaleString("tr-TR")}`} />
+          <MetricCard icon={<Package className="size-4" />} label="Net Üretim / Fire" value={formatNetFire(uretimKayitlari)} />
           <MetricCard
             icon={<Clock className="size-4" />}
             label="Hesaplanan Çalışma"
@@ -757,12 +770,14 @@ function VardiyaYoneticiGorunumu({
   durusOzeti: DurusNedeniOzet[];
   onEditUretim: (kayit: UretimKaydiOzet) => void;
 }) {
-  const slotKeyFromRecord = (kayit: UretimKaydiOzet) => {
-    const day = kayit.vardiyaBaslangic ? kayit.vardiyaBaslangic.slice(0, 10) : kayit.baslangic.slice(0, 10);
-    const start=kayit.vardiyaBaslangic??kayit.baslangic;const dynamic=kayit.vardiyaTipi.startsWith('m');const factoryDay=dynamic?new Date(+new Date(start)+180*60000).toISOString().slice(0,10):day;
-    return `${factoryDay}-${kayit.vardiyaTipi}${dynamic?'-'+new Date(start).getTime():''}`;
+  const slotKey = (day: string, type: string, start: string) =>
+    `${day}-${type}${type.startsWith('m') ? '-' + Date.parse(start) : ''}`;
+  const slotKeyFromRecord = (record: UretimKaydiOzet) => {
+    const start = record.vardiyaBaslangic ?? record.baslangic;
+    return slotKey(record.vardiyaGunu ?? start.slice(0, 10), record.vardiyaTipi, start);
   };
-  const slotKeyFromVardiya = (vardiya: VardiyaAnalizItem) => {const dynamic=vardiya.vardiyaTipi.startsWith('m');const day=dynamic?new Date(+new Date(vardiya.baslangic)+180*60000).toISOString().slice(0,10):vardiya.baslangic.slice(0,10);return `${day}-${vardiya.vardiyaTipi}${dynamic?'-'+new Date(vardiya.baslangic).getTime():''}`;};
+  const slotKeyFromVardiya = (vardiya: VardiyaAnalizItem) =>
+    slotKey(vardiya.vardiyaGunu ?? vardiya.baslangic.slice(0, 10), vardiya.vardiyaTipi, vardiya.baslangic);
   const slotTipi = (slotKey: string) => slotKey.slice(11).split('-')[0];
   const slotDateLabel = (slotKey: string) => {
     const dateKey = slotKey.slice(0, 10);
@@ -827,7 +842,7 @@ function VardiyaYoneticiGorunumu({
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-5">
-                <MiniMetric label="Net / Fire" value={`${(makine?.toplamUretim ?? 0).toLocaleString("tr-TR")} / ${(makine?.fireToplam ?? 0).toLocaleString("tr-TR")}`} />
+                <MiniMetric label="Net / Fire" value={formatNetFire(records)} />
                 <MiniMetric label="Duruş / Süre" value={`${makine?.durusSayisi ?? 0} / ${formatDk(makine?.durusToplamDk ?? 0)}`} />
                 <MiniMetric label="Hesaplanan Çalışma" value={formatDk(makine?.calismaSuresiDk ?? 0)} />
                 <MiniMetric label="Verim. Vardiya" value={formatPercent(makine?.verimlilikVardiya ?? null)} />
@@ -844,16 +859,15 @@ function VardiyaYoneticiGorunumu({
               shifts.map((shift) => {
                 const shiftRows = records.filter((row) => slotKeyFromRecord(row) === shift);
                 const vardiyaTotal = vardiyalar.find((v) => v.makineId === makineId && slotKeyFromVardiya(v) === shift);
-                const netTotal = shiftRows.reduce((sum, row) => sum + row.netMiktar, 0);
-                const fireTotal = shiftRows.reduce((sum, row) => sum + row.fireMiktar, 0);
                 const shiftType = slotTipi(shift);
+                const isNight = (vardiyaTotal?.vardiyaSinifi ?? shiftRows[0]?.vardiyaSinifi ?? shiftType) === "gece";
 
                 return (
-                  <div key={`${makineId}-${shift}`} className={`overflow-hidden rounded-xl border shadow-sm ${shiftType === "gece" ? "border-indigo-200 dark:border-indigo-900" : "border-sky-200 dark:border-sky-900"}`}>
-                    <div className={`flex flex-wrap items-center justify-between gap-3 border-b p-3 ${shiftType === "gece" ? "border-indigo-200 bg-indigo-50 text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/[var(--panel-appearance-color-opacity-b322f5a71)] dark:text-indigo-100" : "border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-900 dark:bg-sky-950/[var(--panel-appearance-color-opacity-b322f5a71)] dark:text-sky-100"}`}>
+                  <div key={`${makineId}-${shift}`} className={`overflow-hidden rounded-xl border shadow-sm ${isNight ? "border-indigo-200 dark:border-indigo-900" : "border-sky-200 dark:border-sky-900"}`}>
+                    <div className={`flex flex-wrap items-center justify-between gap-3 border-b p-3 ${isNight ? "border-indigo-200 bg-indigo-50 text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/[var(--panel-appearance-color-opacity-b322f5a71)] dark:text-indigo-100" : "border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-900 dark:bg-sky-950/[var(--panel-appearance-color-opacity-b322f5a71)] dark:text-sky-100"}`}>
                       <h3 className="font-semibold text-sm">{vardiyaLabel(shiftType,vardiyaTotal?.vardiyaAdi??shiftRows[0]?.vardiyaAdi)} · {slotDateLabel(shift)}</h3>
                       <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-5">
-                        <MiniMetric label="Net / Fire" value={`${(vardiyaTotal?.uretim.netToplam ?? netTotal).toLocaleString("tr-TR")} / ${(vardiyaTotal?.uretim.fireToplam ?? fireTotal).toLocaleString("tr-TR")}`} />
+                        <MiniMetric label="Net / Fire" value={formatNetFire(shiftRows)} />
                         <MiniMetric label="Duruş / Süre" value={`${vardiyaTotal ? vardiyaTotal.duruslar.arizaSayisi + vardiyaTotal.duruslar.kalipDegisimSayisi + vardiyaTotal.duruslar.bakimSayisi + vardiyaTotal.duruslar.digerSayisi : 0} / ${formatDk(vardiyaTotal?.durusToplamDk ?? 0)}`} />
                         <MiniMetric label="Hesaplanan Çalışma" value={formatDk(vardiyaTotal?.calismaSuresiDk ?? 0)} />
                         <MiniMetric label="Verim. Vardiya" value={formatPercent(vardiyaTotal?.verimlilikVardiya ?? null)} />
@@ -887,8 +901,8 @@ function VardiyaYoneticiGorunumu({
                                 <TableCell>{vardiyaLabel(row.vardiyaTipi,row.vardiyaAdi)} · {slotDateLabel(slotKeyFromRecord(row))}</TableCell>
                                 <TableCell>{formatDateTimeRange(row.baslangic, row.bitis)}</TableCell>
                                 <TableCell>
-                                  <div className="font-medium">{row.urunAd}</div>
-                                  {row.urunKod && <div className="font-mono text-muted-foreground text-xs">{row.urunKod}</div>}
+                                  <div className="font-medium">{row.kayitUrunAd ?? row.urunAd}</div>
+                                  <div className="font-mono text-muted-foreground text-xs">{[row.kayitUrunKod ?? row.urunKod, row.emirNo].filter(Boolean).join(" · ")}</div>
                                 </TableCell>
                                 <TableCell>
                                   <div className="flex flex-wrap items-center gap-1">
@@ -900,8 +914,8 @@ function VardiyaYoneticiGorunumu({
                                     )}
                                   </div>
                                 </TableCell>
-                                <TableCell className="text-right tabular-nums">{row.netMiktar.toLocaleString("tr-TR")}</TableCell>
-                                <TableCell className="text-right tabular-nums">{row.fireMiktar.toLocaleString("tr-TR")}</TableCell>
+                                <TableCell className="text-right tabular-nums">{row.netMiktar.toLocaleString("tr-TR")} {row.urunBirim}</TableCell>
+                                <TableCell className="text-right tabular-nums">{row.fireMiktar.toLocaleString("tr-TR")} {row.urunBirim}</TableCell>
                                 <TableCell>{row.operatorAd ?? "—"}</TableCell>
                                 <TableCell className="text-right">
                                   <Button size="sm" variant="outline" onClick={() => onEditUretim(row)}>

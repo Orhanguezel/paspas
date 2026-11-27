@@ -9,6 +9,8 @@ import {
   resolveNet,
   sonIkiCalisilanSlot,
   VARDIYA_TZ_OFFSET_DK,
+  vardiyaSinifi,
+  vardiyaTipiEslesir,
   type UretimKaydi,
   type VardiyaTanimi,
   type VardiyaTipi,
@@ -63,6 +65,15 @@ function trDate(day: number, hour: number, minute = 0): Date {
 }
 
 describe('vardiya_analizi core', () => {
+  it('uses the recorded night-shift name to match a machine shift without losing its identity', () => {
+    const dynamic = 'mddeccecf2194';
+    expect(vardiyaSinifi(dynamic, 'Gece Vardiyası')).toBe('gece');
+    expect(vardiyaTipiEslesir(['gece'], dynamic, 'Gece Vardiyası')).toBe(true);
+    expect(vardiyaTipiEslesir(['gunduz'], dynamic, 'Gece Vardiyası')).toBe(false);
+    expect(vardiyaTipiEslesir([dynamic], dynamic, 'Gece Vardiyası')).toBe(true);
+    expect(vardiyaSinifi('m123', 'Ek çalışma')).toBe(null);
+  });
+
   const slot = (gun: number, vardiyaTipi: VardiyaTipi): VardiyaSlot => ({
     gun: `2026-07-${String(gun).padStart(2, '0')}`,
     vardiyaTipi,

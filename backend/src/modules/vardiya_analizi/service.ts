@@ -1,6 +1,8 @@
 import { and, asc, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
+import { calendarEngine, loadCalendarClosures, loadCalendars, localDate } from '@/modules/_shared/makine-takvim';
+import { loadWeekendPlans } from '@/modules/_shared/planlama';
 import { users } from '@/modules/auth/schema';
 import { makineler as makinelerTbl } from '@/modules/makine_havuzu/schema';
 import { durusKayitlari, vardiyaKayitlari } from '@/modules/operator/schema';
@@ -21,6 +23,8 @@ import {
   toLocal,
   VARDIYA_TZ_OFFSET_DK,
   roundRatio,
+  vardiyaSinifi,
+  vardiyaTipiEslesir,
   sonIkiCalisilanSlot,
   vardiyaSlotKey,
   type OperasyonKirilim,
@@ -50,6 +54,8 @@ export type VardiyaAnalizItem = {
   operatorAd: string | null;
   vardiyaTipi: string;
   vardiyaAdi?:string|null;
+  vardiyaSinifi: ReturnType<typeof vardiyaSinifi>;
+  vardiyaGunu: string;
   planlananBitis?:Date|null;
   baslangic: string;
   bitis: string | null;
@@ -115,6 +121,8 @@ export type UretimKaydiOzet = {
   id: string;
   vardiyaTipi: string;
   vardiyaAdi?:string|null;
+  vardiyaSinifi: ReturnType<typeof vardiyaSinifi>;
+  vardiyaGunu: string;
   planlananBitis?:Date|null;
   vardiyaBaslangic: string | null;
   vardiyaBitis: string | null;
@@ -125,6 +133,9 @@ export type UretimKaydiOzet = {
   bitis: string | null;
   urunAd: string;
   urunBirim: string;
+  emirNo: string;
+  kayitUrunKod: string | null;
+  kayitUrunAd: string;
   urunKod: string | null;
   operasyonAdi: string | null;
   montaj: boolean;
@@ -168,8 +179,15 @@ export type KalipRollup = {
   kalipDegisimSayisi: number;
 };
 
+type MakineVardiyaTakvimi = Record<string, Record<string, Array<{
+  vardiyaSinifi: ReturnType<typeof vardiyaSinifi>;
+  baslangic: string;
+  bitis: string;
+}>>>;
+
 export type VardiyaAnalizResponse = {
   tarih: string;
+  makineVardiyaTakvimi?: MakineVardiyaTakvimi;
   vardiyalar: VardiyaAnalizItem[];
   makineler: MakineRollup[];
   kaliplar: KalipRollup[];
@@ -280,7 +298,7 @@ function dateRange(query: ListQuery, now: Date): { baslangic: Date; bitis: Date;
     }
     return {
       baslangic: dateAtLocal(query.baslangicTarih, '00:00'),
-      bitis: dateAtLocal(query.bitisTarih, '23:59'),
+      bitis: new Date(+dateAtLocal(query.bitisTarih, '23:59') + 59_999),
       tarihLabel: `${query.baslangicTarih} - ${query.bitisTarih}`,
     };
   }
@@ -310,11 +328,6 @@ function selectedVardiyaTipleri(query: ListQuery): string[] | undefined {
 function machineCondition(query: ListQuery, column: any) {
   const ids = selectedMakineIds(query);
   return ids ? inArray(column, ids) : sql`1 = 1`;
-}
-
-function shiftTypeCondition(query: ListQuery, column: any) {
-  const tipler = selectedVardiyaTipleri(query);
-  return tipler ? inArray(column, tipler) : sql`1 = 1`;
 }
 
 async function listActiveVardiyaTanimlari(): Promise<VardiyaTanimi[]> {
@@ -496,7 +509,7 @@ function createSlotMetas(vardiyaRows: VardiyaRow[], kayitlar: CoreUretimKaydi[],
 
   for (const row of vardiyaRows) {
     const slot = slotForRealVardiya(row, tanimlar);
-    if (selectedTipler && !selectedTipler.includes(slot.vardiyaTipi)) continue;
+    if (!vardiyaTipiEslesir(selectedTipler, slot.vardiyaTipi, slot.ad)) continue;
     metas.set(keyOf(row.makineId, slot), {
       id: row.id,
       makineId: row.makineId,
@@ -512,7 +525,7 @@ function createSlotMetas(vardiyaRows: VardiyaRow[], kayitlar: CoreUretimKaydi[],
 
   for (const kayit of kayitlar) {
     const slot = kayit.vardiyaSlotOverride ?? assignVardiya(kayit.kayitTarihi, tanimlar, VARDIYA_TZ_OFFSET_DK);
-    if (selectedTipler && !selectedTipler.includes(slot.vardiyaTipi)) continue;
+    if (!vardiyaTipiEslesir(selectedTipler, slot.vardiyaTipi, slot.ad)) continue;
     const key = keyOf(kayit.makineId, slot);
     if (metas.has(key)) continue;
     metas.set(key, {
@@ -698,9 +711,48 @@ export async function getVardiyaAnaliziDetay(params: {
   };
 }
 
+async function getMakineVardiyaTakvimi(gunler: string[], query: ListQuery): Promise<MakineVardiyaTakvimi> {
+  const [calendars, weekends, machines] = await Promise.all([
+    loadCalendars(),
+    loadWeekendPlans(),
+    db.select({ id: makinelerTbl.id }).from(makinelerTbl).where(and(
+      eq(makinelerTbl.is_yuklerinde_goster, 1),
+      machineCondition(query, makinelerTbl.id),
+    )),
+  ]);
+  const workdays = new Set(gunler);
+  const days = gunler.map((gun) => localDate(gun + 'T00:00:00'));
+  if (days.length) days.push(new Date(+days.at(-1)! + 86_400_000));
+
+  const machinesWithCalendar = new Set(calendars.versions.map((version) => version.makine_id));
+  const asInstant = (date: Date) => new Date(date.getTime() - date.getTimezoneOffset() * 60_000 - VARDIYA_TZ_OFFSET_DK * 60_000).toISOString();
+  const entries = await Promise.all(machines
+    .filter(({ id }) => machinesWithCalendar.has(id))
+    .map(async ({ id }) => {
+      const engine = calendarEngine(id, calendars, weekends, await loadCalendarClosures(id));
+      const result: MakineVardiyaTakvimi[string] = Object.fromEntries(gunler.map((gun) => [gun, []]));
+      for (const day of days) {
+        for (const interval of engine.plannedIntervals(day)) {
+          if (!workdays.has(interval.workday)) continue;
+          result[interval.workday].push({
+            vardiyaSinifi: vardiyaSinifi('', interval.name),
+            baslangic: asInstant(interval.start),
+            bitis: asInstant(interval.end),
+          });
+        }
+      }
+      return [id, result] as const;
+    }));
+  return Object.fromEntries(entries);
+}
+
 export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnalizResponse> {
   const now = new Date();
   const { baslangic, bitis, tarihLabel } = dateRange(query, now);
+  const dateFiltered = !query.vardiyaCifti && !!query.baslangicTarih && !!query.bitisTarih;
+  const windowEnd = dateFiltered ? new Date(+bitis + 86_400_000) : bitis;
+  const includesDay = (day: string) => !dateFiltered || (day >= query.baslangicTarih! && day <= query.bitisTarih!);
+
   const vardiyaTanimlariList = await listActiveVardiyaTanimlari();
   const tarihceRows = await db.select({
     ad: vardiyaTarihceleri.ad,
@@ -724,17 +776,21 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
     vardiyaTakvimi.push({ gun, vardiyaTipleri: [...new Set(vardiyaTipleri)] });
   }
   let kayitlar = await applyHistoricalVardiyaOverrides(
-    await fetchUretimKayitlari({ baslangic, bitis }, selectedMakineIds(query)),
+    await fetchUretimKayitlari({ baslangic, bitis: windowEnd }, selectedMakineIds(query)),
   );
+  const selectedTipler = selectedVardiyaTipleri(query);
+  kayitlar = kayitlar.filter((kayit) => {
+    const slot = kayit.vardiyaSlotOverride ?? assignVardiya(kayit.kayitTarihi, vardiyaTanimlariList, VARDIYA_TZ_OFFSET_DK);
+    return includesDay(slot.gun) && vardiyaTipiEslesir(selectedTipler, slot.vardiyaTipi, slot.ad);
+  });
 
   const vardiyaConditions = [
-    sql`${vardiyaKayitlari.baslangic} <= ${bitis}`,
+    sql`${vardiyaKayitlari.baslangic} <= ${windowEnd}`,
     sql`(
       (${vardiyaKayitlari.bitis} IS NOT NULL AND ${vardiyaKayitlari.bitis} >= ${baslangic})
       OR (${vardiyaKayitlari.bitis} IS NULL AND ${vardiyaKayitlari.baslangic} >= DATE_SUB(${baslangic}, INTERVAL 2 DAY))
     )`,
     machineCondition(query, vardiyaKayitlari.makine_id),
-    shiftTypeCondition(query, vardiyaKayitlari.vardiya_tipi),
   ];
 
   const vardiyaRows: VardiyaRow[] = await db
@@ -757,8 +813,9 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
     .where(and(...vardiyaConditions))
     .orderBy(desc(vardiyaKayitlari.baslangic));
 
-  const durusRows = await fetchDurusRows(query, baslangic, bitis);
-  let slotMetas = createSlotMetas(vardiyaRows, kayitlar, vardiyaTanimlariList, query);
+  const durusRows = await fetchDurusRows(query, baslangic, windowEnd);
+  let slotMetas = createSlotMetas(vardiyaRows, kayitlar, vardiyaTanimlariList, query)
+    .filter((meta) => includesDay(meta.slot.gun));
   if (query.vardiyaCifti) {
     const allowed = new Set<string>();
     const makineIds = new Set(slotMetas.map((meta) => meta.makineId));
@@ -777,8 +834,8 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
   const vardiyalar: VardiyaAnalizItem[] = [];
 
   for (const meta of slotMetas) {
-    const effectiveBitis = clampDate(meta.realBitis ?? meta.slot.bitis, baslangic, bitis);
-    const vBaslangic = clampDate(meta.realBaslangic ?? meta.slot.baslangic, baslangic, bitis);
+    const effectiveBitis = clampDate(meta.realBitis ?? meta.slot.bitis, baslangic, windowEnd);
+    const vBaslangic = clampDate(meta.realBaslangic ?? meta.slot.baslangic, baslangic, windowEnd);
     const slotKayitlari = kayitlar.filter((kayit) => kayit.makineId === meta.makineId && sameSlot(meta.slot, kayit, vardiyaTanimlariList));
     const ozet = reduceOzet(slotKayitlari);
     const duruslar = summarizeDuruslar(filterDuruslarForWindow(durusRows, meta.makineId, vBaslangic, effectiveBitis));
@@ -803,7 +860,9 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
       operatorUserId: meta.operatorUserId,
       operatorAd: meta.operatorAd,
       vardiyaTipi: meta.slot.vardiyaTipi,
-      vardiyaAdi:meta.slot.ad,
+      vardiyaAdi: meta.slot.ad,
+      vardiyaSinifi: vardiyaSinifi(meta.slot.vardiyaTipi, meta.slot.ad),
+      vardiyaGunu: meta.slot.gun,
       baslangic: meta.slot.baslangic.toISOString(),
       bitis: meta.realBitis ? meta.realBitis.toISOString() : meta.slot.bitis.toISOString(),
       aktif: meta.realBaslangic !== null && meta.realBitis === null,
@@ -955,14 +1014,17 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
     .map((kayit): UretimKaydiOzet | null => {
       const vardiya = vardiyaByRecord(kayit);
       if (query.vardiyaCifti && !vardiya) return null;
-      if (selectedVardiyaTipleri(query) && (!vardiya || !selectedVardiyaTipleri(query)!.includes(vardiya.vardiyaTipi))) return null;
+      if (selectedTipler && !vardiya) return null;
+      const slot = kayit.vardiyaSlotOverride ?? assignVardiya(kayit.kayitTarihi, vardiyaTanimlariList, VARDIYA_TZ_OFFSET_DK);
       const sureDk = kayit.operasyonBaslangic && kayit.operasyonBitis ? diffMinutes(kayit.operasyonBaslangic, kayit.operasyonBitis) : 0;
       const verimlilikNet = kayit.montaj ? null : calculateVerimlilik({ net: kayit.net, sureDk, cevrimSn: kayit.cevrimSn });
       const verimlilikVardiya = kayit.montaj ? null : calculateVerimlilik({ net: kayit.net, sureDk: TAM_VARDIYA_SURE_DK, cevrimSn: kayit.cevrimSn });
       return {
         id: kayit.id,
         vardiyaAdi: vardiya?.vardiyaAdi ?? kayit.vardiyaSlotOverride?.ad,
-        vardiyaTipi: vardiya?.vardiyaTipi ?? (kayit.vardiyaSlotOverride ?? assignVardiya(kayit.kayitTarihi, vardiyaTanimlariList, VARDIYA_TZ_OFFSET_DK)).vardiyaTipi,
+        vardiyaTipi: slot.vardiyaTipi,
+        vardiyaSinifi: vardiyaSinifi(slot.vardiyaTipi, slot.ad),
+        vardiyaGunu: slot.gun,
         vardiyaBaslangic: vardiya?.baslangic ?? kayit.vardiyaSlotOverride?.baslangic.toISOString() ?? null,
         vardiyaBitis: vardiya?.bitis ?? kayit.vardiyaSlotOverride?.bitis.toISOString() ?? null,
         makineId: kayit.makineId,
@@ -972,6 +1034,9 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
         bitis: null,
         urunAd: kayit.urunAd,
         urunBirim: kayit.urunBirim ?? 'adet',
+        emirNo: kayit.emirNo,
+        kayitUrunKod: kayit.kayitUrunKod ?? kayit.urunKod,
+        kayitUrunAd: kayit.kayitUrunAd ?? kayit.urunAd,
         urunKod: kayit.urunKod,
         operasyonAdi: kayit.operasyonAdi,
         montaj: kayit.montaj,
@@ -996,8 +1061,7 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
         const end = v.bitis ? new Date(v.bitis) : bitis;
         return row.baslangic >= start && row.baslangic <= end;
       });
-      if (query.vardiyaCifti && !slot) return null;
-      if (selectedVardiyaTipleri(query) && (!slot || !selectedVardiyaTipleri(query)!.includes(slot.vardiyaTipi))) return null;
+      if ((query.vardiyaCifti || selectedTipler || (dateFiltered && row.baslangic > bitis)) && !slot) return null;
       return {
         id: row.id,
         makineId: row.makineId,
@@ -1024,7 +1088,10 @@ export async function getVardiyaAnalizi(query: ListQuery): Promise<VardiyaAnaliz
   }
   const durusOzeti = Array.from(durusOzetiMap.values()).sort((a, b) => b.toplamDk - a.toplamDk);
 
-  return { tarih: tarihLabel, vardiyalar, makineler, kaliplar: kalipListesi, uretimKayitlari, durusDetaylari, durusOzeti, ozet, vardiyaTakvimi };
+  const makineVardiyaTakvimi = query.makineTakvimi && vardiyaTakvimi.length <= 14
+    ? await getMakineVardiyaTakvimi(vardiyaTakvimi.map(({ gun }) => gun), query)
+    : undefined;
+  return { tarih: tarihLabel, vardiyalar, makineler, kaliplar: kalipListesi, uretimKayitlari, durusDetaylari, durusOzeti, ozet, vardiyaTakvimi, makineVardiyaTakvimi };
 }
 
 export type TrendGun = {
