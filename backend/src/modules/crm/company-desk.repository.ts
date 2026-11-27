@@ -15,7 +15,7 @@ export async function listCompanyResearch(search = '') {
 }
 
 export async function getCompanyDesk(customerId: string) {
-  const [[company], [profile], [contacts], [research], [products], [activities]] = await Promise.all([
+  const [[company], [profile], [contacts], [research], [products], [activities], [suppliers]] = await Promise.all([
     pool.execute<Row[]>('SELECT id, ad, kod, musteri_durumu, telefon FROM musteriler WHERE id=? AND tur=?', [customerId, 'musteri']),
     pool.execute<Row[]>('SELECT * FROM crm_company_profiles WHERE customer_id=?', [customerId]),
     pool.execute<Row[]>('SELECT * FROM crm_company_contacts WHERE customer_id=? ORDER BY created_at, id', [customerId]),
@@ -30,9 +30,12 @@ export async function getCompanyDesk(customerId: string) {
       WHERE a.ref_type=? AND a.ref_id=?
       ORDER BY COALESCE(x.occurred_at,a.created_at) DESC,a.id DESC
     `, ['musteri', customerId]),
+    pool.execute<Row[]>(
+      'SELECT * FROM crm_company_suppliers WHERE customer_id=? ORDER BY supplier_name,country,product,id', [customerId],
+    ),
   ]);
   if (!company[0]) return null;
-  return { company: company[0], profile: profile[0] ?? null, contacts, research, products, activities };
+  return { company: company[0], profile: profile[0] ?? null, contacts, research, products, activities, suppliers };
 }
 
 export async function saveCompanyProfile(customerId: string, body: { buyerType?: string | null; companyNote?: string | null }) {

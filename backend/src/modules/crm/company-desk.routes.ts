@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { companySupplierSchema, saveCompanySupplier } from './company-suppliers';
 import { planCompanyContact } from './contact-plans';
 import { planContactSchema } from './contact-plan.validation';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
@@ -50,6 +51,40 @@ async function record(req: FastifyRequest, action: string, resource: string, res
 }
 export async function registerCompanyDesk(app: FastifyInstance) {
   const guard = makeAdminPermissionGuard('admin.crm_pipeline');
+  const supplierParams = idSchema.extend({ supplierId: z.string().uuid().optional() });
+  app.route({
+    method: 'POST',
+    url: '/crm/sirketler/:id/tedarikciler',
+    preHandler: guard,
+    handler: writeSupplier,
+  });
+  app.route({
+    method: 'PUT',
+    url: '/crm/sirketler/:id/tedarikciler/:supplierId',
+    preHandler: guard,
+    handler: writeSupplier,
+  });
+  async function writeSupplier(req: FastifyRequest, reply: FastifyReply) {
+    const params = supplierParams.safeParse(req.params);
+    if (!params.success) return reply.code(400).send({ error: { message: 'gecersiz_tedarikci_id' } });
+    const body = parse(companySupplierSchema, req.body, reply);
+    if (!body) return;
+    const { id, supplierId } = params.data;
+    try {
+      const { before, after } = await saveCompanySupplier(id, supplierId ?? null, body);
+      await writeCrmAudit({
+        actorUserId: actor(req), action: supplierId ? 'CRM_COMPANY_SUPPLIER_UPDATED' : 'CRM_COMPANY_SUPPLIER_CREATED',
+        resource: 'company-supplier', resourceId: String(after.id), before, after,
+      }).catch(error => req.log.warn({ error }, 'crm_company_audit_failed'));
+      return reply.code(supplierId ? 200 : 201).send(after);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      if (message === 'firma_bulunamadi' || message === 'tedarikci_bulunamadi' || message === 'tedarikci_urun_zaten_kayitli') {
+        return reply.code(message === 'tedarikci_urun_zaten_kayitli' ? 409 : 404).send({ error: { message } });
+      }
+      throw error;
+    }
+  }
   app.post('/crm/sirketler/:id/temas-planlari', { preHandler: guard }, async (req, reply) => {
     const id = customerId(req, reply);
     if (!id) return;

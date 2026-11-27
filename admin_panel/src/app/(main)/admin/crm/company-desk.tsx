@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { useAddCompanyActivityMutation, usePlanCompanyContactMutation, useAddCompanyResearchMutation, useCompanyDeskQuery, useCompleteCompanyActivityMutation, useSaveCompanyProductMutation, useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import {useCrmEnrichmentFirmQuery} from '@/integrations/endpoints/admin/erp/crm_enrichment.endpoints';
 import CrmGtipMatches from './crm-gtip-matches';
+import CompanySuppliers from './company-suppliers';
 import CompanyContacts, { CompanyWhatsapp } from './company-contacts';
 import TaskOutcome, { formatCrmDate } from './takip/task-outcome';
 import { contactChannels, type ContactChannel } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
@@ -89,6 +90,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
       })}
     </div>}
     <div className="grid gap-4">
+      {profile && <CompanySuppliers id={id} suppliers={data.suppliers ?? []} />}
       {profile && <CompanyContacts id={id} contacts={data.contacts} />}
       {profile && <Card><CardContent className="p-4"><CompanyWhatsapp id={id} phone={data.company.telefon} details={data.profile} /></CardContent></Card>}
       {research && <Card><CardHeader><CardTitle className="text-sm">Araştırmalar ({data.research.length})</CardTitle></CardHeader><CardContent className="space-y-3">

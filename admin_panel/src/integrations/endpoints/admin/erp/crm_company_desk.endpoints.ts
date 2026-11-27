@@ -9,7 +9,12 @@ export type ContactInput = {
   name: string; title?: string | null; email?: string | null; phone?: string | null; linkedinUrl?: string | null;
   whatsappEnabled?: boolean | null; whatsappPhone?: string | null;
 };
+export type CompanySupplier = {
+  id: string; supplier_name: string; country: string; product: string; import_confirmed: number; source_label: string | null; observed_at: string | null;
+};
+type SupplierInput = { supplierName: string; country: string; product: string; importConfirmed: boolean; sourceLabel: string | null; observedAt: string | null };
 export type CompanyDesk = {
+  suppliers?: CompanySupplier[];
   company: { id: string; ad: string; kod: string; musteri_durumu: string; telefon: string | null };
   profile: (WhatsappDetails & { buyer_type: string | null; company_note: string | null; source_ref: string | null }) | null;
   contacts: CompanyContact[];
@@ -30,6 +35,14 @@ export const crmCompanyDeskApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmCo
     companyDesk: b.query<CompanyDesk, string>({ query: id => `${root}/${id}/masa`, providesTags: (_r,_e,id) => tag(id) }),
     companyGtipCandidates: b.query<CrmGtipCandidates, string>({ query: id => `${root}/${id}/gtip-adaylari` }),
     saveCompanyProfile: b.mutation<unknown,{id:string; body:{buyerType?:string|null;companyNote?:string|null}}>({ query: ({id,body}) => ({url:`${root}/${id}/profil`,method:'PUT',body}), invalidatesTags: (_r,_e,{id}) => tag(id) }),
+    saveCompanySupplier: b.mutation<CompanySupplier,{ id: string; supplierId?: string; body: SupplierInput }>({
+      query: ({ id, supplierId, body }) => ({
+        url: `${root}/${id}/tedarikciler${supplierId ? '/' + supplierId : ''}`,
+        method: supplierId ? 'PUT' : 'POST',
+        body,
+      }),
+      invalidatesTags: (_r, _e, { id }) => tag(id),
+    }),
     addCompanyContact: b.mutation<CompanyContact, { id: string; body: ContactInput }>({
       query: ({ id, body }) => ({ url: `${root}/${id}/kisiler`, method: 'POST', body }),
       invalidatesTags: (_r, _e, { id }) => [...tag(id), { type: 'Musteriler', id: 'LIST' }],
@@ -52,4 +65,4 @@ export const crmCompanyDeskApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmCo
     completeCompanyActivity: b.mutation<unknown,{companyId:string;activityId:string;result:string}>({ query: ({activityId,result}) => ({url:`/admin/crm/aktiviteler/${activityId}`,method:'PATCH',body:{done:true,result}}), invalidatesTags: (_r,_e,{companyId}) => [...tag(companyId), { type: 'CrmTasks', id: 'LIST' }] }),
   }),
 });
-export const { useCompanyResearchListQuery, useCompanyDeskQuery, useCompanyGtipCandidatesQuery, useSaveCompanyProfileMutation, useAddCompanyContactMutation, useEditCompanyContactMutation, useSaveCompanyWhatsappMutation, useAddCompanyResearchMutation, useSaveCompanyProductMutation, usePlanCompanyContactMutation, useAddCompanyActivityMutation, useCompleteCompanyActivityMutation } = crmCompanyDeskApi;
+export const { useCompanyResearchListQuery, useCompanyDeskQuery, useCompanyGtipCandidatesQuery, useSaveCompanyProfileMutation, useSaveCompanySupplierMutation, useAddCompanyContactMutation, useEditCompanyContactMutation, useSaveCompanyWhatsappMutation, useAddCompanyResearchMutation, useSaveCompanyProductMutation, usePlanCompanyContactMutation, useAddCompanyActivityMutation, useCompleteCompanyActivityMutation } = crmCompanyDeskApi;
