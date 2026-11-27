@@ -9,6 +9,7 @@ import {
   createPageFeedback,
   getPageFeedback,
   listPageFeedback,
+  listLastAuthors,
   updatePageFeedback,
 } from './controller';
 
@@ -16,6 +17,7 @@ export async function registerPageFeedbackAdmin(app: FastifyInstance) {
   const BASE = '/page-feedback';
 
   app.get(`${BASE}/watcher-candidates`, { preHandler: [requireAuth, requireAdmin] }, listWatcherCandidates);
+  app.get(`${BASE}/last-authors`, { preHandler: [requireAuth, requireAdmin] }, listLastAuthors);
   app.get(BASE, { preHandler: [requireAuth] }, listPageFeedback);
   app.post(BASE, { preHandler: [requireAuth] }, createPageFeedback);
   app.get(`${BASE}/:id`, { preHandler: [requireAuth] }, getPageFeedback);
