@@ -1,7 +1,15 @@
 import { baseApi } from '@/integrations/baseApi';
 
 export type CrmStage = { id: string; name: string; sort: number; probability: number; is_won: number; is_lost: number; is_postponed: number; renk: string | null };
-export type CrmPipeline = { id: string; name: string; stages: CrmStage[] };
+export type CrmPipeline = { id: string; name: string; stages: CrmStage[]; archivedStages?: CrmStage[] };
+export type StageLifecyclePreview = {
+  action: 'delete' | 'archive' | 'restore';
+  blocked: 'sistem_asamasi' | 'son_aktif_asama' | null;
+  token: string;
+  affectedCount: number;
+  historicalCount: number;
+  targets: { id: string; name: string }[];
+};
 export type CrmDeal = {
   id: string; pipeline_id: string; stage_id: string; title: string; status: string;
   amount: number; currency: string; probability: number | null; expected_close_date: string | null;
@@ -41,6 +49,14 @@ export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTask
     }),
     crmRenameStage: b.mutation<CrmStage, { id: string; name: string }>({
       query: ({ id, name }) => ({ url: `${root}/asamalar/${id}`, method: 'PATCH', body: { name } }),
+      invalidatesTags: [{ type: 'Firsatlar', id: 'PIPELINES' }, { type: 'Firsatlar', id: 'LIST' }, 'Firsat'],
+    }),
+    crmStageLifecyclePreview: b.query<StageLifecyclePreview,{ id: string; targetId?: string }>({
+      query: ({ id,targetId }) => ({ url: `${root}/asamalar/${id}/durum-islemi`, params: { targetId } }),
+      providesTags: [{ type: 'Firsatlar', id: 'PIPELINES' }],
+    }),
+    crmApplyStageLifecycle: b.mutation<{ action: StageLifecyclePreview['action']; movedCount: number },{ id: string; targetId?: string; token: string }>({
+      query: ({ id, ...body }) => ({ url: `${root}/asamalar/${id}/durum-islemi`, method: 'POST', body }),
       invalidatesTags: [{ type: 'Firsatlar', id: 'PIPELINES' }, { type: 'Firsatlar', id: 'LIST' }, 'Firsat'],
     }),
     crmDeals: b.query<{ items: CrmDeal[]; total: number }, { q?: string; musteriId?: string; limit?: number; offset?: number }>({
@@ -116,6 +132,7 @@ export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTask
 export const {
   useCrmTaskDetailsQuery, useCrmTaskOwnersQuery, useCrmUpdateTaskMutation, useCrmAddTaskStepMutation, useCrmUpdateTaskStepMutation,
   useCrmTasksQuery, useCrmTaskContactPlanQuery, useCrmTaskOutcomesQuery, useCrmRecordTaskOutcomeMutation,
+  useCrmStageLifecyclePreviewQuery, useCrmApplyStageLifecycleMutation,
   useCrmCanManageStagesQuery, useCrmAddStageMutation, useCrmRenameStageMutation,
   useCrmPipelinesQuery, useCrmDealsQuery, useCrmDealQuery, useCrmCreateDealMutation,
   useCrmUpdateDealMutation, useCrmMoveDealMutation, useCrmLossReasonsQuery,

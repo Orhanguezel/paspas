@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ResultSetHeader, RowDataPacket } from 'mysql2';
+import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { pool } from '@/db/client';
 import { deliveryTerms, salesDefaults } from '@/modules/teklifler/defaults';
 import type { DealCreate, DealList, DealPatch, TalepToDeal } from './validation';
@@ -7,20 +7,25 @@ import { emitAutomationEvent } from './automation.repository';
 
 type Row = RowDataPacket & Record<string, unknown>;
 
-async function defaultPipeline() {
-  const [rows] = await pool.execute<RowDataPacket[]>(
+async function defaultPipeline(connection: PoolConnection, pipelineId?: string) {
+  const [rows] = await connection.execute<RowDataPacket[]>(
     `SELECT p.id pipeline_id,s.id stage_id,s.probability FROM crm_pipelines p
      JOIN crm_stages s ON s.pipeline_id=p.id
-     ORDER BY p.is_default DESC,p.sort,s.sort LIMIT 1`,
+     WHERE s.archived_at IS NULL AND s.is_won=0 AND s.is_lost=0 AND s.is_postponed=0 AND (? IS NULL OR p.id=?)
+     ORDER BY p.is_default DESC,p.sort,s.sort LIMIT 1 FOR UPDATE`, [pipelineId??null,pipelineId??null],
   );
   if (!rows[0]) throw new Error('varsayilan_pipeline_bulunamadi');
   return rows[0] as RowDataPacket & { pipeline_id: string; stage_id: string; probability: number };
 }
 
+async function recordStageUse(connection: PoolConnection, ...ids: string[]) {
+  await connection.query('UPDATE crm_stages SET used_at=COALESCE(used_at,UTC_TIMESTAMP(6)) WHERE id IN (?)', [ids]);
+}
+
 export async function listPipelines() {
   const [pipelines] = await pool.execute<RowDataPacket[]>('SELECT * FROM crm_pipelines ORDER BY sort,created_at');
   const [stages] = await pool.execute<RowDataPacket[]>('SELECT * FROM crm_stages ORDER BY pipeline_id,sort');
-  return pipelines.map((p) => ({ ...p, stages: stages.filter((s) => s.pipeline_id === p.id) }));
+  return pipelines.map((p) => ({ ...p, stages: stages.filter(s => s.pipeline_id === p.id && !s.archived_at), archivedStages: stages.filter(s => s.pipeline_id === p.id && s.archived_at) }));
 }
 
 export async function listDeals(q: DealList) {
@@ -74,23 +79,32 @@ export async function getDealErpFlow(dealId: string) {
 }
 
 export async function createDeal(body: DealCreate, userId: string | null) {
-  const defaults = await defaultPipeline();
-  const pipelineId = body.pipelineId ?? defaults.pipeline_id;
-  const stageId = body.stageId ?? defaults.stage_id;
-  const [stage] = await pool.execute<Row[]>('SELECT probability FROM crm_stages WHERE id=? AND pipeline_id=?', [stageId, pipelineId]);
-  if (!stage[0]) throw new Error('asama_pipeline_uyumsuz');
-  if (body.productInterestId) {
-    const [interests] = await pool.execute<Row[]>(
-      'SELECT id FROM crm_company_product_interest WHERE id = ? AND customer_id = ?', [body.productInterestId, body.musteriId ?? null],
-    );
-    if (!interests.length) throw new Error('firma_urun_ilgisi_uyumsuz');
-  }
   const id = randomUUID();
-  await pool.execute(
-    `INSERT INTO crm_deals(id,pipeline_id,stage_id,musteri_id,talep_id,title,amount,currency,probability,expected_close_date,next_action,next_action_date,owner_user_id,source,created_by,company_product_interest_id)
-     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-    [id,pipelineId,stageId,body.musteriId??null,body.talepId??null,body.title,body.amount,body.currency,body.probability??stage[0].probability,body.expectedCloseDate??null,body.nextAction??null,body.nextActionDate??null,body.ownerUserId??userId,body.source??null,userId,body.productInterestId??null],
-  );
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const defaults = body.stageId && body.pipelineId ? null : await defaultPipeline(connection, body.pipelineId);
+    const pipelineId = body.pipelineId ?? defaults!.pipeline_id;
+    const stageId = body.stageId ?? defaults!.stage_id;
+    const [stage] = await connection.execute<Row[]>('SELECT probability FROM crm_stages WHERE id=? AND pipeline_id=? AND archived_at IS NULL FOR UPDATE', [stageId, pipelineId]);
+    if (!stage[0]) throw new Error('asama_pipeline_uyumsuz');
+    if (body.productInterestId) {
+      const [interests] = await connection.execute<Row[]>(
+        'SELECT id FROM crm_company_product_interest WHERE id = ? AND customer_id = ?', [body.productInterestId, body.musteriId ?? null],
+      );
+      if (!interests.length) throw new Error('firma_urun_ilgisi_uyumsuz');
+    }
+    await connection.execute(
+      `INSERT INTO crm_deals(id,pipeline_id,stage_id,musteri_id,talep_id,title,amount,currency,probability,expected_close_date,next_action,next_action_date,owner_user_id,source,created_by,company_product_interest_id)
+       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [id,pipelineId,stageId,body.musteriId??null,body.talepId??null,body.title,body.amount,body.currency,body.probability??stage[0].probability,body.expectedCloseDate??null,body.nextAction??null,body.nextActionDate??null,body.ownerUserId??userId,body.source??null,userId,body.productInterestId??null],
+    );
+    await recordStageUse(connection, stageId);
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally { connection.release(); }
   await emitAutomationEvent('deal_created','deal',id,userId,{},`deal_created:${id}`);
   return getDeal(id);
 }
@@ -107,18 +121,46 @@ export async function updateDeal(id: string, body: DealPatch) {
 }
 
 export async function moveDeal(id: string, stageId: string, lostReasonId: string | undefined, nextActionDate?: string, expectedStageId?: string) {
-  const [stages] = await pool.execute<Row[]>('SELECT pipeline_id,probability,is_won,is_lost,is_postponed FROM crm_stages WHERE id=?', [stageId]);
-  const stage = stages[0]; if (!stage) throw new Error('asama_bulunamadi');
-  const [deals]=await pool.execute<Row[]>('SELECT musteri_id,stage_id,updated_at FROM crm_deals WHERE id=?',[id]);if(!deals[0])return null;if(String(deals[0].stage_id)===stageId)return getDeal(id);
-  const beforeStageId = String(deals[0].stage_id);
-  if (expectedStageId && expectedStageId !== beforeStageId) throw new Error('firsat_asamasi_degisti');
-  let lostReason:string|null=null;if(Number(stage.is_lost)===1){if(!lostReasonId)throw new Error('kaybetme_nedeni_gerekli');const[reasons]=await pool.execute<Row[]>('SELECT name FROM crm_loss_reasons WHERE id=? AND is_active=1',[lostReasonId]);if(!reasons[0])throw new Error('kaybetme_nedeni_gecersiz');lostReason=String(reasons[0].name);}
-  if(Number(stage.is_won)===1&&!deals[0].musteri_id)throw new Error('kazanilan_firsat_musterisi_gerekli');
-  const postponed = Number(stage.is_postponed) === 1;
-  if (postponed && !nextActionDate) throw new Error('erteleme_takip_tarihi_gerekli');
-  const status = Number(stage.is_won) === 1 ? 'won' : Number(stage.is_lost) === 1 ? 'lost' : postponed ? 'on_hold' : 'open';
-  const [result] = await pool.execute<ResultSetHeader>('UPDATE crm_deals SET pipeline_id=?,stage_id=?,probability=?,status=?,lost_reason=?,lost_reason_id=?,closed_at=?,next_action_date=IF(?, ?, next_action_date) WHERE id=? AND stage_id=?', [stage.pipeline_id,stageId,stage.probability,status,status==='lost'?lostReason:null,status==='lost'?lostReasonId:null,status==='won'||status==='lost'?new Date():null,postponed?1:0,nextActionDate??null,id,beforeStageId]);
-  if (!result.affectedRows) throw new Error('firsat_asamasi_degisti');await emitAutomationEvent('stage_changed','deal',id,null,{fromStageId:deals[0].stage_id,toStageId:stageId},`stage_changed:${id}:${deals[0].updated_at}:${stageId}`);return getDeal(id);
+  const connection = await pool.getConnection();
+  let original: Row | undefined;
+  let moved = false;
+  try {
+    await connection.beginTransaction();
+    const [[stage]] = await connection.execute<Row[]>(
+      'SELECT pipeline_id,probability,is_won,is_lost,is_postponed FROM crm_stages WHERE id=? AND archived_at IS NULL FOR UPDATE', [stageId],
+    );
+    if (!stage) throw new Error('asama_bulunamadi');
+    const [[deal]] = await connection.execute<Row[]>('SELECT musteri_id,stage_id,updated_at FROM crm_deals WHERE id=? FOR UPDATE', [id]);
+    original = deal;
+    if (deal && deal.stage_id !== stageId) {
+      if (expectedStageId && expectedStageId !== deal.stage_id) throw new Error('firsat_asamasi_degisti');
+      let lostReason: string | null = null;
+      if (Number(stage.is_lost) === 1) {
+        if (!lostReasonId) throw new Error('kaybetme_nedeni_gerekli');
+        const [[reason]] = await connection.execute<Row[]>('SELECT name FROM crm_loss_reasons WHERE id=? AND is_active=1', [lostReasonId]);
+        if (!reason) throw new Error('kaybetme_nedeni_gecersiz');
+        lostReason = String(reason.name);
+      }
+      if (Number(stage.is_won) === 1 && !deal.musteri_id) throw new Error('kazanilan_firsat_musterisi_gerekli');
+      const postponed = Number(stage.is_postponed) === 1;
+      if (postponed && !nextActionDate) throw new Error('erteleme_takip_tarihi_gerekli');
+      const status = Number(stage.is_won) === 1 ? 'won' : Number(stage.is_lost) === 1 ? 'lost' : postponed ? 'on_hold' : 'open';
+      await connection.execute(
+        'UPDATE crm_deals SET pipeline_id=?,stage_id=?,probability=?,status=?,lost_reason=?,lost_reason_id=?,closed_at=?,next_action_date=IF(?, ?, next_action_date) WHERE id=?',
+        [stage.pipeline_id,stageId,stage.probability,status,status==='lost'?lostReason:null,status==='lost'?lostReasonId:null,status==='won'||status==='lost'?new Date():null,postponed?1:0,nextActionDate??null,id],
+      );
+      await recordStageUse(connection, String(deal.stage_id), stageId);
+      moved = true;
+    }
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally { connection.release(); }
+  if (!original) return null;
+  if (moved) await emitAutomationEvent('stage_changed','deal',id,null,
+    {fromStageId:original.stage_id,toStageId:stageId}, `stage_changed:${id}:${original.updated_at}:${stageId}`);
+  return getDeal(id);
 }
 
 export async function deleteDeal(id: string) {
@@ -141,19 +183,14 @@ export async function convertTalepToDeal(talepId: string, body: TalepToDeal, use
       await connection.execute('INSERT INTO musteriler(id,tur,musteri_durumu,kod,ad,ilgili_kisi,telefon,email,adres) VALUES(?,\'musteri\',\'aday\',?,?,?,?,?,?)', [musteriId,kod,body.yeniMusteri.ad,String(talep.ad??''),body.yeniMusteri.telefon??talep.telefon??null,body.yeniMusteri.email??talep.email??null,body.yeniMusteri.adres??null]);
     }
     if (!musteriId) throw new Error('musteri_gerekli');
-    const [pipelineRows] = await connection.execute<Row[]>(
-      `SELECT p.id pipeline_id,s.id stage_id,s.probability FROM crm_pipelines p
-       JOIN crm_stages s ON s.pipeline_id=p.id
-       ORDER BY p.is_default DESC,p.sort,s.sort LIMIT 1 FOR UPDATE`,
-    );
-    const defaults = pipelineRows[0];
-    if (!defaults) throw new Error('varsayilan_pipeline_bulunamadi');
+    const defaults = await defaultPipeline(connection);
     const dealId = randomUUID();
     await connection.execute(
       `INSERT INTO crm_deals(id,pipeline_id,stage_id,musteri_id,talep_id,title,amount,currency,probability,owner_user_id,source,created_by)
        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,
       [dealId,defaults.pipeline_id,defaults.stage_id,musteriId,talepId,body.title??talep.firma??talep.ad,body.amount,body.currency,defaults.probability,body.ownerUserId??talep.atanan_user_id??userId,'teklif_talebi',userId],
     );
+    await recordStageUse(connection, defaults.stage_id);
     await connection.execute(
       `INSERT INTO crm_talep_detaylari(talep_id,source,channel,product_interest,owner_user_id,donusen_firsat_id,converted_at)
        VALUES(?,'web','form',?,?,?,CURRENT_TIMESTAMP) ON DUPLICATE KEY UPDATE owner_user_id=VALUES(owner_user_id),donusen_firsat_id=VALUES(donusen_firsat_id),converted_at=CURRENT_TIMESTAMP`,

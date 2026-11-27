@@ -13,11 +13,13 @@ import { savedViewCreate, savedViewDelete, savedViews, savedViewUpdate } from '.
 import { requireOwnActivity, requireOwnDeal, requireOwnLead, requireOwnTimeline, requireScopedReference } from './scope';
 import {registerCrmEnrichment} from '@/modules/crm-enrichment/routes';
 import { registerCompanyDesk } from './company-desk.routes';
+import { registerStageLifecycle } from './stage-lifecycle.routes';
 import { registerTaskDetails } from './task-details.routes';
 
 export async function registerCrm(app: FastifyInstance) {
   await registerCompanyDesk(app);
   registerTaskDetails(app);
+  registerStageLifecycle(app);
   await registerCrmSource(app);
   await registerCrmEnrichment(app);
   const read = makeAdminPermissionGuard('admin.crm_firsatlar');
