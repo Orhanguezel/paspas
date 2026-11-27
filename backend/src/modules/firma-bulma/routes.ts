@@ -7,6 +7,7 @@ import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 import { getErpCompanyProfile } from '@/modules/siteSettings/service';
 import * as motor from './ihracat-motoru';
 import { uygunlukHesapla } from './uygunluk';
+import { writeCrmAudit } from '@/modules/crm/audit';
 
 type Row = RowDataPacket & Record<string, unknown>;
 const hs = z.string().trim().regex(/^\d{6,12}$/);
@@ -27,7 +28,30 @@ async function profile() {
 }
 
 function candidate(row: Row) {
-  return { id: String(row.id), firmaAdi: String(row.firma_adi), ulke: row.ulke ? String(row.ulke) : null, hsKodlari: json<string[]>(row.hs_kodlari_json, []), sevkiyatSayisi: Number(row.sevkiyat_sayisi), tedarikciSayisi: Number(row.tedarikci_sayisi), sonSevkiyat: asDate(row.son_sevkiyat), uygunlukPuani: Number(row.uygunluk_puani), uygunlukNedenleri: json<string[]>(row.uygunluk_nedenleri_json, []), kaynak: json<string[]>(row.kaynak_json, []), durum: String(row.durum), crmMusteriId: row.crm_musteri_id ? String(row.crm_musteri_id) : null, createdAt: row.created_at };
+  return { id: String(row.id), firmaAdi: String(row.firma_adi), ulke: row.ulke ? String(row.ulke) : null, hsKodlari: json<string[]>(row.hs_kodlari_json, []), sevkiyatSayisi: Number(row.sevkiyat_sayisi), tedarikciSayisi: Number(row.tedarikci_sayisi), sonSevkiyat: asDate(row.son_sevkiyat), uygunlukPuani: Number(row.uygunluk_puani), uygunlukNedenleri: json<string[]>(row.uygunluk_nedenleri_json, []), kaynak: json<string[]>(row.kaynak_json, []), durum: String(row.durum), crmMusteriId: row.crm_musteri_id ? String(row.crm_musteri_id) : null, createdAt: row.created_at, updatedAt: row.updated_at, crmEslesmeAdedi: Number(row.crm_eslesme_adedi ?? 0) };
+}
+
+export async function importCandidateToCrm(id: string, actorId: string | null) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.execute('SELECT id FROM crm_import_lock WHERE id=1 FOR UPDATE');
+    const [[row]] = await connection.execute<Row[]>('SELECT * FROM firma_bulma_adaylari WHERE id=? FOR UPDATE', [id]);
+    if (!row) return { kind: 'missing' as const };
+    if (row.crm_musteri_id) return { kind: 'linked' as const, customerId: String(row.crm_musteri_id) };
+    if (row.durum === 'elenmis') return { kind: 'eliminated' as const };
+    const [existing] = await connection.execute<Row[]>('SELECT id FROM musteriler WHERE LOWER(TRIM(ad))=LOWER(TRIM(?)) LIMIT 1', [row.firma_adi]);
+    if (existing.length) return { kind: 'duplicate' as const };
+    const customerId = randomUUID();
+    const code = `POT-${customerId.replace(/-/g, '').slice(0, 12).toUpperCase()}`;
+    await connection.execute(`INSERT INTO musteriler (id,tur,musteri_durumu,kod,ad,sevkiyat_notu) VALUES (?,'musteri','aday',?,?,?)`,
+      [customerId, code, row.firma_adi, `Firma Bulma · HS ${json<string[]>(row.hs_kodlari_json, []).join(', ')} · ${row.sevkiyat_sayisi} gümrük sevkiyatı. Ürün kullanımı doğrulanmadı.`]);
+    await connection.execute(`UPDATE firma_bulma_adaylari SET crm_musteri_id=?,durum='crm_aktarildi',updated_by=? WHERE id=?`, [customerId, actorId, id]);
+    await connection.commit();
+    return { kind: 'created' as const, customerId };
+  } finally {
+    try { await connection.rollback(); } finally { connection.release(); }
+  }
 }
 
 export async function registerFirmaBulma(app: FastifyInstance) {
@@ -145,7 +169,9 @@ export async function registerFirmaBulma(app: FastifyInstance) {
   app.get('/firma-bulma/potansiyeller', { preHandler: read }, async (req, reply) => {
     const parsed = z.object({ durum: z.enum(['tumu', 'aday', 'nitelikli', 'crm_aktarildi', 'elenmis']).default('tumu') }).safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_sorgu' } });
-    const [rows] = await pool.execute<Row[]>(`SELECT * FROM firma_bulma_adaylari ${parsed.data.durum === 'tumu' ? '' : 'WHERE durum=?'} ORDER BY uygunluk_puani DESC,sevkiyat_sayisi DESC LIMIT 500`, parsed.data.durum === 'tumu' ? [] : [parsed.data.durum]);
+    const [rows] = await pool.execute<Row[]>(`SELECT a.*,
+      (SELECT COUNT(*) FROM musteriler m WHERE LOWER(TRIM(m.ad))=LOWER(TRIM(a.firma_adi))) AS crm_eslesme_adedi
+      FROM firma_bulma_adaylari a ${parsed.data.durum === 'tumu' ? '' : 'WHERE durum=?'} ORDER BY uygunluk_puani DESC,sevkiyat_sayisi DESC LIMIT 500`, parsed.data.durum === 'tumu' ? [] : [parsed.data.durum]);
     return { items: rows.map(candidate) };
   });
   app.patch('/firma-bulma/potansiyeller/:id/durum', { preHandler: write }, async (req, reply) => {
@@ -156,25 +182,16 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     return { ok: true };
   });
   app.post('/firma-bulma/potansiyeller/:id/crm', { preHandler: write }, async (req, reply) => {
-    const id = String((req.params as { id: string }).id);
-    const connection = await pool.getConnection();
-    try {
-      await connection.beginTransaction();
-      await connection.execute('SELECT id FROM crm_import_lock WHERE id=1 FOR UPDATE');
-      const [rows] = await connection.execute<Row[]>('SELECT * FROM firma_bulma_adaylari WHERE id=? FOR UPDATE', [id]);
-      const row = rows[0];
-      if (!row) { await connection.rollback(); return reply.code(404).send({ error: { message: 'aday_bulunamadi' } }); }
-      if (row.crm_musteri_id) { await connection.rollback(); return { ok: true, musteriId: row.crm_musteri_id, zatenVardi: true }; }
-      const [existing] = await connection.execute<Row[]>('SELECT id FROM musteriler WHERE LOWER(TRIM(ad))=LOWER(TRIM(?)) LIMIT 1', [row.firma_adi]);
-      if (existing.length) { await connection.rollback(); return reply.code(409).send({ error: { message: 'Aynı ünvanlı CRM kaydı var; eşleştirmeyi müşteri kartından doğrulayın.' } }); }
-      const customerId = randomUUID();
-      const code = `POT-${customerId.replace(/-/g, '').slice(0, 12).toUpperCase()}`;
-      await connection.execute(`INSERT INTO musteriler (id,tur,musteri_durumu,kod,ad,sevkiyat_notu) VALUES (?,'musteri','aday',?,?,?)`,
-        [customerId, code, row.firma_adi, `Firma Bulma · HS ${json<string[]>(row.hs_kodlari_json, []).join(', ')} · ${row.sevkiyat_sayisi} gümrük sevkiyatı. Ürün kullanımı doğrulanmadı.`]);
-      await connection.execute(`UPDATE firma_bulma_adaylari SET crm_musteri_id=?,durum='crm_aktarildi',updated_by=? WHERE id=?`, [customerId, actor(req), id]);
-      await connection.commit();
-      return { ok: true, musteriId: customerId, zatenVardi: false };
-    } catch (error) { await connection.rollback(); throw error; } finally { connection.release(); }
+    const { id } = req.params as { id: string };
+    const result = await importCandidateToCrm(id, actor(req));
+    if (result.kind === 'missing') return reply.code(404).send({ error: { message: 'aday_bulunamadi' } });
+    if (result.kind === 'eliminated') return reply.code(409).send({ error: { message: 'Elenen adayı önce incelemeye geri alın.' } });
+    if (result.kind === 'duplicate') return reply.code(409).send({ error: { message: 'Aynı ünvanlı CRM kaydı var; eşleştirmeyi müşteri kartından doğrulayın.' } });
+    if (result.kind === 'created') await writeCrmAudit({
+      actorUserId: actor(req), action: 'CRM_RESEARCH_CANDIDATE_TRANSFERRED', resource: 'research-candidates',
+      resourceId: id, after: { customerId: result.customerId, status: 'crm_aktarildi' },
+    }).catch(error => req.log.warn({ error }, 'crm_research_audit_failed'));
+    return { ok: true, musteriId: result.customerId, zatenVardi: result.kind === 'linked' };
   });
   app.get('/firma-bulma/adaylar', { preHandler: read }, async () => {
     const [rows] = await pool.execute<Row[]>('SELECT * FROM firma_bulma_adaylari WHERE crm_musteri_id IS NOT NULL ORDER BY updated_at DESC LIMIT 500');

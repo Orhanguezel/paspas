@@ -5,6 +5,7 @@
 // Paspas ERP — Müşteriler liste sayfası
 // =============================================================
 
+import CrmAdayArastirma from './crm-aday-arastirma';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRef, useState, useEffect } from 'react';
@@ -168,6 +169,7 @@ function CrmArastirmaCalismaAlani({ canImport, onOpen }: { canImport: boolean; o
   const { currentData, isFetching, isError } = useCompanyResearchListQuery(search);
   return (
     <section className="space-y-4">
+      {canImport && <CrmAdayArastirma onOpen={onOpen} />}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="sm" asChild><Link href="/admin/firma-bulma">Firma bulma ekranını aç</Link></Button>
         <SourcePackagePanel canImport={canImport} />

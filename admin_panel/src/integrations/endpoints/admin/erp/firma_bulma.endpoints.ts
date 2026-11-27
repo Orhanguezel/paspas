@@ -1,7 +1,7 @@
 import { baseApi } from '@/integrations/baseApi';
 
 export type FirmaProfil = { sektor: string | null; hsKodlari: string[]; hedefUlkeler: string[]; aynaAdlari: string[] };
-export type FirmaAday = { id: string; firmaAdi: string; ulke: string | null; hsKodlari: string[]; sevkiyatSayisi: number; tedarikciSayisi: number; sonSevkiyat: string | null; uygunlukPuani: number; uygunlukNedenleri: string[]; kaynak: string[]; durum: string; crmMusteriId: string | null };
+export type FirmaAday = { id: string; firmaAdi: string; ulke: string | null; hsKodlari: string[]; sevkiyatSayisi: number; tedarikciSayisi: number; sonSevkiyat: string | null; uygunlukPuani: number; uygunlukNedenleri: string[]; kaynak: string[]; durum: string; crmMusteriId: string | null; crmEslesmeAdedi?: number; updatedAt?: string | null };
 export type FirmaSonuc = { rol: 'alici' | 'tedarikci'; ad: string; ulke: string | null; sevkiyat: number; sonSevkiyatAyi: string | null; lastShipment: { hsCode: string; date: string | null; exporter: string | null } | null };
 export type FirmaTrade = { total: number; summary: { buyers: number; suppliers: number; countries: number }; sonuclar: FirmaSonuc[]; nextOffset: number | null; dahaFazlaVar: boolean; facets: { hsCodes: Array<{ code: string; count: number }> } };
 export type FirmaAynasi = { names: string[]; totals: { shipments: number; buyers: number; markets: number; firstDate: string | null; lastDate: string | null } | null; buyers: Array<{ name: string; country: string | null; shipments: number }>; products: Array<{ hsCode: string; description: string | null; shipments: number }>; timeline: Array<{ year: number; shipments: number }> };
@@ -34,7 +34,7 @@ export const firmaBulmaApi = baseApi.injectEndpoints({
     firmaProfilTara: b.mutation<{ bulunan: number }, { limit: number }>({ query: (body) => ({ url: `${root}/profil-tara`, method: 'POST', body }), invalidatesTags: ['FirmaBulmaAdaylar'] }),
     firmaAdaylar: b.query<{ items: FirmaAday[] }, string>({ query: (durum) => `${root}/potansiyeller?durum=${durum}`, providesTags: ['FirmaBulmaAdaylar'] }),
     firmaAdayDurum: b.mutation<{ ok: boolean }, { id: string; durum: string }>({ query: ({ id, durum }) => ({ url: `${root}/potansiyeller/${id}/durum`, method: 'PATCH', body: { durum } }), invalidatesTags: ['FirmaBulmaAdaylar'] }),
-    firmaAdayCrm: b.mutation<{ ok: boolean; musteriId: string }, string>({ query: (id) => ({ url: `${root}/potansiyeller/${id}/crm`, method: 'POST' }), invalidatesTags: ['FirmaBulmaAdaylar'] }),
+    firmaAdayCrm: b.mutation<{ ok: boolean; musteriId: string; zatenVardi: boolean }, string>({ query: (id) => ({ url: `${root}/potansiyeller/${id}/crm`, method: 'POST' }), invalidatesTags: ['FirmaBulmaAdaylar', { type: 'Musteriler', id: 'LIST' }] }),
     firmaAyna: b.query<FirmaAynasi, void>({ query: () => `${root}/ayna/iz` }),
     firmaSektor: b.query<SektorAnalizi, { hsCode: string; origin: string }>({ query: (p) => `${root}/sektor-analizi?hsCode=${encodeURIComponent(p.hsCode)}&origin=${encodeURIComponent(p.origin)}` }),
     firmaTrade: b.query<FirmaTrade, { q: string; offset: number; role: string; hsCode?: string; origin?: string; destination?: string; dateFrom?: string; dateTo?: string }>({ query: (p) => `${root}/ticaret-ara?${new URLSearchParams(Object.entries(p).filter(([, value]) => value !== undefined && value !== '').map(([key, value]) => [key, String(value)])).toString()}` }),
