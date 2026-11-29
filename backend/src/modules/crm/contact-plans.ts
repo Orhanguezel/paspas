@@ -42,13 +42,18 @@ export async function planCompanyContact(companyId: string, actor: string | null
 
 export async function taskContactPlan(id: string) {
   const [[plan]] = await pool.execute<RowDataPacket[]>(`
-    SELECT a.subject,a.due_at,a.planned_start_at,a.ref_id,c.contact_id,c.channel,c.topic
-    FROM crm_activities a JOIN crm_activity_contacts c ON c.activity_id=a.id
-    WHERE a.id=? AND a.type='task' AND a.ref_type='musteri'
+    SELECT a.subject,a.due_at,a.planned_start_at,c.contact_id,c.channel,c.topic,
+      CASE WHEN a.ref_type='musteri' THEN a.ref_id ELSE d.musteri_id END company_id
+    FROM crm_activities a LEFT JOIN crm_activity_contacts c ON c.activity_id=a.id
+    LEFT JOIN crm_deals d ON a.ref_type='firsat' AND d.id=a.ref_id
+    WHERE a.id=? AND a.type='task'
   `, [id]);
   if (!plan) return null;
-  const [contacts] = await pool.execute<RowDataPacket[]>(
-    'SELECT id,name FROM crm_company_contacts WHERE customer_id=? ORDER BY name,id', [plan.ref_id],
-  );
-  return { subject: plan.subject, plannedAt: plan.due_at ?? plan.planned_start_at, contactId: plan.contact_id, channel:plan.channel, topic:plan.topic, contacts };
+  const [contacts] = plan.company_id ? await pool.execute<RowDataPacket[]>(
+    'SELECT id,name FROM crm_company_contacts WHERE customer_id=? ORDER BY name,id', [plan.company_id],
+  ) : [[]];
+  return {
+    subject: plan.subject, plannedAt: plan.due_at ?? plan.planned_start_at, contactId: plan.contact_id ?? null,
+    channel: plan.channel ?? null, topic: plan.topic ?? null, hasCompany: Boolean(plan.company_id), contacts,
+  };
 }

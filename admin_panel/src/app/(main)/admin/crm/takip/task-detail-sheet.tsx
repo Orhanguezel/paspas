@@ -9,129 +9,78 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetBody, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import {
-  useCrmAddTaskStepMutation, useCrmTaskDetailsQuery, useCrmTaskOwnersQuery, useCrmUpdateTaskMutation,
+  contactChannels, useCrmAddTaskStepMutation, useCrmTaskDetailsQuery, useCrmTaskOwnersQuery, useCrmUpdateTaskMutation,
   useCrmUpdateTaskStepMutation, type CrmTask, type CrmTaskDetails, type CrmTaskPatch, type CrmTaskStep,
 } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
-import { TaskOutcomeContent, formatCrmDate } from './task-outcome';
+import { TaskOutcomeContent, formatCrmDate, taskDatePayload, taskInputDate, type TaskIntent } from './task-outcome';
 
-function TaskFields({ task, canAssign }: Pick<CrmTaskDetails, 'task' | 'canAssign'>) {
-  const [editing, setEditing] = useState(false);
-  const [subject, setSubject] = useState(task.subject);
-  const [body, setBody] = useState(task.body ?? '');
-  const [owner, setOwner] = useState(task.owner_user_id ?? 'unassigned');
+function TaskFields({ task, canAssign, onSaved }: Pick<CrmTaskDetails, 'task' | 'canAssign'> & { onSaved: () => void }) {
   const { data: owners, isError: ownersError, refetch } = useCrmTaskOwnersQuery(undefined, { skip: !canAssign });
   const [update, state] = useCrmUpdateTaskMutation();
-
-  async function save(patch: CrmTaskPatch, message: string) {
+  const initialDate = task.needs_clarification ? '' : taskInputDate(task.due_at, Boolean(task.date_only));
+  return <form className="space-y-3 rounded-lg border p-3" onSubmit={async event => {
+    event.preventDefault();
+    if (state.isLoading) return;
+    const fields = new FormData(event.currentTarget);
+    const subject = String(fields.get('subject') ?? '').trim();
+    const body = String(fields.get('body') ?? '').trim();
+    const owner = String(fields.get('owner') ?? '');
+    const date = String(fields.get('date') ?? '');
+    const time = String(fields.get('time') ?? '');
+    const patch: CrmTaskPatch = {};
+    if (subject !== task.subject) patch.subject = subject;
+    if (body !== (task.body ?? '').trim()) patch.body = body || null;
+    if (canAssign && owner && owner !== (task.owner_user_id ?? 'unassigned')) patch.ownerUserId = owner === 'unassigned' ? null : owner;
+    if (date !== initialDate.slice(0, 10) || time !== initialDate.slice(11)) patch.dueAt = date ? taskDatePayload(date, time) : null;
     try {
-      await update({ id: task.id, body: patch }).unwrap();
-      toast.success(message);
-      return true;
-    } catch (error) {
-      const status = error && typeof error === 'object' && 'status' in error ? error.status : null;
-      toast.error(status === 422 ? 'Seçilen kullanıcı görev sorumlusu olarak atanamıyor.' : 'Görev değişiklikleri kaydedilemedi.');
-      return false;
+      if (Object.keys(patch).length) await update({ id: task.id, body: patch }).unwrap();
+      onSaved();
+      toast.success('Görev bilgileri kaydedildi.');
+    } catch {
+      toast.error('Görev bilgileri kaydedilemedi.');
     }
-  }
-
-  return (
-    <div className="space-y-5">
-      <dl className="grid gap-3 rounded-lg border bg-muted p-3 text-sm sm:grid-cols-2">
-        <div><dt className="text-muted-foreground">Takip tarihi</dt><dd>{formatCrmDate(task.due_at)}</dd></div>
-        <div><dt className="text-muted-foreground">Sorumlu</dt><dd className="break-words">{task.owner_name || 'Sorumlu atanmamış'}</dd></div>
-        {task.company_id && <div><dt className="text-muted-foreground">Firma</dt><dd><Link className="break-words underline" href={`/admin/crm?firma=${task.company_id}`}>{task.company_name || 'Firma kartını aç'}</Link></dd></div>}
-        {task.ref_type === 'firsat' && task.ref_id && <div><dt className="text-muted-foreground">Satış fırsatı</dt><dd><Link className="break-words underline" href={`/admin/firsat?firsat=${task.ref_id}`}>{task.deal_title || 'Satış fırsatını aç'}</Link></dd></div>}
-      </dl>
-
-      {task.result && (
-        <div className="space-y-1 rounded-lg border p-3 text-sm">
-          <h3 className="font-semibold">Son kayıtlı sonuç</h3>
-          <p className="whitespace-pre-wrap break-words">{task.result}</p>
-        </div>
-      )}
-
-      <section className="space-y-3 rounded-lg border p-4" aria-label="Görev metni">
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="font-semibold">Görev</h2>
-          {!editing && (
-            <Button type="button" variant="outline" size="sm" onClick={() => {
-              setSubject(task.subject);
-              setBody(task.body ?? '');
-              setEditing(true);
-            }}>
-              <Pencil aria-hidden="true" /> Düzenle
-            </Button>
-          )}
-        </div>
-
-        {editing ? (
-          <form className="space-y-3" onSubmit={async event => {
-            event.preventDefault();
-            const patch: CrmTaskPatch = {};
-            if (subject.trim() !== task.subject) patch.subject = subject.trim();
-            if (body.trim() !== (task.body ?? '').trim()) patch.body = body.trim() || null;
-            if (subject.trim() && Object.keys(patch).length && await save(patch, 'Görev detayları kaydedildi.')) setEditing(false);
-          }}>
-            <div className="space-y-1">
-              <Label htmlFor="crm-task-subject">Görev başlığı</Label>
-              <Textarea id="crm-task-subject" value={subject} onChange={event => setSubject(event.target.value)} required maxLength={255} rows={2} disabled={state.isLoading} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="crm-task-body">Açıklama</Label>
-              <Textarea id="crm-task-body" value={body} onChange={event => setBody(event.target.value)} rows={4} maxLength={5000} disabled={state.isLoading} />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={() => setEditing(false)} disabled={state.isLoading}>Vazgeç</Button>
-              <Button type="submit" disabled={state.isLoading || !subject.trim() || (subject.trim() === task.subject && body.trim() === (task.body ?? '').trim())}>Detayları kaydet</Button>
-            </div>
-          </form>
-        ) : (
-          <div className="space-y-2 text-sm">
-            <p className="whitespace-pre-wrap break-words">{task.subject}</p>
-            {task.body?.trim() && task.body.trim() !== task.subject.trim() && (
-              <p className="whitespace-pre-wrap break-words text-muted-foreground">{task.body}</p>
-            )}
-          </div>
-        )}
-      </section>
-
-      {canAssign && (
-        <section className="space-y-2 border-t pt-4" aria-label="Görev ataması">
-          <Label htmlFor="crm-task-owner">Görev sorumlusu</Label>
-          {ownersError ? (
-            <p className="text-sm text-muted-foreground" role="alert">
-              Sorumlu listesi yüklenemedi. <Button variant="link" onClick={() => void refetch()}>Yeniden dene</Button>
-            </p>
-          ) : (
-            <div className="flex flex-wrap items-center gap-2">
-              <Select value={owner} onValueChange={setOwner} disabled={!owners || state.isLoading}>
-                <SelectTrigger id="crm-task-owner" className="w-full flex-1">
-                  <SelectValue placeholder="Sorumlu seçin" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="unassigned">Atanmamış</SelectItem>
-                  {task.owner_user_id && owners && !owners.some(candidate => candidate.id === task.owner_user_id) && (
-                    <SelectItem value={task.owner_user_id} disabled>{task.owner_name || 'Mevcut sorumlu'}</SelectItem>
-                  )}
-                  {owners?.map(candidate => <SelectItem key={candidate.id} value={candidate.id}>{candidate.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <Button variant="outline" disabled={!owners || state.isLoading || owner === (task.owner_user_id ?? 'unassigned')}
-                onClick={() => void save({ ownerUserId: owner === 'unassigned' ? null : owner }, 'Görev sorumlusu güncellendi.')}>
-                Atamayı kaydet
-              </Button>
-            </div>
-          )}
-        </section>
-      )}
+  }}>
+    <label className="block text-sm">Görev başlığı<Input name="subject" defaultValue={task.subject} required maxLength={255} /></label>
+    {task.subject.length > 115 && <p className="text-xs text-muted-foreground">Kısa başlık önerisi: {compactTaskTitle(task.subject)}</p>}
+    <label className="block text-sm">Açıklama<Textarea name="body" defaultValue={task.body ?? ''} rows={3} maxLength={5000} /></label>
+    <div className="grid grid-cols-2 gap-2">
+      <label className="text-sm">Planlanan tarih<Input name="date" type="date" defaultValue={initialDate.slice(0, 10)} /></label>
+      <label className="text-sm">Saat (Türkiye saati)<Input name="time" type="time" defaultValue={initialDate.slice(11)} /></label>
     </div>
-  );
+    {canAssign && <label className="block text-sm">Görev sorumlusu
+      <select name="owner" defaultValue={task.owner_user_id ?? 'unassigned'} disabled={!owners}
+        className="block min-h-10 w-full rounded-md border bg-background px-2">
+        <option value="unassigned">Atanmamış</option>
+        {task.owner_user_id && !owners?.some(candidate => candidate.id === task.owner_user_id) && <option value={task.owner_user_id}>{task.owner_name || 'Mevcut sorumlu'}</option>}
+        {owners?.map(candidate => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
+      </select>
+    </label>}
+    {ownersError && <p role="alert" className="text-sm">Sorumlu listesi yüklenemedi. <Button type="button" variant="link" onClick={() => void refetch()}>Yeniden dene</Button></p>}
+    <div className="flex flex-wrap gap-2">
+      <Button type="submit" disabled={state.isLoading}>Değişiklikleri kaydet</Button>
+      <Button type="button" variant="outline" onClick={onSaved}>Kapat</Button>
+    </div>
+  </form>;
+}
+
+export function compactTaskTitle(subject: string) {
+  if (subject.length <= 115) return subject;
+  const firstSentence = subject.match(/^.{12,110}?[.!?](?=\s|$)/)?.[0];
+  return firstSentence ?? subject.slice(0, 110).replace(/\s+\S*$/, '') + '…';
+}
+
+export function plannedTaskDate(task: CrmTask) {
+  return !task.due_at || task.needs_clarification ? 'Tarih belirlenmedi' : formatCrmDate(task.due_at, Boolean(task.date_only));
+}
+
+export function taskStatus(task: CrmTask) {
+  if (task.task_resolution === 'cancelled') return 'İptal edildi';
+  if (task.task_resolution === 'no_response') return 'Yanıt alınamadı';
+  if (task.done) return 'Tamamlandı';
+  return task.waiting_on_customer ? 'Karşı tarafta' : 'Bizde';
 }
 
 function StepRow({ step, busy, update }: {
@@ -215,48 +164,67 @@ function TaskSteps({ id, steps }: { id: string; steps: CrmTaskStep[] }) {
   );
 }
 
-function TaskDetails({ initial }: { initial: CrmTask }) {
+function TaskDetails({ initial, intent, close }: { initial: CrmTask; intent: TaskIntent; close: () => void }) {
+  const [editing, setEditing] = useState(intent === 'edit');
   const { currentData, isError, refetch } = useCrmTaskDetailsQuery(initial.id);
   const task = currentData?.task ?? initial;
+  const closed = Boolean(task.done || task.task_resolution === 'cancelled');
 
-  return (
-    <>
-      <SheetHeader>
-        <SheetTitle>{task.subject}</SheetTitle>
-        <SheetDescription>CRM · Görev ve Takip</SheetDescription>
-        <Badge variant="outline" className="self-start">{task.done ? 'Tamamlandı' : task.waiting_on_customer ? 'Müşteride' : 'Bizde'}</Badge>
-      </SheetHeader>
-      <SheetBody>
+  return <>
+    <SheetHeader>
+      <SheetTitle className="break-words">{compactTaskTitle(task.subject)}</SheetTitle>
+      <SheetDescription>Görev ve takip sonucu</SheetDescription>
+    </SheetHeader>
+    <SheetBody>
+      <div className="space-y-4">
+        <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+          {task.company_id && <div><dt className="text-muted-foreground">Firma</dt><dd><Link className="break-words underline" href={`/admin/crm?firma=${task.company_id}`}>{task.company_name || 'Firma kartı'}</Link></dd></div>}
+          {task.contact_name && <div><dt className="text-muted-foreground">Yetkili</dt><dd>{task.contact_name}</dd></div>}
+          <div><dt className="text-muted-foreground">Planlanan tarih</dt><dd>{plannedTaskDate(task)}</dd></div>
+          {task.channel && <div><dt className="text-muted-foreground">Kanal</dt><dd>{contactChannels[task.channel]}</dd></div>}
+          <div><dt className="text-muted-foreground">Sorumlu</dt><dd>{task.owner_name || 'Atanmamış'}</dd></div>
+          <div><dt className="text-muted-foreground">Sıra kimde</dt><dd><Badge variant="outline">{taskStatus(task)}</Badge></dd></div>
+          {task.topic && <div className="col-span-2"><dt className="text-muted-foreground">Konu</dt><dd className="break-words">{task.topic}</dd></div>}
+          {task.ref_type === 'firsat' && task.ref_id && <div className="col-span-2"><dt className="text-muted-foreground">Satış fırsatı</dt><dd><Link className="break-words underline" href={`/admin/firsat?firsat=${task.ref_id}`}>{task.deal_title || 'Fırsatı aç'}</Link></dd></div>}
+        </dl>
+        {task.needs_clarification ? <p className="rounded-md bg-muted p-2 text-sm">Görev netleştirilmeli. Planlanan tarihi düzenleyebilirsiniz.</p> : null}
         {isError ? (
           <p className="text-sm" role="alert">Görev detayı yüklenemedi. <Button variant="link" onClick={() => void refetch()}>Yeniden dene</Button></p>
-        ) : currentData ? (
-          <Tabs defaultValue="details" className="gap-4">
-            <TabsList aria-label="Görev bölümleri" className="w-full">
-              <TabsTrigger value="details">Detaylar</TabsTrigger>
-              <TabsTrigger value="steps">Adımlar ({currentData.steps.filter(step => step.completed_at).length}/{currentData.steps.length})</TabsTrigger>
-              <TabsTrigger value="outcome">Sonuç ve takip</TabsTrigger>
-            </TabsList>
-            <TabsContent value="details" forceMount className="data-[state=inactive]:hidden"><TaskFields task={task} canAssign={currentData.canAssign} /></TabsContent>
-            <TabsContent value="steps" forceMount className="data-[state=inactive]:hidden"><TaskSteps id={task.id} steps={currentData.steps} /></TabsContent>
-            <TabsContent value="outcome" forceMount className="data-[state=inactive]:hidden"><TaskOutcomeContent id={task.id} done={Boolean(task.done)} /></TabsContent>
-          </Tabs>
-        ) : <p className="text-sm text-muted-foreground" role="status">Görev detayı yükleniyor…</p>}
-      </SheetBody>
-    </>
-  );
+        ) : currentData ? <>
+          {!closed && (editing
+            ? <TaskFields task={task} canAssign={currentData.canAssign} onSaved={() => setEditing(false)} />
+            : <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}><Pencil aria-hidden="true" /> Düzenle</Button>)}
+          <TaskOutcomeContent id={task.id} done={closed} intent={intent} waiting={Boolean(task.waiting_on_customer)} onSaved={close} />
+          <details className="rounded-md border p-3">
+            <summary className="cursor-pointer text-sm font-medium">{currentData.steps.length ? `Kontrol listesi (${currentData.steps.filter(step => step.completed_at).length}/${currentData.steps.length})` : 'Kontrol listesi ekle'}</summary>
+            <div className="mt-3"><TaskSteps id={task.id} steps={currentData.steps} /></div>
+          </details>
+        </> : <p className="text-sm text-muted-foreground" role="status">Görev detayı yükleniyor…</p>}
+        <details className="rounded-md border p-3">
+          <summary className="cursor-pointer text-sm font-medium">Açıklama ve kaynak</summary>
+          <div className="mt-2 space-y-2 break-words text-sm">
+            {(task.original_subject || task.subject !== compactTaskTitle(task.subject)) && <p>{task.original_subject ?? task.subject}</p>}
+            {task.body && task.body !== task.subject && <p className="whitespace-pre-wrap">{task.body}</p>}
+            <p className="text-muted-foreground">Oluşturma / aktarım {formatCrmDate(task.created_at)}</p>
+            {task.needs_clarification && task.due_at && <p>Kaynak tarih {formatCrmDate(task.due_at, Boolean(task.date_only))}</p>}
+            {task.result && <p>{task.result}</p>}
+          </div>
+        </details>
+      </div>
+    </SheetBody>
+  </>;
 }
 
-export default function TaskDetailSheet({ task, open, onOpenChange, returnFocus }: {
+export default function TaskDetailSheet({ task, intent, open, onOpenChange, returnFocus }: {
   task?: CrmTask;
+  intent: TaskIntent;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   returnFocus: () => HTMLElement | null;
 }) {
-  return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent scroll="body" returnFocus={returnFocus}>
-        {task && <TaskDetails key={task.id} initial={task} />}
-      </SheetContent>
-    </Sheet>
-  );
+  return <Sheet open={open} onOpenChange={onOpenChange}>
+    <SheetContent scroll="body" returnFocus={returnFocus}>
+      {task && <TaskDetails key={task.id + intent} initial={task} intent={intent} close={() => onOpenChange(false)} />}
+    </SheetContent>
+  </Sheet>;
 }

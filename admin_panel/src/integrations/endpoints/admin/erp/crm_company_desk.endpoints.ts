@@ -22,7 +22,7 @@ export type CompanyDesk = {
   products: Array<{ id: string; product_group: 'PROMATS' | 'MEFATECH' | 'WOGEN'; interest_status: 'unknown' | 'possible' | 'confirmed' | 'not_interested'; current_supplier: string | null; blocker: string | null; purchase_timing: string | null; evidence_note: string | null }>;
   activities: Array<{ id: string; type: string; subject: string; body: string | null; result: string | null; done: number; done_at: string | null; due_at: string | null; planned_start_at: string | null; created_at: string;
     channel?: ContactChannel | null; topic?: string | null; occurred_at?: string | null;
-    source_task_id?: string | null; contact_name?: string | null } >;
+    source_task_id?: string | null; interaction_kind?: string | null; task_resolution?: string | null; contact_name?: string | null } >;
 };
 export type CompanyResearchListItem = CompanyDesk['research'][number] & {customer_id:string;company_name:string;company_code:string;created_at:string};
 export type CrmGtipCandidates = { prefix: string; hasMore: boolean; matches: Array<{ name: string; role: 'alici' | 'tedarikci'; country: string | null; recordCount: number; lastShipment: string | null; matchType: 'exact' | 'name_prefix' | 'first_four' }> };

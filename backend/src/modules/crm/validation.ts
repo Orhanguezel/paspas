@@ -7,6 +7,7 @@ const currency = z.enum(['TRY', 'USD', 'EUR', 'GBP']);
 export const dealListSchema = z.object({
   q: z.string().trim().optional(), pipelineId: z.string().uuid().optional(), stageId: z.string().uuid().optional(),
   musteriId: z.string().uuid().optional(), ownerUserId: z.string().uuid().optional(), status: status.optional(),
+  followupMissing: z.literal('true').optional(),
   limit: z.coerce.number().int().min(1).max(500).default(100), offset: z.coerce.number().int().min(0).default(0),
 });
 export const dealCreateSchema = z.object({
@@ -38,10 +39,23 @@ export const dealToOfferSchema = z.object({ dil: z.enum(['tr','en','de']).defaul
 
 const activityType = z.enum(['call','meeting','email','whatsapp','note','task']);
 const activityRef = z.enum(['musteri','talep','firsat','teklif','siparis']);
-export const taskViews = ['today','overdue','waiting','unscheduled','all'] as const;
+export const taskViews = ['today','overdue','upcoming','waiting','unscheduled','all'] as const;
+export const taskDateSchema = z.union([z.string().date(), z.string().datetime()]);
+const nextTask = z.object({
+  subject: z.string().trim().min(1).max(255), dueAt: taskDateSchema.optional(),
+  waitingOnCustomer: z.boolean().optional(),
+  channel: actualContactSchema.shape.channel.optional(),
+  contactId: z.string().uuid().nullable().optional(),
+}).refine(value => !value.contactId || Boolean(value.channel), 'Yetkili seçildiğinde kanal gerekli');
+const requestId = z.string().uuid().optional();
+const timestamp = z.string().datetime().optional();
+const reason = z.string().trim().max(500).default('');
+const result = z.string().trim().min(1).max(500);
 export const taskOutcomeSchema = z.discriminatedUnion('outcome', [
-  z.object({ outcome: z.literal('completed'), result: z.string().trim().min(1).max(500), actualContact: actualContactSchema.optional() }),
-  z.object({ outcome: z.literal('rescheduled'), result: z.string().trim().min(1).max(500), nextDueAt: z.string().datetime(), waitingOnCustomer: z.boolean().optional() }),
+  z.object({ outcome: z.literal('completed'), requestId, result, occurredAt: timestamp, actualContact: actualContactSchema.optional(), nextTask: nextTask.optional() }),
+  z.object({ outcome: z.literal('no_response'), requestId, result, actualContact: actualContactSchema.optional(), nextTask: nextTask.optional() }),
+  z.object({ outcome: z.literal('rescheduled'), requestId, result: reason, nextDueAt: taskDateSchema, waitingOnCustomer: z.boolean().optional() }),
+  z.object({ outcome: z.literal('cancelled'), requestId, result: reason }),
 ]);
 export const activityListSchema = z.object({
   taskView: z.enum(taskViews).optional(),

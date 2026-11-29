@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { useAddCompanyActivityMutation, usePlanCompanyContactMutation, useAddCompanyResearchMutation, useCompanyDeskQuery, useCompleteCompanyActivityMutation, useSaveCompanyProductMutation, useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
+import { useAddCompanyActivityMutation, usePlanCompanyContactMutation, useAddCompanyResearchMutation, useCompanyDeskQuery, useSaveCompanyProductMutation, useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import {useCrmEnrichmentFirmQuery} from '@/integrations/endpoints/admin/erp/crm_enrichment.endpoints';
 import CrmGtipMatches from './crm-gtip-matches';
 import CompanySuppliers from './company-suppliers';
@@ -30,7 +30,6 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   const [saveProfile] = useSaveCompanyProfileMutation();
   const [addActivity] = useAddCompanyActivityMutation();
   const [planContact] = usePlanCompanyContactMutation();
-  const [completeActivity] = useCompleteCompanyActivityMutation();
   const [finding, setFinding] = useState('');
   const [source, setSource] = useState('');
   const [sourceType, setSourceType] = useState<'research' | 'customer_statement'>('research');
@@ -55,9 +54,9 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   if (isLoading) return <p className="text-sm text-muted-foreground">İhracat masası yükleniyor…</p>;
   if (isError || !data) return <p className="text-sm text-destructive">Firma araştırma bilgileri açılamadı.</p>;
   const imported = data.activities.filter(a => a.type === 'task' && a.result?.startsWith('Kaynak durumu:'));
-  const planned = data.activities.filter(a => a.type === 'task' && !a.done);
+  const planned = data.activities.filter(a => a.type === 'task' && !a.done && a.task_resolution !== 'cancelled');
   const actual = data.activities.filter(a => ['call', 'email', 'meeting', 'whatsapp'].includes(a.type));
-  const outcomes = data.activities.filter(a => a.type === 'task' && a.done && !a.result?.startsWith('Kaynak durumu:'));
+  const outcomes = data.activities.filter(a => a.type === 'task' && (a.done || a.task_resolution === 'cancelled') && !a.result?.startsWith('Kaynak durumu:'));
   const profile = !section || section === 'profile';
   const research = !section || section === 'research';
   const followup = !section || section === 'followup';
@@ -103,7 +102,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
     </div>
     {followup && <div className="grid gap-4 lg:grid-cols-2">
       <Card><CardHeader><CardTitle className="text-sm">Gerçekleşen temaslar ve sonuçlar</CardTitle></CardHeader><CardContent className="space-y-3">
-        {actual.map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.channel ? contactChannels[a.channel] : a.type} · {formatCrmDate(a.occurred_at ?? a.created_at)}{a.contact_name ? ` · ${a.contact_name}` : ''}{a.topic ? ` · ${a.topic}` : ''}{a.body ? ` · ${a.body}` : ''}</p><p>{a.result || 'Sonuç kaydı yok'}</p></div>)}
+        {actual.map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.interaction_kind === 'attempt' && 'Temas denemesi · '}{a.channel ? contactChannels[a.channel] : a.type} · {formatCrmDate(a.occurred_at ?? a.created_at)}{a.contact_name ? ` · ${a.contact_name}` : ''}{a.topic ? ` · ${a.topic}` : ''}{a.body ? ` · ${a.body}` : ''}</p><p>{a.result || 'Sonuç kaydı yok'}</p></div>)}
         <div className="grid gap-2 sm:grid-cols-2"><select className={fieldClass} aria-label="Temas kanalı" value={actualChannel} onChange={e=>setActualChannel(e.target.value as typeof actualChannel)}><option value="email">E-posta</option><option value="whatsapp">WhatsApp</option><option value="call">Telefon</option><option value="meeting">Toplantı</option></select><Input placeholder="Görüşülen kişi" value={actualContact} onChange={e=>setActualContact(e.target.value)} /></div><Input placeholder="Görüşme konusu" value={actualSubject} onChange={e=>setActualSubject(e.target.value)} /><Input placeholder="Gerçekleşen sonuç" value={actualResult} onChange={e=>setActualResult(e.target.value)} />
         <Button size="sm" disabled={busy||!actualSubject.trim()||!actualResult.trim()||!actualContact.trim()} onClick={()=>run(async()=>{await addActivity({id,body:{type:actualChannel,subject:actualSubject.trim(),body:actualContact.trim(),result:actualResult.trim()}}).unwrap();setActualSubject('');setActualResult('');setActualContact('');},'Temas kaydedildi.')}>Sonuç işle</Button>
       </CardContent></Card>
@@ -111,8 +110,8 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
         {imported.length > 0 && <details><summary className="cursor-pointer">Kaynak CRM takip planları ({imported.length})</summary>
           {imported.map(task => <div key={task.id} className="border-t py-2 text-sm"><strong>{task.subject}</strong><p>{task.result}</p></div>)}
         </details>}
-        {outcomes.length > 0 && <details><summary className="cursor-pointer">Tamamlanan takipler ({outcomes.length})</summary>
-          {outcomes.map(task => <div key={task.id} className="border-t py-2 text-sm"><strong>{task.subject}</strong><p>{task.result || 'Sonuç kaydı yok'}</p></div>)}
+        {outcomes.length > 0 && <details><summary className="cursor-pointer">Kapanan takipler ({outcomes.length})</summary>
+          {outcomes.map(task => <div key={task.id} className="border-t py-2 text-sm"><strong>{task.subject}</strong>{task.task_resolution === 'cancelled' && <Badge variant="outline" className="ml-2">İptal edildi</Badge>}<p>{task.result || 'Sonuç kaydı yok'}</p></div>)}
         </details>}
         {planned.filter(a => section === 'followup' || a.channel).map(a => (
           <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
@@ -123,7 +122,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
             <TaskOutcome id={a.id} subject={a.subject} />
           </div>
         ))}
-        {section !== 'followup' && planned.filter(a => !a.channel).map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.due_at ? new Date(a.due_at).toLocaleString('tr-TR') : 'Tarih belirlenmedi'}</p><div className="mt-2 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy} onClick={()=>run(()=>completeActivity({companyId:id,activityId:a.id,result:'Tamamlandı'}).unwrap(),'Takip tamamlandı.')}>Tamamlandı</Button><Button size="sm" variant="outline" disabled={busy} onClick={()=>run(()=>completeActivity({companyId:id,activityId:a.id,result:'Sonuç alınamadı'}).unwrap(),'Sonuç alınamadı kaydedildi.')}>Sonuç alınamadı</Button></div></div>)}
+        {section !== 'followup' && planned.filter(a => !a.channel).map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.due_at ? new Date(a.due_at).toLocaleString('tr-TR') : 'Tarih belirlenmedi'}</p><TaskOutcome id={a.id} subject={a.subject} /></div>)}
         <Input aria-label="Sonraki adım" placeholder="Sonraki adım" maxLength={255} value={taskSubject} onChange={e=>setTaskSubject(e.target.value)} />
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="text-sm">Görüşülecek yetkili

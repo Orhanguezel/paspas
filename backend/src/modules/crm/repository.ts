@@ -33,6 +33,9 @@ export async function listDeals(q: DealList) {
   for (const [column, value] of [['d.pipeline_id', q.pipelineId], ['d.stage_id', q.stageId], ['d.musteri_id', q.musteriId], ['d.owner_user_id', q.ownerUserId], ['d.status', q.status]] as const) {
     if (value) { where.push(`${column}=?`); values.push(value); }
   }
+  if (q.followupMissing) where.push(`d.status IN ('open','on_hold') AND NULLIF(TRIM(d.next_action),'') IS NULL
+    AND NOT EXISTS (SELECT 1 FROM crm_activities a WHERE a.ref_type='firsat' AND a.ref_id=d.id
+      AND a.type='task' AND a.done=0 AND COALESCE(a.task_resolution,'') <> 'cancelled')`);
   if (q.q) { where.push('(d.title LIKE ? OR m.ad LIKE ?)'); values.push(`%${q.q}%`, `%${q.q}%`); }
   const from = `FROM crm_deals d LEFT JOIN musteriler m ON m.id=d.musteri_id JOIN crm_pipelines p ON p.id=d.pipeline_id JOIN crm_stages s ON s.id=d.stage_id LEFT JOIN crm_company_product_interest i ON i.id=d.company_product_interest_id WHERE ${where.join(' AND ')}`;
   const [items] = await pool.execute<Row[]>(`SELECT d.*,m.ad musteri_adi,p.name pipeline_name,s.name stage_name,s.renk stage_color,i.product_group ${from} ORDER BY d.updated_at DESC LIMIT ${q.limit} OFFSET ${q.offset}`, values);

@@ -22,14 +22,15 @@ export async function getCompanyDesk(customerId: string) {
     pool.execute<Row[]>('SELECT * FROM crm_company_research WHERE customer_id=? ORDER BY created_at DESC, id DESC', [customerId]),
     pool.execute<Row[]>('SELECT * FROM crm_company_product_interest WHERE customer_id=? ORDER BY FIELD(product_group,\'PROMATS\',\'MEFATECH\',\'WOGEN\')', [customerId]),
     pool.execute<Row[]>(`
-      SELECT a.id,a.type,a.subject,a.body,a.result,a.done,a.done_at,a.planned_start_at,a.due_at,a.created_at,
-        x.channel,x.topic,x.occurred_at,x.source_task_id,c.name AS contact_name
+      SELECT a.id,a.type,a.subject,a.body,a.result,a.done,a.task_resolution,a.done_at,a.planned_start_at,a.due_at,a.created_at,
+        x.channel,x.topic,x.occurred_at,x.source_task_id,x.interaction_kind,c.name AS contact_name
       FROM crm_activities a
+      LEFT JOIN crm_deals d ON a.ref_type='firsat' AND d.id=a.ref_id
       LEFT JOIN crm_activity_contacts x ON x.activity_id=a.id
-      LEFT JOIN crm_company_contacts c ON c.id=x.contact_id AND c.customer_id=a.ref_id
-      WHERE a.ref_type=? AND a.ref_id=?
+      LEFT JOIN crm_company_contacts c ON c.id=x.contact_id AND c.customer_id=COALESCE(d.musteri_id,a.ref_id)
+      WHERE (a.ref_type='musteri' AND a.ref_id=?) OR d.musteri_id=?
       ORDER BY COALESCE(x.occurred_at,a.created_at) DESC,a.id DESC
-    `, ['musteri', customerId]),
+    `, [customerId, customerId]),
     pool.execute<Row[]>(
       'SELECT * FROM crm_company_suppliers WHERE customer_id=? ORDER BY supplier_name,country,product,id', [customerId],
     ),

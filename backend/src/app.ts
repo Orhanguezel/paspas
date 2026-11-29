@@ -132,7 +132,7 @@ export async function createApp() {
       'x-skip-auth', 'Range',
       'X-Idempotency-Key',
     ],
-    exposedHeaders: ['x-total-count', 'content-range', 'range'],
+    exposedHeaders: ['x-total-count', 'x-task-counts', 'content-range', 'range'],
   });
 
   // --- Cookie ---

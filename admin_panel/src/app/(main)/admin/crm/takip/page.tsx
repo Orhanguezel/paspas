@@ -1,85 +1,131 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { Ellipsis } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { type CrmTask, type TaskView, useCrmTasksQuery } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
-import { formatCrmDate } from './task-outcome';
-import TaskDetailSheet from './task-detail-sheet';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { type CrmTask, type TaskView, useCrmDealsQuery, useCrmTasksQuery } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
+import type { TaskIntent } from './task-outcome';
+import TaskDetailSheet, { compactTaskTitle, plannedTaskDate, taskStatus } from './task-detail-sheet';
 
 const views: Array<[TaskView, string]> = [
-  ['today', 'Bugün'], ['overdue', 'Geciken'], ['waiting', 'Müşteriden beklenen'],
-  ['unscheduled', 'Sonraki adım yok'], ['all', 'Tüm görevler'],
+  ['today', 'Bugün'], ['overdue', 'Geciken'], ['upcoming', 'Yaklaşan'], ['waiting', 'Karşı taraftan beklenen'],
+  ['all', 'Tümü'], ['unscheduled', 'Tarihi belirlenmeyen'],
 ];
+const pageSize = 30;
 
 export default function FollowUpPage() {
   const params = useSearchParams();
-  const companyId = params.get('firma');
-  const [taskView, setTaskView] = useState<TaskView>(companyId ? 'all' : 'today');
-  const [offset, setOffset] = useState(0);
-  const [selected, setSelected] = useState<CrmTask>();
+  const companyId = params.get('firma') ?? undefined;
+  const filter = params.get('gorunum');
+  const missing = filter === 'eksik';
+  const taskView = views.find(([key]) => key === filter)?.[0] ?? (companyId ? 'all' : 'today');
+  const offset = Math.min(30000, Math.max(0, Number.parseInt(params.get('bas') ?? '0', 10) || 0));
+  const [selected, setSelected] = useState<{ task: CrmTask; intent: TaskIntent }>();
   const [detailOpen, setDetailOpen] = useState(false);
   const trigger = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const { currentData: data, isFetching, isError, refetch } = useCrmTasksQuery({ taskView, offset, companyId: companyId ?? undefined });
+  const scrollKey = 'crm-takip-scroll:' + params.toString();
+  const tasks = useCrmTasksQuery({ taskView, offset: missing ? 0 : offset, companyId });
+  const gaps = useCrmDealsQuery({ followupMissing: true, musteriId: companyId, limit: pageSize, offset }, { skip: !missing });
+  const { currentData: data, isFetching, isError, refetch } = missing ? gaps : tasks;
+  const counts = (tasks.currentData ?? tasks.data)?.counts;
 
-  return (
-    <main className="min-w-0 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold outline-none">Görev ve Takip</h1>
-        <Button variant="outline" asChild className="min-h-11"><Link href={companyId ? `/admin/crm?firma=${companyId}` : '/admin/crm'}>Firmalara dön</Link></Button>
+  useEffect(() => {
+    if (!data) return;
+    const saved = sessionStorage.getItem(scrollKey);
+    if (saved === null) return;
+    document.querySelector('[data-slot="admin-content"]')?.scrollTo(0, Number(saved));
+    sessionStorage.removeItem(scrollKey);
+  }, [data, scrollKey]);
+
+  function rememberScroll() {
+    const content = document.querySelector('[data-slot="admin-content"]');
+    if (content) sessionStorage.setItem(scrollKey, String(content.scrollTop));
+  }
+
+  function selectView(view: string, start = 0) {
+    const search = new URLSearchParams(params.toString());
+    search.set('gorunum', view);
+    if (start) search.set('bas', String(start));
+    else search.delete('bas');
+    window.history.replaceState(null, '', '?' + search.toString());
+  }
+
+  function openTask(task: CrmTask, intent: TaskIntent, element?: HTMLElement) {
+    trigger.current = element ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    setSelected({ task, intent });
+    setDetailOpen(true);
+  }
+
+  return <main className="min-w-0 space-y-4">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold outline-none">Görev ve Takip</h1>
+      <Button variant="outline" asChild><Link href={companyId ? `/admin/crm?firma=${companyId}` : '/admin/crm'} onClick={rememberScroll}>Firmalara dön</Link></Button>
+    </div>
+    <div className="flex flex-wrap gap-2" aria-label="Görev görünümü">
+      {views.map(([value, label]) => <Button key={value} size="sm" variant={!missing && value === taskView ? 'default' : 'outline'}
+        aria-pressed={!missing && taskView === value} onClick={() => selectView(value)}>
+        {label}{counts && <span className="tabular-nums opacity-80">{counts[value]}</span>}
+      </Button>)}
+      <Button size="sm" variant={missing ? 'default' : 'outline'} aria-pressed={missing} onClick={() => selectView('eksik')}>Sonraki adım yok</Button>
+    </div>
+    {isFetching && !data && <p role="status">Kayıtlar yükleniyor…</p>}
+    {isError && <p role="alert">Kayıtlar yüklenemedi. <Button variant="link" onClick={() => void refetch()}>Yeniden dene</Button></p>}
+    {data?.items.length === 0 && <p className="rounded-lg border bg-card p-4 text-muted-foreground">{missing ? 'Sonraki adımı eksik fırsat bulunamadı.' : 'Bu görünümde görev bulunamadı.'}</p>}
+    {missing ? <section aria-label="Takibi eksik fırsatlar" className="space-y-2">
+      <p className="text-sm text-muted-foreground">Sonraki adımı ve açık görevi bulunmayan fırsatlar.</p>
+      {gaps.currentData?.items.map(deal => <div key={deal.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border bg-card px-3 py-2 text-sm">
+        {deal.musteri_id && <Link className="break-words underline" onClick={rememberScroll} href={`/admin/crm?firma=${deal.musteri_id}`}>{deal.musteri_adi || 'Firma kartı'}</Link>}
+        <Link className="break-words font-medium underline" onClick={rememberScroll} href={`/admin/firsat?firsat=${deal.id}`}>{deal.title}</Link>
+      </div>)}
+    </section> : Boolean(tasks.currentData?.items.length) && <div className="rounded-lg border bg-card">
+      <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(7rem,.7fr)_minmax(6rem,.7fr)_auto] gap-3 border-b bg-muted px-3 py-2 text-xs font-medium text-muted-foreground lg:grid">
+        <span>Firma / Yetkili</span><span>Yapılacak iş</span><span>Planlanan tarih</span><span>Sıra kimde</span><span className="w-44">İşlem</span>
       </div>
-      <div className="flex flex-wrap gap-2" aria-label="Görev görünümü">
-        {views.map(([value, label]) => (
-          <Button key={value} className="min-h-11" variant={value === taskView ? 'default' : 'outline'} aria-pressed={taskView === value} onClick={() => { setTaskView(value); setOffset(0); }}>{label}</Button>
-        ))}
-      </div>
-      {isFetching && !data && <p role="status">Görevler yükleniyor…</p>}
-      {isError && <p role="alert">Görevler yüklenemedi. <Button variant="link" onClick={() => refetch()}>Yeniden dene</Button></p>}
-      {data?.items.length === 0 && <p className="rounded-xl border bg-card p-5 text-muted-foreground">Bu görünümde görev bulunamadı.</p>}
-      <ul className="space-y-2">
-        {data?.items.map(task => (
-          <li key={task.id} className="relative rounded-xl border bg-card text-card-foreground">
-            <button type="button" aria-haspopup="dialog" aria-label={task.subject + ' görevini aç'}
-              className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl p-4 text-start hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-              onClick={event => {
-                trigger.current = event.currentTarget;
-                setSelected(task);
-                setDetailOpen(true);
-              }}>
-              <span className="min-w-0 space-y-1">
-                <span className="line-clamp-2 break-words font-semibold">{task.subject}</span>
-                <span className="flex flex-wrap gap-2 text-sm">
-                  <span>{task.owner_name || 'Sorumlu atanmamış'}</span>
-                  <span>{formatCrmDate(task.due_at)}</span>
-                </span>
-                {task.result && <span className="line-clamp-1 break-words text-sm">{task.result}</span>}
-              </span>
-              <span className="flex items-center gap-2">
-                <Badge variant="outline">{task.done ? 'Tamamlandı' : task.waiting_on_customer ? 'Müşteride' : 'Bizde'}</Badge>
-                <ChevronRight className="size-4" aria-hidden="true" />
-              </span>
-            </button>
-            {(task.company_id || task.ref_type === 'firsat') && (
-              <div className="flex flex-wrap gap-3 border-t px-4 py-2 text-sm">
-                {task.company_id && <Link className="break-words underline" href={`/admin/crm?firma=${task.company_id}`}>{task.company_name || 'Firma kartı'}</Link>}
-                {task.ref_type === 'firsat' && task.ref_id && <Link className="break-words underline" href={`/admin/firsat?firsat=${task.ref_id}`}>{task.deal_title || 'Satış fırsatı'}</Link>}
-              </div>
-            )}
-          </li>
-        ))}
+      <ul aria-label="Görevler" className="divide-y">
+        {tasks.currentData?.items.map(task => {
+          const closed = Boolean(task.done || task.task_resolution === 'cancelled');
+          return <li key={task.id} className="grid grid-cols-2 items-start gap-x-3 gap-y-2 px-3 py-2.5 text-sm lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(7rem,.7fr)_minmax(6rem,.7fr)_auto]">
+            <div className="col-span-2 min-w-0 lg:col-span-1">
+              {task.company_id ? <Link className="break-words font-medium underline" onClick={rememberScroll} href={`/admin/crm?firma=${task.company_id}`}>{task.company_name || 'Firma kartı'}</Link> : <span className="text-muted-foreground">Firma belirtilmedi</span>}
+              {task.contact_name && <p className="break-words text-xs text-muted-foreground">{task.contact_name}</p>}
+              {task.ref_type === 'firsat' && task.ref_id && <Link className="block truncate text-xs underline" onClick={rememberScroll} href={`/admin/firsat?firsat=${task.ref_id}`}>{task.deal_title || 'Fırsat'}</Link>}
+            </div>
+            <div className="col-span-2 min-w-0 lg:col-span-1">
+              <button type="button" className="line-clamp-2 break-words text-left font-medium hover:underline" aria-haspopup="dialog"
+                onClick={event => openTask(task, 'detail', event.currentTarget)}>{compactTaskTitle(task.subject)}</button>
+              {task.needs_clarification ? <p className="text-xs text-muted-foreground">Görev netleştirilmeli</p> : null}
+              <p className="truncate text-xs text-muted-foreground">Sorumlu {task.owner_name || 'atanmamış'}</p>
+            </div>
+            <p className="tabular-nums">{plannedTaskDate(task)}</p>
+            <div><Badge variant="outline">{taskStatus(task)}</Badge></div>
+            <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-1 lg:col-span-1 lg:w-44">
+              <Button size="sm" variant="outline" onClick={event => openTask(task, 'detail', event.currentTarget)}>{closed ? 'Sonuç geçmişi' : 'Sonuç kaydet'}</Button>
+              {!closed && <>
+                <Button size="sm" variant="ghost" onClick={event => openTask(task, 'rescheduled', event.currentTarget)}>Ertele</Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" aria-label="Görev işlemleri" className="size-8"><Ellipsis /></Button></DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => openTask(task, 'edit')}>Düzenle</DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => openTask(task, 'cancelled')}>İptal et</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>}
+            </div>
+          </li>;
+        })}
       </ul>
-      {data && data.total > 30 && (
-        <div className="flex items-center gap-2">
-          <Button variant="outline" disabled={!offset} onClick={() => setOffset(offset - 30)}>Önceki</Button>
-          <span className="text-sm">{offset + 1}–{Math.min(offset + 30, data.total)} / {data.total}</span>
-          <Button variant="outline" disabled={offset + 30 >= data.total} onClick={() => setOffset(offset + 30)}>Sonraki</Button>
-        </div>
-      )}
-      <TaskDetailSheet task={selected} open={detailOpen} onOpenChange={setDetailOpen} returnFocus={() => trigger.current?.isConnected ? trigger.current : heading.current} />
-    </main>
-  );
+    </div>}
+    {data && (data.total > pageSize || offset > 0) && <div className="flex items-center gap-2">
+      <Button variant="outline" disabled={!offset} onClick={() => selectView(missing ? 'eksik' : taskView, offset - pageSize)}>Önceki</Button>
+      <span className="text-sm">{data.items.length ? `${offset + 1}–${Math.min(offset + pageSize, data.total)} / ${data.total}` : `0 / ${data.total}`}</span>
+      <Button variant="outline" disabled={offset + pageSize >= data.total} onClick={() => selectView(missing ? 'eksik' : taskView, offset + pageSize)}>Sonraki</Button>
+    </div>}
+    <TaskDetailSheet task={selected?.task} intent={selected?.intent ?? 'detail'} open={detailOpen} onOpenChange={setDetailOpen}
+      returnFocus={() => trigger.current?.isConnected ? trigger.current : heading.current} />
+  </main>;
 }
