@@ -4,7 +4,7 @@
 // =============================================================
 
 import {
-  ArrowLeftRight, BookOpen, BriefcaseBusiness, Building2, CalendarDays, CalendarRange,
+  ArrowLeftRight, BookOpen, BriefcaseBusiness, Building2, CalendarDays,
   ChartColumn, ClipboardList, Cpu, Database, Factory, FilePenLine, FileSearch, Globe,
   Handshake, HardDrive, Inbox, KeyRound, Layers3, LayoutGrid, Link2, ListTodo, Package, PackageCheck, Palette,
   LifeBuoy, Play, Radar, ReceiptText, Ruler, Settings, ShoppingCart, SlidersHorizontal, Target,
@@ -84,9 +84,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
     items: [
       { key: "satis_siparisleri", url: "/admin/satis-siparisleri", icon: ShoppingCart, roles: ["admin"] },
       { key: "uretim_emirleri", url: "/admin/uretim-emirleri", icon: Factory, roles: ["admin"] },
-      { key: "is_yukler", url: "/admin/is-yukler", icon: Cpu, roles: ["admin"] },
       { key: "operator", url: "/admin/operator", icon: Play, roles: ["admin", "operator"] },
-      { key: "gantt", url: "/admin/gantt", icon: CalendarRange, roles: ["admin", "operator"] },
       { key: "uretim_ozeti", url: "/admin/uretim-ozeti", icon: ChartColumn, roles: ["admin"] },
     ],
   },
@@ -229,6 +227,7 @@ export function buildAdminSidebarItems(
   const items = copy?.items ?? ({} as AdminNavCopy["items"]);
 
   const getTitle = (item: AdminNavConfigItem): string => {
+    if (item.key === "uretim_emirleri") return "Üretim Yönetimi";
     const tKey = `admin.dashboard.items.${item.key}`;
     const translated = t ? t(tKey) : "";
     const title = items[item.key] || (translated && translated !== tKey ? translated : "") || FALLBACK_TITLES[item.key] || item.key;

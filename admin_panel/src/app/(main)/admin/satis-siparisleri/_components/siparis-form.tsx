@@ -21,7 +21,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useLocaleContext } from "@/i18n/LocaleProvider";
-import { useListMusterilerAdminQuery } from "@/integrations/endpoints/admin/erp/musteriler_admin.endpoints";
+import { useGetMusteriAdminQuery, useListMusterilerAdminQuery } from "@/integrations/endpoints/admin/erp/musteriler_admin.endpoints";
 import {
   useCreateSatisSiparisiAdminMutation,
   useGetNextSiparisNoAdminQuery,
@@ -73,7 +73,6 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
   const siparisDetail = isEdit ? detailData : null;
   const isLocked = (siparisDetail ?? siparis)?.kilitli || (siparisDetail ?? siparis)?.durum === "tamamlandi";
 
-  const { data: musterilerData } = useListMusterilerAdminQuery({ tur: "musteri" });
   const { data: urunlerData } = useListUrunlerAdminQuery({
     kategori: "urun",
     isActive: true,
@@ -83,16 +82,7 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
   });
   const { data: nextNoData, refetch: refetchNextNo } = useGetNextSiparisNoAdminQuery(undefined, { skip: isEdit });
 
-  const musteriler = musterilerData?.items ?? [];
   const urunler = urunlerData?.items ?? [];
-
-  const musteriIskontoMap = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const musteri of musteriler) {
-      map.set(musteri.id, musteri.iskonto ?? 0);
-    }
-    return map;
-  }, [musteriler]);
 
   const urunFiyatMap = useMemo(() => {
     const map = new Map<string, number>();
@@ -163,7 +153,8 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
   }, [form, isEdit, nextNoData, siparisDetail, open]);
 
   const selectedMusteriId = form.watch("musteriId");
-  const selectedMusteriIskonto = musteriIskontoMap.get(selectedMusteriId) ?? 0;
+  const { currentData: selectedMusteri } = useGetMusteriAdminQuery(selectedMusteriId, { skip: !open || !selectedMusteriId });
+  const selectedMusteriIskonto = selectedMusteri?.iskonto ?? 0;
 
   // JSON.stringify ile deep comparison — watch referansı shallow olduğu için useMemo tetiklenmiyor
   const itemsJson = JSON.stringify(watchedItems);
@@ -220,7 +211,7 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
     } catch (err: unknown) {
       const errorData =
         typeof err === "object" && err !== null && "data" in err && typeof err.data === "object" && err.data !== null
-          ? (err.data as { error?: { message?: string; nextSiparisNo?: string } })
+          ? (err.data as { error?: { message?: string; nextSiparisNo?: string; field?: string } })
           : undefined;
       const message =
         typeof errorData?.error?.message === "string"
@@ -232,6 +223,7 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
         toast.error("Bu sipariş numarası kullanılmış. Yeni numara otomatik getirildi; tekrar kaydedebilirsiniz.");
         return;
       }
+      if (errorData?.error?.field === "musteriId") form.setError("musteriId", { message });
       toast.error(message === "siparis_kilitli" ? t("admin.erp.satisSiparisleri.form.kilitliBilgi") : message);
     }
   }
@@ -319,7 +311,7 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
           <div className="space-y-1">
             <Label>{t("admin.erp.satisSiparisleri.form.musteri")} *</Label>
             <MusteriCombobox
-              musteriler={musteriler}
+              selectedLabel={selectedMusteri ? `${selectedMusteri.ad} · ${selectedMusteri.kod}` : (siparisDetail ?? siparis)?.musteriAd}
               value={selectedMusteriId}
               onChange={(v) => form.setValue("musteriId", v, { shouldValidate: true })}
               placeholder={t("admin.erp.satisSiparisleri.form.musteriPlaceholder")}
@@ -515,7 +507,7 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
 // -- Müşteri arama Combobox (SP-1) --
 
 interface MusteriComboboxProps {
-  musteriler: { id: string; ad: string }[];
+  selectedLabel?: string | null;
   value: string;
   onChange: (value: string) => void;
   placeholder: string;
@@ -523,12 +515,29 @@ interface MusteriComboboxProps {
   error?: boolean;
 }
 
-function MusteriCombobox({ musteriler, value, onChange, placeholder, disabled, error }: MusteriComboboxProps) {
+function MusteriCombobox({ selectedLabel, value, onChange, placeholder, disabled, error }: MusteriComboboxProps) {
   const [open, setOpen] = useState(false);
-  const selected = musteriler.find((m) => m.id === value);
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const term = search.trim();
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(term), 220);
+    return () => window.clearTimeout(timer);
+  }, [term]);
+  const candidates = useListMusterilerAdminQuery(
+    { tur: 'musteri', gorunum: 'musteriler', search: debouncedSearch || undefined, limit: 50 },
+    { skip: !open },
+  );
+  const loading = term !== debouncedSearch || candidates.isFetching;
+  const items = loading || candidates.isError ? [] : candidates.currentData?.items ?? [];
+
+  function changeOpen(next: boolean) {
+    setOpen(next);
+    if (!next) { setSearch(''); setDebouncedSearch(''); }
+  }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger asChild>
         <Button
           type="button"
@@ -536,24 +545,26 @@ function MusteriCombobox({ musteriler, value, onChange, placeholder, disabled, e
           className={`h-9 w-full justify-between text-sm font-normal ${error ? "border-destructive ring-[length:var(--panel-appearance-ring-93e20626b)] ring-destructive" : ""}`}
           disabled={disabled}
         >
-          <span className="truncate">{selected ? selected.ad : placeholder}</span>
+          <span className="truncate">{value ? selectedLabel ?? "Müşteri yükleniyor…" : placeholder}</span>
           <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-[var(--panel-appearance-opacity-d2cbad71f)]" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-        <Command>
-          <CommandInput placeholder="Müşteri ara..." />
+        <Command shouldFilter={false}>
+          <CommandInput placeholder="Müşteri adı veya kodu…" value={search} onValueChange={setSearch} />
           <CommandList>
-            <CommandEmpty>Müşteri bulunamadı.</CommandEmpty>
+            {loading ? <p role="status" className="p-3 text-sm">Müşteriler aranıyor…</p>
+              : candidates.isError ? <p role="alert" className="p-3 text-sm text-destructive">Müşteriler aranamadı. Yeniden deneyin.</p>
+              : !items.length && <CommandEmpty>Müşteri bulunamadı.</CommandEmpty>}
             <CommandGroup>
-              {musteriler.map((m) => (
+              {items.map((m) => (
                 <CommandItem
                   key={m.id}
-                  value={m.ad}
-                  onSelect={() => { onChange(m.id); setOpen(false); }}
+                  value={m.id}
+                  onSelect={() => { onChange(m.id); changeOpen(false); }}
                 >
                   <Check className={`mr-2 size-4 ${value === m.id ? "opacity-[var(--panel-appearance-opacity-6b86b273f)]" : "opacity-[var(--panel-appearance-opacity-5feceb66f)]"}`} />
-                  {m.ad}
+                  {m.ad} · {m.kod}
                 </CommandItem>
               ))}
             </CommandGroup>

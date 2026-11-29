@@ -152,6 +152,9 @@ export const createSatisSiparisi: RouteHandler = async (req, reply) => {
     return reply.code(201).send(dto);
   } catch (error: unknown) {
     const dbError = getDatabaseError(error);
+    if (error instanceof Error && error.message === 'siparise_uygun_musteri_gerekli') {
+      return reply.code(422).send({ error: { message: 'Sipariş için Müşteri türündeki bir firma seçin.', field: 'musteriId' } });
+    }
     req.log.error({ error, dbCode: dbError.code, sqlMessage: dbError.sqlMessage }, 'create_satis_siparisi_failed');
     if (dbError.code === 'ER_DUP_ENTRY') {
       const nextSiparisNo = await repoGetNextSiparisNo();
@@ -188,6 +191,9 @@ export const updateSatisSiparisi: RouteHandler = async (req, reply) => {
     return reply.send(dto);
   } catch (error: unknown) {
     const dbError = getDatabaseError(error);
+    if (error instanceof Error && error.message === 'siparise_uygun_musteri_gerekli') {
+      return reply.code(422).send({ error: { message: 'Sipariş için Müşteri türündeki bir firma seçin.', field: 'musteriId' } });
+    }
     req.log.error({ error, dbCode: dbError.code, sqlMessage: dbError.sqlMessage }, 'update_satis_siparisi_failed');
     const err = error as { code?: string; message?: string; detail?: string };
     if (dbError.code === 'ER_DUP_ENTRY') return reply.code(409).send({ error: { message: 'siparis_no_zaten_var' } });

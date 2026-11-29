@@ -4,6 +4,11 @@ import { useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCompanyDeskQuery } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import OpportunityBoard from './opportunity-board';
+import { arrayMove } from '@dnd-kit/sortable';
+import { useAdminMenuIdentity } from '../_components/sidebar/app-sidebar';
+import {
+  type CrmBoardPreference, useGetCrmBoardPreferenceQuery, useSaveCrmBoardPreferenceMutation,
+} from '@/integrations/endpoints/admin/erp/crm_board_preference.endpoints';
 import StageSettings from './stage-settings';
 import { LayoutGrid, List, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -31,6 +36,12 @@ export default function FirsatPage() {
   const interest = companyDesk.currentData?.products.find(product => product.id === productInterestId);
   const [view, setView] = useState<'pano' | 'liste'>('pano');
   const [query, setQuery] = useState('');
+  const [stageFilter, setStageFilter] = useState('');
+  const [showHidden, setShowHidden] = useState(false);
+  const { user: { id: userId } } = useAdminMenuIdentity();
+  const boardPreference = useGetCrmBoardPreferenceQuery(userId, { skip: !userId });
+  const [saveBoardPreference, savingBoard] = useSaveCrmBoardPreferenceMutation();
+  const writingBoard = useRef(false);
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(() => /^[0-9a-f-]{36}$/i.test(params.get('firsat') ?? '') ? params.get('firsat') : null);
   const [formOpen, setFormOpen] = useState(linkedCreate);
@@ -50,8 +61,42 @@ export default function FirsatPage() {
   const { data: stagePermission } = useCrmCanManageStagesQuery();
   const pipeline = pipelines[0];
   const stages = pipeline?.stages ?? [];
-  const boardStages = [...stages].sort((a, b) => Number(Boolean(a.is_won || a.is_lost)) - Number(Boolean(b.is_won || b.is_lost)) || a.sort - b.sort);
-  const deals = useMemo(() => (data?.items ?? []).filter((item) => `${item.title} ${item.musteri_adi ?? ''}`.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')) && (!overdueOnly || Boolean(item.next_action_date && new Date(item.next_action_date) < new Date()))), [data, query, overdueOnly]);
+  const defaultStages = [...stages].sort((a, b) => Number(Boolean(a.is_won || a.is_lost)) - Number(Boolean(b.is_won || b.is_lost)) || a.sort - b.sort);
+  const preference = boardPreference.currentData?.value ?? { order: [], hidden: [] };
+  const positions = new Map(preference.order.map((id, index) => [id, index]));
+  const orderedStages = defaultStages.sort((a, b) => (positions.get(a.id) ?? Infinity) - (positions.get(b.id) ?? Infinity));
+  const hiddenCount = orderedStages.filter(stage => preference.hidden.includes(stage.id)).length;
+  const activeStageFilter = stages.some(stage => stage.id === stageFilter) ? stageFilter : '';
+  const boardStages = orderedStages.filter(stage =>
+    activeStageFilter ? stage.id === activeStageFilter : showHidden || !preference.hidden.includes(stage.id));
+  const deals = useMemo(() => (data?.items ?? []).filter(item =>
+    (!activeStageFilter || item.stage_id === activeStageFilter) &&
+    `${item.title} ${item.musteri_adi ?? ''}`.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')) &&
+    (!overdueOnly || Boolean(item.next_action_date && new Date(item.next_action_date) < new Date()))
+  ), [data, query, overdueOnly, activeStageFilter]);
+
+  const boardDisabled = !boardPreference.isSuccess || savingBoard.isLoading;
+  async function saveBoard(value: CrmBoardPreference) {
+    if (boardDisabled || writingBoard.current) return;
+    writingBoard.current = true;
+    try {
+      await saveBoardPreference(value).unwrap();
+      await boardPreference.refetch().unwrap();
+    } catch {
+      toast.error('Pano tercihi kaydedilemedi.');
+    } finally {
+      writingBoard.current = false;
+    }
+  }
+
+  function reorderStage(from: string, to: string) {
+    const order = orderedStages.map(stage => stage.id);
+    const source = order.indexOf(from);
+    const target = order.indexOf(to);
+    if (source < 0 || target < 0 || source === target) return;
+    void saveBoard({ ...preference, order: arrayMove(order, source, target) });
+  }
+
   function edit(deal?: CrmDeal) {
     setEditing(deal ?? null);
     setForm({ title: deal?.title ?? '', musteriId: deal?.musteri_id ?? '', expectedCloseDate: deal?.expected_close_date?.slice(0, 10) ?? '', source: deal?.source ?? '', stageId: deal?.stage_id ?? stages[0]?.id ?? '', nextAction: deal?.next_action ?? '', nextActionDate: deal?.next_action_date?.slice(0, 10) ?? '' });
@@ -110,18 +155,34 @@ export default function FirsatPage() {
     <div className="flex flex-wrap items-start justify-between gap-3">
       <h1 className="text-2xl font-semibold">Satış Fırsatları</h1>
       <div className="flex flex-wrap gap-2">
-        {pipeline && stagePermission?.allowed && <StageSettings pipeline={pipeline} />}
+        {pipeline && <StageSettings pipeline={pipeline} canManage={Boolean(stagePermission?.allowed)} board={{
+          stages: orderedStages, hidden: preference.hidden, disabled: boardDisabled,
+          status: boardPreference.isError ? 'Pano tercihi okunamadı. Sayfayı yenileyin.' : savingBoard.isLoading ? 'Kaydediliyor…' : undefined,
+          onVisibility: id => void saveBoard({ ...preference, hidden: preference.hidden.includes(id)
+            ? preference.hidden.filter(item => item !== id) : [...preference.hidden, id] }),
+          onReorder: reorderStage,
+          onReset: () => { setShowHidden(false); setStageFilter(''); void saveBoard({ order: [], hidden: [] }); },
+        }} />}
         <button onClick={() => edit()} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><Plus size={16} /> Yeni fırsat</button>
       </div>
     </div>
     <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card text-card-foreground p-3 shadow-sm">
       <div className="flex rounded-xl border p-0.5"><button onClick={() => setView('pano')} className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold ${view === 'pano' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}><LayoutGrid size={14} /> Pano</button><button onClick={() => setView('liste')} className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-bold ${view === 'liste' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}><List size={14} /> Liste</button></div>
       <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Fırsat veya firma ara" className="min-w-48 flex-1 rounded-xl border border-border px-3 py-2 text-sm" />
+      <select aria-label="Aşama filtresi" value={activeStageFilter} onChange={event => setStageFilter(event.target.value)}
+        className="min-h-9 rounded-lg border bg-background px-2 text-sm">
+        <option value="">Tüm aşamalar</option>
+        {orderedStages.map(stage => <option key={stage.id} value={stage.id}>{stage.name}</option>)}
+      </select>
+      {view === 'pano' && hiddenCount > 0 && <button type="button" aria-pressed={showHidden} onClick={() => { setStageFilter(''); setShowHidden(value => !value); }}
+        className="rounded-lg border px-3 py-2 text-xs font-semibold">{showHidden ? 'Gizli aşamaları kapat' : 'Gizli aşamaları göster'} ({hiddenCount})</button>}
       <button onClick={() => setOverdueOnly((value) => !value)} className={`rounded-xl border px-3 py-2 text-xs font-bold ${overdueOnly ? "border-indigo-600 bg-accent text-accent-foreground" : "border-border"}`}>Takibi geçenler</button>
       <button onClick={() => refetch()} className="rounded-xl border border-border px-3 py-2 text-xs font-bold">{isFetching ? 'Yenileniyor…' : 'Yenile'}</button>
     </div>
     {isLoading ? <p role="status">Fırsatlar yükleniyor…</p> : view === 'pano' ? (
-      <OpportunityBoard stages={boardStages} deals={deals} busy={moveState.isLoading || Boolean(pendingStage)} onOpen={setSelectedId} onMove={changeStage} />
+      boardStages.length ? <OpportunityBoard stages={boardStages} deals={deals} busy={moveState.isLoading || Boolean(pendingStage)}
+        reorderDisabled={boardDisabled || Boolean(activeStageFilter)} onOpen={setSelectedId} onMove={changeStage} onReorderStage={reorderStage} />
+        : <p role="status" className="rounded-lg border p-4 text-sm text-muted-foreground">Panoda gösterilen aşama yok.</p>
     ) : (
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full min-w-[var(--panel-appearance-min-w-1390b0738)] text-left text-sm">

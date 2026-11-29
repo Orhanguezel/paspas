@@ -36,7 +36,7 @@ import type { MusteriDto } from '@/integrations/shared/erp/musteriler.types';
 const schema = z.object({
   tur:      z.enum(['musteri', 'tedarikci']).default('musteri'),
   musteriDurumu: z.enum(['aday', 'aktif', 'pasif']).default('aktif'),
-  kod:      z.string().min(1, 'kodRequired').optional(),
+  kod:      z.string().trim().max(32, 'Firma kodu en fazla 32 karakter olabilir.').optional(),
   ad:       z.string().min(1, 'adRequired'),
   ilgiliKisi: z.string().optional(),
   telefon:  z.string().optional(),
@@ -148,16 +148,6 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
     }
   }, [musteri, open]);
 
-  // Yeni eklemede tur değiştiğinde veya nextKodData geldiğinde kod alanını güncelle
-  useEffect(() => {
-    if (!isEdit && nextKodData?.kod && open) {
-      const currentKod = form.getValues('kod');
-      if (!currentKod || currentKod.startsWith('MUS-') || currentKod.startsWith('TED-')) {
-        form.setValue('kod', nextKodData.kod);
-      }
-    }
-  }, [nextKodData, isEdit, open]);
-
   async function onSubmit(values: FormValues) {
     const payload = {
       ...values,
@@ -186,7 +176,9 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
       }
       onClose();
     } catch (err: any) {
-      toast.error(err?.data?.error?.message ?? t('admin.erp.common.operationFailed'));
+      const error = err?.data?.error;
+      if (error?.field === 'kod') form.setError('kod', { message: error.message }, { shouldFocus: true });
+      toast.error(error?.message ?? t('admin.erp.common.operationFailed'));
     }
   }
 
@@ -238,9 +230,8 @@ export default function MusteriForm({ open, onClose, musteri }: MusteriFormProps
                   {...form.register('kod')} 
                   placeholder={nextKodData?.kod || t('admin.erp.musteriler.form.kodPlaceholder')} 
                 />
-                <p className="text-xs text-muted-foreground">
-                  {t('admin.erp.musteriler.form.suggestedCode', { kod: nextKodData?.kod || '...' })}
-                </p>
+                {!isEdit && <p className="text-xs text-muted-foreground">Boş bırakırsanız firma kodu kaydederken oluşturulur.</p>}
+                {form.formState.errors.kod?.message && <p className="text-xs text-destructive">{form.formState.errors.kod.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label>{t('admin.erp.musteriler.form.ad')} *</Label>

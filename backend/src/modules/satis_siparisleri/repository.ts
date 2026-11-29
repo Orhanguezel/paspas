@@ -384,10 +384,19 @@ export async function repoGetKaynakTeklif(siparisId: string): Promise<{ id: stri
   return rows[0] ? { ...rows[0], revizyonNo: Number(rows[0].revizyonNo) } : null;
 }
 
+async function assertOrderCustomer(tx: Pick<typeof db, 'select'>, id: string) {
+  const [customer] = await tx.select({ type: musteriler.tur, status: musteriler.musteri_durumu })
+    .from(musteriler).where(eq(musteriler.id, id)).limit(1).for('update');
+  if (!customer || customer.type !== 'musteri' || customer.status === 'aday') {
+    throw new Error('siparise_uygun_musteri_gerekli');
+  }
+}
+
 export async function repoCreate(data: CreateBody): Promise<DetailResult> {
   const siparisPayload = mapSiparisInsert(data);
   const siparisId = siparisPayload.id;
   await db.transaction(async (tx) => {
+    await assertOrderCustomer(tx, data.musteriId);
     await tx.insert(satisSiparisleri).values(siparisPayload);
     await tx.insert(siparisKalemleri).values(mapKalemInsert(siparisId, data.items));
   });
@@ -426,6 +435,11 @@ export async function repoUpdate(id: string, patch: PatchBody): Promise<DetailRe
   }
 
   await db.transaction(async (tx) => {
+    if (patch.musteriId) {
+      const [latest] = await tx.select({ customerId: satisSiparisleri.musteri_id }).from(satisSiparisleri)
+        .where(eq(satisSiparisleri.id, id)).limit(1).for('update');
+      if (latest && patch.musteriId !== latest.customerId) await assertOrderCustomer(tx, patch.musteriId);
+    }
     const siparisPatch = mapSiparisPatch(patch);
     if (Object.keys(siparisPatch).length > 0) {
       await tx.update(satisSiparisleri).set(siparisPatch).where(eq(satisSiparisleri.id, id));

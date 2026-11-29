@@ -253,17 +253,7 @@ function GridRow({
 
 // ─── Makine grubu ───────────────────────────────────────────
 
-function MakineGrubuPanel({
-  group,
-  isBusy,
-  viewMode,
-}: {
-  group: MakineGrubu;
-  isBusy: boolean;
-  viewMode: ViewMode;
-}) {
-  const { setNodeRef, isOver } = useDroppable({ id: `container:${group.makineId}` });
-  const toplamSure = group.items.reduce((sum, item) => sum + item.hazirlikSuresiDk + item.planlananSureDk, 0);
+function MakineGrubuBasligi({ group }: { group: MakineGrubu }) {
   const calisanSayisi = group.items.filter((item) => item.durum === 'calisiyor').length;
   const bitisBelirsiz = group.items.some(item => item.tahminAciklama && !item.tahminiBitis);
   const sonIsBitis = group.items.reduce((latest, item) => {
@@ -273,14 +263,10 @@ function MakineGrubuPanel({
     return new Date(end) > new Date(latest) ? end : latest;
   }, null as string | null);
 
-  const RowComp = viewMode === 'grid' ? GridRow : ListRow;
-
-  return (
-    <div className="rounded-lg border">
-      <div className="flex items-center gap-2 border-b bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-1">
+  return (<div className="flex flex-wrap items-center gap-2 border-b bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-1">
         <span className="font-mono text-sm font-bold text-foreground">{group.makineKod}</span>
         <span className="text-sm font-medium">{group.makineAd}</span>
-        <div className="ml-auto grid min-w-[var(--panel-appearance-min-w-99699e25e)] grid-cols-[40px_44px_100px_100px] items-center justify-between gap-3 text-xs max-sm:min-w-0 max-sm:grid-cols-2">
+        <div className="ml-auto grid grid-cols-2 items-center gap-3 text-xs sm:grid-cols-4">
           <div className="text-center">
             <div className="text-muted-foreground">İş</div>
             <div className="font-semibold tabular-nums">{group.items.length}</div>
@@ -302,7 +288,47 @@ function MakineGrubuPanel({
             )}
           </div>
         </div>
-      </div>
+      </div>);
+}
+
+function IsYukuPanosu({ groups }: { groups: MakineGrubu[] }) {
+  return <div role="region" aria-label="Makine panosu" tabIndex={0} className="flex max-w-full gap-3 overflow-x-auto pb-2">
+    {groups.map(group => <section key={group.makineId} aria-label={group.makineAd} className="w-[min(20rem,85vw)] shrink-0 rounded-lg border">
+      <MakineGrubuBasligi group={group} />
+      <ol className="space-y-2 p-2">
+        {!group.items.length && <li className="p-3 text-center text-sm text-muted-foreground">Kuyruk boş</li>}
+        {group.items.map(item => <li key={item.kuyrukId} className="space-y-2 rounded-md border bg-card p-2">
+          <Link href={`/admin/uretim-emirleri/${item.uretimEmriId}`} className="block break-words text-sm font-semibold hover:underline">
+            {item.mamulAd ?? item.urunAd ?? item.emirNo}
+          </Link>
+          <p className="break-words text-xs text-muted-foreground">{[item.emirNo, item.operasyonAdi, item.taraf].filter(Boolean).join(' · ')}</p>
+          <div className="flex flex-wrap gap-1">
+            <Badge variant="outline">{IS_YUKU_DURUM_LABELS[item.durum] || (item.durum === 'calisiyor' ? 'Çalışıyor' : item.durum === 'duraklatildi' ? 'Duraklatıldı' : 'Bekliyor')}</Badge>
+            {item.montaj && <Badge variant="secondary">Montaj</Badge>}
+          </div>
+          <QuantitySummary item={item} />
+          <ForecastEnd value={item.tahminiBitis} />
+        </li>)}
+      </ol>
+    </section>)}
+  </div>;
+}
+
+function MakineGrubuPanel({
+  group,
+  isBusy,
+  viewMode,
+}: {
+  group: MakineGrubu;
+  isBusy: boolean;
+  viewMode: ViewMode;
+}) {
+  const { setNodeRef, isOver } = useDroppable({ id: `container:${group.makineId}` });
+  const RowComp = viewMode === 'grid' ? GridRow : ListRow;
+
+  return (
+    <div className="rounded-lg border">
+      <MakineGrubuBasligi group={group} />
       <div
         ref={setNodeRef}
         className={`p-1.5 transition ${viewMode === 'grid' ? 'space-y-1.5' : 'space-y-0.5'} ${isOver ? 'bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)]' : ''}`}
@@ -323,7 +349,7 @@ function MakineGrubuPanel({
 
 // ─── Main ────────────────────────────────────────────────────
 
-export default function IsYukleriClient() {
+export default function IsYukleriClient({ board = false }: { board?: boolean }) {
   const { t } = useLocaleContext();
   const [makineId, setMakineId] = useState('hepsi');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
@@ -512,7 +538,7 @@ export default function IsYukleriClient() {
           <span className="text-[color:var(--panel-success-ink)]">{summary.activeJobs} aktif</span>
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
           <Select value={makineId} onValueChange={setMakineId}>
             <SelectTrigger className="h-8 w-48 text-xs">
               <SelectValue />
@@ -534,7 +560,7 @@ export default function IsYukleriClient() {
             {showCompleted ? 'Tümü' : 'Tamamlananları Göster'}
           </Button>
 
-          <div className="flex rounded-md border">
+          {!board && <div className="flex rounded-md border">
             <Button
               variant={viewMode === 'list' ? 'secondary' : 'ghost'}
               size="icon"
@@ -551,7 +577,7 @@ export default function IsYukleriClient() {
             >
               <LayoutGrid className="size-3.5" />
             </Button>
-          </div>
+          </div>}
 
           <Button variant="outline" size="icon" className="size-8" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCcw className={isFetching ? 'size-3.5 animate-spin' : 'size-3.5'} />
@@ -570,7 +596,7 @@ export default function IsYukleriClient() {
         <div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground text-sm">
           {t('admin.erp.isYukler.notFound')}
         </div>
-      ) : (
+      ) : board ? <IsYukuPanosu groups={localGroups} /> : (
         <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={handleDragEnd}>
           <div className="space-y-3">
             {localGroups.map((group) => (

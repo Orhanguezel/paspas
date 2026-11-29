@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, desc, eq, like, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, ne, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import { db, pool } from '@/db/client';
@@ -18,9 +18,15 @@ function buildWhere(query: ListQuery): SQL | undefined {
   const conditions: SQL[] = [];
 
   if (query.q) {
-    const pattern = `%${query.q}%`;
+    const pattern = `%${query.q.replace(/[!%_]/g, '!$&')}%`;
+    const namePattern = pattern.replace(/[Iİı]/g, 'i');
+    const foldedName = sql`LOWER(REPLACE(REPLACE(${musteriler.ad}, 'İ', 'i'), 'ı', 'i') COLLATE utf8mb4_unicode_ci)`;
+    const compactCode = /^[\d\s]+$/.test(query.q) ? query.q.replace(/\s/g, '') : '';
+    const codeMatch = compactCode
+      ? sql`OR REPLACE(${musteriler.kod}, ' ', '') LIKE ${`%${compactCode}%`}`
+      : sql``;
     conditions.push(
-      sql`(${musteriler.ad} LIKE ${pattern} OR ${musteriler.kod} LIKE ${pattern} OR ${musteriler.ilgili_kisi} LIKE ${pattern} OR ${musteriler.email} LIKE ${pattern} OR ${musteriler.telefon} LIKE ${pattern} OR ${musteriler.website_url} LIKE ${pattern} OR ${musteriler.bayi_segment} LIKE ${pattern} OR EXISTS (SELECT 1 FROM crm_source_links sl WHERE sl.customer_id=${musteriler.id} AND sl.source_ref LIKE ${pattern}) OR EXISTS (SELECT 1 FROM crm_source_items si WHERE si.customer_id=${musteriler.id} AND si.kind='company' AND si.label LIKE ${pattern}))`,
+      sql`(${musteriler.ad} LIKE ${pattern} ESCAPE '!' OR ${foldedName} LIKE ${namePattern} ESCAPE '!' OR ${musteriler.kod} LIKE ${pattern} ESCAPE '!' ${codeMatch} OR ${musteriler.ilgili_kisi} LIKE ${pattern} ESCAPE '!' OR ${musteriler.email} LIKE ${pattern} ESCAPE '!' OR ${musteriler.telefon} LIKE ${pattern} ESCAPE '!' OR ${musteriler.website_url} LIKE ${pattern} ESCAPE '!' OR ${musteriler.bayi_segment} LIKE ${pattern} ESCAPE '!' OR EXISTS (SELECT 1 FROM crm_source_links sl WHERE sl.customer_id=${musteriler.id} AND sl.source_ref LIKE ${pattern} ESCAPE '!') OR EXISTS (SELECT 1 FROM crm_source_items si WHERE si.customer_id=${musteriler.id} AND si.kind='company' AND si.label LIKE ${pattern} ESCAPE '!'))`,
     );
   }
   if (query.tur) {
@@ -47,17 +53,13 @@ function buildWhere(query: ListQuery): SQL | undefined {
   return and(...conditions);
 }
 
-async function generateMusteriKod(tur: 'musteri' | 'tedarikci'): Promise<string> {
+async function generateMusteriKod(tur: 'musteri' | 'tedarikci', reader: Pick<typeof db, 'select'> = db): Promise<string> {
   const prefix = tur === 'tedarikci' ? 'TED' : 'MUS';
-  // Son kodu bul ve +1 yap (silinen kayıtları da hesaba kat)
-  const [lastRow] = await db
-    .select({ kod: musteriler.kod })
+  const [row] = await reader
+    .select({ last: sql<string | null>`MAX(CAST(SUBSTRING(${musteriler.kod}, 5) AS DECIMAL(28,0)))` })
     .from(musteriler)
-    .where(like(musteriler.kod, `${prefix}-%`))
-    .orderBy(desc(musteriler.kod))
-    .limit(1);
-  const lastNum = lastRow?.kod ? Number.parseInt(lastRow.kod.replace(`${prefix}-`, ''), 10) : 0;
-  const next = (Number.isNaN(lastNum) ? 0 : lastNum) + 1;
+    .where(sql`${musteriler.kod} REGEXP ${`^${prefix}-[0-9]+$`}`);
+  const next = BigInt(row?.last ?? 0) + 1n;
   return `${prefix}-${String(next).padStart(3, '0')}`;
 }
 
@@ -65,8 +67,7 @@ export async function repoGetNextKod(tur: 'musteri' | 'tedarikci'): Promise<stri
   return generateMusteriKod(tur);
 }
 
-async function mapCreateInput(data: CreateBody): Promise<typeof musteriler.$inferInsert> {
-  const kod = data.kod?.trim() || await generateMusteriKod(data.tur);
+function mapCreateInput(data: CreateBody, kod: string): typeof musteriler.$inferInsert {
   return {
     id: randomUUID(),
     tur: data.tur,
@@ -209,17 +210,15 @@ export async function repoGetById(id: string): Promise<MusteriRow | null> {
 }
 
 export async function repoCreate(data: CreateBody): Promise<MusteriRow> {
-  const customerId=await db.transaction(async tx=>{
+  return db.transaction(async tx => {
     await tx.execute(sql`SELECT id FROM crm_import_lock WHERE id=1 FOR UPDATE`);
-    const payload=await mapCreateInput(data);
+    const kod = data.kod?.trim() || await generateMusteriKod(data.tur, tx);
+    const payload = mapCreateInput(data, kod);
     await tx.insert(musteriler).values(payload);
-    return payload.id;
+    const [row] = await tx.select().from(musteriler).where(eq(musteriler.id, payload.id)).limit(1);
+    if (!row) throw new Error('insert_failed');
+    return row;
   });
-  const row = await repoGetById(customerId);
-  if (!row) {
-    throw new Error('insert_failed');
-  }
-  return row;
 }
 
 export async function repoUpdate(id: string, patch: PatchBody): Promise<MusteriRow | null> {

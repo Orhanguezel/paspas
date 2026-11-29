@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { BoardPreferenceControls, type BoardControls } from './board-preference-controls';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { type CrmPipeline, useCrmAddStageMutation, useCrmRenameStageMutation, useCrmApplyStageLifecycleMutation, useCrmStageLifecyclePreviewQuery } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 
-export default function StageSettings({ pipeline }: { pipeline: CrmPipeline }) {
+export default function StageSettings({ pipeline, canManage, board }: { pipeline: CrmPipeline; canManage: boolean; board: BoardControls }) {
   const [selection, setSelection] = useState<{ id: string; name: string }>({ id: '', name: '' });
   const [addStage, adding] = useCrmAddStageMutation();
   const [renameStage, renaming] = useCrmRenameStageMutation();
@@ -60,7 +61,7 @@ export default function StageSettings({ pipeline }: { pipeline: CrmPipeline }) {
       <DialogTrigger asChild><Button variant="outline" className="min-h-11">Aşamaları düzenle</Button></DialogTrigger>
       <DialogContent className="max-h-[85dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>Aşamaları düzenle</DialogTitle><DialogDescription>{pipeline.name}</DialogDescription></DialogHeader>
-        <form onSubmit={save} className="space-y-3">
+        {canManage && <><form onSubmit={save} className="space-y-3">
           <label className="block space-y-1 text-sm font-medium">
             İşlem
             <select aria-label="İşlem" value={selection.id} className="block min-h-11 w-full rounded-md border bg-background px-3"
@@ -103,6 +104,8 @@ export default function StageSettings({ pipeline }: { pipeline: CrmPipeline }) {
             </Button>
           </>}
         </div>}
+        </>}
+        <BoardPreferenceControls {...board} />
       </DialogContent>
     </Dialog>
   );
