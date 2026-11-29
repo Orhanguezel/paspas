@@ -40,7 +40,8 @@ export default function FirsatPage() {
   const [showHidden, setShowHidden] = useState(false);
   const { user: { id: userId } } = useAdminMenuIdentity();
   const boardPreference = useGetCrmBoardPreferenceQuery(userId, { skip: !userId });
-  const [saveBoardPreference, savingBoard] = useSaveCrmBoardPreferenceMutation();
+  const [saveBoardPreference] = useSaveCrmBoardPreferenceMutation();
+  const [savingBoard, setSavingBoard] = useState(false);
   const writingBoard = useRef(false);
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(() => /^[0-9a-f-]{36}$/i.test(params.get('firsat') ?? '') ? params.get('firsat') : null);
@@ -75,10 +76,11 @@ export default function FirsatPage() {
     (!overdueOnly || Boolean(item.next_action_date && new Date(item.next_action_date) < new Date()))
   ), [data, query, overdueOnly, activeStageFilter]);
 
-  const boardDisabled = !boardPreference.isSuccess || savingBoard.isLoading;
+  const boardDisabled = !boardPreference.isSuccess || savingBoard;
   async function saveBoard(value: CrmBoardPreference) {
     if (boardDisabled || writingBoard.current) return;
     writingBoard.current = true;
+    setSavingBoard(true);
     try {
       await saveBoardPreference(value).unwrap();
       await boardPreference.refetch().unwrap();
@@ -86,6 +88,7 @@ export default function FirsatPage() {
       toast.error('Pano tercihi kaydedilemedi.');
     } finally {
       writingBoard.current = false;
+      setSavingBoard(false);
     }
   }
 
@@ -157,7 +160,7 @@ export default function FirsatPage() {
       <div className="flex flex-wrap gap-2">
         {pipeline && <StageSettings pipeline={pipeline} canManage={Boolean(stagePermission?.allowed)} board={{
           stages: orderedStages, hidden: preference.hidden, disabled: boardDisabled,
-          status: boardPreference.isError ? 'Pano tercihi okunamadı. Sayfayı yenileyin.' : savingBoard.isLoading ? 'Kaydediliyor…' : undefined,
+          status: boardPreference.isError ? 'Pano tercihi okunamadı. Sayfayı yenileyin.' : savingBoard ? 'Kaydediliyor…' : undefined,
           onVisibility: id => void saveBoard({ ...preference, hidden: preference.hidden.includes(id)
             ? preference.hidden.filter(item => item !== id) : [...preference.hidden, id] }),
           onReorder: reorderStage,

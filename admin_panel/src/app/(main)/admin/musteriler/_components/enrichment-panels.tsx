@@ -178,6 +178,10 @@ export function ImportPanel({ onPreview }: { onPreview: (j: Job) => void }) {
       setMapping(j.result?.mapping ?? {});
       setHeaders(j.result?.headers ?? []);
       setSheets(j.input.sheets ?? []);
+      if (!j.result?.mapping?.name) {
+        setError("Firma adı sütununu seçin ve önizlemeyi yenileyin.");
+        return;
+      }
       if (j.result?.rows?.some((r) => r.action === "invalid"))
         toast.message("Hatalı satırları veya sütun eşlemesini kontrol edin.");
       onPreview(j);
@@ -189,7 +193,7 @@ export function ImportPanel({ onPreview }: { onPreview: (j: Job) => void }) {
     <section className="erp-panel erp-stack">
       <h2>Excel/CSV'den aday ekle</h2>
       <p className="erp-muted">
-        XLSX, XLS veya CSV · en fazla 5 MB / 1000 satır. Yeni firmalar aday
+        XLSX, XLS veya CSV · en fazla 5 MB, 1000 veri satırı ve 250 dolu sütun. Yeni firmalar aday
         açılır; mevcut firma ve kişiler korunur.
       </p>
       <FieldGroup className="erp-stack">
@@ -214,7 +218,12 @@ export function ImportPanel({ onPreview }: { onPreview: (j: Job) => void }) {
             <select
               id="import-sheet"
               value={sheet}
-              onChange={(e) => setSheet(e.target.value)}
+              onChange={(e) => {
+                setSheet(e.target.value);
+                setHeaders([]);
+                setMapping({});
+                setError("");
+              }}
             >
               <option value="">İlk sayfa</option>
               {sheets.map((s) => (
@@ -237,7 +246,7 @@ export function ImportPanel({ onPreview }: { onPreview: (j: Job) => void }) {
                       setMapping((v) => ({ ...v, [key]: e.target.value }))
                     }
                   >
-                    <option value="">Aktarma</option>
+                    <option value="">Bu alanı aktarma</option>
                     {headers.filter(Boolean).map((h) => (
                       <option key={h}>{h}</option>
                     ))}
@@ -247,9 +256,9 @@ export function ImportPanel({ onPreview }: { onPreview: (j: Job) => void }) {
             </div>
           </FieldSet>
         )}
-        {error && <p role="alert">{error}</p>}
+        {(error || (headers.length > 0 && !mapping.name)) && <p role="alert">{error || "Firma adı sütununu seçin."}</p>}
         <div className="erp-row">
-          <Button disabled={!file || state.isLoading} onClick={send}>
+          <Button disabled={!file || state.isLoading || (headers.length > 0 && !mapping.name)} onClick={send}>
             Dosyayı önizle
           </Button>
           <Button variant="outline" asChild>
@@ -269,12 +278,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
           i.proposals.filter((p) => p.selectedByDefault).map((p) => p.id),
         ) ?? [],
     ),
-    [rows, setRows] = useState<number[]>(
-      () =>
-        job.result?.rows
-          ?.filter((r) => !["invalid", "conflict"].includes(r.action))
-          .map((r) => r.row) ?? [],
-    ),
+    [rows, setRows] = useState<number[]>([]),
     [overwrite, setOverwrite] = useState(false),
     [confirm, setConfirm] = useState(false),
     [error, setError] = useState("");

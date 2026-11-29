@@ -13,6 +13,7 @@ import { companies, snapshot, createJob } from "./repository";
 import type { ImportRow, JobResult } from "./types";
 export const MAX_FILE = 5 * 1024 * 1024,
   MAX_ROWS = 1000;
+const MAX_DATA_COLUMNS = 250;
 export const IMPORT_COLUMNS = {
   name: "Firma adı",
   country: "Ülke",
@@ -30,6 +31,8 @@ const headerAliases: Record<keyof typeof IMPORT_COLUMNS, string[]> = {
   name: [
     "firma",
     "firma adı",
+    "mağaza adı",
+    "şirket adı",
     "company",
     "company name",
     "name",
@@ -102,15 +105,26 @@ export function readImport(
   );
   if (range.e.r > MAX_ROWS)
     throw Error("Bir aktarım en fazla 1000 veri satırı içerebilir.");
-  if (range.e.c > 49) throw Error("En fazla 50 sütun destekleniyor.");
-  const grid = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-    header: 1,
-    raw: false,
-    defval: "",
-    blankrows: true,
-  });
-  const headers = (grid[0] ?? []).map(textValue);
-  if (!headers.length || headers.some((h, i) => h && headers.indexOf(h) !== i))
+  const populatedColumns = new Set<number>();
+  const data = new Map<number, Map<number, string>>();
+  const formulaRows = new Set<number>();
+  for (const [address, cell] of Object.entries(sheet)) {
+    if (!/^[A-Z]+[1-9][0-9]*$/.test(address)) continue;
+    const { r: row, c: column } = XLSX.utils.decode_cell(address);
+    const value = textValue(XLSX.utils.format_cell(cell));
+    if (!value && !cell.f) continue;
+    populatedColumns.add(column);
+    if (cell.f) formulaRows.add(row);
+    const cells = data.get(row) ?? new Map<number, string>();
+    cells.set(column, value);
+    data.set(row, cells);
+  }
+  if (populatedColumns.size > MAX_DATA_COLUMNS) {
+    throw Error(`${name} sayfasında ${populatedColumns.size} dolu sütun var. Önizleme sınırı ${MAX_DATA_COLUMNS} dolu sütun. İşlenecek sütunları ayrı bir sayfaya kopyalayın.`);
+  }
+  const columns = [...populatedColumns].sort((a, b) => a - b);
+  const headers = columns.map(column => data.get(range.s.r)?.get(column) ?? "");
+  if (!headers.some(Boolean) || headers.some((h, i) => h && headers.indexOf(h) !== i))
     throw Error("Başlık satırı boş veya aynı adlı sütunlar var.");
   const mapping = Object.fromEntries(
     Object.entries(IMPORT_COLUMNS).map(([key]) => [
@@ -131,19 +145,16 @@ export function readImport(
   )
     throw Error("Eşlenen sütun dosyada yok.");
   const rows: ImportRow[] = [];
-  for (let i = 1; i < grid.length; i++) {
-    if (!grid[i]?.some((v) => textValue(v))) continue;
+  const mappedColumns = Object.entries(mapping).map(([key, header]) =>
+    [key, header ? columns[headers.indexOf(header)] : undefined] as const);
+  for (const [i, cells] of [...data].sort(([a], [b]) => a - b)) {
+    if (i === range.s.r) continue;
     const values = Object.fromEntries(
-      Object.entries(mapping).map(([key, header]) => [
-        key,
-        header ? textValue(grid[i][headers.indexOf(header)]) : "",
-      ]),
+      mappedColumns.map(([key, column]) => [key, column === undefined ? "" : cells.get(column) ?? ""]),
     );
     const errors: string[] = [],
       warnings: string[] = [];
-    for (let col = 0; col < headers.length; col++)
-      if (sheet[XLSX.utils.encode_cell({ r: i, c: col })]?.f)
-        errors.push("Formüllü hücreyi sabit değerle değiştirin.");
+    if (formulaRows.has(i)) errors.push("Formüllü hücreyi sabit değerle değiştirin.");
     if (!values.name || values.name.length > 255 || values.name.startsWith("="))
       errors.push("Firma adı 1–255 karakter olmalı.");
     if (values.email && !emailValue(values.email))

@@ -38,6 +38,24 @@ describe("CRM source and spreadsheet boundaries", () => {
     expect(r.rows[0].values.phone).toBe("+49 001234567");
     expect(r.rows[0].errors).toEqual([]);
   });
+  it("reads wide and sparse books without counting formatted blank columns", () => {
+    const wideHeader = ["Mağaza adı", ...Array.from({ length: 59 }, (_, i) => `Ek alan ${i + 1}`), "Ülke"];
+    const wideRow = ["Örnek Mağaza", ...Array<string>(59).fill(""), "Romanya"];
+    const wide = readImport(book([wideHeader, wideRow]), "genis.xlsx");
+    expect(wide.headers).toHaveLength(61);
+    expect(wide.mapping.name).toBe("Mağaza adı");
+    expect(wide.rows[0].values.name).toBe("Örnek Mağaza");
+    expect(wide.rows[0].values.country).toBe("Romanya");
+
+    const wb = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet([["Mağaza adı"], ["Örnek Mağaza"]]);
+    sheet["!ref"] = "A1:XFD2";
+    sheet.XFD1 = { t: "z", z: "0.00" };
+    XLSX.utils.book_append_sheet(wb, sheet, "Firmalar");
+    const sparse = readImport(XLSX.write(wb, { type: "buffer", bookType: "xlsx" }), "seyrek.xlsx");
+    expect(sparse.headers).toEqual(["Mağaza adı"]);
+    expect(sparse.rows).toHaveLength(1);
+  });
   it("returns headers and invalid rows when name mapping is missing, allowing correction", () => {
     const r = readImport(book([["Mystery"], ["One"]]), "test.xlsx");
     expect(r.headers).toEqual(["Mystery"]);
