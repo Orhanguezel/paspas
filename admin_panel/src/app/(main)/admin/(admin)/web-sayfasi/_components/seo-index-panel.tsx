@@ -83,7 +83,7 @@ export function SeoIndexPanel({ request }: Props) {
     setRefreshing(true);
     setError('');
     try {
-      const result = await request(`${endpoint}/refresh`, { method: 'POST' });
+      const result = await request(`${endpoint}/refresh`, { method: 'POST', body: '{}' });
       if (!result.ok) throw new Error();
       setData(previous => previous && { ...previous, running: true, refreshError: undefined });
       setReload(value => value + 1);
