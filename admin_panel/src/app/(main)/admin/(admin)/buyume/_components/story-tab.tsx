@@ -53,7 +53,10 @@ export function StoryTab({ journal, measurements, onEdit, t, tc, canEdit, canDel
                     {canDelete ? <Button variant="ghost" size="sm" aria-label={tc('delete')} onClick={() => del(item.entry.id)}><Trash2 /></Button> : null}
                   </div>
                 </div>
-                {item.entry.body ? <p className="mt-1.5 whitespace-pre-wrap text-sm text-muted-foreground">{item.entry.body}</p> : null}
+                {item.entry.body ? <p className="mt-1.5 whitespace-pre-wrap break-words text-sm text-muted-foreground">{item.entry.body}</p> : null}
+                {item.entry.author?.trim() && (
+                  <p className="mt-2 break-words text-xs text-muted-foreground">{t('story.recordedBy', { name: item.entry.author })}</p>
+                )}
               </article>
             ))}
         </li>

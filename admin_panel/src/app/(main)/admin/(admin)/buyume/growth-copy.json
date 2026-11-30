@@ -44,6 +44,7 @@
     "codex": "Codex"
   },
   "story": {
+    "recordedBy": "Kaydı ekleyen: {name}",
     "empty": "Henüz kayıt yok.",
     "measurement": "Ölçüm",
     "metrics": "{clicks} tık · {impressions} gösterim (7 gün) · dizinde {indexed} · hedef {priority}",
@@ -96,7 +97,7 @@
   },
   "form": {
     "noteTitle": "Günlük kaydı",
-    "noteHint": "Yaptığın işi, gözlemi ya da kararı tarihiyle yaz. Hikâye bu kayıtlardan oluşur.",
+    "noteHint": "Paneli geliştiren işi ve sonucunu tarihiyle yaz. Çalışmayı başka biri yaptıysa adını ayrıntıya ekle.",
     "taskTitle": "Görev",
     "taskHint": "Hangi gün yapılacak ve kim yapacak. Kapatırken yazılan not günlüğe düşer.",
     "date": "Tarih",
