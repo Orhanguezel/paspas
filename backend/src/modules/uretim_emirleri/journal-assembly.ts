@@ -1,3 +1,4 @@
+import { hasExplicitAssemblyClosure } from './closure';
 import { randomUUID } from 'node:crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
@@ -17,7 +18,8 @@ const round=(v:number)=>Math.round(v*10000)/10000;
 export async function syncRecordedAssembly(id:string,actor:string|null=null,transaction?:Tx):Promise<{basarili:boolean;urunId:string;uretilenMiktar:number;bekleyenMiktar:number;hareketIds:string[]}|null>{
  const work=async(tx:Tx)=>{
   const [order]=await tx.select().from(uretimEmirleri).where(eq(uretimEmirleri.id,id)).for('update');
-  if(!order||order.stok_hedef_urun_id)return null;
+  if(!order||order.stok_hedef_urun_id||order.durum==='iptal')return null;
+  if(order.durum==='tamamlandi'&&await hasExplicitAssemblyClosure(id,tx))return null;
   const [source]=await tx.select().from(urunler).where(eq(urunler.id,order.urun_id));
   if(!source||!['operasyonel_ym','yarimamul'].includes(source.kategori))return null;
   const operations=await tx.select().from(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.uretim_emri_id,id));

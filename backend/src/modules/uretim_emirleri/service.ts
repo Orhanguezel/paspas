@@ -1,3 +1,4 @@
+import { hasExplicitAssemblyClosure } from './closure';
 import { syncRecordedAssembly } from './journal-assembly';
 import { randomUUID } from 'node:crypto';
 
@@ -291,11 +292,16 @@ export async function tryMontajForUretimEmri(
   operatorUserId?: string | null,
   transaction?: Parameters<Parameters<typeof db.transaction>[0]>[0],
 ): Promise<MontajSonuc | null> {
-  const recorded = await syncRecordedAssembly(uretimEmriId, operatorUserId ?? null, transaction);
+  if (!transaction) {
+    return db.transaction((tx) => tryMontajForUretimEmri(uretimEmriId, operatorUserId, tx));
+  }
+  const conn = transaction;
+  const [emirRow] = await conn.select().from(uretimEmirleri).where(eq(uretimEmirleri.id, uretimEmriId)).for('update');
+  if (!emirRow || emirRow.durum === 'iptal' ||
+    (emirRow.durum === 'tamamlandi' && await hasExplicitAssemblyClosure(uretimEmriId, conn))) return null;
+
+  const recorded = await syncRecordedAssembly(uretimEmriId, operatorUserId ?? null, conn);
   if (recorded) return recorded.basarili ? {...recorded,basarili:true} : {basarili:false,urunId:recorded.urunId,uretilenMiktar:recorded.uretilenMiktar,eksikYariMamuller:[]};
-  const conn = transaction ?? db;
-  const emirRow = (await conn.select().from(uretimEmirleri).where(eq(uretimEmirleri.id, uretimEmriId)).limit(1))[0];
-  if (!emirRow) return null;
   // Bu emir doğrudan bitmiş mamul stoğuna yazılıyor; ikinci montaj aynı ürünü
   // tekrar stoğa alıp ara ürünü haksız yere tüketirdi.
   if (emirRow.stok_hedef_urun_id === emirRow.mamul_urun_id) return null;
@@ -438,8 +444,7 @@ export async function tryMontajForUretimEmri(
 
     await tx.update(uretimEmirleri).set({ durum: yeniDurum }).where(eq(uretimEmirleri.id, uretimEmriId));
   };
-  if (transaction) await write(transaction);
-  else await db.transaction(write);
+  await write(conn);
 
   return { basarili: true, urunId: asilUrunId, uretilenMiktar: montajMiktar };
 }

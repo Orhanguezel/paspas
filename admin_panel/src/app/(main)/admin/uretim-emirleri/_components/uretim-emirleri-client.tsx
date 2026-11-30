@@ -547,7 +547,7 @@ function MamulDetay({ emirId, planla }: { emirId: string; planla: boolean }) {
       const ilkPlan = panelTarih(op.planlananBitis, false);
       const baslangic = panelTarih(op.gercekBaslangic ?? null, true);
       const bitis = panelTarih(op.gercekBitis, true);
-      const birim = op.montaj ? "Takım" : "Adet";
+      const birim = emir.montajMiktarlari ? "Yarı mamul adedi" : op.montaj ? "Takım" : "Adet";
       const kalan = Math.max(0, op.planlananMiktar - op.uretilenMiktar);
       const yuzde = op.planlananMiktar > 0 ? Math.round(op.uretilenMiktar * 100 / op.planlananMiktar) : 0;
       return <TableRow key={`${emir.id}-${op.operasyonAdi}-${index}`} className="bg-muted/60 text-xs">
@@ -857,7 +857,14 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
     const uretilenVar = uretilen.miktar !== null;
     // Montaj üretimi takım cinsinden gelir; aynı birimdeki sipariş hedefiyle karşılaştır.
     // Operasyonun parça hedefiyle bölmek yüzdeyi yarıya düşürür (UE-2026-0190).
-    const ilerlemeHedefi = uretilen.birim === "Takım" && siparisPlanlananMiktar > 0
+    const yariMamulEmirleri = emirler.filter((emir) => emir.montajMiktarlari);
+    const receteTakimHedefi = Math.max(0, ...yariMamulEmirleri.map((emir) => {
+      const oran = emir.montajMiktarlari?.parcaPerTakim ?? 0;
+      return oran > 0 ? Math.ceil(emir.planlananMiktar / oran) : 0;
+    }));
+    const ilerlemeHedefi = yariMamulEmirleri.length
+      ? siparisPlanlananMiktar || receteTakimHedefi
+      : uretilen.birim === "Takım" && siparisPlanlananMiktar > 0
       ? siparisPlanlananMiktar
       : planlananMiktar;
     const yuzde = ilerlemeHedefi > 0 ? Math.min(100, Math.round((uretilenMiktar / ilerlemeHedefi) * 100)) : 0;
@@ -889,6 +896,7 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
       asimetrik,
       uretilenMiktar,
       uretilenBirim: uretilen.birim,
+      yariMamulEmirleri,
       uretilenVar,
       yuzde,
       makineAdlari,
@@ -1214,9 +1222,14 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
                           {/* Planlanan Miktar */}
                           <TableCell className="text-right">
                             <span className="font-bold text-sm text-foreground">
-                              {agg.ilerlemeHedefi.toLocaleString("tr-TR")}
+                              {agg.ilerlemeHedefi > 0 ? agg.ilerlemeHedefi.toLocaleString("tr-TR") : "—"}
                             </span>
                             <div className="text-xs font-medium text-muted-foreground">{agg.uretilenBirim}</div>
+                            {agg.yariMamulEmirleri.map((emir) => (
+                              <div key={emir.id} className="text-xs text-muted-foreground">
+                                {emir.planlananMiktar.toLocaleString("tr-TR")} yarı mamul adedi
+                              </div>
+                            ))}
                             {agg.asimetrik && (
                               <div className="font-medium text-[length:var(--panel-appearance-text-38cb6b4a2)] text-[color:var(--panel-warning-ink)]">Taraflar farklı planlı</div>
                             )}
@@ -1233,6 +1246,11 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
                             ) : (
                               <span className="text-muted-foreground text-xs">—</span>
                             )}
+                            {agg.yariMamulEmirleri.map((emir) => (
+                              <div key={emir.id} className="text-xs text-muted-foreground">
+                                {emir.uretilenMiktar.toLocaleString("tr-TR")} yarı mamul adedi
+                              </div>
+                            ))}
                           </TableCell>
 
                           {/* İlerleme — yalnız çubuk; makine kırılımı detay paneline taşındı (YN a2b9aa7a) */}

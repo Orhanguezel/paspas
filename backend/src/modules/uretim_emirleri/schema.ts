@@ -57,7 +57,10 @@ export type UretimEmriOperasyonOzetDto = {
   gercekBitis: string | null;
 };
 
+type MontajMiktarlari = { takim: number; parcaPerTakim: number };
+
 export type UretimEmriDto = {
+  montajMiktarlari: MontajMiktarlari | null;
   id: string;
   emirNo: string;
   partiNo: string | null;
@@ -108,6 +111,7 @@ type OperasyonOzetGirdi = Omit<UretimEmriOperasyonOzetDto, 'planlananBitis' | 'g
 };
 
 type UretimEmriDtoRow = UretimEmriRow & {
+  montajMiktarlari?: MontajMiktarlari | null;
   siparisKalemIds?: string[];
   operasyonlar?: OperasyonOzetGirdi[];
   siparisNo?: string | null;
@@ -141,6 +145,7 @@ export function rowToDto(row: UretimEmriDtoRow): UretimEmriDto {
   return {
     id: row.id,
     emirNo: row.emir_no,
+    montajMiktarlari: row.montajMiktarlari ?? null,
     partiNo: row.parti_no ?? null,
     // Repository Date donduruyor; DTO sozlesmesi ISO string.
     operasyonlar: (row.operasyonlar ?? []).map((operasyon) => ({

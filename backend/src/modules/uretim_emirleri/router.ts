@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 
-import { atamaGeriAl, checkHammadde, createUretimEmri, createUretimEmirleriFromSiparis, deleteUretimEmri, getHammaddeYeterlilik, getKalanYarimamuller, getNextEmirNo, getUretimEmri, getUretimEmriMamulGroup, getUretimKarsilastirma, listEmirOperasyonlari, listUretimEmirleri, listUretimEmriAdaylari, sifirlaKalanYarimamuller, updateMamulUretimEmri, updateOperasyonPlanlari, updateUretimEmri } from './controller';
+import { atamaGeriAl, checkHammadde, closeUretimEmri, createUretimEmri, createUretimEmirleriFromSiparis, deleteUretimEmri, getHammaddeYeterlilik, getKalanYarimamuller, getNextEmirNo, getUretimEmri, getUretimEmriMamulGroup, getUretimKarsilastirma, listEmirOperasyonlari, listUretimEmirleri, listUretimEmriAdaylari, sifirlaKalanYarimamuller, updateMamulUretimEmri, updateOperasyonPlanlari, updateUretimEmri } from './controller';
 
 export async function registerUretimEmirleri(app: FastifyInstance) {
   const BASE = '/uretim-emirleri';
@@ -24,6 +24,7 @@ export async function registerUretimEmirleri(app: FastifyInstance) {
   app.patch(`${BASE}/mamul`, { preHandler: guard }, updateMamulUretimEmri);
   app.post(`${BASE}/:id/atama-geri-al`, { preHandler: guard }, atamaGeriAl);
   app.patch(`${BASE}/:id/operasyon-planlari`, { preHandler: guard }, updateOperasyonPlanlari);
+  app.post(`${BASE}/:id/kapat`, { preHandler: guard }, closeUretimEmri);
   app.patch(`${BASE}/:id`, { preHandler: guard }, updateUretimEmri);
   app.delete(`${BASE}/:id`, { preHandler: guard }, deleteUretimEmri);
 }

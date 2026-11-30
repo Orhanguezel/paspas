@@ -1,5 +1,6 @@
 import type { FastifyReply, RouteHandler } from 'fastify';
 
+import { closeWaitingProduction } from './closure';
 import { rowToDto } from './schema';
 import { repoCreate, repoDelete, repoGetById, repoGetMamulGroup, repoGetHammaddeYeterlilik, repoGetNextEmirNo, repoGetOperasyonlar, repoGetUretimKarsilastirma, repoList, repoListAdaylar, repoUpdate } from './repository';
 import { checkHammaddeYeterlilik } from './hammadde_service';
@@ -436,6 +437,32 @@ export const sifirlaKalanYarimamuller: RouteHandler = async (req, reply) => {
     return reply.send(sonuc);
   } catch (error: unknown) {
     req.log.error({ error }, 'sifirla_kalan_yarimamuller_failed');
+    return sendInternalError(reply);
+  }
+};
+
+const closeBody = z.discriminatedUnion('mode', [
+  z.object({ mode: z.literal('dogrula') }),
+  z.object({ mode: z.literal('kalan_iptal'), reason: z.string().trim().min(1).max(1000) }),
+]);
+
+export const closeUretimEmri: RouteHandler = async (req, reply) => {
+  const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+  const body = closeBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    return reply.code(400).send({ error: { message: 'Geçerli bir kapatma işlemi ve iptal için gerekçe girin.' } });
+  }
+  const user = req.user as { sub?: string; id?: string } | undefined;
+  const actorId = user?.sub ?? user?.id;
+  if (!actorId) return reply.code(401).send();
+  try {
+    const { mode } = body.data;
+    const result = await closeWaitingProduction(params.data.id, mode, mode === 'kalan_iptal' ? body.data.reason : undefined, actorId);
+    return result.status === 200
+      ? reply.send({ message: result.message })
+      : reply.code(result.status).send({ error: { message: result.message } });
+  } catch (error) {
+    req.log.error({ error }, 'close_uretim_emri_failed');
     return sendInternalError(reply);
   }
 };
