@@ -57,6 +57,7 @@ import { registerGirisAyarlari, registerPublicLoginConfig } from '@/modules/giri
 import { registerSevkiyat } from '@/modules/sevkiyat/router';
 import { registerMalKabul } from '@/modules/mal_kabul/router';
 import { registerVardiyaAnalizi } from '@/modules/vardiya_analizi/router';
+import { registerGrowthAdmin } from '@/modules/growth';
 import { registerPageFeedbackAdmin } from '@/modules/page_feedback/router';
 import { registerPanelPages } from '@/modules/panel_pages';
 import { registerPanelTheme } from '@/modules/panel_theme/routes';
@@ -256,6 +257,7 @@ export async function createApp() {
     await api.register(registerSevkiyat,        { prefix: '/admin' });
     await api.register(registerMalKabul,        { prefix: '/admin' });
     await api.register(registerVardiyaAnalizi,  { prefix: '/admin' });
+    await api.register(registerGrowthAdmin, { prefix: '/admin' });
     await api.register(registerPageFeedbackAdmin, { prefix: '/admin' });
     await api.register(registerMenuPreferencesAdmin, { prefix: '/admin' });
     await api.register(registerPanelTheme, { prefix: '/admin' });

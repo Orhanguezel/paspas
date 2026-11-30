@@ -1,0 +1,122 @@
+{
+  "title": "Büyüme Günlüğü",
+  "summary": "Sıradaki hedef {date} · {days} gün kaldı",
+  "summaryDone": "Son hedef tarihi geçti ({date})",
+  "measure": "Şimdi ölç",
+  "measuring": "Ölçülüyor…",
+  "addNote": "Not ekle",
+  "addTask": "Görev ekle",
+  "tiles": {
+    "clicks": "Tıklama / gün",
+    "impressions": "Gösterim / gün",
+    "indexed": "Dizindeki URL",
+    "priority": "İndekslenebilir sayfa dizinde",
+    "tasks": "Açık görev",
+    "target": "hedef {value}",
+    "change": "önceki haftaya göre {pct}",
+    "overdue": "{count} geciken",
+    "noOverdue": "geciken yok",
+    "window": "GSC {start} – {end}"
+  },
+  "chart": {
+    "title": "Günlük gösterim ve tıklama",
+    "hint": "Kesinleşmemiş son {days} gün GSC çizgisine dahil edilmez. Google ziyaretçisi ayrı ölçümdür; bugünkü trafik eksiktir.",
+    "impressions": "Gösterim",
+    "clicks": "Tıklama",
+    "google": "Google kaynaklı ziyaretçi",
+    "partial": "eksik gün",
+    "empty": "Henüz ölçüm yok. \"Şimdi ölç\" ile ilk ölçümü alın."
+  },
+  "tabs": {
+    "story": "Hikâye",
+    "tasks": "Görevler",
+    "measurements": "Ölçümler",
+    "competitors": "Rakipler"
+  },
+  "kinds": {
+    "yapildi": "Yapıldı",
+    "gozlem": "Gözlem",
+    "karar": "Karar",
+    "olcum": "Ölçüm"
+  },
+  "owners": {
+    "ekip": "Ekip",
+    "codex": "Codex"
+  },
+  "story": {
+    "empty": "Henüz kayıt yok.",
+    "measurement": "Ölçüm",
+    "metrics": "{clicks} tık · {impressions} gösterim (7 gün) · dizinde {indexed} · hedef {priority}",
+    "editSummary": "Yorumu düzenle",
+    "addSummary": "Yorum yaz",
+    "summaryPlaceholder": "Bu ölçüm ne söylüyor? Ne değişti, neye karar verdik?",
+    "fromTask": "görevden",
+    "confirmDelete": "Bu kayıt silinsin mi?"
+  },
+  "tasks": {
+    "empty": "Açık görev yok.",
+    "overdue": "gecikti",
+    "today": "bugün",
+    "close": "Yapıldı",
+    "cancel": "İptal et",
+    "reopen": "Yeniden aç",
+    "closeTitle": "Ne yapıldı?",
+    "closeHint": "Bu not günlüğe bugünün tarihiyle \"Yapıldı\" olarak düşer.",
+    "closePlaceholder": "Kısa not: sonuç, bağlantı, sayı…",
+    "closeConfirm": "Kapat ve günlüğe yaz",
+    "closed": "Kapananlar",
+    "cancelled": "iptal",
+    "confirmDelete": "Görev silinsin mi? Kapanış notu günlükten de silinir."
+  },
+  "measurements": {
+    "empty": "Henüz ölçüm yok.",
+    "date": "Tarih",
+    "window": "GSC penceresi",
+    "clicks": "Tıklama",
+    "impressions": "Gösterim",
+    "position": "Ort. sıra",
+    "indexed": "Dizinde",
+    "priority": "Hedef URL",
+    "google": "Google ziyaretçi",
+    "source": "Kaynak",
+    "sources": {
+      "panel": "panel",
+      "betik": "otomatik",
+      "elle": "elle"
+    },
+    "detail": "Ölçüm ayrıntısı",
+    "priorityTable": "İndekslenebilir sayfalar (site haritası)",
+    "topPages": "En çok gösterim alan sayfalar",
+    "topQueries": "Sorgular (ölçümün kesinleşmiş GSC dönemi)",
+    "coverage": "Dizin durumu (gecelik tablo)",
+    "page": "Sayfa",
+    "state": "Durum",
+    "query": "Sorgu",
+    "noData": "Bu ölçümde ayrıntı verisi yok (elle girilmiş)."
+  },
+  "form": {
+    "noteTitle": "Günlük kaydı",
+    "noteHint": "Yaptığın işi, gözlemi ya da kararı tarihiyle yaz. Hikâye bu kayıtlardan oluşur.",
+    "taskTitle": "Görev",
+    "taskHint": "Hangi gün yapılacak ve kim yapacak. Kapatırken yazılan not günlüğe düşer.",
+    "date": "Tarih",
+    "dueDate": "Yapılacak gün",
+    "kind": "Tür",
+    "owner": "Sorumlu",
+    "title": "Başlık",
+    "body": "Ayrıntı",
+    "detail": "Ayrıntı",
+    "save": "Kaydet"
+  },
+  "toasts": {
+    "measured": "Ölçüm kaydedildi",
+    "saved": "Kaydedildi",
+    "deleted": "Silindi",
+    "closed": "Görev kapandı, günlüğe yazıldı"
+  },
+  "period": {
+    "aligned": "GSC özeti ve sorgular aynı tarih aralığındadır.",
+    "legacy": "Arşiv ölçümü",
+    "snapshot": "Dizin sayıları ölçüm anındaki URL Denetimi önbelleğidir; trafik artışı anlamına gelmez."
+  }
+}

@@ -140,6 +140,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
     key: "support",
     icon: LifeBuoy,
     items: [
+      { key: "buyume", url: "/admin/buyume", icon: BookOpen, roles: ["admin"] },
       { key: "yazilim_gorevleri", url: "/admin/yazilim-gorevleri", icon: ClipboardList, roles: ["admin"] },
     ],
   },
@@ -206,6 +207,7 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   panel_tema: "Tema Yönetimi",
   ozel_sayfalar: "Özel ERP Sayfaları",
   web_sayfasi: "Promats İçerik Yönetimi",
+  buyume: "Büyüme Günlüğü",
   yazilim_gorevleri: "Yazılımcı Notları",
   promats_mcp: "Promats Bağlantıları",
   teklif_talepleri: "Teklif Talepleri",
