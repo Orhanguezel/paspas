@@ -1,20 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import { GoogleAuth } from 'google-auth-library';
+import { inspectPromatsUrl, promatsGscConfigured } from '@/modules/promats-gsc/client';
 
 const origin = 'https://promats.com.tr';
 const settingPrefix = 'web.promats.gsc.article.';
-const property = () => process.env.PROMATS_GSC_PROPERTY?.trim();
-const credentialsPath = () => process.env.PROMATS_GSC_CREDENTIALS_FILE?.trim();
-
-type IndexStatus = {
-  verdict?: string;
-  coverageState?: string;
-  indexingState?: string;
-  lastCrawlTime?: string;
-  googleCanonical?: string;
-  userCanonical?: string;
-};
 type ArticleRow = { id: number; slug: string; language_id: number; status: number };
 
 function articleUrl(article: ArticleRow) {
@@ -25,7 +14,7 @@ export function registerArticleSearchConsole(app: FastifyInstance) {
   app.get('/web/promats/articles/search-console', async () => {
     const [checks] = await app.mysql.query<any[]>('SELECT `key`, value FROM site_settings WHERE `key` LIKE ?', [settingPrefix + '%']);
     return {
-      configured: Boolean(property() && credentialsPath()),
+      configured: promatsGscConfigured(),
       inspections: Object.fromEntries(checks.flatMap(row => {
         try { return [[row.key.slice(settingPrefix.length), JSON.parse(row.value)]]; }
         catch { return []; }
@@ -39,18 +28,10 @@ export function registerArticleSearchConsole(app: FastifyInstance) {
     const article = articles[0] as ArticleRow | undefined;
     if (!article || !article.slug) return reply.code(404).send({ error: { message: 'Blog adresi bulunamadı.' } });
     if (Number(article.status) !== 0) return reply.code(409).send({ error: { message: 'Search Console kontrolü yayımlanmış yazılar içindir.' } });
-    const siteUrl = property();
-    const keyFilename = credentialsPath();
-    if (!siteUrl || !keyFilename) return reply.code(503).send({ error: { message: 'Promats Search Console bağlantısı kurulmamış.' } });
+    if (!promatsGscConfigured()) return reply.code(503).send({ error: { message: 'Promats Search Console bağlantısı kurulmamış.' } });
     const inspectionUrl = articleUrl(article);
     try {
-      const auth = new GoogleAuth({ keyFilename, scopes: ['https://www.googleapis.com/auth/webmasters.readonly'] });
-      const client = await auth.getClient();
-      const provider = await client.request<{ inspectionResult?: { indexStatusResult?: IndexStatus } }>({
-        url: 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',
-        method: 'POST', timeout: 12000, data: { inspectionUrl, siteUrl, languageCode: 'tr-TR' },
-      });
-      const status = provider.data.inspectionResult?.indexStatusResult;
+      const status = await inspectPromatsUrl(inspectionUrl);
       if (!status?.verdict) return reply.code(502).send({ error: { message: 'Google indeks durumu döndürmedi.' } });
       const result = { ...status, checkedAt: new Date().toISOString(), inspectionUrl, slug: article.slug, languageId: article.language_id };
       await app.mysql.query(

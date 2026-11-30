@@ -1,44 +1,18 @@
-import { GoogleAuth } from 'google-auth-library';
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '@/db/client';
-import { publicOrigin, sitemapPaths } from './sitemap';
-
-const dayMs = 86_400_000;
-const property = () => process.env.PROMATS_GSC_PROPERTY?.trim();
-const keyFile = () => process.env.PROMATS_GSC_CREDENTIALS_FILE?.trim();
-const siteDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
-
-export function growthProviders() {
-  return {
-    searchConsole: Boolean(property() && keyFile()),
-    analytics: Boolean(/^\d+$/.test(process.env.PROMATS_GA4_PROPERTY_ID?.trim() ?? '') && process.env.PROMATS_GA4_CREDENTIALS_FILE?.trim()),
-  };
-}
-
-type SearchRow = { keys?: string[]; clicks: number; impressions: number; position: number };
-
-export async function measureGrowth() {
-  const site = property();
-  const keyFilename = keyFile();
-  if (!site || !keyFilename) throw new Error('growth_gsc_not_configured');
+import { promatsGscConfigured, queryPromatsSearchAnalytics, export async function measureGrowth() {
+  if (!promatsGscConfigured()) throw new Error('growth_gsc_not_configured');
   const origin = publicOrigin();
-  if (site !== 'sc-domain:promats.com.tr' && site !== origin + '/') throw new Error('growth_gsc_wrong_property');
 
-  const client = await new GoogleAuth({ keyFilename, scopes: ['https://www.googleapis.com/auth/webmasters.readonly'] }).getClient();
-  const url = 'https://www.googleapis.com/webmasters/v3/sites/' + encodeURIComponent(site) + '/searchAnalytics/query';
   const today = siteDay();
   const from = (days: number) => new Date(Date.parse(today) - days * dayMs).toISOString().slice(0, 10);
   const periodStart = from(9), periodEnd = from(3);
-  const query = async (startDate: string, endDate: string, dimension: string, rowLimit: number) => {
-    const response = await client.request<{ rows?: SearchRow[] }>({
-      url, method: 'POST', timeout: 15000, data: { startDate, endDate, dimensions: [dimension], dataState: 'final', rowLimit },
-    });
-    return response.data.rows ?? [];
-  };
-  const [days, pages, queries, paths, [inspections]] = await Promise.all([
-    query(from(28), periodEnd, 'date', 100),
-    query(periodStart, periodEnd, 'page', 5000),
-    query(periodStart, periodEnd, 'query', 100),
+  const [[days, pages, queries], paths, [inspections]] = await Promise.all([
+    queryPromatsSearchAnalytics([
+      { startDate: from(28), endDate: periodEnd, dimension: 'date', rowLimit: 100 },
+      { startDate: periodStart, endDate: periodEnd, dimension: 'page', rowLimit: 5000 },
+      { startDate: periodStart, endDate: periodEnd, dimension: 'query', rowLimit: 100 },
+    ]),
     sitemapPaths(origin),
     pool.query<RowDataPacket[]>("SELECT value FROM site_settings WHERE \`key\` LIKE 'web.promats.gsc.article.%'"),
   ]);

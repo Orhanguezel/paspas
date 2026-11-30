@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd /var/www/ekosistem-sosyal-medya/backend
+exec /usr/bin/timeout --kill-after=2s 25s /usr/local/bin/bun --env-file=.env /usr/local/libexec/promats-gsc-bridge.ts
