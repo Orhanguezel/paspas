@@ -291,18 +291,23 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
 
   const [inspections, setInspections] = useState<Record<string, ArticleInspection>>({});
   const [gscConfigured, setGscConfigured] = useState<boolean>();
+  const [inspectionLoadError, setInspectionLoadError] = useState(false);
   const [checking, setChecking] = useState<string>();
   useEffect(() => {
     if (tab !== 'articles') return;
     const controller = new AbortController();
+    setInspectionLoadError(false);
     void request('/admin/web/promats/articles/search-console', { signal: controller.signal })
       .then(async (response) => {
-        if (!response.ok || controller.signal.aborted) return;
+        if (!response.ok) throw new Error('inspection_list_unavailable');
         const data = await response.json() as { configured: boolean; inspections: Record<string, ArticleInspection> };
+        if (controller.signal.aborted) return;
         setGscConfigured(data.configured);
         setInspections(data.inspections);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!controller.signal.aborted) setInspectionLoadError(true);
+      });
     return () => controller.abort();
   }, [request, tab]);
 
@@ -326,30 +331,41 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
 
   function articleIndex(row: Row, full = false) {
     const id = String(row.id);
+    const published = Number(row.status) === 0;
     const entry = inspections[id];
     const result = entry && entry.slug === row.slug && entry.languageId === Number(row.language_id) ? entry : undefined;
-    const status = result?.verdict === 'PASS' ? 'Google’da indeksli'
-      : result ? result.coverageState || 'Google incelemesi sonuçlandı'
-      : gscConfigured === false ? 'Search Console bağlı değil' : 'İndeks durumu kontrol edilmedi';
+    const alternate = Boolean(result?.googleCanonical && result.googleCanonical !== result.inspectionUrl);
+    const indexed = result?.verdict === 'PASS' && !alternate;
+    const excluded = result?.verdict === 'NEUTRAL' || result?.verdict === 'FAIL';
+    const status = indexed ? 'Dizinde' : excluded ? 'Dizinde değil' : alternate ? 'Başka kanonik adres'
+      : result ? 'Google durumu belirsiz' : !published ? 'Yayında değil'
+      : inspectionLoadError ? 'Sonuç okunamadı' : gscConfigured === undefined ? 'Sonuç yükleniyor…' : 'Henüz denetlenmedi';
+    const checkedAt = result ? new Date(result.checkedAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }) : undefined;
     return (
-      <div className={full ? 'space-y-2 rounded-lg border p-3' : 'flex flex-wrap items-center gap-2'}>
+      <section aria-label="Google dizini" className={full ? 'space-y-2 rounded-lg border p-3' : 'min-w-0 space-y-1'}>
         {full && adminMediaUrl(mediaValue(row)) && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={adminMediaUrl(mediaValue(row))} alt="" className="max-h-44 w-full rounded-md object-contain" />
         )}
-        <Badge variant={result?.verdict === 'PASS' ? 'default' : 'outline'}>{status}</Badge>
-        <Button size="sm" variant="outline" type="button"
-          disabled={checking !== undefined || Number(row.status) !== 0}
-          onClick={() => void inspectArticle(row)}>
-          {checking === id ? 'Kontrol ediliyor…' : 'GSC’de kontrol et'}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-muted-foreground">Google dizini</span>
+          <Badge variant={indexed ? 'default' : excluded ? 'destructive' : 'outline'}>{status}</Badge>
+          {gscConfigured && published && (
+            <Button size="sm" variant="outline" type="button" disabled={checking !== undefined}
+              onClick={() => void inspectArticle(row)}>
+              {checking === id ? 'Kontrol ediliyor…' : result ? 'Yeniden kontrol et' : 'GSC’de kontrol et'}
+            </Button>
+          )}
+        </div>
+        {result?.coverageState && <div className="break-words text-xs text-muted-foreground">{result.coverageState}</div>}
+        {!full && checkedAt && <div className="text-xs text-muted-foreground">Son denetim {checkedAt}</div>}
         {full && result && <dl className="grid gap-2 break-all text-sm">
-          <div><dt className="text-muted-foreground">Son kontrol</dt><dd>{new Date(result.checkedAt).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}</dd></div>
+          <div><dt className="text-muted-foreground">Son denetim</dt><dd>{checkedAt}</dd></div>
           {result.lastCrawlTime && <div><dt className="text-muted-foreground">Google son tarama</dt><dd>{new Date(result.lastCrawlTime).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })}</dd></div>}
           {result.googleCanonical && <div><dt className="text-muted-foreground">Google’ın seçtiği adres</dt><dd>{result.googleCanonical}</dd></div>}
-          <div><dt className="text-muted-foreground">Kontrol edilen adres</dt><dd>{result.inspectionUrl}</dd></div>
+          <div><dt className="text-muted-foreground">Denetlenen adres</dt><dd>{result.inspectionUrl}</dd></div>
         </dl>}
-      </div>
+      </section>
     );
   }
 
@@ -803,6 +819,9 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
       ) : <Card className="overflow-hidden">
         <CardHeader className="border-b bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)]">
           <CardTitle className="text-base">{tabs.find((item) => item.key === tab)?.label}{currentList ? ` (${items.length})` : ''}</CardTitle>
+          {tab === 'articles' && gscConfigured === false && <p className="text-xs text-muted-foreground">
+            Son Google Search Console denetimleri gösteriliyor. Panelden yeni denetim için Search Console bağlantısı gerekiyor.
+          </p>}
         </CardHeader>
         <CardContent className="grid gap-3 p-4">
           {items.filter((row) => {
@@ -847,7 +866,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
                     {!['texts', 'menu', 'home-sections', 'page-content'].includes(tab) && (
                       <Badge variant={indexable ? 'outline' : 'destructive'} className={indexable ? 'border-[var(--state-success-border)] text-[color:var(--panel-success-ink)]' : ''}>
                         {indexable ? <Eye className="mr-1 size-3" /> : <EyeOff className="mr-1 size-3" />}
-                        {indexable ? 'İndekslenebilir' : 'İndekslenemez'}
+                        {tab === 'articles' ? (indexable ? 'SEO ön kontrolü uygun' : 'SEO ön kontrolü eksik') : (indexable ? 'İndekslenebilir' : 'İndekslenemez')}
                       </Badge>
                     )}
                   </div>
