@@ -623,7 +623,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
         activationMode="manual"
         className="hidden lg:block"
       >
-        <TabsList className="grid h-auto w-full grid-cols-5 gap-2 bg-transparent p-0 xl:grid-cols-10">
+        <TabsList className="grid h-auto w-full grid-cols-5 items-stretch gap-2 bg-transparent p-0 xl:grid-cols-10">
           {tabs.map((item) => {
             const Icon = item.icon;
             return (
