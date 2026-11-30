@@ -23,7 +23,18 @@ const query = z.object({
   const from = Date.parse(startDate), to = Date.parse(endDate);
   return from <= to && to - from <= 31 * day && from >= Date.now() - 100 * day && to <= Date.now();
 });
-const inspectionUrl = z.string().max(500).regex(/^https:\/\/promats\.com\.tr\/(tr|en)\/blog\/[a-z0-9-]+$/i);
+const inspectionUrl = z.string().max(1000).refine(value => {
+  try {
+    const url = new URL(value);
+    if (url.origin !== 'https://promats.com.tr' || url.href !== value || url.username || url.password || url.search || url.hash) return false;
+    const match = url.pathname.match(/^\/(?:tr|en)\/blog\/([^/]+)$/);
+    if (!match) return false;
+    const slug = decodeURIComponent(match[1]);
+    return slug !== '.' && slug !== '..' && !/[\\/\u0000-\u001f\u007f]/.test(slug);
+  } catch {
+    return false;
+  }
+});
 const request = z.discriminatedUnion('action', [
   z.object({ action: z.literal('inspect'), inspectionUrl }).strict(),
   z.object({ action: z.literal('analytics'), queries: z.array(query).min(1).max(3) }).strict(),

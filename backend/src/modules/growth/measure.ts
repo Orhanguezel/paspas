@@ -1,6 +1,19 @@
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '@/db/client';
-import { promatsGscConfigured, queryPromatsSearchAnalytics, export async function measureGrowth() {
+import { promatsGscConfigured, queryPromatsSearchAnalytics, type SearchRow } from '@/modules/promats-gsc/client';
+import { publicOrigin, sitemapPaths } from './sitemap';
+
+const dayMs = 86_400_000;
+const siteDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+
+export function growthProviders() {
+  return {
+    searchConsole: promatsGscConfigured(),
+    analytics: Boolean(/^\d+$/.test(process.env.PROMATS_GA4_PROPERTY_ID?.trim() ?? '') && process.env.PROMATS_GA4_CREDENTIALS_FILE?.trim()),
+  };
+}
+
+export async function measureGrowth() {
   if (!promatsGscConfigured()) throw new Error('growth_gsc_not_configured');
   const origin = publicOrigin();
 
