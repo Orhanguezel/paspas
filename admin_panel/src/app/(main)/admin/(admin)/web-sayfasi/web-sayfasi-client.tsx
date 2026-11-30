@@ -635,7 +635,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
                 <span className="flex size-9 items-center justify-center rounded-lg shadow-sm">
                   <Icon className="size-5" />
                 </span>
-                <span className="text-center text-xs font-semibold leading-tight">{item.label}</span>
+                <span className="w-full whitespace-normal text-center text-xs font-semibold leading-tight [overflow-wrap:anywhere]">{item.label}</span>
               </TabsTrigger>
             );
           })}
