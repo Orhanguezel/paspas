@@ -28,7 +28,7 @@ export default function CompanyCardHeader({
 }: CompanyCardHeaderProps) {
   return (
     <header data-slot="company-card-header" className={cn(
-      'flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-3 rounded-xl border border-primary/20 bg-linear-to-br from-primary/8 via-card to-card p-3 text-card-foreground sm:p-4',
+      'flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-3 rounded-xl border border-primary/20 bg-linear-to-br from-primary/8 via-card to-card p-3 font-[family-name:var(--font-sans)] text-card-foreground sm:p-4',
       className,
     )}>
       <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-3">
