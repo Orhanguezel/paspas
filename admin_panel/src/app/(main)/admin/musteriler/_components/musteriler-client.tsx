@@ -72,23 +72,31 @@ function firmaGorunumu(value: string | null, crmMode: boolean): FirmaGorunumu {
 
 const contactLabels = { mutual: 'Karşılıklı görüşme', one_way: 'Tek yönlü temas', none: 'Temas yok' } as const;
 const contactColors = { mutual: 'bg-emerald-500', one_way: 'bg-amber-500', none: 'bg-slate-400' } as const;
-const importLabel = (value: 'yes' | 'no' | null | undefined) => value === 'yes' ? 'Evet' : value === 'no' ? 'Hayır' : 'Belirsiz';
+const unavailable = <span className="text-slate-400" title="Bilgi girilmedi"><span aria-hidden="true">—</span><span className="sr-only">Bilgi girilmedi</span></span>;
+const tableHead = 'h-9 whitespace-normal px-3 text-xs leading-4 font-semibold text-slate-600';
+const detailCell = 'hidden px-3 py-2 align-top whitespace-normal break-words leading-5 lg:table-cell';
 
 function CrmTemas({ overview }: { overview?: CrmFirmaOzeti }) {
   const status = overview?.contactStatus;
+  if (!status && !overview?.nextFollowup) return unavailable;
   return (
-    <>
-      {status ? <span className="flex items-center gap-1.5"><span aria-hidden="true" className={'size-2 rounded-full ' + contactColors[status]} />{contactLabels[status]}</span> : <span>—</span>}
-      {overview?.nextFollowup && <div className="mt-1 text-xs text-slate-600">Takip {new Date(overview.nextFollowup).toLocaleDateString('tr-TR')}</div>}
-    </>
+    <div className="flex flex-col gap-0.5">
+      {status && <span className="flex items-baseline gap-1.5">
+        <span aria-hidden="true" className={'size-1.5 shrink-0 rounded-full ' + contactColors[status]} />{contactLabels[status]}
+      </span>}
+      {overview?.nextFollowup && <span className="text-xs whitespace-nowrap text-slate-600">
+        Takip <time className="font-medium tabular-nums">{new Date(overview.nextFollowup).toLocaleDateString('tr-TR')}</time>
+      </span>}
+    </div>
   );
 }
 
-function CrmIthalat({ overview }: { overview?: CrmFirmaOzeti }) {
-  return <div className="space-y-1 text-xs">
-    <div>Dünyadan ithalat · {importLabel(overview?.worldImport)}</div>
-    <div>Türkiye’den ithalat · {importLabel(overview?.turkeyImport)}</div>
-  </div>;
+function CrmIthalat({ value }: { value: CrmFirmaOzeti['worldImport'] }) {
+  if (!value) return unavailable;
+  return <Badge variant={value === 'yes' ? 'secondary' : 'outline'}
+    className={value === 'yes' ? 'bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600'}>
+    {value === 'yes' ? 'Evet' : 'Hayır'}
+  </Badge>;
 }
 
 function CrmFirmaListesi({
@@ -104,59 +112,71 @@ function CrmFirmaListesi({
   onEdit: (firm: MusteriDto) => void;
   onDelete: (firm: MusteriDto) => void;
 }) {
-  const columns = 6 + Number(selection);
+  const columns = 7 + Number(selection);
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900">
-      <Table aria-label="CRM firmaları">
-        <TableHeader className="bg-slate-50">
-          <TableRow>
-            {selection && <TableHead className="w-12"><span className="sr-only">Firma seçimi</span></TableHead>}
-            <TableHead className="pl-4 text-slate-600">Firma</TableHead>
-            <TableHead className="hidden text-slate-600 lg:table-cell">Ana yetkili</TableHead>
-            <TableHead className="hidden text-slate-600 lg:table-cell">Profil / Ölçek</TableHead>
-            <TableHead className="hidden text-slate-600 lg:table-cell">Nasıl alıyor?</TableHead>
-            <TableHead className="hidden text-slate-600 lg:table-cell">Temas / Takip</TableHead>
-            <TableHead className="w-12"><span className="sr-only">İşlemler</span></TableHead>
+      <Table aria-label="CRM firmaları" className="table-fixed">
+        <TableHeader className="bg-slate-100/75">
+          <TableRow className="border-slate-200">
+            {selection && <TableHead scope="col" className={tableHead + ' w-9 px-2'}><span className="sr-only">Firma seçimi</span></TableHead>}
+            <TableHead scope="col" className={tableHead + ' pl-3'}>Firma</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[17%] lg:table-cell'}>Ana yetkili</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[14%] lg:table-cell'}>Profil / Ölçek</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[11%] text-center lg:table-cell'}>Dünyadan ithalat</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[11%] text-center lg:table-cell'}>Türkiye’den ithalat</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[17%] lg:table-cell'}>Temas / Takip</TableHead>
+            <TableHead scope="col" className={tableHead + ' w-10 px-1'}><span className="sr-only">İşlemler</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {loading ? <TableRow><TableCell colSpan={columns} className="p-4"><Skeleton className="h-14" /></TableCell></TableRow> :
+          {loading ? <TableRow><TableCell colSpan={columns} className="p-3"><Skeleton className="h-10" /></TableCell></TableRow> :
             !firms.length ? <TableRow><TableCell colSpan={columns} className="p-5 text-center text-sm text-slate-600">Bu görünümde firma bulunamadı.</TableCell></TableRow> :
-            firms.map((firm) => (
-              <TableRow key={firm.id} className="border-slate-200 hover:bg-slate-50" data-state={selected.includes(firm.id) ? 'selected' : undefined}>
-                {selection && <TableCell><input type="checkbox" aria-label={firm.ad + ' firmasını seç'} checked={selected.includes(firm.id)} onChange={() => onToggle(firm.id)} className="size-4 accent-[#557467]" /></TableCell>}
-                <TableCell className="whitespace-normal break-words py-3 pl-4">
-                  <button type="button" className="block text-left text-base font-semibold text-slate-900 hover:underline" onClick={() => onOpen(firm.id)}>{firm.ad}</button>
-                  <div className="mt-0.5 text-xs text-slate-600">{[firm.crmOzet?.country, firm.kod, showType ? (firm.musteriDurumu === 'aday' ? 'Aday' : 'Müşteri') : null].filter(Boolean).join(' · ')}</div>
-                  {firm.crmOzet?.source && <div className="mt-0.5 text-xs text-slate-600">{firm.crmOzet.source}</div>}
-                  <div className="mt-2 space-y-1 text-xs lg:hidden">
-                    {firm.ilgiliKisi && <div>{firm.ilgiliKisi}{firm.crmOzet?.contactTitle ? ' · ' + firm.crmOzet.contactTitle : ''}</div>}
-                    {(firm.crmOzet?.profile || firm.crmOzet?.scale) && <div>{[firm.crmOzet.profile, firm.crmOzet.scale].filter(Boolean).join(' · ')}</div>}
-                    <CrmIthalat overview={firm.crmOzet} />
-                    {(firm.crmOzet?.contactStatus || firm.crmOzet?.nextFollowup) && <CrmTemas overview={firm.crmOzet} />}
-                  </div>
-                </TableCell>
-                <TableCell className="hidden whitespace-normal break-words text-sm lg:table-cell">
-                  {firm.ilgiliKisi || '—'}
-                  {firm.crmOzet?.contactTitle && <div className="mt-1 text-xs text-slate-600">{firm.crmOzet.contactTitle}</div>}
-                </TableCell>
-                <TableCell className="hidden whitespace-normal break-words text-sm lg:table-cell">
-                  {firm.crmOzet?.profile || '—'}
-                  {firm.crmOzet?.scale && <div className="mt-1 text-xs text-slate-600">{firm.crmOzet.scale}</div>}
-                </TableCell>
-                <TableCell className="hidden whitespace-normal text-sm lg:table-cell"><CrmIthalat overview={firm.crmOzet} /></TableCell>
-                <TableCell className="hidden whitespace-normal text-sm lg:table-cell"><CrmTemas overview={firm.crmOzet} /></TableCell>
-                <TableCell>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={firm.ad + ' işlemleri'}><Ellipsis className="size-4" /></Button></DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onSelect={() => onEdit(firm)}>Düzenle</DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive" onSelect={() => onDelete(firm)}>Sil</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            ))}
+            firms.map((firm) => {
+              const overview = firm.crmOzet;
+              const selectedFirm = selected.includes(firm.id);
+              const profile = [overview?.profile, overview?.scale].filter(Boolean).join(' · ');
+              const metadata = [overview?.country, firm.kod, showType ? (firm.musteriDurumu === 'aday' ? 'Aday' : 'Müşteri') : null, overview?.source].filter(Boolean).join(' · ');
+              return (
+                <TableRow key={firm.id} className="border-slate-200 even:bg-slate-50/60 hover:bg-slate-100 data-[state=selected]:bg-slate-100" data-state={selectedFirm ? 'selected' : undefined}>
+                  {selection && <TableCell className="px-2 py-2 text-center align-top">
+                    <input type="checkbox" aria-label={firm.ad + ' firmasını seç'} checked={selectedFirm} onChange={() => onToggle(firm.id)} className="mt-0.5 size-4 accent-primary" />
+                  </TableCell>}
+                  <TableCell className="px-3 py-2 align-top whitespace-normal [overflow-wrap:anywhere]">
+                    <button type="button" className="block text-left leading-5 font-semibold hover:underline" onClick={() => onOpen(firm.id)}>{firm.ad}</button>
+                    {metadata && <p className="text-xs leading-4 text-slate-600">{metadata}</p>}
+                    {(firm.ilgiliKisi || overview?.contactTitle || profile || overview?.worldImport || overview?.turkeyImport || overview?.contactStatus || overview?.nextFollowup) && (
+                      <dl className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-4 lg:hidden">
+                        {(firm.ilgiliKisi || overview?.contactTitle) && <div><dt className="sr-only">Ana yetkili</dt><dd>{[firm.ilgiliKisi, overview?.contactTitle].filter(Boolean).join(' · ')}</dd></div>}
+                        {profile && <div><dt className="sr-only">Profil / Ölçek</dt><dd>{profile}</dd></div>}
+                        {overview?.worldImport && <div className="flex items-center gap-1"><dt>Dünyadan ithalat</dt><dd><CrmIthalat value={overview.worldImport} /></dd></div>}
+                        {overview?.turkeyImport && <div className="flex items-center gap-1"><dt>Türkiye’den ithalat</dt><dd><CrmIthalat value={overview.turkeyImport} /></dd></div>}
+                        {(overview?.contactStatus || overview?.nextFollowup) && <div className="basis-full"><dt className="sr-only">Temas / Takip</dt><dd><CrmTemas overview={overview} /></dd></div>}
+                      </dl>
+                    )}
+                  </TableCell>
+                  <TableCell className={detailCell}>
+                    {firm.ilgiliKisi || (!overview?.contactTitle && unavailable)}
+                    {overview?.contactTitle && <div className="text-xs leading-4 text-slate-600">{overview.contactTitle}</div>}
+                  </TableCell>
+                  <TableCell className={detailCell}>
+                    {overview?.profile || (!overview?.scale && unavailable)}
+                    {overview?.scale && <div className="text-xs leading-4 text-slate-600">{overview.scale}</div>}
+                  </TableCell>
+                  <TableCell className={detailCell + ' text-center'}><CrmIthalat value={overview?.worldImport ?? null} /></TableCell>
+                  <TableCell className={detailCell + ' text-center'}><CrmIthalat value={overview?.turkeyImport ?? null} /></TableCell>
+                  <TableCell className={detailCell}><CrmTemas overview={overview} /></TableCell>
+                  <TableCell className="px-1 py-1.5 text-center align-top">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={firm.ad + ' işlemleri'}><Ellipsis /></Button></DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => onEdit(firm)}>Düzenle</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive" onSelect={() => onDelete(firm)}>Sil</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
         </TableBody>
       </Table>
     </div>
@@ -299,7 +319,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   return (
     <>
     {crmMode && selectedId && <CompanyWorkspace key={selectedId} id={selectedId} onBack={closeCompany} />}
-    <div hidden={Boolean(crmMode && selectedId)} className={crmMode ? 'min-w-0 max-w-full space-y-4 rounded-xl bg-[#f5f7f5] p-3 text-slate-900 sm:p-5' : 'min-w-0 max-w-full space-y-4 overflow-x-hidden'}>
+    <div hidden={Boolean(crmMode && selectedId)} className={crmMode ? 'min-w-0 max-w-full space-y-3 rounded-xl bg-[#f5f7f5] p-3 text-slate-900 sm:p-4' : 'min-w-0 max-w-full space-y-4 overflow-x-hidden'}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-lg font-semibold">
@@ -331,8 +351,8 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
       </div>
 
       {!crmMode && crmView === 'adaylar' && <SourcePackagePanel canImport={canEnrich} />}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative max-w-sm flex-1">
+      <div className={crmMode ? 'grid grid-cols-2 items-center gap-2 lg:grid-cols-[minmax(12rem,1.7fr)_repeat(4,minmax(0,1fr))]' : 'flex flex-wrap items-center gap-3'}>
+        <div className={crmMode ? 'relative col-span-2 min-w-0 lg:col-span-1' : 'relative max-w-sm flex-1'}>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             aria-label="Firma ara"
@@ -345,7 +365,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
         {crmMode && filterKeys.map((key) => {
           const values = [...new Set(rows.map((firm) => firm.crmOzet?.[key]).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, 'tr'));
           return (
-            <select key={key} aria-label={filterLabels[key]} className="h-9 max-w-48 rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-900"
+            <select key={key} aria-label={filterLabels[key]} className="h-9 w-full min-w-0 rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-900"
               value={crmFilters[key]}
               onChange={(event) => { setCrmFilters((current) => ({ ...current, [key]: event.target.value })); setSelectedCompanies([]); }}>
               <option value="">{filterLabels[key]}</option>
