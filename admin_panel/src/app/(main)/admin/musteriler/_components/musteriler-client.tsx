@@ -13,7 +13,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useStatusQuery } from '@/integrations/hooks';
 import { normalizeMeFromStatus } from '@/integrations/shared';
 const EnrichmentPanel = dynamic(() => import('./enrichment-panel'));
-import { Plus, RefreshCcw, Pencil, Trash2, Search, Eye, Ellipsis, X } from 'lucide-react';
+import { Plus, RefreshCcw, Pencil, Trash2, Search, Eye, Ellipsis } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
@@ -42,6 +42,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Sheet, SheetBody, SheetContent, SheetTitle } from '@/components/ui/sheet';
 
 import {
   useListMusterilerAdminQuery,
@@ -235,10 +236,12 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const [editing, setEditing] = useState<MusteriDto | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MusteriDto | null>(null);
   const listScroll = useRef(0);
+  const companyTrigger = useRef<HTMLElement | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(() => /^[0-9a-f-]{36}$/i.test(searchParams.get('firma') ?? '') ? searchParams.get('firma') : null);
 
   function openCompany(id: string) {
     if (crmMode) listScroll.current = window.scrollY;
+    else companyTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setSelectedId(id);
     if (crmMode) window.scrollTo(0, 0);
   }
@@ -250,7 +253,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
       next.delete('firma');
       router.replace(next.size ? pathname + '?' + next.toString() : pathname, { scroll: false });
     }
-    requestAnimationFrame(() => window.scrollTo(0, listScroll.current));
+    if (crmMode) requestAnimationFrame(() => window.scrollTo(0, listScroll.current));
   }
 
   const queryParams = {
@@ -524,7 +527,12 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
       </>}
       <MusteriForm open={formOpen} onClose={() => setFormOpen(false)} musteri={editing} />
 
-      {!crmMode && selectedId && <div className="fixed inset-0 z-[90] bg-slate-950/[var(--panel-appearance-color-opacity-28fdae8de)]" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedId(null); }}><aside role="dialog" aria-modal="true" aria-label="Firma 360 detayı" className="absolute inset-y-0 right-0 w-full max-w-[var(--panel-appearance-max-w-3c719bbe3)] overflow-x-hidden overflow-y-auto bg-slate-50 p-4 shadow-2xl sm:p-6"><div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-black">Firma 360</h2><Button variant="outline" size="icon" onClick={() => setSelectedId(null)} aria-label="Kapat"><X className="size-4"/></Button></div><MusteriDetayClient id={selectedId} embedded /></aside></div>}
+      {!crmMode && <Sheet open={Boolean(selectedId)} onOpenChange={(open) => { if (!open) closeCompany(); }}>
+        <SheetContent aria-describedby={undefined} returnFocus={() => companyTrigger.current}>
+          <SheetTitle className="sr-only">Firma 360 detayı</SheetTitle>
+          {selectedId && <SheetBody><MusteriDetayClient id={selectedId} embedded /></SheetBody>}
+        </SheetContent>
+      </Sheet>}
 
       <AlertDialog open={!!deleteTarget} onOpenChange={(v) => !v && setDeleteTarget(null)}>
         <AlertDialogContent>

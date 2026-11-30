@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useGetMusteriAdminQuery } from '@/integrations/endpoints/admin/erp/musteriler_admin.endpoints';
 import { useCrmEnrichmentFirmQuery } from '@/integrations/endpoints/admin/erp/crm_enrichment.endpoints';
 import { useCrmDealsQuery } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
+import CompanyCardHeader, { companyStatus } from '../_components/company-card-header';
 import MusteriDetayClient from '../musteriler/[id]/_components/musteri-detay-client';
 import CompanyReconciliation from './company-reconciliation';
 import CompanyDesk from './company-desk';
@@ -46,18 +47,13 @@ export default function CompanyWorkspace({ id, onBack }: { id: string; onBack: (
   const country = code && /^[A-Z]{2}$/.test(code) ? new Intl.DisplayNames(['tr'], { type: 'region' }).of(code) : code;
   return (
     <section aria-label="Firma çalışma alanı" className="min-w-0 space-y-5 rounded-xl bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 font-[family-name:var(--panel-appearance-font-2af683de1)] sm:p-6">
-      <Button variant="outline" className="min-h-11" onClick={onBack}><ArrowLeft className="size-4" /> Firmalara dön</Button>
+      {!company && <Button variant="outline" size="sm" onClick={onBack}><ArrowLeft data-icon="inline-start" /> Firmalara dön</Button>}
       {isFetching && !company && <p role="status">Firma yükleniyor…</p>}
       {isError && <p role="alert">Firma açılamadı. <Button variant="link" onClick={() => refetch()}>Yeniden dene</Button></p>}
       {company && (
         <>
-          <header className={surface}>
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="break-words text-2xl font-semibold">{company.ad}</h1>
-              <Badge variant="outline">{company.musteriDurumu === 'aday' ? 'Aday' : company.musteriDurumu === 'pasif' ? 'Pasif müşteri' : 'Müşteri'}</Badge>
-            </div>
-            <p className="mt-2 break-words text-sm text-muted-foreground">{[country, company.kod].filter(Boolean).join(' · ')}</p>
-          </header>
+          <CompanyCardHeader name={company.ad} code={company.kod} country={country} status={companyStatus(company)}
+            actions={<Button variant="outline" size="sm" onClick={onBack}><ArrowLeft data-icon="inline-start" /> Firmalara dön</Button>} />
           <Tabs key={id} defaultValue="profil" className="min-w-0">
             <TabsList className="sticky top-0 z-10 flex h-auto w-full flex-wrap justify-start gap-1 border bg-card p-1">
               <TabsTrigger className="min-h-11 flex-none" value="profil">Firma Profili</TabsTrigger>

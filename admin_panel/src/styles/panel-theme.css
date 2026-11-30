@@ -52,6 +52,13 @@ html[data-panel-custom-layout="on"] [data-slot="admin-content"] h2,
 html[data-panel-custom-layout="on"] [data-slot="card-title"] {
   font-size: var(--panel-type-h2);
 }
+html[data-panel-custom-layout="on"] [data-slot="company-card-header"] [data-slot="company-card-name"] {
+  font-family: var(--panel-font-display);
+  font-size: var(--panel-effective-h1);
+  font-weight: var(--panel-type-headingWeight);
+  line-height: var(--panel-type-headingLine);
+  letter-spacing: var(--panel-type-headingTracking);
+}
 html[data-panel-custom-layout="on"] [data-slot="sidebar-menu-button"] > svg {
   width: var(--panel-menu-icon-size);
   height: var(--panel-menu-icon-size);
