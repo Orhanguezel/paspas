@@ -5,6 +5,7 @@ export const WEB_SECTIONS = {
   sayfalar: 'pages',
   'sayfa-icerikleri': 'page-content',
   makaleler: 'articles',
+  seo: 'seo',
   menu: 'menu',
   'sabit-yazilar': 'texts',
   tema: 'theme',

@@ -27,9 +27,10 @@ const inspectionUrl = z.string().max(1000).refine(value => {
   try {
     const url = new URL(value);
     if (url.origin !== 'https://promats.com.tr' || url.href !== value || url.username || url.password || url.search || url.hash) return false;
-    const match = url.pathname.match(/^\/(?:tr|en)\/blog\/([^/]+)$/);
+    if (/^\/(?:tr|en)?\/?$/.test(url.pathname)) return true;
+    const match = url.pathname.match(/^\/(?:tr\/|en\/)?([^/]+)$|^\/(?:tr|en)\/(?:blog|kaynaklar|resources|urunler|products)\/([^/]+)$/);
     if (!match) return false;
-    const slug = decodeURIComponent(match[1]);
+    const slug = decodeURIComponent(match[1] ?? match[2]);
     return slug !== '.' && slug !== '..' && !/[\\/\u0000-\u001f\u007f]/.test(slug);
   } catch {
     return false;

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import {
   Brush, Edit3, ExternalLink, Eye, EyeOff, FileJson2, FileText, FolderOpen, Globe2, Home,
   ImageIcon, Languages, LayoutList, Menu as MenuIcon, Monitor, Newspaper, Palette,
-  Plus, RefreshCcw, Save, Search, Settings, ShoppingBag, Trash2, Type,
+  Plus, RefreshCcw, Save, Search, SearchCheck, Settings, ShoppingBag, Trash2, Type,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { BASE_URL } from '@/integrations/apiBase';
@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { PageGalleryEditor, ProductFeaturesEditor } from './_components/feature-gallery-editors';
+import { SeoIndexPanel } from './_components/seo-index-panel';
 import { PageContentEditor } from './_components/page-content-editor';
 import { HeroBannerForm, NedenPromatsForm } from './_components/web-detail-forms';
 import { parseHeroDetail, parseNedenDetail } from './_lib/promats-detail-html';
@@ -59,6 +60,7 @@ const tabs = [
   { key: 'pages', label: 'Sayfalar', icon: FileText },
   { key: 'page-content', label: 'Sayfa İçerikleri', icon: FileJson2 },
   { key: 'articles', label: 'Blog', icon: Newspaper },
+  { key: 'seo', label: 'SEO', icon: SearchCheck },
   { key: 'menu', label: 'Menü', icon: MenuIcon },
   { key: 'texts', label: 'Sabit Yazılar', icon: Languages },
   { key: 'theme', label: 'Tema', icon: Palette },
@@ -232,7 +234,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
   const items = currentList?.rows ?? [];
   const [search, setSearch] = useState('');
   const [refreshing, setRefreshing] = useState(false);
-  const loading = tab !== 'files' && (refreshing || !currentList);
+  const loading = tab !== 'files' && tab !== 'seo' && (refreshing || !currentList);
   const [editor, setEditor] = useState<{ id?: string | number; body: Row } | null>(null);
   const [editorSection, setEditorSection] = useState<EditorSection>('content');
   const [deleteRow, setDeleteRow] = useState<Row | null>(null);
@@ -372,7 +374,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
   useEffect(() => {
     const cached = currentList && currentList.loadedAt > 0
       && (tab === 'theme' || Date.now() - currentList.loadedAt < SECTION_CACHE_MS);
-    if (tab === 'files' || cached) {
+    if (tab === 'files' || tab === 'seo' || cached) {
       setRefreshing(false);
       return;
     }
@@ -427,7 +429,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
   }
 
   function openCreate() {
-    if (tab === 'theme' || tab === 'files' || tab === 'page-content') return;
+    if (tab === 'theme' || tab === 'files' || tab === 'page-content' || tab === 'seo') return;
     detailRequest.current?.abort();
     setEditorSection('content');
     setEditor({ body: createTemplate(tab, languageId) });
@@ -587,10 +589,10 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
               <Monitor aria-hidden="true" /> Canlı Önizleme
             </Button>
           )}
-          {!['theme', 'files', 'page-content'].includes(tab) && <Button onClick={openCreate}><Plus className="mr-2 size-4" /> Yeni kayıt</Button>}
-          <Button variant="outline" onClick={refreshSection} disabled={loading || (tab === 'files' && assets.isFetching)}>
+          {!['theme', 'files', 'page-content', 'seo'].includes(tab) && <Button onClick={openCreate}><Plus className="mr-2 size-4" /> Yeni kayıt</Button>}
+          {tab !== 'seo' && <Button variant="outline" onClick={refreshSection} disabled={loading || (tab === 'files' && assets.isFetching)}>
             <RefreshCcw className={`mr-2 size-4 ${loading ? 'animate-spin' : ''}`} /> Yenile
-          </Button>
+          </Button>}
         </div>
       </div>
 
@@ -621,7 +623,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
         activationMode="manual"
         className="hidden lg:block"
       >
-        <TabsList className="grid h-auto w-full grid-cols-5 gap-2 bg-transparent p-0 xl:grid-cols-9">
+        <TabsList className="grid h-auto w-full grid-cols-5 gap-2 bg-transparent p-0 xl:grid-cols-10">
           {tabs.map((item) => {
             const Icon = item.icon;
             return (
@@ -671,7 +673,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
         </Card>
       )}
 
-      {!['theme', 'home-sections', 'files'].includes(tab) && (
+      {!['theme', 'home-sections', 'files', 'seo'].includes(tab) && (
         <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-3">
           <div className="space-y-1">
             <Label>Dil</Label>
@@ -690,7 +692,7 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
         </div>
       )}
 
-      {tab === 'files' ? (
+      {tab === 'seo' ? <SeoIndexPanel request={request} /> : tab === 'files' ? (
         <Card>
           <CardHeader><CardTitle className="text-base">Promats Web Dosyaları</CardTitle></CardHeader>
           <CardContent className="space-y-3">
