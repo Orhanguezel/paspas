@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/alert-dialog';
 
 import { PageGalleryEditor, ProductFeaturesEditor } from './_components/feature-gallery-editors';
+import { EditorIndexStatus } from './_components/editor-index-status';
 import { SeoIndexPanel } from './_components/seo-index-panel';
 import { PageContentEditor } from './_components/page-content-editor';
 import { HeroBannerForm, NedenPromatsForm } from './_components/web-detail-forms';
@@ -930,7 +931,10 @@ export default function WebSayfasiClient({ tab, landing }: { tab: ContentTab; la
                 </div>
               )}
               <SheetBody>
-                {tab === 'articles' && editor.id && <div className="mb-4">{articleIndex({ ...editor.body, id: editor.id }, true)}</div>}
+                {editorSection === 'seo' && editor.id && ['products', 'pages', 'articles'].includes(tab) && (
+                  <EditorIndexStatus key={`${tab}-${editor.id}`} section={tab} id={editor.id} request={request} />
+                )}
+                {tab === 'articles' && editor.id && editorSection !== 'seo' && <div className="mb-4">{articleIndex({ ...editor.body, id: editor.id }, true)}</div>}
                 {tab === 'page-content' ? (
                   <div className="space-y-3">
                     <div className="rounded-lg border bg-indigo-50 p-3 text-sm text-indigo-800">

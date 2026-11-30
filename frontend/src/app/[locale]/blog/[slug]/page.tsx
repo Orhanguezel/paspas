@@ -1,5 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getArticle } from '@/lib/promats/api';
+import { localeHref } from '@/lib/promats/links';
 import BlogDetails from '@/components/containers/blog/BlogDetails';
 import Banner from '@/layout/banner/Breadcrum';
 import { safeStr, titleFromSlug, excerpt } from '@/integrations/shared';
@@ -67,7 +70,12 @@ export default async function BlogDetailsPage({ params }: PageProps) {
   const p = (await params) as { locale: string; slug: string };
   const locale = safeStr(p?.locale) || 'tr';
   const slug = safeStr(p?.slug);
-  const page = slug ? await fetchCustomPagePublicBySlug({ slug, locale }) : null;
+  const [page, promatsArticle] = await Promise.all([
+    slug ? fetchCustomPagePublicBySlug({ slug, locale }) : null,
+    slug && (locale === 'tr' || locale === 'en') ? getArticle(locale, slug) : null,
+  ]);
+  if (promatsArticle) permanentRedirect(localeHref(locale, `/kaynaklar/${encodeURIComponent(promatsArticle.slug)}`));
+  if (!page) notFound();
   const title = safeStr(page?.title) || titleFromSlug(slug, 'Blog Detail');
   const description = excerpt(
     safeStr(page?.summary) || safeStr(page?.content_html) || safeStr(page?.content) || title,

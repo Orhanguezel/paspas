@@ -6,8 +6,8 @@ const origin = 'https://promats.com.tr';
 const settingPrefix = 'web.promats.gsc.article.';
 type ArticleRow = { id: number; slug: string; language_id: number; status: number };
 
-function articleUrl(article: ArticleRow) {
-  return origin + '/' + (article.language_id === 2 ? 'en' : 'tr') + '/blog/' + encodeURIComponent(article.slug);
+function articleUrl(article: Pick<ArticleRow, 'slug' | 'language_id'>) {
+  return origin + (article.language_id === 2 ? '/en/resources/' : '/tr/kaynaklar/') + encodeURIComponent(article.slug);
 }
 
 export function registerArticleSearchConsole(app: FastifyInstance) {
@@ -16,8 +16,11 @@ export function registerArticleSearchConsole(app: FastifyInstance) {
     return {
       configured: promatsGscConfigured(),
       inspections: Object.fromEntries(checks.flatMap(row => {
-        try { return [[row.key.slice(settingPrefix.length), JSON.parse(row.value)]]; }
-        catch { return []; }
+        try {
+          const result = JSON.parse(row.value);
+          if (typeof result?.slug !== 'string' || result.inspectionUrl !== articleUrl({ slug: result.slug, language_id: result.languageId })) return [];
+          return [[row.key.slice(settingPrefix.length), result]];
+        } catch { return []; }
       })),
     };
   });

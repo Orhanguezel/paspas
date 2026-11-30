@@ -43,7 +43,7 @@ async function inventory(app: FastifyInstance) {
   const [sitemap, [published], googlePaths] = await Promise.all([
     sitemapPaths(origin),
     app.mysql.query<PublishedPage[]>(`
-      SELECT slug, language_id, 'blog/' AS section FROM web_promats_articles
+      SELECT slug, language_id, IF(language_id=2, 'resources/', 'kaynaklar/') AS section FROM web_promats_articles
       WHERE status=0 AND language_id IN (1,2) AND slug IS NOT NULL AND slug<>''
       UNION ALL
       SELECT slug, language_id, '' AS section FROM web_promats_special_pages
@@ -104,6 +104,12 @@ async function refreshSnapshot(app: FastifyInstance) {
   );
 }
 
+const editorSources = {
+  products: { table: 'web_promats_products', tr: '/urunler', en: '/products' },
+  pages: { table: 'web_promats_special_pages', tr: '', en: '' },
+  articles: { table: 'web_promats_articles', tr: '/kaynaklar', en: '/resources' },
+};
+
 export function registerSeoIndex(app: FastifyInstance) {
   let job: Promise<void> | undefined;
   let refreshError: string | undefined;
@@ -114,6 +120,29 @@ export function registerSeoIndex(app: FastifyInstance) {
     running: Boolean(job),
     refreshError,
   }));
+
+  app.get<{ Params: { section: string; id: string } }>(`${basePath}/editor/:section/:id`, async (req, reply) => {
+    const { section, id } = req.params;
+    if (!Object.hasOwn(editorSources, section) || !/^[1-9]\d{0,9}$/.test(id)) {
+      return reply.code(400).send({ error: 'Geçersiz web kaydı.' });
+    }
+    const source = editorSources[section as keyof typeof editorSources];
+    const [[record]] = await app.mysql.query<(PublishedPage & { status: number })[]>(
+      `SELECT slug,language_id,status FROM ${source.table} WHERE id=? LIMIT 1`, [id],
+    );
+    if (!record) return reply.code(404).send({ error: 'Web kaydı bulunamadı.' });
+    if (Number(record.status) !== 0 || !record.slug) return { published: false };
+    const locale = record.language_id === 2 ? 'en' : 'tr';
+    const url = new URL(`/${locale}${source[locale]}/${encodeURIComponent(record.slug)}`, publicOrigin());
+    const configured = promatsGscConfigured();
+    const snapshot = await readSnapshot(app);
+    const prior = snapshot.pages.find(page => page.url === url.href);
+    const [permission, google] = await Promise.all([
+      readPromatsRobots().catch(() => null).then(robots => checkIndexPermission(url, robots)),
+      configured ? inspect(url, prior) : { google: prior?.google },
+    ]);
+    return { published: true, configured, url: url.href, ...permission, ...google };
+  });
 
   app.post(`${basePath}/refresh`, async (_req, reply) => {
     if (!promatsGscConfigured()) {

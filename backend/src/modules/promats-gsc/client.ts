@@ -12,6 +12,7 @@ const credentialsPath = () => process.env.PROMATS_GSC_CREDENTIALS_FILE?.trim();
 
 export type IndexStatus = {
   verdict?: string;
+  inspectionResultLink?: string;
   coverageState?: string;
   indexingState?: string;
   lastCrawlTime?: string;
@@ -81,10 +82,13 @@ export async function inspectPromatsUrl(inspectionUrl: string) {
   if (isAbsolute(bridgeConfig())) return throughBridge<IndexStatus>({ action: 'inspect', inspectionUrl });
 
   const { site, client } = await directClient();
-  const result = await client.request<{ inspectionResult?: { indexStatusResult?: IndexStatus } }>({
+  const result = await client.request<{ inspectionResult?: { indexStatusResult?: IndexStatus; inspectionResultLink?: string } }>({
     url: inspectionEndpoint, method: 'POST', timeout: 12000, data: { inspectionUrl, siteUrl: site, languageCode: 'tr-TR' },
   });
-  return result.data.inspectionResult?.indexStatusResult;
+  const inspection = result.data.inspectionResult;
+  return inspection?.indexStatusResult && {
+    ...inspection.indexStatusResult, inspectionResultLink: inspection.inspectionResultLink,
+  };
 }
 
 export async function queryPromatsSearchAnalytics(queries: SearchQuery[]) {

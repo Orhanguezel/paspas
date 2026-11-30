@@ -9,11 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 type Permission = 'allowed' | 'blocked' | 'redirect' | 'unknown';
-type Page = {
+export type Page = {
   url: string;
   permission: Permission;
   detail?: string;
-  google?: { verdict?: string; coverageState?: string; checkedAt: string; googleCanonical?: string };
+  google?: { verdict?: string; coverageState?: string; inspectionResultLink?: string; checkedAt: string; googleCanonical?: string };
   googleError?: string;
 };
 type Snapshot = { configured: boolean; running: boolean; checkedAt: string | null; pages: Page[]; refreshError?: string; discoveryWarning?: string };
@@ -28,7 +28,7 @@ const filters = [
   { key: 'unknown', label: 'Google sonucu belirsiz' },
 ] as const;
 
-const permissions: Record<Permission, string> = {
+export const permissions: Record<Permission, string> = {
   allowed: 'İzinli',
   blocked: 'Engelli',
   redirect: 'Yönlendirme',
@@ -39,7 +39,7 @@ const dateFormat = new Intl.DateTimeFormat('tr-TR', {
   dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Istanbul',
 });
 
-function indexStatus(page: Page): Exclude<IndexFilter, 'all'> {
+export function indexStatus(page: Page): Exclude<IndexFilter, 'all'> {
   const verdict = page.google?.verdict;
   if (verdict === 'PASS') return 'indexed';
   if (verdict === 'NEUTRAL' || verdict === 'FAIL') return 'excluded';

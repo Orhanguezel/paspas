@@ -79,7 +79,7 @@ try {
     }, { timeout: 15000, retry: false });
     const result = data.inspectionResult?.indexStatusResult;
     if (!result?.verdict) fail(502);
-    await output(result);
+    await output({ ...result, inspectionResultLink: data.inspectionResult?.inspectionResultLink });
   } else {
     const api = google.webmasters({ version: 'v3', auth });
     const rows = await Promise.all(input.queries.map(async ({ startDate, endDate, dimension, rowLimit }) => {
