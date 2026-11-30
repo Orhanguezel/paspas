@@ -78,7 +78,7 @@ export async function recordTaskOutcome(activityId: string, actor: string | null
     }
 
     if (following) {
-      if (following.channel && !companyId) throw new Error('gecersiz_temas_plani');
+      if ((following.channel || following.contactId) && !companyId) throw new Error('gecersiz_temas_plani');
       if (companyId) await assertCompanyContact(conn, companyId, following.contactId ?? null);
       const newId = randomUUID();
       await conn.execute(`
@@ -86,9 +86,9 @@ export async function recordTaskOutcome(activityId: string, actor: string | null
         VALUES (?,?,?,'task',?,?,?,?,?,?)
       `, [newId, task.ref_type, task.ref_id, following.subject, next, nextDate?.length === 10 ? 1 : 0,
         task.owner_user_id, actor, following.waitingOnCustomer ? 1 : 0]);
-      if (following.channel) {
+      if (following.channel || following.contactId) {
         await conn.execute('INSERT INTO crm_activity_contacts(activity_id,contact_id,channel) VALUES (?,?,?)',
-          [newId, following.contactId ?? null, following.channel]);
+          [newId, following.contactId ?? null, following.channel ?? null]);
       }
     }
 

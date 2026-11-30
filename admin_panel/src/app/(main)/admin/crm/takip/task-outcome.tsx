@@ -45,7 +45,6 @@ export function TaskOutcomeContent({ id, done = false, intent, waiting = false, 
   );
   const [contactOverride, setContactOverride] = useState<boolean>();
   const [followUp, setFollowUp] = useState(false);
-  const [nextChannel, setNextChannel] = useState('');
   const [errorText, setErrorText] = useState('');
   const [saveOutcome, saving] = useCrmRecordTaskOutcomeMutation();
   const history = useCrmTaskOutcomesQuery(id);
@@ -166,13 +165,13 @@ export function TaskOutcomeContent({ id, done = false, intent, waiting = false, 
             <DateFields name="follow" />
             {plan.data?.hasCompany && <div className="grid gap-2 sm:grid-cols-2">
               <label className="text-sm">Yeni görev kanalı
-                <select name="nextChannel" className={selectClass} value={nextChannel} onChange={event => setNextChannel(event.target.value)}>
+                <select name="nextChannel" className={selectClass}>
                   <option value="">Belirtilmedi</option>
                   {Object.entries(contactChannels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                 </select>
               </label>
               <label className="text-sm">Yeni görev yetkilisi
-                <select name="nextContact" className={selectClass} disabled={!nextChannel}>
+                <select name="nextContact" className={selectClass}>
                   <option value="">Belirtilmedi</option>
                   {plan.data.contacts.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
                 </select>

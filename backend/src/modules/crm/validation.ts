@@ -46,7 +46,7 @@ const nextTask = z.object({
   waitingOnCustomer: z.boolean().optional(),
   channel: actualContactSchema.shape.channel.optional(),
   contactId: z.string().uuid().nullable().optional(),
-}).refine(value => !value.contactId || Boolean(value.channel), 'Yetkili seçildiğinde kanal gerekli');
+});
 const requestId = z.string().uuid().optional();
 const timestamp = z.string().datetime().optional();
 const reason = z.string().trim().max(500).default('');

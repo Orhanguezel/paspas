@@ -30,7 +30,7 @@ export default function FollowUpPage() {
   const heading = useRef<HTMLHeadingElement>(null);
   const scrollKey = 'crm-takip-scroll:' + params.toString();
   const tasks = useCrmTasksQuery({ taskView, offset: missing ? 0 : offset, companyId });
-  const gaps = useCrmDealsQuery({ followupMissing: true, musteriId: companyId, limit: pageSize, offset }, { skip: !missing });
+  const gaps = useCrmDealsQuery({ followupMissing: true, musteriId: companyId, limit: missing ? pageSize : 1, offset: missing ? offset : 0 });
   const { currentData: data, isFetching, isError, refetch } = missing ? gaps : tasks;
   const counts = (tasks.currentData ?? tasks.data)?.counts;
 
@@ -71,7 +71,7 @@ export default function FollowUpPage() {
         aria-pressed={!missing && taskView === value} onClick={() => selectView(value)}>
         {label}{counts && <span className="tabular-nums opacity-80">{counts[value]}</span>}
       </Button>)}
-      <Button size="sm" variant={missing ? 'default' : 'outline'} aria-pressed={missing} onClick={() => selectView('eksik')}>Sonraki adım yok</Button>
+      <Button size="sm" variant={missing ? 'default' : 'outline'} aria-pressed={missing} onClick={() => selectView('eksik')}>Sonraki adım yok{gaps.currentData && <span className="tabular-nums opacity-80">{gaps.currentData.total}</span>}</Button>
     </div>
     {isFetching && !data && <p role="status">Kayıtlar yükleniyor…</p>}
     {isError && <p role="alert">Kayıtlar yüklenemedi. <Button variant="link" onClick={() => void refetch()}>Yeniden dene</Button></p>}

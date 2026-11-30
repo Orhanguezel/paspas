@@ -12,4 +12,5 @@ ALTER TABLE crm_task_outcomes
   ADD CONSTRAINT chk_crm_task_outcomes_status CHECK (outcome IN ('completed','rescheduled','no_response','cancelled'));
 
 ALTER TABLE crm_activity_contacts
+  MODIFY COLUMN channel VARCHAR(16) NULL,
   ADD COLUMN interaction_kind VARCHAR(12) NULL;
