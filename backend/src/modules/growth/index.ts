@@ -48,7 +48,7 @@ async function author(req: FastifyRequest) {
   const claims = req.user as JwtUser | undefined;
   const id = claims?.sub ?? claims?.id;
   if (typeof id !== 'string') return '';
-  const [[row]] = await req.server.mysql.execute<RowDataPacket[]>('SELECT full_name FROM users WHERE id = ?', [id]);
+  const [[row]] = await req.server.mysql.query<RowDataPacket[]>('SELECT full_name FROM users WHERE id = ?', [id]);
   return String(row?.full_name || id).slice(0, 120);
 }
 
