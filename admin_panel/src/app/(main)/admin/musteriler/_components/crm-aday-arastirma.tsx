@@ -16,12 +16,12 @@ const canSelect = (item: FirmaAday) => pending(item) && !item.crmMusteriId && !i
 const errorText = (error: unknown) => (error as { data?: { error?: { message?: string } } })?.data?.error?.message ?? 'İşlem tamamlanamadı.';
 
 export default function CrmAdayArastirma({ onOpen }: { onOpen: (id: string) => void }) {
+  const [filter, setFilter] = useState<Filter>('pending');
   const profile = useFirmaProfilQuery();
-  const queue = useFirmaAdaylarQuery('tumu');
+  const queue = useFirmaAdaylarQuery(filter === 'pending' ? 'tumu' : filter);
   const [scan, scanning] = useFirmaProfilTaraMutation();
   const [transfer] = useFirmaAdayCrmMutation();
   const [changeStatus, changing] = useFirmaAdayDurumMutation();
-  const [filter, setFilter] = useState<Filter>('pending');
   const [selected, setSelected] = useState<string[]>([]);
   const [confirm, setConfirm] = useState(false);
   const [transferring, setTransferring] = useState(false);
