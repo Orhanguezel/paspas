@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCompanyDeskQuery } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import OpportunityBoard from './opportunity-board';
-import TaskOutcome from '../crm/takip/task-outcome';
+import DealDrawer, { DealStageDialog } from './deal-detail';
 import { arrayMove } from '@dnd-kit/sortable';
 import { useAdminMenuIdentity } from '../_components/sidebar/app-sidebar';
 import {
@@ -14,9 +14,8 @@ import StageSettings from './stage-settings';
 import { LayoutGrid, List, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  type CrmDeal, type CrmStage, useCrmPipelinesQuery, useCrmDealsQuery, useCrmDealQuery,
+  type CrmDeal, type CrmStage, type DealClosingInput, useCrmPipelinesQuery, useCrmDealsQuery,
   useCrmCreateDealMutation, useCrmUpdateDealMutation, useCrmMoveDealMutation,
-  useCrmLossReasonsQuery, useCrmDealActivitiesQuery, useCrmAddActivityMutation,
   useCrmCustomersForDealsQuery, useCrmCanManageStagesQuery,
 } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 
@@ -49,12 +48,9 @@ export default function FirsatPage() {
   const [formOpen, setFormOpen] = useState(linkedCreate);
   const [editing, setEditing] = useState<CrmDeal | null>(null);
   const [pendingStage, setPendingStage] = useState<{ id: string; stage: CrmStage; expectedStageId: string } | null>(null);
-  const [lossReason, setLossReason] = useState('');
-  const [followupDate, setFollowupDate] = useState('');
   const [form, setForm] = useState({ title: '', musteriId: linkedCreate ? companyId : '', expectedCloseDate: '', source: '', stageId: '', nextAction: '', nextActionDate: '' });
   const { data: pipelines = [] } = useCrmPipelinesQuery();
   const { data, isLoading, isFetching, refetch } = useCrmDealsQuery({ limit: 500 });
-  const { data: reasons = [] } = useCrmLossReasonsQuery();
   const { data: customers } = useCrmCustomersForDealsQuery();
   const [createDeal, createState] = useCrmCreateDealMutation();
   const [updateDeal, updateState] = useCrmUpdateDealMutation();
@@ -120,7 +116,7 @@ export default function FirsatPage() {
       closeForm(); toast.success('Fırsat kaydedildi.');
     } catch (error) { toast.error(errorText(error)); }
   }
-  async function persistMove(id: string, stage: CrmStage, expectedStageId: string, fields?: { lostReasonId?: string; nextActionDate?: string }) {
+  async function persistMove(id: string, stage: CrmStage, expectedStageId: string, fields?: DealClosingInput) {
     if (moving.current) return false;
     moving.current = true;
     try {
@@ -128,7 +124,7 @@ export default function FirsatPage() {
       toast.success('Aşama güncellendi.');
       return true;
     } catch (error) {
-      toast.error(errorText(error) === 'firsat_asamasi_degisti' ? 'Aşama başka bir oturumda değiştirildi. Pano yenilendi.' : 'Aşama güncellenemedi. Kart mevcut aşamasında kaldı.');
+      toast.error(errorText(error) === 'firsat_asamasi_degisti' ? 'Aşama başka bir oturumda değiştirildi. Pano yenilendi.' : errorText(error));
       void refetch();
       return false;
     } finally { moving.current = false; }
@@ -137,24 +133,13 @@ export default function FirsatPage() {
   function changeStage(id: string, stage: CrmStage, stageId?: string) {
     const expectedStageId = stageId ?? data?.items.find(deal => deal.id === id)?.stage_id;
     if (!expectedStageId || expectedStageId === stage.id || moving.current) return;
-    if (stage.is_lost || stage.is_postponed) {
-      setLossReason('');
-      setFollowupDate('');
+    if (stage.is_lost || stage.is_won || stage.is_postponed) {
       setPendingStage({ id, stage, expectedStageId });
       return;
     }
     void persistMove(id, stage, expectedStageId);
   }
 
-  async function confirmLoss() {
-    if (!pendingStage || (pendingStage.stage.is_lost && !lossReason)) return toast.error('Kaybetme nedeni seçin.');
-    if (pendingStage.stage.is_postponed && !followupDate) return toast.error('Takip tarihi seçin.');
-    const saved = await persistMove(pendingStage.id, pendingStage.stage, pendingStage.expectedStageId, {
-      lostReasonId: pendingStage.stage.is_lost ? lossReason : undefined,
-      nextActionDate: pendingStage.stage.is_postponed ? followupDate : undefined,
-    });
-    if (saved) setPendingStage(null);
-  }
   return <main className="space-y-5 text-foreground">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <h1 className="text-2xl font-semibold">Satış Fırsatları</h1>
@@ -204,16 +189,9 @@ export default function FirsatPage() {
     )}
     {selectedId && <DealDrawer id={selectedId} stages={stages} onClose={() => setSelectedId(null)} onEdit={(deal) => { setSelectedId(null); edit(deal); }} onStage={changeStage} />}
     {formOpen && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/[var(--panel-appearance-color-opacity-28fdae8de)] p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeForm(); }}><section role="dialog" aria-modal="true" aria-label="Fırsat formu" className="w-full max-w-xl rounded-2xl bg-card text-card-foreground p-5 shadow-2xl"><div className="mb-4 flex justify-between"><h2 className="text-lg font-black">{editing ? 'Fırsatı düzenle' : 'Yeni fırsat'}</h2><button onClick={closeForm} aria-label="Kapat"><X size={20} /></button></div><div className="grid gap-3 sm:grid-cols-2"><label className="sm:col-span-2 text-xs font-bold">Başlık<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="mt-1 w-full rounded-lg border p-2.5 text-sm" /></label><label className="sm:col-span-2 text-xs font-bold">Firma<select value={form.musteriId} disabled={(linkedCreate && !editing) || Boolean(editing?.company_product_interest_id)} onChange={(e) => setForm({ ...form, musteriId: e.target.value })} className="mt-1 w-full rounded-lg border p-2.5 text-sm"><option value="">Firma seçin</option>{linkedCreate && companyDesk.currentData && !customers?.items.some(item => item.id === companyId) && <option value={companyId}>{companyDesk.currentData.company.ad}</option>}{customers?.items?.map((c) => <option key={c.id} value={c.id}>{c.ad}</option>)}</select></label>{linkedCreate && !editing && <p className="text-sm">{interest ? `Ürün grubu ${interest.product_group}` : 'Bağlı ürün ilgisi yükleniyor…'}</p>}<label className="text-xs font-bold">Beklenen kapanış<input type="date" value={form.expectedCloseDate} onChange={(e) => setForm({ ...form, expectedCloseDate: e.target.value })} className="mt-1 w-full rounded-lg border p-2.5 text-sm" /></label>{!editing && <label className="text-xs font-bold">Aşama<select value={form.stageId} onChange={(e) => setForm({ ...form, stageId: e.target.value })} className="mt-1 w-full rounded-lg border p-2.5 text-sm">{stages.filter((s) => !s.is_won && !s.is_lost && !s.is_postponed).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}<label className="sm:col-span-2 text-xs font-bold">Kaynak<input value={form.source} onChange={(e) => setForm({ ...form, source: e.target.value })} className="mt-1 w-full rounded-lg border p-2.5 text-sm" /></label><label className="sm:col-span-2 text-xs font-bold">Sıradaki adım<input value={form.nextAction} onChange={(e) => setForm({ ...form, nextAction: e.target.value })} className="mt-1 w-full rounded-lg border p-2.5 text-sm" /></label><label className="sm:col-span-2 text-xs font-bold">Sıradaki adım tarihi<input type="date" value={form.nextActionDate} onChange={(e) => setForm({ ...form, nextActionDate: e.target.value })} className="mt-1 w-full rounded-lg border p-2.5 text-sm" /></label></div><div className="mt-5 flex justify-end gap-2"><button onClick={closeForm} className="rounded-lg border px-4 py-2 text-sm">Vazgeç</button><button onClick={() => void save()} disabled={createState.isLoading || updateState.isLoading || (linkedCreate && !editing && !interest)} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white">Kaydet</button></div></section></div>}
-    {pendingStage && <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/[var(--panel-appearance-color-opacity-28fdae8de)] p-4"><section role="dialog" aria-modal="true" aria-label="Aşama değişikliği" className="w-full max-w-md rounded-2xl bg-card text-card-foreground p-5"><h2 className="text-lg font-black">{pendingStage.stage.is_lost ? "Kaybetme nedeni" : "Takip tarihi"}</h2>{pendingStage.stage.is_lost ? <><p className="mt-1 text-sm text-muted-foreground">Kaybedildi aşamasına geçmek için neden seçin.</p><select value={lossReason} onChange={(e) => setLossReason(e.target.value)} className="mt-4 w-full rounded-lg border p-2.5"><option value="">Neden seçin</option>{reasons.map((reason) => <option key={reason.id} value={reason.id}>{reason.name}</option>)}</select></> : <><p className="mt-1 text-sm text-muted-foreground">Ertelenen fırsat için takip tarihi seçin.</p><input type="date" value={followupDate} onChange={(e) => setFollowupDate(e.target.value)} className="mt-4 w-full rounded-lg border p-2.5" /></>}<div className="mt-4 flex justify-end gap-2"><button onClick={() => setPendingStage(null)} className="rounded-lg border px-4 py-2 text-sm">Vazgeç</button><button disabled={moveState.isLoading} onClick={() => void confirmLoss()} className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-bold text-white">Kaydet</button></div></section></div>}
+    {pendingStage && <DealStageDialog key={pendingStage.id + pendingStage.stage.id}
+      id={pendingStage.id} stage={pendingStage.stage} busy={moveState.isLoading}
+      onClose={() => setPendingStage(null)}
+      onApply={(value) => persistMove(pendingStage.id, pendingStage.stage, pendingStage.expectedStageId, value)} />}
   </main>;
-}
-
-function DealDrawer({ id, stages, onClose, onEdit, onStage }: { id: string; stages: CrmStage[]; onClose: () => void; onEdit: (deal: CrmDeal) => void; onStage: (id: string, stage: CrmStage, stageId?: string) => void }) {
-  const { data: deal } = useCrmDealQuery(id);
-  const { data: activities = [] } = useCrmDealActivitiesQuery(id);
-  const [activityType, setActivityType] = useState('note');
-  const [activityText, setActivityText] = useState('');
-  const [addActivity, state] = useCrmAddActivityMutation();
-  async function add() { if (!activityText.trim()) return; try { await addActivity({ id, type: activityType, subject: activityText.trim() }).unwrap(); setActivityText(''); toast.success('Aktivite eklendi.'); } catch (error) { toast.error(errorText(error)); } }
-  return <div className="fixed inset-0 z-[90] bg-slate-950/[var(--panel-appearance-color-opacity-28fdae8de)]" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><aside role="dialog" aria-modal="true" aria-label="Fırsat detayı" className="absolute inset-y-0 right-0 w-full max-w-[var(--panel-appearance-max-w-c7840f3f0)] overflow-y-auto bg-muted p-4 shadow-2xl sm:p-6"><div className="mb-4 flex justify-between"><h2 className="text-xl font-black">Fırsat detayı</h2><button onClick={onClose} aria-label="Kapat" className="rounded-lg border bg-card text-card-foreground p-2"><X size={18} /></button></div>{deal && <><section className="rounded-2xl border bg-card text-card-foreground p-5"><div className="flex justify-between gap-3"><div><h3 className="text-lg font-black">{deal.title}</h3><p className="text-sm text-muted-foreground">{deal.musteri_adi || 'Firma belirtilmedi'}</p></div><button onClick={() => onEdit(deal)} className="self-start rounded-lg border px-3 py-2 text-xs font-bold">Düzenle</button></div><div className="mt-4 grid gap-3 text-sm sm:grid-cols-2"><p><span className="text-muted-foreground">Kapanış</span><br /><strong>{date(deal.expected_close_date)}</strong></p><p><span className="text-muted-foreground">Kaynak</span><br /><strong>{deal.source || '—'}</strong></p><p><span className="text-muted-foreground">Sıradaki adım</span><br /><strong>{deal.next_action || '—'}</strong></p><p><span className="text-muted-foreground">Takip tarihi</span><br /><strong>{date(deal.next_action_date)}</strong></p></div><label className="mt-4 block text-xs font-bold">Aşamayı değiştir<select value={deal.stage_id} onChange={(e) => { const stage = stages.find((s) => s.id === e.target.value); if (stage) onStage(id, stage, deal.stage_id); }} className="mt-1 w-full rounded-lg border p-2.5 text-sm">{stages.map((stage) => <option key={stage.id} value={stage.id}>{stage.name}</option>)}</select></label>{deal.lost_reason && <p className="mt-3 text-xs text-rose-700">Kaybetme nedeni: {deal.lost_reason}</p>}</section><section className="mt-4 rounded-2xl border bg-card text-card-foreground p-5"><h3 className="font-black">Aktiviteler</h3><div className="mt-3 flex gap-2"><select value={activityType} onChange={(e) => setActivityType(e.target.value)} className="rounded-lg border p-2 text-xs">{[['note', 'Not'], ['call', 'Arama'], ['meeting', 'Görüşme'], ['email', 'E-posta'], ['whatsapp', 'WhatsApp'], ['task', 'Görev']].map(([v, label]) => <option key={v} value={v}>{label}</option>)}</select><input value={activityText} onChange={(e) => setActivityText(e.target.value)} placeholder="Aktivite açıklaması" className="min-w-0 flex-1 rounded-lg border p-2 text-sm" /><button onClick={() => void add()} disabled={state.isLoading} className="rounded-lg bg-indigo-600 px-3 text-xs font-bold text-white">Ekle</button></div><div className="mt-4 space-y-2">{activities.map((item) => <article key={item.id} className="rounded-xl border bg-muted p-3"><div className="text-sm font-bold">{item.subject}</div><div className="text-xs text-muted-foreground">{item.interaction_kind === 'attempt' ? 'Temas denemesi' : item.type} · {date(item.created_at)}{item.owner_name ? ` · ${item.owner_name}` : ''}</div>{item.body && <p className="mt-1 text-sm">{item.body}</p>}{item.type === 'task' && <div className="mt-2"><TaskOutcome id={item.id} subject={item.subject} done={Boolean(item.done || item.task_resolution === 'cancelled')} /></div>}</article>)}{!activities.length && <p className="text-sm text-muted-foreground">Henüz aktivite yok.</p>}</div></section></>}</aside></div>;
 }

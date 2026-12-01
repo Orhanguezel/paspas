@@ -40,12 +40,13 @@ export async function getCompanyDesk(customerId: string) {
 }
 
 export async function saveCompanyProfile(customerId: string, body: { buyerType?: string | null; companyNote?: string | null }) {
-  const current = await getCompanyDesk(customerId);
-  if (!current) return null;
+  const [[company]] = await pool.execute<Row[]>('SELECT id FROM musteriler WHERE id=? AND tur=?', [customerId, 'musteri']);
+  if (!company) return null;
   await pool.execute(`INSERT INTO crm_company_profiles (customer_id,buyer_type,company_note) VALUES (?,?,?)
-    ON DUPLICATE KEY UPDATE buyer_type=VALUES(buyer_type),company_note=VALUES(company_note)`,
-  [customerId, body.buyerType === undefined ? current.profile?.buyer_type ?? null : body.buyerType, body.companyNote === undefined ? current.profile?.company_note ?? null : body.companyNote]);
-  return (await getCompanyDesk(customerId))?.profile;
+    ON DUPLICATE KEY UPDATE buyer_type=IF(?,VALUES(buyer_type),buyer_type),company_note=IF(?,VALUES(company_note),company_note)`,
+  [customerId, body.buyerType ?? null, body.companyNote ?? null, body.buyerType !== undefined, body.companyNote !== undefined]);
+  const [[profile]] = await pool.execute<Row[]>('SELECT * FROM crm_company_profiles WHERE customer_id=?', [customerId]);
+  return profile ?? null;
 }
 
 type ContactInput = {

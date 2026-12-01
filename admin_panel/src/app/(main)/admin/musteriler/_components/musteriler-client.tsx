@@ -52,6 +52,7 @@ import { useCompanyResearchListQuery } from '@/integrations/endpoints/admin/erp/
 import type { CrmFirmaOzeti, MusteriDto } from '@/integrations/shared/erp/musteriler.types';
 import MusteriForm from './musteri-form';
 import CompanyWorkspace from '../../crm/company-workspace';
+import CompanyQuickActions, { type CompanyQuickAction } from '../../crm/company-quick-actions';
 import SourcePackagePanel from '../../crm/source-package-panel';
 import MusteriDetayClient from '../[id]/_components/musteri-detay-client';
 
@@ -101,7 +102,7 @@ function CrmIthalat({ value }: { value: CrmFirmaOzeti['worldImport'] }) {
 }
 
 function CrmFirmaListesi({
-  firms, loading, showType, selection, selected, onToggle, onOpen, onEdit, onDelete,
+  firms, loading, showType, selection, selected, onToggle, onOpen, onEdit, onDelete, onQuickAction,
 }: {
   firms: MusteriDto[];
   loading: boolean;
@@ -112,6 +113,7 @@ function CrmFirmaListesi({
   onOpen: (id: string) => void;
   onEdit: (firm: MusteriDto) => void;
   onDelete: (firm: MusteriDto) => void;
+  onQuickAction: (firm: MusteriDto, action: CompanyQuickAction) => void;
 }) {
   const columns = 7 + Number(selection);
   return (
@@ -170,6 +172,8 @@ function CrmFirmaListesi({
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild><Button variant="ghost" size="icon-sm" aria-label={firm.ad + ' işlemleri'}><Ellipsis /></Button></DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => onQuickAction(firm, 'task')}>Görev ekle</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => onQuickAction(firm, 'deal')}>Satış fırsatı ekle</DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => onEdit(firm)}>Düzenle</DropdownMenuItem>
                         <DropdownMenuItem className="text-destructive" onSelect={() => onDelete(firm)}>Sil</DropdownMenuItem>
                       </DropdownMenuContent>
@@ -234,6 +238,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>(() => searchParams.get('tamamla') ? [searchParams.get('tamamla')!] : []);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<MusteriDto | null>(null);
+  const [quickAction, setQuickAction] = useState<{ firm: MusteriDto; type: CompanyQuickAction } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<MusteriDto | null>(null);
   const listScroll = useRef(0);
   const companyTrigger = useRef<HTMLElement | null>(null);
@@ -321,6 +326,8 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const listLoading = isLoading || (isFetching && !data);
   return (
     <>
+    {quickAction && <CompanyQuickActions id={quickAction.firm.id} name={quickAction.firm.ad} action={quickAction.type}
+      onClose={() => setQuickAction(null)} />}
     {crmMode && selectedId && <CompanyWorkspace key={selectedId} id={selectedId} onBack={closeCompany} />}
     <div hidden={Boolean(crmMode && selectedId)} className={crmMode ? 'min-w-0 max-w-full space-y-3 rounded-xl bg-[#f5f7f5] p-3 text-slate-900 sm:p-4' : 'min-w-0 max-w-full space-y-4 overflow-x-hidden'}>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -412,7 +419,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
       {crmMode ? (
         isError ? <p role="alert" className="text-sm text-destructive">Firmalar yüklenemedi.</p> :
           <CrmFirmaListesi firms={items} loading={listLoading} showType={crmView === 'tumu'} selection={canEnrich && selectMode} selected={selectedCompanies}
-            onToggle={toggleCompany} onOpen={openCompany} onEdit={openEdit} onDelete={setDeleteTarget} />
+            onToggle={toggleCompany} onOpen={openCompany} onEdit={openEdit} onDelete={setDeleteTarget} onQuickAction={(firm, type) => setQuickAction({ firm, type })} />
       ) : <>
       <div className="grid gap-3 xl:hidden sm:grid-cols-2">
         {isLoading && Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-40" />)}

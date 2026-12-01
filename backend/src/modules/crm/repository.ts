@@ -82,10 +82,24 @@ export async function getDealErpFlow(dealId: string) {
 }
 
 export async function createDeal(body: DealCreate, userId: string | null) {
-  const id = randomUUID();
+  const id = body.requestId ?? randomUUID();
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
+    if (body.preventDuplicateOpen && body.musteriId) {
+      const [[company]] = await connection.execute<Row[]>('SELECT id FROM musteriler WHERE id=? AND tur=? FOR UPDATE', [body.musteriId, 'musteri']);
+      if (!company) throw Error('firma_bulunamadi');
+      const [[duplicate]] = await connection.execute<Row[]>(`SELECT id, created_by FROM crm_deals
+        WHERE musteri_id=? AND status IN ('open','on_hold') AND TRIM(title)=? ORDER BY created_at LIMIT 1 FOR UPDATE`,
+        [body.musteriId, body.title]);
+      if (duplicate) {
+        if (body.requestId && duplicate.id === id && duplicate.created_by === userId) {
+          await connection.commit();
+          return getDeal(id);
+        }
+        throw Error('Bu firmada aynı başlıkla açık bir fırsat var.');
+      }
+    }
     const defaults = body.stageId && body.pipelineId ? null : await defaultPipeline(connection, body.pipelineId);
     const pipelineId = body.pipelineId ?? defaults!.pipeline_id;
     const stageId = body.stageId ?? defaults!.stage_id;
@@ -112,18 +126,82 @@ export async function createDeal(body: DealCreate, userId: string | null) {
   return getDeal(id);
 }
 
+async function activeLossReason(connection: PoolConnection, reasonId: string) {
+  const [[reason]] = await connection.execute<Row[]>('SELECT name FROM crm_loss_reasons WHERE id=? AND is_active=1', [reasonId]);
+  if (!reason) throw Error('kaybetme_nedeni_gecersiz');
+  return String(reason.name);
+}
+
 export async function updateDeal(id: string, body: DealPatch) {
-  if (body.musteriId !== undefined) {
-    const [rows] = await pool.execute<Row[]>('SELECT musteri_id,company_product_interest_id FROM crm_deals WHERE id = ?', [id]);
-    if (rows[0]?.company_product_interest_id && rows[0].musteri_id !== body.musteriId) throw new Error('firma_urun_ilgisi_uyumsuz');
-  }
-  const map: Record<string, unknown> = { title: body.title, musteri_id: body.musteriId, amount: body.amount, currency: body.currency, probability: body.probability, expected_close_date: body.expectedCloseDate, next_action: body.nextAction, next_action_date: body.nextActionDate, owner_user_id: body.ownerUserId, source: body.source };
-  const entries = Object.entries(map).filter(([,v]) => v !== undefined);
-  if (entries.length) await pool.execute(`UPDATE crm_deals SET ${entries.map(([k]) => `${k}=?`).join(',')} WHERE id=?`, [...entries.map(([,v]) => v), id]);
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[deal]] = await connection.execute<Row[]>('SELECT * FROM crm_deals WHERE id=? FOR UPDATE', [id]);
+    if (!deal) { await connection.rollback(); return null; }
+    if (body.musteriId !== undefined && deal.company_product_interest_id && deal.musteri_id !== body.musteriId) {
+      throw Error('firma_urun_ilgisi_uyumsuz');
+    }
+    const map: Record<string, unknown> = {
+      title: body.title, musteri_id: body.musteriId, amount: body.amount, currency: body.currency, probability: body.probability,
+      expected_close_date: body.expectedCloseDate, next_action: body.nextAction, next_action_date: body.nextActionDate,
+      owner_user_id: body.ownerUserId, source: body.source,
+    };
+    if (body.lostReasonId !== undefined || body.lostDescription !== undefined) {
+      if (deal.status !== 'lost') throw Error('Kaybetme bilgileri yalnız kaybedilmiş fırsatlarda düzenlenebilir.');
+      if (body.lostReasonId && deal.lost_reason_id !== body.lostReasonId) {
+        map.lost_reason = await activeLossReason(connection, body.lostReasonId);
+        map.lost_reason_id = body.lostReasonId;
+      }
+      if (body.lostDescription !== undefined) map.lost_description = body.lostDescription || null;
+    }
+    if (body.closedDate !== undefined) {
+      if (deal.status !== 'won' && deal.status !== 'lost') throw Error('Kapanış tarihi yalnız kapanmış fırsatlarda düzenlenebilir.');
+      map.closed_at = body.closedDate;
+    }
+    const entries = Object.entries(map).filter(([, value]) => value !== undefined);
+    if (entries.length) {
+      await connection.execute(`UPDATE crm_deals SET ${entries.map(([key]) => `${key}=?`).join(',')} WHERE id=?`,
+        [...entries.map(([, value]) => value), id]);
+    }
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally { connection.release(); }
   return getDeal(id);
 }
 
-export async function moveDeal(id: string, stageId: string, lostReasonId: string | undefined, nextActionDate?: string, expectedStageId?: string) {
+type ClosingActions = { closedDate?: string; lostDescription?: string | null; cancelTaskIds?: string[];
+  followup?: { subject: string; date: string }; actor?: string | null; ownOnly?: boolean };
+
+async function applyClosingActions(connection: PoolConnection, id: string, deal: Row, actions: ClosingActions) {
+  const ids = [...new Set(actions.cancelTaskIds ?? [])];
+  if (ids.length) {
+    const [tasks] = await connection.query<Row[]>(`SELECT id, result, due_at, due_date_only, owner_user_id FROM crm_activities
+      WHERE ref_type='firsat' AND ref_id=? AND type='task' AND done=0
+        AND COALESCE(task_resolution,'') <> 'cancelled' AND id IN (?) ORDER BY id FOR UPDATE`, [id, ids]);
+    if (tasks.length !== ids.length || tasks.some((task) => actions.ownOnly && task.owner_user_id !== actions.actor)) {
+      throw Error('Açık görevler değişti veya yetkiniz dışında. Listeyi yenileyin.');
+    }
+    const reason = 'Fırsat kapanışında kullanıcı tarafından iptal edildi.';
+    for (const task of tasks) {
+      await connection.execute("UPDATE crm_activities SET task_resolution='cancelled', waiting_on_customer=0, result=? WHERE id=?", [reason, task.id]);
+      await connection.execute(`INSERT INTO crm_task_outcomes
+        (id, activity_id, actor_user_id, outcome, result, previous_result, previous_due_at, previous_due_date_only)
+        VALUES (?,?,?,'cancelled',?,?,?,?)`, [randomUUID(), task.id, actions.actor ?? null, reason, task.result, task.due_at, task.due_date_only]);
+    }
+  }
+  if (actions.followup) {
+    if (!deal.musteri_id) throw Error('Firma takibi planlamak için fırsata firma bağlayın.');
+    await connection.execute(`INSERT INTO crm_activities
+      (id, ref_type, ref_id, type, subject, due_at, due_date_only, owner_user_id, created_by)
+      VALUES (?,'musteri',?,'task',?,?,1,?,?)`, [randomUUID(), deal.musteri_id, actions.followup.subject,
+      actions.followup.date, actions.ownOnly ? actions.actor ?? null : deal.owner_user_id ?? actions.actor ?? null, actions.actor ?? null]);
+  }
+}
+
+export async function moveDeal(id: string, stageId: string, lostReasonId: string | undefined, nextActionDate?: string,
+  expectedStageId?: string, closing: ClosingActions = {}) {
   const connection = await pool.getConnection();
   let original: Row | undefined;
   let moved = false;
@@ -133,25 +211,29 @@ export async function moveDeal(id: string, stageId: string, lostReasonId: string
       'SELECT pipeline_id,probability,is_won,is_lost,is_postponed FROM crm_stages WHERE id=? AND archived_at IS NULL FOR UPDATE', [stageId],
     );
     if (!stage) throw new Error('asama_bulunamadi');
-    const [[deal]] = await connection.execute<Row[]>('SELECT musteri_id,stage_id,updated_at FROM crm_deals WHERE id=? FOR UPDATE', [id]);
+    const [[deal]] = await connection.execute<Row[]>(
+      'SELECT musteri_id,owner_user_id,stage_id,updated_at FROM crm_deals WHERE id=? FOR UPDATE', [id]);
     original = deal;
     if (deal && deal.stage_id !== stageId) {
       if (expectedStageId && expectedStageId !== deal.stage_id) throw new Error('firsat_asamasi_degisti');
-      let lostReason: string | null = null;
-      if (Number(stage.is_lost) === 1) {
-        if (!lostReasonId) throw new Error('kaybetme_nedeni_gerekli');
-        const [[reason]] = await connection.execute<Row[]>('SELECT name FROM crm_loss_reasons WHERE id=? AND is_active=1', [lostReasonId]);
-        if (!reason) throw new Error('kaybetme_nedeni_gecersiz');
-        lostReason = String(reason.name);
-      }
-      if (Number(stage.is_won) === 1 && !deal.musteri_id) throw new Error('kazanilan_firsat_musterisi_gerekli');
+      const won = Number(stage.is_won) === 1;
+      const lost = Number(stage.is_lost) === 1;
       const postponed = Number(stage.is_postponed) === 1;
+      if (lost && !lostReasonId) throw new Error('kaybetme_nedeni_gerekli');
+      if (won && !deal.musteri_id) throw new Error('kazanilan_firsat_musterisi_gerekli');
       if (postponed && !nextActionDate) throw new Error('erteleme_takip_tarihi_gerekli');
-      const status = Number(stage.is_won) === 1 ? 'won' : Number(stage.is_lost) === 1 ? 'lost' : postponed ? 'on_hold' : 'open';
-      await connection.execute(
-        'UPDATE crm_deals SET pipeline_id=?,stage_id=?,probability=?,status=?,lost_reason=?,lost_reason_id=?,closed_at=?,next_action_date=IF(?, ?, next_action_date) WHERE id=?',
-        [stage.pipeline_id,stageId,stage.probability,status,status==='lost'?lostReason:null,status==='lost'?lostReasonId:null,status==='won'||status==='lost'?new Date():null,postponed?1:0,nextActionDate??null,id],
+      if (!won && !lost && (closing.closedDate || closing.cancelTaskIds?.length || closing.followup)) {
+        throw Error('Kapanış bilgileri yalnız kazanılan veya kaybedilen aşamada kullanılabilir.');
+      }
+      const lostReason = lost ? await activeLossReason(connection, lostReasonId!) : null;
+      const status = won ? 'won' : lost ? 'lost' : postponed ? 'on_hold' : 'open';
+      await connection.execute(`UPDATE crm_deals SET pipeline_id=?,stage_id=?,probability=?,status=?,lost_reason=?,lost_reason_id=?,
+        lost_description=?,closed_at=?,next_action_date=IF(?, ?, next_action_date) WHERE id=?`,
+        [stage.pipeline_id, stageId, stage.probability, status, lostReason, lost ? lostReasonId : null,
+          lost ? closing.lostDescription || null : null, won || lost ? closing.closedDate ?? new Date() : null,
+          postponed ? 1 : 0, nextActionDate ?? null, id],
       );
+      if (won || lost) await applyClosingActions(connection, id, deal, closing);
       await recordStageUse(connection, String(deal.stage_id), stageId);
       moved = true;
     }

@@ -6,15 +6,20 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { useAddCompanyActivityMutation, usePlanCompanyContactMutation, useAddCompanyResearchMutation, useCompanyDeskQuery, useSaveCompanyProductMutation, useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
+import { useAddCompanyResearchMutation, useCompanyDeskQuery, useSaveCompanyProductMutation, useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import {useCrmEnrichmentFirmQuery} from '@/integrations/endpoints/admin/erp/crm_enrichment.endpoints';
 import CrmGtipMatches from './crm-gtip-matches';
 import CompanySuppliers from './company-suppliers';
 import CompanyContacts, { CompanyWhatsapp } from './company-contacts';
-import TaskOutcome, { formatCrmDate } from './takip/task-outcome';
-import { contactChannels, type ContactChannel } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
+import { formatCrmDate } from './takip/task-outcome';
+import { contactChannels, useCrmDealsQuery, useCrmOpenTasksQuery, type CrmActivity } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 
+import CompanyQuickActions from './company-quick-actions';
+import { CrmActivityForm, CrmActivityHistory, CrmOpenTaskList } from './workspace-activities';
+
+const interestLabels = { unknown: 'İlgi bilinmiyor', possible: 'Olası uygunluk', confirmed: 'Doğrulanmış ilgi', not_interested: 'İlgilenmiyor' };
 const groups = [
   { id: 'PROMATS', label: 'PROMATS · Oto paspas' },
   { id: 'MEFATECH', label: 'MEFATECH · Kar zinciri / SMARTPALET' },
@@ -28,20 +33,15 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   const [addResearch] = useAddCompanyResearchMutation();
   const [saveProduct] = useSaveCompanyProductMutation();
   const [saveProfile] = useSaveCompanyProfileMutation();
-  const [addActivity] = useAddCompanyActivityMutation();
-  const [planContact] = usePlanCompanyContactMutation();
+  const followup = !section || section === 'followup';
+  const deals = useCrmDealsQuery({ musteriId: id, limit: 500 }, { skip: !followup });
+  const tasks = useCrmOpenTasksQuery({ id, refType: 'musteri' }, { skip: !followup });
+  const [dialog, setDialog] = useState<'task' | 'interaction' | 'deal' | null>(null);
+  const [editingNote, setEditingNote] = useState(false);
+  const [editingGroup, setEditingGroup] = useState<string | null>(null);
   const [finding, setFinding] = useState('');
   const [source, setSource] = useState('');
   const [sourceType, setSourceType] = useState<'research' | 'customer_statement'>('research');
-  const [taskSubject, setTaskSubject] = useState('');
-  const [taskDate, setTaskDate] = useState('');
-  const [taskContact, setTaskContact] = useState('');
-  const [taskTopic, setTaskTopic] = useState('');
-  const [taskChannel, setTaskChannel] = useState<ContactChannel>('call');
-  const [actualSubject, setActualSubject] = useState('');
-  const [actualResult, setActualResult] = useState('');
-  const [actualContact, setActualContact] = useState('');
-  const [actualChannel, setActualChannel] = useState<'call'|'meeting'|'email'|'whatsapp'>('email');
   const [busy, setBusy] = useState(false);
   const [customsOpen, setCustomsOpen] = useState(false);
 
@@ -53,13 +53,12 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   }
   if (isLoading) return <p className="text-sm text-muted-foreground">İhracat masası yükleniyor…</p>;
   if (isError || !data) return <p className="text-sm text-destructive">Firma araştırma bilgileri açılamadı.</p>;
-  const imported = data.activities.filter(a => a.type === 'task' && a.result?.startsWith('Kaynak durumu:'));
-  const planned = data.activities.filter(a => a.type === 'task' && !a.done && a.task_resolution !== 'cancelled');
-  const actual = data.activities.filter(a => ['call', 'email', 'meeting', 'whatsapp'].includes(a.type));
-  const outcomes = data.activities.filter(a => a.type === 'task' && (a.done || a.task_resolution === 'cancelled') && !a.result?.startsWith('Kaynak durumu:'));
+  const history = data.activities.filter((item) => item.type !== 'task' || item.done || item.task_resolution === 'cancelled');
+  const actual = data.activities.filter((item) => ['call', 'email', 'meeting', 'whatsapp'].includes(item.type));
+  const last = actual[0];
+  const lastConversation = actual.find((item) => item.interaction_kind === 'contact' || (item.interaction_kind !== 'attempt' && item.result));
   const profile = !section || section === 'profile';
   const research = !section || section === 'research';
-  const followup = !section || section === 'followup';
 
   return <div className="min-w-0 space-y-4">
     {!section && <p className="text-sm text-muted-foreground">Araştırma bulguları, müşteri beyanları, kişiler ve ürün ilgisi bu firma kartına bağlıdır. Taslak, gönderilmiş mesaj ve yanıt ayrı olaylardır.</p>}
@@ -72,22 +71,6 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
     {profile && enriched.data&&<Card><CardHeader><CardTitle>Firma kimliği ve bilgi kaynakları</CardTitle></CardHeader><CardContent className="flex flex-col gap-3"><p>{enriched.data.identity.legal_name} · {enriched.data.identity.country_code??'Ülke eksik'} · {enriched.data.identity.domain??'Alan adı eksik'}</p>{enriched.data.evidence.length>0?<details><summary>Alan geçmişini göster ({enriched.data.evidence.length})</summary>{enriched.data.evidence.map(e=><div key={e.id} className="border-b py-3"><p>{({email:'E-posta',telefon:'Telefon',website_url:'Web sitesi',adres:'Adres',ilgili_kisi:'İlgili kişi',country_code:'Ülke kodu',country_label:'Ülke',legal_name:'Unvan',domain:'Alan adı'} as Record<string,string>)[e.field_name]??e.field_name}: {e.after_value}</p><p className="text-sm text-muted-foreground">Önceki: {e.before_value??'Boş'} · {e.source.url?<a className="underline" href={e.source.url} target="_blank" rel="noreferrer">{e.source.label}</a>:e.source.label} · {e.source.observedAt.slice(0,10)}</p></div>)}</details>:<p className="text-sm text-muted-foreground">Henüz onaylanmış alan değişikliği yok.</p>}</CardContent></Card>}
 
     {profile && <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Firma profili</CardTitle></CardHeader><CardContent><form key={data.profile?.buyer_type ?? 'new'} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]" onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);run(()=>saveProfile({id,body:{buyerType:String(form.get('buyerType')||'').trim()||null,companyNote:String(form.get('companyNote')||'').trim()||null}}).unwrap(),'Firma profili kaydedildi.');}}><Input name="buyerType" defaultValue={data.profile?.buyer_type ?? ''} placeholder="Alıcı tipi (ör. distribütör)" /><Input name="companyNote" defaultValue={data.profile?.company_note ?? ''} placeholder="Firma özeti" /><Button size="sm" disabled={busy}>Kaydet</Button></form></CardContent></Card>}
-    {followup && <div className="grid gap-4 lg:grid-cols-3">
-      {groups.map(group => {
-        const product = data.products.find(p => p.product_group === group.id);
-        return <Card key={group.id}><CardHeader className="pb-2"><CardTitle className="text-sm">{group.label}</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
-          {section === 'followup' && product && <Button variant="outline" asChild>
-            <Link href={`/admin/firsat?firma=${id}&urunIlgisi=${product.id}`}>Satış fırsatı aç</Link>
-          </Button>}
-          <form key={product?.id ?? 'new'} className="space-y-2" onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);run(()=>saveProduct({id,body:{productGroup:group.id,interestStatus:String(form.get('interestStatus')) as 'unknown'|'possible'|'confirmed'|'not_interested',currentSupplier:String(form.get('currentSupplier')||'').trim()||null,blocker:String(form.get('blocker')||'').trim()||null,purchaseTiming:String(form.get('purchaseTiming')||'').trim()||null,evidenceNote:String(form.get('evidenceNote')||'').trim()||null}}).unwrap(),'Ürün ilgisi kaydedildi.');}}>
-          <select className={fieldClass} name="interestStatus" aria-label={`${group.id} ilgi durumu`} defaultValue={product?.interest_status ?? 'unknown'}>
-            <option value="unknown">İlgi bilinmiyor</option><option value="possible">Olası uygunluk</option><option value="confirmed">Doğrulanmış ilgi</option><option value="not_interested">İlgilenmiyor</option>
-          </select>
-          <Input name="currentSupplier" defaultValue={product?.current_supplier ?? ''} placeholder="Mevcut tedarikçi" /><Input name="blocker" defaultValue={product?.blocker ?? ''} placeholder="Engel" /><Input name="purchaseTiming" defaultValue={product?.purchase_timing ?? ''} placeholder="Alım zamanı" /><Input name="evidenceNote" defaultValue={product?.evidence_note ?? ''} placeholder="İlgi kanıtı / açıklama" /><Button size="sm" variant="outline" disabled={busy}>Kaydet</Button>
-          </form>
-        </CardContent></Card>;
-      })}
-    </div>}
     <div className="grid gap-4">
       {profile && <CompanySuppliers id={id} suppliers={data.suppliers ?? []} />}
       {profile && <CompanyContacts id={id} contacts={data.contacts} />}
@@ -100,50 +83,87 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
         <Button size="sm" disabled={busy || !finding.trim() || !source.trim()} onClick={()=>run(async()=>{await addResearch({id,body:{finding:finding.trim(),informationType:sourceType,...(source.startsWith('https://')?{sourceUrl:source.trim()}:{sourceLabel:source.trim()}),verificationStatus:'unverified'}}).unwrap();setFinding('');setSource('');},'Araştırma kaydedildi.')}>Bulgu ekle</Button>
       </CardContent></Card>}
     </div>
-    {followup && <div className="grid gap-4 lg:grid-cols-2">
-      <Card><CardHeader><CardTitle className="text-sm">Gerçekleşen temaslar ve sonuçlar</CardTitle></CardHeader><CardContent className="space-y-3">
-        {actual.map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.interaction_kind === 'attempt' && 'Temas denemesi · '}{a.channel ? contactChannels[a.channel] : a.type} · {formatCrmDate(a.occurred_at ?? a.created_at)}{a.contact_name ? ` · ${a.contact_name}` : ''}{a.topic ? ` · ${a.topic}` : ''}{a.body ? ` · ${a.body}` : ''}</p><p>{a.result || 'Sonuç kaydı yok'}</p></div>)}
-        <div className="grid gap-2 sm:grid-cols-2"><select className={fieldClass} aria-label="Temas kanalı" value={actualChannel} onChange={e=>setActualChannel(e.target.value as typeof actualChannel)}><option value="email">E-posta</option><option value="whatsapp">WhatsApp</option><option value="call">Telefon</option><option value="meeting">Toplantı</option></select><Input placeholder="Görüşülen kişi" value={actualContact} onChange={e=>setActualContact(e.target.value)} /></div><Input placeholder="Görüşme konusu" value={actualSubject} onChange={e=>setActualSubject(e.target.value)} /><Input placeholder="Gerçekleşen sonuç" value={actualResult} onChange={e=>setActualResult(e.target.value)} />
-        <Button size="sm" disabled={busy||!actualSubject.trim()||!actualResult.trim()||!actualContact.trim()} onClick={()=>run(async()=>{await addActivity({id,body:{type:actualChannel,subject:actualSubject.trim(),body:actualContact.trim(),result:actualResult.trim()}}).unwrap();setActualSubject('');setActualResult('');setActualContact('');},'Temas kaydedildi.')}>Sonuç işle</Button>
-      </CardContent></Card>
-      <Card><CardHeader><CardTitle className="text-sm">Planlanan sonraki işler</CardTitle></CardHeader><CardContent className="space-y-3">
-        {imported.length > 0 && <details><summary className="cursor-pointer">Kaynak CRM takip planları ({imported.length})</summary>
-          {imported.map(task => <div key={task.id} className="border-t py-2 text-sm"><strong>{task.subject}</strong><p>{task.result}</p></div>)}
-        </details>}
-        {outcomes.length > 0 && <details><summary className="cursor-pointer">Kapanan takipler ({outcomes.length})</summary>
-          {outcomes.map(task => <div key={task.id} className="border-t py-2 text-sm"><strong>{task.subject}</strong>{task.task_resolution === 'cancelled' && <Badge variant="outline" className="ml-2">İptal edildi</Badge>}<p>{task.result || 'Sonuç kaydı yok'}</p></div>)}
-        </details>}
-        {planned.filter(a => section === 'followup' || a.channel).map(a => (
-          <div key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-sm">
-            <div>
-              <span className="font-medium">{a.subject}</span>
-              <p className="text-xs text-muted-foreground">{[a.contact_name, a.topic, a.channel && contactChannels[a.channel], a.due_at && formatCrmDate(a.due_at)].filter(Boolean).join(' · ')}</p>
-            </div>
-            <TaskOutcome id={a.id} subject={a.subject} />
+    {followup && <div className="space-y-4">
+      <section className="space-y-3 rounded-xl border bg-card p-4">
+        <div className="flex flex-wrap justify-between gap-2"><h2 className="text-lg font-semibold">Nerede kaldık?</h2>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => setDialog('interaction')}>Görüşme kaydet</Button>
+            <Button size="sm" onClick={() => setDialog('task')}>Görev planla</Button>
           </div>
-        ))}
-        {section !== 'followup' && planned.filter(a => !a.channel).map(a=><div key={a.id} className="rounded-md border p-2 text-sm"><strong>{a.subject}</strong><p className="text-xs text-muted-foreground">{a.due_at ? new Date(a.due_at).toLocaleString('tr-TR') : 'Tarih belirlenmedi'}</p><TaskOutcome id={a.id} subject={a.subject} /></div>)}
-        <Input aria-label="Sonraki adım" placeholder="Sonraki adım" maxLength={255} value={taskSubject} onChange={e=>setTaskSubject(e.target.value)} />
-        <div className="grid gap-2 sm:grid-cols-2">
-          <label className="text-sm">Görüşülecek yetkili
-            <select className={fieldClass} value={taskContact} onChange={e=>setTaskContact(e.target.value)}>
-              <option value="">Genel</option>
-              {data.contacts.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
-            </select>
-          </label>
-          <label className="text-sm">Kanal
-            <select className={fieldClass} value={taskChannel} onChange={e=>setTaskChannel(e.target.value as ContactChannel)}>
-              {Object.entries(contactChannels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-            </select>
-          </label>
-          <label className="text-sm">Konu (isteğe bağlı)<Input value={taskTopic} maxLength={255} onChange={e=>setTaskTopic(e.target.value)} /></label>
-          <label className="text-sm">Takip tarihi (Türkiye saati)<Input type="datetime-local" value={taskDate} onChange={e=>setTaskDate(e.target.value)} /></label>
         </div>
-        <Button size="sm" disabled={busy||!taskSubject.trim()||!taskDate} onClick={()=>run(async()=>{
-          await planContact({id,body:{nextAction:taskSubject.trim(),plannedAt:new Date(taskDate+'+03:00').toISOString(),channel:taskChannel,topic:taskTopic.trim()||null,contactId:taskContact||null}}).unwrap();
-          setTaskSubject('');setTaskDate('');setTaskContact('');setTaskTopic('');
-        },'Takip planlandı.')}>Takip planla</Button>
-      </CardContent></Card>
+        {editingNote ? <form className="space-y-2" onSubmit={(event) => {
+          event.preventDefault();
+          const note = String(new FormData(event.currentTarget).get('companyNote') ?? '').trim();
+          void run(async () => { await saveProfile({ id, body: { companyNote: note || null } }).unwrap(); setEditingNote(false); }, 'Kısa not kaydedildi.');
+        }}>
+          <label className="block text-sm">Kısa not<Textarea maxLength={5000} rows={3} name="companyNote" defaultValue={data.profile?.company_note ?? ''} /></label>
+          <div className="flex gap-2"><Button size="sm" disabled={busy}>Kaydet</Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => setEditingNote(false)}>Vazgeç</Button></div>
+        </form> : <div className="flex flex-wrap justify-between gap-2">
+          <div className="min-w-0 flex-1 text-sm"><p className="font-medium">Kısa not</p>
+            <p className="whitespace-pre-wrap break-words">{data.profile?.company_note || 'Kısa not eklenmedi.'}</p>
+          </div><Button size="sm" variant="outline" onClick={() => setEditingNote(true)}>Kısa notu düzenle</Button>
+        </div>}
+        {last && <div className="text-sm">
+          <p className="font-medium">{last.interaction_kind === 'attempt' ? 'Son temas denemesi' : 'Son kayıtlı temas'}</p>
+          <p>{[last.subject, last.occurred_at && formatCrmDate(last.occurred_at), last.contact_name, last.channel && contactChannels[last.channel]].filter(Boolean).join(' · ')}</p>
+          {last.result && <p className="whitespace-pre-wrap">{last.result}</p>}
+        </div>}
+        {lastConversation && lastConversation.id !== last?.id && <div className="text-sm">
+          <p className="font-medium">Son görüşmenin sonucu</p>
+          <p>{[lastConversation.subject, lastConversation.occurred_at && formatCrmDate(lastConversation.occurred_at), lastConversation.contact_name].filter(Boolean).join(' · ')}</p>
+          {lastConversation.result && <p className="whitespace-pre-wrap">{lastConversation.result}</p>}
+        </div>}
+      </section>
+      <section className="rounded-xl border bg-card p-4">
+        <h2 className="mb-2 font-semibold">Açık görevler ve takip</h2>
+        {tasks.currentData ? <CrmOpenTaskList tasks={tasks.currentData} /> :
+          <p role={tasks.isError ? 'alert' : 'status'} className="text-sm">{tasks.isError ? 'Görevler yüklenemedi.' : 'Görevler yükleniyor…'}</p>}
+      </section>
+      <section className="rounded-xl border bg-card p-4">
+        <h2 className="mb-2 font-semibold">Görüşme ve işlem geçmişi</h2>
+        <CrmActivityHistory items={history.map((item) => ({ ...item, task_resolution: item.task_resolution as CrmActivity['task_resolution'] }))} />
+      </section>
+      <section className="space-y-2 rounded-xl border bg-card p-4">
+        <div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">Satış fırsatları</h2>
+          <Button size="sm" variant="outline" onClick={() => setDialog('deal')}>Satış fırsatı ekle</Button></div>
+        {deals.isError && <p role="alert" className="text-sm">Fırsatlar yüklenemedi.</p>}
+        {deals.currentData?.items.length === 0 && <p className="text-sm text-muted-foreground">Bu firmaya bağlı satış fırsatı yok.</p>}
+        <ul className="divide-y">{deals.currentData?.items.map((deal) => <li key={deal.id} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+          <Link className="font-medium underline" href={`/admin/firsat?firsat=${deal.id}`}>{deal.title}</Link><Badge variant="outline">{deal.stage_name}</Badge>
+        </li>)}</ul>
+      </section>
+      <section className="space-y-3">
+        <h2 className="font-semibold">Ürün grupları</h2>
+        <div className="grid gap-3 lg:grid-cols-3">
+      {groups.map(group => {
+        const product = data.products.find(p => p.product_group === group.id);
+        const editing = editingGroup === group.id;
+        return <Card key={group.id}><CardHeader className="pb-2"><CardTitle className="text-sm">{group.label}</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
+          <p className="font-medium">{interestLabels[product?.interest_status ?? 'unknown']}</p>
+          {product && <dl className="grid gap-1">
+            {[['Mevcut tedarikçi', product.current_supplier], ['Engel', product.blocker], ['Alım zamanı', product.purchase_timing]]
+              .filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="inline text-muted-foreground">{label} </dt><dd className="inline">{value}</dd></div>)}
+          </dl>}
+          {product?.evidence_note && <details><summary className="cursor-pointer">Açıklama</summary><p className="whitespace-pre-wrap">{product.evidence_note}</p></details>}
+          <div className="flex flex-wrap gap-2">
+            {product && <Button size="sm" variant="outline" asChild><Link href={`/admin/firsat?firma=${id}&urunIlgisi=${product.id}`}>Satış fırsatı aç</Link></Button>}
+            {!editing && <Button size="sm" variant="outline" onClick={() => setEditingGroup(group.id)}>Düzenle</Button>}
+          </div>
+          {editing && <form key={product?.id ?? 'new'} className="space-y-2" onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);run(async()=>{ await saveProduct({id,body:{productGroup:group.id,interestStatus:String(form.get('interestStatus')) as 'unknown'|'possible'|'confirmed'|'not_interested',currentSupplier:String(form.get('currentSupplier')||'').trim()||null,blocker:String(form.get('blocker')||'').trim()||null,purchaseTiming:String(form.get('purchaseTiming')||'').trim()||null,evidenceNote:String(form.get('evidenceNote')||'').trim()||null}}).unwrap(); setEditingGroup(null); },'Ürün ilgisi kaydedildi.');}}>
+          <select className={fieldClass} name="interestStatus" aria-label={`${group.id} ilgi durumu`} defaultValue={product?.interest_status ?? 'unknown'}>
+            <option value="unknown">İlgi bilinmiyor</option><option value="possible">Olası uygunluk</option><option value="confirmed">Doğrulanmış ilgi</option><option value="not_interested">İlgilenmiyor</option>
+          </select>
+          <Input name="currentSupplier" defaultValue={product?.current_supplier ?? ''} placeholder="Mevcut tedarikçi" /><Input name="blocker" defaultValue={product?.blocker ?? ''} placeholder="Engel" /><Input name="purchaseTiming" defaultValue={product?.purchase_timing ?? ''} placeholder="Alım zamanı" /><Input name="evidenceNote" defaultValue={product?.evidence_note ?? ''} placeholder="İlgi kanıtı / açıklama" /><div className="flex gap-2"><Button size="sm" disabled={busy}>Kaydet</Button><Button size="sm" type="button" variant="outline" onClick={() => setEditingGroup(null)}>Vazgeç</Button></div>
+          </form>}
+        </CardContent></Card>;
+      })}
+        </div>
+      </section>
     </div>}
+    {(dialog === 'task' || dialog === 'interaction') && <CrmActivityForm target={{ id, refType: 'musteri' }} companyName={data.company.ad}
+      contacts={data.contacts} opportunities={deals.currentData?.items.filter((deal) => ['open', 'on_hold'].includes(deal.status))}
+      mode={dialog} onClose={() => setDialog(null)} />}
+    {dialog === 'deal' && <CompanyQuickActions id={id} name={data.company.ad} action="deal" onClose={() => setDialog(null)} />}
   </div>;
 }

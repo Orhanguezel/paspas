@@ -15,11 +15,22 @@ export type CrmDeal = {
   amount: number; currency: string; probability: number | null; expected_close_date: string | null;
   owner_user_id: string | null; musteri_id: string | null; musteri_adi: string | null;
   stage_name: string; stage_color: string | null; source: string | null;
-  lost_reason: string | null; created_at: string; updated_at: string;
+  lost_reason: string | null; lost_reason_id?: string | null; lost_description?: string | null; closed_at?: string | null; created_at: string; updated_at: string;
   next_action: string | null; next_action_date: string | null;
   company_product_interest_id: string | null; product_group: string | null;
 };
-export type CrmActivity = { id: string; type: string; subject: string; body: string | null; created_at: string; owner_name?: string; done?: number; task_resolution?: TaskResolution | null; interaction_kind?: string | null };
+export type CrmActivity = { id: string; type: string; subject: string; body: string | null; created_at: string; owner_name?: string;
+  done?: number; task_resolution?: TaskResolution | null; interaction_kind?: string | null; occurred_at?: string | null; contact_name?: string | null;
+  channel?: ContactChannel | null; result?: string | null;
+};
+export type DealClosingInput = { lostReasonId?: string; nextActionDate?: string; closedDate?: string;
+  lostDescription?: string | null; cancelTaskIds?: string[]; followup?: { subject: string; date: string };
+};
+export type CrmActivityInput = { id: string; refType?: 'musteri' | 'firsat'; type: 'note' | 'task' | ContactChannel; subject: string;
+  requestId?: string; body?: string; result?: string; dueAt?: string;
+  contact?: { contactId: string | null; channel: ContactChannel; topic: string | null; occurredAt: string; kind: 'contact' | 'attempt' };
+  plan?: { contactId: string | null; channel: ContactChannel | null };
+};
 export type TaskView = 'today' | 'overdue' | 'upcoming' | 'waiting' | 'unscheduled' | 'all';
 export type CrmTask = CrmActivity & {
   ref_type: string | null; ref_id: string | null; company_id: string | null; company_name: string | null;
@@ -82,9 +93,9 @@ export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTask
       query: ({ id, body }) => ({ url: `${root}/firsatlar/${id}`, method: 'PATCH', body }),
       invalidatesTags: (_r, _e, { id }) => [{ type: 'Firsatlar' as const, id: 'LIST' }, { type: 'Firsat' as const, id }],
     }),
-    crmMoveDeal: b.mutation<CrmDeal, { id: string; stageId: string; expectedStageId?: string; lostReasonId?: string; nextActionDate?: string }>({
+    crmMoveDeal: b.mutation<CrmDeal, { id: string; stageId: string; expectedStageId?: string } & DealClosingInput>({
       query: ({ id, ...body }) => ({ url: `${root}/firsatlar/${id}/asama`, method: 'PATCH', body }),
-      invalidatesTags: (_r, _e, { id }) => [{ type: 'Firsatlar' as const, id: 'LIST' }, { type: 'Firsat' as const, id }],
+      invalidatesTags: (_r, error, { id }) => error ? [] : ['CrmTasks', 'CrmCompanyDesk', 'FirsatAktiviteler', { type: 'Firsatlar', id: 'LIST' }, { type: 'Firsat', id }],
     }),
     crmTasks: b.query<{ items: CrmTask[]; total: number; counts?: Record<TaskView, number> }, { taskView: TaskView; offset: number; companyId?: string }>({
       query: ({ taskView, offset, companyId }) => ({ url: `${root}/aktiviteler`, params: { taskView, offset, limit: 30, ...(companyId ? { companyId } : {}) } }),
@@ -126,10 +137,22 @@ export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTask
       invalidatesTags: (_r, error, { id }) => error ? [] : ['CrmCompanyDesk', 'Firsatlar', 'FirsatAktiviteler', { type: 'CrmTasks', id: 'LIST' }, { type: 'CrmTasks', id }],
     }),
     crmLossReasons: b.query<CrmLossReason[], void>({ query: () => `${root}/kaybetme-nedenleri` }),
-    crmDealActivities: b.query<CrmActivity[], string>({ query: (id) => `${root}/aktiviteler?refType=firsat&refId=${encodeURIComponent(id)}`, providesTags: (_r, _e, id) => [{ type: 'FirsatAktiviteler' as const, id }] }),
-    crmAddActivity: b.mutation<CrmActivity, { id: string; type: string; subject: string; body?: string }>({
-      query: ({ id, ...body }) => ({ url: `${root}/aktiviteler`, method: 'POST', body: { ...body, refType: 'firsat', refId: id } }),
-      invalidatesTags: (_r, _e, { id }) => [{ type: 'FirsatAktiviteler' as const, id }],
+    crmDealActivities: b.query<CrmTask[], string>({
+      query: (id) => ({ url: `${root}/aktiviteler`, params: { refType: 'firsat', refId: id } }),
+      providesTags: (_r, _e, id) => [{ type: 'FirsatAktiviteler', id }],
+    }),
+    crmOpenTasks: b.query<CrmTask[], { id: string; refType: 'musteri' | 'firsat' }>({
+      query: ({ id, refType }) => ({ url: `${root}/aktiviteler`, params: {
+        ...(refType === 'musteri' ? { companyId: id } : { refType, refId: id }),
+        type: 'task', done: 'false', limit: 500,
+      } }),
+      transformResponse: (items: CrmTask[]) => items.filter((item) => item.task_resolution !== 'cancelled')
+        .sort((a, b) => (a.due_at ?? '\uffff').localeCompare(b.due_at ?? '\uffff') || a.created_at.localeCompare(b.created_at)),
+      providesTags: (_r, _e, { id }) => [{ type: 'FirsatAktiviteler', id }, { type: 'CrmTasks', id: 'LIST' }],
+    }),
+    crmAddActivity: b.mutation<CrmActivity, CrmActivityInput>({
+      query: ({ id, refType = 'firsat', ...body }) => ({ url: `${root}/aktiviteler`, method: 'POST', body: { ...body, refType, refId: id } }),
+      invalidatesTags: (_r, error) => error ? [] : ['FirsatAktiviteler', 'CrmTasks', 'CrmCompanyDesk', 'Musteriler'],
     }),
     crmCustomersForDeals: b.query<{ items: Array<{ id: string; ad: string }> }, void>({
       query: () => '/admin/musteriler?tur=musteri&limit=500',
@@ -145,5 +168,5 @@ export const {
   useCrmCanManageStagesQuery, useCrmAddStageMutation, useCrmRenameStageMutation,
   useCrmPipelinesQuery, useCrmDealsQuery, useCrmDealQuery, useCrmCreateDealMutation,
   useCrmUpdateDealMutation, useCrmMoveDealMutation, useCrmLossReasonsQuery,
-  useCrmDealActivitiesQuery, useCrmAddActivityMutation, useCrmCustomersForDealsQuery,
+  useCrmDealActivitiesQuery, useCrmOpenTasksQuery, useCrmAddActivityMutation, useCrmCustomersForDealsQuery,
 } = crmFirsatlarApi;

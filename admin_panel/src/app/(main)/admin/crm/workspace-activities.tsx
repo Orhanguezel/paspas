@@ -1,0 +1,148 @@
+'use client';
+
+import { useRef, useState, type FormEvent } from 'react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { getApiErrorMessage } from '@/integrations/api-error';
+import {
+  contactChannels, useCrmAddActivityMutation, type ContactChannel, type CrmActivity, type CrmDeal, type CrmTask,
+} from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
+import TaskDetailSheet from './takip/task-detail-sheet';
+import { formatCrmDate, taskDatePayload, type TaskIntent } from './takip/task-outcome';
+
+type Context = { id: string; refType: 'musteri' | 'firsat' };
+type Person = { id: string; name: string };
+const fieldClass = 'mt-1 block min-h-10 w-full rounded-md border bg-background px-2 text-sm';
+
+export function CrmActivityForm({ target, contacts, opportunities, companyName, mode, onClose }: {
+  target: Context; contacts: Person[]; opportunities?: CrmDeal[]; companyName?: string; mode: 'task' | 'interaction'; onClose: () => void;
+}) {
+  const [kind, setKind] = useState<'note' | 'contact' | 'attempt'>('note');
+  const [channel, setChannel] = useState<ContactChannel | ''>('');
+  const [save, { isLoading }] = useCrmAddActivityMutation();
+  const request = useRef<string | null>(null);
+  const saving = useRef(false);
+  const task = mode === 'task';
+  const heading = task ? 'Görev planla' : 'Görüşme ve not kaydet';
+  const hasContact = !task && kind !== 'note';
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving.current) return;
+    const values = new FormData(event.currentTarget);
+    const text = (key: string) => String(values.get(key) ?? '').trim();
+    const subject = text('subject');
+    if (!subject || (hasContact && (!channel || !text('occurredAt')))) return;
+    const contactId = text('contactId') || null;
+    saving.current = true;
+    try {
+      await save({
+        ...(task && text('deal') ? { id: text('deal'), refType: 'firsat' as const } : target), requestId: request.current ?? (request.current = crypto.randomUUID()),
+        type: task ? 'task' : hasContact && channel ? channel : 'note', subject, body: text('body') || undefined,
+        result: hasContact ? text('result') || undefined : undefined,
+        dueAt: task && text('date') ? taskDatePayload(text('date'), text('time')) : undefined,
+        plan: task && (channel || contactId) ? { contactId, channel: channel || null } : undefined,
+        contact: hasContact && channel ? {
+          kind, channel, contactId, topic: null, occurredAt: new Date(text('occurredAt') + ':00+03:00').toISOString(),
+        } : undefined,
+      }).unwrap();
+      toast.success(task ? 'Görev kaydedildi.' : 'Kayıt eklendi.');
+      onClose();
+    } catch (error) {
+      toast.error(getApiErrorMessage(error) ?? 'Kayıt eklenemedi.');
+    } finally { saving.current = false; }
+  }
+
+  return <Dialog open onOpenChange={(open) => { if (!open && !saving.current) onClose(); }}>
+    <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogHeader><DialogTitle>{heading}</DialogTitle><DialogDescription>
+        {companyName ?? (task ? 'İşi ve varsa planlanan tarihi girin.' : 'İç not, görüşme veya temas denemesi ekleyin.')}
+      </DialogDescription></DialogHeader>
+      <form className="space-y-3" onSubmit={(event) => void submit(event)} onChange={() => { request.current = null; }}>
+        {!task && <label className="block text-sm">Kayıt türü
+          <select className={fieldClass} value={kind} onChange={(event) => setKind(event.target.value as typeof kind)}>
+            <option value="note">İç not</option><option value="contact">Karşılıklı görüşme</option><option value="attempt">Temas denemesi</option>
+          </select>
+        </label>}
+        <label className="block text-sm">{task ? 'Görev başlığı' : 'Başlık'}<Input name="subject" required maxLength={255} /></label>
+        <label className="block text-sm">Açıklama<Textarea name="body" maxLength={5000} rows={4} /></label>
+        {(task || hasContact) && <div className="grid gap-2 sm:grid-cols-2">
+          <label className="text-sm">Kanal
+            <select className={fieldClass} value={channel} onChange={(event) => setChannel(event.target.value as ContactChannel | '')} required={hasContact}>
+              <option value="">Seçin</option>{Object.entries(contactChannels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>
+          {(task || channel) && <label className="text-sm">Kişi
+            <select className={fieldClass} name="contactId" defaultValue="">
+              <option value="">Genel</option>{contacts.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}
+            </select>
+          </label>}
+        </div>}
+        {hasContact && <>
+          <label className="block text-sm">Gerçek temas zamanı (Türkiye saati)<Input name="occurredAt" type="datetime-local" required /></label>
+          <label className="block text-sm">Sonuç / yanıt<Textarea name="result" maxLength={500} rows={2} /></label>
+        </>}
+        {task && opportunities?.length ? <label className="block text-sm">Bağlı fırsat
+          <select name="deal" className={fieldClass}><option value="">Firma takibi</option>
+            {opportunities.map((deal) => <option key={deal.id} value={deal.id}>{deal.title}</option>)}
+          </select>
+        </label> : null}
+        {task && <div className="grid grid-cols-2 gap-2">
+          <label className="text-sm">Planlanan tarih<Input type="date" name="date" /></label>
+          <label className="text-sm">Saat (Türkiye saati)<Input type="time" name="time" /></label>
+        </div>}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={onClose} disabled={isLoading}>Vazgeç</Button>
+          <Button type="submit" disabled={isLoading}>Kaydet</Button>
+        </div>
+      </form>
+    </DialogContent>
+  </Dialog>;
+}
+
+export function CrmOpenTaskList({ tasks }: { tasks: CrmTask[] }) {
+  const focus = useRef<HTMLElement | null>(null);
+  const [selected, setSelected] = useState<{ task: CrmTask; intent: TaskIntent } | null>(null);
+  const actions: { label: string; intent: TaskIntent }[] = [
+    { label: 'Sonuç kaydet', intent: 'completed' }, { label: 'Ertele', intent: 'rescheduled' },
+    { label: 'Düzenle', intent: 'edit' }, { label: 'İptal et', intent: 'cancelled' },
+  ];
+  return <>
+    {tasks.length ? <ul className="divide-y">
+      {tasks.map((task) => <li key={task.id} className="space-y-2 py-3">
+        <p className="break-words font-medium">{task.subject}</p>
+        <p className="text-sm text-muted-foreground">{[
+          task.due_at && !task.needs_clarification ? formatCrmDate(task.due_at, Boolean(task.date_only)) : 'Tarih belirlenmedi',
+          task.owner_name || 'Sorumlu atanmadı', task.contact_name, task.deal_title,
+          task.waiting_on_customer ? 'Sıra müşteride' : 'Sıra bizde',
+        ].filter(Boolean).join(' · ')}</p>
+        <div className="flex flex-wrap gap-1">{actions.map(({ label, intent }) =>
+          <Button key={intent} type="button" size="sm" variant="outline" onClick={(event) => {
+            focus.current = event.currentTarget;
+            setSelected({ task, intent });
+          }}>{label}</Button>)}</div>
+      </li>)}
+    </ul> : <p className="text-sm text-muted-foreground">Açık görev yok.</p>}
+    <TaskDetailSheet task={selected?.task} intent={selected?.intent ?? 'detail'} open={Boolean(selected)}
+      onOpenChange={(open) => { if (!open) setSelected(null); }} returnFocus={() => focus.current} />
+  </>;
+}
+
+export function CrmActivityHistory({ items }: { items: CrmActivity[] }) {
+  return items.length ? <ul className="divide-y">
+    {items.map((item) => <li key={item.id} className="space-y-1 py-3">
+      <p className="break-words font-medium">{item.subject}</p>
+      <p className="text-sm text-muted-foreground">{[
+        item.type === 'note' ? 'İç not' : item.type === 'task' ? (item.task_resolution === 'cancelled' ? 'İptal edilen görev' : 'Görev sonucu')
+          : item.interaction_kind === 'attempt' ? 'Temas denemesi' : item.interaction_kind === 'contact' ? 'Görüşme' : 'Temas',
+        item.channel ? contactChannels[item.channel] : null, item.contact_name,
+        formatCrmDate(item.occurred_at || item.created_at),
+      ].filter(Boolean).join(' · ')}</p>
+      {item.result && <p className="whitespace-pre-wrap break-words text-sm">{item.result}</p>}
+      {item.body && <details className="text-sm"><summary className="cursor-pointer">Açıklamayı aç</summary><p className="mt-1 whitespace-pre-wrap break-words">{item.body}</p></details>}
+    </li>)}
+  </ul> : <p className="text-sm text-muted-foreground">Henüz görüşme veya not yok.</p>;
+}

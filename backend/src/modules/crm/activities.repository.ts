@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '@/db/client';
-import type { taskViews } from './validation';
+import type { z } from 'zod';
+import { activityDate, assertCompanyContact } from './contact-plans';
+import type { activityCreateSchema, taskViews } from './validation';
 
 type Row=RowDataPacket&Record<string,unknown>;
 type ActivityBody={refType?:string|null;refId?:string|null;type?:string;subject?:string;body?:string|null;result?:string|null;nextActionAt?:string|null;durationMinutes?:number|null;plannedStartAt?:string|null;dueAt?:string|null;ownerUserId?:string|null;done?:boolean};
@@ -48,7 +50,7 @@ export async function listActivities(q: {
     : 'a.created_at DESC, a.id DESC';
   const [items] = await pool.execute<Row[]>(
     `SELECT a.*, COALESCE(NULLIF(u.full_name,''),u.email) owner_name,
-     d.title deal_title, c.id company_id, c.ad company_name, person.name contact_name, x.channel, x.topic, x.interaction_kind,
+     d.title deal_title, c.id company_id, c.ad company_name, person.name contact_name, x.channel, x.topic, x.interaction_kind, x.occurred_at,
      ${taskDateOnly} date_only, ${taskNeedsClarification} needs_clarification
      FROM crm_activities a
      LEFT JOIN users u ON u.id=a.owner_user_id
@@ -65,7 +67,42 @@ export async function listActivities(q: {
   return { items, total: Number(q.taskView ? viewCounts?.[q.taskView] : counts?.count) || 0, viewCounts };
 }
 export async function getActivity(id:string){const[r]=await pool.execute<Row[]>('SELECT * FROM crm_activities WHERE id=?',[id]);return r[0]??null;}
-export async function createActivity(b:ActivityBody,userId:string|null){await assertRef(b.refType,b.refId);const id=randomUUID();await pool.execute(`INSERT INTO crm_activities(id,ref_type,ref_id,type,subject,body,result,next_action_at,duration_minutes,planned_start_at,due_at,owner_user_id,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`,[id,b.refType??null,b.refId??null,b.type,b.subject,b.body??null,b.result??null,date(b.nextActionAt),b.durationMinutes??null,date(b.plannedStartAt),date(b.dueAt),b.ownerUserId??userId,userId]);return getActivity(id);}
+export async function createActivity(body: z.infer<typeof activityCreateSchema>, userId: string | null) {
+  await assertRef(body.refType, body.refId);
+  const id = body.requestId ?? randomUUID();
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const meta = body.contact ?? body.plan;
+    if (meta) {
+      const [[deal]] = body.refType === 'firsat' ? await connection.execute<Row[]>(
+        'SELECT musteri_id FROM crm_deals WHERE id=? FOR SHARE', [body.refId]) : [[]];
+      const companyId = body.refType === 'musteri' ? body.refId : deal?.musteri_id;
+      if (meta.contactId && typeof companyId !== 'string') throw Error('firma_yetkilisi_uyumsuz');
+      if (typeof companyId === 'string') await assertCompanyContact(connection, companyId, meta.contactId);
+    }
+    const dueAt = body.dueAt?.length === 10 ? body.dueAt : date(body.dueAt);
+    await connection.execute(`INSERT INTO crm_activities
+      (id,ref_type,ref_id,type,subject,body,result,next_action_at,duration_minutes,planned_start_at,due_at,due_date_only,owner_user_id,created_by)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [id,body.refType??null,body.refId??null,body.type,body.subject,body.body??null,body.result??null,
+      date(body.nextActionAt),body.durationMinutes??null,date(body.plannedStartAt),dueAt,Number(body.dueAt?.length === 10),
+      body.ownerUserId??userId,userId]);
+    if (meta) await connection.execute(`INSERT INTO crm_activity_contacts
+      (activity_id,contact_id,channel,topic,occurred_at,interaction_kind) VALUES (?,?,?,?,?,?)`, [id,meta.contactId,meta.channel,
+      body.contact?.topic??null,body.contact ? activityDate(body.contact.occurredAt) : null,body.contact?.kind??'contact']);
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    // A user retry can return the exact previously created activity.
+    if (body.requestId && (error as { code?: string }).code === 'ER_DUP_ENTRY') {
+      const [[row]] = await connection.execute<Row[]>('SELECT * FROM crm_activities WHERE id=?', [id]);
+      if (row && row.created_by === userId && row.ref_type === body.refType && row.ref_id === body.refId &&
+        row.subject === body.subject && row.type === body.type && row.body === (body.body ?? null)) return row;
+    }
+    throw error;
+  } finally { connection.release(); }
+  return getActivity(id);
+}
 export async function updateActivity(id:string,b:ActivityBody){const current=await getActivity(id);if(!current)return null;if(current.task_resolution==='cancelled')throw new Error('gorev_zaten_tamamlandi');if (b.refType !== undefined || b.refId !== undefined || b.type !== undefined || b.done !== undefined) {
   const [[contact]] = await pool.execute<Row[]>('SELECT activity_id FROM crm_activity_contacts WHERE activity_id=?', [id]);
   if (contact) throw new Error('bagli_temas_degistirilemez');

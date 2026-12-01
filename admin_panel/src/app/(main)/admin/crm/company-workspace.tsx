@@ -1,13 +1,10 @@
 'use client';
 
 import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useGetMusteriAdminQuery } from '@/integrations/endpoints/admin/erp/musteriler_admin.endpoints';
 import { useCrmEnrichmentFirmQuery } from '@/integrations/endpoints/admin/erp/crm_enrichment.endpoints';
-import { useCrmDealsQuery } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 import CompanyCardHeader, { companyStatus } from '../_components/company-card-header';
 import MusteriDetayClient from '../musteriler/[id]/_components/musteri-detay-client';
 import CompanyReconciliation from './company-reconciliation';
@@ -15,30 +12,6 @@ import CompanyDesk from './company-desk';
 import CompanySourcePanel from './company-source-panel';
 
 const surface = 'min-w-0 rounded-xl border bg-card p-5';
-
-function LinkedDeals({ id }: { id: string }) {
-  const { data, isLoading, isError } = useCrmDealsQuery({ musteriId: id });
-  return (
-    <section className={surface}>
-      <h2 className="mb-3 text-lg font-semibold">Satış fırsatları</h2>
-      {isLoading && <p>Fırsatlar yükleniyor…</p>}
-      {isError && <p role="alert">Fırsatlar yüklenemedi.</p>}
-      {data?.items.length === 0 && <p className="text-muted-foreground">Bu firmaya bağlı satış fırsatı yok.</p>}
-      <ul className="divide-y">
-        {data?.items.map((deal) => (
-          <li key={deal.id} className="flex flex-wrap justify-between gap-2 py-3">
-            <div>
-              <Link className="font-medium underline-offset-4 hover:underline" href={`/admin/firsat?firsat=${deal.id}`}>{deal.title}</Link>
-              {deal.next_action && <p className="text-sm text-muted-foreground">{deal.next_action}</p>}
-            </div>
-            <Badge variant="outline">{deal.stage_name}</Badge>
-          </li>
-        ))}
-      </ul>
-      <Button className="mt-3 min-h-11" variant="outline" asChild><Link href={`/admin/crm/takip?firma=${id}`}>Görev ve Takip</Link></Button>
-    </section>
-  );
-}
 
 export default function CompanyWorkspace({ id, onBack }: { id: string; onBack: () => void }) {
   const { currentData: company, isFetching, isError, refetch } = useGetMusteriAdminQuery(id);
@@ -88,7 +61,6 @@ export default function CompanyWorkspace({ id, onBack }: { id: string; onBack: (
               <CompanyDesk id={id} section="research" />
             </TabsContent>
             <TabsContent value="takip" className="space-y-4">
-              <LinkedDeals id={id} />
               <CompanyDesk id={id} section="followup" />
               {company.musteriDurumu !== 'aday' && <details className={surface}><summary className="cursor-pointer font-medium">Teklif, talep ve sipariş geçmişi</summary>
                 <div className="mt-4"><MusteriDetayClient id={id} commercialOnly /></div>
