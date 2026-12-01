@@ -142,10 +142,12 @@ export async function getJob(
 }
 export async function listJobs(actor: string) {
   const [rows] = await pool.execute<Row[]>(
-    "SELECT id,kind,label,status,step,error_message,created_at,updated_at,applied_at,revision FROM crm_research_jobs WHERE actor_id=? ORDER BY created_at DESC,id DESC LIMIT 30",
+    `SELECT id,kind,label,status,step,error_message,created_at,updated_at,applied_at,revision,
+      JSON_EXTRACT(input_json, '$.ids') AS input_ids
+      FROM crm_research_jobs WHERE actor_id=? ORDER BY created_at DESC,id DESC LIMIT 30`,
     [actor],
   );
-  return rows;
+  return rows.map(({ input_ids, ...job }) => ({ ...job, input: { ids: parseJson<string[]>(input_ids, []) } }));
 }
 export async function finishJob(
   id: string,
