@@ -10,6 +10,8 @@ export const KAPSAMLAR = [
   { kod: 'tema_oku', ad: 'Panel temasını okuma', aciklama: 'Panel temalarını, rollerini ve sürüm geçmişini okur.' },
   { kod: 'tema_yaz', ad: 'Panel teması yönetimi (onaylı)', aciklama: 'Tema değişikliği ve geri yükleme önizler. Tema okuma kapsamı ile birlikte kullanılır.' },
   { kod: 'panel_sayfa', ad: 'Özel ERP sayfaları', aciklama: 'Panel sayfalarını okur ve onayla taslak kaydeder. Yayın işlemi panelden yapılır.' },
+  { kod: 'teklif_kurali_oku', ad: 'Teklif kurallarını ve maliyetleri okuma', aciklama: 'Marj, tutar eşiği, kur tarihi ve kayıtlı ürün maliyetlerini okur.' },
+  { kod: 'teklif_kurali_yaz', ad: 'Teklif kurallarını ve maliyetleri düzenleme (onaylı)', aciklama: 'Kuralları ve kayıtlı maliyetleri önizler. Açık onay ve teklif kuralı okuma kapsamı gerekir.' },
   { kod: 'not', ad: 'Yazılım görevi (onaylı)', aciklama: 'Görev açma, yorum ve durum değişikliği için önce önizleme hazırlar.' },
 ] as const;
 export type Kapsam = typeof KAPSAMLAR[number]['kod'];

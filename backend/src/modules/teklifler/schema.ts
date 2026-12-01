@@ -1,3 +1,4 @@
+import type { QuotePolicyDecision } from './company-approval';
 import type { PackagingIssue } from './packaging';
 // =============================================================
 // FILE: src/modules/teklifler/schema.ts
@@ -199,6 +200,7 @@ export function teklifRowToDto(
     ownerName?: string | null;
     firmaIskonto?: { limit: number; toplamOran: number; onayGerekli: boolean; onayGecerli: boolean } | null;
     paketlemeUyarilari?: PackagingIssue[];
+    ticariOnay?: Omit<QuotePolicyDecision, 'signature'> | null;
     revizyonNo?: number;
     kalemler?: ReturnType<typeof teklifKalemRowToDto>[];
     gonderimler?: ReturnType<typeof teklifGonderimRowToDto>[];
@@ -221,6 +223,7 @@ export function teklifRowToDto(
     araToplam: Number(row.ara_toplam),
     iskontoOrani: Number(row.iskonto_orani),
     firmaIskonto: extras?.firmaIskonto ?? null,
+    ticariOnay: extras?.ticariOnay ?? null,
     paketlemeUyarilari: extras?.paketlemeUyarilari ?? [],
     iskontoTutari: Number(row.iskonto_tutari),
     iskontoOnaylandi: row.iskonto_onaylandi === 1,

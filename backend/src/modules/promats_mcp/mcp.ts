@@ -6,6 +6,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { z } from 'zod';
 import { pool } from '@/db/client';
+import { QuotePolicyConflict, quotePolicyChange, quotePolicySchema, quotePolicySettingsPatch, quoteUnitCost, readQuotePolicy, saveQuotePolicy } from '@/modules/teklifler/company-approval';
 import { insertAdminAuditLog } from '@/modules/admin_audit/repository';
 import { repoCreatePageFeedback, repoCreatePageFeedbackComment, repoGetPageFeedback, repoListPageFeedback, repoUpdatePageFeedback } from '@/modules/page_feedback/repository';
 import { threadRowToDto } from '@/modules/page_feedback/schema';
@@ -19,7 +20,7 @@ const MAX_OUTPUT = 40_000;
 const noteId = z.string().uuid();
 const pendingCode = z.string().regex(/^pmcpa_[A-Za-z0-9_-]{43}$/);
 const calls = new Map<string, { minute: number; count: number }>();
-type Action = 'not_ac' | 'not_yorum' | 'not_durum' | ThemeAction | 'panel_sayfa_taslak';
+type Action = 'not_ac' | 'not_yorum' | 'not_durum' | ThemeAction | 'panel_sayfa_taslak' | 'teklif_kurali_guncelle';
 type Pending = RowDataPacket & { id: string; jeton_id: string; user_id: string; islem: Action; govde: string | Record<string, unknown>; kayit_guncelleme: Date | null };
 const ERP_MODULES = { urunler: 'urunler', satis_siparisleri: 'satis-siparisleri', stoklar: 'stoklar', uretim_emirleri: 'uretim-emirleri' } as const;
 const erpModule = z.enum(['urunler', 'satis_siparisleri', 'stoklar', 'uretim_emirleri']);
@@ -53,7 +54,7 @@ function failure(error: unknown) {
 }
 function safe<T>(fn: () => Promise<T>) { return async () => { try { return result(await fn()); } catch (error) { return failure(error); } }; }
 
-async function preview(ctx: JetonBaglami, action: Action, body: Record<string, unknown>, id?: string, target?: string) {
+async function preview(ctx: JetonBaglami, action: Action, body: Record<string, unknown>, id?: string, target?: string, summary?: unknown) {
   let snapshot: Date | null = null;
   let current: Awaited<ReturnType<typeof repoGetPageFeedback>>['thread'] = null;
   if (id) {
@@ -67,7 +68,7 @@ async function preview(ctx: JetonBaglami, action: Action, body: Record<string, u
      VALUES (?,?,?,?,?,?,?,DATE_ADD(NOW(3), INTERVAL 10 MINUTE))`,
     [randomUUID(), ctx.jetonId, ctx.userId, codeDigest(code), action, JSON.stringify(body), snapshot]);
   return { durum: 'onay_bekliyor', islem: action, nereye: target ?? (id ? `Yazılım görevi ${id} (${current?.subject})` : 'Yeni yazılım görevi'),
-    nasil: body, onayKodu: code, sonGecerlilikDakika: 10,
+    nasil: summary ?? body, onayKodu: code, sonGecerlilikDakika: 10,
     talimat: 'Bu önizlemeyi kullanıcıya gösterin. Yalnız açık onayından sonra islemi_onayla çağrısı yapın.' };
 }
 
@@ -78,8 +79,9 @@ async function confirm(app: FastifyInstance, ctx: JetonBaglami, code: string) {
   const pending = rows[0];
   if (!pending) throw new Error('onay_kodu_gecersiz_veya_suresi_dolmus');
   const theme = pending.islem === 'tema_kaydet' || pending.islem === 'tema_geri_al';
-  const scope = theme ? 'tema_yaz' : pending.islem === 'panel_sayfa_taslak' ? 'panel_sayfa' : 'not';
-  if (!ctx.kapsamlar.includes(scope) || (theme && !ctx.kapsamlar.includes('tema_oku'))) {
+  const quotePolicy = pending.islem === 'teklif_kurali_guncelle';
+  const scope = quotePolicy ? 'teklif_kurali_yaz' : theme ? 'tema_yaz' : pending.islem === 'panel_sayfa_taslak' ? 'panel_sayfa' : 'not';
+  if (!ctx.kapsamlar.includes(scope) || (theme && !ctx.kapsamlar.includes('tema_oku')) || (quotePolicy && !ctx.kapsamlar.includes('teklif_kurali_oku'))) {
     throw new Error('mcp_kapsam_yetersiz');
   }
   const [claimed] = await pool.query<ResultSetHeader>(
@@ -103,6 +105,11 @@ async function confirm(app: FastifyInstance, ctx: JetonBaglami, code: string) {
       }).catch((error: unknown) => app.log.warn({ error }, 'mcp_theme_audit_failed'));
     }
     return applied;
+  }
+  if (quotePolicy) {
+    const { policy, revision } = quotePolicyChange.parse(body);
+    const saved = await saveQuotePolicy(policy, revision, ctx.userId);
+    return { durum: 'yapildi', islem: pending.islem, revision: saved.revision, adres: '/admin/firma-kurulumu#teklif' };
   }
   if (pending.islem === 'panel_sayfa_taslak') {
     const page = await savePanelDraft(pageDraft.parse(body), ctx.userId);
@@ -222,7 +229,52 @@ function serverFor(app: FastifyInstance, ctx: JetonBaglami) {
       return preview(ctx, 'panel_sayfa_taslak', input, undefined, `Özel ERP sayfası · ${input.slug}`);
     })());
   }
-  if (ctx.kapsamlar.includes('not') || ctx.kapsamlar.includes('panel_sayfa') || (ctx.kapsamlar.includes('tema_oku') && ctx.kapsamlar.includes('tema_yaz'))) {
+  const quoteRead = ctx.kapsamlar.includes('teklif_kurali_oku');
+  const quoteWrite = quoteRead && ctx.kapsamlar.includes('teklif_kurali_yaz');
+  if (quoteRead) {
+    server.registerTool('teklif_kurali_oku', {
+      title: 'Teklif kurallarını oku',
+      description: 'Firma Kurulumu marj ve onay eşiklerini, kur tarihi seçimini ve kayıtlı maliyetleri okur.',
+      inputSchema: { productId: z.string().max(36).optional(), offset: z.number().int().min(0).optional() },
+      annotations: { readOnlyHint: true },
+    }, async ({ productId, offset = 0 }) => safe(async () => {
+      const current = await readQuotePolicy();
+      const { unitCosts, ...settings } = current.policy;
+      const costs = productId ? unitCosts.filter((item) => item.productId === productId) : unitCosts;
+      return { revision: current.revision, settings, unitCosts: costs.slice(offset, offset + 50), totalCosts: costs.length };
+    })());
+  }
+  if (quoteWrite) {
+    const costKey = (item: Pick<z.infer<typeof quoteUnitCost>, 'productId' | 'unit' | 'date'>) =>
+      JSON.stringify([item.productId, item.unit.toLowerCase(), item.date]);
+    server.registerTool('teklif_kurali_onizle', {
+      title: 'Teklif kuralı değişikliğini önizle',
+      description: 'Son okunan revision ile sadece verilen ayarları ve maliyet kayıtlarını değiştirir. Önizlemeyi kullanıcıya gösterin ve açık onay alın.',
+      inputSchema: {
+        revision: z.string().uuid(),
+        settings: quotePolicySettingsPatch.optional(),
+        setUnitCosts: z.array(quoteUnitCost).max(25).optional(),
+        removeUnitCosts: z.array(quoteUnitCost.pick({ productId: true, unit: true, date: true })).max(25).optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    }, async ({ revision, settings, setUnitCosts = [], removeUnitCosts = [] }) => safe(async () => {
+      const current = await readQuotePolicy();
+      if (current.revision !== revision) throw new QuotePolicyConflict();
+      const { unitCosts, ...before } = current.policy;
+      const priorCosts = new Map(unitCosts.map((item) => [costKey(item), item]));
+      const nextCosts = new Map(priorCosts);
+      for (const item of removeUnitCosts) nextCosts.delete(costKey(item));
+      for (const item of setUnitCosts) nextCosts.set(costKey(item), item);
+      const after = { ...before, ...settings };
+      const policy = quotePolicySchema.parse({ ...after, unitCosts: [...nextCosts.values()] });
+      const changes = [...new Set([...setUnitCosts, ...removeUnitCosts].map(costKey))].map((key) => ({
+        before: priorCosts.get(key) ?? null, after: nextCosts.get(key) ?? null,
+      }));
+      return preview(ctx, 'teklif_kurali_guncelle', { policy, revision }, undefined, 'Firma Kurulumu · Teklif kuralları',
+        { settings: { before, after }, unitCostChanges: changes });
+    })());
+  }
+  if (quoteWrite || ctx.kapsamlar.includes('not') || ctx.kapsamlar.includes('panel_sayfa') || (ctx.kapsamlar.includes('tema_oku') && ctx.kapsamlar.includes('tema_yaz'))) {
     server.registerTool('islemi_onayla', { title: 'Önizlenen işlemi uygula', description: 'Yalnız kullanıcının açık onayından sonra önizlemedeki işlemi bir kez uygular.',
       inputSchema: { onayKodu: pendingCode }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false } },
     async ({ onayKodu }) => safe(async () => confirm(app, ctx, onayKodu))());

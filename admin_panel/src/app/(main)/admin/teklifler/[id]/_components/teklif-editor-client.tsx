@@ -111,6 +111,8 @@ function apiErrorMessage(err: unknown): string | undefined {
 }
 
 const GONDERIM_HATALARI: Record<string, string> = {
+  teklif_kurali_kaynak_eksik: 'Teklifin ticari kontrolü için eksik maliyet veya kuru tamamlayın.',
+  teklif_ticari_onay_gerekli: 'Teklifi göndermek için önce ticari onay alın.',
   iskonto_onayi_gerekli: 'İskonto için yönetici onayı alınmadan teklif gönderilemez.',
   firma_iskonto_onayi_gerekli: 'Kalem ve genel iskonto toplamı şirket limitini aşıyor. Teklifi yönetici onayına gönderin.',
   pdf_servisi_kullanilamiyor: 'PDF servisi şu anda kullanılamıyor. Birkaç dakika sonra yeniden deneyin.',
@@ -147,7 +149,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
     } catch (err: unknown) {
       const msg = typeof err === 'object' && err && 'data' in err
         ? ((err as { data?: { error?: { message?: string } } }).data?.error?.message) : undefined;
-      toast.error(msg === 'onay_gerekmiyor' ? 'Bu teklifin iskontosu onay gerektirmiyor.' : 'Onaya gönderilemedi.');
+      toast.error(msg === 'onay_gerekmiyor' ? 'Bu teklif onay gerektirmiyor.' : (GONDERIM_HATALARI[msg ?? ''] ?? 'Onaya gönderilemedi.'));
     }
   }
 
@@ -155,8 +157,8 @@ export default function TeklifEditorClient({ id }: { id: string }) {
     try {
       await onaylaIskonto(id).unwrap();
       await refetch();
-      toast.success('İskonto onaylandı; teklif taslağa döndü, gönderebilirsiniz.');
-    } catch { toast.error('Onaylanamadı.'); }
+      toast.success('Teklif onaylandı; teklif taslağa döndü, gönderebilirsiniz.');
+    } catch (error) { toast.error(GONDERIM_HATALARI[apiErrorMessage(error) ?? ''] ?? 'Onaylanamadı.'); }
   }
 
   async function confirmIskontoRed() {
@@ -462,7 +464,13 @@ export default function TeklifEditorClient({ id }: { id: string }) {
   const iskontoLimiti = TEKLIF_ISKONTO_LIMITLERI_UI[currentRole] ?? 0;
   const firmaIskonto = data.firmaIskonto;
   const firmaOnayiBekliyor = firmaIskonto?.onayGerekli && !firmaIskonto.onayGecerli;
-  const iskontoOnayGerekiyor = firmaOnayiBekliyor || (data.iskontoOrani > iskontoLimiti && !data.iskontoOnaylandi);
+  const commercial = data.ticariOnay;
+  const commercialBlock = Boolean(commercial?.blockers.length);
+  const commercialNeedsApproval = Boolean(commercial?.approvalNeeded && !commercial.approved);
+  const roleApproval = data.iskontoOrani > iskontoLimiti && !(commercial ? commercial.approved : data.iskontoOnaylandi);
+  const needsApproval = commercialNeedsApproval || firmaOnayiBekliyor || roleApproval;
+  const editable = data.durum === 'taslak' || data.durum === 'onay_bekliyor';
+  const deliveryBlocked = editable && (commercialBlock || needsApproval);
   const revizyonUygunDurumlar: TeklifDurum[] = ['gonderildi', 'goruntulendi', 'red', 'suresi_doldu'];
   const changedPriceCount = kalemler.filter((kalem) => Number(priceDrafts[kalem.id]) !== kalem.birimFiyat).length;
   const unpricedCount = kalemler.filter((kalem) => kalem.birimFiyat <= 0).length;
@@ -508,7 +516,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
               size="sm"
               variant={next === 'red' ? 'destructive' : 'outline'}
               onClick={() => handleDurumChange(next)}
-              disabled={setDurumState.isLoading}
+              disabled={setDurumState.isLoading || (next === 'gonderildi' && deliveryBlocked)}
             >
               {t(`admin.erp.teklifler.durumAksiyonlari.${DURUM_ACTION_KEY[next]}`)}
             </Button>
@@ -530,14 +538,25 @@ export default function TeklifEditorClient({ id }: { id: string }) {
         </div>
       )}
 
-      {/* İskonto onayı — rol limitini aşan genel iskonto admin onayı gerektirir */}
-      {data.durum === 'taslak' && iskontoOnayGerekiyor && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">
+      {editable && commercial && (
+        <section className="space-y-2 rounded-md border p-3 text-sm" aria-label="Teklif kuralları">
+          <h2 className="font-medium">Teklif kuralları</h2>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
+            <span>Referans günü {commercial.referenceDate}</span>
+            {commercial.margin !== null && <span>Marj %{commercial.margin.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</span>}
+            {commercial.thresholdValue !== null && commercial.thresholdCurrency && <span>Eşik için tutar {commercial.thresholdValue.toLocaleString('tr-TR', { style: 'currency', currency: commercial.thresholdCurrency })}</span>}
+          </div>
+          {commercial.blockers.length > 0 && <ul className="list-disc space-y-1 pl-5 text-destructive">{commercial.blockers.map((line, index) => <li key={index}>{line}</li>)}</ul>}
+          {commercial.issues.length > 0 && <ul className="list-disc space-y-1 pl-5">{commercial.issues.map((line) => <li key={line}>{line}</li>)}</ul>}
+        </section>
+      )}
+      {data.durum === 'taslak' && needsApproval && !commercialBlock && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">
           <p className="text-sm text-amber-900">
             {firmaOnayiBekliyor && firmaIskonto
               ? `Toplam iskonto (%${firmaIskonto.toplamOran.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}) şirket limitini (%${firmaIskonto.limit}) aşıyor.`
-              : `Genel iskonto (%${data.iskontoOrani}) yetki limitinizi (%${iskontoLimiti}) aşıyor.`}
-            {' '}Gönderebilmek için önce onaya gönderin.
+              : roleApproval ? `Genel iskonto (%${data.iskontoOrani}) yetki limitinizi (%${iskontoLimiti}) aşıyor.` : null}
+            {' '}Gönderim için yönetici onayı gerekiyor.
           </p>
           <Button size="sm" onClick={handleOnayaGonder} disabled={onayaGonderState.isLoading}>
             Onaya Gönder
@@ -547,19 +566,19 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       {data.durum === 'onay_bekliyor' && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">
           <p className="text-sm text-amber-900">
-            İskonto onayı bekleniyor (%{(firmaIskonto?.toplamOran ?? data.iskontoOrani).toLocaleString('tr-TR', { maximumFractionDigits: 2 })}). Yalnız yönetici onaylayabilir/reddedebilir.
+            Yönetici onayı bekleniyor.
           </p>
           {currentRole === 'admin' && (
             <div className="flex gap-2">
-              <Button size="sm" onClick={handleOnayla} disabled={onaylaState.isLoading}>Onayla</Button>
+              <Button size="sm" onClick={handleOnayla} disabled={onaylaState.isLoading || commercialBlock}>Onayla</Button>
               <Button size="sm" variant="destructive" onClick={() => { setIskontoRedNedeni(''); setIskontoRedDialogOpen(true); }} disabled={reddetState.isLoading}>Reddet</Button>
             </div>
           )}
         </div>
       )}
-      {data.iskontoOnaylandi && data.iskontoOnayAt && !firmaOnayiBekliyor && (
+      {data.iskontoOnaylandi && data.iskontoOnayAt && !needsApproval && !commercialBlock && (
         <p className="text-xs text-muted-foreground">
-          İskonto onaylandı · {new Date(data.iskontoOnayAt).toLocaleString('tr-TR')}
+          Teklif onaylandı · {new Date(data.iskontoOnayAt).toLocaleString('tr-TR')}
         </p>
       )}
 
@@ -724,13 +743,13 @@ export default function TeklifEditorClient({ id }: { id: string }) {
               <Label className="text-xs">Alıcı e-posta</Label>
               <Input type="email" value={aliciEmail} onChange={(e) => setAliciEmail(e.target.value)} placeholder="musteri@ornek.com" />
             </div>
-            <Button size="sm" onClick={handleGonderEmail} disabled={gonderState.isLoading}>
+            <Button size="sm" onClick={handleGonderEmail} disabled={gonderState.isLoading || deliveryBlocked}>
               <Mail className="mr-1 size-4" /> E-posta ile Gönder (PDF)
             </Button>
             <Button size="sm" variant="outline" onClick={handleWhatsapp} disabled={gonderState.isLoading || publicLinkState.isLoading}>
               <Share2 className="mr-1 size-4" /> WhatsApp linki
             </Button>
-            <Button size="sm" variant="outline" onClick={() => handlePublicLink('yenile')} disabled={publicLinkState.isLoading}>
+            <Button size="sm" variant="outline" onClick={() => handlePublicLink('yenile')} disabled={publicLinkState.isLoading || deliveryBlocked}>
               <RefreshCcw className="mr-1 size-4" /> Linki yenile
             </Button>
             <Button size="sm" variant="outline" onClick={() => handlePublicLink('iptal')} disabled={publicLinkState.isLoading || !!data.goruntulemeTokenRevokedAt}>

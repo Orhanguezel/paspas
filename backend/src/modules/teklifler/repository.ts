@@ -18,6 +18,7 @@ import { repoGetNextSiparisNo } from '@/modules/satis_siparisleri/repository';
 import { satisSiparisleri, siparisKalemleri } from '@/modules/satis_siparisleri/schema';
 import { urunBirimDonusumleri, urunler } from '@/modules/urunler/schema';
 import { canonicalPackageUnit, quotePackagingIssues, type PackagingIssue } from './packaging';
+import { quoteApprovalDecision, type QuotePolicyDecision } from './company-approval';
 import { deliveryTerms, salesDefaults } from './defaults';
 
 import {
@@ -77,15 +78,21 @@ export function iskontoOnayGerekli(iskontoOrani: number, role: string): boolean 
 
 /** Controller'ın /gonder eyleminden çağırdığı public gate — DTO alanları üzerinden. */
 export function assertTeklifGonderilebilir(
-  teklif: { iskontoOrani: number; iskontoOnaylandi: boolean; paketlemeUyarilari?: PackagingIssue[]; firmaIskonto?: { onayGerekli: boolean; onayGecerli: boolean } | null }, actorRole: string,
+  teklif: { iskontoOrani: number; iskontoOnaylandi: boolean; ticariOnay?: Pick<QuotePolicyDecision, 'blockers' | 'approvalNeeded' | 'approved'> | null; paketlemeUyarilari?: PackagingIssue[]; firmaIskonto?: { onayGerekli: boolean; onayGecerli: boolean } | null }, actorRole: string,
 ): void {
+  assertTicariOnay(teklif.ticariOnay);
   if (teklif.paketlemeUyarilari?.some(issue => issue.zorunlu)) throw new Error('teklif_paketleme_kurali');
   if (teklif.firmaIskonto?.onayGerekli && !teklif.firmaIskonto.onayGecerli) {
     throw new Error('firma_iskonto_onayi_gerekli');
   }
-  if (iskontoOnayGerekli(teklif.iskontoOrani, actorRole) && !teklif.iskontoOnaylandi) {
+  if (iskontoOnayGerekli(teklif.iskontoOrani, actorRole) && !(teklif.ticariOnay ? teklif.ticariOnay.approved : teklif.iskontoOnaylandi)) {
     throw new Error('iskonto_onayi_gerekli');
   }
+}
+
+export function assertTicariOnay(decision?: Pick<QuotePolicyDecision, 'blockers' | 'approvalNeeded' | 'approved'> | null) {
+  if (decision?.blockers.length) throw new Error('teklif_kurali_kaynak_eksik');
+  if (decision?.approvalNeeded && !decision.approved) throw new Error('teklif_ticari_onay_gerekli');
 }
 
 // ── Merkezi toplam motoru (transpalet repository.ts:36-68) ────
@@ -223,6 +230,13 @@ function firmaIskonto(row: TeklifRow, kalemler: TeklifKalemRow[], maximum: numbe
   };
 }
 
+async function approvalRules(row: TeklifRow, lines: TeklifKalemRow[], max: number | null) {
+  const discount = firmaIskonto(row, lines, max);
+  const commercial = await quoteApprovalDecision(row, lines, discount?.imza ?? null);
+  const firmaRule = discount && { ...discount, onayGecerli: commercial ? commercial.approved : discount.onayGecerli };
+  return { discount: firmaRule, commercial };
+}
+
 /** Kalemlerden ve başlıktan toplamları yeniden hesaplayıp teklifi günceller. */
 async function recalcTeklif(id: string): Promise<void> {
   const row = await getTeklifRow(id);
@@ -288,8 +302,10 @@ export async function repoGetTeklif(id: string): Promise<ReturnType<typeof tekli
     db.select().from(teklifKararlari).where(eq(teklifKararlari.teklif_id,id)).orderBy(desc(teklifKararlari.created_at)),
     salesDefaults(),
   ]);
-  const rule = firmaIskonto(row, kalemler, defaults.maximumDiscount);
+  const { discount: rule, commercial } = await approvalRules(row, kalemler, defaults.maximumDiscount);
+  const ticariOnay = commercial && (({ signature: _signature, ...visible }) => visible)(commercial);
   return teklifRowToDto(row, {
+    ticariOnay,
     paketlemeUyarilari: await getPackagingIssues(kalemler, defaults.packaging),
     firmaIskonto: rule && { limit: rule.limit, toplamOran: rule.toplamOran, onayGerekli: rule.onayGerekli, onayGecerli: rule.onayGecerli },
     musteriAd,
@@ -330,6 +346,10 @@ export async function repoTeklifByToken(token: string): Promise<{ id: string; fi
     )).limit(1);
   const row = rows[0];
   if (!row) return null;
+  if (row.durum === 'taslak' || row.durum === 'onay_bekliyor') {
+    const offer = await repoGetTeklif(row.id);
+    if (offer?.ticariOnay?.blockers.length || (offer?.ticariOnay?.approvalNeeded && !offer.ticariOnay.approved)) return null;
+  }
   const set: Partial<TeklifRow> = {};
   if (!row.ilk) set.ilk_goruntuleme_at = new Date();
   if (row.durum === 'gonderildi') set.durum = 'goruntulendi';
@@ -464,10 +484,12 @@ export async function repoSetTeklifDurum(
   // iskonto onay kapısı her iki yoldan da geçerli olsun.
   if (durum === 'gonderildi') {
     const [lines, defaults] = await Promise.all([getKalemRows(id), salesDefaults()]);
+    const { discount, commercial } = await approvalRules(row, lines, defaults.maximumDiscount);
     assertTeklifGonderilebilir({
       iskontoOrani: Number(row.iskonto_orani),
       iskontoOnaylandi: row.iskonto_onaylandi === 1,
-      firmaIskonto: firmaIskonto(row, lines, defaults.maximumDiscount),
+      firmaIskonto: discount,
+      ticariOnay: commercial,
       paketlemeUyarilari: await getPackagingIssues(lines, defaults.packaging),
     }, actorRole);
   }
@@ -488,8 +510,11 @@ export async function repoOnayaGonder(id: string, actorRole: string): Promise<Re
   const row = await getTeklifRow(id);
   if (!row) return null;
   const [lines, defaults] = await Promise.all([getKalemRows(id), salesDefaults()]);
-  const rule = firmaIskonto(row, lines, defaults.maximumDiscount);
-  if (!rule?.onayGerekli && !iskontoOnayGerekli(Number(row.iskonto_orani), actorRole)) throw new Error('onay_gerekmiyor');
+  const { discount, commercial } = await approvalRules(row, lines, defaults.maximumDiscount);
+  if (commercial?.blockers.length) throw new Error('teklif_kurali_kaynak_eksik');
+  if (!discount?.onayGerekli && !commercial?.approvalNeeded && !iskontoOnayGerekli(Number(row.iskonto_orani), actorRole)) {
+    throw new Error('onay_gerekmiyor');
+  }
   assertGecis(row.durum, 'onay_bekliyor');
   const [changed] = await db.update(teklifler).set({
     durum: 'onay_bekliyor',
@@ -508,9 +533,11 @@ export async function repoOnaylaIskonto(id: string, userId: string | null): Prom
   if (!row) return null;
   if (row.durum !== 'onay_bekliyor') throw new Error('gecersiz_teklif_gecisi');
   const [lines, defaults] = await Promise.all([getKalemRows(id), salesDefaults()]);
+  const { discount, commercial } = await approvalRules(row, lines, defaults.maximumDiscount);
+  if (commercial?.blockers.length) throw new Error('teklif_kurali_kaynak_eksik');
   const [changed] = await db.update(teklifler).set({
     durum: 'taslak',
-    iskonto_onay_imzasi: firmaIskonto(row, lines, defaults.maximumDiscount)?.imza ?? null,
+    iskonto_onay_imzasi: commercial?.signature ?? discount?.imza ?? null,
     iskonto_onaylandi: 1,
     iskonto_onaylayan_user_id: userId,
     iskonto_onay_at: new Date(),

@@ -3,12 +3,29 @@ import type { RowDataPacket } from 'mysql2';
 import { z } from 'zod';
 import { pool } from '@/db/client';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
+import { QuotePolicyConflict, quotePolicyChange, readQuotePolicy, saveQuotePolicy } from '@/modules/teklifler/company-approval';
 import { writeCrmAudit } from '@/modules/crm/audit';
 
 type Row = RowDataPacket & { son_no: number };
 
 export async function registerFirmaKurulumu(app: FastifyInstance) {
   const admin = makeAdminPermissionGuard('admin.app_settings');
+  const quotePath = '/firma-kurulumu/teklif-kurallari';
+  app.get(quotePath, { preHandler: admin }, async (_req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    return readQuotePolicy();
+  });
+  app.patch(quotePath, { preHandler: admin, bodyLimit: 512 * 1024 }, async (req, reply) => {
+    const input = quotePolicyChange.safeParse(req.body);
+    if (!input.success) return reply.code(400).send({ error: { message: input.error.issues[0]?.message } });
+    const actor = (req.user as { sub?: string } | undefined)?.sub;
+    if (!actor) return reply.code(401).send({ error: { message: 'oturum_gerekli' } });
+    try { return await saveQuotePolicy(input.data.policy, input.data.revision, actor); }
+    catch (error) {
+      if (error instanceof QuotePolicyConflict) return reply.code(409).send({ error: { message: error.message } });
+      throw error;
+    }
+  });
   app.get('/firma-kurulumu/numara-serisi', { preHandler: admin }, async () => {
     const year = new Date().getFullYear();
     const [rows] = await pool.execute<Row[]>('SELECT son_no FROM teklif_no_sayaclari WHERE yil=?', [year]);

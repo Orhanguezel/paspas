@@ -20,7 +20,7 @@ import { renderTeklifHtml, type TeklifPdfInput } from './pdfTemplate';
 import { buildTeklifPdf } from './teklif-pdf';
 import { notifyOfferAdmins } from './maintenance';
 import {
-  assertTeklifGonderilebilir, repoAddKalem, repoCreateRevizyon, repoCreateTalepPublic,
+  assertTeklifGonderilebilir, assertTicariOnay, repoAddKalem, repoCreateRevizyon, repoCreateTalepPublic,
   repoClearMusteriMesaji, repoCreateTeklif, repoDeleteKalem, repoDeleteTeklif, repoDonusturTalep, repoGetTalep,
   repoGetTeklif, repoGetRevizyon, repoListRevizyonlar, repoListTalepler, repoListTeklifler, repoLogGonderim,
   repoMarkGonderildi, repoOnaylaIskonto, repoOnayaGonder, repoPatchKalem, repoPatchTalep,
@@ -57,6 +57,8 @@ function mapError(reply: Parameters<RouteHandler>[1], err: unknown): void {
     iskonto_onayi_gerekli: 422,
     firma_iskonto_onayi_gerekli: 422,
     teklif_paketleme_kurali: 422,
+    teklif_kurali_kaynak_eksik: 422,
+    teklif_ticari_onay_gerekli: 422,
     teklif_bulunamadi: 404,
     kalem_bulunamadi: 404,
     talep_bulunamadi: 404,
@@ -168,6 +170,10 @@ export const updatePublicTeklifLink: RouteHandler = async (req, reply) => {
   if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_istek_govdesi', issues: parsed.error.flatten() } });
   const before = await repoGetTeklif(id);
   if (!before) return reply.code(404).send({ error: { message: 'teklif_bulunamadi' } });
+  if (parsed.data.islem === 'yenile' && (before.durum === 'taslak' || before.durum === 'onay_bekliyor')) {
+    try { assertTicariOnay(before.ticariOnay); }
+    catch (error) { return mapError(reply, error); }
+  }
   const updated = parsed.data.islem === 'yenile'
     ? await repoRefreshPublicToken(id, parsed.data.gun)
     : await repoRevokePublicToken(id);

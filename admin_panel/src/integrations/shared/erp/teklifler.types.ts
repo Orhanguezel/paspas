@@ -72,6 +72,10 @@ export interface TeklifDto {
   iskontoOrani: number;
   iskontoTutari: number;
   paketlemeUyarilari?: { kalemId: string; urun: string; paket: string; neden: string; zorunlu: boolean }[];
+  ticariOnay?: {
+    approvalNeeded: boolean; approved: boolean; issues: string[]; blockers: string[];
+    margin: number | null; thresholdValue: number | null; thresholdCurrency: string | null; referenceDate: string;
+  } | null;
   firmaIskonto?: { limit: number; toplamOran: number; onayGerekli: boolean; onayGecerli: boolean } | null;
   iskontoOnaylandi: boolean;
   iskontoOnaylayanUserId: string | null;
@@ -342,6 +346,16 @@ export function normalizeTeklif(raw: unknown): TeklifDto {
       neden: toStr(issue.neden),
       zorunlu: toBool(issue.zorunlu, false),
     })) : [],
+    ticariOnay: isRecord(r.ticariOnay) ? {
+      approvalNeeded: toBool(r.ticariOnay.approvalNeeded, false),
+      approved: toBool(r.ticariOnay.approved, false),
+      issues: Array.isArray(r.ticariOnay.issues) ? r.ticariOnay.issues.map((item) => toStr(item)) : [],
+      blockers: Array.isArray(r.ticariOnay.blockers) ? r.ticariOnay.blockers.map((item) => toStr(item)) : [],
+      margin: r.ticariOnay.margin == null ? null : toNum(r.ticariOnay.margin),
+      thresholdValue: r.ticariOnay.thresholdValue == null ? null : toNum(r.ticariOnay.thresholdValue),
+      thresholdCurrency: r.ticariOnay.thresholdCurrency == null ? null : toStr(r.ticariOnay.thresholdCurrency),
+      referenceDate: toStr(r.ticariOnay.referenceDate),
+    } : null,
     firmaIskonto: isRecord(r.firmaIskonto) ? {
       limit: toNum(r.firmaIskonto.limit),
       toplamOran: toNum(r.firmaIskonto.toplamOran),

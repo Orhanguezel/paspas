@@ -1,4 +1,4 @@
-export type PromatsScope='okuma'|'not'|'crm_okuma'|'crm_arastirma'|'crm_aktarim'|'tema_oku'|'tema_yaz'|'panel_sayfa';
+export type PromatsScope='okuma'|'not'|'crm_okuma'|'crm_arastirma'|'crm_aktarim'|'tema_oku'|'tema_yaz'|'panel_sayfa'|'teklif_kurali_oku'|'teklif_kurali_yaz';
 import { baseApi } from '@/integrations/baseApi';
 
 export type PromatsMcpJeton = {
