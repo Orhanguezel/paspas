@@ -157,7 +157,7 @@ type EstimateDraft = {
 };
 export async function loadQueueEstimates(
   now = new Date(Math.floor(Date.now()/60000)*60000),
-  options: { conn?: Connection; machineIds?: string[]; draft?: EstimateDraft } = {},
+  options: { conn?: Connection; machineIds?: string[]; draft?: EstimateDraft; drafts?: EstimateDraft[] } = {},
 ): Promise<Map<string, KuyrukTahmin>> {
   const conn = options.conn ?? db;
   const [rows, machines, weekends, holidayRows, entryRows, machineClosures, calendars] = await Promise.all([
@@ -233,21 +233,24 @@ export async function loadQueueEstimates(
       .where(and(sql`${makineKapaliAraliklar.iptal_at} IS NULL`,options.machineIds ? inArray(makineKapaliAraliklar.makine_id, options.machineIds) : undefined)),
     loadCalendars(conn),
   ]);
-  const scenario = options.draft;
-  const projectedRows = scenario ? rows.filter((row) => row.id !== scenario.id).map((row) => ({
-    ...row, sira: scenario.positions.get(row.id) ?? row.sira,
-  })) : rows;
-  if (scenario?.targetId) {
-    const moved = rows.find((row) => row.id === scenario.id);
-    if (moved) projectedRows.push({ ...moved, makineId: scenario.targetId, sira: scenario.position,
-      durum: 'bekliyor', gercekBaslangic: null, isLocked: moved.makineId === scenario.targetId ? moved.isLocked : 0 });
-    else if (scenario.operation) {
-      const op = scenario.operation;
-      projectedRows.push({ id: scenario.id, makineId: scenario.targetId, sira: scenario.position,
-        durum: 'bekliyor', gercekBaslangic: null, planlananBaslangic: null, planlananBitis: null, isLocked: 0,
-        miktar: op.planlanan_miktar, uretilen: op.uretilen_miktar, sure: 0, hazirlik: op.hazirlik_suresi_dk,
-        cevrim: op.cevrim_suresi_sn, operationUnit: null, targetUnit: null, linkedTarget: null });
+  let projectedRows = rows;
+  for (const scenario of options.drafts ?? (options.draft ? [options.draft] : [])) {
+    const next = projectedRows.filter((row) => row.id !== scenario.id).map((row) => ({
+      ...row, sira: scenario.positions.get(row.id) ?? row.sira,
+    }));
+    if (scenario.targetId) {
+      const moved = projectedRows.find((row) => row.id === scenario.id);
+      if (moved) next.push({ ...moved, makineId: scenario.targetId, sira: scenario.position,
+        durum: 'bekliyor', gercekBaslangic: null, isLocked: moved.makineId === scenario.targetId ? moved.isLocked : 0 });
+      else if (scenario.operation) {
+        const op = scenario.operation;
+        next.push({ id: scenario.id, makineId: scenario.targetId, sira: scenario.position,
+          durum: 'bekliyor', gercekBaslangic: null, planlananBaslangic: null, planlananBitis: null, isLocked: 0,
+          miktar: op.planlanan_miktar, uretilen: op.uretilen_miktar, sure: 0, hazirlik: op.hazirlik_suresi_dk,
+          cevrim: op.cevrim_suresi_sn, operationUnit: null, targetUnit: null, linkedTarget: null });
+      }
     }
+    projectedRows = next;
   }
   const result = new Map<string, KuyrukTahmin>();
   for (const machine of machines) {

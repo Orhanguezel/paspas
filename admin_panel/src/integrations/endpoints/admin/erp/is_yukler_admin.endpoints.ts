@@ -21,6 +21,20 @@ export type QueueChangePreviewInput = {
   id: string; kind: 'assign' | 'remove' | 'move' | 'reorder'; target?: string; position?: number;
 };
 
+export type MachineAssignmentDraft = {
+  moves: { id: string; unassigned: boolean; target: string | null; position: number }[];
+  assembly: { id: string; unassigned: boolean; enabled: boolean }[];
+};
+export type MachineAssignmentPreview = {
+  version: string;
+  stops: { id: string; running: boolean; revision: number; produced: number; scrap: number; started: string | null; stopped: string | null }[];
+  times: Record<string, { start: string | null; end: string | null }>;
+  material: { number: string; items: { urunId: string; urunAd: string; gerekliMiktar: number; eksikMiktar: number }[] }[];
+};
+export type MachineTransferConfirmation = Pick<MachineAssignmentPreview['stops'][number], 'id' | 'revision' | 'produced' | 'scrap'> & {
+  reason: string; physicalStopConfirmed: true;
+};
+
 export const isYukleriAdminApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
     listIsYukleriAdmin: b.query<IsYukuListResponse, { makineId?: string; tamamlananlariGoster?: boolean } | undefined>({
@@ -37,6 +51,25 @@ export const isYukleriAdminApi = baseApi.injectEndpoints({
 
     queueChangePreviewAdmin: b.mutation<QueueChangePreview, QueueChangePreviewInput>({
       query: (body) => ({ url: `${BASE}/atama-onizleme`, method: 'POST', body }),
+    }),
+
+    previewMachineAssignmentsAdmin: b.mutation<MachineAssignmentPreview, MachineAssignmentDraft>({
+      query: (body) => ({ url: `${BASE}/atama-taslagi`, method: 'POST', body }),
+    }),
+
+    applyMachineAssignmentsAdmin: b.mutation<MachineAssignmentPreview, {
+      draft: MachineAssignmentDraft; version: string; confirmations: MachineTransferConfirmation[];
+    }>({
+      query: (body) => ({ url: `${BASE}/atama-taslagi/uygula`, method: 'POST', body }),
+      invalidatesTags: (_result, error) => error ? [] : [
+        { type: 'IsYukleri', id: 'LIST' },
+        { type: 'MakineKuyrugu', id: 'ATANMAMIS' },
+        { type: 'MakineKuyrugu', id: 'KUYRUKLAR' },
+        { type: 'MakineKuyrugu', id: 'LIST' },
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'SatisSiparisleri', id: 'ISLEMLER' },
+        { type: 'UretimEmirleri', id: 'LIST' },
+      ],
     }),
 
     controlledTransferAdmin: b.mutation<void, {
@@ -83,6 +116,8 @@ export const {
   useListIsYukleriAdminQuery,
   useGetIsYukuAdminQuery,
   useQueueChangePreviewAdminMutation,
+  usePreviewMachineAssignmentsAdminMutation,
+  useApplyMachineAssignmentsAdminMutation,
   useControlledTransferAdminMutation,
   useUpdateIsYukuAdminMutation,
   useDeleteIsYukuAdminMutation,

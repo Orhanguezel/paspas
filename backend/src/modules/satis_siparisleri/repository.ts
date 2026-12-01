@@ -571,8 +571,8 @@ export async function reconcileKalemUretimDurum(kalemId: string): Promise<string
 }
 
 // Returns distinct sipariş kalem IDs linked to a given üretim emri via junction table
-export async function getKalemIdsByUretimEmriId(uretimEmriId: string): Promise<string[]> {
-  const rows = await db
+export async function getKalemIdsByUretimEmriId(uretimEmriId: string, conn: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db): Promise<string[]> {
+  const rows = await conn
     .select({ kalemId: uretimEmriSiparisKalemleri.siparis_kalem_id })
     .from(uretimEmriSiparisKalemleri)
     .where(eq(uretimEmriSiparisKalemleri.uretim_emri_id, uretimEmriId));

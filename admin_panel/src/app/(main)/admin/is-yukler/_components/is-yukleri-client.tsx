@@ -6,31 +6,8 @@ import Link from 'next/link';
 import MakineAtamalariDialog from './makine-atamalari-dialog';
 
 import {
-  closestCorners,
-  DndContext,
-  type DragEndEvent,
-  KeyboardSensor,
-  PointerSensor,
-  useDroppable,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core';
-import {
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import {
-  AlertTriangle,
-  Clock3,
-  GripVertical,
-  LayoutList,
-  LayoutGrid,
   RefreshCcw,
   Wrench,
-  User,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -51,7 +28,6 @@ type MakineGrubu = {
   items: IsYukuDto[];
 };
 
-type ViewMode = 'list' | 'grid';
 
 function fmtDate(value: string | null) {
   if (!value) return '—';
@@ -80,27 +56,9 @@ function fmtDuration(totalDk: number) {
   return d ? `${s}s ${d}dk` : `${s}s`;
 }
 
-function findGroupId(groups: MakineGrubu[], itemId: string) {
-  return groups.find((g) => g.items.some((item) => item.kuyrukId === itemId))?.makineId ?? null;
-}
-
-// ─── Liste satiri (kompakt) ─────────────────────────────────
-
-function ListRow({
-  item,
-  isBusy: _isBusy,
-}: {
-  item: IsYukuDto;
-  isBusy: boolean;
-}) {
+function ListRow({ item }: { item: IsYukuDto }) {
   const isRunning = item.durum === 'calisiyor';
   const isDone = item.durum === 'tamamlandi';
-  const isLocked = isRunning || isDone;
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: item.kuyrukId,
-    disabled: isLocked,
-  });
-  const style = { transform: CSS.Transform.toString(transform), transition };
 
   const terminRiski = Boolean(
     item.terminTarihi &&
@@ -115,30 +73,14 @@ function ListRow({
       : 'bg-background';
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm leading-normal transition ${
-        isDragging ? 'opacity-[var(--panel-appearance-opacity-b4af4e0d4)]' : ''
-      } ${rowBorder}`}
-    >
-      {/* Grip */}
-      <button
-        type="button"
-        className={`shrink-0 ${isLocked ? 'text-muted-foreground/[var(--panel-appearance-color-opacity-aa57740de)] cursor-not-allowed' : 'text-muted-foreground hover:text-foreground'}`}
-        {...attributes}
-        {...(isLocked ? {} : listeners)}
-      >
-        <GripVertical className="size-4" />
-      </button>
-
+    <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm leading-normal ${rowBorder}`}>
       {/* Sıra */}
       <span className="w-5 shrink-0 text-center font-mono text-xs text-muted-foreground">{item.sira}</span>
 
       {/* Emir No */}
       <Link
         href={`/admin/uretim-emirleri/${item.uretimEmriId}`}
-        className="w-36 shrink-0 whitespace-nowrap font-mono font-semibold text-sm hover:underline"
+        className="shrink-0 whitespace-nowrap font-mono text-xs font-medium hover:underline"
       >
         {item.emirNo}
       </Link>
@@ -146,11 +88,8 @@ function ListRow({
       {/* Orta: Ürün adı + Operasyon adı — boşluğu dolduran alan */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 min-w-0">
-          {item.mamulKod && (
-            <span className="hidden sm:inline shrink-0 font-mono text-xs text-muted-foreground">{item.mamulKod}</span>
-          )}
-          <span className="min-w-0 truncate font-bold text-base">
-            {item.mamulAd ?? item.urunAd ?? '—'}
+          <span className="min-w-0 break-words text-base font-semibold">
+            {item.operasyonAdi ?? item.urunAd ?? item.mamulAd ?? '—'}
           </span>
           {item.montaj && (
             <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] gap-0.5 bg-amber-100 text-amber-800 border-amber-300">
@@ -159,11 +98,7 @@ function ListRow({
             </Badge>
           )}
         </div>
-        {(item.taraf || item.operasyonAdi) && (
-          <div className="truncate text-xs text-muted-foreground leading-tight mt-0.5">
-            {item.taraf ? `${item.taraf.toLocaleUpperCase('tr-TR')} · ` : ''}{item.operasyonAdi}
-          </div>
-        )}
+        <p className="break-words text-xs text-muted-foreground">{[item.mamulAd, item.urunKod].filter(Boolean).join(' · ')}</p>
       </div>
 
       <div className="hidden sm:block min-w-72 flex-1"><QuantitySummary item={item}/></div>
@@ -180,76 +115,9 @@ function ListRow({
   );
 }
 
-// ─── Grid kart satiri ───────────────────────────────────────
-
-function GridRow({
-  item,
-  isBusy: _isBusy,
-}: {
-  item: IsYukuDto;
-  isBusy: boolean;
-}) {
-  const isRunning = item.durum === 'calisiyor';
-  const isDone = item.durum === 'tamamlandi';
-  const isLocked = isRunning || isDone;
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: item.kuyrukId,
-    disabled: isLocked,
-  });
-  const style = { transform: CSS.Transform.toString(transform), transition };
-
-  const cardBorder = isDone
-    ? 'border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] dark:border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] dark:bg-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)] opacity-[var(--panel-appearance-opacity-973b372a5)]'
-    : isRunning
-      ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950'
-      : 'bg-background';
-
-  return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`rounded-md border px-2.5 py-1.5 text-[length:var(--panel-appearance-text-6d3b65a0d)] transition ${
-        isDragging ? 'opacity-[var(--panel-appearance-opacity-d2cbad71f)]' : ''
-      } ${cardBorder}`}
-    >
-      <div className="flex items-center gap-1.5 mb-1">
-        <button
-          type="button"
-          className={`shrink-0 ${isLocked ? 'text-muted-foreground/[var(--panel-appearance-color-opacity-aa57740de)] cursor-not-allowed' : 'text-muted-foreground hover:text-foreground'}`}
-          {...attributes}
-          {...(isLocked ? {} : listeners)}
-        >
-          <GripVertical className="size-3.5" />
-        </button>
-        <span className="font-mono text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">{item.sira}</span>
-        <Link href={`/admin/uretim-emirleri/${item.uretimEmriId}`} className="font-mono font-semibold hover:underline">
-          {item.emirNo}
-        </Link>
-        {item.montaj && (
-          <Badge variant="secondary" className="px-1.5 py-0.5 text-xs gap-1 bg-amber-100 text-amber-800 border-amber-300">
-            <Wrench className="size-3" />
-            Montaj
-          </Badge>
-        )}
-        {item.durum !== 'bekliyor' && (
-          <Badge variant={IS_YUKU_DURUM_BADGE[item.durum] ?? 'outline'} className="ml-auto px-1.5 py-0 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
-            {IS_YUKU_DURUM_LABELS[item.durum] ?? item.durum}
-          </Badge>
-        )}
-      </div>
-      <div className="ml-6 space-y-0.5">
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">{item.urunKod}</span>
-          {item.operasyonAdi && <span className="font-bold text-base">{item.operasyonAdi}</span>}
-        </div>
-        <div className="py-3"><QuantitySummary item={item}/></div><ForecastEnd value={item.tahminiBitis}/><QueueEstimate {...item}/>
-
-      </div>
-    </div>
-  );
+function machineLabel(code: string, name: string) {
+  return code === 'Enjeksiyon 1' || code === 'Enjeksiyon 2' ? `${code} — ${name}` : name;
 }
-
-// ─── Makine grubu ───────────────────────────────────────────
 
 function MakineGrubuBasligi({ group }: { group: MakineGrubu }) {
   const calisanSayisi = group.items.filter((item) => item.durum === 'calisiyor').length;
@@ -262,8 +130,7 @@ function MakineGrubuBasligi({ group }: { group: MakineGrubu }) {
   }, null as string | null);
 
   return (<div className="flex flex-wrap items-center gap-2 border-b bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-1">
-        <span className="font-mono text-sm font-bold text-foreground">{group.makineKod}</span>
-        <span className="text-sm font-medium">{group.makineAd}</span>
+        <span className="text-sm font-semibold">{group.makineAd}</span>
         <div className="ml-auto grid grid-cols-2 items-center gap-3 text-xs sm:grid-cols-4">
           <div className="text-center">
             <div className="text-muted-foreground">İş</div>
@@ -290,16 +157,16 @@ function MakineGrubuBasligi({ group }: { group: MakineGrubu }) {
 }
 
 function IsYukuPanosu({ groups }: { groups: MakineGrubu[] }) {
-  return <div role="region" aria-label="Makine panosu" tabIndex={0} className="flex max-w-full gap-3 overflow-x-auto pb-2">
-    {groups.map(group => <section key={group.makineId} aria-label={group.makineAd} className="w-[min(20rem,85vw)] shrink-0 rounded-lg border">
+  return <div role="region" aria-label="Makine panosu" tabIndex={0} className="grid max-w-full grid-cols-[repeat(auto-fit,minmax(min(100%,21rem),1fr))] gap-3 pb-2">
+    {groups.map(group => <section key={group.makineId} aria-label={group.makineAd} className="min-w-0 rounded-lg border">
       <MakineGrubuBasligi group={group} />
       <ol className="space-y-2 p-2">
         {!group.items.length && <li className="p-3 text-center text-sm text-muted-foreground">Kuyruk boş</li>}
         {group.items.map(item => <li key={item.kuyrukId} className="space-y-2 rounded-md border bg-card p-2">
-          <Link href={`/admin/uretim-emirleri/${item.uretimEmriId}`} className="block break-words text-sm font-semibold hover:underline">
-            {item.mamulAd ?? item.urunAd ?? item.emirNo}
+          <Link href={`/admin/uretim-emirleri/${item.uretimEmriId}`} className="block break-words text-base font-semibold hover:underline">
+            {item.operasyonAdi ?? item.urunAd ?? item.emirNo}
           </Link>
-          <p className="break-words text-xs text-muted-foreground">{[item.emirNo, item.operasyonAdi, item.taraf].filter(Boolean).join(' · ')}</p>
+          <p className="break-words text-xs text-muted-foreground">{[item.emirNo, item.mamulAd, item.urunKod].filter(Boolean).join(' · ')}</p>
           <div className="flex flex-wrap gap-1">
             <Badge variant="outline">{IS_YUKU_DURUM_LABELS[item.durum] || (item.durum === 'calisiyor' ? 'Çalışıyor' : item.durum === 'duraklatildi' ? 'Duraklatıldı' : 'Bekliyor')}</Badge>
             {item.montaj && <Badge variant="secondary">Montaj</Badge>}
@@ -312,47 +179,23 @@ function IsYukuPanosu({ groups }: { groups: MakineGrubu[] }) {
   </div>;
 }
 
-function MakineGrubuPanel({
-  group,
-  isBusy,
-  viewMode,
-}: {
-  group: MakineGrubu;
-  isBusy: boolean;
-  viewMode: ViewMode;
-}) {
-  const { setNodeRef, isOver } = useDroppable({ id: `container:${group.makineId}` });
-  const RowComp = viewMode === 'grid' ? GridRow : ListRow;
-
+function MakineGrubuPanel({ group }: { group: MakineGrubu }) {
   return (
-    <div className="rounded-lg border">
+    <section className="rounded-lg border">
       <MakineGrubuBasligi group={group} />
-      <div
-        ref={setNodeRef}
-        className={`p-1.5 transition ${viewMode === 'grid' ? 'space-y-1.5' : 'space-y-0.5'} ${isOver ? 'bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)]' : ''}`}
-      >
-        <SortableContext items={group.items.map((item) => item.kuyrukId)} strategy={verticalListSortingStrategy}>
-          {group.items.length === 0 ? (
-            <div className="py-4 text-center text-xs text-muted-foreground">Kuyruk boş</div>
-          ) : (
-            group.items.map((item) => (
-              <RowComp key={item.kuyrukId} item={item} isBusy={isBusy} />
-            ))
-          )}
-        </SortableContext>
+      <div className="space-y-0.5 p-1.5">
+        {group.items.length === 0 ? (
+          <div className="py-4 text-center text-xs text-muted-foreground">Kuyruk boş</div>
+        ) : group.items.map((item) => <ListRow key={item.kuyrukId} item={item} />)}
       </div>
-    </div>
+    </section>
   );
 }
-
-// ─── Main ────────────────────────────────────────────────────
 
 export default function IsYukleriClient({ board = false }: { board?: boolean }) {
   const { t } = useLocaleContext();
   const [makineId, setMakineId] = useState('hepsi');
-  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [editAssignments, setEditAssignments] = useState(false);
-  const [assignmentDraft, setAssignmentDraft] = useState<{ job: IsYukuDto; target: string; position: number } | null>(null);
   const [showCompleted, setShowCompleted] = useState(false);
   const params = {
     ...(makineId !== 'hepsi' ? { makineId } : {}),
@@ -385,7 +228,7 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
           machine.isYuklerindeGoster &&
           (makineId === 'hepsi' || machine.id === makineId),
       )
-      .map((machine) => ({ makineId: machine.id, makineKod: machine.kod, makineAd: machine.ad }));
+      .map((machine) => ({ makineId: machine.id, makineKod: machine.kod, makineAd: machineLabel(machine.kod, machine.ad) }));
     const nextGroups = machineList.map((machine) => ({
       ...machine,
       items: (data?.items ?? [])
@@ -397,25 +240,6 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
     }));
     setLocalGroups(nextGroups);
   }, [data?.items, makineler?.items, makineId]);
-
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
-
-  function handleDragEnd({ active, over }: DragEndEvent) {
-    if (!over || active.id === over.id) return;
-    const source = localGroups.find((group) => group.makineId === findGroupId(localGroups, String(active.id)));
-    const job = source?.items.find((item) => item.kuyrukId === active.id);
-    const overId = String(over.id);
-    const targetId = overId.startsWith('container:') ? overId.slice('container:'.length) : findGroupId(localGroups, overId);
-    const target = localGroups.find((group) => group.makineId === targetId);
-    if (!job || !target || !['bekliyor', 'calisiyor', 'duraklatildi'].includes(job.durum)) return;
-    if (job.durum !== 'bekliyor' && job.makineId === target.makineId) return;
-    const targetIndex = target.items.findIndex((item) => item.kuyrukId === overId);
-    setAssignmentDraft({ job, target: target.makineId, position: targetIndex < 0 ? target.items.length + 1 : targetIndex + 1 });
-    setEditAssignments(true);
-  }
 
   return (
     <div className="space-y-3">
@@ -431,7 +255,7 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
-          <Button size="sm" variant="outline" onClick={() => { setAssignmentDraft(null); setEditAssignments(true); }}>Makine Atamalarını Düzenle</Button>
+          <Button size="sm" onClick={() => setEditAssignments(true)}>Makine Atamalarını Düzenle</Button>
           <Select value={makineId} onValueChange={setMakineId}>
             <SelectTrigger className="h-8 w-48 text-xs">
               <SelectValue />
@@ -453,33 +277,15 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
             {showCompleted ? 'Tümü' : 'Tamamlananları Göster'}
           </Button>
 
-          {!board && <div className="flex rounded-md border">
-            <Button
-              variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-              size="icon"
-              className="size-8 rounded-r-none"
-              onClick={() => setViewMode('list')}
-            >
-              <LayoutList className="size-3.5" />
-            </Button>
-            <Button
-              variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-              size="icon"
-              className="size-8 rounded-l-none"
-              onClick={() => setViewMode('grid')}
-            >
-              <LayoutGrid className="size-3.5" />
-            </Button>
-          </div>}
-
           <Button variant="outline" size="icon" className="size-8" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCcw className={isFetching ? 'size-3.5 animate-spin' : 'size-3.5'} />
           </Button>
         </div>
       </div>
 
-      {editAssignments && <MakineAtamalariDialog open={editAssignments} onOpenChange={setEditAssignments} draft={assignmentDraft}
-        machines={(makineler?.items ?? []).filter((machine) => machine.isActive && machine.durum === 'aktif')}
+      {editAssignments && <MakineAtamalariDialog open={editAssignments} onOpenChange={setEditAssignments}
+        machines={(makineler?.items ?? []).filter((machine) => machine.isActive && machine.durum === 'aktif')
+          .map((machine) => ({ id: machine.id, ad: machineLabel(machine.kod, machine.ad) }))}
         jobs={(data?.items ?? []).filter((item) => !item.bosMakine)} />}
 
       {/* İçerik */}
@@ -494,18 +300,9 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
           {t('admin.erp.isYukler.notFound')}
         </div>
       ) : board ? <IsYukuPanosu groups={localGroups} /> : (
-        <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={handleDragEnd}>
-          <div className="space-y-3">
-            {localGroups.map((group) => (
-              <MakineGrubuPanel
-                key={group.makineId}
-                group={group}
-                isBusy={editAssignments}
-                viewMode={viewMode}
-              />
-            ))}
-          </div>
-        </DndContext>
+        <div className="space-y-3">
+          {localGroups.map((group) => <MakineGrubuPanel key={group.makineId} group={group} />)}
+        </div>
       )}
     </div>
   );
