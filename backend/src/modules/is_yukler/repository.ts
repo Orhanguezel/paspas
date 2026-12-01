@@ -12,6 +12,7 @@ import { uretimEmirleri, uretimEmriOperasyonlari } from '@/modules/uretim_emirle
 import { urunler } from '@/modules/urunler/schema';
 import { recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
 
+import { assertIsMakinelerArasiTasinabilir } from './makine-aktarma';
 import type { IsYukuDto } from './schema';
 import type { CreateBody, ListQuery, PatchBody } from './validation';
 
@@ -37,6 +38,7 @@ type QueueJoinRow = {
   planlananMiktar: string | number | null;
   uretilenMiktar: string | number | null;
   fireMiktar: string | number | null;
+  revision?: number;
   montaj: number;
   terminTarihi: Date | string | null;
   planlananBaslangic: Date | string | null;
@@ -85,6 +87,7 @@ function toDto(row: QueueJoinRow): IsYukuDto {
     planlananMiktar: Number(row.planlananMiktar),
     uretilenMiktar: Number(row.uretilenMiktar),
     fireMiktar: Number(row.fireMiktar),
+    revision: row.revision,
     montaj: row.montaj === 1,
     terminTarihi: toDateString(row.terminTarihi),
     planlananBaslangic: toDateTimeString(row.planlananBaslangic),
@@ -118,6 +121,7 @@ function selectQueue(where?: SQL) {
       planlananMiktar: uretimEmriOperasyonlari.planlanan_miktar,
       uretilenMiktar: uretimEmriOperasyonlari.uretilen_miktar,
       fireMiktar: uretimEmriOperasyonlari.fire_miktar,
+      revision: makineKuyrugu.islem_surumu,
       montaj: sql<number>`COALESCE(${uretimEmriOperasyonlari.montaj}, 0)`,
       terminTarihi: uretimEmirleri.termin_tarihi,
       planlananBaslangic: makineKuyrugu.planlanan_baslangic,
@@ -291,41 +295,41 @@ export async function repoCreate(data: CreateBody): Promise<IsYukuDto> {
 }
 
 export async function repoUpdate(id: string, data: PatchBody): Promise<IsYukuDto | null> {
-  const [existing] = await db
-    .select({
-      id: makineKuyrugu.id,
-      makineId: makineKuyrugu.makine_id,
-      sira: makineKuyrugu.sira,
-      durum: makineKuyrugu.durum,
-      emirOperasyonId: makineKuyrugu.emir_operasyon_id,
-    })
-    .from(makineKuyrugu)
-    .where(eq(makineKuyrugu.id, id))
-    .limit(1);
+  const machines = await db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({
+        id: makineKuyrugu.id,
+        makineId: makineKuyrugu.makine_id,
+        sira: makineKuyrugu.sira,
+        durum: makineKuyrugu.durum,
+        gercekBaslangic: makineKuyrugu.gercek_baslangic,
+        emirOperasyonId: makineKuyrugu.emir_operasyon_id,
+      })
+      .from(makineKuyrugu)
+      .where(eq(makineKuyrugu.id, id))
+      .for('update')
+      .limit(1);
 
-  if (!existing) return null;
+    if (!existing) return null;
 
-  const targetMakineId = data.makineId ?? existing.makineId;
-  const targetSira = Math.max(1, data.sira ?? existing.sira);
-  const movingBetweenMachines = targetMakineId !== existing.makineId;
-  const movingInsideQueue = targetSira !== existing.sira;
-  const payload = mapPatchInput(data);
+    const targetMakineId = data.makineId ?? existing.makineId;
+    const targetSira = Math.max(1, data.sira ?? existing.sira);
+    const movingBetweenMachines = targetMakineId !== existing.makineId;
+    const movingInsideQueue = targetSira !== existing.sira;
+    const payload = mapPatchInput(data);
 
-  if (movingBetweenMachines) {
-    if (existing.durum === 'calisiyor' || existing.durum === 'tamamlandi') {
-      throw new Error('calisan_is_tasinamaz');
+    if (movingBetweenMachines) {
+      assertIsMakinelerArasiTasinabilir(existing);
+      if (existing.emirOperasyonId) {
+        const [operation] = await tx
+          .select({ kalipId: uretimEmriOperasyonlari.kalip_id })
+          .from(uretimEmriOperasyonlari)
+          .where(eq(uretimEmriOperasyonlari.id, existing.emirOperasyonId))
+          .limit(1);
+        await assertKalipMakineUyumlu(tx, operation?.kalipId ?? null, targetMakineId);
+      }
     }
-    if (existing.emirOperasyonId) {
-      const [operation] = await db
-        .select({ kalipId: uretimEmriOperasyonlari.kalip_id })
-        .from(uretimEmriOperasyonlari)
-        .where(eq(uretimEmriOperasyonlari.id, existing.emirOperasyonId))
-        .limit(1);
-      await assertKalipMakineUyumlu(db, operation?.kalipId ?? null, targetMakineId);
-    }
-  }
 
-  await db.transaction(async (tx) => {
     if (movingBetweenMachines || movingInsideQueue) {
       // Sadece aktif satirlar: terminal olanlar resequenceMakine icinde ayri islenir
       const sourceRows = await tx
@@ -363,23 +367,7 @@ export async function repoUpdate(id: string, data: PatchBody): Promise<IsYukuDto
         .where(eq(makineKuyrugu.id, id));
 
       if (existing.emirOperasyonId && movingBetweenMachines) {
-        const [operation] = await tx
-          .select({
-            montaj: uretimEmriOperasyonlari.montaj,
-            montajMakineId: uretimEmriOperasyonlari.montaj_makine_id,
-          })
-          .from(uretimEmriOperasyonlari)
-          .where(eq(uretimEmriOperasyonlari.id, existing.emirOperasyonId))
-          .limit(1);
-        const operationUpdate: Partial<typeof uretimEmriOperasyonlari.$inferInsert> = {
-          makine_id: targetMakineId,
-        };
-        if (Number(operation?.montaj ?? 0) === 1 && operation?.montajMakineId === existing.makineId) {
-          operationUpdate.montaj_makine_id = targetMakineId;
-        }
-        await tx
-          .update(uretimEmriOperasyonlari)
-          .set(operationUpdate)
+        await tx.update(uretimEmriOperasyonlari).set({ makine_id: targetMakineId })
           .where(eq(uretimEmriOperasyonlari.id, existing.emirOperasyonId));
       }
 
@@ -390,15 +378,16 @@ export async function repoUpdate(id: string, data: PatchBody): Promise<IsYukuDto
       } else {
         await resequenceMakine(tx, existing.makineId, targetIds);
       }
-      return;
+    } else {
+      await tx.update(makineKuyrugu).set(payload).where(eq(makineKuyrugu.id, id));
     }
 
-    await tx.update(makineKuyrugu).set(payload).where(eq(makineKuyrugu.id, id));
+    return movingBetweenMachines ? [existing.makineId, targetMakineId] : [existing.makineId];
   });
 
-  await recalcMakineKuyrukTarihleri(existing.makineId);
-  if (movingBetweenMachines) {
-    await recalcMakineKuyrukTarihleri(targetMakineId);
+  if (!machines) return null;
+  for (const machineId of machines) {
+    await recalcMakineKuyrukTarihleri(machineId);
   }
 
   return repoGetById(id);

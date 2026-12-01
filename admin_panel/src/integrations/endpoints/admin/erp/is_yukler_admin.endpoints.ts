@@ -23,6 +23,19 @@ export const isYukleriAdminApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: "IsYukleri" as const, id }],
     }),
 
+    controlledTransferAdmin: b.mutation<void, {
+      id: string; makineId: string; sourceMakineId: string; revision: number;
+      produced: number; scrap: number; reason: string; physicalStopConfirmed: true;
+    }>({
+      query: ({ id, ...body }) => ({ url: `${BASE}/${id}/kontrollu-devir`, method: "POST", body }),
+      invalidatesTags: (_result, error) => error ? [] : [
+        { type: "IsYukleri", id: "LIST" },
+        { type: "MakineKuyrugu", id: "KUYRUKLAR" },
+        { type: "Gantt", id: "LIST" },
+        { type: "UretimEmirleri", id: "LIST" },
+      ],
+    }),
+
     updateIsYukuAdmin: b.mutation<IsYukuDto, { id: string; body: IsYukuPatchPayload }>({
       query: ({ id, body }) => ({ url: `${BASE}/${id}`, method: "PATCH", body }),
       transformResponse: (res: unknown) => normalizeIsYuku(res),
@@ -53,6 +66,7 @@ export const isYukleriAdminApi = baseApi.injectEndpoints({
 export const {
   useListIsYukleriAdminQuery,
   useGetIsYukuAdminQuery,
+  useControlledTransferAdminMutation,
   useUpdateIsYukuAdminMutation,
   useDeleteIsYukuAdminMutation,
 } = isYukleriAdminApi;

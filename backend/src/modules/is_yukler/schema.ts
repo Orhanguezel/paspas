@@ -24,6 +24,7 @@ export type IsYukuDto = {
   planlananMiktar: number;
   uretilenMiktar: number;
   fireMiktar: number;
+  revision?: number;
   montaj: boolean;
   terminTarihi: string | null;
   planlananBaslangic: string | null;

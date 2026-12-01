@@ -31,7 +31,7 @@ async function cleanup(): Promise<void> {
   await db.delete(makineler).where(inArray(makineler.id, [ids.sourceMachine, ids.targetMachine]));
 }
 
-async function seed(options: { compatible: boolean | null; status?: string; assembly?: boolean }): Promise<void> {
+async function seed(options: { compatible: boolean | null; status?: string; assembly?: boolean; started?: boolean }): Promise<void> {
   await db.insert(makineler).values([
     { id: ids.sourceMachine, kod: 'V21-R3-A', ad: 'V21 R3 Kaynak', durum: 'aktif', is_active: 1 },
     { id: ids.targetMachine, kod: 'V21-R3-B', ad: 'V21 R3 Hedef', durum: 'aktif', is_active: 1 },
@@ -71,6 +71,7 @@ async function seed(options: { compatible: boolean | null; status?: string; asse
     emir_operasyon_id: ids.operation,
     sira: 1,
     durum: options.status ?? 'bekliyor',
+    gercek_baslangic: options.started ? new Date('2026-11-30T08:00:00Z') : null,
   });
 }
 
@@ -78,7 +79,7 @@ describeIntegration('V21/R3 güvenli makineler arası aktarma', () => {
   beforeEach(cleanup);
   afterEach(cleanup);
 
-  it('uyumlu hedefe taşır ve montaj makinesini senkronlar', async () => {
+  it('uyumlu hedefe taşır ve montaj makinesini korur', async () => {
     await seed({ compatible: true, assembly: true });
     await repoUpdate(ids.queue, { makineId: ids.targetMachine, sira: 1 });
 
@@ -89,7 +90,7 @@ describeIntegration('V21/R3 güvenli makineler arası aktarma', () => {
       .where(eq(uretimEmriOperasyonlari.id, ids.operation));
     expect(queue?.makine_id).toBe(ids.targetMachine);
     expect(operation?.makine_id).toBe(ids.targetMachine);
-    expect(operation?.montaj_makine_id).toBe(ids.targetMachine);
+    expect(operation?.montaj_makine_id).toBe(ids.sourceMachine);
   });
 
   it('uyumsuz hedefi reddeder ve kayıtları değiştirmez', async () => {
@@ -103,6 +104,24 @@ describeIntegration('V21/R3 güvenli makineler arası aktarma', () => {
   it('çalışan işi başka makineye taşımaz', async () => {
     await seed({ compatible: true, status: 'calisiyor' });
     expect(repoUpdate(ids.queue, { makineId: ids.targetMachine })).rejects.toThrow('calisan_is_tasinamaz');
+  });
+
+  it.each([
+    { status: 'duraklatildi', started: false },
+    { status: 'bekliyor', started: true },
+  ])('başlamış üretimin makine bağlarını korur (%j)', async ({ status, started }) => {
+    await seed({ compatible: true, status, started });
+
+    await expect(repoUpdate(ids.queue, { makineId: ids.targetMachine })).rejects.toThrow('calisan_is_tasinamaz');
+
+    const [queue] = await db.select().from(makineKuyrugu).where(eq(makineKuyrugu.id, ids.queue));
+    const [operation] = await db
+      .select()
+      .from(uretimEmriOperasyonlari)
+      .where(eq(uretimEmriOperasyonlari.id, ids.operation));
+    expect(queue?.makine_id).toBe(ids.sourceMachine);
+    expect(queue?.durum).toBe(status);
+    expect(operation?.makine_id).toBe(ids.sourceMachine);
   });
 
   it('kalıbın uyumluluk kaydı yoksa aktarmaya izin verir', async () => {

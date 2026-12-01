@@ -25,6 +25,7 @@ export interface IsYukuDto {
   planlananMiktar: number;
   uretilenMiktar: number;
   fireMiktar: number;
+  revision?: number;
   montaj: boolean;
   terminTarihi: string | null;
   birim?: string;
@@ -100,6 +101,7 @@ export function normalizeIsYuku(raw: unknown): IsYukuDto {
     planlananMiktar: toNum(r.planlananMiktar),
     uretilenMiktar: toNum(r.uretilenMiktar),
     fireMiktar: toNum(r.fireMiktar),
+    revision: r.revision == null ? undefined : toNum(r.revision),
     montaj: typeof r.montaj === "boolean" ? r.montaj : r.montaj === 1 || r.montaj === "1",
     terminTarihi: r.terminTarihi != null ? toStr(r.terminTarihi) : null,
     birim: typeof r.birim === "string" ? r.birim : undefined,

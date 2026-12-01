@@ -3,6 +3,7 @@ import { QueueEstimate, ForecastEnd, QuantitySummary } from '@/components/queue-
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import MakineAtamalariDialog from './makine-atamalari-dialog';
 
 import {
   closestCorners,
@@ -15,7 +16,6 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
@@ -32,7 +32,6 @@ import {
   Wrench,
   User,
 } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -41,7 +40,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
 import {
   useListIsYukleriAdminQuery,
-  useUpdateIsYukuAdminMutation,
 } from '@/integrations/endpoints/admin/erp/is_yukler_admin.endpoints';
 import { useListMakinelerAdminQuery } from '@/integrations/endpoints/admin/erp/makine_havuzu_admin.endpoints';
 import { IS_YUKU_DURUM_BADGE, IS_YUKU_DURUM_LABELS, type IsYukuDto } from '@/integrations/shared/erp/is_yukler.types';
@@ -353,6 +351,8 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
   const { t } = useLocaleContext();
   const [makineId, setMakineId] = useState('hepsi');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [editAssignments, setEditAssignments] = useState(false);
+  const [assignmentDraft, setAssignmentDraft] = useState<{ job: IsYukuDto; target: string; position: number } | null>(null);
   const [showCompleted, setShowCompleted] = useState(false);
   const params = {
     ...(makineId !== 'hepsi' ? { makineId } : {}),
@@ -364,7 +364,6 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
     { pollingInterval: 30_000, refetchOnFocus: true },
   );
   const { data: makineler } = useListMakinelerAdminQuery({});
-  const [updateIsYuku, updateState] = useUpdateIsYukuAdminMutation();
 
   const [localGroups, setLocalGroups] = useState<MakineGrubu[]>([]);
   const summary = useMemo(() => {
@@ -404,125 +403,18 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  async function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
+  function handleDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return;
-
-    const sourceGroupId = findGroupId(localGroups, String(active.id));
-    if (!sourceGroupId) return;
-
+    const source = localGroups.find((group) => group.makineId === findGroupId(localGroups, String(active.id)));
+    const job = source?.items.find((item) => item.kuyrukId === active.id);
     const overId = String(over.id);
-    const targetGroupId = overId.startsWith('container:')
-      ? overId.replace('container:', '')
-      : findGroupId(localGroups, overId);
-    if (!targetGroupId) return;
-
-    const sourceGroup = localGroups.find((g) => g.makineId === sourceGroupId);
-    const targetGroup = localGroups.find((g) => g.makineId === targetGroupId);
-    if (!sourceGroup || !targetGroup) return;
-
-    const sourceIndex = sourceGroup.items.findIndex((item) => item.kuyrukId === active.id);
-    if (sourceIndex === -1) return;
-
-    const targetIndex = overId.startsWith('container:')
-      ? targetGroup.items.length
-      : Math.max(targetGroup.items.findIndex((item) => item.kuyrukId === over.id), 0);
-
-    if (sourceGroupId === targetGroupId && sourceIndex === targetIndex) return;
-
-    const movedItem = sourceGroup.items[sourceIndex];
-
-    if (movedItem.durum === 'calisiyor' || movedItem.durum === 'tamamlandi') {
-      toast.warning('Çalışan veya tamamlanmış iş sırası değiştirilemez.');
-      return;
-    }
-
-    // Same-group: prevent any move that would shift a calisiyor item's position.
-    // arrayMove(arr, si, ti) shifts calisiyor when:
-    //   si < ci && ti >= ci  → calisiyor shifts up
-    //   si > ci && ti <= ci  → calisiyor shifts down
-    if (sourceGroupId === targetGroupId) {
-      const ci = sourceGroup.items.findIndex((i) => i.durum === 'calisiyor');
-      if (ci !== -1) {
-        if (
-          (sourceIndex < ci && targetIndex >= ci) ||
-          (sourceIndex > ci && targetIndex <= ci)
-        ) {
-          toast.warning('Çalışmakta olan üretimin konumu değiştirilemez.');
-          return;
-        }
-      }
-    }
-
-    // Hedef grupta sabit (çalışan/tamamlanmış) işlerin önüne bırakılamaz
-    const lockedCount = targetGroup.items.filter((i) => i.durum === 'calisiyor' || i.durum === 'tamamlandi').length;
-    const safeTargetIndex = Math.max(targetIndex, lockedCount);
-
-    const nextGroups = localGroups.map((g) => ({ ...g, items: [...g.items] }));
-    const nextSource = nextGroups.find((g) => g.makineId === sourceGroupId);
-    const nextTarget = nextGroups.find((g) => g.makineId === targetGroupId);
-    if (!nextSource || !nextTarget) return;
-
-    if (sourceGroupId === targetGroupId) {
-      nextSource.items = arrayMove(nextSource.items, sourceIndex, safeTargetIndex).map((item, index) => ({
-        ...item,
-        sira: index + 1,
-      }));
-    } else {
-      nextSource.items.splice(sourceIndex, 1);
-      nextSource.items = nextSource.items.map((item, index) => ({ ...item, sira: index + 1 }));
-      const moved = { ...movedItem, makineId: targetGroupId };
-      nextTarget.items.splice(safeTargetIndex, 0, moved);
-      nextTarget.items = nextTarget.items.map((item, index) => ({ ...item, sira: index + 1 }));
-    }
-
-    setLocalGroups(nextGroups);
-
-    try {
-      await updateIsYuku({
-        id: movedItem.kuyrukId,
-        body: { makineId: targetGroupId, sira: safeTargetIndex + 1 },
-      }).unwrap();
-      toast.success(
-        sourceGroupId === targetGroupId
-          ? t('admin.erp.isYukler.messages.reordered')
-          : t('admin.erp.isYukler.messages.moved'),
-      );
-    } catch (error: unknown) {
-      const detail =
-        typeof error === 'object' &&
-        error !== null &&
-        'data' in error &&
-        typeof error.data === 'object' &&
-        error.data !== null &&
-        'error' in error.data &&
-        typeof error.data.error === 'object' &&
-        error.data.error !== null &&
-        'detail' in error.data.error &&
-        typeof error.data.error.detail === 'string'
-          ? error.data.error.detail
-          : null;
-      toast.error(detail ?? t('admin.erp.isYukler.messages.moveError'));
-      const machineList = (makineler?.items ?? [])
-        .filter(
-          (machine) =>
-            machine.isActive &&
-            machine.durum === 'aktif' &&
-            machine.isYuklerindeGoster &&
-            (makineId === 'hepsi' || machine.id === makineId),
-        )
-        .map((machine) => ({ makineId: machine.id, makineKod: machine.kod, makineAd: machine.ad }));
-      const rollback = machineList.map((machine) => ({
-        ...machine,
-        items: (data?.items ?? [])
-          .filter((item) => item.makineId === machine.makineId && !item.bosMakine)
-          .sort((a, b) => {
-            const p = (d: string) => (d === 'calisiyor' || d === 'duraklatildi' ? 0 : d === 'bekliyor' ? 1 : 2);
-            return p(a.durum) !== p(b.durum) ? p(a.durum) - p(b.durum) : a.sira - b.sira;
-          }),
-      }));
-      setLocalGroups(rollback);
-    }
+    const targetId = overId.startsWith('container:') ? overId.slice('container:'.length) : findGroupId(localGroups, overId);
+    const target = localGroups.find((group) => group.makineId === targetId);
+    if (!job || !target || !['bekliyor', 'calisiyor', 'duraklatildi'].includes(job.durum)) return;
+    if (job.durum !== 'bekliyor' && job.makineId === target.makineId) return;
+    const targetIndex = target.items.findIndex((item) => item.kuyrukId === overId);
+    setAssignmentDraft({ job, target: target.makineId, position: targetIndex < 0 ? target.items.length + 1 : targetIndex + 1 });
+    setEditAssignments(true);
   }
 
   return (
@@ -539,6 +431,7 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <Button size="sm" variant="outline" onClick={() => { setAssignmentDraft(null); setEditAssignments(true); }}>Makine Atamalarını Düzenle</Button>
           <Select value={makineId} onValueChange={setMakineId}>
             <SelectTrigger className="h-8 w-48 text-xs">
               <SelectValue />
@@ -585,6 +478,10 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
         </div>
       </div>
 
+      {editAssignments && <MakineAtamalariDialog open={editAssignments} onOpenChange={setEditAssignments} draft={assignmentDraft}
+        machines={(makineler?.items ?? []).filter((machine) => machine.isActive && machine.durum === 'aktif')}
+        jobs={(data?.items ?? []).filter((item) => !item.bosMakine)} />}
+
       {/* İçerik */}
       {isLoading ? (
         <div className="space-y-3">
@@ -603,7 +500,7 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
               <MakineGrubuPanel
                 key={group.makineId}
                 group={group}
-                isBusy={updateState.isLoading}
+                isBusy={editAssignments}
                 viewMode={viewMode}
               />
             ))}

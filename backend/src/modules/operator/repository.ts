@@ -1436,7 +1436,7 @@ export async function repoUretimBaslat(
     if (kqRow?.emir_operasyon_id) {
       await tx
         .update(uretimEmriOperasyonlari)
-        .set({ durum: 'calisiyor', gercek_baslangic: now })
+        .set({ durum: 'calisiyor', gercek_baslangic: sql`COALESCE(${uretimEmriOperasyonlari.gercek_baslangic}, ${now})` })
         .where(eq(uretimEmriOperasyonlari.id, kqRow.emir_operasyon_id));
     }
 

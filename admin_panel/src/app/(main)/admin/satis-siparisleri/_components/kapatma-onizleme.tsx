@@ -1,8 +1,13 @@
 'use client';
 
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { getApiErrorMessage } from '@/integrations/api-error';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useGetKapatmaOnizlemeAdminQuery } from '@/integrations/endpoints/admin/erp/satis_siparisleri_admin.endpoints';
+import { useCloseSalesOrderAdminMutation, useGetKapatmaOnizlemeAdminQuery } from '@/integrations/endpoints/admin/erp/satis_siparisleri_admin.endpoints';
 
 function miktar(value: number, unit: string | null) {
   return [value.toLocaleString('tr-TR', { maximumFractionDigits: 4 }), unit === 'takim' ? 'takım' : unit].filter(Boolean).join(' ');
@@ -20,8 +25,30 @@ export default function KapatmaOnizleme({ id, open, onOpenChange }: {
   const { currentData, isFetching, isError, refetch } = useGetKapatmaOnizlemeAdminQuery(
     id, { skip: !open, refetchOnMountOrArgChange: true },
   );
+  const [reason, setReason] = useState('');
+  const [closeOrder, { isLoading: closing }] = useCloseSalesOrderAdminMutation();
+  const blocked = currentData?.bekleyenSevkler.length || currentData?.kalemler.some((line) => line.uretim.some((job) =>
+    !['tamamlandi', 'iptal'].includes(job.durum) ||
+    job.operasyonlar.some((op) => !['tamamlandi', 'iptal'].includes(op.durum)),
+  ));
+  async function submit() {
+    if (!currentData || isFetching || blocked || !reason.trim()) return;
+    try {
+      await closeOrder({ id, reason, version: currentData.version }).unwrap();
+      toast.success('Sipariş kapatıldı.');
+      setReason('');
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(getApiErrorMessage(error) ?? 'Sipariş kapatılamadı.');
+      void refetch();
+    }
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(value) => {
+      if (!value) setReason('');
+      onOpenChange(value);
+    }}>
       <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Sipariş kapatma önizlemesi {currentData?.siparisNo && '· ' + currentData.siparisNo}</DialogTitle>
@@ -65,6 +92,17 @@ export default function KapatmaOnizleme({ id, open, onOpenChange }: {
               </li>)}
             </ul> : <p className="text-sm text-muted-foreground">Bekleyen sevk emri yok.</p>}
           </section>
+          {blocked ? (
+            <p role="status" className="text-sm">Kapatmadan önce listelenen açık üretim ve sevk işlerini sonuçlandırın.</p>
+          ) : !['taslak', 'kapali', 'iptal'].includes(currentData.durum) && (
+            <form className="grid gap-2" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+              <Label htmlFor="order-close-reason">Kapatma gerekçesi</Label>
+              <Textarea id="order-close-reason" value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} required />
+              <Button type="submit" disabled={!reason.trim() || isFetching || closing}>
+                {currentData.kalemler.some((line) => line.bakiye > 0) ? 'Kalanı iptal et ve siparişi kapat' : 'Siparişi kapat'}
+              </Button>
+            </form>
+          )}
         </>}
       </DialogContent>
     </Dialog>

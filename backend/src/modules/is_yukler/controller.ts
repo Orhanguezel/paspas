@@ -62,7 +62,7 @@ export const updateIsYuku: RouteHandler = async (req, reply) => {
     }
     if (err.message === 'calisan_is_tasinamaz') {
       return reply.code(409).send({
-        error: { message: 'calisan_is_tasinamaz', detail: 'Çalışan veya tamamlanmış iş başka makineye taşınamaz.' },
+        error: { message: 'calisan_is_tasinamaz', detail: 'Başlamış, duraklatılmış veya tamamlanmış iş bu işlemle başka makineye taşınamaz.' },
       });
     }
     if (err.code === 'ER_DUP_ENTRY') {

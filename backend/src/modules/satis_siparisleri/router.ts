@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 
-import { getKapatmaOnizleme } from './kapatma-onizleme';
+import { closeSalesOrder, getKapatmaOnizleme } from './kapatma-onizleme';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 
 import {
@@ -24,6 +24,7 @@ export async function registerSatisSiparisleri(app: FastifyInstance) {
   app.post(`${BASE}/islemler/uretime-aktar`, { preHandler: guard }, uretimeAktar);
   app.get(`${BASE}/next-no`, { preHandler: guard }, getNextSiparisNo);
   app.get(`${BASE}/:id/termin-riski`, { preHandler: guard }, getTerminRiskiDetay);
+  app.post(`${BASE}/:id/kapat`, { preHandler: guard }, closeSalesOrder);
   app.get(`${BASE}/:id/kapatma-onizleme`, { preHandler: guard }, getKapatmaOnizleme);
   app.get(`${BASE}/:id`, { preHandler: guard }, getSatisSiparisi);
   app.post(`${BASE}`, { preHandler: guard }, createSatisSiparisi);

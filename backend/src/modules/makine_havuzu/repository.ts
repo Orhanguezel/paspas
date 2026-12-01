@@ -248,6 +248,7 @@ export async function repoListAtanmamis(): Promise<AtanmamisOperasyonDto[]> {
         isNull(uretimEmriOperasyonlari.makine_id),
         eq(uretimEmriOperasyonlari.durum, 'bekliyor'),
         eq(uretimEmirleri.is_active, 1),
+        sql`${uretimEmirleri.durum} NOT IN ('tamamlandi', 'iptal', 'montaj_bekliyor')`,
       ),
     )
     .orderBy(asc(uretimEmirleri.termin_tarihi), asc(uretimEmriOperasyonlari.sira));
@@ -426,51 +427,59 @@ export async function repoListKuyruklar(): Promise<KuyrukGrubuDto[]> {
 export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
   const { emirOperasyonId, makineId, montajMakineId, montaj: montajSecim, planlananBaslangic } = data;
 
-  // Emir operasyonunu bul
-  const [opRow] = await db
-    .select()
-    .from(uretimEmriOperasyonlari)
-    .where(eq(uretimEmriOperasyonlari.id, emirOperasyonId))
-    .limit(1);
-  if (!opRow) throw new Error('emir_operasyonu_bulunamadi');
-
-  await assertKalipMakineUyumlu(db, opRow.kalip_id, makineId);
-
-  // Cevrim suresinden planlanan sure hesapla (dk)
-  const cevrimSn = Number(opRow.cevrim_suresi_sn ?? 45);
-  const miktar = Number(opRow.planlanan_miktar ?? 0);
-  const planlananSureDk = Math.ceil((cevrimSn * miktar) / 60);
-
-  // Ayni emrin baska operasyonu bu makinede var mi? (cift tarafli urun)
-  // Varsa hemen arkasina yerlestir, yoksa kuyrugun sonuna ekle
-  const [kardesKuyruk] = await db
-    .select({ sira: makineKuyrugu.sira })
-    .from(makineKuyrugu)
-    .where(
-      and(
-        eq(makineKuyrugu.makine_id, makineId),
-        eq(makineKuyrugu.uretim_emri_id, opRow.uretim_emri_id),
-      ),
-    )
-    .orderBy(desc(makineKuyrugu.sira))
-    .limit(1);
-
-  let insertSira: number;
-  if (kardesKuyruk) {
-    // Kardes operasyonun hemen arkasina yerlestir
-    insertSira = kardesKuyruk.sira + 1;
-  } else {
-    // Kuyrugun sonuna ekle
-    const [maxRow] = await db
-      .select({ maxSira: sql<number>`COALESCE(MAX(${makineKuyrugu.sira}), 0)` })
-      .from(makineKuyrugu)
-      .where(eq(makineKuyrugu.makine_id, makineId));
-    insertSira = (maxRow?.maxSira ?? 0) + 1;
-  }
-
   let ilkAtama = false;
+  const uretimEmriId = await db.transaction(async (tx) => {
+    const [machine] = await tx.select().from(makineler).where(eq(makineler.id, makineId)).for('update');
+    if (!machine || !machine.is_active || machine.durum !== 'aktif') throw Error('makine_bulunamadi');
 
-  await db.transaction(async (tx) => {
+    // Emir operasyonunu bul
+    const [opRow] = await tx
+      .select()
+      .from(uretimEmriOperasyonlari)
+      .where(eq(uretimEmriOperasyonlari.id, emirOperasyonId))
+      .for('update').limit(1);
+    if (!opRow) throw new Error('emir_operasyonu_bulunamadi');
+
+    const [emir] = await tx.select().from(uretimEmirleri)
+      .where(eq(uretimEmirleri.id, opRow.uretim_emri_id)).for('update');
+    if (opRow.makine_id || opRow.durum !== 'bekliyor' || opRow.gercek_baslangic || !emir ||
+        !emir.is_active || ['tamamlandi', 'iptal', 'montaj_bekliyor'].includes(emir.durum)) {
+      throw Error('operasyon_atamaya_uygun_degil');
+    }
+    await assertKalipMakineUyumlu(db, opRow.kalip_id, makineId);
+
+    // Cevrim suresinden planlanan sure hesapla (dk)
+    const cevrimSn = Number(opRow.cevrim_suresi_sn ?? 45);
+    const miktar = Number(opRow.planlanan_miktar ?? 0);
+    const planlananSureDk = Math.ceil((cevrimSn * miktar) / 60);
+
+    // Ayni emrin baska operasyonu bu makinede var mi? (cift tarafli urun)
+    // Varsa hemen arkasina yerlestir, yoksa kuyrugun sonuna ekle
+    const [kardesKuyruk] = await tx
+      .select({ sira: makineKuyrugu.sira })
+      .from(makineKuyrugu)
+      .where(
+        and(
+          eq(makineKuyrugu.makine_id, makineId),
+          eq(makineKuyrugu.uretim_emri_id, opRow.uretim_emri_id),
+        ),
+      )
+      .orderBy(desc(makineKuyrugu.sira))
+      .limit(1);
+
+    let insertSira: number;
+    if (kardesKuyruk) {
+      // Kardes operasyonun hemen arkasina yerlestir
+      insertSira = kardesKuyruk.sira + 1;
+    } else {
+      // Kuyrugun sonuna ekle
+      const [maxRow] = await tx
+        .select({ maxSira: sql<number>`COALESCE(MAX(${makineKuyrugu.sira}), 0)` })
+        .from(makineKuyrugu)
+        .where(eq(makineKuyrugu.makine_id, makineId));
+      insertSira = (maxRow?.maxSira ?? 0) + 1;
+    }
+
     // 0. Kardes varsa sonraki siralari kaydir
     if (kardesKuyruk) {
       await tx.execute(
@@ -533,11 +542,12 @@ export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
         .set({ durum: 'planlandi' })
         .where(eq(uretimEmirleri.id, opRow.uretim_emri_id));
     }
+    return opRow.uretim_emri_id;
   });
 
   // Stok düşümü makine atamasında değil, operatör üretim kaydında yapılır (gerçekleşen miktar)
   if (ilkAtama) {
-    const kalemIds = await getKalemIdsByUretimEmriId(opRow.uretim_emri_id);
+    const kalemIds = await getKalemIdsByUretimEmriId(uretimEmriId);
     await transitionMultipleKalemDurum(kalemIds, 'makineye_atandi');
   }
 
@@ -560,11 +570,17 @@ export async function repoKuyrukCikar(kuyruguId: string): Promise<void> {
   const affectedEmriId = row.uretim_emri_id;
 
   await db.transaction(async (tx) => {
+    await tx.select({ id: makineler.id }).from(makineler).where(eq(makineler.id, affectedMakineId)).for('update');
+    const [locked] = await tx.select().from(makineKuyrugu).where(eq(makineKuyrugu.id, kuyruguId)).for('update');
+    if (!locked || locked.makine_id !== affectedMakineId || locked.sira !== row.sira ||
+        locked.durum !== 'bekliyor' || locked.gercek_baslangic) {
+      throw Error('baslamis_is_kuyruktan_cikarilamaz');
+    }
     // Emir operasyonunda makine_id, montaj makinesi ve plan tarihlerini temizle
     if (row.emir_operasyon_id) {
       await tx
         .update(uretimEmriOperasyonlari)
-        .set({ makine_id: null, montaj_makine_id: null, planlanan_baslangic: null, planlanan_bitis: null })
+        .set({ makine_id: null, planlanan_baslangic: null, planlanan_bitis: null })
         .where(eq(uretimEmriOperasyonlari.id, row.emir_operasyon_id));
     }
     // Kuyruk kaydini sil
