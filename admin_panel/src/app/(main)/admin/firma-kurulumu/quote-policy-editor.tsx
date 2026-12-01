@@ -39,7 +39,7 @@ function QuotePolicyForm({ initial, onReload }: {
   const [stale, setStale] = useState(false);
   const [save, state] = useFirmaTeklifKurallariKaydetMutation();
   const { data: products, isError: productsError } = useFirmaUrunGtipQuery();
-  const productLabels = new Map((products ?? []).map((product) => [product.id, `${product.kod} · ${product.ad}`]));
+  const productLabels = new Map((products?.items ?? []).map((product) => [product.id, `${product.kod} · ${product.ad}`]));
   const update = <K extends keyof QuotePolicy>(field: K, value: QuotePolicy[K]) => setPolicy((current) => ({ ...current, [field]: value }));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
