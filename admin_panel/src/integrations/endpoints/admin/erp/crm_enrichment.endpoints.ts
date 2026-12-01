@@ -151,7 +151,7 @@ const api = baseApi.injectEndpoints({
       query: body => ({ url: BASE + "/kaynak-karsilastirma-onizle", method: "POST", body }),
       invalidatesTags: [{ type: "Musteriler", id: "JOBS" }],
     }),
-    crmEnrichmentResearch: b.mutation<Job, { ids: string[]; web: boolean; groups: ResearchGroup[] }>({
+    crmEnrichmentResearch: b.mutation<Job, { ids: string[]; web: boolean; groups: ResearchGroup[]; fullScan?: boolean; focus?: string }>({
       query: (body) => ({ url: BASE + "/arastir", method: "POST", body }),
       invalidatesTags: [{ type: "Musteriler", id: "JOBS" }],
     }),

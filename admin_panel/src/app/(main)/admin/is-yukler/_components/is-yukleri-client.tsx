@@ -1,4 +1,5 @@
 'use client';
+import { machineLabel } from '@/lib/erp/machine-label';
 import { QueueEstimate, ForecastEnd, QuantitySummary } from '@/components/queue-estimate';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -113,10 +114,6 @@ function ListRow({ item }: { item: IsYukuDto }) {
       </div>
     </div>
   );
-}
-
-function machineLabel(code: string, name: string) {
-  return code === 'Enjeksiyon 1' || code === 'Enjeksiyon 2' ? `${code} — ${name}` : name;
 }
 
 function MakineGrubuBasligi({ group }: { group: MakineGrubu }) {

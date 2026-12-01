@@ -28,6 +28,8 @@ export const researchSchema = z
       .max(200)
       .transform((ids) => [...new Set(ids)]),
     web: z.boolean().default(true),
+    focus: z.string().trim().max(180).optional(),
+    fullScan: z.boolean().optional(),
     groups: z.array(z.enum(researchGroups)).min(1).max(4).default(defaultResearchGroups)
       .transform(groups => [...new Set(groups)]),
   })
@@ -39,6 +41,8 @@ export async function startResearch(
   body: z.infer<typeof researchSchema>,
   origin: "panel" | "assistant" = "panel",
 ) {
+  if (body.fullScan && body.ids.length !== 1) throw Error("Tam araştırma için tek firma seçin.");
+  if (body.focus && !body.fullScan) throw Error("Araştırma odağı için tam firma araştırmasını seçin.");
   for (const id of body.ids) await snapshot(id);
   return createJob(
     actorId,

@@ -42,7 +42,13 @@ export async function suggestImportMapping(id: string, actor: string, revision: 
     }),
     signal: AbortSignal.timeout(18000),
   }).catch(() => null);
-  if (!response?.ok) throw Error("Yapay zekâ önerisi şu anda alınamadı. Mevcut eşlemeler kullanılabilir.");
+  if (!response?.ok) {
+    const error = response && await response.json().catch(() => null) as { error?: { code?: string } } | null;
+    if (response?.status === 429 && ["credit_balance_exhausted", "insufficient_quota"].includes(error?.error?.code ?? "")) {
+      throw Error("Yapay zekâ sağlayıcısının kredisi tükendi. Başlık ve örnek önerilerini düzenleyebilirsiniz.");
+    }
+    throw Error("Yapay zekâ önerisi şu anda alınamadı. Mevcut eşlemeler kullanılabilir.");
+  }
   const itemSchema = z.object({ content: z.array(z.object({ type: z.string(), text: z.string().optional() })).optional() });
   const result = z.object({ status: z.string(), output: z.array(itemSchema) }).safeParse(await response.json().catch(() => null));
   if (!result.success || result.data.status !== "completed") throw Error("Yapay zekâ geçerli bir öneri döndürmedi.");

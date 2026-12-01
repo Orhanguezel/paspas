@@ -82,6 +82,7 @@ export async function inspectCompany(
     web: webResearch,
   },
   groups: readonly ResearchGroup[] = defaultResearchGroups,
+  options: { fullScan?: boolean; focus?: string } = {},
 ): Promise<CompanyItem> {
   const s = await snapshot(id);
   const country = s.identity.country_code;
@@ -128,27 +129,27 @@ export async function inspectCompany(
     return item;
   }
   await onStep?.("customs");
-  let matches: Awaited<ReturnType<typeof crmFirmaAdaylari>>;
+  let matches: Awaited<ReturnType<typeof crmFirmaAdaylari>>["matches"] = [];
   try {
-    matches = await sources.customs(s.identity.legal_name || s.company.ad);
-    item.candidates = matches.matches;
+    const scan = await sources.customs(s.identity.legal_name || s.company.ad, country, [s.company.ad, ...s.identity.aliases]);
+    matches = scan.matches;
+    item.candidates = matches;
     item.steps.push({
       name: "customs",
-      status: matches.matches.length ? "done" : "not_found",
-      detail: `${matches.matches.length}${matches.hasMore ? "+" : ""} aday; ad eşleşmesi kimlik doğrulaması değildir.`,
+      status: matches.length ? "done" : "not_found",
+      detail: `${matches.length}${scan.hasMore ? "+" : ""} aday; ad eşleşmesi kimlik doğrulaması değildir.`,
     });
   } catch {
     item.steps.push({
       name: "customs",
       status: "error",
-      detail: "GTİP havuzuna erişilemedi. Sonraki kaynaklar çalıştırılmadı.",
+      detail: "GTİP havuzuna erişilemedi.",
     });
-    return item;
   }
   await onStep?.("contact_pool");
-  let known: Awaited<ReturnType<typeof crmKnownContacts>>;
+  let known: Awaited<ReturnType<typeof crmKnownContacts>> = [];
   try {
-    const exact = matches.matches.filter(
+    const exact = matches.filter(
       (m) =>
         m.matchType === "exact" &&
         (!m.country || countryCode(m.country) === country),
@@ -173,9 +174,8 @@ export async function inspectCompany(
     item.steps.push({
       name: "contact_pool",
       status: "error",
-      detail: "İletişim havuzuna erişilemedi. İnternet adımı çalıştırılmadı.",
+      detail: "İletişim havuzuna erişilemedi.",
     });
-    return item;
   }
   for (const k of known) {
     const compatible =
@@ -227,7 +227,7 @@ export async function inspectCompany(
         (p) => p.field === field && p.confidence === "source" && p.source.url,
       ),
   );
-  if (web && missing.length) {
+  if (web && (missing.length || options.fullScan)) {
     await onStep?.("web");
     try {
       const found = await sources.web(
@@ -236,6 +236,7 @@ export async function inspectCompany(
         s.identity.domain ?? domainOf(known.find((k) => k.website)?.website),
         undefined,
         [...enabled].filter(field => ["email", "telefon", "website_url", "adres", "ilgili_kisi"].includes(field)),
+        options.focus,
       );
       item.steps.push({
         name: "web",
@@ -243,7 +244,7 @@ export async function inspectCompany(
         detail: found.note || "Resmî web kaynakları kontrol edildi.",
       });
       for (const f of found.facts)
-        if (enabled.has(f.field) && !textValue(s.company[f.field]))
+        if (enabled.has(f.field) && (options.fullScan || !textValue(s.company[f.field])))
           addProposal(
             item,
             f.field,
@@ -299,6 +300,7 @@ export async function processNextResearch(
     const items = job.result?.items ?? [];
     const ids = job.input.ids as string[];
     const groups = (job.input.groups ?? defaultResearchGroups) as ResearchGroup[];
+    const options = { fullScan: job.input.fullScan === true, focus: typeof job.input.focus === "string" ? job.input.focus : undefined };
     for (const id of ids) {
       if (items.some((i) => i.customerId === id)) continue;
       const item = await inspector(id, false, async (step) =>
@@ -306,7 +308,7 @@ export async function processNextResearch(
           items,
           summary: { ...summarize(items), total: ids.length },
         }),
-        undefined, groups,
+        undefined, groups, options,
       );
       items.push(item);
       await jobStep(job.id, "next", {
@@ -318,10 +320,6 @@ export async function processNextResearch(
     if (job.input.web && groups.some(group => group === "contact" || group === "people"))
       for (let index = 0; index < items.length; index++) {
         if (items[index].webChecked) continue;
-        if (items[index].steps.some((s) => s.status === "error")) {
-          items[index].webChecked = true;
-          continue;
-        }
         items[index] = {
           ...(await inspector(items[index].customerId, true, async (step) =>
             jobStep(job.id, step, {
@@ -332,7 +330,7 @@ export async function processNextResearch(
                 webChecked: items.filter((i) => i.webChecked).length,
               },
             }),
-            undefined, groups,
+            undefined, groups, options,
           )),
           webChecked: true,
         };

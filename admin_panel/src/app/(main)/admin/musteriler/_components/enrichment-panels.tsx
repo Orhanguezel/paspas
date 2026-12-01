@@ -179,6 +179,7 @@ export function ImportPanel({ job, onPreview, onDirty }: {
   const busy = uploadState.isLoading || remapState.isLoading;
   const stored = Boolean(!file && job?.input.originalStored && job.status === "review");
   const unmapped = headers.length > 0 && !mapping.name;
+  const unusedHeaders = headers.filter((header) => !Object.values(mapping).includes(header));
 
   async function downloadSource() {
     if (!job) return;
@@ -303,6 +304,12 @@ export function ImportPanel({ job, onPreview, onDirty }: {
           {samples[mapping[field]]?.length ? <p className="break-words text-xs text-muted-foreground">{samples[mapping[field]].join(" · ")}</p> : null}
         </Field>)}
       </FieldGroup>
+      {unusedHeaders.length > 0 && <details className="mt-3 rounded-md border p-3">
+        <summary className="cursor-pointer text-sm">Aktarılmayan sütunlar ({unusedHeaders.length})</summary>
+        <dl className="mt-2 grid gap-2 sm:grid-cols-2">{unusedHeaders.map((header) =>
+          <div key={header} className="min-w-0 break-words text-sm"><dt className="font-medium">{header}</dt>
+            <dd className="text-muted-foreground">{samples[header]?.join(" · ") || "Örnek değer yok."}</dd></div>)}</dl>
+      </details>}
     </details>}
     {(error || unmapped) && <p role="alert">{error || "Firma adı sütununu seçin."}</p>}
     <div className="erp-row">

@@ -16,6 +16,7 @@ import CompanyContacts, { CompanyWhatsapp } from './company-contacts';
 import { formatCrmDate } from './takip/task-outcome';
 import { contactChannels, useCrmDealsQuery, useCrmOpenTasksQuery, type CrmActivity } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 
+import CompanyResearch from './company-research';
 import CompanyQuickActions from './company-quick-actions';
 import { CrmActivityForm, CrmActivityHistory, CrmOpenTaskList } from './workspace-activities';
 
@@ -44,6 +45,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   const [sourceType, setSourceType] = useState<'research' | 'customer_statement'>('research');
   const [busy, setBusy] = useState(false);
   const [customsOpen, setCustomsOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
 
   async function run(action: () => Promise<unknown>, success: string) {
     setBusy(true);
@@ -62,7 +64,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
 
   return <div className="min-w-0 space-y-4">
     {!section && <p className="text-sm text-muted-foreground">Araştırma bulguları, müşteri beyanları, kişiler ve ürün ilgisi bu firma kartına bağlıdır. Taslak, gönderilmiş mesaj ve yanıt ayrı olaylardır.</p>}
-    {!section && <Button variant="outline" asChild><a href={"/admin/musteriler?gorunum=arastirmalar&tamamla="+id}>Bu firmanın bilgilerini doldur</a></Button>}
+    {research && <CompanyResearch id={id} onApplied={() => { void refetch(); void enriched.refetch(); }}/>}
     {research && (section ?
       <section className="rounded-xl border bg-card p-4">
         <h2 className="text-lg font-semibold">Gümrük ve İthalat Kayıtları</h2>
@@ -75,12 +77,17 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
       {profile && <CompanySuppliers id={id} suppliers={data.suppliers ?? []} />}
       {profile && <CompanyContacts id={id} contacts={data.contacts} />}
       {profile && <Card><CardContent className="p-4"><CompanyWhatsapp id={id} phone={data.company.telefon} details={data.profile} /></CardContent></Card>}
-      {research && <Card><CardHeader><CardTitle className="text-sm">Araştırmalar ({data.research.length})</CardTitle></CardHeader><CardContent className="space-y-3">
+      {research && <Card><CardHeader><CardTitle className="text-sm">Kaynaklar ve manuel bulgular</CardTitle></CardHeader><CardContent className="space-y-3">
+        <details className="rounded-md border p-3"><summary className="cursor-pointer">Kayıtlı bulgular ({data.research.length})</summary>
         {data.research.map(r => <div key={r.id} className="rounded-md border p-2 text-sm"><div className="mb-1 flex flex-wrap gap-1"><Badge variant="outline">{r.information_type === 'research' ? 'Araştırma' : 'Müşteri beyanı'}</Badge><Badge variant="secondary">{r.verification_status === 'verified' ? 'Doğrulandı' : r.verification_status === 'disputed' ? 'Çelişkili' : 'Doğrulanmadı'}</Badge></div><p>{r.finding}</p><p className="mt-1 text-xs text-muted-foreground">Kaynak: {r.source_url ? <a href={r.source_url} target="_blank" rel="noreferrer" className="underline">{r.source_label || r.source_url}</a> : r.source_label || 'Belirtilmedi'}{r.observed_at ? ` · ${r.observed_at.slice(0,10)}` : ''}</p></div>)}
-        <select className={fieldClass} value={sourceType} onChange={e=>setSourceType(e.target.value as typeof sourceType)}><option value="research">Araştırma bulgusu</option><option value="customer_statement">Müşterinin söylediği</option></select>
+        </details>
+        <Button type="button" variant="outline" size="sm" onClick={() => setManualOpen(!manualOpen)} aria-expanded={manualOpen}>Manuel bilgi ekle</Button>
+        {manualOpen && <div className="space-y-2">
+        <select aria-label="Bilgi türü" className={fieldClass} value={sourceType} onChange={e=>setSourceType(e.target.value as typeof sourceType)}><option value="research">Araştırma bulgusu</option><option value="customer_statement">Müşterinin söylediği</option></select>
         <textarea className={fieldClass} rows={3} placeholder="Bulgu veya müşteri beyanı" value={finding} onChange={e=>setFinding(e.target.value)} />
         <Input placeholder="Kaynak URL veya görüşme açıklaması" value={source} onChange={e=>setSource(e.target.value)} />
         <Button size="sm" disabled={busy || !finding.trim() || !source.trim()} onClick={()=>run(async()=>{await addResearch({id,body:{finding:finding.trim(),informationType:sourceType,...(source.startsWith('https://')?{sourceUrl:source.trim()}:{sourceLabel:source.trim()}),verificationStatus:'unverified'}}).unwrap();setFinding('');setSource('');},'Araştırma kaydedildi.')}>Bulgu ekle</Button>
+        </div>}
       </CardContent></Card>}
     </div>
     {followup && <div className="space-y-4">

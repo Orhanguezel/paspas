@@ -51,15 +51,15 @@ export default function CrmAdayArastirma({ onOpen }: { onOpen: (id: string) => v
         <div className="min-w-0">
           <h2 className="font-semibold">Yeni firma araştırması</h2>
           <p className="text-sm text-muted-foreground">
-            {profile.data?.hsKodlari.length ? `HS ${profile.data.hsKodlari.join(', ')} · ${profile.data.hedefUlkeler.join(', ') || 'Tüm kayıtlı pazarlar'}` : 'Tarama için Firma Bulma’da ürün ve hedef pazar kriterlerini belirleyin.'}
+            {profile.data?.hsKodlari.length ? `HS ${profile.data.hsKodlari.join(', ')} · ${profile.data.hedefUlkeler.join(', ') || 'Hedef ülke seçin'}` : 'Tarama için Firma Bulma’da ürün ve hedef pazar kriterlerini belirleyin.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild size="sm" variant="outline"><Link href="/admin/firma-bulma">Tarama kriterlerini düzenle</Link></Button>
-          <Button size="sm" disabled={!profile.data?.hsKodlari.length || scanning.isLoading || transferring} onClick={async () => {
-            try { const result = await scan({ limit: 100 }).unwrap(); toast.success(`${result.bulunan} firma bulundu.`); }
+          <Button size="sm" disabled={!profile.data?.hsKodlari.length || !profile.data?.hedefUlkeler.length || scanning.isLoading || transferring} onClick={async () => {
+            try { const result = await scan({ limit: 5 }).unwrap(); toast.success(`${result.bulunan} firma bulundu.`); }
             catch (error) { toast.error(errorText(error)); }
-          }}>{scanning.isLoading ? 'Gümrük kayıtları taranıyor…' : 'Araştırmayı başlat'}</Button>
+          }}>{scanning.isLoading ? 'Gümrük kayıtları taranıyor…' : 'Gümrükte firma ara'}</Button>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">

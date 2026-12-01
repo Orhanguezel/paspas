@@ -5,6 +5,7 @@
 // Paspas ERP — Operatör Ekranı (makine-merkezli V2, 2 sekmeli)
 // =============================================================
 
+import { machineLabel } from '@/lib/erp/machine-label';
 import { Fragment, useEffect, useRef, useState } from "react";
 
 import { Clock, Pause, RefreshCcw, RotateCcw, Square } from "lucide-react";
@@ -486,12 +487,9 @@ function MakineKuyruguTab() {
               <div key={makineId} className="min-w-0 space-y-4">
                 {/* Machine Header Sticker */}
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="px-5 py-2 bg-slate-900 text-white rounded-t-xl text-lg font-black tracking-tight border-b-0 border border-slate-900 shadow-md">
-                    {first?.makineKod ?? machine?.makineKod}
-                  </div>
-                  <div className="min-w-0 truncate text-lg font-bold text-foreground sm:text-xl">
-                    {first?.makineAd ?? machine?.makineAd}
-                  </div>
+                  <h2 className="min-w-0 break-words rounded-t-xl bg-slate-900 px-4 py-2 text-base font-bold text-white sm:text-lg">
+                    {machineLabel(first?.makineKod ?? machine?.makineKod, first?.makineAd ?? machine?.makineAd)}
+                  </h2>
                   <div className="h-px flex-1 bg-slate-200" />
                 </div>
 
@@ -1002,10 +1000,9 @@ function VardiyaPanel() {
                   <div key={makine.makineId} className={`p-6 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] transition-all flex flex-col justify-between min-h-[var(--panel-appearance-min-h-74016a5f8)] ${isAcik ? 'border-emerald-200 bg-emerald-50/[var(--panel-appearance-color-opacity-aa57740de)]' : 'border-slate-100 bg-card text-card-foreground'}`}>
                     <div>
                       <div className="flex justify-between items-start mb-2">
-                        <span className="px-3 py-1 bg-slate-900 text-white rounded-lg text-xs font-black font-mono shadow-sm">{makine.makineKod}</span>
+                        <h3 className="text-base font-bold text-foreground">{machineLabel(makine.makineKod, makine.makineAd)}</h3>
                         {isAcik && <Badge className="bg-emerald-600 font-bold">{vardiyaTipiLabel} · {baslangicStr}</Badge>}
                       </div>
-                      <div className="text-lg font-black tracking-tight text-foreground truncate mb-4">{makine.makineAd}</div>
                       <p className="text-sm text-muted-foreground">
                         {isAcik
                           ? "Vardiya aktif. Üretim kaydını aşağıdaki iş kartlarından yönetin."

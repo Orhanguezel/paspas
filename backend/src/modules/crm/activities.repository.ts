@@ -32,7 +32,7 @@ const constraints = {
 
 export async function listActivities(q: {
   refType?: string; refId?: string; type?: string; done?: boolean; ownerUserId?: string;
-  limit: number; offset: number; companyId?: string; taskView?: typeof taskViews[number];
+  limit: number; offset: number; companyId?: string; taskView?: typeof taskViews[number]; nonTaskOnly?: boolean;
 }) {
   const where = ['1=1'];
   const params: unknown[] = [];
@@ -40,6 +40,7 @@ export async function listActivities(q: {
     if (value) { where.push(`${column}=?`); params.push(value); }
   }
   if (q.done !== undefined) { where.push('a.done=?'); params.push(q.done ? 1 : 0); }
+  if (q.nonTaskOnly) where.push("a.type <> 'task'");
   if (q.companyId) { where.push('c.id=?'); params.push(q.companyId); }
   const conditions = where.join(' AND ');
   const companyJoins = `LEFT JOIN crm_deals d ON a.ref_type='firsat' AND d.id=a.ref_id
