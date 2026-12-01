@@ -147,9 +147,17 @@ export function projectQueue(
 type Connection = TxOrDb;
 const targetProducts = alias(urunler, "estimate_target_products");
 const operationProducts = alias(urunler, "estimate_operation_products");
+type EstimateDraft = {
+  id: string;
+  targetId?: string;
+  positions: Map<string, number>;
+  position: number;
+  orderId?: string;
+  operation?: typeof uretimEmriOperasyonlari.$inferSelect;
+};
 export async function loadQueueEstimates(
   now = new Date(Math.floor(Date.now()/60000)*60000),
-  options: { conn?: Connection; machineIds?: string[] } = {},
+  options: { conn?: Connection; machineIds?: string[]; draft?: EstimateDraft } = {},
 ): Promise<Map<string, KuyrukTahmin>> {
   const conn = options.conn ?? db;
   const [rows, machines, weekends, holidayRows, entryRows, machineClosures, calendars] = await Promise.all([
@@ -172,7 +180,7 @@ export async function loadQueueEstimates(
         targetUnit: targetProducts.birim,
         linkedTarget: sql<
           string | null
-        >`(select sum(link.miktar) from uretim_emri_siparis_kalemleri link inner join siparis_kalemleri sk on sk.id=link.siparis_kalem_id where link.uretim_emri_id=${makineKuyrugu.uretim_emri_id} and sk.urun_id=${targetProducts.id})`,
+        >`NULLIF(COALESCE((select sum(link.miktar) from uretim_emri_siparis_kalemleri link inner join siparis_kalemleri sk on sk.id=link.siparis_kalem_id where link.uretim_emri_id=${makineKuyrugu.uretim_emri_id} and sk.urun_id=${targetProducts.id}),0)+COALESCE(${uretimEmirleri.stok_devam_miktari},0),0)`,
       })
       .from(makineKuyrugu)
       .leftJoin(uretimEmriOperasyonlari, eq(makineKuyrugu.emir_operasyon_id, uretimEmriOperasyonlari.id))
@@ -225,6 +233,22 @@ export async function loadQueueEstimates(
       .where(and(sql`${makineKapaliAraliklar.iptal_at} IS NULL`,options.machineIds ? inArray(makineKapaliAraliklar.makine_id, options.machineIds) : undefined)),
     loadCalendars(conn),
   ]);
+  const scenario = options.draft;
+  const projectedRows = scenario ? rows.filter((row) => row.id !== scenario.id).map((row) => ({
+    ...row, sira: scenario.positions.get(row.id) ?? row.sira,
+  })) : rows;
+  if (scenario?.targetId) {
+    const moved = rows.find((row) => row.id === scenario.id);
+    if (moved) projectedRows.push({ ...moved, makineId: scenario.targetId, sira: scenario.position,
+      durum: 'bekliyor', gercekBaslangic: null, isLocked: moved.makineId === scenario.targetId ? moved.isLocked : 0 });
+    else if (scenario.operation) {
+      const op = scenario.operation;
+      projectedRows.push({ id: scenario.id, makineId: scenario.targetId, sira: scenario.position,
+        durum: 'bekliyor', gercekBaslangic: null, planlananBaslangic: null, planlananBitis: null, isLocked: 0,
+        miktar: op.planlanan_miktar, uretilen: op.uretilen_miktar, sure: 0, hazirlik: op.hazirlik_suresi_dk,
+        cevrim: op.cevrim_suresi_sn, operationUnit: null, targetUnit: null, linkedTarget: null });
+    }
+  }
   const result = new Map<string, KuyrukTahmin>();
   for (const machine of machines) {
     const clock = (v: string | null, fallback: number) =>
@@ -278,7 +302,7 @@ export async function loadQueueEstimates(
       const local = new Date(value);
       return new Date(local.getTime() - (180 + local.getTimezoneOffset()) * 60_000).toISOString();
     };
-    const inputs = rows
+    const inputs = projectedRows
       .filter((row) => row.makineId === machine.id)
       .map((row) => {
         const quantity = normalizeProductionQuantity({
@@ -304,7 +328,10 @@ export async function loadQueueEstimates(
           planlananBitis: factoryClock(row.planlananBitis),
         };
       });
-    for (const [id, estimate] of projectQueue(inputs, config, weekends, merged, factoryClock(now)!, calendarEngine(machine.id,calendars,weekends,merged)))
+    const calendar = calendars.versions.some((version) => version.makine_id === machine.id)
+      ? calendarEngine(machine.id, calendars, weekends, merged)
+      : undefined;
+    for (const [id, estimate] of projectQueue(inputs, config, weekends, merged, factoryClock(now)!, calendar))
       result.set(id, {
         ...estimate,
         birim: estimate.miktarHesabi?.hesaplanabilir ? "takım" : inputs.find(r=>r.id===id)?.operationUnit ?? "adet",

@@ -44,7 +44,7 @@ export function QueueEstimate(p: Props) {
 export function ForecastEnd({ value }: { value?: string | null }) {
   return (
     <div className="space-y-1">
-      <p className="text-sm text-muted-foreground">Güncel tahmini bitiş</p>
+      <p className="text-sm text-muted-foreground">Planlanan Bitiş</p>
       <p className="text-base font-semibold tabular-nums">{value ? fmt(value) : "Bitiş belirsiz"}</p>
     </div>
   );

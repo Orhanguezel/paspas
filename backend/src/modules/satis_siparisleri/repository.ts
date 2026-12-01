@@ -428,9 +428,9 @@ export async function repoUpdate(id: string, patch: PatchBody): Promise<DetailRe
     throw err;
   }
 
-  if (patch.durum === 'kapali' && !canCloseSiparis(currentItems)) {
+  if (patch.durum === 'kapali' && current.siparis.durum !== 'kapali') {
     const err = new Error('siparis_kilitli');
-    (err as any).detail = 'Aktif üretimi süren sipariş kapatılamaz.';
+    (err as any).detail = 'Siparişi gerekçeli kapatma önizlemesinden kapatın.';
     throw err;
   }
 

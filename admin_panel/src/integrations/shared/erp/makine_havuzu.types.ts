@@ -193,6 +193,8 @@ export interface KuyrukGrubuDto {
 }
 
 export interface AtamaPayload {
+  position?: number;
+  version?: string;
   emirOperasyonId: string;
   makineId: string;
   montaj?: boolean;

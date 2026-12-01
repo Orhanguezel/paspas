@@ -24,6 +24,7 @@ export const uretimEmirleri = mysqlTable('uretim_emirleri', {
   urun_id: char('urun_id', { length: 36 }).notNull(),
   mamul_urun_id: char('mamul_urun_id', { length: 36 }).notNull(),
   stok_hedef_urun_id: char('stok_hedef_urun_id', { length: 36 }),
+  stok_devam_miktari: decimal('stok_devam_miktari', { precision: 12, scale: 4 }),
   taraf: varchar('taraf', { length: 8 }).$type<Taraf>(),
   recete_id: char('recete_id', { length: 36 }),
   musteri_ozet: varchar('musteri_ozet', { length: 255 }),

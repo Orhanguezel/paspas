@@ -42,6 +42,7 @@ export interface IsYukuDto {
 }
 
 export interface IsYukuPatchPayload {
+  version?: string;
   makineId?: string;
   sira?: number;
   planlananSureDk?: number;

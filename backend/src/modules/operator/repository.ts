@@ -1108,6 +1108,7 @@ export async function repoListMakineKuyrugu(
            where uesk.uretim_emri_id = ${uretimEmirleri.id}
            limit 1),
           ${uretimEmirleri.stok_hedef_urun_id},
+          case when ${uretimEmirleri.stok_devam_miktari} is not null then ${uretimEmirleri.mamul_urun_id} end,
           (select r2.urun_id
            from recete_kalemleri rk
            inner join receteler r2 on r2.id = rk.recete_id and r2.is_active = 1
@@ -1115,13 +1116,13 @@ export async function repoListMakineKuyrugu(
            where rk.urun_id = ${uretimEmirleri.urun_id}
            limit 1)
         ) else null end`,
-        planlanan_takim_miktar: sql<string | null>`case when ${uretimEmirleri.stok_hedef_urun_id} is not null then (
+        planlanan_takim_miktar: sql<string | null>`case when ${uretimEmirleri.stok_hedef_urun_id} is not null then NULLIF(COALESCE((
           select sum(uesk.miktar)
           from uretim_emri_siparis_kalemleri uesk
           inner join siparis_kalemleri sk on sk.id = uesk.siparis_kalem_id
           where uesk.uretim_emri_id = ${uretimEmirleri.id}
             and sk.urun_id = ${uretimEmirleri.stok_hedef_urun_id}
-        ) else null end`,
+        ),0)+COALESCE(${uretimEmirleri.stok_devam_miktari},0),0) else null end`,
         u_kod: sql<string>`COALESCE((SELECT p.kod FROM urunler p WHERE p.id=${uretimEmriOperasyonlari.uretilen_urun_id}), ${urunler.kod})`,
         u_ad: sql<string>`COALESCE((SELECT p.ad FROM urunler p WHERE p.id=${uretimEmriOperasyonlari.uretilen_urun_id}), ${urunler.ad})`,
         // Asıl ürün türetme: aynı YM birden çok mamul reçetesinde geçebildiği için
@@ -1545,9 +1546,9 @@ export async function repoUretimBitir(
         .from(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.id, kqRow.emir_operasyon_id))
       : [];
     const [emirTarget] = await tx.select({ miktar: uretimEmirleri.planlanan_miktar,
-      takim: sql<string | null>`(SELECT SUM(uesk.miktar) FROM uretim_emri_siparis_kalemleri uesk
+      takim: sql<string | null>`CASE WHEN ${uretimEmirleri.stok_hedef_urun_id} IS NOT NULL THEN NULLIF(COALESCE((SELECT SUM(uesk.miktar) FROM uretim_emri_siparis_kalemleri uesk
         JOIN siparis_kalemleri sk ON sk.id=uesk.siparis_kalem_id
-        WHERE uesk.uretim_emri_id=${kqRow.uretim_emri_id} AND sk.urun_id=${uretimEmirleri.stok_hedef_urun_id})` })
+        WHERE uesk.uretim_emri_id=${kqRow.uretim_emri_id} AND sk.urun_id=${uretimEmirleri.stok_hedef_urun_id}),0)+COALESCE(${uretimEmirleri.stok_devam_miktari},0),0) ELSE NULL END` })
       .from(uretimEmirleri).where(eq(uretimEmirleri.id, kqRow.uretim_emri_id));
     const target = opTarget?.montaj === 1 && emirTarget?.takim != null
       ? Number(emirTarget.takim) : Number(opTarget?.miktar ?? emirTarget?.miktar ?? 0);

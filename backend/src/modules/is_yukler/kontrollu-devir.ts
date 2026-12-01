@@ -11,6 +11,9 @@ import { makineKuyrugu, makineler } from '@/modules/makine_havuzu/schema';
 import { durusKayitlari } from '@/modules/operator/schema';
 import { uretimEmirleri, uretimEmriOperasyonlari } from '@/modules/uretim_emirleri/schema';
 
+import { activeMachineQueue, pendingInsertionIndex, queueVersion } from './kuyruk-onizleme';
+import { resequenceMakine } from './repository';
+
 const transferSchema = z.object({
   makineId: z.string().uuid(),
   sourceMakineId: z.string().uuid(),
@@ -19,6 +22,8 @@ const transferSchema = z.object({
   scrap: z.number().nonnegative(),
   reason: z.string().trim().min(1).max(500),
   physicalStopConfirmed: z.literal(true),
+  position: z.number().int().min(1).max(10000),
+  version: z.string().regex(/^[a-f0-9]{64}$/),
 });
 
 export const controlledTransfer: RouteHandler = async (req, reply) => {
@@ -70,8 +75,14 @@ export const controlledTransfer: RouteHandler = async (req, reply) => {
       if (targetQueue.some((job) => job.emir_operasyon_id === op.id &&
         ['bekliyor', 'calisiyor', 'duraklatildi'].includes(job.durum))) throw Error('Operasyon hedefte zaten açık.');
 
+      const active = await activeMachineQueue(tx, machineIds);
+      if (queueVersion(active) !== data.version) throw Error('Kuyruk değişti. Önizlemeyi yenileyin.');
+      const ordered = active.filter((row) => row.makineId === target.id)
+        .sort((a, b) => Number(a.state === 'bekliyor') - Number(b.state === 'bekliyor') || a.position - b.position);
+      const position = pendingInsertionIndex(ordered, data.position) + 1;
       const nextId = randomUUID();
-      const position = (targetQueue.at(-1)?.sira ?? 0) + 1;
+      const targetIds = ordered.map((row) => row.id);
+      targetIds.splice(position - 1, 0, nextId);
       const appliedAt = new Date();
       await tx.update(durusKayitlari).set({
         bitis: appliedAt,
@@ -85,12 +96,14 @@ export const controlledTransfer: RouteHandler = async (req, reply) => {
       }).where(eq(makineKuyrugu.id, id));
       await tx.insert(makineKuyrugu).values({
         id: nextId, makine_id: target.id, uretim_emri_id: order.id, emir_operasyon_id: op.id,
-        sira: position, durum: 'bekliyor',
+        sira: (targetQueue.at(-1)?.sira ?? 0) + 1, durum: 'bekliyor',
         planlanan_sure_dk: Math.ceil(remaining * Number(op.cevrim_suresi_sn) / 60),
         hazirlik_suresi_dk: op.hazirlik_suresi_dk,
       });
       await tx.update(uretimEmriOperasyonlari).set({ makine_id: target.id, durum: 'bekliyor' })
         .where(eq(uretimEmriOperasyonlari.id, op.id));
+      await resequenceMakine(tx, target.id, targetIds);
+      await resequenceMakine(tx, source.makine_id);
       for (const machineId of machineIds) await recalcMakineKuyrukTarihleri(machineId, tx, appliedAt);
       await tx.insert(adminAuditLogs).values({
         id: randomUUID(), actor_user_id: actor, action: 'kontrollu_makine_devri',

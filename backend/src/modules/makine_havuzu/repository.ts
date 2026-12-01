@@ -1,3 +1,5 @@
+import { activeMachineQueue, pendingInsertionIndex, queueVersion } from '@/modules/is_yukler/kuyruk-onizleme';
+import { resequenceMakine } from '@/modules/is_yukler/repository';
 import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
@@ -446,7 +448,9 @@ export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
         !emir.is_active || ['tamamlandi', 'iptal', 'montaj_bekliyor'].includes(emir.durum)) {
       throw Error('operasyon_atamaya_uygun_degil');
     }
-    await assertKalipMakineUyumlu(db, opRow.kalip_id, makineId);
+    await assertKalipMakineUyumlu(tx, opRow.kalip_id, makineId);
+    const currentQueue = data.version ? await activeMachineQueue(tx, [makineId]) : null;
+    if (currentQueue && queueVersion(currentQueue) !== data.version) throw Error('kuyruk_onizleme_degisti');
 
     // Cevrim suresinden planlanan sure hesapla (dk)
     const cevrimSn = Number(opRow.cevrim_suresi_sn ?? 45);
@@ -468,7 +472,7 @@ export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
       .limit(1);
 
     let insertSira: number;
-    if (kardesKuyruk) {
+    if (kardesKuyruk && !currentQueue) {
       // Kardes operasyonun hemen arkasina yerlestir
       insertSira = kardesKuyruk.sira + 1;
     } else {
@@ -481,7 +485,7 @@ export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
     }
 
     // 0. Kardes varsa sonraki siralari kaydir
-    if (kardesKuyruk) {
+    if (kardesKuyruk && !currentQueue) {
       await tx.execute(
         sql`UPDATE ${makineKuyrugu}
             SET ${makineKuyrugu.sira} = ${makineKuyrugu.sira} + 1
@@ -516,8 +520,9 @@ export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
       .where(eq(uretimEmriOperasyonlari.id, emirOperasyonId));
 
     // 2. Makine kuyruguna ekle
+    const queueId = randomUUID();
     await tx.insert(makineKuyrugu).values({
-      id: randomUUID(),
+      id: queueId,
       makine_id: makineId,
       uretim_emri_id: opRow.uretim_emri_id,
       emir_operasyon_id: emirOperasyonId,
@@ -528,6 +533,12 @@ export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
       is_locked: planlananBaslangic ? 1 : 0,
       durum: 'bekliyor',
     });
+    if (currentQueue) {
+      const ordered = currentQueue.sort((a, b) => Number(a.state === 'bekliyor') - Number(b.state === 'bekliyor') || a.position - b.position);
+      const ids = ordered.map((row) => row.id);
+      ids.splice(pendingInsertionIndex(ordered, data.position ?? ids.length + 1), 0, queueId);
+      await resequenceMakine(tx, makineId, ids);
+    }
 
     // 3. Auto-derive: atanmamis → planlandi
     const [emirRow] = await tx
@@ -556,7 +567,7 @@ export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
 }
 
 /** Kuyruktan cikar */
-export async function repoKuyrukCikar(kuyruguId: string): Promise<void> {
+export async function repoKuyrukCikar(kuyruguId: string, version?: string): Promise<void> {
   // Once kuyruk kaydini bul
   const [row] = await db
     .select()
@@ -575,6 +586,9 @@ export async function repoKuyrukCikar(kuyruguId: string): Promise<void> {
     if (!locked || locked.makine_id !== affectedMakineId || locked.sira !== row.sira ||
         locked.durum !== 'bekliyor' || locked.gercek_baslangic) {
       throw Error('baslamis_is_kuyruktan_cikarilamaz');
+    }
+    if (version && queueVersion(await activeMachineQueue(tx, [affectedMakineId])) !== version) {
+      throw Error('kuyruk_onizleme_degisti');
     }
     // Emir operasyonunda makine_id, montaj makinesi ve plan tarihlerini temizle
     if (row.emir_operasyon_id) {

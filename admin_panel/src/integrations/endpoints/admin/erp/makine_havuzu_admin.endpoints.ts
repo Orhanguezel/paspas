@@ -98,19 +98,24 @@ export const makineHavuzuAdminApi = baseApi.injectEndpoints({
         { type: 'MakineKuyrugu', id: 'KUYRUKLAR' },
         { type: 'UretimEmirleri', id: 'LIST' },
         { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'Stoklar', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'ISLEMLER' },
       ],
     }),
 
-    kuyrukCikarAdmin: b.mutation<void, string>({
-      query: (id) => ({ url: `${BASE}/kuyruk/${id}`, method: 'DELETE' }),
+    kuyrukCikarAdmin: b.mutation<void, string | { id: string; version: string }>({
+      query: (arg) => ({
+        url: `${BASE}/kuyruk/${typeof arg === 'string' ? arg : arg.id}`,
+        method: 'DELETE', params: typeof arg === 'string' ? undefined : { version: arg.version },
+      }),
       invalidatesTags: [
         { type: 'MakineKuyrugu', id: 'ATANMAMIS' },
         { type: 'MakineKuyrugu', id: 'KUYRUKLAR' },
         { type: 'UretimEmirleri', id: 'LIST' },
         { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'Stoklar', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'ISLEMLER' },
@@ -122,6 +127,7 @@ export const makineHavuzuAdminApi = baseApi.injectEndpoints({
       invalidatesTags: [
         { type: 'MakineKuyrugu', id: 'KUYRUKLAR' },
         { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
       ],
     }),
   }),

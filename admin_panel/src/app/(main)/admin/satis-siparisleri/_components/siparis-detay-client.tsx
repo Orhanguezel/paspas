@@ -117,7 +117,7 @@ export default function SiparisDetayClient({ id }: { id: string }) {
           </Badge>
         </div>
         <div className="flex flex-wrap gap-2">
-          {data.durum !== 'kapali' && data.durum !== 'iptal' && <Button variant="outline" size="sm" onClick={() => setKapatmaOnizlemeOpen(true)}>Kapatma önizlemesi</Button>}
+          {data.durum !== 'iptal' && <Button variant="outline" size="sm" onClick={() => setKapatmaOnizlemeOpen(true)}>{data.durum === 'kapali' ? 'Kapatma geçmişi' : 'Kapatma önizlemesi'}</Button>}
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCcw className={`size-4${isFetching ? ' animate-spin' : ''}`} />
           </Button>

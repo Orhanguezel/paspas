@@ -249,8 +249,8 @@ export async function iptalRezervasyon(uretimEmriId: string, conn?: TxOrDb): Pro
  * Makineye atama öncesi hammadde yeterlilik kontrolü.
  * Stok yetersizse uyarı listesi döner.
  */
-export async function checkHammaddeYeterlilik(uretimEmriId: string): Promise<HammaddeUyari[]> {
-  const rezervasyonlar = await db
+export async function checkHammaddeYeterlilik(uretimEmriId: string, conn: TxOrDb = db): Promise<HammaddeUyari[]> {
+  const rezervasyonlar = await conn
     .select({
       urunId: hammaddeRezervasyonlari.urun_id,
       miktar: hammaddeRezervasyonlari.miktar,
@@ -266,7 +266,7 @@ export async function checkHammaddeYeterlilik(uretimEmriId: string): Promise<Ham
   if (rezervasyonlar.length === 0) return [];
 
   const urunIds = rezervasyonlar.map((r) => r.urunId);
-  const stokRows = await db
+  const stokRows = await conn
     .select({
       id: urunler.id,
       ad: urunler.ad,

@@ -30,6 +30,7 @@ export async function syncRecordedAssembly(id:string,actor:string|null=null,tran
   if(!valid.some(j=>j.gunluk_durum==='yarim_kaldi'||j.gunluk_durum==='tamamlandi'||Number(j.net_miktar)>0))return null;
   const links=await tx.select({product:siparisKalemleri.urun_id}).from(uretimEmriSiparisKalemleri).innerJoin(siparisKalemleri,eq(siparisKalemleri.id,uretimEmriSiparisKalemleri.siparis_kalem_id)).where(eq(uretimEmriSiparisKalemleri.uretim_emri_id,id));
   const targets=[...new Set(links.map(l=>l.product))];
+  if(!targets.length&&order.stok_devam_miktari!==null)targets.push(order.mamul_urun_id);
   if(!targets.length)return null;
   if(targets.length!==1)throw Error('montaj_mamul_baglantisi_belirsiz');
   const target=targets[0];

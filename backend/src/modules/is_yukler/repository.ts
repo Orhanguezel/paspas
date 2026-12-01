@@ -12,6 +12,7 @@ import { uretimEmirleri, uretimEmriOperasyonlari } from '@/modules/uretim_emirle
 import { urunler } from '@/modules/urunler/schema';
 import { recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
 
+import { activeMachineQueue, pendingInsertionIndex, queueVersion } from './kuyruk-onizleme';
 import { assertIsMakinelerArasiTasinabilir } from './makine-aktarma';
 import type { IsYukuDto } from './schema';
 import type { CreateBody, ListQuery, PatchBody } from './validation';
@@ -78,7 +79,9 @@ function toDto(row: QueueJoinRow): IsYukuDto {
     urunAd: row.urunAd,
     mamulKod: row.mamulKod,
     mamulAd: row.mamulAd,
-    taraf: row.taraf,
+    taraf: /-R$/i.test(row.urunKod ?? '') && /(?:^|\s)sağ(?:\s|$)/iu.test(row.urunAd ?? '') ? 'sag'
+      : /-L$/i.test(row.urunKod ?? '') && /(?:^|\s)sol(?:\s|$)/iu.test(row.urunAd ?? '') ? 'sol'
+      : row.taraf,
     operasyonAdi: row.operasyonAdi,
     musteriAd: row.musteriAd,
     sira: Number(row.sira),
@@ -149,7 +152,7 @@ const TERMINAL_DURUMLAR = ['tamamlandi', 'iptal'] as const;
 
 // Aktif satirlar once (sira 1..N), terminal satirlar sonda (sira N+1..M)
 // activeIds verilirse o sira kullanilir; verilmezse DB'den mevcut sira okunur
-async function resequenceMakine(tx: any, makineId: string, activeIds?: string[]) {
+export async function resequenceMakine(tx: Parameters<Parameters<typeof db.transaction>[0]>[0], makineId: string, activeIds?: string[]) {
   // Terminal satirlari mevcut siraya gore oku (bunlar her zaman DB'den gelir)
   const terminalRows = await tx
     .select({ id: makineKuyrugu.id })
@@ -296,6 +299,15 @@ export async function repoCreate(data: CreateBody): Promise<IsYukuDto> {
 
 export async function repoUpdate(id: string, data: PatchBody): Promise<IsYukuDto | null> {
   const machines = await db.transaction(async (tx) => {
+    const [reference] = await tx.select({ makineId: makineKuyrugu.makine_id })
+      .from(makineKuyrugu).where(eq(makineKuyrugu.id, id)).limit(1);
+    if (!reference) return null;
+    const lockedIds = [...new Set([reference.makineId, data.makineId ?? reference.makineId])];
+    const lockedMachines = await tx.select().from(makineler).where(inArray(makineler.id, lockedIds))
+      .orderBy(asc(makineler.id)).for('update');
+    if (data.makineId && !lockedMachines.some((machine) => machine.id === data.makineId && machine.is_active && machine.durum === 'aktif')) {
+      throw Error('makine_bulunamadi');
+    }
     const [existing] = await tx
       .select({
         id: makineKuyrugu.id,
@@ -311,12 +323,18 @@ export async function repoUpdate(id: string, data: PatchBody): Promise<IsYukuDto
       .limit(1);
 
     if (!existing) return null;
+    if (existing.makineId !== reference.makineId) throw Error('kuyruk_onizleme_degisti');
 
     const targetMakineId = data.makineId ?? existing.makineId;
     const targetSira = Math.max(1, data.sira ?? existing.sira);
     const movingBetweenMachines = targetMakineId !== existing.makineId;
     const movingInsideQueue = targetSira !== existing.sira;
     const payload = mapPatchInput(data);
+
+    if (data.version) {
+      const current = await activeMachineQueue(tx, [...new Set([existing.makineId, targetMakineId])]);
+      if (data.version !== queueVersion(current)) throw Error('kuyruk_onizleme_degisti');
+    }
 
     if (movingBetweenMachines) {
       assertIsMakinelerArasiTasinabilir(existing);
@@ -333,7 +351,7 @@ export async function repoUpdate(id: string, data: PatchBody): Promise<IsYukuDto
     if (movingBetweenMachines || movingInsideQueue) {
       // Sadece aktif satirlar: terminal olanlar resequenceMakine icinde ayri islenir
       const sourceRows = await tx
-        .select({ id: makineKuyrugu.id })
+        .select({ id: makineKuyrugu.id, state: makineKuyrugu.durum })
         .from(makineKuyrugu)
         .where(and(
           eq(makineKuyrugu.makine_id, existing.makineId),
@@ -344,7 +362,7 @@ export async function repoUpdate(id: string, data: PatchBody): Promise<IsYukuDto
 
       const targetRows = movingBetweenMachines
         ? await tx
-            .select({ id: makineKuyrugu.id })
+            .select({ id: makineKuyrugu.id, state: makineKuyrugu.durum })
             .from(makineKuyrugu)
             .where(and(
               eq(makineKuyrugu.makine_id, targetMakineId),
@@ -353,13 +371,9 @@ export async function repoUpdate(id: string, data: PatchBody): Promise<IsYukuDto
             .orderBy(asc(makineKuyrugu.sira))
         : sourceRows;
 
-      const targetIds = targetRows.map((row) => row.id);
-      const insertAt = Math.min(Math.max(targetSira - 1, 0), targetIds.length);
-      if (!movingBetweenMachines) {
-        targetIds.splice(insertAt, 0, id);
-      } else {
-        targetIds.splice(insertAt, 0, id);
-      }
+      const sortedTarget = [...targetRows].sort((a, b) => Number(a.state === 'bekliyor') - Number(b.state === 'bekliyor'));
+      const targetIds = sortedTarget.map((row) => row.id);
+      targetIds.splice(pendingInsertionIndex(sortedTarget, targetSira), 0, id);
 
       await tx
         .update(makineKuyrugu)

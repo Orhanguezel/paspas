@@ -9,6 +9,18 @@ import { normalizeIsYuku, normalizeIsYukuList } from "@/integrations/shared/erp/
 
 const BASE = "/admin/is-yukler";
 
+export type QueueChangePreview = {
+  position: number;
+  version: string;
+  material: { urunId: string; urunAd: string; eksikMiktar: number }[];
+  jobs: { id: string; name: string; machine: string; number: string; before: string | null; after: string | null }[];
+  assembly: { before: string | null; after: string | null; finishBefore: string | null; finishAfter: string | null;
+    operations: { id: string; name: string; number: string }[] } | null;
+};
+export type QueueChangePreviewInput = {
+  id: string; kind: 'assign' | 'remove' | 'move' | 'reorder'; target?: string; position?: number;
+};
+
 export const isYukleriAdminApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
     listIsYukleriAdmin: b.query<IsYukuListResponse, { makineId?: string; tamamlananlariGoster?: boolean } | undefined>({
@@ -23,9 +35,13 @@ export const isYukleriAdminApi = baseApi.injectEndpoints({
       providesTags: (_result, _error, id) => [{ type: "IsYukleri" as const, id }],
     }),
 
+    queueChangePreviewAdmin: b.mutation<QueueChangePreview, QueueChangePreviewInput>({
+      query: (body) => ({ url: `${BASE}/atama-onizleme`, method: 'POST', body }),
+    }),
+
     controlledTransferAdmin: b.mutation<void, {
       id: string; makineId: string; sourceMakineId: string; revision: number;
-      produced: number; scrap: number; reason: string; physicalStopConfirmed: true;
+      produced: number; scrap: number; reason: string; physicalStopConfirmed: true; position: number; version: string;
     }>({
       query: ({ id, ...body }) => ({ url: `${BASE}/${id}/kontrollu-devir`, method: "POST", body }),
       invalidatesTags: (_result, error) => error ? [] : [
@@ -66,6 +82,7 @@ export const isYukleriAdminApi = baseApi.injectEndpoints({
 export const {
   useListIsYukleriAdminQuery,
   useGetIsYukuAdminQuery,
+  useQueueChangePreviewAdminMutation,
   useControlledTransferAdminMutation,
   useUpdateIsYukuAdminMutation,
   useDeleteIsYukuAdminMutation,
