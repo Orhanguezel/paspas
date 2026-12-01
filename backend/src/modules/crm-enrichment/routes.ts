@@ -11,7 +11,8 @@ import {
   snapshot,
 } from "./repository";
 import { applyJob, applySchema } from "./apply";
-import { importTemplate, MAX_FILE, previewImport } from "./import-file";
+import { suggestImportMapping } from "./import-mapping-ai";
+import { importTemplate, MAX_FILE, previewImport, importMappingOptions, readImportSource, remapImport, resolveImport, resolveImportSchema } from "./import-file";
 import {
   identitySchema,
   previewIdentity,
@@ -158,6 +159,36 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
       }
     },
   );
+  app.get(BASE + "/isler/:id/ozgun-excel", { preHandler: guard }, async (req, reply) => {
+    try {
+      const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+      const file = await readImportSource(id, actor(req));
+      const safeName = encodeURIComponent(file.filename).replace(/['()*]/g, (char) => '%' + char.charCodeAt(0).toString(16));
+      return reply.header("Content-Type", "application/octet-stream")
+        .header("Content-Disposition", `attachment; filename*=UTF-8''${safeName}`).send(file.bytes);
+    } catch (e) { return error(reply, e); }
+  });
+  app.post(BASE + "/isler/:id/excel-esleme-oneri", { preHandler: guard }, async (req, reply) => {
+    try {
+      const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+      const { revision } = z.object({ revision: z.string().length(64) }).parse(req.body);
+      return await suggestImportMapping(id, actor(req), revision);
+    } catch (e) { return error(reply, e); }
+  });
+  app.post(BASE + "/isler/:id/excel-esleme", { preHandler: guard }, async (req, reply) => {
+    try {
+      const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+      const { revision, ...options } = importMappingOptions.extend({ revision: z.string().length(64) }).parse(req.body);
+      return await remapImport(id, actor(req), revision, options);
+    } catch (e) { return error(reply, e); }
+  });
+  app.patch(BASE + "/isler/:id/excel-satirlari/:row", { preHandler: guard }, async (req, reply) => {
+    try {
+      const { id, row } = z.object({ id: z.string().uuid(), row: z.coerce.number().int().min(2).max(1050) }).parse(req.params);
+      const { revision, decision } = z.object({ revision: z.string().length(64), decision: resolveImportSchema }).parse(req.body);
+      return await resolveImport(id, actor(req), revision, row, decision);
+    } catch (e) { return error(reply, e); }
+  });
   app.get(BASE + "/excel-sablon", { preHandler: guard }, async (_req, reply) =>
     reply
       .header(
@@ -176,12 +207,12 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
     async (req, reply) => {
       try {
         const parts = req.parts({
-          limits: { fileSize: MAX_FILE, files: 1, fields: 3 },
+          limits: { fileSize: MAX_FILE, files: 1, fields: 5 },
         });
         let bytes: Buffer | null = null,
           fileName = "",
           mapping: Record<string, string> | undefined,
-          sheet: string | undefined;
+          sheet: string | undefined, headerRow: number | undefined, sourceLabel: string | undefined;
         for await (const part of parts) {
           if (part.type === "file") {
             bytes = await part.toBuffer();
@@ -194,11 +225,17 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
               .parse(JSON.parse(String(part.value)));
           else if (part.fieldname === "sheet")
             sheet = z.string().max(255).parse(part.value);
+          else if (part.fieldname === "headerRow")
+            headerRow = z.coerce.number().int().min(1).max(50).parse(part.value);
+          else if (part.fieldname === "sourceLabel")
+            sourceLabel = z.string().trim().max(255).parse(part.value);
         }
         if (!bytes) throw Error("Dosya seçin.");
         return await previewImport(actor(req), bytes, fileName, {
           mapping,
           sheet,
+          headerRow,
+          sourceLabel,
         });
       } catch (e) {
         return error(reply, e);

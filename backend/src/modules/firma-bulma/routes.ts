@@ -7,12 +7,14 @@ import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 import { getErpCompanyProfile } from '@/modules/siteSettings/service';
 import * as motor from './ihracat-motoru';
 import { uygunlukHesapla } from './uygunluk';
+import { countryCode } from '@/modules/crm-enrichment/identity';
+import { marketCountries } from './hedef-ulkeler';
 import { writeCrmAudit } from '@/modules/crm/audit';
 
 type Row = RowDataPacket & Record<string, unknown>;
 const hs = z.string().trim().regex(/^\d{6,12}$/);
 const profileSchema = z.object({ sektor: z.string().trim().max(255).nullable().default(null), hsKodlari: z.array(hs).max(20), hedefUlkeler: z.array(z.string().trim().min(2).max(100)).max(40), aynaAdlari: z.array(z.string().trim().min(2).max(200)).max(10) });
-const scanSchema = z.object({ limit: z.coerce.number().int().min(1).max(200).default(100) });
+const scanSchema = z.object({ limit: z.coerce.number().int().min(1).max(200).default(5) });
 const json = <T>(value: unknown, fallback: T): T => { try { return typeof value === 'string' ? JSON.parse(value) as T : value as T ?? fallback; } catch { return fallback; } };
 const actor = (req: FastifyRequest) => String((req as FastifyRequest & { user?: { sub?: string } }).user?.sub ?? '') || null;
 const identity = (name: string, country: string | null) => createHash('sha256').update(`${name.trim().toLocaleLowerCase('tr')}|${(country ?? '').trim().toLocaleLowerCase('tr')}`).digest('hex');
@@ -65,6 +67,8 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     const parsed = profileSchema.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_profil', issues: parsed.error.flatten() } });
     const input = parsed.data;
+    try { marketCountries(input.hedefUlkeler); }
+    catch (error) { return reply.code(400).send({ error: { message: (error as Error).message } }); }
     const [mapped] = await pool.execute<Row[]>(`SELECT DISTINCT LEFT(g.gtip_kodu,6) AS code FROM promats_urun_gtip g JOIN urunler u ON u.id=g.urun_id WHERE u.kategori='urun' AND u.is_active=1`);
     const allowed = new Set(mapped.map((item) => String(item.code)));
     if (input.hsKodlari.some((code) => !allowed.has(code.slice(0,6)))) return reply.code(400).send({ error: { message: 'Önce Firma Kurulumu içinde Promats ürününe GTİP bağlayın.' } });
@@ -145,11 +149,18 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_tarama' } });
     const saved = await profile();
     if (!saved.hsKodlari.length) return reply.code(409).send({ error: { message: 'Önce doğrulanmış HS kodunu seçin.' } });
+    let markets: ReturnType<typeof marketCountries>;
+    try { markets = marketCountries(saved.hedefUlkeler); }
+    catch (error) { return reply.code(409).send({ error: { message: (error as Error).message } }); }
+    if (!markets.codes.length) return reply.code(409).send({ error: { message: 'Tarama için firma profiline en az bir hedef ülke kaydedin.' } });
+    const targetCountries = new Set(markets.codes);
     const found = new Map<string, { name: string; country: string | null; hsCodes: Set<string>; shipments: number; suppliers: number; lastShipment: string | null; sources: Set<string> }>();
     const perCode = Math.min(100, Math.max(20, Math.ceil(parsed.data.limit / saved.hsKodlari.length) * 2));
     for (const code of saved.hsKodlari) {
-      const result = await motor.ithalatcilar({ hsCode: code, countries: saved.hedefUlkeler.join(','), limit: perCode });
+      const result = await motor.ithalatcilar({ hsCode: code, countries: markets.query.join(','), limit: perCode });
       for (const item of result.items) {
+        const country = countryCode(item.country);
+        if (!country || !targetCountries.has(country)) continue;
         const key = identity(item.buyerName, item.country);
         const current = found.get(key) ?? { name: item.buyerName, country: item.country, hsCodes: new Set<string>(), shipments: 0, suppliers: 0, lastShipment: null, sources: new Set<string>() };
         current.hsCodes.add(code); current.shipments += item.shipments; current.suppliers = Math.max(current.suppliers, item.supplierCount);
@@ -169,10 +180,15 @@ export async function registerFirmaBulma(app: FastifyInstance) {
   app.get('/firma-bulma/potansiyeller', { preHandler: read }, async (req, reply) => {
     const parsed = z.object({ durum: z.enum(['tumu', 'aday', 'nitelikli', 'crm_aktarildi', 'elenmis']).default('tumu') }).safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_sorgu' } });
+    const saved = await profile();
+    const codes = new Set(saved.hedefUlkeler.map(countryCode).filter(Boolean));
+    const exact = parsed.data.durum;
     const [rows] = await pool.execute<Row[]>(`SELECT a.*,
       (SELECT COUNT(*) FROM musteriler m WHERE LOWER(TRIM(m.ad))=LOWER(TRIM(a.firma_adi))) AS crm_eslesme_adedi
-      FROM firma_bulma_adaylari a ${parsed.data.durum === 'tumu' ? '' : 'WHERE durum=?'} ORDER BY uygunluk_puani DESC,sevkiyat_sayisi DESC LIMIT 500`, parsed.data.durum === 'tumu' ? [] : [parsed.data.durum]);
-    return { items: rows.map(candidate) };
+      FROM firma_bulma_adaylari a ${exact === 'tumu' ? "WHERE durum IN ('aday','nitelikli')" : 'WHERE durum=?'}
+      ORDER BY updated_at DESC, sevkiyat_sayisi DESC LIMIT 2000`, exact === 'tumu' ? [] : [exact]);
+    const currentMarkets = exact !== 'crm_aktarildi' && exact !== 'elenmis';
+    return { items: rows.filter((row) => !currentMarkets || (codes.size > 0 && codes.has(countryCode(row.ulke)))).slice(0, 500).map(candidate) };
   });
   app.patch('/firma-bulma/potansiyeller/:id/durum', { preHandler: write }, async (req, reply) => {
     const parsed = z.object({ durum: z.enum(['aday', 'nitelikli', 'elenmis']) }).safeParse(req.body);

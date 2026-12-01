@@ -6,6 +6,7 @@ import { planContactSchema } from './contact-plan.validation';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 import { addCompanyContact, addCompanyResearch, editCompanyContact, getCompanyDesk, saveCompanyWhatsapp, listCompanyResearch, saveCompanyProduct, saveCompanyProfile } from './company-desk.repository';
 import { writeCrmAudit } from './audit';
+import { snapshot } from '@/modules/crm-enrichment/repository';
 import { crmFirmaAdaylari } from '@/modules/firma-bulma/ihracat-motoru';
 
 const idSchema = z.object({ id: z.string().uuid() });
@@ -107,7 +108,9 @@ export async function registerCompanyDesk(app: FastifyInstance) {
     const id = customerId(req, reply); if (!id) return;
     const data = await getCompanyDesk(id);
     if (!data) return reply.code(404).send({ error: { message: 'firma_bulunamadi' } });
-    return reply.send(await crmFirmaAdaylari(String(data.company.ad)));
+    const company = await snapshot(id);
+    return reply.send(await crmFirmaAdaylari(String(data.company.ad), company.identity.country_code,
+      [company.identity.legal_name, ...company.identity.aliases].filter((value): value is string => typeof value === 'string')));
   });
   app.put('/crm/sirketler/:id/profil', { preHandler: guard }, async (req,reply) => { const id=customerId(req,reply),body=parse(profileSchema,req.body,reply); if(!id||!body)return; const result=await saveCompanyProfile(id,body); if(!result)return reply.code(404).send({error:{message:'firma_bulunamadi'}}); await record(req,'CRM_COMPANY_PROFILE_UPDATED','company-profile',result); return reply.send(result); });
   app.post('/crm/sirketler/:id/kisiler', { preHandler: guard }, async (req, reply) => {

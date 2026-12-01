@@ -344,7 +344,10 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
           {!research && <><Button variant="outline" size="sm" aria-label="Yenile" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCcw className={`size-4${isFetching ? ' animate-spin' : ''}`} />
           </Button>
-          {canEnrich && <><Button variant="outline" size="sm" onClick={() => setEnrichmentMode('import')}>Excel'den ekle</Button>{crmMode ? (
+          {canEnrich && <><Button variant="outline" size="sm" onClick={() => {
+            if (crmMode) changeView('arastirmalar');
+            setEnrichmentMode('import');
+          }}>Excel'den ekle</Button>{crmMode ? (
             <Button size="sm" variant="outline" aria-pressed={selectMode} onClick={() => { setSelectMode(!selectMode); setSelectedCompanies([]); }}>
               {selectMode ? 'Seçimi bitir' : 'Firmaları seç'}
             </Button>
@@ -355,7 +358,15 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
         </div>
       </div>
 
-      {research ? <CrmArastirmaCalismaAlani canImport={canEnrich} onOpen={openCompany} /> : <>
+      {research ? <div className="space-y-4">
+        {canEnrich && <div className="flex flex-wrap gap-2">
+          <Button type="button" variant={enrichmentMode ? "outline" : "default"} onClick={() => setEnrichmentMode('import')}>Liste yükle ve incele</Button>
+          <Button variant="outline" asChild><Link href="/admin/firma-bulma">Firma Bulma</Link></Button>
+        </div>}
+        {canEnrich && enrichmentMode && <EnrichmentPanel ids={[]} mode="import"
+          onClose={() => setEnrichmentMode(null)} onApplied={() => setSelectedCompanies([])} />}
+        <CrmArastirmaCalismaAlani canImport={canEnrich} onOpen={openCompany} />
+      </div> : <>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Firma görünümleri">
         {companyTabs.map(([value, label]) => <Button key={value} size="sm" variant={crmView === value ? 'default' : 'outline'} className={crmMode && crmView === value ? 'bg-[#dce9df] text-[#203e2f] hover:bg-[#cdded2]' : undefined} role="tab" aria-selected={crmView === value} onClick={() => changeView(value)}>{label}</Button>)}
       </div>

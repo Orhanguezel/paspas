@@ -1,6 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import { tokenStore } from '@/integrations/core/token';
+import { BASE_URL } from "@/integrations/apiBase";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,6 +16,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   useCrmEnrichmentIdentityMutation,
   useCrmEnrichmentImportMutation,
+  useCrmRemapImportMutation,
+  useCrmSuggestImportMutation,
+  useCrmResolveImportMutation,
+  type ImportResolution,
   useCrmEnrichmentApplyMutation,
   enrichmentError,
   type Candidate,
@@ -154,123 +161,272 @@ export function IdentityPanel({
     </form>
   );
 }
-export function ImportPanel({ onPreview }: { onPreview: (j: Job) => void }) {
-  const [file, setFile] = useState<File | null>(null),
-    [mapping, setMapping] = useState<Record<string, string>>({}),
-    [headers, setHeaders] = useState<string[]>([]),
-    [sheets, setSheets] = useState<string[]>([]),
-    [sheet, setSheet] = useState(""),
-    [error, setError] = useState("");
-  const [upload, state] = useCrmEnrichmentImportMutation();
-  const send = async () => {
-    if (!file) return;
+export function ImportPanel({ job, onPreview, onDirty }: {
+  job?: Job; onPreview: (job: Job) => void; onDirty: (dirty: boolean) => void;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [mapping, setMapping] = useState<Record<string, string>>(job?.result?.mapping ?? {});
+  const [headers, setHeaders] = useState(job?.result?.headers ?? []);
+  const [samples, setSamples] = useState(job?.result?.samples ?? {});
+  const [sheets, setSheets] = useState(job?.input.sheets ?? []);
+  const [sheet, setSheet] = useState(job?.result?.sheet ?? "");
+  const [headerRow, setHeaderRow] = useState(job?.result?.headerRow ?? 1);
+  const [sourceLabel, setSourceLabel] = useState(job?.input.sourceLabel ?? "");
+  const [error, setError] = useState("");
+  const [upload, uploadState] = useCrmEnrichmentImportMutation();
+  const [suggest, suggestState] = useCrmSuggestImportMutation();
+  const [remap, remapState] = useCrmRemapImportMutation();
+  const busy = uploadState.isLoading || remapState.isLoading;
+  const stored = Boolean(!file && job?.input.originalStored && job.status === "review");
+  const unmapped = headers.length > 0 && !mapping.name;
+
+  async function downloadSource() {
+    if (!job) return;
     setError("");
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Dosya en fazla 5 MB olabilir.");
-      return;
-    }
-    const body = new FormData();
-    body.append("file", file);
-    if (headers.length) body.append("mapping", JSON.stringify(mapping));
-    if (sheet) body.append("sheet", sheet);
     try {
-      const j = await upload(body).unwrap();
-      setMapping(j.result?.mapping ?? {});
-      setHeaders(j.result?.headers ?? []);
-      setSheets(j.input.sheets ?? []);
-      if (!j.result?.mapping?.name) {
-        setError("Firma adı sütununu seçin ve önizlemeyi yenileyin.");
+      const token = tokenStore.get();
+      const response = await fetch(`${BASE_URL}/admin/crm/veri-tamamlama/isler/${job.id}/ozgun-excel`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: "include",
+      });
+      if (!response.ok) throw new Error(await response.text());
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = job.input.fileName || "kaynak-dosya";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      setError("Özgün dosya indirilemedi. Oturumunuzu kontrol edip tekrar deneyin.");
+    }
+  }
+
+  async function send() {
+    setError("");
+    if (headerRow < 1 || headerRow > 50) return;
+    if (file && file.size > 5 * 1024 * 1024) return setError("Dosya en fazla 5 MB olabilir.");
+    const options = { sheet: sheet || undefined, headerRow, sourceLabel, mapping: headers.length ? mapping : undefined };
+    try {
+      let preview: Job;
+      if (file) {
+        const body = new FormData();
+        body.append("file", file);
+        body.append("headerRow", String(headerRow));
+        if (sheet) body.append("sheet", sheet);
+        if (sourceLabel) body.append("sourceLabel", sourceLabel);
+        if (headers.length) body.append("mapping", JSON.stringify(mapping));
+        preview = await upload(body).unwrap();
+      } else if (stored && job?.revision) {
+        preview = await remap({ id: job.id, revision: job.revision, ...options }).unwrap();
+      } else {
         return;
       }
-      if (j.result?.rows?.some((r) => r.action === "invalid"))
-        toast.message("Hatalı satırları veya sütun eşlemesini kontrol edin.");
-      onPreview(j);
+      setMapping(preview.result?.mapping ?? {});
+      setHeaders(preview.result?.headers ?? []);
+      setSamples(preview.result?.samples ?? {});
+      setSheets(preview.input.sheets ?? []);
+      setSheet(preview.result?.sheet ?? "");
+      onDirty(!preview.result?.mapping?.name);
+      onPreview(preview);
     } catch (e) {
       setError(enrichmentError(e));
     }
-  };
-  return (
-    <section className="erp-panel erp-stack">
-      <h2>Excel/CSV'den aday ekle</h2>
-      <p className="erp-muted">
-        XLSX, XLS veya CSV · en fazla 5 MB, 1000 veri satırı ve 250 dolu sütun. Yeni firmalar aday
-        açılır; mevcut firma ve kişiler korunur.
-      </p>
-      <FieldGroup className="erp-stack">
-        <Field className="erp-field">
-          <label htmlFor="import-file">Dosya</label>
-          <input
-            id="import-file"
-            type="file"
-            accept=".xlsx,.xls,.csv"
-            onChange={(e) => {
-              setFile(e.target.files?.[0] ?? null);
-              setHeaders([]);
-              setMapping({});
-              setSheet("");
-              setSheets([]);
-            }}
-          />
-        </Field>
-        {sheets.length > 1 && (
-          <Field className="erp-field">
-            <label htmlFor="import-sheet">Çalışma sayfası</label>
-            <select
-              id="import-sheet"
-              value={sheet}
-              onChange={(e) => {
-                setSheet(e.target.value);
-                setHeaders([]);
-                setMapping({});
-                setError("");
-              }}
-            >
-              <option value="">İlk sayfa</option>
-              {sheets.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </Field>
-        )}
-        {headers.length > 0 && (
-          <FieldSet className="erp-stack">
-            <FieldLegend>Sütun eşlemesi</FieldLegend>
-            <div className="erp-grid">
-              {Object.entries(columns).map(([key, label]) => (
-                <Field key={key} className="erp-field">
-                  <label htmlFor={"map-" + key}>{label}</label>
-                  <select
-                    id={"map-" + key}
-                    value={mapping[key] ?? ""}
-                    onChange={(e) =>
-                      setMapping((v) => ({ ...v, [key]: e.target.value }))
-                    }
-                  >
-                    <option value="">Bu alanı aktarma</option>
-                    {headers.filter(Boolean).map((h) => (
-                      <option key={h}>{h}</option>
-                    ))}
-                  </select>
-                </Field>
-              ))}
-            </div>
-          </FieldSet>
-        )}
-        {(error || (headers.length > 0 && !mapping.name)) && <p role="alert">{error || "Firma adı sütununu seçin."}</p>}
-        <div className="erp-row">
-          <Button disabled={!file || state.isLoading || (headers.length > 0 && !mapping.name)} onClick={send}>
-            Dosyayı önizle
-          </Button>
-          <Button variant="outline" asChild>
-            <a href="/api/admin/crm/veri-tamamlama/excel-sablon" download>
-              Excel şablonunu indir
-            </a>
-          </Button>
-        </div>
+  }
+
+  async function suggestMapping() {
+    if (!job?.revision) return;
+    setError("");
+    try {
+      const output = await suggest({ id: job.id, revision: job.revision }).unwrap();
+      setMapping((current) => {
+        const next = { ...current };
+        const used = new Set(Object.values(current).filter(Boolean));
+        for (const [field, header] of Object.entries(output.mapping)) {
+          if (!next[field] && !used.has(header)) {
+            next[field] = header;
+            used.add(header);
+          }
+        }
+        return next;
+      });
+      onDirty(true);
+      toast.message("Öneriler eklendi. Önizlemeyi yenilemeden önce kontrol edin.");
+    } catch (error) {
+      setError(enrichmentError(error));
+    }
+  }
+
+  return <section className="erp-stack">
+    <div className="flex flex-wrap gap-2">
+      <Field className="erp-field flex-1">
+        <label htmlFor="import-file">XLSX, XLS veya CSV dosyası</label>
+        <input id="import-file" type="file" accept=".xlsx,.xls,.csv" onChange={(event) => {
+          setFile(event.target.files?.[0] ?? null);
+          setHeaders([]); setSamples({}); setSheets([]); setSheet(""); setMapping({});
+          onDirty(true);
+        }} />
+      </Field>
+      <Field className="erp-field">
+        <label htmlFor="import-header">Başlık satırı</label>
+        <input id="import-header" type="number" min={1} max={50} value={headerRow} onChange={(event) => {
+          setHeaderRow(Number(event.target.value)); setHeaders([]); setMapping({}); setSamples({}); onDirty(true);
+        }} />
+      </Field>
+      <Field className="erp-field flex-1">
+        <label htmlFor="import-source">Listenin ilk kaynağı (isteğe bağlı)</label>
+        <input id="import-source" value={sourceLabel} maxLength={255} onChange={(event) => { setSourceLabel(event.target.value); onDirty(true); }} />
+      </Field>
+    </div>
+    <p className="erp-muted">5 MB, 1000 veri satırı ve 250 dolu sütuna kadar.</p>
+    {sheets.length > 1 && <Field className="erp-field">
+      <label htmlFor="import-sheet">Çalışma sayfası</label>
+      <select id="import-sheet" value={sheet} onChange={(event) => {
+        setSheet(event.target.value); setHeaders([]); setMapping({}); setSamples({}); setError(""); onDirty(true);
+      }}>
+        {sheets.map((name) => <option key={name}>{name}</option>)}
+      </select>
+    </Field>}
+    {headers.length > 0 && <details className="rounded-md border p-3" open={unmapped || undefined}>
+      <summary className="cursor-pointer font-medium">Sütun eşlemesi ve örnek değerler</summary>
+      <p className="erp-muted">Öneriler başlık ve örnek hücrelere göre hazırlanır.</p>
+      {stored && <Button size="sm" variant="outline" type="button" disabled={suggestState.isLoading || busy}
+        onClick={() => void suggestMapping()}>{suggestState.isLoading ? "Öneri hazırlanıyor…" : "Yapay zekâ ile eşleştirme öner"}</Button>}
+      <FieldGroup className="erp-grid">
+        {Object.entries(columns).map(([field, label]) => <Field key={field} className="erp-field">
+          <label htmlFor={"map-" + field}>{label}</label>
+          <select id={"map-" + field} value={mapping[field] ?? ""} onChange={(event) => {
+            setMapping((current) => ({ ...current, [field]: event.target.value })); onDirty(true);
+          }}>
+            <option value="">Bu alanı aktarma</option>
+            {headers.map((header) => <option key={header}>{header}</option>)}
+          </select>
+          {samples[mapping[field]]?.length ? <p className="break-words text-xs text-muted-foreground">{samples[mapping[field]].join(" · ")}</p> : null}
+        </Field>)}
       </FieldGroup>
-    </section>
-  );
+    </details>}
+    {(error || unmapped) && <p role="alert">{error || "Firma adı sütununu seçin."}</p>}
+    <div className="erp-row">
+      <Button disabled={(!file && !stored) || busy || unmapped || headerRow < 1 || headerRow > 50} onClick={() => void send()}>
+        {busy ? "Önizleniyor…" : "Dosyayı önizle"}
+      </Button>
+      <Button variant="outline" asChild><a href={`${BASE_URL}/admin/crm/veri-tamamlama/excel-sablon`} download>Şablonu indir</a></Button>
+      {job?.input.originalStored && <Button type="button" variant="outline" onClick={() => void downloadSource()}>Özgün dosyayı indir</Button>}
+    </div>
+  </section>;
 }
+
+const rowLabels: Record<string, string> = {
+  create: "Yeni aday", existing: "CRM’de mevcut / aynı dosya", conflict: "Kimlik incelemesi", invalid: "Hatalı", skipped: "Şimdilik atlandı",
+};
+const inputFields: Record<string, string> = {
+  country_code: "country", country_label: "country", legal_name: "name", domain: "website", email: "email",
+  telefon: "phone", website_url: "website", adres: "address", ilgili_kisi: "contact", contact: "contact",
+};
+
+function ImportConflict({ job, row }: { job: Job; row: ImportRow }) {
+  const [resolve, state] = useCrmResolveImportMutation();
+  const [candidateId, setCandidateId] = useState(row.targetId ?? "");
+  const [fields, setFields] = useState<string[]>(row.choice?.fields ?? []);
+  const [reason, setReason] = useState(row.choice?.reason ?? "");
+  const candidate = row.candidates?.find((item) => item.id === candidateId);
+
+  async function save(decision: ImportResolution) {
+    if (!job.revision || state.isLoading) return;
+    try {
+      await resolve({ id: job.id, revision: job.revision, row: row.row, decision }).unwrap();
+      toast.success("İnceleme kararı kaydedildi.");
+    } catch (error) {
+      toast.error(enrichmentError(error));
+    }
+  }
+  return <div className="space-y-3">
+    {row.candidates?.length ? <label className="block text-sm">Mevcut CRM firması
+      <select className="ml-2 rounded-md border bg-background p-2" value={candidateId}
+        onChange={(event) => { setCandidateId(event.target.value); setFields([]); }}>
+        <option value="">Firma seçin</option>{row.candidates.map((item) =>
+          <option value={item.id} key={item.id}>{[item.name, item.code, item.country, item.domain].filter(Boolean).join(" · ")}</option>)}
+      </select>
+    </label> : null}
+    {candidate && <>
+      <p className="text-sm">{candidate.matches.join(" · ")}. <Link target="_blank" rel="noreferrer" className="underline" href={`/admin/crm?firma=${candidate.id}`}>Mevcut firmayı aç</Link></p>
+      <div className="space-y-1">
+        {Object.entries(inputFields).filter(([, key]) => row.values[key]).map(([field, key]) => (
+          <label key={field} className="flex items-start gap-2 text-sm">
+            <input type="checkbox" checked={fields.includes(field)} onChange={(event) => setFields((current) => event.target.checked
+              ? [...current, field] : current.filter((value) => value !== field))} />
+            <span><strong>{fieldNames[field] ?? "Ayrı kişi kaydı"}</strong> · CRM {candidate.current[field] || "—"} → Dosya {row.values[key]}</span>
+          </label>
+        ))}
+      </div>
+    </>}
+    <div className="flex flex-wrap gap-2">
+      <Button size="sm" variant="outline" disabled={!candidate || state.isLoading} onClick={() => {
+        if (candidate) void save({ type: "same", customerId: candidate.id, fields });
+      }}>Aynı firma</Button>
+      <Button size="sm" variant="outline" disabled={state.isLoading} onClick={() => void save({ type: "skip" })}>Şimdilik atla</Button>
+    </div>
+    <label className="block text-sm">Farklı firma gerekçesi
+      <input className="ml-2 rounded-md border bg-background p-2" value={reason} maxLength={1000} onChange={(event) => setReason(event.target.value)} />
+    </label>
+    <Button size="sm" variant="outline" disabled={state.isLoading || reason.trim().length < 5}
+      onClick={() => void save({ type: "different", reason })}>Farklı firma</Button>
+  </div>;
+}
+
+function ImportRows({ job, selected, onSelect, ready }: {
+  job: Job; selected: number[]; onSelect: (ids: number[]) => void; ready: boolean;
+}) {
+  const [filter, setFilter] = useState("");
+  const [details, setDetails] = useState<number>();
+  const records = (job.result?.rows ?? []).filter((row) => !filter || row.action === filter);
+  const eligible = (row: ImportRow) => ["create", "existing"].includes(row.action);
+  return <div className="space-y-3">
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="text-sm">Durum
+        <select className="ml-2 rounded-md border bg-background p-2" value={filter} onChange={(event) => setFilter(event.target.value)}>
+          <option value="">Tümü</option>{Object.entries(rowLabels).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
+        </select>
+      </label>
+      {ready && <Button variant="outline" size="sm" onClick={() => onSelect([...new Set([...selected, ...records.filter(eligible).map((row) => row.row)])])}>
+        Uygun satırları seç
+      </Button>}
+      <span className="text-sm text-muted-foreground">{selected.length} satır seçili</span>
+    </div>
+    <div className="overflow-auto rounded-md border">
+      <table className="w-full min-w-[32rem] text-left text-sm">
+        <thead className="bg-muted"><tr><th className="p-2">Seç</th><th className="p-2">Firma</th><th className="p-2">Ülke</th><th className="p-2">Durum</th><th className="p-2">İşlem</th></tr></thead>
+        <tbody>{records.map((row) => <ImportTableRow key={row.row} row={row} open={details === row.row}
+          job={job} ready={ready} eligible={eligible(row)} selected={selected.includes(row.row)}
+          onOpen={() => setDetails((current) => current === row.row ? undefined : row.row)}
+          onChange={(checked) => onSelect(checked ? [...selected, row.row] : selected.filter((number) => number !== row.row))} />)}</tbody>
+      </table>
+    </div>
+    {!records.length && <p className="text-sm text-muted-foreground">Bu durumda satır yok.</p>}
+  </div>;
+}
+
+function ImportTableRow({ row, job, open, onOpen, ready, eligible, selected, onChange }: {
+  row: ImportRow; job: Job; open: boolean; onOpen: () => void; ready: boolean; eligible: boolean; selected: boolean; onChange: (value: boolean) => void;
+}) {
+  return <>
+    <tr className="border-t">
+      <td className="p-2"><input type="checkbox" aria-label={`Satır ${row.row} ${row.values.name}`}
+        disabled={!ready || !eligible} checked={selected} onChange={(event) => onChange(event.target.checked)} /></td>
+      <td className="p-2"><strong>{row.values.name || "Firma adı eksik"}</strong><p className="text-xs text-muted-foreground">Satır {row.row}</p></td>
+      <td className="p-2">{row.values.country || "—"}</td>
+      <td className="p-2">{rowLabels[row.action]}{row.duplicateOf ? ` · İlk satır ${row.duplicateOf}` : ""}</td>
+      <td className="p-2"><Button variant="outline" size="sm" aria-expanded={open} onClick={onOpen}>{row.action === "conflict" ? "İncele" : "Ayrıntı"}</Button></td>
+    </tr>
+    {open && <tr className="border-t"><td colSpan={5} className="space-y-3 bg-muted/30 p-3">
+      {!!(row.errors.length + row.warnings.length) && <p className="text-sm text-muted-foreground">{[...row.errors, ...row.warnings].join(" ")}</p>}
+      <dl className="grid gap-1 text-sm sm:grid-cols-2">{Object.entries(row.values).filter(([, value]) => value).map(([key, value]) => <div key={key}>
+        <dt className="inline font-medium">{columns[key]} </dt><dd className="inline break-words">{value}</dd>
+      </div>)}</dl>
+      {ready && (row.action === "conflict" || row.choice) && <ImportConflict job={job} row={row} />}
+    </td></tr>}
+  </>;
+}
+
 export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void }) {
   const [selected, setSelected] = useState<string[]>(
       () =>
@@ -351,7 +507,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
           ? job.kind === "research" ? ` · ${job.result.summary.firms ?? 0} firma · ${job.result.summary.proposals ?? 0} bilgi bulundu${job.result.summary.errors ? ` · ${job.result.summary.errors} firmada kaynak hatası` : ""}` : ` · ${Object.entries(job.result.summary)
               .map(
                 ([k, v]) =>
-                  `${({ firms: "Firma", total: "Toplam", proposals: "Öneri", matched: "Eşleşme", review: "İnceleme", errors: "Hatalı", notFound: "Önerisiz", webChecked: "İnternet adımı denenen", rows: "Satır", create: "Yeni", existing: "Mevcut", conflict: "Çelişkili", invalid: "Hatalı" } as Record<string, string>)[k] ?? k}: ${v}`,
+                  `${({ firms: "Firma", total: "Toplam", proposals: "Öneri", matched: "Eşleşme", review: "İnceleme", errors: "Hatalı", notFound: "Önerisiz", webChecked: "İnternet adımı denenen", rows: "Satır", create: "Yeni", existing: "Mevcut", conflict: "Çelişkili", invalid: "Hatalı", skipped: "Atlandı" } as Record<string, string>)[k] ?? k}: ${v}`,
               )
               .join(" · ")}`
           : ""}
@@ -455,63 +611,9 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
       ))}
       {nothingToSave && <p className="text-sm text-muted-foreground">{job.result?.summary.errors ? "Bazı kaynaklar kontrol edilemedi. Aşağıdaki kaynak durumundan hata nedenini görebilirsiniz." : "Bu aramada kaydedilecek yeni bilgi bulunamadı."}{job.input.web === false && " Eksik alanlar için internet seçeneğiyle aramayı genişletebilirsiniz."}</p>}
       {otherCompanies.length > 0 && <details className="erp-item"><summary>Diğer firmaların kaynak durumu ({otherCompanies.length})</summary><div className="erp-stack mt-3">{otherCompanies.map(i => <details className="erp-item" key={i.customerId}><summary>{i.code} · {i.name}{i.steps.some(s => s.status === "error") ? " · Kaynak hatası" : ""}</summary>{i.steps.map((s, n) => <p className="erp-muted" key={n}><strong>{stepNames[s.name] ?? s.name}: {stepNames[s.status] ?? s.status}</strong> · {s.detail}</p>)}</details>)}</div></details>}
-      {job.result?.rows && (
-        <div className="erp-list">
-          {job.result.rows.map((r) => (
-            <article className="erp-item" key={r.row}>
-              <label className="erp-check">
-                <input
-                  type="checkbox"
-                  disabled={
-                    !ready || ["invalid", "conflict"].includes(r.action)
-                  }
-                  checked={rows.includes(r.row)}
-                  onChange={(e) => {
-                    setConfirm(false);
-                    setRows((v) =>
-                      e.target.checked
-                        ? [...v, r.row]
-                        : v.filter((n) => n !== r.row),
-                    );
-                  }}
-                />
-                <strong>
-                  Satır {r.row} · {r.values.name || "Firma adı eksik"}
-                </strong>
-              </label>
-              <p>
-                {
-                  (
-                    {
-                      create: "Yeni aday",
-                      existing: "Mevcut/aynı dosyadaki firma",
-                      conflict: "Kimlik çelişkisi",
-                      invalid: "Hatalı",
-                    } as Record<string, string>
-                  )[r.action]
-                }{" "}
-                · {r.values.country || "Ülke yok"}
-                {r.duplicateOf ? " · İlk satır " + r.duplicateOf : ""}
-              </p>
-              {(r.errors.length > 0 || r.warnings.length > 0) && (
-                <p className="erp-muted">
-                  {[...r.errors, ...r.warnings].join(" ")}
-                </p>
-              )}
-              <details>
-                <summary>Satır bilgileri</summary>
-                {Object.entries(r.values)
-                  .filter(([, v]) => v)
-                  .map(([k, v]) => (
-                    <p key={k}>
-                      {columns[k]}: {v}
-                    </p>
-                  ))}
-              </details>
-            </article>
-          ))}
-        </div>
-      )}
+      {job.result?.rows && <ImportRows job={job} selected={rows} onSelect={(value) => {
+        setRows(value); setConfirm(false);
+      }} ready={ready} />}
       {applied && job.result?.applied && (
         <Alert>
           <AlertDescription>
@@ -523,6 +625,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
           </AlertDescription>
         </Alert>
       )}
+      {applied && job.result?.applied?.customerIds?.length ? <ul className="flex flex-wrap gap-2 text-sm">{[...new Set(job.result.applied.customerIds)].map((id, index) => <li key={id}><Link className="underline" href={`/admin/crm?firma=${id}`}>Firma kartı {index + 1}</Link></li>)}</ul> : null}
       {ready && !nothingToSave && (
         <FieldGroup className="erp-stack">
           {props.some((p) => p.conflict) && (

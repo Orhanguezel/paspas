@@ -55,6 +55,16 @@ export type CompanyItem = {
   }[];
   research?: { finding: string; source: Evidence }[];
 };
+export type ImportCandidate = {
+  id: string;
+  code: string;
+  name: string;
+  country: string | null;
+  domain: string | null;
+  revision: string;
+  matches: string[];
+  current: Record<string, string | null>;
+};
 export type ImportRow = {
   row: number;
   sheet: string;
@@ -63,7 +73,9 @@ export type ImportRow = {
   warnings: string[];
   targetId: string | null;
   targetRevision: string | null;
-  action: "create" | "existing" | "conflict" | "invalid";
+  action: "create" | "existing" | "conflict" | "invalid" | "skipped";
+  candidates?: ImportCandidate[];
+  choice?: { type: "same" | "different" | "skip"; reason?: string; fields?: string[] };
   duplicateOf?: number;
 };
 export type JobResult = {
@@ -71,6 +83,9 @@ export type JobResult = {
   rows?: ImportRow[];
   headers?: string[];
   mapping?: Record<string, string>;
+  samples?: Record<string, string[]>;
+  headerRow?: number;
+  sheet?: string;
   summary: Record<string, number>;
   applied?: {
     customerIds: string[];

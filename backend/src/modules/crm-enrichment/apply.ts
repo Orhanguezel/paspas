@@ -18,12 +18,13 @@ import {
   textValue,
   websiteUrl,
 } from "./identity";
+import { distinguishImport } from "./import-file";
 import type { Evidence, Field, JobResult } from "./types";
 export const applySchema = z
   .object({
     revision: z.string().length(64),
     proposalIds: z.array(z.string().length(64)).max(3000).default([]),
-    rows: z.array(z.number().int().min(2).max(1001)).max(1000).default([]),
+    rows: z.array(z.number().int().min(2).max(1050)).max(1000).default([]),
     overwrite: z.boolean().default(false),
     confirm: z.literal(true),
   })
@@ -146,7 +147,7 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
       const fresh = await companies("", false, c, true);
       const resolved = new Map<number, string>();
       for (const row of rows.sort((a, b) => a.row - b.row)) {
-        if (["invalid", "conflict"].includes(row.action) || row.errors.length)
+        if (["invalid", "conflict", "skipped"].includes(row.action) || row.errors.length)
           throw Error("Hatalı veya çelişkili satır uygulanamaz.");
         const v = row.values;
         let customerId = row.targetId;
@@ -160,16 +161,16 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
             throw Error(`${v.name}: firma önizlemeden sonra değişti.`);
           stats.existing++;
         } else {
-          if (
-            fresh.some(
-              (m) =>
-                normalizeName(m.ad) === normalizeName(v.name) ||
-                (domainOf(v.website) && m.domain === domainOf(v.website)),
-            )
-          )
-            throw Error(
-              `${v.name}: yeni bir firma kaydı oluşmuş; önizlemeyi yenileyin.`,
-            );
+          const uploadedDomain = domainOf(v.website);
+          const normalized = normalizeName(v.name);
+          const candidates = fresh.filter((company) => normalizeName(company.ad) === normalized ||
+            normalizeName(company.legal_name ?? "") === normalized || Boolean(uploadedDomain && company.domain === uploadedDomain) ||
+            Boolean(v.code && company.kod === v.code));
+          if (row.choice?.type === "different" ? !distinguishImport(row, candidates.map((company) => ({
+            code: company.kod, country: company.country_code, domain: company.domain,
+          }))) : candidates.length) {
+            throw Error(`${v.name}: firma kimliği değişti; önizlemeyi yenileyin.`);
+          }
           customerId = randomUUID();
           await c.execute(
             "INSERT INTO musteriler(id,tur,musteri_durumu,kod,ad) VALUES (?,'musteri','aday',?,?)",
@@ -183,6 +184,7 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
             id: customerId,
             ad: v.name,
             domain: domainOf(v.website),
+            country_code: countryCode(v.country),
           } as Row);
           stats.created++;
         }
@@ -191,10 +193,10 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
         const current = await snapshot(customerId, c);
         const source: Evidence = {
           kind: "excel",
-          label: job.label,
+          label: job.input.sourceLabel || job.label,
           record: `sha256:${job.input.sha256};sheet:${row.sheet};row:${row.row}`,
           observedAt: new Date().toISOString(),
-          note: v.source || v.note || undefined,
+          note: [v.source, v.note, row.choice?.reason].filter(Boolean).join(" · ") || undefined,
         };
         const fields: [Field, string | null][] = [
           ["country_code", countryCode(v.country)],
@@ -208,12 +210,13 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
           ["ilgili_kisi", v.contact],
         ];
         for (const [field, value] of fields) {
-          if (!value) continue;
+          if (!value || (row.choice?.type === "same" && !row.choice.fields?.includes(field))) continue;
           const previous = mainFields.has(field)
             ? current.company[field]
             : current.rawIdentity?.[field];
-          if (textValue(previous)) {
-            if (textValue(previous) !== value) stats.skipped++;
+          if (textValue(previous) === value) continue;
+          if (textValue(previous) && row.choice?.type !== "same") {
+            stats.skipped++;
             continue;
           }
           await writeField(c, customerId, field, value);
@@ -221,14 +224,14 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
             customerId,
             jobId: id,
             field,
-            before: null,
+            before: textValue(previous) || null,
             value,
             source,
             actor,
           });
           stats.fields++;
         }
-        if (v.contact)
+        if (v.contact && (row.choice?.type !== "same" || row.choice.fields?.includes("contact")))
           await addContact(
             c,
             customerId,

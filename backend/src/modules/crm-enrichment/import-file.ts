@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import * as XLSX from "xlsx";
+import { pool } from "@/db/client";
+import { z } from "zod";
 import {
   countryCode,
   domainOf,
@@ -9,8 +11,8 @@ import {
   textValue,
   websiteUrl,
 } from "./identity";
-import { companies, snapshot, createJob } from "./repository";
-import type { ImportRow, JobResult } from "./types";
+import { companies, snapshot, createJob, getJob, type Row } from "./repository";
+import type { ImportCandidate, ImportRow, JobResult } from "./types";
 export const MAX_FILE = 5 * 1024 * 1024,
   MAX_ROWS = 1000;
 const MAX_DATA_COLUMNS = 250;
@@ -78,23 +80,37 @@ export function checkZipSize(b: Buffer) {
       b.readUInt16LE(pos + 32);
   }
 }
+export const importMappingOptions = z.object({
+  mapping: z.record(z.string().max(255)).optional(),
+  sheet: z.string().max(255).optional(),
+  headerRow: z.number().int().min(1).max(50).optional(),
+  sourceLabel: z.string().trim().max(255).optional(),
+});
+type ImportOptions = z.infer<typeof importMappingOptions>;
+
 export function readImport(
   buffer: Buffer,
   fileName: string,
-  options: { mapping?: Record<string, string>; sheet?: string } = {},
+  options: ImportOptions = {},
 ) {
   if (!buffer.length || buffer.length > MAX_FILE)
     throw Error("Dosya en fazla 5 MB olabilir.");
   if (!/\.(xlsx|xls|csv)$/i.test(fileName))
     throw Error("XLSX, XLS veya CSV dosyası seçin.");
   if (buffer.length >= 4) checkZipSize(buffer);
-  const wb = XLSX.read(buffer, {
-    type: "buffer",
+  const maxSheetRows = MAX_ROWS + (options.headerRow ?? 1) + 1;
+  let utf8Csv: string | null = null;
+  if (/\.csv$/i.test(fileName)) {
+    try { utf8Csv = new TextDecoder("utf-8", { fatal: true }).decode(buffer); }
+    catch { /* Leave legacy encodings to the workbook reader. */ }
+  }
+  const wb = XLSX.read(utf8Csv ?? buffer, {
+    type: utf8Csv === null ? "buffer" : "string",
     cellFormula: true,
     cellHTML: false,
     cellStyles: false,
     bookVBA: false,
-    sheetRows: MAX_ROWS + 2,
+    sheetRows: maxSheetRows,
     sheets: options.sheet ?? 0,
   });
   const name = options.sheet ?? wb.SheetNames[0];
@@ -103,7 +119,8 @@ export function readImport(
   const range = XLSX.utils.decode_range(
     sheet["!fullref"] ?? sheet["!ref"] ?? "A1",
   );
-  if (range.e.r > MAX_ROWS)
+  const headerIndex = options.headerRow === undefined ? range.s.r : options.headerRow - 1;
+  if (range.e.r - headerIndex > MAX_ROWS)
     throw Error("Bir aktarım en fazla 1000 veri satırı içerebilir.");
   const populatedColumns = new Set<number>();
   const data = new Map<number, Map<number, string>>();
@@ -112,7 +129,7 @@ export function readImport(
     if (!/^[A-Z]+[1-9][0-9]*$/.test(address)) continue;
     const { r: row, c: column } = XLSX.utils.decode_cell(address);
     const value = textValue(XLSX.utils.format_cell(cell));
-    if (!value && !cell.f) continue;
+    if (row < headerIndex || (!value && !cell.f)) continue;
     populatedColumns.add(column);
     if (cell.f) formulaRows.add(row);
     const cells = data.get(row) ?? new Map<number, string>();
@@ -123,19 +140,28 @@ export function readImport(
     throw Error(`${name} sayfasında ${populatedColumns.size} dolu sütun var. Önizleme sınırı ${MAX_DATA_COLUMNS} dolu sütun. İşlenecek sütunları ayrı bir sayfaya kopyalayın.`);
   }
   const columns = [...populatedColumns].sort((a, b) => a - b);
-  const headers = columns.map(column => data.get(range.s.r)?.get(column) ?? "");
-  if (!headers.some(Boolean) || headers.some((h, i) => h && headers.indexOf(h) !== i))
-    throw Error("Başlık satırı boş veya aynı adlı sütunlar var.");
+  const originalHeaders = columns.map((column) => data.get(headerIndex)?.get(column) ?? "");
+  if (!originalHeaders.some(Boolean)) throw Error("Bu başlık satırı boş. Dosyadaki başlık satırını seçin.");
+  const headers = originalHeaders.map((header, i) => header && originalHeaders.indexOf(header) === originalHeaders.lastIndexOf(header)
+    ? header : `${header || "Başlıksız"} [${XLSX.utils.encode_col(columns[i])}]`);
+  const samples = Object.fromEntries(columns.map((column, i) => [headers[i], [...data].sort(([a],[b]) => a-b)
+    .flatMap(([row, cells]) => row > headerIndex && cells.get(column) ? [cells.get(column)!.slice(0, 180)] : []).slice(0,3)]));
+  const suggested = Object.fromEntries(Object.keys(IMPORT_COLUMNS).map((field) => {
+    const header = originalHeaders.findIndex((value) => headerAliases[field as keyof typeof IMPORT_COLUMNS]
+      .some((alias) => normalizeName(alias) === normalizeName(value)));
+    return [field, header >= 0 ? headers[header] : ""];
+  }));
+  function sampleColumn(check: (value: string) => boolean) {
+    const possible = headers.filter((header) => samples[header].length >= 2 && samples[header].every(check));
+    return possible.length === 1 ? possible[0] : "";
+  }
+  suggested.email ||= sampleColumn((value) => Boolean(emailValue(value)));
+  suggested.website ||= sampleColumn((value) => /^https?:\/\//i.test(value) && Boolean(websiteUrl(value)));
+  suggested.country ||= sampleColumn((value) => /^[A-Za-z]{2}$/.test(value) && Boolean(countryCode(value)));
   const mapping = Object.fromEntries(
     Object.entries(IMPORT_COLUMNS).map(([key]) => [
       key,
-      options.mapping?.[key] ??
-        headers.find((h) =>
-          headerAliases[key as keyof typeof IMPORT_COLUMNS].some(
-            (alias) => normalizeName(alias) === normalizeName(h),
-          ),
-        ) ??
-        "",
+      options.mapping?.[key] ?? suggested[key] ?? "",
     ]),
   );
   if (
@@ -148,7 +174,7 @@ export function readImport(
   const mappedColumns = Object.entries(mapping).map(([key, header]) =>
     [key, header ? columns[headers.indexOf(header)] : undefined] as const);
   for (const [i, cells] of [...data].sort(([a], [b]) => a - b)) {
-    if (i === range.s.r) continue;
+    if (i <= headerIndex) continue;
     const values = Object.fromEntries(
       mappedColumns.map(([key, column]) => [key, column === undefined ? "" : cells.get(column) ?? ""]),
     );
@@ -187,18 +213,40 @@ export function readImport(
     });
   }
   if (!rows.length) throw Error("Aktarılacak veri satırı yok.");
-  return { rows, headers, mapping, sheets: wb.SheetNames };
+  return { rows, headers, mapping, sheets: wb.SheetNames, samples, headerRow: headerIndex + 1, sheet: name };
 }
-export async function previewImport(
-  actor: string,
-  buffer: Buffer,
-  fileName: string,
-  options: { mapping?: Record<string, string>; sheet?: string } = {},
-) {
+function matchesImport(row: ImportRow, c: Row) {
+  const values = row.values;
+  const name = normalizeName(values.name);
+  const domain = domainOf(values.website);
+  return [
+    ...(values.code && c.kod === values.code ? ["Firma kodu aynı"] : []),
+    ...(normalizeName(c.ad) === name || normalizeName(c.legal_name ?? "") === name ? ["Ad benzer"] : []),
+    ...(domain && c.domain === domain ? ["Alan adı aynı"] : []),
+  ];
+}
+
+const currentImportFields = {
+  country_code: "country_code", country_label: "country_label", legal_name: "legal_name", domain: "domain",
+  email: "email", telefon: "telefon", website_url: "website_url", adres: "adres", ilgili_kisi: "ilgili_kisi",
+} as const;
+
+async function buildImport(buffer: Buffer, fileName: string, options: ImportOptions) {
   const parsed = readImport(buffer, fileName, options);
   const existing = await companies("", false, undefined, true);
   const seen = new Map<string, number>();
-  const snapshots = new Map<string, string>();
+  const revisions = new Map<string, string>();
+  async function revision(key: string) {
+    if (!revisions.has(key)) revisions.set(key, (await snapshot(key)).revision);
+    return revisions.get(key)!;
+  }
+  async function candidate(row: ImportRow, company: Row): Promise<ImportCandidate> {
+    return {
+      id: company.id, code: company.kod, name: company.ad, country: company.country_code, domain: company.domain,
+      revision: await revision(company.id), matches: matchesImport(row, company),
+      current: Object.fromEntries(Object.entries(currentImportFields).map(([field, column]) => [field, company[column] ?? null])),
+    };
+  }
   for (const row of parsed.rows) {
     if (row.errors.length) continue;
     const v = row.values,
@@ -227,12 +275,7 @@ export async function previewImport(
       continue;
     }
     seen.set(key, row.row);
-    const matches = existing.filter(
-      (c) =>
-        (v.code && c.kod === v.code) ||
-        normalizeName(c.ad) === name ||
-        (domain && c.domain === domain && c.country_code === country),
-    );
+    const matches = existing.filter((company) => matchesImport(row, company).length > 0);
     const certain = matches.filter(
       (c) =>
         (v.code &&
@@ -241,8 +284,12 @@ export async function previewImport(
           (!country || !c.country_code || c.country_code === country)) ||
         (country && c.country_code === country && normalizeName(c.ad) === name),
     );
-    if (matches.length && !(certain.length === 1)) {
+    const contradictory = certain.length === 1 && (Boolean(domain && certain[0].domain && domain !== certain[0].domain)
+      || Boolean(v.code && certain[0].kod !== v.code)
+      || matches.some((item) => item.id !== certain[0].id && (item.kod === v.code || Boolean(domain && item.domain === domain))));
+    if (matches.length && (certain.length !== 1 || contradictory)) {
       row.action = "conflict";
+      row.candidates = await Promise.all(matches.slice(0, 20).map((company) => candidate(row, company)));
       row.warnings.push(
         "Benzer/mevcut firma var; kimlik eşlemesi inceleme gerektiriyor.",
       );
@@ -251,9 +298,7 @@ export async function previewImport(
     if (certain.length === 1) {
       row.targetId = certain[0].id;
       row.action = "existing";
-      if (!snapshots.has(row.targetId!))
-        snapshots.set(row.targetId!, (await snapshot(row.targetId!)).revision);
-      row.targetRevision = snapshots.get(row.targetId!)!;
+      row.targetRevision = await revision(certain[0].id);
     } else if (v.code) {
       row.action = "invalid";
       row.errors.push(
@@ -261,31 +306,118 @@ export async function previewImport(
       );
     }
   }
-  const summary = {
-    rows: parsed.rows.length,
-    create: parsed.rows.filter((r) => r.action === "create").length,
-    existing: parsed.rows.filter((r) => r.action === "existing").length,
-    conflict: parsed.rows.filter((r) => r.action === "conflict").length,
-    invalid: parsed.rows.filter((r) => r.action === "invalid").length,
-  };
   const result: JobResult = {
-    rows: parsed.rows,
-    headers: parsed.headers,
-    mapping: parsed.mapping,
-    summary,
+    rows: parsed.rows, headers: parsed.headers, mapping: parsed.mapping, samples: parsed.samples,
+    headerRow: parsed.headerRow, sheet: parsed.sheet, summary: summarizeImport(parsed.rows),
   };
-  return createJob(
-    actor,
-    "import",
-    fileName.slice(0, 255),
-    {
-      fileName,
-      sha256: createHash("sha256").update(buffer).digest("hex"),
-      sheets: parsed.sheets,
-    },
-    result,
-  );
+  return { result, input: { fileName, sha256: createHash("sha256").update(buffer).digest("hex"),
+    sheets: parsed.sheets, sourceLabel: options.sourceLabel || undefined, originalStored: true } };
 }
+
+function summarizeImport(rows: ImportRow[]) {
+  return {
+    rows: rows.length, create: rows.filter((row) => row.action === "create").length,
+    existing: rows.filter((row) => row.action === "existing").length,
+    conflict: rows.filter((row) => row.action === "conflict").length,
+    invalid: rows.filter((row) => row.action === "invalid").length,
+    skipped: rows.filter((row) => row.action === "skipped").length,
+  };
+}
+
+export async function previewImport(actor: string, buffer: Buffer, fileName: string, options: ImportOptions = {}) {
+  const safeName = fileName.slice(0, 255);
+  const built = await buildImport(buffer, safeName, options);
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const job = await createJob(actor, "import", safeName, built.input, built.result, conn);
+    await conn.execute("INSERT INTO crm_import_files(job_id,filename,bytes) VALUES(?,?,?)", [job.id, safeName, buffer]);
+    await conn.commit();
+    return job;
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally { conn.release(); }
+}
+
+export async function readImportSource(id: string, actor: string) {
+  const [[file]] = await pool.execute<Row[]>(`SELECT f.filename, f.bytes FROM crm_import_files f
+    JOIN crm_research_jobs j ON j.id=f.job_id WHERE j.id=? AND j.actor_id=? AND j.kind='import'`, [id, actor]);
+  if (!file) throw Error("Özgün dosya bulunamadı veya bu kullanıcıya ait değil.");
+  return { filename: String(file.filename), bytes: file.bytes as Buffer };
+}
+
+export async function remapImport(id: string, actor: string, revision: string, options: ImportOptions) {
+  const file = await readImportSource(id, actor);
+  const job = await getJob(id, actor);
+  if (job.kind !== "import" || job.status !== "review" || job.revision !== revision) throw Error("Liste değişti. Güncel listeyi açın.");
+  const { result, input } = await buildImport(file.bytes, file.filename, options);
+  const [changed] = await pool.execute<import("mysql2").ResultSetHeader>(`UPDATE crm_research_jobs
+    SET result_json=?, input_json=?, revision=? WHERE id=? AND actor_id=? AND status='review' AND revision=?`,
+    [JSON.stringify(result), JSON.stringify(input), hash(result), id, actor, revision]);
+  if (!changed.affectedRows) throw Error("Liste değişti. Güncel listeyi açın.");
+  return getJob(id, actor);
+}
+
+export const resolveImportSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("same"), customerId: z.string().uuid(), fields: z.array(z.enum([
+    "country_code","country_label","legal_name","domain","email","telefon","website_url","adres","ilgili_kisi","contact",
+  ])).max(10) }),
+  z.object({ type: z.literal("different"), reason: z.string().trim().min(5).max(1000) }),
+  z.object({ type: z.literal("skip") }),
+]);
+
+export function distinguishImport(row: ImportRow, matches: Array<{ code: string; country: string | null; domain: string | null }>) {
+  const country = countryCode(row.values.country);
+  const domain = domainOf(row.values.website);
+  return !row.values.code && Boolean(country && domain) && matches.every((match) =>
+    match.domain !== domain && (match.country ? match.country !== country : Boolean(match.domain)));
+}
+
+export async function resolveImport(id: string, actor: string, revision: string, rowNumber: number, decision: z.infer<typeof resolveImportSchema>) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const job = await getJob(id, actor, conn, true);
+    if (job.status !== "review" || job.kind !== "import" || job.revision !== revision || !job.result?.rows) {
+      throw Error("Liste değişti. Güncel listeyi açın.");
+    }
+    const result = job.result;
+    const rows = result.rows!;
+    const row = rows.find((item) => item.row === rowNumber);
+    if (!row || (row.action !== "conflict" && !row.choice)) throw Error("Bu satırda açık kimlik kararı yok.");
+    if (decision.type === "same") {
+      const match = row.candidates?.find((item) => item.id === decision.customerId);
+      if (!match) throw Error("Önizlemede gösterilen bir firma seçin.");
+      if ((await snapshot(match.id, conn, true)).revision !== match.revision) throw Error("Firma değişti. Sütun önizlemesini yenileyin.");
+      row.action = "existing";
+      row.targetId = match.id;
+      row.targetRevision = match.revision;
+      row.choice = { type: decision.type, fields: [...new Set(decision.fields)] };
+    } else if (decision.type === "different") {
+      if (!distinguishImport(row, row.candidates ?? []) || row.duplicateOf) {
+        throw Error("Ayrı aday için farklı bir ülke ve firma alan adı doğrulanmalı. Firma kodu önce çözülmeli.");
+      }
+      row.action = "create";
+      row.targetId = null;
+      row.targetRevision = null;
+      row.choice = { type: decision.type, reason: decision.reason };
+    } else {
+      row.action = "skipped";
+      row.targetId = null;
+      row.targetRevision = null;
+      row.choice = { type: decision.type };
+    }
+    result.summary = summarizeImport(rows);
+    await conn.execute("UPDATE crm_research_jobs SET result_json=?,revision=? WHERE id=?", [JSON.stringify(result), hash(result), id]);
+    await conn.commit();
+    return getJob(id, actor, conn);
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally { conn.release(); }
+}
+
 export function importTemplate() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(

@@ -41,6 +41,13 @@ export type CompanyItem = {
     role: string;
   }[];
 };
+export type ImportCandidate = {
+  id: string; code: string; name: string; country: string | null; domain: string | null;
+  matches: string[]; current: Record<string, string | null>;
+};
+export type ImportResolution = { type: 'same'; customerId: string; fields: string[] } |
+  { type: 'different'; reason: string } | { type: 'skip' };
+export type ImportMapping = { mapping?: Record<string, string>; sheet?: string; headerRow?: number; sourceLabel?: string };
 export type ImportRow = {
   row: number;
   sheet: string;
@@ -50,6 +57,8 @@ export type ImportRow = {
   targetId: string | null;
   action: string;
   duplicateOf?: number;
+  candidates?: ImportCandidate[];
+  choice?: { type: ImportResolution['type']; reason?: string; fields?: string[] };
 };
 export type Job = {
   id: string;
@@ -60,14 +69,18 @@ export type Job = {
   revision: string | null;
   error_message?: string | null;
   created_at: string;
-  input: { ids?: string[]; sheets?: string[]; web?: boolean; groups?: ResearchGroup[]; origin?: string };
+  input: { ids?: string[]; sheets?: string[]; web?: boolean; groups?: ResearchGroup[]; origin?: string; sourceLabel?: string; fileName?: string; originalStored?: boolean };
   result: {
     items?: CompanyItem[];
     rows?: ImportRow[];
     headers?: string[];
     mapping?: Record<string, string>;
+    samples?: Record<string, string[]>;
+    headerRow?: number;
+    sheet?: string;
     summary: Record<string, number>;
     applied?: {
+      customerIds?: string[];
       fields: number;
       created: number;
       existing: number;
@@ -159,6 +172,17 @@ const api = baseApi.injectEndpoints({
       query: (body) => ({ url: BASE + "/excel-onizle", method: "POST", body }),
       invalidatesTags: [{ type: "Musteriler", id: "JOBS" }],
     }),
+    crmSuggestImport: b.mutation<{ mapping: Record<string, string> }, { id: string; revision: string }>({
+      query: ({ id, ...body }) => ({ url: `${BASE}/isler/${id}/excel-esleme-oneri`, method: 'POST', body }),
+    }),
+    crmRemapImport: b.mutation<Job, ImportMapping & { id: string; revision: string }>({
+      query: ({ id, ...body }) => ({ url: `${BASE}/isler/${id}/excel-esleme`, method: 'POST', body }),
+      invalidatesTags: (_r, error) => error ? [] : [{ type: 'Musteriler', id: 'JOBS' }],
+    }),
+    crmResolveImport: b.mutation<Job, { id: string; row: number; revision: string; decision: ImportResolution }>({
+      query: ({ id, row, ...body }) => ({ url: `${BASE}/isler/${id}/excel-satirlari/${row}`, method: 'PATCH', body }),
+      invalidatesTags: (_r, error) => error ? [] : [{ type: 'Musteriler', id: 'JOBS' }],
+    }),
     crmEnrichmentApply: b.mutation<
       {
         alreadyApplied: boolean;
@@ -194,6 +218,7 @@ export const {
   useCrmReconciliationQuery, useCrmPreviewReconciliationMutation,
   useCrmEnrichmentIdentityMutation,
   useCrmEnrichmentImportMutation,
+  useCrmRemapImportMutation, useCrmResolveImportMutation, useCrmSuggestImportMutation,
   useCrmEnrichmentApplyMutation,
 } = api;
 export const enrichmentError = (e: unknown) =>

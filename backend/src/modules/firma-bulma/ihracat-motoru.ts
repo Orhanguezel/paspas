@@ -1,6 +1,6 @@
 import mysql, { type Pool, type RowDataPacket } from 'mysql2/promise';
+import { countryCode, normalizeName, websiteUrl } from '@/modules/crm-enrichment/identity';
 import { sektorMakro } from './sektor-makro';
-import {countryCode, websiteUrl} from '@/modules/crm-enrichment/identity';
 
 /**
  * ERP icinde calisan ihracat/gumruk arama motoru.
@@ -120,27 +120,29 @@ function ay(deger: unknown) {
 
 function like(deger: string) { return `%${deger.replace(/[!%_]/g, (c) => `!${c}`)}%`; }
 
-/** CRM kartı için kaynak havuzunda salt okunur, adın ilk dört harfiyle aday arama. */
-export async function crmFirmaAdaylari(name: string) {
+/** Show only country-consistent name evidence for the selected CRM company. */
+export async function crmFirmaAdaylari(name: string, country?: string | null, aliases: string[] = []) {
   const cleaned = name.trim().replace(/\s+/g, ' ').slice(0, 160);
-  const fourth = [...cleaned].reduce((state, char, index) => /[\p{L}\p{N}]/u.test(char) && state.count < 4 ? { count: state.count + 1, end: index + 1 } : state, { count: 0, end: 0 });
-  if (fourth.count < 4) return { prefix: cleaned, matches: [], hasMore: false };
-  const prefix = [...cleaned].slice(0, fourth.end).join('');
-  const escaped = (value: string) => value.replace(/[!%_]/g, (char) => `!${char}`);
+  const targetCountry = countryCode(country);
+  const names = [...new Set([cleaned, ...aliases.map((value) => value.trim().slice(0, 160))])]
+    .filter((value) => normalizeName(value).length >= 4).slice(0, 10);
+  if (!targetCountry || !names.length) return { prefix: cleaned, matches: [], hasMore: false };
+  const clauses = names.map(() => "company_name LIKE ? ESCAPE '!'");
   const [rows] = await db().query<RowDataPacket[]>(`SELECT company_name,role,record_count,country,last_shipment
-    FROM customs_company_dictionary WHERE company_name LIKE ? ESCAPE '!'
-    ORDER BY CASE WHEN company_name=? THEN 0 WHEN company_name LIKE ? ESCAPE '!' THEN 1
-      WHEN company_name LIKE ? ESCAPE '!' THEN 2 ELSE 3 END,record_count DESC,company_name
-    LIMIT 41`, [`${escaped(prefix)}%`, cleaned, `${escaped(cleaned)}%`, `${escaped(cleaned.split(' ')[0])}%`]);
-  const normalized = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toUpperCase().replace(/[^\p{L}\p{N}]/gu, '');
-  const target = normalized(cleaned);
-  return { prefix, hasMore: rows.length > 40, matches: rows.slice(0, 40).map(row => {
+    FROM customs_company_dictionary WHERE (${clauses.join(' OR ')})
+    ORDER BY record_count DESC,company_name LIMIT 250`,
+  names.map((value) => `${value.replace(/[!%_]/g, (char) => `!${char}`)}%`));
+  const targets = names.map(normalizeName);
+  const qualified = rows.flatMap((row) => {
+    if (countryCode(row.country) !== targetCountry) return [];
     const candidateName = String(row.company_name);
-    const candidate = normalized(candidateName);
-    return { name: candidateName, role: row.role === 'tedarikci' ? 'tedarikci' : 'alici', country: row.country ? String(row.country) : null,
-      recordCount: Number(row.record_count), lastShipment: row.last_shipment ?? null,
-      matchType: candidate === target ? 'exact' : candidate.startsWith(target) ? 'name_prefix' : 'first_four' };
-  }) };
+    const canonical = normalizeName(candidateName);
+    const exact = targets.includes(canonical);
+    if (!exact && !targets.some((target) => target.length >= 12 && canonical.startsWith(target))) return [];
+    return [{ name: candidateName, role: row.role === 'tedarikci' ? 'tedarikci' : 'alici', country: String(row.country),
+      recordCount: Number(row.record_count), lastShipment: row.last_shipment ?? null, matchType: exact ? 'exact' : 'name_prefix' }];
+  }).sort((a, b) => Number(b.matchType === 'exact') - Number(a.matchType === 'exact') || b.recordCount - a.recordCount);
+  return { prefix: cleaned, matches: qualified.slice(0, 8), hasMore: qualified.length > 8 };
 }
 
 export async function oneriler(q: string) {
@@ -241,7 +243,7 @@ export async function ithalatcilar(query: { hsCode: string; countries?: string; 
   const hs = query.hsCode.replace(/\D/g, '');
   const limit = Math.min(200, Math.max(1, Number(query.limit) || 50));
   const offset = Math.max(0, Number(query.offset) || 0);
-  const countries = String(query.countries ?? '').split(',').map((v) => v.trim()).filter(Boolean).slice(0, 40);
+  const countries = String(query.countries ?? '').split(',').map((v) => v.trim()).filter(Boolean).slice(0, 120);
   const where = ['hs_code LIKE ?', `buyer_name NOT IN (${YER_TUTUCU_SQL})`];
   const params: unknown[] = [`${hs}%`];
   if (countries.length) { where.push(`${ALICI_ULKE} IN (${countries.map(() => '?').join(',')})`); params.push(...countries); }

@@ -14,10 +14,10 @@ export default function CrmGtipMatches({ id }: { id: string }) {
   return <Card className="min-w-0">
     <CardHeader className="pb-2"><CardTitle className="text-sm">GTİP / gümrük kayıtları</CardTitle></CardHeader>
     <CardContent className="min-w-0 space-y-3 text-sm">
-      <p className="text-muted-foreground">Firma adının ilk dört harfiyle gümrük havuzunda olası eşleşmeler aranır. Ad benzerliği firma kimliğini doğrulamaz.</p>
+      <p className="text-muted-foreground">Firma unvanı, kayıtlı varyantlar ve ülkeyle desteklenen olası eşleşmeler gösterilir.</p>
       {isLoading && <p>GTİP kayıtları aranıyor…</p>}
       {isError && <div className="flex flex-wrap items-center gap-2"><span className="text-destructive">Gümrük havuzuna erişilemedi.</span><Button size="sm" variant="outline" onClick={() => refetch()}>Yeniden dene</Button></div>}
-      {data && data.matches.length === 0 && <p>“{data.prefix}” ile başlayan firma kaydı bulunamadı.</p>}
+      {data && data.matches.length === 0 && <p>Bu firmaya ait olduğu doğrulanmış gümrük kaydı bulunamadı.</p>}
       {data && data.matches.length > 0 && <>
         <p className="text-xs text-muted-foreground">“{data.prefix}” başlangıcı · {data.matches.length}{data.hasMore ? '+' : ''} olası kayıt</p>
         <div className="grid min-w-0 gap-2 sm:grid-cols-2">
@@ -25,7 +25,7 @@ export default function CrmGtipMatches({ id }: { id: string }) {
             key={`${match.name}-${match.role}-${index}`} type="button"
             className="min-w-0 rounded-md border p-3 text-left hover:border-primary focus-visible:outline focus-visible:outline-[length:var(--panel-appearance-outline-747614001)] focus-visible:outline-primary"
             aria-expanded={selected?.name === match.name && selected.role === match.role}
-            onClick={() => setSelected({ name: match.name, role: match.role, country: match.country, queryCountry: null })}
+            onClick={() => setSelected({ name: match.name, role: match.role, country: match.country, queryCountry: match.country })}
           >
             <strong className="block break-words">{match.name}</strong>
             <span className="block text-xs text-muted-foreground">{match.matchType === 'exact' ? 'Ad eşleşmesi' : match.matchType === 'name_prefix' ? 'Ad başlangıcı eşleşmesi' : 'İlk dört harf eşleşmesi'} · {match.role === 'alici' ? 'Alıcı' : 'Tedarikçi'}{match.country ? ` · ${match.country}` : ''} · {match.recordCount.toLocaleString('tr-TR')} kaynak kaydı</span>

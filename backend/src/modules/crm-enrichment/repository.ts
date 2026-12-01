@@ -101,10 +101,11 @@ export async function createJob(
   label: string,
   input: unknown,
   result: JobResult | null = null,
+  conn: Conn = pool,
 ) {
   const id = randomUUID(),
     revision = result ? hash(result) : null;
-  await pool.execute(
+  await conn.execute(
     "INSERT INTO crm_research_jobs(id,actor_id,kind,label,input_json,status,step,result_json,revision) VALUES (?,?,?,?,?,?,?,?,?)",
     [
       id,
@@ -118,7 +119,7 @@ export async function createJob(
       revision,
     ],
   );
-  return getJob(id, actor);
+  return getJob(id, actor, conn);
 }
 export async function getJob(
   id: string,
@@ -127,7 +128,7 @@ export async function getJob(
   lock = false,
 ) {
   const [rows] = await conn.execute<Row[]>(
-    `SELECT *,TIMESTAMPDIFF(HOUR,created_at,NOW())>=48 expired FROM crm_research_jobs WHERE id=? AND actor_id=?${lock ? " FOR UPDATE" : ""}`,
+    `SELECT *,(kind <> 'import' AND TIMESTAMPDIFF(HOUR,created_at,NOW())>=48) expired FROM crm_research_jobs WHERE id=? AND actor_id=?${lock ? " FOR UPDATE" : ""}`,
     [id, actor],
   );
   const row = rows[0];
