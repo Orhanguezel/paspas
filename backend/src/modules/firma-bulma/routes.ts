@@ -114,9 +114,11 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     return motor.oneriler(parsed.data.q);
   });
   app.get('/firma-bulma/ticaret-ara', { preHandler: read }, async (req, reply) => {
-    const parsed = z.object({ q: z.string().trim().min(3).max(60), offset: z.coerce.number().int().min(0).default(0), role: z.enum(['all', 'alici', 'tedarikci']).default('all'), hsCodes: z.string().regex(/^\d{6,12}(,\d{6,12}){0,19}$/).optional(), hsCode: z.string().max(12).optional(), exporter: z.string().max(120).optional(), buyer: z.string().max(120).optional(), origin: z.string().max(120).optional(), destination: z.string().max(120).optional(), dateFrom: z.string().date().optional(), dateTo: z.string().date().optional() }).safeParse(req.query);
+    const parsed = z.object({ q: z.string().trim().max(60).optional(), offset: z.coerce.number().int().min(0).default(0), role: z.enum(['all', 'alici', 'tedarikci']).default('all'), hsCodes: z.string().regex(/^\d{6,12}(,\d{6,12}){0,19}$/).optional(), hsCode: hs.optional(), exporter: z.string().max(120).optional(), buyer: z.string().max(120).optional(), origin: z.string().max(120).optional(), destination: z.string().max(120).optional(), dateFrom: z.string().date().optional(), dateTo: z.string().date().optional() }).safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_sorgu' } });
-    return motor.ticaretAra(parsed.data);
+    const q = parsed.data.q || parsed.data.hsCode || parsed.data.hsCodes?.split(',')[0];
+    if (!q || q.length < 3) return reply.code(400).send({ error: { message: 'gecersiz_sorgu' } });
+    return motor.ticaretAra({ ...parsed.data, q });
   });
   app.get('/firma-bulma/ithalatcilar', { preHandler: read }, async (req, reply) => {
     const parsed = z.object({ hsCode: hs, countries: z.string().max(400).optional(), limit: z.coerce.number().int().min(1).max(200).default(50), offset: z.coerce.number().int().min(0).default(0) }).safeParse(req.query);

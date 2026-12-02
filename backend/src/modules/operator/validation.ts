@@ -93,7 +93,17 @@ export const gunlukUretimBodySchema = z.object({
   fireMiktar: z.coerce.number().min(0).default(0),
   birimTipi: z.enum(['adet', 'takim']).default('adet'),
   notlar: z.string().trim().max(500).optional(),
+  takvimDisiGerekce: z.string().trim().min(5).max(400).optional(),
 });
+
+export const gunlukVardiyaDuzeltmeBodySchema = z.object({
+  vardiyaKayitId: z.string().uuid(),
+  beklenenVardiyaKayitId: z.string().uuid().nullable(),
+  beklenenNetMiktar: z.number().min(0),
+  neden: z.string().trim().min(5).max(500),
+}).strict();
+
+export type GunlukVardiyaDuzeltmeBody = z.infer<typeof gunlukVardiyaDuzeltmeBodySchema>;
 
 export const gunlukUretimPatchBodySchema = z.object({
   kayitTarihi: z.string().datetime({ offset: true }).optional(),

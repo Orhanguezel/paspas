@@ -13,13 +13,12 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useLocaleContext } from "@/i18n/LocaleProvider";
 import {
@@ -38,7 +37,7 @@ import {
 import { useListDurusNedenleriAdminQuery } from "@/integrations/endpoints/admin/erp/tanimlar_admin.endpoints";
 import type { MakineKuyruguDetayDto } from "@/integrations/shared/erp/operator.types";
 import { ReceteDetayModal } from "../../uretim-emirleri/_components/recete-detay-modal";
-import { VardiyaSecici, type VardiyaOption } from "./vardiya-secici";
+import { formatShiftWindow, VardiyaSecici, type VardiyaOption } from "./vardiya-secici";
 
 const DURUM_BADGE: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   bekliyor: "outline",
@@ -127,51 +126,26 @@ function PreviousTotalsCard({ job, hint }: { job: MakineKuyruguDetayDto; hint?: 
   );
 }
 
-export default function OperatorClient() {
-  const { t } = useLocaleContext();
+function OperatorClock() {
   const now = useRealtimeClock();
-
-  const timeStr = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-  const dateStr = now.toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" });
-
-  return (
-    <div className="flex flex-col gap-6 min-h-[calc(100vh-12rem)] pb-10">
-      {/* Premium Header - Industrial Glass Mode */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-900 text-white p-6 rounded-2xl shadow-xl border border-slate-800">
-        <div className="flex items-center gap-5">
-          <div className="bg-primary/[var(--panel-appearance-color-opacity-dc934fe30)] p-4 rounded-xl border border-primary/[var(--panel-appearance-color-opacity-aa57740de)]">
-            <Clock className="size-10 text-primary animate-pulse" />
-          </div>
-          <div>
-            <div className="text-4xl font-black tracking-tighter tabular-nums leading-none mb-1">{timeStr}</div>
-            <div className="text-sm font-medium text-slate-400 uppercase tracking-widest">{dateStr}</div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <VardiyaStatusBadge />
-        </div>
-      </div>
-
-      <MakineKuyruguTab />
-    </div>
-  );
+  const options = { timeZone: 'Europe/Istanbul' } as const;
+  return <div className="flex items-center gap-2 text-sm text-muted-foreground">
+    <Clock aria-hidden className="size-4" />
+    <time dateTime={now.toISOString()} className="tabular-nums">
+      {now.toLocaleDateString('tr-TR', { ...options, weekday: 'short', day: 'numeric', month: 'short' })} · {now.toLocaleTimeString('tr-TR', { ...options, hour: '2-digit', minute: '2-digit' })}
+    </time>
+    <span>Türkiye saati</span>
+  </div>;
 }
 
-function VardiyaStatusBadge() {
-  const { data: vardiyaData } = useGetAcikVardiyalarAdminQuery();
-  const makineler = vardiyaData ?? [];
-  const acikSayisi = makineler.filter(m => m.acikVardiyaId).length;
-
-  return (
-    <div className="flex flex-col items-end gap-1 px-4 py-2 bg-slate-800/[var(--panel-appearance-color-opacity-28fdae8de)] rounded-xl border border-slate-700/[var(--panel-appearance-color-opacity-28fdae8de)]">
-      <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] font-bold text-white uppercase">Aktif Makineler</span>
-      <div className="flex items-center gap-2">
-        <span className="size-2.5 rounded-full bg-emerald-500 animate-ping shadow-[var(--panel-appearance-shadow-b137b3398)]" />
-        <span className="text-xl font-bold">{acikSayisi} / {makineler.length}</span>
-      </div>
+export default function OperatorClient() {
+  return <div className="flex flex-col gap-3 pb-8">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2">
+      <h1 className="text-sm font-semibold">Operatör</h1>
+      <OperatorClock />
     </div>
-  );
+    <MakineKuyruguTab />
+  </div>;
 }
 
 // ============================================================
@@ -208,6 +182,7 @@ function MakineKuyruguTab() {
   const [dailyUretilenMiktar, setDailyUretilenMiktar] = useState("");
   const [dailyFireMiktar, setDailyFireMiktar] = useState("0");
   const [dailyNotlar, setDailyNotlar] = useState("");
+  const [dailyCalendarReason, setDailyCalendarReason] = useState("");
   const [dailyVardiya, setDailyVardiya] = useState<{ vardiyaId: string } | null>(null);
   const [receteDetayTarget, setReceteDetayTarget] = useState<{ emirId: string; urunId: string | null; urunAd: string; urunKod: string } | null>(null);
 
@@ -236,6 +211,11 @@ function MakineKuyruguTab() {
       ? [{ ...job.acikVardiya, bitis: null }]
       : [];
   }
+
+  const dailyOptions = dailyEntry
+    ? vardiyaByMakine.get(dailyEntry.makineId)?.gunlukVardiyalar ?? getVardiyaOptions(dailyEntry)
+    : [];
+  const selectedDailyShift = dailyOptions.find((option) => option.id === dailyVardiya?.vardiyaId);
 
   // Group by machine — exclude completed jobs (tamamlandi görünmemeli)
   const grouped = new Map<string, MakineKuyruguDetayDto[]>(
@@ -382,16 +362,18 @@ function MakineKuyruguTab() {
     setDailyUretilenMiktar("");
     setDailyFireMiktar("0");
     setDailyNotlar("");
+    setDailyCalendarReason("");
     setDailyVardiya(null);
     setDailyEntry(item);
   }
 
   async function confirmDailyEntry() {
-    if (!dailyEntry) return;
+    if (!dailyEntry || !selectedDailyShift) return;
+    if (selectedDailyShift.planliCalisma === false && dailyCalendarReason.trim().length < 5) return;
     const u = parseFloat(dailyUretilenMiktar || "0");
     const f = parseFloat(dailyFireMiktar || "0");
-    if (Number.isNaN(u) || u <= 0 || Number.isNaN(f) || f < 0) {
-      toast.error("Günlük üretim miktarı sıfırdan büyük olmalı.");
+    if (!Number.isFinite(u) || u <= 0 || !Number.isFinite(f) || f < 0 || f > u) {
+      toast.error("Toplam basılan sıfırdan büyük olmalı ve fire toplamı aşmamalı.");
       return;
     }
     if (actionLock.current) return;
@@ -400,7 +382,8 @@ function MakineKuyruguTab() {
       const recorded = await gunlukUretimGir({
         ...queueContext(dailyEntry),
         makineKuyrukId: dailyEntry.id,
-        vardiyaKayitId: dailyVardiya?.vardiyaId,
+        vardiyaKayitId: selectedDailyShift.id,
+        takvimDisiGerekce: dailyCalendarReason.trim() || undefined,
         uretilenMiktar: u,
         fireMiktar: f,
         birimTipi: dailyEntry.montaj ? "takim" : "adet",
@@ -418,8 +401,12 @@ function MakineKuyruguTab() {
         toast.error("Bu makinede günlük üretim yazılacak aktif bir iş bulunamadı.");
       } else if (message === "makine_bugun_calismiyor") {
         toast.error("Bu makine için bugün çalışma planı tanımlanmamış.");
+      } else if (message === "takvim_disi_gerekce_gerekli") {
+        toast.error("Bu vardiyada planlı çalışma yok. Çalışma gerekçesini girin.");
+      } else if (message === "vardiya_tarihi_gecersiz") {
+        toast.error("Bu vardiya artık seçilemiyor. Listeyi yenileyin.");
       } else {
-        toast.error(t("admin.erp.common.operationFailed"));
+        toast.error(actionError(error));
       }
     } finally { actionLock.current = false; setActionBusy(false); }
   }
@@ -458,7 +445,6 @@ function MakineKuyruguTab() {
 
   return (
     <>
-      <VardiyaPanel />
       <fieldset disabled={actionBusy} className="min-w-0 space-y-6">
 
       {!isLoading && grouped.size === 0 && (
@@ -485,12 +471,17 @@ function MakineKuyruguTab() {
 
             return (
               <div key={makineId} className="min-w-0 space-y-4">
-                {/* Machine Header Sticker */}
-                <div className="flex min-w-0 items-center gap-3">
-                  <h2 className="min-w-0 break-words rounded-t-xl bg-slate-900 px-4 py-2 text-base font-bold text-white sm:text-lg">
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1">
+                  <h2 className="min-w-0 break-words text-base font-semibold">
                     {machineLabel(first?.makineKod ?? machine?.makineKod, first?.makineAd ?? machine?.makineAd)}
                   </h2>
-                  <div className="h-px flex-1 bg-slate-200" />
+                  <span className="text-xs text-muted-foreground">
+                    {machine?.acikVardiyaId && machine.baslangic ? <>
+                      {machine.vardiyaAdi || (machine.vardiyaTipi === "gece" ? "Gece vardiyası" : "Gündüz vardiyası")}
+                      {" · "}{formatShiftWindow(machine.sonVardiyalar.find((shift) => shift.id === machine.acikVardiyaId)
+                        ?? { baslangic: machine.baslangic, bitis: null })}
+                    </> : "Açık vardiya yok"}
+                  </span>
                 </div>
 
                 <div className="min-w-0 overflow-x-hidden rounded-2xl border border-slate-200 bg-background p-3 shadow-sm space-y-4 sm:p-6 sm:space-y-6">
@@ -600,52 +591,22 @@ function MakineKuyruguTab() {
                       </div>
                     </div>
                   ) : (
-                    /* EMPTY ACTIVE AREA -> SUGGEST NEXT */
-                    <div className="relative flex min-h-[var(--panel-appearance-min-h-9b10085a5)] flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] border-dashed border-slate-300 bg-muted p-6 text-center sm:min-h-[var(--panel-appearance-min-h-b113daae2)] sm:gap-8 sm:p-12">
-                      <div className="rounded-full border border-slate-200 bg-card text-card-foreground p-5 shadow-xl sm:p-8">
-                        <RefreshCcw className={`size-14 sm:size-20 ${aktifKalip ? "text-amber-500 animate-spin" : "text-slate-300"}`} />
-                      </div>
-                      <div className="space-y-3 max-w-md">
-                        <h3 className="text-2xl font-black text-foreground sm:text-3xl">Şu an çalışan iş yok</h3>
-                        <p className="text-base font-medium leading-relaxed text-muted-foreground sm:text-lg">
-                          {aktifKalip 
-                            ? "Kalıp değişimi süreci devam ediyor. Operasyon bitince sıradaki işi başlatabilirsiniz." 
-                            : planliKapaliText
-                              ? planliKapaliText
-                            : "Makine şu an boşta. Kuyruktaki sıradaki işi başlatarak üretime geçebilirsiniz."}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-center gap-4 w-full max-w-2xl">
-                        {aktifKalip ? (
-                          <Button
-                            className="h-20 px-10 rounded-2xl bg-amber-500 text-xl font-black hover:bg-amber-600 shadow-lg hover:scale-[1.02] transition-transform"
-                            onClick={() => handleKalipDegisimBitir(aktifKalip.id)}
-                          >
-                            <Square className="mr-3 size-6" />
-                            KALIP DEĞİŞİMİ BİTİR
+                    <div className="space-y-2 rounded-xl border border-dashed bg-muted/40 p-3 sm:p-4">
+                      <h3 className="text-sm font-semibold">Şu an çalışan iş yok</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {aktifKalip ? "Kalıp değişimi devam ediyor." : planliKapaliText ?? (firstBekleyenJob ? "Sıradaki operasyon" : "Kuyruk boş. Başlatılacak operasyon yok.")}
+                      </p>
+                      {firstBekleyenJob && <p className="break-words text-sm font-medium">{getJobTitle(firstBekleyenJob)}</p>}
+                      <div className="flex flex-wrap gap-2">
+                        {aktifKalip ? <Button size="sm" onClick={() => handleKalipDegisimBitir(aktifKalip.id)}>
+                          <Square aria-hidden className="size-4" />Kalıp değişimini bitir
+                        </Button> : <>
+                          {firstBekleyenJob && <Button size="sm" disabled={actionBusy || !!planliKapaliText}
+                            onClick={() => handleBaslat(firstBekleyenJob)}>Başlat</Button>}
+                          <Button size="sm" variant="outline" onClick={() => handleKalipDegisimBaslat(makineId, firstBekleyenJob?.id)}>
+                            <RefreshCcw aria-hidden className="size-4" />Kalıp değiştir
                           </Button>
-                        ) : (
-                          <>
-                            {firstBekleyenJob && (
-                              <Button
-                                className="min-h-20 px-6 rounded-3xl bg-primary text-base font-black hover:bg-primary/[var(--panel-appearance-color-opacity-883caeb7c)] shadow-xl hover:scale-[1.02] transition-transform flex-col gap-1 sm:h-24 sm:px-12 sm:text-2xl"
-                                disabled={!!planliKapaliText}
-                                onClick={() => handleBaslat(firstBekleyenJob)}
-                              >
-                                <span className="text-xs font-bold opacity-[var(--panel-appearance-opacity-973b372a5)] uppercase tracking-widest">SIRADAKİ İŞİ BAŞLAT</span>
-                                {getJobTitle(firstBekleyenJob)}
-                              </Button>
-                            )}
-                            <Button
-                              variant="outline"
-                              className="h-20 px-10 rounded-2xl border-[length:var(--panel-appearance-border-747614001)] border-amber-200 text-lg font-black text-[color:var(--panel-warning-ink)] hover:bg-accent hover:text-accent-foreground shadow-md transition-all"
-                              onClick={() => handleKalipDegisimBaslat(makineId, firstBekleyenJob?.id)}
-                            >
-                              <RefreshCcw className="mr-3 size-6" />
-                              KALIP DEĞİŞTİR
-                            </Button>
-                          </>
-                        )}
+                        </>}
                       </div>
                     </div>
                   )}
@@ -809,13 +770,24 @@ function MakineKuyruguTab() {
             <p className="text-sm text-muted-foreground">
               <strong className="font-mono">{dailyEntry?.emirNo}</strong> — {dailyEntry ? getJobTitle(dailyEntry) : ""}
             </p>
-            {dailyEntry && <PreviousTotalsCard job={dailyEntry} />}
+            {dailyEntry && <dl className="grid gap-2 rounded-lg border bg-muted/30 p-3 text-sm sm:grid-cols-3">
+              <div><dt className="text-muted-foreground">Sağlam üretim</dt><dd className="font-semibold">{formatQuantity((dailyEntry.oncekiUretimToplam ?? 0) - (dailyEntry.oncekiFireToplam ?? 0))}</dd></div>
+              <div><dt className="text-muted-foreground">Fire</dt><dd className="font-semibold">{formatQuantity(dailyEntry.oncekiFireToplam ?? 0)}</dd></div>
+              <div><dt className="text-muted-foreground">Toplam basılan</dt><dd className="font-semibold">{formatQuantity(dailyEntry.oncekiUretimToplam ?? 0)}</dd></div>
+            </dl>}
             <VardiyaSecici
               value={dailyVardiya}
-              onChange={setDailyVardiya}
-              options={getVardiyaOptions(dailyEntry)}
+              onChange={(value) => { setDailyVardiya(value); setDailyCalendarReason(""); }}
+              options={dailyOptions}
+              explicit
               acikVardiyaId={dailyEntry ? vardiyaByMakine.get(dailyEntry.makineId)?.acikVardiyaId : null}
             />
+            {selectedDailyShift?.planliCalisma === false && <div className="space-y-2 rounded-lg border border-amber-400/40 bg-amber-500/10 p-3">
+              <p className="text-sm font-medium">Bu makine için planlı çalışma yok</p>
+              <Label htmlFor="gunluk-takvim-disi-neden">Çalışma gerekçesi</Label>
+              <Textarea id="gunluk-takvim-disi-neden" maxLength={400} value={dailyCalendarReason}
+                onChange={(event) => setDailyCalendarReason(event.target.value)} />
+            </div>}
             <div className="rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-sm text-muted-foreground">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>Bu alana toplam iş miktarını değil, yalnız bu vardiyada üretilen ek miktarı girin.</span>
@@ -824,7 +796,7 @@ function MakineKuyruguTab() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>
-                  {dailyEntry?.montaj ? "Vardiyada Üretilen Takım" : "Vardiyada Üretilen Adet"}
+                  {dailyEntry?.montaj ? "Vardiyada toplam basılan (takım)" : "Vardiyada toplam basılan (adet)"}
                 </Label>
                 <Input
                   className="h-12 rounded-xl text-lg font-semibold"
@@ -837,7 +809,7 @@ function MakineKuyruguTab() {
                 />
               </div>
               <div className="space-y-1">
-                <Label>Vardiya Fire Miktarı</Label>
+                <Label>Vardiya fire miktarı</Label>
                 <Input
                   className="h-12 rounded-xl text-lg font-semibold"
                   type="number"
@@ -852,12 +824,19 @@ function MakineKuyruguTab() {
               <Label>{t("admin.erp.operator.notes")}</Label>
               <Textarea className="min-h-24 rounded-xl text-base" rows={3} value={dailyNotlar} onChange={(e) => setDailyNotlar(e.target.value)} />
             </div>
+            {selectedDailyShift && <p className="rounded-md border p-3 text-sm">
+              {(selectedDailyShift.vardiyaAdi || selectedDailyShift.vardiyaTipi)} · {formatShiftWindow(selectedDailyShift)}
+              <br />Toplam basılan {formatQuantity(Number(dailyUretilenMiktar || 0))} · Fire {formatQuantity(Number(dailyFireMiktar || 0))} · Sağlam üretim {formatQuantity(Math.max(0, Number(dailyUretilenMiktar || 0) - Number(dailyFireMiktar || 0)))}
+            </p>}
           </SheetBody>
           <SheetFooter actions="grid">
             <Button variant="outline" className="h-12 rounded-xl text-base font-semibold" onClick={() => setDailyEntry(null)}>
               {t("admin.common.cancel")}
             </Button>
-            <Button className="h-12 rounded-xl text-base font-bold" disabled={actionBusy} onClick={confirmDailyEntry}>Günlük Üretimi Kaydet</Button>
+            <Button className="h-12 rounded-xl text-base font-bold" disabled={actionBusy || !selectedDailyShift || Number(dailyUretilenMiktar) <= 0
+                || Number(dailyFireMiktar) < 0 || Number(dailyFireMiktar) > Number(dailyUretilenMiktar)
+                || (selectedDailyShift.planliCalisma === false && dailyCalendarReason.trim().length < 5)}
+              onClick={confirmDailyEntry}>Günlük Üretimi Kaydet</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>
@@ -952,78 +931,6 @@ function MakineKuyruguTab() {
       </Sheet>
 
       <ReceteDetayModal emirId={receteDetayTarget?.emirId ?? null} urunId={receteDetayTarget?.urunId ?? null} urunAd={receteDetayTarget?.urunAd} urunKod={receteDetayTarget?.urunKod} onOpenChange={(open) => !open && setReceteDetayTarget(null)} />
-    </>
-  );
-}
-
-function VardiyaPanel() {
-  const { data: vardiyaData, isLoading } = useGetAcikVardiyalarAdminQuery();
-
-  const makineler = vardiyaData ?? [];
-  const formatVardiyaTime = (value: string | Date | null): string | null => {
-    if (!value) return null;
-    if (value instanceof Date) {
-      return `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
-    }
-    const timePart = value.includes("T") ? value.split("T")[1] : value.split(" ")[1];
-    return timePart?.slice(0, 5) ?? null;
-  };
-
-  return (
-    <>
-      <div className="bg-card text-card-foreground rounded-3xl border border-slate-200 shadow-xl overflow-hidden mb-10">
-        <div className="bg-muted border-b px-8 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="size-3 rounded-full bg-emerald-500" />
-             <h3 className="text-lg font-black tracking-tight text-foreground uppercase italic">Vardiya Durumu</h3>
-          </div>
-          <p className="text-xs font-bold text-muted-foreground tracking-widest">Vardiyalar sistem tarafından yönetilir, üretim takibi iş kartlarından yapılır</p>
-        </div>
-        
-        <div className="p-4 md:p-8">
-          {isLoading ? (
-            <div className="space-y-4">
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-24 w-full rounded-2xl" />
-              ))}
-            </div>
-          ) : makineler.length === 0 ? (
-            <div className="py-12 text-center text-muted-foreground italic">Aktif makine bulunamadı.</div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {makineler.map((makine) => {
-                const isAcik = makine.acikVardiyaId !== null;
-                const baslangicStr = formatVardiyaTime(makine.baslangic);
-                const vardiyaTipiLabel = makine.vardiyaAdi || (makine.vardiyaTipi === "gece" ? "Gece" : "Gündüz");
-
-                return (
-                  <div key={makine.makineId} className={`p-6 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] transition-all flex flex-col justify-between min-h-[var(--panel-appearance-min-h-74016a5f8)] ${isAcik ? 'border-emerald-200 bg-emerald-50/[var(--panel-appearance-color-opacity-aa57740de)]' : 'border-slate-100 bg-card text-card-foreground'}`}>
-                    <div>
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="text-base font-bold text-foreground">{machineLabel(makine.makineKod, makine.makineAd)}</h3>
-                        {isAcik && <Badge className="bg-emerald-600 font-bold">{vardiyaTipiLabel} · {baslangicStr}</Badge>}
-                      </div>
-                      <p className="text-sm text-muted-foreground">
-                        {isAcik
-                          ? "Vardiya aktif. Üretim kaydını aşağıdaki iş kartlarından yönetin."
-                          : "Uygun vardiya saatinde ve çalışma takvimi açıksa sistem otomatik açar."}
-                      </p>
-                    </div>
-
-                    <div className={`flex-1 h-14 rounded-2xl border px-4 text-sm font-medium flex items-center justify-center text-center ${
-                      isAcik
-                        ? "border-emerald-200 bg-card text-[color:var(--panel-success-ink)]"
-                        : "border-dashed border-slate-300 bg-muted text-muted-foreground"
-                    }`}>
-                      {isAcik ? "Otomatik vardiya aktif" : "Otomatik vardiya bekleniyor"}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
     </>
   );
 }

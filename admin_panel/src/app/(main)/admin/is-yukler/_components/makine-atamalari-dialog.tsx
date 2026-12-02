@@ -90,7 +90,7 @@ export default function MakineAtamalariDialog({
         order: job.emirNo, product: job.mamulAd, code: job.urunKod, unassigned: false, locked: job.durum !== 'bekliyor',
         status: job.durum === 'calisiyor' ? 'Çalışıyor' : job.durum === 'duraklatildi' ? 'Duraklatıldı' : 'Bekliyor',
         assembly: job.montaj, planned: job.planlananMiktar, produced: job.uretilenMiktar,
-        unit: job.birim ?? 'adet', start: job.tahminiBaslangic, end: job.tahminiBitis,
+        unit: job.operasyonBirim ?? job.birim ?? 'adet', start: job.durum === 'bekliyor' ? job.tahminiBaslangic : job.gercekBaslangic, end: job.tahminiBitis,
       })),
   ], [initialJobs, scheduleQuery.currentData, unassignedQuery.currentData]);
   const groups = useMemo(() => projectQueues(cards, draft.moves), [cards, draft.moves]);
@@ -160,6 +160,14 @@ export default function MakineAtamalariDialog({
       ? input : { reason: '', confirmed: false, revision: stop.revision, produced: stop.produced, scrap: stop.scrap };
   }
 
+  function reset() {
+    setDraft(emptyDraft);
+    setConfirmations({});
+    setReview(undefined);
+    setDragging(null);
+    setDropSlot('');
+  }
+
   async function apply() {
     if (applyLock.current || !preview || preview.stops.some((stop) => stop.running || !inputFor(stop).confirmed || !inputFor(stop).reason.trim())) return;
     applyLock.current = true;
@@ -169,10 +177,9 @@ export default function MakineAtamalariDialog({
     }));
     try {
       await applyDraft({ draft, version: preview.version, confirmations: payload }).unwrap();
-      setDraft(emptyDraft);
-      setConfirmations({});
-      setReview(undefined);
+      reset();
       toast.success('Makine atamaları kaydedildi.');
+      onOpenChange(false);
     } catch (error) {
       toast.error(getApiErrorMessage(error) ?? 'Değişiklikler kaydedilemedi.');
       await refreshPlan();
@@ -210,7 +217,7 @@ export default function MakineAtamalariDialog({
       </div>;
     }
     return <section key={key} aria-label={columnName} className="w-full min-w-0 shrink-0 rounded-lg border bg-muted/25 p-3 sm:w-[min(22rem,84vw)]">
-      <h3 className="mb-3 flex items-start justify-between gap-2 font-semibold">{columnName}<span className="shrink-0 text-sm text-muted-foreground">{rows.length} iş</span></h3>
+      <h3 className="sticky top-0 z-10 mb-3 flex items-start justify-between gap-2 rounded-md bg-muted px-2 py-1.5 font-semibold">{columnName}<span className="shrink-0 text-sm text-muted-foreground">{rows.length} iş</span></h3>
       <div className="space-y-2" onDragOver={(event) => { if (dragging && !saving && (!dragging.locked || (machineId && machineId !== dragging.machine))) event.preventDefault(); }}
         onDrop={(event) => drop(event, machineId, rows.length, rows)}>
         {rows.map((card, index) => {
@@ -233,7 +240,9 @@ export default function MakineAtamalariDialog({
               <p className="break-words text-xs text-muted-foreground">{[card.order, card.product, card.code].filter(Boolean).join(' · ')}</p>
               <p className="flex items-center gap-1 text-sm">
                 {card.locked && <LockKeyhole aria-label="Kilitli iş" className="size-4" />}
-                {card.status}{movement && <span className="font-medium text-primary">· Taslak</span>}
+                {movement
+                  ? <span className="font-medium text-primary">{movement.target ? 'Taslak atama' : 'Taslak çıkarma'}</span>
+                  : card.status}
               </p>
               <dl className="grid grid-cols-3 gap-1 text-sm">
                 {[['Hedef', card.planned], ['Üretilen', card.produced], ['Kalan', Math.max(0, card.planned - card.produced)]].map(([label, amount]) => (
@@ -243,8 +252,9 @@ export default function MakineAtamalariDialog({
               </dl>
               {machineId && <p className={`text-xs ${time ? 'font-medium text-primary' : 'text-muted-foreground'}`}>
                 {movement && calculating ? 'Planlanan tarihler hesaplanıyor…' : <>
-                  Başlangıç {formatDate(time ? time.start : card.start)}<br />
-                  Bitiş {formatDate(time ? time.end : card.end)}
+                  {card.locked ? 'Gerçek başlangıç' : 'Planlanan başlangıç'} {formatDate(card.locked ? card.start : (time?.start ?? card.start))}<br />
+                  Planlanan bitiş {formatDate(time ? time.end : card.end)}
+                  {time && card.end && time.end !== card.end && <span className="block font-normal text-muted-foreground">Önceki bitiş {formatDate(card.end)}</span>}
                 </>}
               </p>}
               <Label className="flex items-center gap-2 text-sm">
@@ -289,6 +299,8 @@ export default function MakineAtamalariDialog({
     </section>;
   }
 
+  const changedIds = new Set([...draft.moves, ...draft.assembly].map((item) => item.id));
+  const affected = Object.keys(preview?.times ?? {}).filter((id) => !changedIds.has(id)).length;
   const ready = preview && preview.stops.every((stop) => !stop.running && inputFor(stop).confirmed && inputFor(stop).reason.trim());
   return <Dialog open={open} onOpenChange={(value) => { if (!value) close(); }}>
     <DialogContent className="flex h-[92dvh] w-[calc(100%-1rem)] max-w-none flex-col gap-3 p-3 sm:max-w-[min(96rem,calc(100%-2rem))] sm:p-5">
@@ -340,11 +352,12 @@ export default function MakineAtamalariDialog({
       {previewError && <p role="alert" className="text-sm text-destructive">{previewError}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
         <p role="status" className="text-sm text-muted-foreground">
-          {calculating ? 'Taslak hesaplanıyor…' : changed ? `${new Set([...draft.moves, ...draft.assembly].map((item) => item.id)).size} operasyon değişti` : 'Kaydedilecek değişiklik yok'}
+          {calculating ? 'Taslak hesaplanıyor…' : changed ? `${changedIds.size} operasyon değişti${affected ? ` · ${affected} diğer işin tarihi etkilendi` : ''}` : 'Kaydedilecek değişiklik yok'}
         </p>
         <div className="flex flex-wrap gap-2">
           {changed > 0 && <Button type="button" variant="ghost" disabled={saving || calculating} onClick={() => void refreshPlan()}>Güncel işleri yükle</Button>}
-          <Button type="button" variant="outline" disabled={saving} onClick={close}>Vazgeç</Button>
+          <Button type="button" variant="outline" disabled={saving || !changed} onClick={reset}>Değişiklikleri sıfırla</Button>
+          <Button type="button" variant="ghost" disabled={saving} onClick={close}>Kapat</Button>
           <Button type="button" disabled={!ready || saving} onClick={() => void apply()}>{saving ? 'Uygulanıyor…' : 'Değişiklikleri uygula'}</Button>
         </div>
       </div>

@@ -28,6 +28,8 @@ export type IsYukuDto = {
   montaj: boolean;
   terminTarihi: string | null;
   planlananBaslangic: string | null;
+  gercekBaslangic?: string | null;
+  operasyonBirim?: string | null;
   planlananBitis: string | null;
   durum: string;
   isMultiOp: boolean;

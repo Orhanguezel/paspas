@@ -98,7 +98,7 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
   });
   app.get('/promats-mcp/gecmis', protectedRoute, async (req, reply) => {
     reply.header('Cache-Control', 'private, no-store');
-    const query = z.object({ hepsi: z.enum(['0', '1']).optional(), kullaniciId: z.string().uuid().optional() }).parse(req.query);
+    const query = z.object({ hepsi: z.enum(['0', '1']).optional(), kullaniciId: z.string().regex(/^[A-Za-z0-9_-]{1,36}$/).optional() }).parse(req.query);
     const all = query.hepsi === '1';
     return { items: await mcpIslemGecmisi(all && query.kullaniciId ? query.kullaniciId : userId(req), all && !query.kullaniciId) };
   });

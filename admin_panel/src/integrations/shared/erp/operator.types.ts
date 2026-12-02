@@ -64,7 +64,9 @@ export interface AcikVardiyaDto {
   acikVardiyaId: string | null;
   vardiyaTipi: string | null;
   baslangic: string | null;
-  sonVardiyalar: Array<{ id: string; vardiyaTipi: string; vardiyaAdi?:string|null; baslangic: string; bitis: string | null }>;
+
+  sonVardiyalar: Array<{ id: string; vardiyaTipi: string; vardiyaAdi?: string | null; baslangic: string; bitis: string | null; planlananBitis?: string | null }>;
+  gunlukVardiyalar?: Array<AcikVardiyaDto['sonVardiyalar'][number] & { planliCalisma?: boolean }>;
 }
 
 export interface QueueActionContext {
@@ -124,12 +126,13 @@ export interface VardiyaSonuPayload {
 export interface GunlukUretimPayload extends QueueActionContext {
   makineKuyrukId: string;
   makineId: string;
-  vardiyaKayitId?: string;
+  vardiyaKayitId: string;
   vardiyaTipi?: 'gunduz' | 'gece';
   uretilenMiktar: number;
   fireMiktar?: number;
   birimTipi?: 'adet' | 'takim';
   notlar?: string;
+  takvimDisiGerekce?: string;
 }
 
 export interface KalipDegisimBaslatPayload {

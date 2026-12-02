@@ -1,3 +1,4 @@
+import { calendarEngine, loadCalendarClosures, loadCalendars } from '@/modules/_shared/makine-takvim';
 import {machineModelShifts,nextModelTransition} from '@/modules/_shared/model-shifts';
 import { syncRecordedAssembly } from '@/modules/uretim_emirleri/journal-assembly';
 import { adminAuditLogs } from '@/modules/admin_audit/schema';
@@ -23,7 +24,7 @@ import { tryMontajForUretimEmri, tryPendingMontajlarAfterStokArtis } from '@/mod
 import { iptalRezervasyon } from '@/modules/uretim_emirleri/hammadde_service';
 import { repoCreate as malKabulRepoCreate } from '@/modules/mal_kabul/repository';
 import { createAdminNotification } from '@/modules/notifications/controller';
-import { isMakineWorkingDay, isMakineWorkingAt, recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
+import { isMakineWorkingDay, isMakineWorkingAt, loadWeekendPlans, recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
 import { hammaddeRezervasyonlari } from '@/modules/urunler/schema';
 import { vardiyalar } from '@/modules/tanimlar/schema';
 import {
@@ -61,6 +62,7 @@ import type {
   VardiyaBasiBody,
   GunlukUretimBody,
   GunlukUretimPatchBody,
+  GunlukVardiyaDuzeltmeBody,
   VardiyaSonuBody,
   KalipDegisimBaslatBody,
   KalipDegisimBitirBody,
@@ -2437,6 +2439,21 @@ export async function repoVardiyaSonu(
   return vardiyaRowToDto(updated);
 }
 
+type ShiftTimes = { baslangic: Date; bitis: Date | null; planlananBitis?: Date | null };
+
+async function shiftSchedule(makineId: string, conn: import('@/modules/_shared/planlama').TxOrDb = db) {
+  const [calendars, weekends, closures] = await Promise.all([
+    loadCalendars(conn), loadWeekendPlans(conn), loadCalendarClosures(makineId, conn),
+  ]);
+  const engine = calendarEngine(makineId, calendars, weekends, closures);
+  const local = (value: Date) => new Date(+new Date(value) + (180 + new Date(value).getTimezoneOffset()) * 60000);
+  return (shift: ShiftTimes) => {
+    const start = local(shift.baslangic);
+    const end = local(shift.planlananBitis ?? shift.bitis ?? new Date(+new Date(shift.baslangic) + 12 * 3600000));
+    return [...engine.intervals(start), ...engine.intervals(end)].some((window) => window.start < end && window.end > start);
+  };
+}
+
 export async function repoGunlukUretimGir(
   body: Omit<InternalAction<GunlukUretimBody>, 'makineId' | 'makineKuyrukId'> & { makineId: string; makineKuyrukId?: string },
   operatorUserId: string | null,
@@ -2461,6 +2478,18 @@ export async function repoGunlukUretimGir(
     if (!activeJob) throw new Error('aktif_uretim_bulunamadi');
     if (body.makineKuyrukId && activeJob.id !== body.makineKuyrukId) throw new Error('is_degisti_yenileyin');
 
+    const targetShift = vardiyaKayitId ? await findShiftByIdForMachine(tx, vardiyaKayitId, body.makineId) : null;
+    if (vardiyaKayitId && !targetShift) throw new Error('vardiya_kaydi_bulunamadi');
+    let notlar = body.notlar ?? 'Vardiya sonu günlük üretim girişi';
+    if (targetShift) {
+      if (+new Date(targetShift.baslangic) > +now) throw new Error('vardiya_tarihi_gecersiz');
+      const working = await shiftSchedule(body.makineId, tx);
+      if (!working({ baslangic: targetShift.baslangic, bitis: targetShift.bitis, planlananBitis: targetShift.planlanan_bitis })) {
+        if (!body.takvimDisiGerekce) throw new Error('takvim_disi_gerekce_gerekli');
+        notlar += `\nTakvim dışı çalışma: ${body.takvimDisiGerekce}`;
+      }
+    }
+
     const duplicateSince = new Date(now.getTime() - 30_000);
     const duplicateConditions = [
       eq(operatorGunlukKayitlari.makine_id, body.makineId),
@@ -2468,6 +2497,7 @@ export async function repoGunlukUretimGir(
       eq(operatorGunlukKayitlari.fire_miktari, body.fireMiktar.toFixed(4)),
       gte(operatorGunlukKayitlari.created_at, duplicateSince),
     ];
+    if (vardiyaKayitId) duplicateConditions.push(eq(operatorGunlukKayitlari.vardiya_kayit_id, vardiyaKayitId));
     if (activeJob.emir_operasyon_id) {
       duplicateConditions.push(eq(operatorGunlukKayitlari.emir_operasyon_id, activeJob.emir_operasyon_id));
     } else {
@@ -2483,10 +2513,12 @@ export async function repoGunlukUretimGir(
     await tx.update(makineKuyrugu).set({ islem_surumu: bumpQueueRevision }).where(eq(makineKuyrugu.id, activeJob.id));
 
     let kayitTarihi = now;
-    if (vardiyaKayitId) {
-      const targetShift = await findShiftByIdForMachine(tx, vardiyaKayitId, body.makineId);
-      if (!targetShift) throw new Error('vardiya_kaydi_bulunamadi');
-      kayitTarihi = targetShift.bitis ? new Date(targetShift.bitis) : now;
+    if (targetShift) {
+      const end = targetShift.bitis ?? targetShift.planlanan_bitis;
+      // Use the last second of a past shift so a boundary entry stays in the selected shift.
+      if (end && +new Date(end) <= +now) {
+        kayitTarihi = new Date(Math.max(+new Date(targetShift.baslangic), +new Date(end) - 1000));
+      }
     } else if (openShift) {
       kayitTarihi = now;
     } else {
@@ -2510,7 +2542,7 @@ export async function repoGunlukUretimGir(
       uretilenMiktar: body.uretilenMiktar,
       fireMiktar: body.fireMiktar,
       birimTipi: body.birimTipi,
-      notlar: body.notlar ?? 'Vardiya sonu günlük üretim girişi',
+      notlar,
       gunlukDurum: 'yarim_kaldi',
       kayitTarihi,
       vardiyaKayitId,
@@ -2552,6 +2584,42 @@ export async function repoGunlukUretimGir(
   });
 
   return kayit;
+}
+
+export async function repoDuzeltGunlukVardiya(id: string, body: GunlukVardiyaDuzeltmeBody, actorId: string) {
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select().from(operatorGunlukKayitlari)
+      .where(eq(operatorGunlukKayitlari.id, id)).for('update');
+    if (!existing) return null;
+    if (existing.gunluk_durum === 'iptal_edildi' || !existing.makine_id || Number(existing.net_miktar) !== body.beklenenNetMiktar) {
+      throw new Error('gunluk_vardiya_kaydi_degisti');
+    }
+    const target = await findShiftByIdForMachine(tx, body.vardiyaKayitId, existing.makine_id);
+    const end = target?.bitis ?? target?.planlanan_bitis;
+    if (!target || !end || +new Date(end) > Date.now()) throw new Error('vardiya_kaydi_bulunamadi');
+    if (existing.vardiya_kayit_id === target.id) return rowToGunlukGirisDto(existing);
+    if (existing.vardiya_kayit_id !== body.beklenenVardiyaKayitId) throw new Error('gunluk_vardiya_kaydi_degisti');
+    const before = existing.vardiya_kayit_id
+      ? await findShiftByIdForMachine(tx, existing.vardiya_kayit_id, existing.makine_id) : null;
+    const start = +new Date(target.baslangic);
+    const at = +new Date(existing.kayit_tarihi);
+    const kayitTarihi = at >= start && at < +new Date(end)
+      ? existing.kayit_tarihi : new Date(Math.max(start, +new Date(end) - 1000));
+    await tx.update(operatorGunlukKayitlari).set({ vardiya_kayit_id: target.id, kayit_tarihi: kayitTarihi })
+      .where(eq(operatorGunlukKayitlari.id, id));
+    await tx.insert(adminAuditLogs).values({
+      id: randomUUID(), actor_user_id: actorId, action: 'operator.gunluk_vardiya_duzelt',
+      resource: 'operator_gunluk_kayitlari', resource_id: id, method: 'SYSTEM',
+      path: `/api/admin/operator/gunluk-giris/${id}/vardiya`, status_code: 200,
+      payload: {
+        neden: body.neden,
+        before: { vardiyaKayitId: existing.vardiya_kayit_id, vardiyaAdi: before?.vardiya_adi ?? before?.vardiya_tipi, kayitTarihi: existing.kayit_tarihi },
+        after: { vardiyaKayitId: target.id, vardiyaAdi: target.vardiya_adi ?? target.vardiya_tipi, kayitTarihi },
+        miktarlar: { toplam: existing.ek_uretim_miktari, fire: existing.fire_miktari, net: existing.net_miktar },
+      },
+    });
+    return rowToGunlukGirisDto({ ...existing, vardiya_kayit_id: target.id, kayit_tarihi: kayitTarihi });
+  });
 }
 
 export async function repoUpdateGunlukUretimKaydi(
@@ -2636,7 +2704,12 @@ export type AcikVardiyaDto = {
   vardiyaTipi: string | null;
   vardiyaAdi?:string|null;
   baslangic: Date | null;
-  sonVardiyalar: Array<{ id: string; vardiyaTipi: string; baslangic: Date; bitis: Date | null }>;
+  sonVardiyalar: VardiyaSecenegi[];
+  gunlukVardiyalar: VardiyaSecenegi[];
+};
+
+type VardiyaSecenegi = ShiftTimes & {
+  id: string; vardiyaTipi: string; vardiyaAdi?: string | null; planliCalisma?: boolean;
 };
 
 export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
@@ -2717,22 +2790,23 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
       vardiyaAdi:vardiyaKayitlari.vardiya_adi,
       baslangic: vardiyaKayitlari.baslangic,
       bitis: vardiyaKayitlari.bitis,
+      planlananBitis: vardiyaKayitlari.planlanan_bitis,
     })
     .from(vardiyaKayitlari)
     .where(eq(vardiyaKayitlari.makine_id, machine.makineId))
     .orderBy(desc(vardiyaKayitlari.baslangic))
-    .limit(3)));
+    .limit(12)));
   const recentRows = recentPerMachine.flat();
-  const recentByMachine = new Map<string, Array<{ id: string; vardiyaTipi: string; vardiyaAdi?:string|null; baslangic: Date; bitis: Date | null }>>();
+  const recentByMachine = new Map<string, VardiyaSecenegi[]>();
   for (const row of recentRows) {
     const list = recentByMachine.get(row.makineId) ?? [];
-    if (list.length >= 3) continue;
     list.push({
       id: row.id,
       vardiyaTipi: row.vardiyaTipi,
       vardiyaAdi:row.vardiyaAdi,
       baslangic: row.baslangic,
       bitis: row.bitis ?? null,
+      planlananBitis: row.planlananBitis,
     });
     recentByMachine.set(row.makineId, list);
   }
@@ -2745,8 +2819,9 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
     .sort((a, b) => b.baslangic.getTime() - a.baslangic.getTime())[0] ?? null;
 
   return Promise.all(rows.map(async (r) => {
-    const model=await machineModelShifts(r.makineId,now);
-    const recent = [...(recentByMachine.get(r.makineId) ?? [])];
+    const [model, working] = await Promise.all([machineModelShifts(r.makineId, now), shiftSchedule(r.makineId)]);
+    const stored = recentByMachine.get(r.makineId) ?? [];
+    const recent = stored.slice(0, 3);
     // Acik vardiya listede yoksa ekle.
     if (r.acikVardiyaId && r.vardiyaTipi && r.baslangic && !recent.some((v) => v.id === r.acikVardiyaId)) {
       recent.unshift({
@@ -2770,12 +2845,15 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
           vardiyaTipi: optionWindow.vardiyaTipi,
           baslangic: optionWindow.baslangic,
           bitis: null,
+          planlananBitis: optionWindow.bitis,
       };
       const options = [active];
       const tanim = optionWindow;
       for (let daysAgo = 1; daysAgo <= 2; daysAgo += 1) {
         const date = new Date(tanim.baslangic);
         date.setDate(date.getDate() - daysAgo);
+        const end = new Date(tanim.bitis);
+        end.setDate(end.getDate() - daysAgo);
         const recorded = recent.find((v) => v.vardiyaTipi === tanim.vardiyaTipi
           && new Date(v.baslangic).getTime() === date.getTime());
         options.push(recorded ?? {
@@ -2783,11 +2861,15 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
           vardiyaTipi: tanim.vardiyaTipi,
           baslangic: date,
           bitis: null,
+          planlananBitis: end,
         });
       }
       recent.splice(0, recent.length, ...options);
     }
-    if(model.modelled){const options=model.windows.filter(w=>w.baslangic<=now).slice(0,3).map(w=>{const saved=recent.find(r=>r.vardiyaTipi===w.vardiyaTipi&&+new Date(r.baslangic)===+w.baslangic);return saved??{id:buildVirtualShiftId(w),vardiyaTipi:w.vardiyaTipi,vardiyaAdi:w.ad,baslangic:w.baslangic,bitis:w.bitis<=now?w.bitis:null};});const merged=[...options,...recent].filter((v,i,all)=>all.findIndex(x=>x.vardiyaTipi===v.vardiyaTipi&&+new Date(x.baslangic)===+new Date(v.baslangic))===i).sort((a,b)=>+new Date(b.baslangic)-+new Date(a.baslangic));recent.splice(0,recent.length,...merged);}
+    if(model.modelled){const options=model.windows.filter(w=>w.baslangic<=now).slice(0,3).map(w=>{const saved=recent.find(r=>r.vardiyaTipi===w.vardiyaTipi&&+new Date(r.baslangic)===+w.baslangic);return saved??{id:buildVirtualShiftId(w),vardiyaTipi:w.vardiyaTipi,vardiyaAdi:w.ad,baslangic:w.baslangic,bitis:w.bitis<=now?w.bitis:null,planlananBitis:w.bitis};});const merged=[...options,...recent].filter((v,i,all)=>all.findIndex(x=>x.vardiyaTipi===v.vardiyaTipi&&+new Date(x.baslangic)===+new Date(v.baslangic))===i).sort((a,b)=>+new Date(b.baslangic)-+new Date(a.baslangic));recent.splice(0,recent.length,...merged);}
+    const daily = [...new Map([...recent, ...stored].map((shift) => [shift.id, shift])).values()]
+      .map((shift) => ({ ...shift, planliCalisma: working(shift) }))
+      .sort((left, right) => +new Date(right.baslangic) - +new Date(left.baslangic));
     return {
       makineId: r.makineId,
       makineKod: r.makineKod,
@@ -2797,6 +2879,7 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
       vardiyaAdi:r.vardiyaAdi??null,
       baslangic: r.baslangic ?? null,
       sonVardiyalar: recent.slice(0, 3),
+      gunlukVardiyalar: daily,
     };
   }));
 }

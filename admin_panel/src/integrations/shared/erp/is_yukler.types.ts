@@ -36,6 +36,8 @@ export interface IsYukuDto {
   tahminAciklama?: string;
   sureAsildi?: boolean;
   planlananBaslangic: string | null;
+  gercekBaslangic?: string | null;
+  operasyonBirim?: string | null;
   planlananBitis: string | null;
   durum: string;
   isMultiOp: boolean;
@@ -112,6 +114,8 @@ export function normalizeIsYuku(raw: unknown): IsYukuDto {
     tahminiBitis: r.tahminiBitis != null ? toStr(r.tahminiBitis) : null,
     tahminAciklama: r.tahminAciklama != null ? toStr(r.tahminAciklama) : undefined,
     sureAsildi: r.sureAsildi === true,
+    gercekBaslangic: r.gercekBaslangic != null ? toStr(r.gercekBaslangic) : null,
+    operasyonBirim: r.operasyonBirim != null ? toStr(r.operasyonBirim) : null,
     planlananBaslangic: r.planlananBaslangic != null ? toStr(r.planlananBaslangic) : null,
     planlananBitis: r.planlananBitis != null ? toStr(r.planlananBitis) : null,
     durum: toStr(r.durum, "bekliyor"),

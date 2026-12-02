@@ -43,6 +43,8 @@ type QueueJoinRow = {
   montaj: number;
   terminTarihi: Date | string | null;
   planlananBaslangic: Date | string | null;
+  gercekBaslangic: Date | string | null;
+  operasyonBirim: string | null;
   planlananBitis: Date | string | null;
   durum: string;
   createdAt: Date | string;
@@ -94,6 +96,8 @@ function toDto(row: QueueJoinRow): IsYukuDto {
     montaj: row.montaj === 1,
     terminTarihi: toDateString(row.terminTarihi),
     planlananBaslangic: toDateTimeString(row.planlananBaslangic),
+    gercekBaslangic: toDateTimeString(row.gercekBaslangic),
+    operasyonBirim: row.operasyonBirim,
     planlananBitis: toDateTimeString(row.planlananBitis),
     durum: row.durum,
     isMultiOp: row.isMultiOp === 1 || row.isMultiOp === true,
@@ -128,6 +132,8 @@ function selectQueue(where?: SQL) {
       montaj: sql<number>`COALESCE(${uretimEmriOperasyonlari.montaj}, 0)`,
       terminTarihi: uretimEmirleri.termin_tarihi,
       planlananBaslangic: makineKuyrugu.planlanan_baslangic,
+      gercekBaslangic: makineKuyrugu.gercek_baslangic,
+      operasyonBirim: sql<string | null>`COALESCE((SELECT p.birim FROM urunler p WHERE p.id=${uretimEmriOperasyonlari.uretilen_urun_id}), ${urunler.birim})`,
       planlananBitis: makineKuyrugu.planlanan_bitis,
       durum: makineKuyrugu.durum,
       createdAt: makineKuyrugu.created_at,

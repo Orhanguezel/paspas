@@ -13,6 +13,7 @@ import {
   vardiyaBasi,
   vardiyaSonu,
   gunlukUretimGir,
+  duzeltGunlukVardiya,
   updateGunlukUretimKaydi,
   getAcikVardiyalar,
   sevkiyatOlustur,
@@ -43,6 +44,7 @@ export async function registerOperator(app: FastifyInstance) {
   app.post(`${BASE}/vardiya-sonu`, { preHandler: guard }, vardiyaSonu);
   app.post(`${BASE}/gunluk-giris`, { preHandler: guard }, gunlukUretimGir);
   app.patch(`${BASE}/gunluk-giris/:id`, { preHandler: guard }, updateGunlukUretimKaydi);
+  app.patch(`${BASE}/gunluk-giris/:id/vardiya`, { preHandler: guard }, duzeltGunlukVardiya);
 
   // Tab 2: Sevkiyat
   app.post(`${BASE}/sevkiyat`, { preHandler: makeAdminPermissionGuard('admin.sevkiyat') }, directPhysicalShipment);
