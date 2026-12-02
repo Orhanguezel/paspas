@@ -41,10 +41,10 @@ export function QueueEstimate(p: Props) {
     </details>
   );
 }
-export function ForecastEnd({ value, compact = false }: { value?: string | null; compact?: boolean }) {
+export function ForecastEnd({ value, compact = false, grouped = false }: { value?: string | null; compact?: boolean; grouped?: boolean }) {
   return (
     <div className={compact ? "flex flex-wrap items-baseline gap-x-2" : "space-y-1"}>
-      <p className="text-sm text-muted-foreground">Planlanan Bitiş</p>
+      <p className={grouped ? "text-sm text-muted-foreground md:sr-only" : "text-sm text-muted-foreground"}>Planlanan Bitiş</p>
       <p className="text-base font-semibold tabular-nums">{value ? fmt(value) : "Bitiş belirsiz"}</p>
     </div>
   );
@@ -52,8 +52,10 @@ export function ForecastEnd({ value, compact = false }: { value?: string | null;
 export function QuantitySummary({
   item,
   compact = false,
+  grouped = false,
 }: {
   compact?: boolean;
+  grouped?: boolean;
   item: {
     miktarHesabi?: MiktarHesabi;
     planlananMiktar: number;
@@ -69,15 +71,15 @@ export function QuantitySummary({
     produced = q?.uretilenTakim ?? item.uretilenMiktar,
     remaining = q?.kalanTakim ?? Math.max(0, target - produced);
   return (
-    <div className={compact ? "flex flex-wrap gap-x-3 gap-y-1 text-base" : "grid grid-cols-3 gap-4 text-base"}>
+    <div className={grouped ? "grid grid-cols-3 gap-x-3 text-base" : compact ? "flex flex-wrap gap-x-3 gap-y-1 text-base" : "grid grid-cols-3 gap-4 text-base"}>
       {[
-        ["Hedef", target],
+        [grouped ? "Hedef Üretim" : "Hedef", target],
         ["Üretilen", produced],
         ["Kalan", remaining],
       ].map(([label, value]) => (
         <div key={label}>
-          <p className="text-sm text-muted-foreground">{label}</p>
-          <p className={compact ? "whitespace-nowrap font-semibold tabular-nums" : "font-semibold tabular-nums"}>
+          <p className={grouped ? "text-sm text-muted-foreground md:sr-only" : "text-sm text-muted-foreground"}>{label}</p>
+          <p className={compact && !grouped ? "whitespace-nowrap font-semibold tabular-nums" : "font-semibold tabular-nums"}>
             {Number(value).toLocaleString("tr-TR")} {unit}
           </p>
         </div>

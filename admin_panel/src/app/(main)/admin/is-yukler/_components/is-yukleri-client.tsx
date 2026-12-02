@@ -50,6 +50,8 @@ function fmtDuration(totalDk: number) {
   return d ? `${s}s ${d}dk` : `${s}s`;
 }
 
+const workloadColumns = 'items-start gap-x-4 gap-y-2 px-2 md:min-w-[44rem] md:grid-cols-[minmax(14rem,2fr)_minmax(18rem,2fr)_minmax(10rem,1fr)]';
+
 function ListRow({ item }: { item: IsYukuDto }) {
   const isRunning = item.durum === 'calisiyor';
   const isDone = item.durum === 'tamamlandi';
@@ -65,8 +67,8 @@ function ListRow({ item }: { item: IsYukuDto }) {
       : 'bg-background';
 
   return (
-    <div className={`flex flex-wrap items-start gap-x-4 gap-y-2 border-b px-2 py-2 text-sm last:border-b-0 ${rowBorder}`}>
-      <div className="min-w-0 flex-[2_1_18rem]">
+    <div className={`${workloadColumns} grid border-b py-1.5 text-sm last:border-b-0 ${rowBorder}`}>
+      <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="font-mono text-muted-foreground">{item.sira}</span>
           <Link
@@ -85,11 +87,11 @@ function ListRow({ item }: { item: IsYukuDto }) {
         <p className="wrap-anywhere text-base font-semibold">{product}</p>
         {productInfo && <p className="wrap-anywhere text-muted-foreground">{productInfo}</p>}
       </div>
-      <div className="min-w-0 flex-[1_1_16rem]">
-        <QuantitySummary item={item} compact />
+      <div className="min-w-0">
+        <QuantitySummary item={item} compact grouped />
       </div>
-      <div className="min-w-0 flex-[1_1_12rem]">
-        <ForecastEnd value={item.tahminiBitis} compact />
+      <div className="min-w-0">
+        <ForecastEnd value={item.tahminiBitis} compact grouped />
         <details className="text-sm text-muted-foreground">
           <summary className="cursor-pointer">Kaydedilmiş plan ve ayrıntılar</summary>
           <p>Plan başlangıcı: {fmtDate(item.planlananBaslangic)}</p>
@@ -166,10 +168,19 @@ function MakineGrubuPanel({ group }: { group: MakineGrubu }) {
   return (
     <section className="rounded-lg border">
       <MakineGrubuBasligi group={group} />
-      <div>
+      <div className="overflow-x-auto" role="region" aria-label={`İş yükleri · ${group.makineAd}`} tabIndex={0}>
         {group.items.length === 0 ? (
           <div className="py-4 text-center text-xs text-muted-foreground">Kuyruk boş</div>
-        ) : group.items.map((item) => <ListRow key={item.kuyrukId} item={item} />)}
+        ) : <>
+          <div className={`${workloadColumns} hidden border-b bg-muted/50 py-1.5 text-sm font-medium md:grid`} aria-hidden="true">
+            <span>Operasyon</span>
+            <div className="grid grid-cols-3 gap-x-3">
+              <span>Hedef Üretim</span><span>Üretilen</span><span>Kalan</span>
+            </div>
+            <span>Planlanan Bitiş</span>
+          </div>
+          {group.items.map((item) => <ListRow key={item.kuyrukId} item={item} />)}
+        </>}
       </div>
     </section>
   );
