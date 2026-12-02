@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Bot, Copy, Plus, RefreshCcw } from 'lucide-react';
+import { Bot, CircleHelp, Copy, Plus, RefreshCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,8 +12,11 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { MatiMotionMark } from '@/app/(main)/admin/(admin)/yazilim-gorevleri/_components/mati-motion-mark';
 import { useCreatePromatsMcpJetonMutation, useListPromatsMcpHistoryQuery, useListPromatsMcpJetonlarQuery, useRevokePromatsMcpJetonMutation, type PromatsMcpCreate, type PromatsMcpJeton } from '@/integrations/endpoints/admin/promats_mcp.endpoints';
 
-const formatDate = (value: string | null) => value ? new Date(value).toLocaleString('tr-TR') : 'Henüz kullanılmadı';
-export default function PromatsMcpClient() {
+import { PromatsMcpConnection, formatDate, type McpNote } from './promats-mcp-connection';
+import { PromatsMcpNote } from './promats-mcp-note';
+export default function PromatsMcpClient({ embedded = false }: { embedded?: boolean }) {
+  const Heading = embedded ? 'h2' : 'h1';
+  const [note, setNote] = useState<McpNote | null>(null);
   const [all, setAll] = useState(false);
   const [includeRevoked, setIncludeRevoked] = useState(false);
   const [open, setOpen] = useState(false);
@@ -53,15 +56,34 @@ export default function PromatsMcpClient() {
   return <div className="min-w-0 max-w-full space-y-5 overflow-x-hidden pb-8">
     <div className="rounded-2xl border bg-card/[var(--panel-appearance-color-opacity-f35864389)] px-5 py-5 sm:px-7">
       <div className="flex flex-wrap items-start gap-4"><MatiMotionMark /><div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">Sistem &gt; Promats MCP</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight">Promats Bağlantıları</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Claude Code ve Codex CLI için kişisel MCP bağlantıları. Görev değişiklikleri önce önizlenir, açık onayla uygulanır.</p>
+        {!embedded && <p className="text-xs text-muted-foreground">Sistem &gt; Promats MCP</p>}
+        <Heading className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Promats Bağlantıları</Heading>
+        <p className="mt-1 text-sm text-muted-foreground">ChatGPT, Claude ve Codex bağlantılarınızın durumunu ve izinlerini kontrol edin.</p>
       </div></div>
       <div className="mt-5 flex flex-wrap gap-2"><Button onClick={() => setOpen(true)}><Plus className="mr-2 size-4" /> Yeni jeton</Button>
-        <Button variant="outline" onClick={() => { void list.refetch(); void history.refetch(); }} disabled={list.isFetching}><RefreshCcw className="mr-2 size-4" /> Yenile</Button></div>
+        <Button variant="outline" onClick={() => { void list.refetch(); void history.refetch(); }} disabled={list.isFetching}><RefreshCcw className="mr-2 size-4" /> Yenile</Button>
+        <Button asChild variant="outline"><a href="#mcp-baglanti-bilgileri"><CircleHelp className="size-4" />Nasıl bağlanır?</a></Button></div>
     </div>
 
-    <Card className="min-w-0 space-y-3 p-4">
+    <Card className="min-w-0 space-y-4 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-semibold">{all ? 'Tüm bağlantılar' : 'Bağlantılarım'}</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-lg border p-0.5">
+            <Button size="sm" aria-pressed={!all} variant={!all ? 'secondary' : 'ghost'} onClick={() => setAll(false)}>Benim</Button>
+            <Button size="sm" aria-pressed={all} variant={all ? 'secondary' : 'ghost'} onClick={() => setAll(true)}>Tüm kullanıcılar</Button>
+          </div>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={includeRevoked} onChange={(event) => setIncludeRevoked(event.target.checked)} />İptal edilenleri göster</label>
+        </div>
+      </div>
+      {list.isError ? <p role="alert" className="text-sm text-destructive">Bağlantı listesi alınamadı.</p>
+        : list.isFetching && !list.currentData ? <p className="text-sm text-muted-foreground">Bağlantılar yükleniyor…</p>
+        : !list.currentData?.items.length ? <p className="text-sm text-muted-foreground">Gösterilecek bağlantı yok. ChatGPT ve Claude için aşağıdaki bağlantı bilgilerini kullanabilir, CLI için yeni jeton oluşturabilirsiniz.</p>
+        : list.currentData.items.map((item) => <PromatsMcpConnection key={item.id} item={item} scopeOptions={scopeOptions}
+          showOwner={all} onRevoke={setRevokeTarget} onReport={setNote} />)}
+    </Card>
+
+    <Card id="mcp-baglanti-bilgileri" className="min-w-0 space-y-3 p-4">
       <div className="flex items-center gap-2"><Bot className="size-5" /><h2 className="font-semibold">Bağlantı bilgileri</h2></div>
       <p className="text-sm text-muted-foreground">Jetonunuzu oluşturunca Claude Code ve Codex CLI komutları gösterilir. Jeton daha sonra tekrar görüntülenemez.</p>
       <div className="flex min-w-0 flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">MCP sunucu adresi</span><code className="min-w-0 break-all rounded bg-muted px-2 py-1 text-xs">{list.data?.mcpUrl ?? 'Yükleniyor…'}</code>
@@ -75,26 +97,6 @@ export default function PromatsMcpClient() {
       {([['Sunucu adresi', list.data.oauth.url], ['OAuth Client ID', list.data.oauth.clientId]] as const).map(([label, value]) => <div key={label} className="flex min-w-0 flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">{label}</span><code className="min-w-0 break-all rounded bg-muted px-2 py-1 text-xs">{value}</code><Button size="sm" variant="outline" aria-label={`${label} kopyala`} onClick={() => void copy(value)}><Copy className="size-4" /></Button></div>)}
       <p className="text-xs text-muted-foreground">ChatGPT istemcisi dinamik kayıt kullanabilir. Claude için yukarıdaki Client ID alanını girin.</p>
     </Card>}
-
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="inline-flex rounded-lg border p-0.5"><Button size="sm" variant={!all ? 'secondary' : 'ghost'} onClick={() => setAll(false)}>Jetonlarım</Button><Button size="sm" variant={all ? 'secondary' : 'ghost'} onClick={() => setAll(true)}>Tüm jetonlar</Button></div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={includeRevoked} onChange={(event) => setIncludeRevoked(event.target.checked)} />İptal edilenleri göster</label>
-    </div>
-
-    <Card className="min-w-0 overflow-hidden">
-      {list.isLoading ? <p className="p-5 text-sm text-muted-foreground">Jetonlar yükleniyor…</p>
-        : list.isError ? <p role="alert" className="p-5 text-sm text-destructive">Jeton listesi alınamadı.</p>
-        : !list.data?.items.length ? <p className="p-5 text-sm text-muted-foreground">Gösterilecek jeton yok.</p>
-        : <div className="divide-y">{list.data.items.map((item) => <div key={item.id} className="flex min-w-0 flex-wrap items-start gap-3 p-4">
-          <div className="min-w-48 flex-1 space-y-1"><div className="flex flex-wrap items-center gap-2"><strong className="break-words text-sm">{item.ad}</strong>
-            <Badge variant={item.iptalAt || new Date(item.sonKullanma).getTime() <= Date.now() ? 'outline' : 'secondary'}>{item.iptalAt ? 'İptal' : new Date(item.sonKullanma).getTime() <= Date.now() ? 'Süresi doldu' : 'Aktif'}</Badge></div>
-            {all && <p className="text-xs text-muted-foreground">{item.kullanici.ad} · {item.kullanici.email}</p>}
-            <p className="font-mono text-xs text-muted-foreground">{item.onek}…</p>
-            <div className="flex flex-wrap gap-1">{item.kapsamlar.map((scope) => <Badge key={scope} variant="outline">{scopeOptions.find((option) => option.kod === scope)?.ad ?? scope}</Badge>)}</div>
-            <p className="text-xs text-muted-foreground">Oluşturma: {formatDate(item.createdAt)} · Bitiş: {formatDate(item.sonKullanma)} · Son kullanım: {formatDate(item.sonKullanimAt)} · {item.kullanimSayisi} kullanım</p>
-          </div>{!item.iptalAt && <Button size="sm" variant="outline" onClick={() => setRevokeTarget(item)}>İptal et</Button>}
-        </div>)}</div>}
-    </Card>
 
     <Card className="space-y-3 p-4"><h2 className="font-semibold">İşlem geçmişi</h2>
       {history.isLoading ? <p className="text-sm text-muted-foreground">Yükleniyor…</p>
@@ -115,6 +117,8 @@ export default function PromatsMcpClient() {
         <Button type="submit" disabled={creating.isLoading || scopeOptions.length === 0 || scopes.length === 0}>{creating.isLoading ? 'Oluşturuluyor…' : 'Jeton oluştur'}</Button>
       </form></SheetBody>}
     </SheetContent></Sheet>
+
+    {note && <PromatsMcpNote note={note} onClose={() => setNote(null)} />}
 
     <AlertDialog open={Boolean(revokeTarget)} onOpenChange={(value) => { if (!value) setRevokeTarget(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Jeton iptal edilsin mi?</AlertDialogTitle><AlertDialogDescription>{revokeTarget?.ad} bağlantısı anında kapanır.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Vazgeç</AlertDialogCancel><AlertDialogAction disabled={revoking.isLoading} onClick={() => void revokeToken()}>İptal et</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   </div>;

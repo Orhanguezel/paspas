@@ -322,7 +322,7 @@ export default function AdminSiteSettingsClient({ scope }: { scope: SettingsScop
       {tab === 'cloudinary' && <CloudinarySettingsTab locale={locale} />}
       {(tab === 'brand_media' || tab === 'analytics') && <WebSettingsLinks tab={tab} />}
       {tab === 'api' && <ApiSettingsTab locale={locale} />}
-      {tab === 'mcp' && <PromatsMcpClient />}
+      {tab === 'mcp' && <PromatsMcpClient embedded />}
       {tab === 'locales' && <LocalesSettingsTab />}
       {tab === 'branding' && <BrandingSettingsTab locale={locale} />}
     </>
@@ -438,10 +438,10 @@ export default function AdminSiteSettingsClient({ scope }: { scope: SettingsScop
             ))}
           </TabsList>
           <TabsContent value={tab} className="min-w-0 space-y-4">
-            <div className="space-y-1">
+            {tab !== 'mcp' && <div className="space-y-1">
               <h2 className="text-base font-semibold">{activeMenu.label}</h2>
               <p className="text-sm text-muted-foreground">{activeMenu.description}</p>
-            </div>
+            </div>}
             {content}
           </TabsContent>
         </Tabs>

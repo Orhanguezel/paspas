@@ -12,6 +12,18 @@ export type PromatsMcpListe = {
   oauth: { url: string; clientId: string } | null;
   kapsamSecenekleri: { kod: PromatsScope; ad: string; aciklama: string }[];
 };
+type PromatsMcpKatalog = { surum: string; aracSayisi: number };
+export type PromatsMcpTest = {
+  durum: 'etkin' | 'iptal' | 'suresi_doldu' | 'erp_erisimi_kapali' | 'oauth_kapali' | 'oauth_yeniden_baglan';
+  zaman: string;
+  hesapAktif: boolean;
+  yonetici: boolean;
+  kapsamlar: PromatsScope[];
+  oauth: { erisimGecerli: boolean; yenilenebilir: boolean } | null;
+  katalog: (PromatsMcpKatalog & { araclar: { ad: string; baslik: string }[] }) | null;
+  sonKatalog: (PromatsMcpKatalog & { zaman: string }) | null;
+  sonSohbetTesti: string | null;
+};
 export type PromatsMcpCreate = { jeton: string; item: PromatsMcpJeton; komut: string };
 export type PromatsMcpHistory = { items: { id: string; islem: string; createdAt: string; kullanildiAt: string | null; sonKullanma: string; userId: string }[] };
 export type PromatsOAuthRequest = { gecerli: boolean; istemci: string; kapsamSecenekleri: PromatsMcpListe['kapsamSecenekleri']; sureler: number[] };
@@ -19,6 +31,10 @@ export type PromatsOAuthRequest = { gecerli: boolean; istemci: string; kapsamSec
 export const promatsMcpApi = baseApi.injectEndpoints({ endpoints: (builder) => ({
   listPromatsMcpJetonlar: builder.query<PromatsMcpListe, { hepsi?: boolean; iptalDahil?: boolean }>({
     query: (params) => ({ url: '/admin/promats-mcp/jetonlar', params: { hepsi: params.hepsi ? '1' : '0', iptalDahil: params.iptalDahil ? '1' : '0' } }),
+  }),
+  testPromatsMcpJeton: builder.query<PromatsMcpTest, string>({
+    query: (id) => ({ url: `/admin/promats-mcp/jetonlar/${encodeURIComponent(id)}/test`, cache: 'no-store' }),
+    keepUnusedDataFor: 0,
   }),
   createPromatsMcpJeton: builder.mutation<PromatsMcpCreate, { ad: string; kapsamlar: PromatsScope[]; gun: number }>({
     query: (body) => ({ url: '/admin/promats-mcp/jetonlar', method: 'POST', body }),
@@ -39,4 +55,4 @@ export const promatsMcpApi = baseApi.injectEndpoints({ endpoints: (builder) => (
 
 export const { useListPromatsMcpJetonlarQuery, useCreatePromatsMcpJetonMutation,
   useRevokePromatsMcpJetonMutation, useListPromatsMcpHistoryQuery,
-  useGetPromatsOAuthRequestQuery, useDecidePromatsOAuthMutation } = promatsMcpApi;
+  useLazyTestPromatsMcpJetonQuery, useGetPromatsOAuthRequestQuery, useDecidePromatsOAuthMutation } = promatsMcpApi;

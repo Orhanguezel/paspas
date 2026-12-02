@@ -53,6 +53,44 @@ export async function jetonListele(userId: string, hepsi: boolean, iptalDahil: b
   const [rows] = await pool.query<JetonRow[]>(`${SELECT} WHERE ${where} ORDER BY j.created_at DESC LIMIT 500`, hepsi ? [] : [userId]);
   return rows.map(dto);
 }
+export async function baglantiTestVerisi(id: string) {
+  type TestRow = RowDataPacket & {
+    user_id: string; onek: string; kapsamlar: string | Kapsam[]; iptal_at: Date | null;
+    aktif: number; admin: number; gecerli: number; zaman: Date;
+    erisim_son: Date | null; yenileme_son: Date | null;
+    katalog_surumu: string | null; arac_sayisi: number | null; katalog_at: Date | null; test_at: Date | null;
+  };
+  const [[row]] = await pool.query<TestRow[]>(
+    `SELECT j.user_id, j.onek, j.kapsamlar, j.iptal_at, u.is_active AS aktif,
+       EXISTS(SELECT 1 FROM user_roles r WHERE r.user_id=u.id AND r.role='admin') AS admin,
+       j.son_kullanma > NOW(3) AS gecerli, NOW(3) AS zaman,
+       (SELECT MAX(o.son_gecerlilik) FROM promats_mcp_oauth o
+          WHERE o.jeton_id=j.id AND o.tur='erisim' AND o.kullanildi_at IS NULL) AS erisim_son,
+       (SELECT MAX(o.son_gecerlilik) FROM promats_mcp_oauth o
+          WHERE o.jeton_id=j.id AND o.tur='yenileme' AND o.kullanildi_at IS NULL) AS yenileme_son,
+       t.katalog_surumu, t.arac_sayisi, t.katalog_at, t.test_at
+     FROM promats_mcp_jeton j JOIN users u ON u.id=j.user_id
+     LEFT JOIN promats_mcp_baglanti_testi t ON t.jeton_id=j.id
+     WHERE j.id=?`, [id],
+  );
+  if (!row) return null;
+  const zaman = new Date(row.zaman).toISOString();
+  const erisimSon = iso(row.erisim_son);
+  const yenilemeSon = iso(row.yenileme_son);
+  const baglam: JetonBaglami = { jetonId: id, userId: row.user_id, onek: row.onek, kapsamlar: parseScopes(row.kapsamlar) };
+  return {
+    baglam, zaman, iptal: Boolean(row.iptal_at), gecerli: Boolean(row.gecerli),
+    hesapAktif: Boolean(row.aktif), yonetici: Boolean(row.admin),
+    oauth: row.onek === 'chatgpt' || row.onek === 'claude.ai' ? {
+      erisimGecerli: !!erisimSon && erisimSon > zaman,
+      yenilenebilir: !!yenilemeSon && yenilemeSon > zaman,
+    } : null,
+    sonKatalog: row.katalog_surumu && row.katalog_at && row.arac_sayisi !== null
+      ? { surum: row.katalog_surumu, aracSayisi: row.arac_sayisi, zaman: iso(row.katalog_at)! } : null,
+    sonSohbetTesti: iso(row.test_at),
+  };
+}
+
 export async function jetonOlustur(userId: string, ad: string, kapsamlar: Kapsam[], gun: number) {
   const jeton = `pmcp_${randomBytes(32).toString('base64url')}`;
   const id = randomUUID();

@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { requireAuth, requireAdmin } from '@/common/middleware/auth';
 import { pool } from '@/db/client';
 import type { RowDataPacket } from 'mysql2';
-import { KAPSAMLAR, AKTIF_KAPSAMLAR, SURELER, jetonIptal, jetonListele, jetonOlustur } from './jeton';
+import { KAPSAMLAR, AKTIF_KAPSAMLAR, SURELER, baglantiTestVerisi, jetonIptal, jetonListele, jetonOlustur } from './jeton';
+import { promatsMcpKatalog } from './mcp';
 import { oauthAyar, registerPromatsOAuthOnay } from './oauth';
 
 function userId(req: FastifyRequest): string {
@@ -29,6 +30,25 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
     return { items: await jetonListele(userId(req), query.hepsi === '1', query.iptalDahil === '1'),
       kapsamSecenekleri: KAPSAMLAR, mcpUrl: process.env.PROMATS_MCP_URL || 'https://panel.avrasyaotomotiv.net/api/mcp',
       oauth: oauthAyar() ? { url: oauthAyar()!.resource, clientId: oauthAyar()!.clientId } : null, yonetici: true };
+  });
+  app.get<{ Params: { id: string } }>('/promats-mcp/jetonlar/:id/test', protectedRoute, async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    if (!z.string().uuid().safeParse(req.params.id).success) return reply.code(400).send({ error: 'gecersiz_id' });
+    const data = await baglantiTestVerisi(req.params.id);
+    if (!data) return reply.code(404).send({ error: 'jeton_bulunamadi' });
+
+    const durum = data.iptal ? 'iptal'
+      : !data.gecerli ? 'suresi_doldu'
+      : !data.hesapAktif || !data.yonetici ? 'erp_erisimi_kapali'
+      : data.oauth && !oauthAyar() ? 'oauth_kapali'
+      : data.oauth && !data.oauth.erisimGecerli && !data.oauth.yenilenebilir ? 'oauth_yeniden_baglan'
+      : 'etkin';
+    return {
+      durum, zaman: data.zaman, hesapAktif: data.hesapAktif, yonetici: data.yonetici,
+      kapsamlar: data.baglam.kapsamlar, oauth: data.oauth,
+      katalog: durum === 'etkin' ? await promatsMcpKatalog(app, data.baglam) : null,
+      sonKatalog: data.sonKatalog, sonSohbetTesti: data.sonSohbetTesti,
+    };
   });
   app.post('/promats-mcp/jetonlar', protectedRoute, async (req, reply) => {
     samePanelOrigin(req);
