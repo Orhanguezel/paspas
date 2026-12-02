@@ -182,7 +182,7 @@ function filtreleriCoz(query: Record<string, unknown>): Filtreler {
 function filtreKosulu(f: Filtreler) {
   const kosullar: string[] = [];
   const params: Array<string | number> = [];
-  if (f.hsCode) { kosullar.push('r.hs_code=?'); params.push(f.hsCode); }
+  if (f.hsCode) { kosullar.push('r.hs_code LIKE ?'); params.push(`${f.hsCode}%`); }
   if (f.exporter) { kosullar.push("r.exporter_name LIKE ? ESCAPE '!'"); params.push(like(f.exporter)); }
   if (f.buyer) { kosullar.push("r.buyer_name LIKE ? ESCAPE '!'"); params.push(like(f.buyer)); }
   if (f.origin) { kosullar.push(f.origin === '__unknown__' ? `NULLIF(${TRADE_DEPARTURE},'') IS NULL` : `${TRADE_DEPARTURE}=?`); if (f.origin !== '__unknown__') params.push(f.origin); }

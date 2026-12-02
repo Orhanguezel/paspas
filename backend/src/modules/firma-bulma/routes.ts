@@ -26,7 +26,10 @@ async function profile() {
   const [mapped] = await pool.execute<Row[]>(`SELECT DISTINCT LEFT(g.gtip_kodu,6) AS code FROM promats_urun_gtip g JOIN urunler u ON u.id=g.urun_id WHERE u.kategori='urun' AND u.is_active=1`);
   const allowed = new Set(mapped.map((item) => String(item.code)));
   const company = await getErpCompanyProfile();
-  return { sektor: row?.sektor ? String(row.sektor) : 'Otomotiv paspas üretimi', hsKodlari: json<string[]>(row?.hs_kodlari_json, []).filter((code) => allowed.has(code.slice(0,6))), hedefUlkeler: json<string[]>(row?.hedef_ulkeler_json, []), aynaAdlari: json<string[]>(row?.ayna_adlari_json, company.legalName ? [company.legalName] : []) };
+  const savedNames = json<string[]>(row?.ayna_adlari_json, []);
+  const aynaSorguAdlari = [...new Set([company.legalName, company.companyName, ...savedNames]
+    .filter((name): name is string => Boolean(name?.trim())).map((name) => name.trim()))];
+  return { sektor: row?.sektor ? String(row.sektor) : 'Otomotiv paspas üretimi', hsKodlari: json<string[]>(row?.hs_kodlari_json, []).filter((code) => allowed.has(code.slice(0,6))), hedefUlkeler: json<string[]>(row?.hedef_ulkeler_json, []), aynaAdlari: savedNames, aynaSorguAdlari };
 }
 
 function candidate(row: Row) {
@@ -137,14 +140,14 @@ export async function registerFirmaBulma(app: FastifyInstance) {
   });
   app.get('/firma-bulma/ayna/iz', { preHandler: read }, async () => {
     const saved = await profile();
-    if (!saved.aynaAdlari.length) return { names: [], totals: null, spellings: [], buyers: [], timeline: [], products: [], shipments: [] };
-    return motor.firmaAynasi(saved.aynaAdlari);
+    if (!saved.aynaSorguAdlari.length) return { names: [], totals: null, spellings: [], buyers: [], timeline: [], products: [], shipments: [] };
+    return motor.firmaAynasi(saved.aynaSorguAdlari);
   });
   app.get('/firma-bulma/sektor-analizi', { preHandler: read }, async (req, reply) => {
     const parsed = z.object({ hsCode: hs, origin: z.string().trim().max(64).default('TURKEY') }).safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_sorgu' } });
     const saved = await profile();
-    return motor.sektorAnalizi(parsed.data.hsCode, parsed.data.origin, saved.aynaAdlari, { sektor: saved.sektor, hedefUlkeler: saved.hedefUlkeler });
+    return motor.sektorAnalizi(parsed.data.hsCode, parsed.data.origin, saved.aynaSorguAdlari, { sektor: saved.sektor, hedefUlkeler: saved.hedefUlkeler });
   });
   app.post('/firma-bulma/profil-tara', { preHandler: write }, async (req, reply) => {
     const parsed = scanSchema.safeParse(req.body ?? {});
@@ -154,15 +157,16 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     let markets: ReturnType<typeof marketCountries>;
     try { markets = marketCountries(saved.hedefUlkeler); }
     catch (error) { return reply.code(409).send({ error: { message: (error as Error).message } }); }
-    if (!markets.codes.length) return reply.code(409).send({ error: { message: 'Tarama için firma profiline en az bir hedef ülke kaydedin.' } });
     const targetCountries = new Set(markets.codes);
     const found = new Map<string, { name: string; country: string | null; hsCodes: Set<string>; shipments: number; suppliers: number; lastShipment: string | null; sources: Set<string> }>();
+    let codesWithRecords = 0;
     const perCode = Math.min(100, Math.max(20, Math.ceil(parsed.data.limit / saved.hsKodlari.length) * 2));
     for (const code of saved.hsKodlari) {
       const result = await motor.ithalatcilar({ hsCode: code, countries: markets.query.join(','), limit: perCode });
+      if (result.summary.records > 0) codesWithRecords += 1;
       for (const item of result.items) {
         const country = countryCode(item.country);
-        if (!country || !targetCountries.has(country)) continue;
+        if (targetCountries.size && (!country || !targetCountries.has(country))) continue;
         const key = identity(item.buyerName, item.country);
         const current = found.get(key) ?? { name: item.buyerName, country: item.country, hsCodes: new Set<string>(), shipments: 0, suppliers: 0, lastShipment: null, sources: new Set<string>() };
         current.hsCodes.add(code); current.shipments += item.shipments; current.suppliers = Math.max(current.suppliers, item.supplierCount);
@@ -177,7 +181,7 @@ export async function registerFirmaBulma(app: FastifyInstance) {
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE hs_kodlari_json=VALUES(hs_kodlari_json),sevkiyat_sayisi=VALUES(sevkiyat_sayisi),tedarikci_sayisi=VALUES(tedarikci_sayisi),son_sevkiyat=VALUES(son_sevkiyat),uygunluk_puani=VALUES(uygunluk_puani),uygunluk_nedenleri_json=VALUES(uygunluk_nedenleri_json),kaynak_json=VALUES(kaynak_json),updated_by=VALUES(updated_by)`,
         [randomUUID(), key, item.name, item.country, JSON.stringify([...item.hsCodes]), item.shipments, item.suppliers, item.lastShipment, fit.puan, JSON.stringify(fit.nedenler), JSON.stringify([...item.sources]), actor(req), actor(req)]);
     }
-    return { bulunan: results.length, profil: saved };
+    return { bulunan: results.length, kayitliKodSayisi: codesWithRecords, profil: saved };
   });
   app.get('/firma-bulma/potansiyeller', { preHandler: read }, async (req, reply) => {
     const parsed = z.object({ durum: z.enum(['tumu', 'aday', 'nitelikli', 'crm_aktarildi', 'elenmis']).default('tumu') }).safeParse(req.query);
@@ -190,7 +194,7 @@ export async function registerFirmaBulma(app: FastifyInstance) {
       FROM firma_bulma_adaylari a ${exact === 'tumu' ? "WHERE durum IN ('aday','nitelikli')" : 'WHERE durum=?'}
       ORDER BY updated_at DESC, sevkiyat_sayisi DESC LIMIT 2000`, exact === 'tumu' ? [] : [exact]);
     const currentMarkets = exact !== 'crm_aktarildi' && exact !== 'elenmis';
-    return { items: rows.filter((row) => !currentMarkets || (codes.size > 0 && codes.has(countryCode(row.ulke)))).slice(0, 500).map(candidate) };
+    return { items: rows.filter((row) => !currentMarkets || !codes.size || codes.has(countryCode(row.ulke))).slice(0, 500).map(candidate) };
   });
   app.patch('/firma-bulma/potansiyeller/:id/durum', { preHandler: write }, async (req, reply) => {
     const parsed = z.object({ durum: z.enum(['aday', 'nitelikli', 'elenmis']) }).safeParse(req.body);
