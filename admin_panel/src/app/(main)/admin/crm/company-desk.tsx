@@ -14,7 +14,7 @@ import CrmGtipMatches from './crm-gtip-matches';
 import CompanySuppliers from './company-suppliers';
 import CompanyContacts, { CompanyWhatsapp } from './company-contacts';
 import { formatCrmDate } from './takip/task-outcome';
-import { contactChannels, useCrmDealsQuery, useCrmOpenTasksQuery, type CrmActivity } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
+import { contactChannels, useCrmCompanyCommunicationsQuery, useCrmDealsQuery, useCrmOpenTasksQuery, type CrmActivity } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 
 import CompanyResearch from './company-research';
 import CompanyQuickActions from './company-quick-actions';
@@ -37,7 +37,8 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   const followup = !section || section === 'followup';
   const deals = useCrmDealsQuery({ musteriId: id, limit: 500 }, { skip: !followup });
   const tasks = useCrmOpenTasksQuery({ id, refType: 'musteri' }, { skip: !followup });
-  const [dialog, setDialog] = useState<'task' | 'interaction' | 'deal' | null>(null);
+  const communications = useCrmCompanyCommunicationsQuery(id, { skip: !followup });
+  const [dialog, setDialog] = useState<'task' | 'interaction' | 'note' | 'deal' | null>(null);
   const [editingNote, setEditingNote] = useState(false);
   const [editingGroup, setEditingGroup] = useState<string | null>(null);
   const [finding, setFinding] = useState('');
@@ -90,14 +91,10 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
         </div>}
       </CardContent></Card>}
     </div>
-    {followup && <div className="space-y-4">
+    {followup && <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="min-w-0 space-y-4">
       <section className="space-y-3 rounded-xl border bg-card p-4">
-        <div className="flex flex-wrap justify-between gap-2"><h2 className="text-lg font-semibold">Nerede kaldık?</h2>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={() => setDialog('interaction')}>Görüşme kaydet</Button>
-            <Button size="sm" onClick={() => setDialog('task')}>Görev planla</Button>
-          </div>
-        </div>
+        <h2 className="text-lg font-semibold">Nerede kaldık?</h2>
         {editingNote ? <form className="space-y-2" onSubmit={(event) => {
           event.preventDefault();
           const note = String(new FormData(event.currentTarget).get('companyNote') ?? '').trim();
@@ -122,15 +119,6 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
           {lastConversation.result && <p className="whitespace-pre-wrap">{lastConversation.result}</p>}
         </div>}
       </section>
-      <section className="rounded-xl border bg-card p-4">
-        <h2 className="mb-2 font-semibold">Açık görevler ve takip</h2>
-        {tasks.currentData ? <CrmOpenTaskList tasks={tasks.currentData} /> :
-          <p role={tasks.isError ? 'alert' : 'status'} className="text-sm">{tasks.isError ? 'Görevler yüklenemedi.' : 'Görevler yükleniyor…'}</p>}
-      </section>
-      <section className="rounded-xl border bg-card p-4">
-        <h2 className="mb-2 font-semibold">Görüşme ve işlem geçmişi</h2>
-        <CrmActivityHistory items={history.map((item) => ({ ...item, task_resolution: item.task_resolution as CrmActivity['task_resolution'] }))} />
-      </section>
       <section className="space-y-2 rounded-xl border bg-card p-4">
         <div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">Satış fırsatları</h2>
           <Button size="sm" variant="outline" onClick={() => setDialog('deal')}>Satış fırsatı ekle</Button></div>
@@ -142,7 +130,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
       </section>
       <section className="space-y-3">
         <h2 className="font-semibold">Ürün grupları</h2>
-        <div className="grid gap-3 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
       {groups.map(group => {
         const product = data.products.find(p => p.product_group === group.id);
         const editing = editingGroup === group.id;
@@ -167,10 +155,33 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
       })}
         </div>
       </section>
+      </div>
+      <div className="min-w-0 space-y-4" aria-label="İletişim ve takip">
+        <section className="space-y-3 rounded-xl border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">İletişim ve takip</h2>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={() => setDialog('interaction')}>Görüşme kaydet</Button>
+              <Button size="sm" variant="outline" onClick={() => setDialog('note')}>İç not ekle</Button>
+              <Button size="sm" onClick={() => setDialog('task')}>Görev planla</Button>
+            </div>
+          </div>
+          <h3 className="font-semibold">Açık görevler ve takip</h3>
+          {tasks.currentData ? <CrmOpenTaskList tasks={tasks.currentData} /> :
+            <p role={tasks.isError ? 'alert' : 'status'} className="text-sm">{tasks.isError ? 'Görevler yüklenemedi.' : 'Görevler yükleniyor…'}</p>}
+        </section>
+        <section className="rounded-xl border bg-card p-4">
+          <h3 className="mb-2 font-semibold">İletişim geçmişi</h3>
+          {communications.isError && <p role="alert" className="text-sm">Yazışma kayıtları yüklenemedi. <Button type="button" size="sm" variant="link" onClick={() => void communications.refetch()}>Yeniden dene</Button></p>}
+          {communications.isLoading && <p role="status" className="text-sm">Yazışma kayıtları yükleniyor…</p>}
+          <CrmActivityHistory items={history.map((item) => ({ ...item, task_resolution: item.task_resolution as CrmActivity['task_resolution'] }))}
+            communications={communications.currentData} />
+        </section>
+      </div>
     </div>}
-    {(dialog === 'task' || dialog === 'interaction') && <CrmActivityForm target={{ id, refType: 'musteri' }} companyName={data.company.ad}
+    {(dialog === 'task' || dialog === 'interaction' || dialog === 'note') && <CrmActivityForm target={{ id, refType: 'musteri' }} companyName={data.company.ad}
       contacts={data.contacts} opportunities={deals.currentData?.items.filter((deal) => ['open', 'on_hold'].includes(deal.status))}
-      mode={dialog} onClose={() => setDialog(null)} />}
+      mode={dialog === 'task' ? 'task' : 'interaction'} initialKind={dialog === 'interaction' ? 'contact' : 'note'} onClose={() => setDialog(null)} />}
     {dialog === 'deal' && <CompanyQuickActions id={id} name={data.company.ad} action="deal" onClose={() => setDialog(null)} />}
   </div>;
 }

@@ -56,6 +56,16 @@ export type CrmTaskOutcomeInput = {
 export type CrmLossReason = { id: string; name: string };
 
 const root = '/admin/crm';
+export type CrmCommunication = {
+  id: string;
+  channel: 'email' | 'whatsapp' | 'phone' | 'manual';
+  direction: 'incoming' | 'outgoing';
+  subject: string | null;
+  body: string | null;
+  recipient: string | null;
+  status: 'logged' | 'sent' | 'failed';
+  occurred_at: string;
+};
 export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTasks', 'CrmCompanyDesk'] }).injectEndpoints({
   endpoints: (b) => ({
     crmPipelines: b.query<CrmPipeline[], void>({ query: () => `${root}/pipelines`, providesTags: [{ type: 'Firsatlar', id: 'PIPELINES' }] }),
@@ -141,6 +151,10 @@ export const crmFirsatlarApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTask
       query: (id) => ({ url: `${root}/aktiviteler`, params: { refType: 'firsat', refId: id } }),
       providesTags: (_r, _e, id) => [{ type: 'FirsatAktiviteler', id }],
     }),
+    crmCompanyCommunications: b.query<CrmCommunication[], string>({
+      query: (customerId) => ({ url: `${root}/iletisimler`, params: { customerId } }),
+      providesTags: ['FirsatAktiviteler'],
+    }),
     crmOpenTasks: b.query<CrmTask[], { id: string; refType: 'musteri' | 'firsat' }>({
       query: ({ id, refType }) => ({ url: `${root}/aktiviteler`, params: {
         ...(refType === 'musteri' ? { companyId: id } : { refType, refId: id }),
@@ -168,5 +182,5 @@ export const {
   useCrmCanManageStagesQuery, useCrmAddStageMutation, useCrmRenameStageMutation,
   useCrmPipelinesQuery, useCrmDealsQuery, useCrmDealQuery, useCrmCreateDealMutation,
   useCrmUpdateDealMutation, useCrmMoveDealMutation, useCrmLossReasonsQuery,
-  useCrmDealActivitiesQuery, useCrmOpenTasksQuery, useCrmAddActivityMutation, useCrmCustomersForDealsQuery,
+  useCrmDealActivitiesQuery, useCrmCompanyCommunicationsQuery, useCrmOpenTasksQuery, useCrmAddActivityMutation, useCrmCustomersForDealsQuery,
 } = crmFirsatlarApi;

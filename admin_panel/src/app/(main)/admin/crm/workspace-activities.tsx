@@ -8,19 +8,20 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { getApiErrorMessage } from '@/integrations/api-error';
 import {
-  contactChannels, useCrmAddActivityMutation, type ContactChannel, type CrmActivity, type CrmDeal, type CrmTask,
+  contactChannels, useCrmAddActivityMutation, type ContactChannel, type CrmActivity, type CrmCommunication, type CrmDeal, type CrmTask,
 } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 import TaskDetailSheet from './takip/task-detail-sheet';
-import { formatCrmDate, taskDatePayload, type TaskIntent } from './takip/task-outcome';
+import { formatCrmDate, parseCrmDate, taskDatePayload, type TaskIntent } from './takip/task-outcome';
 
 type Context = { id: string; refType: 'musteri' | 'firsat' };
 type Person = { id: string; name: string };
 const fieldClass = 'mt-1 block min-h-10 w-full rounded-md border bg-background px-2 text-sm';
 
-export function CrmActivityForm({ target, contacts, opportunities, companyName, mode, onClose }: {
+export function CrmActivityForm({ target, contacts, opportunities, companyName, mode, initialKind = 'note', onClose }: {
   target: Context; contacts: Person[]; opportunities?: CrmDeal[]; companyName?: string; mode: 'task' | 'interaction'; onClose: () => void;
+  initialKind?: 'note' | 'contact';
 }) {
-  const [kind, setKind] = useState<'note' | 'contact' | 'attempt'>('note');
+  const [kind, setKind] = useState<'note' | 'contact' | 'attempt'>(initialKind);
   const [channel, setChannel] = useState<ContactChannel | ''>('');
   const [save, { isLoading }] = useCrmAddActivityMutation();
   const request = useRef<string | null>(null);
@@ -131,18 +132,33 @@ export function CrmOpenTaskList({ tasks }: { tasks: CrmTask[] }) {
   </>;
 }
 
-export function CrmActivityHistory({ items }: { items: CrmActivity[] }) {
-  return items.length ? <ul className="divide-y">
-    {items.map((item) => <li key={item.id} className="space-y-1 py-3">
-      <p className="break-words font-medium">{item.subject}</p>
-      <p className="text-sm text-muted-foreground">{[
+const communicationChannels = { email: 'E-posta', whatsapp: 'WhatsApp', phone: 'Telefon', manual: 'Manuel iletişim' };
+
+export function CrmActivityHistory({ items, communications = [] }: { items: CrmActivity[]; communications?: CrmCommunication[] }) {
+  const entries = [
+    ...items.map((item) => ({
+      id: item.id, subject: item.subject, body: item.body, result: item.result,
+      date: item.occurred_at || item.created_at,
+      details: [
         item.type === 'note' ? 'İç not' : item.type === 'task' ? (item.task_resolution === 'cancelled' ? 'İptal edilen görev' : 'Görev sonucu')
           : item.interaction_kind === 'attempt' ? 'Temas denemesi' : item.interaction_kind === 'contact' ? 'Görüşme' : 'Temas',
         item.channel ? contactChannels[item.channel] : null, item.contact_name,
-        formatCrmDate(item.occurred_at || item.created_at),
-      ].filter(Boolean).join(' · ')}</p>
+      ],
+    })),
+    ...communications.map((item) => ({
+      id: item.id, subject: item.subject || communicationChannels[item.channel], body: item.body, result: null,
+      date: item.occurred_at,
+      details: [communicationChannels[item.channel], item.direction === 'incoming' ? 'Gelen' : 'Giden',
+        item.status === 'sent' ? 'Gönderildi' : item.status === 'failed' ? 'Gönderilemedi' : 'Kayıtlı', item.recipient],
+    })),
+  ].sort((a, b) => parseCrmDate(b.date).getTime() - parseCrmDate(a.date).getTime());
+
+  return entries.length ? <ul className="divide-y">
+    {entries.map((item) => <li key={item.id} className="space-y-1 py-3">
+      <p className="break-words font-medium">{item.subject}</p>
+      <p className="break-words text-sm text-muted-foreground">{[...item.details, formatCrmDate(item.date)].filter(Boolean).join(' · ')}</p>
       {item.result && <p className="whitespace-pre-wrap break-words text-sm">{item.result}</p>}
       {item.body && <details className="text-sm"><summary className="cursor-pointer">Açıklamayı aç</summary><p className="mt-1 whitespace-pre-wrap break-words">{item.body}</p></details>}
     </li>)}
-  </ul> : <p className="text-sm text-muted-foreground">Henüz görüşme veya not yok.</p>;
+  </ul> : <p className="text-sm text-muted-foreground">Henüz iletişim, görüşme veya not yok.</p>;
 }
