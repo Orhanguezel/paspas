@@ -19,6 +19,7 @@ import { applyThemeAction, registerThemeTools, type ThemeAction } from './theme-
 import { oauthAyar, oauthErisimDogrula } from './oauth';
 import { getPanelPage, listPanelPages, pageDraft, pageSlug, savePanelDraft, validatePageRevision } from '@/modules/panel_pages';
 
+import { kaydetOnaySonucu } from './gecmis';
 import { istemciKatalogKaydet, katalogOzeti, sohbetTestiKaydet } from './baglanti-testi';
 
 const MAX_OUTPUT = 40_000;
@@ -92,6 +93,19 @@ async function confirm(app: FastifyInstance, ctx: JetonBaglami, code: string) {
   const [claimed] = await pool.query<ResultSetHeader>(
     `UPDATE promats_mcp_onay SET kullanildi_at=NOW(3) WHERE id=? AND kullanildi_at IS NULL AND son_kullanma>NOW(3)`, [pending.id]);
   if (claimed.affectedRows !== 1) throw new Error('onay_kodu_kullanilmis');
+  const log = (sonuc: 'yapildi' | 'basarisiz') => kaydetOnaySonucu(pending.id, sonuc)
+    .catch((err) => app.log.warn({ err, id: pending.id }, 'promats_mcp_sonuc_kaydi_basarisiz'));
+  try {
+    const applied = await applyPending(app, ctx, pending, quotePolicy);
+    await log('yapildi');
+    return applied;
+  } catch (error) {
+    await log('basarisiz');
+    throw error;
+  }
+}
+
+async function applyPending(app: FastifyInstance, ctx: JetonBaglami, pending: Pending, quotePolicy: boolean) {
   const body = typeof pending.govde === 'string' ? JSON.parse(pending.govde) as Record<string, unknown> : pending.govde;
   if (pending.islem === 'tema_kaydet' || pending.islem === 'tema_geri_al') {
     const applied = await applyThemeAction(pending.islem, body, ctx.userId, pending.id);

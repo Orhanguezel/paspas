@@ -290,6 +290,7 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
                   ? "adaylar.csv"
                   : "adaylar.xlsx"),
               { mapping, sheet },
+              ctx.jetonId,
             ),
             0,
             10,

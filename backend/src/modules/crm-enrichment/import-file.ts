@@ -324,13 +324,14 @@ function summarizeImport(rows: ImportRow[]) {
   };
 }
 
-export async function previewImport(actor: string, buffer: Buffer, fileName: string, options: ImportOptions = {}) {
+export async function previewImport(actor: string, buffer: Buffer, fileName: string, options: ImportOptions = {}, mcpConnectionId?: string) {
   const safeName = fileName.slice(0, 255);
   const built = await buildImport(buffer, safeName, options);
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
-    const job = await createJob(actor, "import", safeName, built.input, built.result, conn);
+    const input = mcpConnectionId ? { ...built.input, mcpConnectionId } : built.input;
+    const job = await createJob(actor, "import", safeName, input, built.result, conn);
     await conn.execute("INSERT INTO crm_import_files(job_id,filename,bytes) VALUES(?,?,?)", [job.id, safeName, buffer]);
     await conn.commit();
     return job;
@@ -352,9 +353,10 @@ export async function remapImport(id: string, actor: string, revision: string, o
   const job = await getJob(id, actor);
   if (job.kind !== "import" || job.status !== "review" || job.revision !== revision) throw Error("Liste değişti. Güncel listeyi açın.");
   const { result, input } = await buildImport(file.bytes, file.filename, options);
+  const savedInput = job.input.mcpConnectionId ? { ...input, mcpConnectionId: job.input.mcpConnectionId } : input;
   const [changed] = await pool.execute<import("mysql2").ResultSetHeader>(`UPDATE crm_research_jobs
     SET result_json=?, input_json=?, revision=? WHERE id=? AND actor_id=? AND status='review' AND revision=?`,
-    [JSON.stringify(result), JSON.stringify(input), hash(result), id, actor, revision]);
+    [JSON.stringify(result), JSON.stringify(savedInput), hash(result), id, actor, revision]);
   if (!changed.affectedRows) throw Error("Liste değişti. Güncel listeyi açın.");
   return getJob(id, actor);
 }

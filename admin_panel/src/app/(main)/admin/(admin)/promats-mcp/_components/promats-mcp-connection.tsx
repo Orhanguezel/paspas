@@ -5,6 +5,8 @@ import { Activity, Bot, MessageSquarePlus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { PromatsMcpJeton, PromatsMcpListe, PromatsMcpTest } from '@/integrations/endpoints/admin/promats_mcp.endpoints';
+import { PromatsMcpReport } from './promats-mcp-report';
+import type { McpModule } from './promats-mcp-modules';
 import { useLazyTestPromatsMcpJetonQuery } from '@/integrations/endpoints/admin/promats_mcp.endpoints';
 
 export const formatDate = (value: string | null) => value ? new Date(value).toLocaleString('tr-TR') : 'Henüz kaydedilmedi';
@@ -19,7 +21,7 @@ const statusText: Record<PromatsMcpTest['durum'], { title: string; action?: stri
 };
 
 type ScopeOptions = PromatsMcpListe['kapsamSecenekleri'];
-export type McpNote = { subject: string; diagnostics: string };
+export type McpNote = { subject: string; diagnostics: string; pagePath?: string; pageTitle?: string };
 
 export function PromatsMcpConnection({ item, scopeOptions, showOwner, onRevoke, onReport }: {
   item: PromatsMcpJeton;
@@ -44,9 +46,11 @@ export function PromatsMcpConnection({ item, scopeOptions, showOwner, onRevoke, 
       : sonuc.oauth.yenilenebilir ? 'Erişim anahtarı yenilenebilir' : 'Geçerli OAuth anahtarı yok'
     : null;
 
-  function report() {
+  function report(details?: { module?: McpModule; text: string }) {
     onReport({
-      subject: 'Promats MCP bağlantı sorunu',
+      subject: details ? `MCP bağlantı testi · ${details.module?.title ?? 'Tüm modüller'}` : 'Promats MCP bağlantı sorunu',
+      pagePath: details?.module?.url,
+      pageTitle: details?.module?.title,
       diagnostics: [
         `Bağlantı kimliği: ${item.id}`,
         `İstemci: ${source}`,
@@ -57,6 +61,7 @@ export function PromatsMcpConnection({ item, scopeOptions, showOwner, onRevoke, 
         sonuc?.katalog && `Sunucu kataloğu: ${sonuc.katalog.aracSayisi} araç · ${sonuc.katalog.surum.slice(0, 12)}`,
         sonuc && `İstemciye dönen son katalog: ${sonuc.sonKatalog ? `${formatDate(sonuc.sonKatalog.zaman)} · ${sonuc.sonKatalog.surum.slice(0, 12)}` : 'Henüz kaydedilmedi'}`,
         sonuc && `Son sohbet testi: ${formatDate(sonuc.sonSohbetTesti)}`,
+        details && `\nModül yetkileri\n${details.text}`,
       ].filter(Boolean).join('\n'),
     });
   }
@@ -74,7 +79,7 @@ export function PromatsMcpConnection({ item, scopeOptions, showOwner, onRevoke, 
           {scopeOptions.find((option) => option.kod === scope)?.ad ?? scope}
         </Badge>)}</div>
         <p className="text-xs text-muted-foreground">
-          Son kullanım {formatDate(item.sonKullanimAt)} · {item.kullanimSayisi} istek · Bitiş {formatDate(item.sonKullanma)}
+          Son kullanım {formatDate(item.sonKullanimAt)} · {item.kullanimSayisi} istek · Oluşturma {formatDate(item.createdAt)} · Bitiş {formatDate(item.sonKullanma)}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -82,13 +87,13 @@ export function PromatsMcpConnection({ item, scopeOptions, showOwner, onRevoke, 
           setAttemptedAt(new Date().toISOString());
           void test(item.id);
         }}><Activity aria-hidden className="size-4" />{state.isFetching ? 'Test ediliyor…' : 'Bağlantıyı test et'}</Button>
-        {!item.iptalAt && <Button size="sm" variant="ghost" onClick={() => onRevoke(item)}>İptal et</Button>}
+        {!item.iptalAt && <Button size="sm" variant="ghost" onClick={() => onRevoke(item)}>Kaldır</Button>}
       </div>
     </div>
 
     {state.isError && !state.isFetching && <div className="space-y-2 border-t pt-3">
       <p role="alert" className="text-sm text-destructive">Bağlantı testi tamamlanamadı. Oturumunuzu kontrol edip yeniden deneyin.</p>
-      <Button size="sm" variant="outline" onClick={report}><MessageSquarePlus aria-hidden className="size-4" />Yazılımcı notuna ekle</Button>
+      <Button size="sm" variant="outline" onClick={() => report()}><MessageSquarePlus aria-hidden className="size-4" />Yazılımcı notuna ekle</Button>
     </div>}
 
     {sonuc && !state.isFetching && <section aria-label="Bağlantı testi sonucu" className="space-y-3 border-t pt-3 text-sm">
@@ -99,7 +104,9 @@ export function PromatsMcpConnection({ item, scopeOptions, showOwner, onRevoke, 
       <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
         <div><dt className="font-medium">Paspas hesabı</dt>
           <dd className="text-muted-foreground">{sonuc.hesapAktif ? 'Etkin' : 'Kapalı'} · {sonuc.yonetici ? 'Yönetici' : 'Yönetici rolü yok'}</dd></div>
-        {oauthState && <div><dt className="font-medium">OAuth</dt><dd className="text-muted-foreground">{oauthState}</dd></div>}
+        <div><dt className="font-medium">OAuth / jeton kapsamı</dt>
+          <dd className="text-muted-foreground">{scopeNames.join(', ') || 'Kapsam verilmemiş'}</dd></div>
+        {oauthState && <div><dt className="font-medium">OAuth durumu</dt><dd className="text-muted-foreground">{oauthState}</dd></div>}
         <div><dt className="font-medium">Sunucudaki araç kataloğu</dt>
           <dd className="text-muted-foreground">{sonuc.katalog ? `${sonuc.katalog.aracSayisi} araç · ${sonuc.katalog.surum.slice(0, 12)}` : 'Kullanılamıyor'}</dd></div>
         <div><dt className="font-medium">İstemciye dönen son katalog</dt>
@@ -108,19 +115,6 @@ export function PromatsMcpConnection({ item, scopeOptions, showOwner, onRevoke, 
             : 'Henüz kaydedilmedi'}</dd></div>
         <div><dt className="font-medium">Sohbetten son test</dt><dd className="text-muted-foreground">{formatDate(sonuc.sonSohbetTesti)}</dd></div>
       </dl>
-      <details className="rounded-lg border p-2.5">
-        <summary className="cursor-pointer font-medium">Kapsamlar ve araçlar</summary>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-          {scopeOptions.map(({ kod, ad }) => <li key={kod} className="flex flex-wrap items-center gap-1.5">
-            <Badge variant={sonuc.kapsamlar.includes(kod) ? 'secondary' : 'outline'}>
-              {sonuc.kapsamlar.includes(kod) ? 'Verildi' : 'Verilmedi'}
-            </Badge><span>{ad}</span>
-          </li>)}
-        </ul>
-        {!!sonuc.katalog?.araclar.length && <ul aria-label="Kullanılabilir MCP araçları" className="mt-3 grid gap-x-4 gap-y-1.5 border-t pt-3 sm:grid-cols-2">
-          {sonuc.katalog.araclar.map(({ ad, baslik }) => <li key={ad}>{baslik} <code className="break-all text-xs text-muted-foreground">{ad}</code></li>)}
-        </ul>}
-      </details>
       <div className="space-y-1 rounded-lg bg-muted/50 p-3 text-sm">
         {statusText[sonuc.durum].action && <p>{statusText[sonuc.durum].action}</p>}
         {sonuc.durum === 'etkin' && <>
@@ -129,7 +123,7 @@ export function PromatsMcpConnection({ item, scopeOptions, showOwner, onRevoke, 
           {scopeNames.length < scopeOptions.length && <p>İhtiyacınız olan bir kapsam verilmemişse bağlantıyı o kapsamı seçerek yeniden onaylayın veya yeni jeton oluşturun.</p>}
         </>}
       </div>
-      <Button size="sm" variant="outline" onClick={report}><MessageSquarePlus aria-hidden className="size-4" />Yazılımcı notuna ekle</Button>
+      <PromatsMcpReport test={sonuc} scopeOptions={scopeOptions} onReport={report} />
     </section>}
   </article>;
 }

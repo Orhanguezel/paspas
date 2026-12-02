@@ -12,6 +12,7 @@ export type PromatsMcpListe = {
   oauth: { url: string; clientId: string } | null;
   kapsamSecenekleri: { kod: PromatsScope; ad: string; aciklama: string }[];
 };
+export type PromatsMcpArac = { ad: string; baslik: string };
 type PromatsMcpKatalog = { surum: string; aracSayisi: number };
 export type PromatsMcpTest = {
   durum: 'etkin' | 'iptal' | 'suresi_doldu' | 'erp_erisimi_kapali' | 'oauth_kapali' | 'oauth_yeniden_baglan';
@@ -20,12 +21,19 @@ export type PromatsMcpTest = {
   yonetici: boolean;
   kapsamlar: PromatsScope[];
   oauth: { erisimGecerli: boolean; yenilenebilir: boolean } | null;
-  katalog: (PromatsMcpKatalog & { araclar: { ad: string; baslik: string }[] }) | null;
+  katalog: (PromatsMcpKatalog & { araclar: PromatsMcpArac[] }) | null;
+  tumAraclar: PromatsMcpArac[];
+  erpIzinleri: string[];
   sonKatalog: (PromatsMcpKatalog & { zaman: string }) | null;
   sonSohbetTesti: string | null;
 };
 export type PromatsMcpCreate = { jeton: string; item: PromatsMcpJeton; komut: string };
-export type PromatsMcpHistory = { items: { id: string; islem: string; createdAt: string; kullanildiAt: string | null; sonKullanma: string; userId: string }[] };
+export type PromatsMcpHistoryItem = {
+  id: string; islem: string; baslik: string; sahip: string | null; baglanti: string | null; ozet: string | null;
+  durum: 'yapildi' | 'basarisiz' | 'sonuc_yok' | 'onaylanmadi' | 'bekliyor' | 'suruyor';
+  createdAt: string; kullanildiAt: string | null; sonKullanma: string | null; sonucAt: string | null; userId: string;
+};
+export type PromatsMcpHistory = { items: PromatsMcpHistoryItem[] };
 export type PromatsOAuthRequest = { gecerli: boolean; istemci: string; kapsamSecenekleri: PromatsMcpListe['kapsamSecenekleri']; sureler: number[] };
 
 export const promatsMcpApi = baseApi.injectEndpoints({ endpoints: (builder) => ({
@@ -42,8 +50,8 @@ export const promatsMcpApi = baseApi.injectEndpoints({ endpoints: (builder) => (
   revokePromatsMcpJeton: builder.mutation<{ ok: boolean }, string>({
     query: (id) => ({ url: `/admin/promats-mcp/jetonlar/${encodeURIComponent(id)}`, method: 'DELETE' }),
   }),
-  listPromatsMcpHistory: builder.query<PromatsMcpHistory, { hepsi?: boolean }>({
-    query: (params) => ({ url: '/admin/promats-mcp/gecmis', params: { hepsi: params.hepsi ? '1' : '0' } }),
+  listPromatsMcpHistory: builder.query<PromatsMcpHistory, { hepsi?: boolean; kullaniciId?: string }>({
+    query: (params) => ({ url: '/admin/promats-mcp/gecmis', params: { hepsi: params.hepsi ? '1' : '0', kullaniciId: params.kullaniciId } }),
   }),
   getPromatsOAuthRequest: builder.query<PromatsOAuthRequest, string>({
     query: (istek) => ({ url: '/admin/promats/oauth/istek', params: { istek } }),

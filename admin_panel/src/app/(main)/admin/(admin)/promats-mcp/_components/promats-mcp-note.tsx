@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -12,22 +12,27 @@ import type { McpNote } from './promats-mcp-connection';
 
 export function PromatsMcpNote({ note, onClose }: { note: McpNote; onClose: () => void }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const descriptionLimit = Math.min(7000, 9998 - note.diagnostics.length);
   const [description, setDescription] = useState('');
   const [create, { isLoading }] = useCreatePageFeedbackMutation();
 
   async function submit() {
     if (isLoading) return;
     try {
-      await create({
-        pagePath: pathname,
-        pageTitle: 'Promats Bağlantıları',
+      const saved = await create({
+        pagePath: note.pagePath ?? pathname,
+        pageTitle: note.pageTitle ?? 'Promats Bağlantıları',
         sourceApp: 'paspas',
         subject: note.subject,
         body: [description.trim(), note.diagnostics].filter(Boolean).join('\n\n'),
         priority: 'normal',
         messageType: 'report',
       }).unwrap();
-      toast.success('Yazılımcı notu kaydedildi.');
+      toast.success('Yazılımcı notu kaydedildi.', { action: {
+        label: 'Notu aç',
+        onClick: () => router.push(`/admin/yazilim-gorevleri?thread=${encodeURIComponent(saved.id)}`),
+      } });
       onClose();
     } catch {
       toast.error('Not kaydedilemedi. Yeniden deneyin.');
@@ -45,7 +50,7 @@ export function PromatsMcpNote({ note, onClose }: { note: McpNote; onClose: () =
           <div className="space-y-2">
             <Label htmlFor="mcp-note-description">Sorunun açıklaması</Label>
             <Textarea id="mcp-note-description" placeholder="Hangi işlemi yaparken takıldınız?" value={description}
-              onChange={(event) => setDescription(event.target.value)} maxLength={7000} rows={4} />
+              onChange={(event) => setDescription(event.target.value)} maxLength={Math.max(0, descriptionLimit)} rows={4} />
           </div>
           <div className="space-y-2">
             <p className="text-sm font-medium">Eklenecek test sonucu</p>
