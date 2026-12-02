@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireAuth, requireAdmin } from '@/common/middleware/auth';
 import { getDefaultPermissionKeysForRole } from '@/common/middleware/permissions';
 import { mcpIslemGecmisi } from './gecmis';
-import { KAPSAMLAR, AKTIF_KAPSAMLAR, SURELER, baglantiTestVerisi, jetonIptal, jetonListele, jetonOlustur } from './jeton';
+import { KAPSAMLAR, AKTIF_KAPSAMLAR, SURELER, baglantiTestVerisi, jetonIptal, jetonKapsamlariniGuncelle, jetonListele, jetonOlustur, type Kapsam } from './jeton';
 import { promatsMcpKatalog } from './mcp';
 import { oauthAyar, registerPromatsOAuthOnay } from './oauth';
 
@@ -12,11 +12,24 @@ function userId(req: FastifyRequest): string {
   if (!user?.sub) throw Object.assign(new Error('unauthorized'), { statusCode: 401 });
   return user.sub;
 }
+const scopeList = z.array(z.enum(AKTIF_KAPSAMLAR as [Kapsam, ...Kapsam[]]))
+  .max(AKTIF_KAPSAMLAR.length).refine((value) => new Set(value).size === value.length);
 const bodySchema = z.object({
   ad: z.string().trim().min(3).max(80),
-  kapsamlar: z.array(z.enum(AKTIF_KAPSAMLAR as [string,...string[]])).min(1).max(AKTIF_KAPSAMLAR.length).refine((v) => new Set(v).size === v.length),
+  kapsamlar: scopeList.refine((value) => value.length > 0),
   gun: z.number().int().refine((v) => (SURELER as readonly number[]).includes(v)),
 }).strict();
+const scopeUpdate = z.object({
+  kapsamlar: bodySchema.shape.kapsamlar,
+  oncekiKapsamlar: scopeList,
+}).strict();
+
+function scopeError(scopes: Kapsam[]) {
+  if (scopes.includes('teklif_kurali_yaz') && !scopes.includes('teklif_kurali_oku')) return 'teklif_kurali_oku_gerekli';
+  if (scopes.includes('tema_yaz') && !scopes.includes('tema_oku')) return 'tema_oku_gerekli';
+  if (scopes.some((scope) => scope === 'crm_arastirma' || scope === 'crm_aktarim') && !scopes.includes('crm_okuma')) return 'crm_okuma_gerekli';
+  return null;
+}
 const protectedRoute = { preHandler: [requireAuth, requireAdmin] };
 const adminPermissions = getDefaultPermissionKeysForRole('admin');
 function samePanelOrigin(req: FastifyRequest) {
@@ -58,12 +71,24 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
   app.post('/promats-mcp/jetonlar', protectedRoute, async (req, reply) => {
     samePanelOrigin(req);
     const body = bodySchema.parse(req.body);
-    if (body.kapsamlar.includes('teklif_kurali_yaz') && !body.kapsamlar.includes('teklif_kurali_oku')) return reply.code(400).send({error:'teklif_kurali_oku_gerekli'});
-    if (body.kapsamlar.includes('tema_yaz') && !body.kapsamlar.includes('tema_oku')) return reply.code(400).send({error:'tema_oku_gerekli'});
-    if(body.kapsamlar.some(s=>s==='crm_arastirma'||s==='crm_aktarim')&&!body.kapsamlar.includes('crm_okuma'))return reply.code(400).send({error:'crm_okuma_gerekli'});
-    const result = await jetonOlustur(userId(req), body.ad, body.kapsamlar as import('./jeton').Kapsam[], body.gun);
+    const error = scopeError(body.kapsamlar);
+    if (error) return reply.code(400).send({ error });
+    const result = await jetonOlustur(userId(req), body.ad, body.kapsamlar, body.gun);
     return reply.code(201).header('Cache-Control', 'no-store').send({ ...result,
       komut: `claude mcp add --transport http --scope user promats ${process.env.PROMATS_MCP_URL || 'https://panel.avrasyaotomotiv.net/api/mcp'} --header "Authorization: Bearer ${result.jeton}"` });
+  });
+  app.patch<{ Params: { id: string } }>('/promats-mcp/jetonlar/:id/kapsamlar', protectedRoute, async (req, reply) => {
+    samePanelOrigin(req);
+    reply.header('Cache-Control', 'private, no-store');
+    if (!z.string().uuid().safeParse(req.params.id).success) return reply.code(400).send({ error: 'gecersiz_id' });
+    const parsed = scopeUpdate.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: 'gecersiz_kapsamlar' });
+    const { kapsamlar, oncekiKapsamlar } = parsed.data;
+    const error = scopeError(kapsamlar);
+    if (error) return reply.code(400).send({ error });
+    const result = await jetonKapsamlariniGuncelle(req.params.id, userId(req), kapsamlar, oncekiKapsamlar);
+    if ('error' in result && result.error) return reply.code(result.status).send({ error: result.error });
+    return { item: result.item };
   });
   app.delete<{ Params: { id: string } }>('/promats-mcp/jetonlar/:id', protectedRoute, async (req, reply) => {
     samePanelOrigin(req);

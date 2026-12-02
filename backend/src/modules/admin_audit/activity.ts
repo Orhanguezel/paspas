@@ -75,6 +75,7 @@ const activityRules: Record<string, string> = {
   'POST /admin/operator/kalip-degisimi/baslat': 'Kalıp değişimini başlattı.',
   'POST /admin/satis-siparisleri/islemler/uretime-aktar': 'Satış siparişini üretime aktardı.',
   'POST /admin/promats-mcp/jetonlar': 'Bir MCP erişim anahtarı oluşturdu.',
+  'PATCH /admin/promats-mcp/jetonlar/:id/kapsamlar': 'MCP bağlantısının kapsamlarını güncelledi.',
   'DELETE /admin/promats-mcp/jetonlar/:id': 'Bir MCP erişim anahtarını iptal etti.',
   'PUT /admin/site_settings/:key': 'Site ayarını güncelledi.',
   'POST /admin/site_settings/bulk-upsert': 'Site ayarlarını toplu olarak güncelledi.',

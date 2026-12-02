@@ -14,8 +14,10 @@ import { useCreatePromatsMcpJetonMutation, useListPromatsMcpHistoryQuery, useLis
 import { PromatsMcpHistory } from './promats-mcp-history';
 import { PromatsMcpConnection, type McpNote } from './promats-mcp-connection';
 import { PromatsMcpNote } from './promats-mcp-note';
+import { EditMcpScopes, McpScopeChecklist } from './promats-mcp-scopes';
 export default function PromatsMcpClient({ embedded = false }: { embedded?: boolean }) {
   const Heading = embedded ? 'h2' : 'h1';
+  const [editTarget, setEditTarget] = useState<PromatsMcpJeton | null>(null);
   const [note, setNote] = useState<McpNote | null>(null);
   const [all, setAll] = useState(true);
   const [ownerId, setOwnerId] = useState('');
@@ -33,6 +35,11 @@ export default function PromatsMcpClient({ embedded = false }: { embedded?: bool
     .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   const selectedOwner = all && owners.some(({ id }) => id === ownerId) ? ownerId : '';
   const shown = selectedOwner ? connections.filter(({ kullanici }) => kullanici.id === selectedOwner) : connections;
+  const latestUsage = new Map<string, PromatsMcpJeton>();
+  for (const item of connections) {
+    const last = latestUsage.get(item.kullanici.id)?.sonKullanimAt;
+    if (!item.iptalAt && item.sonKullanimAt && (!last || item.sonKullanimAt > last)) latestUsage.set(item.kullanici.id, item);
+  }
   const history = useListPromatsMcpHistoryQuery({ hepsi: all, kullaniciId: selectedOwner || undefined });
   function refresh() { void list.refetch(); void history.refetch(); }
   const [create, creating] = useCreatePromatsMcpJetonMutation();
@@ -95,8 +102,9 @@ export default function PromatsMcpClient({ embedded = false }: { embedded?: bool
       {list.isError ? <p role="alert" className="text-sm text-destructive">Bağlantı listesi alınamadı.</p>
         : list.isFetching && !list.currentData ? <p className="text-sm text-muted-foreground">Bağlantılar yükleniyor…</p>
         : !shown.length ? <p className="text-sm text-muted-foreground">Gösterilecek bağlantı yok. ChatGPT ve Claude için aşağıdaki bağlantı bilgilerini kullanabilir, CLI için yeni jeton oluşturabilirsiniz.</p>
-        : shown.map((item) => <PromatsMcpConnection key={item.id} item={item} scopeOptions={scopeOptions}
-          showOwner={all} onRevoke={setRevokeTarget} onReport={setNote} />)}
+        : shown.map((item) => <PromatsMcpConnection key={`${item.id}:${item.kapsamlar.join(',')}`} item={item} scopeOptions={scopeOptions}
+          showOwner={all} latestUsed={latestUsage.get(item.kullanici.id)?.id === item.id}
+          onEdit={setEditTarget} onRevoke={setRevokeTarget} onReport={setNote} />)}
     </Card>
 
     <Card id="mcp-baglanti-bilgileri" className="min-w-0 gap-3 p-4">
@@ -126,12 +134,14 @@ export default function PromatsMcpClient({ embedded = false }: { embedded?: bool
         <Button onClick={close}>Tamam</Button></SheetBody>
       : <SheetBody asChild><form className="space-y-5" onSubmit={(event) => { event.preventDefault(); void createToken(); }}>
         <div className="space-y-2"><label htmlFor="mcp-name" className="text-sm font-medium">Jeton adı</label><Input id="mcp-name" minLength={3} maxLength={80} required value={name} onChange={(event) => setName(event.target.value)} placeholder="Örn. Orhan · Codex" /></div>
-        <fieldset className="space-y-2"><legend className="text-sm font-medium">Kapsamlar</legend>{scopeOptions.map(({ kod: scope, ad, aciklama }) => <label key={scope} className="flex items-start gap-2 rounded-lg border p-3 text-sm"><input type="checkbox" checked={scopes.includes(scope)} onChange={(event) => setScopes((current) => event.target.checked ? [...new Set([...current, scope, ...(scope.startsWith('crm_') ? ['crm_okuma' as const] : []), ...(scope === 'tema_yaz' ? ['tema_oku' as const] : []), ...(scope === 'teklif_kurali_yaz' ? ['teklif_kurali_oku' as const] : [])])] : current.filter((value) => value !== scope && (scope !== 'crm_okuma' || !['crm_arastirma','crm_aktarim'].includes(value)) && (scope !== 'tema_oku' || value !== 'tema_yaz') && (scope !== 'teklif_kurali_oku' || value !== 'teklif_kurali_yaz')))} /><span><strong>{ad}</strong><span className="block text-xs text-muted-foreground">{aciklama}</span></span></label>)}</fieldset>
+        <McpScopeChecklist options={scopeOptions} scopes={scopes} onChange={setScopes} disabled={creating.isLoading} />
         <div className="space-y-2"><label htmlFor="mcp-days" className="text-sm font-medium">Geçerlilik süresi</label><select id="mcp-days" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={days} onChange={(event) => setDays(Number(event.target.value))}>{[30, 90, 180, 365].map((value) => <option key={value} value={value}>{value} gün</option>)}</select></div>
         <Button type="submit" disabled={creating.isLoading || scopeOptions.length === 0 || scopes.length === 0}>{creating.isLoading ? 'Oluşturuluyor…' : 'Jeton oluştur'}</Button>
       </form></SheetBody>}
     </SheetContent></Sheet>
 
+    {editTarget && <EditMcpScopes item={editTarget} options={scopeOptions}
+      onClose={() => setEditTarget(null)} onSaved={() => { setEditTarget(null); void list.refetch(); }} />}
     {note && <PromatsMcpNote note={note} onClose={() => setNote(null)} />}
 
     <AlertDialog open={Boolean(revokeTarget)} onOpenChange={(value) => { if (!value) setRevokeTarget(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Jeton iptal edilsin mi?</AlertDialogTitle><AlertDialogDescription>{revokeTarget?.ad} bağlantısı anında kapanır.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Vazgeç</AlertDialogCancel><AlertDialogAction disabled={revoking.isLoading} onClick={() => void revokeToken()}>İptal et</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>

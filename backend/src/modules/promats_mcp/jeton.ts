@@ -101,6 +101,39 @@ export async function jetonOlustur(userId: string, ad: string, kapsamlar: Kapsam
   const [rows] = await pool.query<JetonRow[]>(`${SELECT} WHERE j.id=?`, [id]);
   return { jeton, item: dto(rows[0]!) };
 }
+const sameScopes = (left: Kapsam[], right: Kapsam[]) =>
+  left.length === right.length && left.every((scope) => right.includes(scope));
+
+export async function jetonKapsamlariniGuncelle(id: string, actorId: string, scopes: Kapsam[], expected: Kapsam[]) {
+  const roleCheck = `EXISTS(SELECT 1 FROM users actor
+    JOIN user_roles ar ON ar.user_id=actor.id AND ar.role='admin'
+    WHERE actor.id=? AND actor.is_active=1)`;
+  const [[actor]] = await pool.query<(RowDataPacket & { yetkili: number })[]>(`SELECT ${roleCheck} AS yetkili`, [actorId]);
+  if (!actor?.yetkili) return { error: 'yonetici_gerekli', status: 403 } as const;
+
+  const [[row]] = await pool.query<(JetonRow & { etkin: number })[]>(
+    `SELECT j.*, u.full_name AS kullanici_ad, u.email AS kullanici_email,
+      (j.iptal_at IS NULL AND j.son_kullanma>NOW(3) AND u.is_active=1
+       AND EXISTS(SELECT 1 FROM user_roles r WHERE r.user_id=u.id AND r.role='admin')) AS etkin
+     FROM promats_mcp_jeton j JOIN users u ON u.id=j.user_id WHERE j.id=?`, [id],
+  );
+  if (!row) return { error: 'jeton_bulunamadi', status: 404 } as const;
+  if (!row.etkin) return { error: 'baglanti_etkin_degil', status: 409 } as const;
+  const previous = parseScopes(row.kapsamlar);
+  if (sameScopes(previous, scopes)) return { item: dto(row) } as const;
+  if (!sameScopes(previous, expected)) return { error: 'kapsamlar_degisti', status: 409 } as const;
+
+  const [change] = await pool.query<ResultSetHeader>(
+    `UPDATE promats_mcp_jeton j JOIN users u ON j.user_id=u.id AND u.is_active=1
+     SET j.kapsamlar=? WHERE j.id=? AND j.iptal_at IS NULL AND j.son_kullanma>NOW(3)
+       AND EXISTS(SELECT 1 FROM user_roles r WHERE r.user_id=u.id AND r.role='admin')
+       AND ${roleCheck} AND j.kapsamlar=CAST(? AS JSON)`,
+    [JSON.stringify(scopes), id, actorId, typeof row.kapsamlar === 'string' ? row.kapsamlar : JSON.stringify(row.kapsamlar)],
+  );
+  if (change.affectedRows !== 1) return { error: 'kapsamlar_degisti', status: 409 } as const;
+  return { item: dto({ ...row, kapsamlar: scopes }) } as const;
+}
+
 export async function jetonIptal(id: string, userId: string, hepsi = false): Promise<boolean> {
   const [result] = await pool.query<ResultSetHeader>(
     'UPDATE promats_mcp_jeton SET iptal_at=NOW(3) WHERE id=? AND (user_id=? OR ?=1) AND iptal_at IS NULL', [id, userId, hepsi ? 1 : 0]);

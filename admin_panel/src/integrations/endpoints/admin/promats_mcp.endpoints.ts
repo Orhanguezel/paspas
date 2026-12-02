@@ -47,6 +47,9 @@ export const promatsMcpApi = baseApi.injectEndpoints({ endpoints: (builder) => (
   createPromatsMcpJeton: builder.mutation<PromatsMcpCreate, { ad: string; kapsamlar: PromatsScope[]; gun: number }>({
     query: (body) => ({ url: '/admin/promats-mcp/jetonlar', method: 'POST', body }),
   }),
+  updatePromatsMcpScopes: builder.mutation<{ item: PromatsMcpJeton }, { id: string; kapsamlar: PromatsScope[]; oncekiKapsamlar: PromatsScope[] }>({
+    query: ({ id, ...body }) => ({ url: `/admin/promats-mcp/jetonlar/${encodeURIComponent(id)}/kapsamlar`, method: 'PATCH', body }),
+  }),
   revokePromatsMcpJeton: builder.mutation<{ ok: boolean }, string>({
     query: (id) => ({ url: `/admin/promats-mcp/jetonlar/${encodeURIComponent(id)}`, method: 'DELETE' }),
   }),
@@ -62,5 +65,5 @@ export const promatsMcpApi = baseApi.injectEndpoints({ endpoints: (builder) => (
 }), overrideExisting: false });
 
 export const { useListPromatsMcpJetonlarQuery, useCreatePromatsMcpJetonMutation,
-  useRevokePromatsMcpJetonMutation, useListPromatsMcpHistoryQuery,
+  useRevokePromatsMcpJetonMutation, useUpdatePromatsMcpScopesMutation, useListPromatsMcpHistoryQuery,
   useLazyTestPromatsMcpJetonQuery, useGetPromatsOAuthRequestQuery, useDecidePromatsOAuthMutation } = promatsMcpApi;
