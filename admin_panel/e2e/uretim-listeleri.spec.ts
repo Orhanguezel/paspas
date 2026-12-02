@@ -1,0 +1,147 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+const product = 'OTO PASPAS 3D PROFESYONEL 4 PARÇA';
+const customer = 'ŞOK MARKETLER TİCARET ANONİM ŞİRKETİ';
+const commonOrder = {
+  partiNo: 'PARTİ-1',
+  mamulUrunId: 'mamul-1',
+  mamulAd: product,
+  musteriAd: customer,
+  siparisPlanlananMiktar: 9000,
+  planlananMiktar: 18000,
+  durum: 'uretimde',
+};
+const orders = [
+  {
+    ...commonOrder,
+    id: 'sag-1',
+    emirNo: 'UE-TEST-SAĞ',
+    taraf: 'sag',
+    uretilenMiktar: 5580,
+    montajMiktarlari: { takim: 2790, parcaPerTakim: 2 },
+    operasyonlar: [{ operasyonAdi: 'Enjeksiyon', planlananMiktar: 18000, uretilenMiktar: 5580 }],
+  },
+  {
+    ...commonOrder,
+    id: 'sol-1',
+    emirNo: 'UE-TEST-SOL',
+    taraf: 'sol',
+    uretilenMiktar: 0,
+    montajMiktarlari: { takim: 0, parcaPerTakim: 2 },
+    operasyonlar: [{ operasyonAdi: 'Paketleme', montaj: true, planlananMiktar: 9000, uretilenMiktar: 0 }],
+  },
+];
+const legacyOrder = {
+  id: 'eski-1',
+  emirNo: 'UE-TEST-ESKİ',
+  urunAd: 'Eski ürün kaydı',
+  planlananMiktar: '100',
+  uretilenMiktar: '0',
+  durum: 'planlandi',
+};
+
+async function mockLists(page: Page) {
+  const fixtures: Record<string, unknown> = {
+    '/admin/uretim-emirleri': { items: [...orders, legacyOrder], total: 3 },
+    '/admin/uretim-emirleri/sag-1/mamul-group': orders,
+    '/admin/makine-havuzu': { items: [{ id: 'm1', kod: 'M01', ad: 'Enjeksiyon', isActive: true, durum: 'aktif', isYuklerindeGoster: true }], total: 1 },
+    '/admin/is-yukler': {
+      items: [{
+        kuyrukId: 'k1',
+        makineId: 'm1',
+        uretimEmriId: 'sag-1',
+        emirNo: 'UE-TEST-SAĞ',
+        urunAd: product,
+        mamulAd: product,
+        urunKod: 'PS-TEST',
+        sira: 1,
+        planlananMiktar: '18000',
+        uretilenMiktar: '5580',
+        planlananSureDk: 120,
+        planlananBaslangic: '2026-12-02T10:00:00Z',
+        planlananBitis: '2026-12-02T12:00:00Z',
+        tahminiBitis: '2026-12-02T12:15:00Z',
+        tahminAciklama: 'Test tahmini',
+        durum: 'calisiyor',
+      }],
+      total: 1,
+    },
+  };
+  await page.route(/\/admin\/(uretim-emirleri|makine-havuzu|is-yukler)(\/[^?]*)?(\?.*)?$/, async (route) => {
+    const path = new URL(route.request().url()).pathname.replace(/^.*(?=\/admin\/)/, '');
+    if (route.request().isNavigationRequest() || !(path in fixtures)) return route.fallback();
+    expect(route.request().method()).toBe('GET');
+    await route.fulfill({ json: fixtures[path] });
+  });
+}
+
+async function expectReadable(locator: Locator, boundary: string) {
+  await expect(locator).toBeVisible();
+  await locator.scrollIntoViewIfNeeded();
+  expect(await locator.evaluate((element, selector) => {
+    const box = element.closest(selector)!.getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(element);
+    return [...text.getClientRects()].every((rect) =>
+      rect.left >= Math.max(0, box.left) - 1 &&
+      rect.right <= Math.min(window.innerWidth, box.right) + 1 &&
+      rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1,
+    ) && element.scrollHeight <= element.clientHeight + 1;
+  }, boundary)).toBe(true);
+}
+
+for (const width of [1440, 390]) {
+  test.describe(`${width} px`, () => {
+    test.use({ viewport: { width, height: 900 } });
+
+    test('üretim emrinde tam adlar, mamul miktarları ve sağ/sol detayları okunur', async ({ page }) => {
+      await mockLists(page);
+      await page.goto('/admin/uretim-emirleri');
+      const list = page.getByRole('region', { name: 'Üretim emirleri · PARTİ-1' });
+      const row = list.getByRole('row').filter({ has: page.getByText(product, { exact: true }) });
+      await expectReadable(row.getByText(product, { exact: true }), 'td');
+      await expectReadable(row.getByText(customer, { exact: true }), 'td');
+      await expectReadable(row.getByText('9.000 Takım', { exact: true }), 'td');
+      await expectReadable(row.getByText('2.790 Takım', { exact: true }), 'td');
+      await expect(row.getByText(/yarı mamul/i)).toHaveCount(0);
+
+      const detailsResponse = page.waitForResponse((response) =>
+        new URL(response.url()).pathname.endsWith('/sag-1/mamul-group') && response.ok(),
+      );
+      await row.getByRole('button', { name: 'Detayı aç' }).click();
+      await detailsResponse;
+      await expect(row.getByRole('button', { name: 'Detayı kapat' })).toHaveAttribute('aria-expanded', 'true');
+      const right = list.getByRole('row').filter({ hasText: 'Sağ · Enjeksiyon' });
+      await expectReadable(right.getByText('18.000 yarı mamul adedi', { exact: true }), 'td');
+      await expectReadable(right.getByText('5.580 yarı mamul adedi', { exact: true }), 'td');
+      const left = list.getByRole('row').filter({ hasText: 'Sol · Yarı mamul toplamı' });
+      await expectReadable(left.getByText('18.000 adet', { exact: true }), 'td');
+      await expectReadable(left.getByText('0 adet', { exact: true }), 'td');
+      const assembly = list.getByRole('row').filter({ hasText: 'Sol · Paketleme' });
+      await expect(assembly.getByText('9.000 Takım', { exact: true })).toBeVisible();
+      await expect(assembly.getByText('0 Takım', { exact: true })).toBeVisible();
+      const legacy = page.getByRole('row').filter({ hasText: 'UE-TEST-ESKİ' });
+      await expect(legacy.getByText('Eski ürün kaydı', { exact: true })).toBeVisible();
+      await expect(legacy.getByText('100 Adet', { exact: true })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+
+    test('iş yükü listesinde ad bir kez görünür ve plan ayrıntıları açılır', async ({ page }) => {
+      await mockLists(page);
+      await page.goto('/admin/is-yukler');
+      await expect(page.getByRole('link', { name: 'UE-TEST-SAĞ' })).toHaveAttribute('href', '/admin/uretim-emirleri/sag-1');
+      const name = page.getByText(product, { exact: true });
+      await expect(name).toHaveCount(1);
+      await expectReadable(name, 'section');
+      for (const amount of ['18.000 adet', '5.580 adet', '12.420 adet']) {
+        await expectReadable(page.getByText(amount, { exact: true }), 'section');
+      }
+      await expect(page.getByText('02/12 15:15', { exact: true })).toBeVisible();
+      await page.getByText('Kaydedilmiş plan ve ayrıntılar', { exact: true }).click();
+      await expect(page.getByText(/Plan başlangıcı:/)).toBeVisible();
+      await page.getByText('Hesap ayrıntıları', { exact: true }).click();
+      await expect(page.getByText('Test tahmini', { exact: true })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  });
+}

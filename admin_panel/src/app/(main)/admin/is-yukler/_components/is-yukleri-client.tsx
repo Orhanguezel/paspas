@@ -37,13 +37,6 @@ function fmtDate(value: string | null) {
   return d.toLocaleString('tr-TR', {timeZone:'Europe/Istanbul',  day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
-function fmtOnlyDate(value: string | null) {
-  if (!value) return '—';
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
-}
-
 function fmtDuration(totalDk: number) {
   if (totalDk >= 1440) {
     const gun = Math.floor(totalDk / 1440);
@@ -61,11 +54,9 @@ function ListRow({ item }: { item: IsYukuDto }) {
   const isRunning = item.durum === 'calisiyor';
   const isDone = item.durum === 'tamamlandi';
 
-  const terminRiski = Boolean(
-    item.terminTarihi &&
-      (item.tahminAciklama ? item.tahminiBitis : item.planlananBitis) &&
-      new Date((item.tahminAciklama ? item.tahminiBitis : item.planlananBitis)!).getTime() > new Date(item.terminTarihi).getTime(),
-  );
+  const product = item.operasyonAdi || item.urunAd || item.mamulAd || '—';
+  const parentProduct = item.mamulAd || item.urunAd;
+  const productInfo = [parentProduct !== product ? parentProduct : null, item.urunKod].filter(Boolean).join(' · ');
 
   const rowBorder = isDone
     ? 'border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] dark:border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] dark:bg-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)] opacity-[var(--panel-appearance-opacity-973b372a5)]'
@@ -74,43 +65,38 @@ function ListRow({ item }: { item: IsYukuDto }) {
       : 'bg-background';
 
   return (
-    <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm leading-normal ${rowBorder}`}>
-      {/* Sıra */}
-      <span className="w-5 shrink-0 text-center font-mono text-xs text-muted-foreground">{item.sira}</span>
-
-      {/* Emir No */}
-      <Link
-        href={`/admin/uretim-emirleri/${item.uretimEmriId}`}
-        className="shrink-0 whitespace-nowrap font-mono text-xs font-medium hover:underline"
-      >
-        {item.emirNo}
-      </Link>
-
-      {/* Orta: Ürün adı + Operasyon adı — boşluğu dolduran alan */}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="min-w-0 break-words text-base font-semibold">
-            {item.operasyonAdi ?? item.urunAd ?? item.mamulAd ?? '—'}
-          </span>
-          {item.montaj && (
-            <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] gap-0.5 bg-amber-100 text-amber-800 border-amber-300">
-              <Wrench className="size-3" />
-              Montaj
+    <div className={`flex flex-wrap items-start gap-x-4 gap-y-2 border-b px-2 py-2 text-sm last:border-b-0 ${rowBorder}`}>
+      <div className="min-w-0 flex-[2_1_18rem]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-mono text-muted-foreground">{item.sira}</span>
+          <Link
+            href={`/admin/uretim-emirleri/${item.uretimEmriId}`}
+            className="wrap-anywhere font-mono font-medium hover:underline"
+          >
+            {item.emirNo}
+          </Link>
+          {item.durum !== 'bekliyor' && (
+            <Badge variant={IS_YUKU_DURUM_BADGE[item.durum] ?? 'outline'}>
+              {IS_YUKU_DURUM_LABELS[item.durum] ?? item.durum}
             </Badge>
           )}
+          {item.montaj && <Badge variant="secondary"><Wrench className="size-3" /> Montaj</Badge>}
         </div>
-        <p className="break-words text-xs text-muted-foreground">{[item.mamulAd, item.urunKod].filter(Boolean).join(' · ')}</p>
+        <p className="wrap-anywhere text-base font-semibold">{product}</p>
+        {productInfo && <p className="wrap-anywhere text-muted-foreground">{productInfo}</p>}
       </div>
-
-      <div className="hidden sm:block min-w-72 flex-1"><QuantitySummary item={item}/></div>
-      <div className="hidden lg:block min-w-40 flex-1"><ForecastEnd value={item.tahminiBitis}/><details className="mt-2 text-sm text-muted-foreground"><summary className="cursor-pointer">Kaydedilmiş plan ve ayrıntılar</summary><p>Plan başlangıcı: {fmtDate(item.planlananBaslangic)}</p><p>Plan bitişi: {fmtDate(item.planlananBitis)}</p><p>Net üretim süresi: {fmtDuration(item.hazirlikSuresiDk+item.planlananSureDk)}</p><QueueEstimate {...item}/></details></div>
-      {/* Durum badge */}
-      <div className="w-16 shrink-0 flex items-center justify-end">
-        {item.durum !== 'bekliyor' && (
-          <Badge variant={IS_YUKU_DURUM_BADGE[item.durum] ?? 'outline'} className="px-1.5 py-0 text-xs">
-            {IS_YUKU_DURUM_LABELS[item.durum] ?? item.durum}
-          </Badge>
-        )}
+      <div className="min-w-0 flex-[1_1_16rem]">
+        <QuantitySummary item={item} compact />
+      </div>
+      <div className="min-w-0 flex-[1_1_12rem]">
+        <ForecastEnd value={item.tahminiBitis} compact />
+        <details className="text-sm text-muted-foreground">
+          <summary className="cursor-pointer">Kaydedilmiş plan ve ayrıntılar</summary>
+          <p>Plan başlangıcı: {fmtDate(item.planlananBaslangic)}</p>
+          <p>Plan bitişi: {fmtDate(item.planlananBitis)}</p>
+          <p>Net üretim süresi: {fmtDuration(item.hazirlikSuresiDk + item.planlananSureDk)}</p>
+          <QueueEstimate {...item} />
+        </details>
       </div>
     </div>
   );
@@ -180,7 +166,7 @@ function MakineGrubuPanel({ group }: { group: MakineGrubu }) {
   return (
     <section className="rounded-lg border">
       <MakineGrubuBasligi group={group} />
-      <div className="space-y-0.5 p-1.5">
+      <div>
         {group.items.length === 0 ? (
           <div className="py-4 text-center text-xs text-muted-foreground">Kuyruk boş</div>
         ) : group.items.map((item) => <ListRow key={item.kuyrukId} item={item} />)}

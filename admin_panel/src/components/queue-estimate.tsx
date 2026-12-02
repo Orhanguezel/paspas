@@ -41,9 +41,9 @@ export function QueueEstimate(p: Props) {
     </details>
   );
 }
-export function ForecastEnd({ value }: { value?: string | null }) {
+export function ForecastEnd({ value, compact = false }: { value?: string | null; compact?: boolean }) {
   return (
-    <div className="space-y-1">
+    <div className={compact ? "flex flex-wrap items-baseline gap-x-2" : "space-y-1"}>
       <p className="text-sm text-muted-foreground">Planlanan Bitiş</p>
       <p className="text-base font-semibold tabular-nums">{value ? fmt(value) : "Bitiş belirsiz"}</p>
     </div>
@@ -51,7 +51,9 @@ export function ForecastEnd({ value }: { value?: string | null }) {
 }
 export function QuantitySummary({
   item,
+  compact = false,
 }: {
+  compact?: boolean;
   item: {
     miktarHesabi?: MiktarHesabi;
     planlananMiktar: number;
@@ -67,7 +69,7 @@ export function QuantitySummary({
     produced = q?.uretilenTakim ?? item.uretilenMiktar,
     remaining = q?.kalanTakim ?? Math.max(0, target - produced);
   return (
-    <div className="grid grid-cols-3 gap-4 text-base">
+    <div className={compact ? "flex flex-wrap gap-x-3 gap-y-1 text-base" : "grid grid-cols-3 gap-4 text-base"}>
       {[
         ["Hedef", target],
         ["Üretilen", produced],
@@ -75,7 +77,7 @@ export function QuantitySummary({
       ].map(([label, value]) => (
         <div key={label}>
           <p className="text-sm text-muted-foreground">{label}</p>
-          <p className="font-semibold tabular-nums">
+          <p className={compact ? "whitespace-nowrap font-semibold tabular-nums" : "font-semibold tabular-nums"}>
             {Number(value).toLocaleString("tr-TR")} {unit}
           </p>
         </div>
