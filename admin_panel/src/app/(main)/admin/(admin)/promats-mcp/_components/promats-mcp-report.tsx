@@ -42,7 +42,7 @@ function ModuleChecks({ modul, active }: { modul: McpModule; active: boolean }) 
 }
 
 function summary(modul: McpModule) {
-  const labels = (items: McpModule['erp']) => items.map(({ label, checked }) => `${label} ${checked ? '✓' : '☐'}`).join(', ');
+  const labels = (items: readonly { label: string; checked: boolean }[]) => items.map(({ label, checked }) => `${label} ${checked ? '✓' : '☐'}`).join(', ');
   return `${modul.title}\nERP: ${labels(modul.erp)}\nMCP: ${labels(modul.actions)}`;
 }
 
@@ -68,7 +68,7 @@ export function PromatsMcpReport({ test, scopeOptions, onReport }: {
           'ERP sırası: Görüntüleme, Oluşturma, Düzenleme, Silme',
           'MCP sırası: Görüntüleme, Düzenleme, Dosya, Silme',
           ...modules.map((modul) => {
-            const boxes = (items: McpModule['erp']) => items.map(({ checked }) => checked ? '✓' : '☐').join(' ');
+            const boxes = (items: readonly { checked: boolean }[]) => items.map(({ checked }) => checked ? '✓' : '☐').join(' ');
             return `${modul.title} · ERP ${boxes(modul.erp)} · MCP ${boxes(modul.actions)}`;
           }),
         ].join('\n');
