@@ -58,15 +58,20 @@ suite("Real MCP CRM scope and file contract", () => {
   it("existing scopes expose no new CRM tool; read access exposes no CRM writer", async () => {
     const old = await rpc("old", "tools/list");
     expect(old.status).toBe(200);
-    expect(old.body.result.tools).toHaveLength(8);
+    expect(old.body.result.tools).toHaveLength(9);
+    expect(old.body.result.tools.some((tool: any) => tool.name === 'baglanti_testi')).toBe(true);
     expect(
       old.body.result.tools.some((t: any) => t.name.startsWith("crm_")),
     ).toBe(false);
     const read = await rpc("read", "tools/list");
     expect(read.body.result.tools.map((t: any) => t.name).sort()).toEqual([
+      "baglanti_testi",
       "crm_adaylari_listele",
+      "crm_firma_calismasi_oku",
       "crm_firma_oku",
+      "crm_firmalari_ara",
       "crm_is_durumu_oku",
+      "crm_kaynak_celiskileri_oku",
     ]);
   });
   it("advertises the actual ChatGPT file-parameter schema and separates import from research", async () => {
