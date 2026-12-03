@@ -14,6 +14,7 @@ import { writeCrmAudit } from '@/modules/crm/audit';
 type Row = RowDataPacket & Record<string, unknown>;
 const hs = z.string().trim().regex(/^\d{6,12}$/);
 const profileSchema = z.object({ sektor: z.string().trim().max(255).nullable().default(null), hsKodlari: z.array(hs).max(20), hedefUlkeler: z.array(z.string().trim().min(2).max(100)).max(40), aynaAdlari: z.array(z.string().trim().min(2).max(200)).max(10) });
+const mirrorScanSchema = z.object({ names: z.array(z.string().trim().min(2).max(200)).min(1).max(10) });
 const scanSchema = z.object({ limit: z.coerce.number().int().min(1).max(200).default(5) });
 const json = <T>(value: unknown, fallback: T): T => { try { return typeof value === 'string' ? JSON.parse(value) as T : value as T ?? fallback; } catch { return fallback; } };
 const actor = (req: FastifyRequest) => String((req as FastifyRequest & { user?: { sub?: string } }).user?.sub ?? '') || null;
@@ -26,10 +27,12 @@ async function profile() {
   const [mapped] = await pool.execute<Row[]>(`SELECT DISTINCT LEFT(g.gtip_kodu,6) AS code FROM promats_urun_gtip g JOIN urunler u ON u.id=g.urun_id WHERE u.kategori='urun' AND u.is_active=1`);
   const allowed = new Set(mapped.map((item) => String(item.code)));
   const company = await getErpCompanyProfile();
-  const savedNames = json<string[]>(row?.ayna_adlari_json, []);
+  const namesConfig = json<string[] | { profile: string[]; mirror?: string[] }>(row?.ayna_adlari_json, []);
+  const savedNames = Array.isArray(namesConfig) ? namesConfig : namesConfig.profile ?? [];
+  const mirrorNames = Array.isArray(namesConfig) ? undefined : namesConfig.mirror;
   const aynaSorguAdlari = [...new Set([company.legalName, company.companyName, ...savedNames]
     .filter((name): name is string => Boolean(name?.trim())).map((name) => name.trim()))];
-  return { sektor: row?.sektor ? String(row.sektor) : 'Otomotiv paspas üretimi', hsKodlari: json<string[]>(row?.hs_kodlari_json, []).filter((code) => allowed.has(code.slice(0,6))), hedefUlkeler: json<string[]>(row?.hedef_ulkeler_json, []), aynaAdlari: savedNames, aynaSorguAdlari };
+  return { sektor: row?.sektor ? String(row.sektor) : 'Otomotiv paspas üretimi', hsKodlari: json<string[]>(row?.hs_kodlari_json, []).filter((code) => allowed.has(code.slice(0,6))), hedefUlkeler: json<string[]>(row?.hedef_ulkeler_json, []), aynaAdlari: savedNames, aynaSorguAdlari, mirrorNames };
 }
 
 function candidate(row: Row) {
@@ -76,7 +79,8 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     const allowed = new Set(mapped.map((item) => String(item.code)));
     if (input.hsKodlari.some((code) => !allowed.has(code.slice(0,6)))) return reply.code(400).send({ error: { message: 'Önce Firma Kurulumu içinde Promats ürününe GTİP bağlayın.' } });
     await pool.execute(`INSERT INTO firma_bulma_profili (id,sektor,hs_kodlari_json,hedef_ulkeler_json,ayna_adlari_json,updated_by)
-      VALUES (1,?,?,?,?,?) ON DUPLICATE KEY UPDATE sektor=VALUES(sektor),hs_kodlari_json=VALUES(hs_kodlari_json),hedef_ulkeler_json=VALUES(hedef_ulkeler_json),ayna_adlari_json=VALUES(ayna_adlari_json),updated_by=VALUES(updated_by)`,
+      VALUES (1,?,?,?,?,?) ON DUPLICATE KEY UPDATE sektor=VALUES(sektor),hs_kodlari_json=VALUES(hs_kodlari_json),hedef_ulkeler_json=VALUES(hedef_ulkeler_json),ayna_adlari_json=IF(JSON_TYPE(firma_bulma_profili.ayna_adlari_json)='OBJECT',
+        JSON_SET(firma_bulma_profili.ayna_adlari_json,'$.profile',CAST(VALUES(ayna_adlari_json) AS JSON)),VALUES(ayna_adlari_json)),updated_by=VALUES(updated_by)`,
       [input.sektor, JSON.stringify([...new Set(input.hsKodlari)]), JSON.stringify([...new Set(input.hedefUlkeler)]), JSON.stringify([...new Set(input.aynaAdlari)]), actor(req)]);
     return profile();
   });
@@ -140,8 +144,25 @@ export async function registerFirmaBulma(app: FastifyInstance) {
   });
   app.get('/firma-bulma/ayna/iz', { preHandler: read }, async () => {
     const saved = await profile();
-    if (!saved.aynaSorguAdlari.length) return { names: [], totals: null, spellings: [], buyers: [], timeline: [], products: [], shipments: [] };
-    return motor.firmaAynasi(saved.aynaSorguAdlari);
+    const names = saved.mirrorNames ?? saved.aynaSorguAdlari;
+    if (!names.length) return { names: [], totals: null, spellings: [], buyers: [], timeline: [], products: [], shipments: [] };
+    return motor.firmaAynasi(names);
+  });
+  app.post('/firma-bulma/ayna/tara', { preHandler: write }, async (req, reply) => {
+    const parsed = mirrorScanSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: { message: 'Taramak için en az bir geçerli firma unvanı girin.' } });
+    const names = [...new Map(parsed.data.names.map((name) => [name.toLocaleLowerCase('tr'), name])).values()];
+    const result = await motor.firmaAynasi(names);
+    await pool.execute(
+      `INSERT INTO firma_bulma_profili (id,hs_kodlari_json,hedef_ulkeler_json,ayna_adlari_json,updated_by)
+       VALUES (1,JSON_ARRAY(),JSON_ARRAY(),JSON_OBJECT('profile',JSON_ARRAY(),'mirror',CAST(? AS JSON)),?)
+       ON DUPLICATE KEY UPDATE ayna_adlari_json=JSON_SET(
+         IF(JSON_TYPE(firma_bulma_profili.ayna_adlari_json)='OBJECT',firma_bulma_profili.ayna_adlari_json,
+            JSON_OBJECT('profile',firma_bulma_profili.ayna_adlari_json)),
+         '$.mirror',JSON_EXTRACT(VALUES(ayna_adlari_json),'$.mirror')),updated_by=VALUES(updated_by)`,
+      [JSON.stringify(names), actor(req)],
+    );
+    return result;
   });
   app.get('/firma-bulma/sektor-analizi', { preHandler: read }, async (req, reply) => {
     const parsed = z.object({ hsCode: hs, origin: z.string().trim().max(64).default('TURKEY') }).safeParse(req.query);

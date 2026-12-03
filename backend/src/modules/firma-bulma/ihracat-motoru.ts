@@ -454,12 +454,12 @@ function firmaOnEkleri(names:string[]) {
 export async function firmaAynasiUrunleri(names: string[]) {
   const variants = firmaOnEkleri(names);
   if (!variants.length) return [];
-  const clause = variants.map(() => 'exporter_name LIKE ?').join(' OR ');
+  const clause = variants.map(() => "exporter_name LIKE ? ESCAPE '!'").join(' OR ');
   const [rows] = await db().query<RowDataPacket[]>(
     `SELECT hs_code hsCode,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments
        FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause}
       GROUP BY hs_code ORDER BY shipments DESC LIMIT 200`,
-    variants.map((name) => `${name}%`),
+    variants.map((name) => `${name.replace(/[!%_]/g, '!$&')}%`),
   );
   return rows.map((row) => ({
     hsCode: String(row.hsCode),
@@ -471,18 +471,29 @@ export async function firmaAynasiUrunleri(names: string[]) {
 export async function firmaAynasi(names:string[]) {
   const variants=firmaOnEkleri(names);
   if(!variants.length) throw new Error('firma_adi_gerekli');
-  const clause=variants.map(()=>"exporter_name LIKE ?").join(' OR '),params=variants.map((n)=>`${n}%`);
+  const clause=variants.map(()=>"exporter_name LIKE ? ESCAPE '!'").join(' OR '),params=variants.map((n)=>`${n.replace(/[!%_]/g, '!$&')}%`);
+  const valueSource = useRecoveredCustoms
+    ? `LEFT JOIN trade_observation legacy_value ON legacy_value.legacy_customs_id=r.id
+       LEFT JOIN trade_observation recovered_value
+         ON recovered_value.trade_id=IF(r.id>=${RECOVERED_ROW_ID_OFFSET},r.id-${RECOVERED_ROW_ID_OFFSET},NULL)`
+    : '';
+  const rowCurrency = 'COALESCE(legacy_value.currency,recovered_value.currency)';
+  const valueCurrency = useRecoveredCustoms
+    ? `CASE WHEN COUNT(DISTINCT IF(r.total_value<>0,${rowCurrency},NULL))=1
+           AND SUM(r.total_value<>0 AND ${rowCurrency} IS NULL)=0
+         THEN MAX(IF(r.total_value<>0,${rowCurrency},NULL)) END`
+    : 'NULL';
   const [[spellings],[buyers],[timeline],[products],[totals],[shipments]]=await Promise.all([
     db().query<RowDataPacket[]>(`SELECT exporter_name name,COUNT(*) shipments FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} GROUP BY exporter_name ORDER BY shipments DESC LIMIT 15`,params),
-    db().query<RowDataPacket[]>(`SELECT buyer_name name,${ALICI_ULKE} country,COUNT(*) shipments,SUM(total_value) totalValue,MIN(shipment_date) firstDate,MAX(shipment_date) lastDate FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} GROUP BY buyer_name,${ALICI_ULKE} ORDER BY shipments DESC LIMIT 100`,params),
+    db().query<RowDataPacket[]>(`SELECT buyer_name name,${ALICI_ULKE} country,COUNT(*) shipments,SUM(r.total_value) totalValue,${valueCurrency} valueCurrency,MIN(r.shipment_date) firstDate,MAX(r.shipment_date) lastDate FROM ${CUSTOMS_MIRROR_RELATION} r ${valueSource} WHERE ${clause} GROUP BY buyer_name,${ALICI_ULKE} ORDER BY shipments DESC LIMIT 100`,params),
     db().query<RowDataPacket[]>(`SELECT YEAR(shipment_date) year,COUNT(*) shipments,SUM(total_value) totalValue FROM ${CUSTOMS_MIRROR_RELATION} WHERE (${clause}) AND shipment_date IS NOT NULL GROUP BY YEAR(shipment_date) ORDER BY year`,params),
     db().query<RowDataPacket[]>(`SELECT hs_code hsCode,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} GROUP BY hs_code ORDER BY shipments DESC LIMIT 20`,params),
-    db().query<RowDataPacket[]>(`SELECT COUNT(*) shipments,COUNT(DISTINCT buyer_name) buyers,COUNT(DISTINCT ${ALICI_ULKE}) markets,SUM(total_value) totalValue,MIN(shipment_date) firstDate,MAX(shipment_date) lastDate FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause}`,params),
+    db().query<RowDataPacket[]>(`SELECT COUNT(*) shipments,COUNT(DISTINCT buyer_name) buyers,COUNT(DISTINCT ${ALICI_ULKE}) markets,SUM(r.total_value) totalValue,${valueCurrency} valueCurrency,MIN(r.shipment_date) firstDate,MAX(r.shipment_date) lastDate FROM ${CUSTOMS_MIRROR_RELATION} r ${valueSource} WHERE ${clause}`,params),
     db().query<RowDataPacket[]>(`SELECT shipment_date date,buyer_name buyer,${ALICI_ULKE} country,hs_code hsCode,hs_description description,total_value totalValue,total_quantity quantity,net_weight netWeight,origin_country origin FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} ORDER BY shipment_date DESC LIMIT 50`,params),
   ]);
   const t=totals[0]??{};
   const contacts=await firmaBilgileriToplu(buyers.map(r=>({name:String(r.name),country:r.country?String(r.country):null})));
-  return {names,spellings:spellings.map(r=>({name:String(r.name),shipments:Number(r.shipments)})),totals:{shipments:Number(t.shipments??0),buyers:Number(t.buyers??0),markets:Number(t.markets??0),totalValue:Number(t.totalValue??0),firstDate:t.firstDate??null,lastDate:t.lastDate??null},buyers:buyers.map((r,index)=>({name:String(r.name),country:r.country?String(r.country):null,shipments:Number(r.shipments),totalValue:Number(r.totalValue??0),firstDate:r.firstDate??null,lastDate:r.lastDate??null,contact:contacts.get(index)??null})),timeline:timeline.map(r=>({year:Number(r.year),shipments:Number(r.shipments),totalValue:Number(r.totalValue??0)})),products:products.map(r=>({hsCode:String(r.hsCode),description:r.description?String(r.description):null,shipments:Number(r.shipments)})),shipments:shipments.map(r=>({date:r.date??null,buyer:String(r.buyer),country:r.country?String(r.country):null,hsCode:String(r.hsCode),description:r.description?String(r.description):null,totalValue:Number(r.totalValue??0),quantity:Number(r.quantity)||null,netWeight:Number(r.netWeight)||null,origin:r.origin?String(r.origin):null}))};
+  return {names,spellings:spellings.map(r=>({name:String(r.name),shipments:Number(r.shipments)})),totals:{shipments:Number(t.shipments??0),buyers:Number(t.buyers??0),markets:Number(t.markets??0),totalValue:Number(t.totalValue??0),valueCurrency:t.valueCurrency??null,firstDate:t.firstDate??null,lastDate:t.lastDate??null},buyers:buyers.map((r,index)=>({name:String(r.name),country:r.country?String(r.country):null,shipments:Number(r.shipments),totalValue:Number(r.totalValue??0),valueCurrency:r.valueCurrency??null,firstDate:r.firstDate??null,lastDate:r.lastDate??null,contact:contacts.get(index)??null})),timeline:timeline.map(r=>({year:Number(r.year),shipments:Number(r.shipments),totalValue:Number(r.totalValue??0)})),products:products.map(r=>({hsCode:String(r.hsCode),description:r.description?String(r.description):null,shipments:Number(r.shipments)})),shipments:shipments.map(r=>({date:r.date??null,buyer:String(r.buyer),country:r.country?String(r.country):null,hsCode:String(r.hsCode),description:r.description?String(r.description):null,totalValue:Number(r.totalValue??0),quantity:Number(r.quantity)||null,netWeight:Number(r.netWeight)||null,origin:r.origin?String(r.origin):null}))};
 }
 
 const regionNames=new Intl.DisplayNames(['en'],{type:'region'});

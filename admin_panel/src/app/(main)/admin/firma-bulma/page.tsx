@@ -1,16 +1,18 @@
 'use client';
 
 import CustomsCompanyDrawer from './customs-company-drawer';
+import FirmaAynasi from './firma-aynasi';
+import style from './firma-bulma.module.css';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BarChart3, Building2, Database, Radar, Search, Users, X } from 'lucide-react';
+import { BarChart3, Building2, CircleCheck, Database, Radar, Search, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   type FirmaAday, type FirmaProfil, type FirmaSonuc,
   useFirmaDurumQuery, useFirmaProfilQuery, useFirmaProfilKaydetMutation,
   useFirmaGtipKaynaklariQuery, useFirmaProfilTaraMutation,
   useFirmaAdaylarQuery, useFirmaAdayDurumMutation, useFirmaAdayCrmMutation,
-  useFirmaAynaQuery, useFirmaSektorQuery, useFirmaTradeQuery, useFirmaBilgileriQuery,
+  useFirmaSektorQuery, useFirmaTradeQuery, useFirmaBilgileriQuery,
 } from '@/integrations/endpoints/admin/erp/firma_bulma.endpoints';
 
 type Tab = 'profil' | 'ayna' | 'sektor' | 'ara' | 'adaylar';
@@ -22,24 +24,73 @@ const errorText = (error: unknown) => {
 const card = 'rounded-2xl border border-border bg-card text-card-foreground p-4 shadow-sm';
 const input = 'w-full rounded-xl border border-border bg-card text-card-foreground px-3 py-2.5 text-sm';
 
+const tabs = [
+  ['profil', 'Potansiyel Müşteriler', Radar],
+  ['ayna', 'Firma Aynası', Building2],
+  ['sektor', 'Sektör Analizi', BarChart3],
+  ['ara', 'Detaylı Arama', Search],
+  ['adaylar', 'CRM’e Aktarılanlar', Users],
+] as const;
+
 export default function FirmaBulmaPage() {
   const [tab, setTab] = useState<Tab>('profil');
   const { data: status, isLoading, error } = useFirmaDurumQuery();
-  return <main className="space-y-5 text-foreground">
-    <div><p className="text-xs font-semibold text-muted-foreground">Satış ve Teklif / Firma Bulma</p><h1 className="mt-1 text-2xl font-black">Firma Bulma</h1><p className="text-sm text-muted-foreground">Firma profilinize göre potansiyel müşterileri bulun, gümrük kanıtını inceleyin ve CRM’e aktarın.</p></div>
-    <nav aria-label="Firma bulma bölümleri" className="flex flex-wrap gap-2 rounded-2xl border border-border bg-card text-card-foreground p-3 shadow-sm">
-      {([['profil', 'Potansiyel Müşteriler', Radar], ['ayna', 'Firma Aynası', Building2], ['sektor', 'Sektör Analizi', BarChart3], ['ara', 'Detaylı Arama', Search], ['adaylar', 'CRM’e Aktarılanlar', Users]] as const).map(([key, title, Icon]) => <button key={key} onClick={() => setTab(key)} aria-current={tab === key ? 'page' : undefined} className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold ${tab === key ? 'bg-primary text-primary-foreground' : 'border border-border text-muted-foreground hover:bg-muted'}`}><Icon size={15} /> {title}</button>)}
-    </nav>
-    {isLoading && <p className="text-sm text-muted-foreground">Gümrük bağlantısı kontrol ediliyor…</p>}
-    {error && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">Gümrük bağlantısı kontrol edilemedi: {errorText(error)}</p>}
-    {status?.yapilandirildi && <p className="flex items-center gap-2 text-xs font-bold text-[color:var(--panel-success-ink)]"><Database size={14} /> Gümrük veri havuzu · salt okunur bağlantı hazır</p>}
-    {status?.yapilandirildi === false && <p role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">Gümrük veri havuzu bağlantısı hazır değil.</p>}
-    {tab === 'profil' && <ProfileTab customsReady={Boolean(status?.yapilandirildi)} />}
-    {status?.yapilandirildi && tab === 'ayna' && <MirrorTab />}
-    {status?.yapilandirildi && tab === 'sektor' && <SectorTab />}
-    {status?.yapilandirildi && tab === 'ara' && <TradeTab />}
-    {tab === 'adaylar' && <CandidatesTab importedOnly />}
-  </main>;
+
+  useEffect(() => {
+    const readTab = () => {
+      const match = new URLSearchParams(window.location.search).get('sekme');
+      setTab(tabs.find(([key]) => key === match)?.[0] ?? 'profil');
+    };
+    readTab();
+    window.addEventListener('popstate', readTab);
+    return () => window.removeEventListener('popstate', readTab);
+  }, []);
+
+  function openTab(key: Tab) {
+    setTab(key);
+    const url = new URL(window.location.href);
+    if (key === 'profil') url.searchParams.delete('sekme');
+    else url.searchParams.set('sekme', key);
+    window.history.replaceState(window.history.state, '', url);
+  }
+
+  return (
+    <main className={style.shell}>
+      <header className={style.header}>
+        <h1>Firma Bulma</h1>
+        <p>Potansiyel müşterileri bulun, firma kayıtlarını inceleyin ve CRM’e aktarın.</p>
+      </header>
+
+      <nav aria-label="Firma bulma bölümleri" className={style.tabs}>
+        {tabs.map(([key, title, Icon]) => (
+          <button type="button" key={key} onClick={() => openTab(key)} aria-current={tab === key ? 'page' : undefined}>
+            <span className={style.icon}><Icon size={10} aria-hidden /></span>{title}
+          </button>
+        ))}
+      </nav>
+
+      {(isLoading || error || status) && (
+        <div className={`${style.health} ${error || status && (!status.yapilandirildi || !status.iletisimHavuzuHazir) ? style.healthAlert : ''}`}
+          role={error || status?.yapilandirildi === false ? 'alert' : 'status'}>
+          <span className={style.icon}>
+            {status?.yapilandirildi ? <CircleCheck size={13} aria-hidden /> : <Database size={13} aria-hidden />}
+          </span>
+          <div>
+            <strong>Veri havuzu bağlantısı</strong>
+            <p>{isLoading ? 'Gümrük bağlantısı kontrol ediliyor…' : error ? errorText(error)
+              : status?.yapilandirildi ? `Gümrük havuzu hazır · ${status.iletisimHavuzuHazir ? 'İletişim havuzu hazır' : 'İletişim havuzu bağlı değil'}`
+              : 'Gümrük veri havuzu bağlantısı hazır değil.'}</p>
+          </div>
+        </div>
+      )}
+
+      {tab === 'profil' && <ProfileTab customsReady={Boolean(status?.yapilandirildi)} />}
+      {status?.yapilandirildi && tab === 'ayna' && <FirmaAynasi />}
+      {status?.yapilandirildi && tab === 'sektor' && <SectorTab />}
+      {status?.yapilandirildi && tab === 'ara' && <TradeTab />}
+      {tab === 'adaylar' && <CandidatesTab importedOnly />}
+    </main>
+  );
 }
 
 function ProfileTab({ customsReady }: { customsReady: boolean }) {
@@ -87,13 +138,6 @@ function CandidatesTab({ durum = 'tumu', importedOnly = false }: { durum?: strin
   return <section className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm"><div className="border-b p-4"><h2 className="font-black">{importedOnly ? 'CRM’e aktarılan potansiyel müşteriler' : 'Kayıtlı gümrük adayları'}</h2><p className="mt-1 text-xs text-muted-foreground">İthalat kanıtı müşteri ilişkisi veya ürün kullanımı doğrulaması değildir.</p></div>{isError ? <p role="alert" className="p-6 text-sm text-destructive">Adaylar yüklenemedi. <button className="underline" onClick={() => void refetch()}>Yeniden dene</button></p> : isFetching && !data ? <p className="p-6 text-sm">Yükleniyor…</p> : data?.items.length ? <div className="overflow-x-auto"><table className="w-full min-w-[var(--panel-appearance-min-w-4ecdc0f90)] text-left text-sm"><thead className="bg-muted text-xs text-muted-foreground"><tr>{['Firma', 'Ülke', 'HS kodu', 'Sevkiyat', 'Son kayıt', 'Durum'].map((label) => <th key={label} className="p-3">{label}</th>)}</tr></thead><tbody>{data.items.map((item) => <tr key={item.id} onClick={() => setSelected(item)} className="cursor-pointer border-t hover:bg-indigo-50"><td className="p-3 font-bold">{item.firmaAdi}</td><td className="p-3">{item.ulke || 'Bilinmiyor'}</td><td className="p-3">{item.hsKodlari.join(', ')}</td><td className="p-3">{item.sevkiyatSayisi}</td><td className="p-3">{date(item.sonSevkiyat)}</td><td className="p-3">{item.durum}</td></tr>)}</tbody></table></div> : <p className="p-10 text-center text-sm text-muted-foreground">{importedOnly ? 'CRM’ye aktarılmış firma yok.' : 'Bu görünümde kayıtlı aday yok.'}</p>}
     {selected && <div className="fixed inset-0 z-[90] bg-slate-950/[var(--panel-appearance-color-opacity-28fdae8de)]" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}><aside role="dialog" aria-modal="true" aria-label="Potansiyel müşteri detayı" className="absolute inset-y-0 right-0 w-full max-w-[var(--panel-appearance-max-w-fd7c61ba7)] overflow-y-auto bg-muted p-5 shadow-2xl"><div className="flex justify-between"><h2 className="text-xl font-black">{selected.firmaAdi}</h2><button onClick={() => setSelected(null)} aria-label="Kapat"><X size={20} /></button></div><section className={`mt-4 ${card}`}><p className="text-sm">Ülke: <strong>{selected.ulke || 'Bilinmiyor'}</strong></p><p className="mt-1 text-sm">HS kodları: <strong>{selected.hsKodlari.join(', ')}</strong></p><p className="mt-1 text-sm">Kaynak sevkiyat: <strong>{selected.sevkiyatSayisi}</strong></p><p className="mt-1 text-sm">Son kayıt: <strong>{date(selected.sonSevkiyat)}</strong></p><p className="mt-3 text-xs text-muted-foreground">{selected.uygunlukNedenleri.join(' · ')}</p><p className="mt-3 text-xs text-muted-foreground">Kaynak: {selected.kaynak.join(', ')}</p></section><section className={`mt-4 ${card}`}><ContactCard name={selected.firmaAdi} country={selected.ulke} /><h3 className="font-black">Satış takibi</h3>{selected.crmMusteriId ? <Link href={`/admin/crm?firma=${selected.crmMusteriId}`} className="mt-3 inline-block text-sm font-bold text-primary">CRM kartını aç</Link> : <><div className="mt-3 flex flex-wrap gap-2">{(['aday', 'nitelikli', 'elenmis'] as const).map((state) => <button key={state} onClick={() => void change(selected.id, state)} className="rounded-lg border px-3 py-2 text-xs font-bold">{state}</button>)}</div><button onClick={() => void importToCrm(selected.id)} disabled={crmState.isLoading} className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white">CRM’e aday olarak aktar</button></>}<p className="mt-2 text-xs text-amber-800">Aktarım müşteri durumunu “aday” yapar; doğrulanmış müşteri veya sipariş sayılmaz.</p></section></aside></div>}
   </section>;
-}
-
-function MirrorTab() {
-  const { data: profile, isError: profileError } = useFirmaProfilQuery();
-  const names = profile?.aynaSorguAdlari ?? profile?.aynaAdlari ?? [];
-  const { currentData: data, isFetching, error, refetch } = useFirmaAynaQuery(undefined, { skip: names.length === 0 });
-  return <div className="space-y-4"><section className={card}><h2 className="font-black">Firma Aynası</h2><p className="mt-1 text-sm text-muted-foreground">Firma Kurulumu’ndaki unvanlar ve ek ihracatçı adları Sunplex gümrük havuzunda aranır.</p><p className="mt-2 text-xs font-bold">{names.join(', ') || 'Henüz unvan tanımlanmadı'}</p><button onClick={() => refetch()} disabled={!names.length || isFetching} className="mt-3 rounded-xl border px-4 py-2 text-xs font-bold">{isFetching ? 'Yükleniyor…' : 'Yenile'}</button>{profileError && <p role="alert" className="mt-2 text-sm text-destructive">Firma profili yüklenemedi.</p>}{error && <p role="alert" className="mt-2 text-sm text-destructive">Gümrük kayıtları okunamadı. {errorText(error)}</p>}{!isFetching && data?.totals?.shipments === 0 && <p role="status" className="mt-3 rounded-lg bg-muted p-3 text-sm">Bu unvanlar için Sunplex gümrük havuzunda sevkiyat kaydı bulunmadı.</p>}</section>{Boolean(data?.totals?.shipments) && data?.totals && <><div className="grid gap-3 sm:grid-cols-3">{[['Sevkiyat', data.totals.shipments], ['Alıcı', data.totals.buyers], ['Pazar', data.totals.markets]].map(([label, value]) => <div key={String(label)} className={card}><p className="text-xs text-muted-foreground">{label}</p><strong className="text-2xl">{value}</strong></div>)}</div><section className={card}><h3 className="font-black">Alıcılar</h3><div className="mt-3 max-h-96 overflow-auto">{data.buyers.map((buyer) => <div key={`${buyer.name}-${buyer.country}`} className="flex justify-between border-b py-2 text-sm"><span>{buyer.name} <small className="text-muted-foreground">{buyer.country}</small></span><strong>{buyer.shipments}</strong></div>)}{!data.buyers.length && <p className="text-sm text-muted-foreground">Eşleşen alıcı yok.</p>}</div></section><section className={card}><h3 className="font-black">Ürün kodları</h3><div className="mt-3 grid gap-2 sm:grid-cols-2">{data.products.map((product) => <p key={product.hsCode} className="rounded-lg border p-2 text-xs"><strong>{product.hsCode}</strong> · {product.shipments} kayıt<br />{product.description}</p>)}</div></section></>}</div>;
 }
 
 function SectorTab() {
