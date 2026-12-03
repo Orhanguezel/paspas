@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { RowDataPacket } from 'mysql2';
 import { z } from 'zod';
 import { pool } from '@/db/client';
@@ -15,6 +15,7 @@ type Row = RowDataPacket & Record<string, unknown>;
 const hs = z.string().trim().regex(/^\d{6,12}$/);
 const profileSchema = z.object({ sektor: z.string().trim().max(255).nullable().default(null), hsKodlari: z.array(hs).max(20), hedefUlkeler: z.array(z.string().trim().min(2).max(100)).max(40), aynaAdlari: z.array(z.string().trim().min(2).max(200)).max(10) });
 const mirrorScanSchema = z.object({ names: z.array(z.string().trim().min(2).max(200)).min(1).max(10) });
+const unsignedDecimal = z.string().regex(/^\d+(?:\.\d+)?$/).max(24).optional();
 const scanSchema = z.object({ limit: z.coerce.number().int().min(1).max(200).default(5) });
 const json = <T>(value: unknown, fallback: T): T => { try { return typeof value === 'string' ? JSON.parse(value) as T : value as T ?? fallback; } catch { return fallback; } };
 const actor = (req: FastifyRequest) => String((req as FastifyRequest & { user?: { sub?: string } }).user?.sub ?? '') || null;
@@ -39,6 +40,17 @@ function candidate(row: Row) {
   return { id: String(row.id), firmaAdi: String(row.firma_adi), ulke: row.ulke ? String(row.ulke) : null, hsKodlari: json<string[]>(row.hs_kodlari_json, []), sevkiyatSayisi: Number(row.sevkiyat_sayisi), tedarikciSayisi: Number(row.tedarikci_sayisi), sonSevkiyat: asDate(row.son_sevkiyat), uygunlukPuani: Number(row.uygunluk_puani), uygunlukNedenleri: json<string[]>(row.uygunluk_nedenleri_json, []), kaynak: json<string[]>(row.kaynak_json, []), durum: String(row.durum), crmMusteriId: row.crm_musteri_id ? String(row.crm_musteri_id) : null, createdAt: row.created_at, updatedAt: row.updated_at, crmEslesmeAdedi: Number(row.crm_eslesme_adedi ?? 0) };
 }
 
+async function candidatesWithContacts(rows: Row[]) {
+  const candidates = rows.map(candidate);
+  const items = [];
+  for (let offset = 0; offset < candidates.length; offset += 200) {
+    const batch = candidates.slice(offset, offset + 200);
+    const contacts = await motor.firmaBilgileriToplu(batch.map(item => ({ name: item.firmaAdi, country: item.ulke })));
+    items.push(...batch.map((item, index) => ({ ...item, iletisim: contacts.get(index) ?? null })));
+  }
+  return items;
+}
+
 export async function importCandidateToCrm(id: string, actorId: string | null) {
   const connection = await pool.getConnection();
   try {
@@ -60,6 +72,18 @@ export async function importCandidateToCrm(id: string, actorId: string | null) {
   } finally {
     try { await connection.rollback(); } finally { connection.release(); }
   }
+}
+
+async function transferCandidate(id: string, req: FastifyRequest, reply: FastifyReply) {
+  const result = await importCandidateToCrm(id, actor(req));
+  if (result.kind === 'missing') return reply.code(404).send({ error: { message: 'aday_bulunamadi' } });
+  if (result.kind === 'eliminated') return reply.code(409).send({ error: { message: 'Elenen adayı önce incelemeye geri alın.' } });
+  if (result.kind === 'duplicate') return reply.code(409).send({ error: { message: 'Aynı ünvanlı CRM kaydı var; eşleştirmeyi müşteri kartından doğrulayın.' } });
+  if (result.kind === 'created') await writeCrmAudit({
+    actorUserId: actor(req), action: 'CRM_RESEARCH_CANDIDATE_TRANSFERRED', resource: 'research-candidates',
+    resourceId: id, after: { customerId: result.customerId, status: 'crm_aktarildi' },
+  }).catch(error => req.log.warn({ error }, 'crm_research_audit_failed'));
+  return { ok: true, musteriId: result.customerId, zatenVardi: result.kind === 'linked' };
 }
 
 export async function registerFirmaBulma(app: FastifyInstance) {
@@ -94,7 +118,17 @@ export async function registerFirmaBulma(app: FastifyInstance) {
       if (item.productNames.length < 5) item.productNames.push(String(product.ad));
       grouped.set(code, item);
     }
-    return { codes: [...grouped.values()].sort((a, b) => a.code.localeCompare(b.code)), sourceProductCount: productRows.length, source: 'promats_urun_gtip', note: 'Yalnız Promats Firma Kurulumu içinde ürünlere bağlanan GTİP kodları gösterilir.' };
+    const saved = await profile();
+    const names = saved.mirrorNames ?? saved.aynaSorguAdlari;
+    const observed = names.length ? await motor.firmaAynasiUrunleri(names).catch(() => null) : [];
+    for (const product of observed ?? []) {
+      const current = grouped.get(product.hsCode.slice(0, 6));
+      if (!current) continue;
+      current.ownShipments += product.shipments;
+      current.observedCodes.push(product.hsCode);
+      if (product.description) current.descriptions.push(product.description);
+    }
+    return { observed: observed ?? [], mirrorReady: observed !== null, codes: [...grouped.values()].sort((a, b) => a.code.localeCompare(b.code)), sourceProductCount: productRows.length, source: 'promats_urun_gtip', note: 'Yalnız Promats Firma Kurulumu içinde ürünlere bağlanan GTİP kodları gösterilir.' };
   });
   app.get('/firma-bulma/urun-gtip', { preHandler: setup }, async () => {
     const [rows] = await pool.execute<Row[]>(`SELECT u.id,u.kod,u.ad,u.kategori,u.is_active,g.gtip_kodu,g.kaynak,g.updated_at FROM urunler u LEFT JOIN promats_urun_gtip g ON g.urun_id=u.id WHERE u.kategori='urun' AND u.is_active=1 ORDER BY u.ad LIMIT 2000`);
@@ -121,7 +155,7 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     return motor.oneriler(parsed.data.q);
   });
   app.get('/firma-bulma/ticaret-ara', { preHandler: read }, async (req, reply) => {
-    const parsed = z.object({ q: z.string().trim().max(60).optional(), offset: z.coerce.number().int().min(0).default(0), role: z.enum(['all', 'alici', 'tedarikci']).default('all'), hsCodes: z.string().regex(/^\d{6,12}(,\d{6,12}){0,19}$/).optional(), hsCode: hs.optional(), exporter: z.string().max(120).optional(), buyer: z.string().max(120).optional(), origin: z.string().max(120).optional(), destination: z.string().max(120).optional(), dateFrom: z.string().date().optional(), dateTo: z.string().date().optional() }).safeParse(req.query);
+    const parsed = z.object({ q: z.string().trim().max(60).optional(), offset: z.coerce.number().int().min(0).default(0), role: z.enum(['all', 'alici', 'tedarikci']).default('all'), hsCodes: z.string().regex(/^\d{6,12}(,\d{6,12}){0,19}$/).optional(), hsCode: hs.optional(), exporter: z.string().max(120).optional(), buyer: z.string().max(120).optional(), origin: z.string().max(120).optional(), destination: z.string().max(120).optional(), dateFrom: z.string().date().optional(), dateTo: z.string().date().optional(), quantityMin: unsignedDecimal, quantityMax: unsignedDecimal, quantityUnit: z.string().max(120).optional(), weightMin: unsignedDecimal, weightMax: unsignedDecimal }).safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_sorgu' } });
     const q = parsed.data.q || parsed.data.hsCode || parsed.data.hsCodes?.split(',')[0];
     if (!q || q.length < 3) return reply.code(400).send({ error: { message: 'gecersiz_sorgu' } });
@@ -133,7 +167,7 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     return motor.ithalatcilar(parsed.data);
   });
   app.get('/firma-bulma/firma-detay', { preHandler: read }, async (req, reply) => {
-    const parsed = z.object({ buyer: z.string().trim().min(2).max(255), country: z.string().max(120).optional(), role: z.enum(['alici', 'tedarikci']).default('alici'), shipmentsOffset: z.coerce.number().int().min(0).optional(), counterpartOffset: z.coerce.number().int().min(0).optional(), productOffset: z.coerce.number().int().min(0).optional() }).safeParse(req.query);
+    const parsed = z.object({ buyer: z.string().trim().min(2).max(255), country: z.string().max(120).optional(), role: z.enum(['alici', 'tedarikci']).default('alici'), shipmentsOffset: z.coerce.number().int().min(0).optional(), counterpartOffset: z.coerce.number().int().min(0).optional(), productOffset: z.coerce.number().int().min(0).optional(), counterpartSearch: z.string().max(100).optional(), productSearch: z.string().max(100).optional(), hsCode: hs.optional() }).safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_sorgu' } });
     return motor.firmaDetayi(parsed.data);
   });
@@ -215,7 +249,7 @@ export async function registerFirmaBulma(app: FastifyInstance) {
       FROM firma_bulma_adaylari a ${exact === 'tumu' ? "WHERE durum IN ('aday','nitelikli')" : 'WHERE durum=?'}
       ORDER BY updated_at DESC, sevkiyat_sayisi DESC LIMIT 2000`, exact === 'tumu' ? [] : [exact]);
     const currentMarkets = exact !== 'crm_aktarildi' && exact !== 'elenmis';
-    return { items: rows.filter((row) => !currentMarkets || !codes.size || codes.has(countryCode(row.ulke))).slice(0, 500).map(candidate) };
+    return { items: await candidatesWithContacts(rows.filter((row) => !currentMarkets || !codes.size || codes.has(countryCode(row.ulke))).slice(0, 500)) };
   });
   app.patch('/firma-bulma/potansiyeller/:id/durum', { preHandler: write }, async (req, reply) => {
     const parsed = z.object({ durum: z.enum(['aday', 'nitelikli', 'elenmis']) }).safeParse(req.body);
@@ -226,18 +260,32 @@ export async function registerFirmaBulma(app: FastifyInstance) {
   });
   app.post('/firma-bulma/potansiyeller/:id/crm', { preHandler: write }, async (req, reply) => {
     const { id } = req.params as { id: string };
-    const result = await importCandidateToCrm(id, actor(req));
-    if (result.kind === 'missing') return reply.code(404).send({ error: { message: 'aday_bulunamadi' } });
-    if (result.kind === 'eliminated') return reply.code(409).send({ error: { message: 'Elenen adayı önce incelemeye geri alın.' } });
-    if (result.kind === 'duplicate') return reply.code(409).send({ error: { message: 'Aynı ünvanlı CRM kaydı var; eşleştirmeyi müşteri kartından doğrulayın.' } });
-    if (result.kind === 'created') await writeCrmAudit({
-      actorUserId: actor(req), action: 'CRM_RESEARCH_CANDIDATE_TRANSFERRED', resource: 'research-candidates',
-      resourceId: id, after: { customerId: result.customerId, status: 'crm_aktarildi' },
-    }).catch(error => req.log.warn({ error }, 'crm_research_audit_failed'));
-    return { ok: true, musteriId: result.customerId, zatenVardi: result.kind === 'linked' };
+    return transferCandidate(id, req, reply);
+  });
+  app.post('/firma-bulma/adaylar', { preHandler: write }, async (req, reply) => {
+    const parsed = z.object({
+      buyerName: z.string().trim().min(2).max(255),
+      country: z.string().trim().max(120).nullish(),
+      hsCode: hs.nullish(),
+      role: z.enum(['alici', 'tedarikci']),
+    }).safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: { message: 'Geçerli bir gümrük firma kaydı seçin.' } });
+    const { buyerName, country, hsCode, role } = parsed.data;
+    const detail = await motor.firmaDetayi({ buyer: buyerName, country: country || '__unknown__', role, hsCode });
+    if (!detail.totals.shipments) return reply.code(404).send({ error: { message: 'Bu firma ve filtre için kaynak kaydı bulunamadı.' } });
+
+    const key = identity(detail.buyer.name, detail.buyer.country);
+    await pool.execute(`INSERT INTO firma_bulma_adaylari
+      (id,kimlik_anahtari,firma_adi,ulke,hs_kodlari_json,sevkiyat_sayisi,tedarikci_sayisi,son_sevkiyat,uygunluk_puani,uygunluk_nedenleri_json,kaynak_json,created_by,updated_by)
+      VALUES (?,?,?,?,?,?,?,?,0,JSON_ARRAY(),JSON_ARRAY('Gümrük veri havuzu'),?,?)
+      ON DUPLICATE KEY UPDATE kimlik_anahtari=kimlik_anahtari`,
+      [randomUUID(), key, detail.buyer.name, detail.buyer.country, JSON.stringify(hsCode ? [hsCode] : []),
+        detail.totals.shipments, detail.totals.suppliers, asDate(detail.totals.lastDate), actor(req), actor(req)]);
+    const [[saved]] = await pool.execute<Row[]>('SELECT id FROM firma_bulma_adaylari WHERE kimlik_anahtari=?', [key]);
+    return transferCandidate(String(saved.id), req, reply);
   });
   app.get('/firma-bulma/adaylar', { preHandler: read }, async () => {
     const [rows] = await pool.execute<Row[]>('SELECT * FROM firma_bulma_adaylari WHERE crm_musteri_id IS NOT NULL ORDER BY updated_at DESC LIMIT 500');
-    return { items: rows.map(candidate) };
+    return { items: await candidatesWithContacts(rows) };
   });
 }

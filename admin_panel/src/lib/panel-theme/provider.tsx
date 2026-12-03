@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
+import { usePathname } from 'next/navigation';
 
 import { useStatusQuery } from '@/integrations/hooks';
 import { normalizeMeFromStatus } from '@/integrations/shared';
@@ -43,13 +44,15 @@ function usePanelState() {
     return () => media.removeEventListener('change', sync);
   }, []);
 
+  const firmaBulmaPrism = usePathname() === '/admin/firma-bulma';
   const accountTheme = resolvePanelTheme(catalog, preference, systemDark);
-  const resolved = preview ? resolvePanelTheme(catalog, { ...preference, mode: preview.mode }, systemDark, preview.theme) : accountTheme;
+  const prism = builtins.themes['reference-prism'];
+  const resolved = firmaBulmaPrism ? { theme: prism, mode: 'light' as const } : preview ? resolvePanelTheme(catalog, { ...preference, mode: preview.mode }, systemDark, preview.theme) : accountTheme;
   const loading = query.isLoading || personal.isLoading;
   const error = query.isError || personal.isError;
   const activeTheme = resolved.theme;
   const mode = resolved.mode;
-  const font = (!preview && preference.font && preference.font !== 'inherit' ? preference.font : activeTheme.typography.font);
+  const font = (!firmaBulmaPrism && !preview && preference.font && preference.font !== 'inherit' ? preference.font : activeTheme.typography.font);
   const legacyLayout = activeTheme.id === builtins.defaultThemeId;
   const shell = activeTheme.shell ?? PANEL_SHELL_DEFAULTS;
 
@@ -60,13 +63,14 @@ function usePanelState() {
     const dark = root.classList.contains('dark');
     const dataset: Record<string, string> = {
       'data-panel-theme': activeTheme.id,
+      'data-firma-bulma-prism': String(firmaBulmaPrism),
       'data-panel-template': activeTheme.template,
       'data-panel-sidebar-side': shell.sidebarSide,
       'data-panel-header-alignment': shell.headerAlignment,
       'data-panel-icon-presentation': activeTheme.icons.presentation,
       'data-panel-motion': panelDesignValue(activeTheme.design, 'motion.enabled', mode) && Number(panelDesignValue(activeTheme.design, 'motion.scale', mode)) > 0 ? 'on' : 'off',
       'data-panel-preview': String(!!preview),
-      'data-panel-custom-layout': legacyLayout ? 'off' : 'on',
+      'data-panel-custom-layout': legacyLayout || firmaBulmaPrism ? 'off' : 'on',
       'data-panel-row-size': String(activeTheme.layout.rowHeight > 0),
       'data-panel-control-size': String(activeTheme.layout.controlHeight > 0),
       'data-font': font === 'inherit' ? 'inter' : font,
@@ -91,7 +95,7 @@ function usePanelState() {
         else root.setAttribute(key, value);
       }
     };
-  }, [activeTheme, font, legacyLayout, loading, mode, preview, shell]);
+  }, [activeTheme, firmaBulmaPrism, font, legacyLayout, loading, mode, preview, shell]);
 
   async function select(next: PanelPreference) {
     try {
@@ -109,7 +113,7 @@ function usePanelState() {
     return select({ ...preference, themeId: theme.id, followDefault: themeId === null, mode: theme.defaultMode });
   }
 
-  return { account, shell, canManage: identity?.isAdmin === true, accountTheme, catalog, preference, resolved, preview, setPreview, loading, error, select, selectTheme, saving: saving.isLoading, refresh: query.refetch };
+  return { account, firmaBulmaPrism, shell, canManage: identity?.isAdmin === true, accountTheme, catalog, preference, resolved, preview, setPreview, loading, error, select, selectTheme, saving: saving.isLoading, refresh: query.refetch };
 }
 
 const Context = createContext<ReturnType<typeof usePanelState> | null>(null);

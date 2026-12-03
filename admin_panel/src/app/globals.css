@@ -4,6 +4,7 @@
 @import "../styles/theme-style-values.css";
 @import "tw-animate-css";
 @import "../styles/panel-theme.css";
+@import "./(main)/admin/firma-bulma/ui/prizma.css";
 
 /* Theme preset styles: these override CSS variables based on the selected data-theme-preset */
 @import "../styles/presets/brutalist.css";

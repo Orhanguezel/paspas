@@ -1,176 +1,289 @@
-'use client';
+"use client";
+import { HealthBanner } from './ui/HealthBanner';
+import { PageShell as UiPageShell, Button as UiButton, SectionPanel as UiSectionPanel, Table as UiTable } from "./ui/Controls";
 
-import CustomsCompanyDrawer from './customs-company-drawer';
-import FirmaAynasi from './firma-aynasi';
-import style from './firma-bulma.module.css';
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { BarChart3, Building2, CircleCheck, Database, Radar, Search, Users, X } from 'lucide-react';
-import { toast } from 'sonner';
+/**
+ * Firma Bulma (MOD-28).
+ * Arama motoru ERP backend'inde çalışır; gümrük havuzu salt okunur erişilir.
+ */
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
-  type FirmaAday, type FirmaProfil, type FirmaSonuc,
-  useFirmaDurumQuery, useFirmaProfilQuery, useFirmaProfilKaydetMutation,
-  useFirmaGtipKaynaklariQuery, useFirmaProfilTaraMutation,
-  useFirmaAdaylarQuery, useFirmaAdayDurumMutation, useFirmaAdayCrmMutation,
-  useFirmaSektorQuery, useFirmaTradeQuery, useFirmaBilgileriQuery,
-} from '@/integrations/endpoints/admin/erp/firma_bulma.endpoints';
+  BarChart3,
+  Building2,
+  Database,
+  Loader2,
+  Radar,
+  Search,
+  Users,
+} from "./ui/icons";
+import { PageHeader } from "./ui/PageHeader";
+import { RadarTradeWorkspace } from "./RadarTradeWorkspace";
+import { ProfilPotansiyel } from "./ProfilPotansiyel";
+import { FirmaAynasi } from "./FirmaAynasi";
 
-type Tab = 'profil' | 'ayna' | 'sektor' | 'ara' | 'adaylar';
-const date = (v: string | null | undefined) => v ? new Date(v).toLocaleDateString('tr-TR') : '—';
-const errorText = (error: unknown) => {
-  const data = error && typeof error === 'object' && 'data' in error ? (error as { data?: { error?: { message?: string } } }).data : null;
-  return data?.error?.message ?? 'İşlem tamamlanamadı.';
-};
-const card = 'rounded-2xl border border-border bg-card text-card-foreground p-4 shadow-sm';
-const input = 'w-full rounded-xl border border-border bg-card text-card-foreground px-3 py-2.5 text-sm';
+const SektorAnalizi = dynamic(() => import("./SektorAnalizi").then(module => module.SektorAnalizi));
+import { CompanyAvatar } from "./CompanyAvatar";
+import { countryDisplay } from "./countries";
+import { RadarFirmaDetayDrawer } from "./RadarFirmaDetayDrawer";
+import { useFirmaBulma, type RadarAdayi } from "./firma-bulma-api";
 
-const tabs = [
-  ['profil', 'Potansiyel Müşteriler', Radar],
-  ['ayna', 'Firma Aynası', Building2],
-  ['sektor', 'Sektör Analizi', BarChart3],
-  ['ara', 'Detaylı Arama', Search],
-  ['adaylar', 'CRM’e Aktarılanlar', Users],
-] as const;
+function tarihYaz(deger: string | null | undefined) {
+  if (!deger) return "—";
+  const tarih = new Date(deger);
+  return Number.isNaN(tarih.getTime())
+    ? String(deger).slice(0, 10)
+    : tarih.toLocaleDateString("tr-TR");
+}
 
 export default function FirmaBulmaPage() {
-  const [tab, setTab] = useState<Tab>('profil');
-  const { data: status, isLoading, error } = useFirmaDurumQuery();
+  const firmaBulma = useFirmaBulma();
+  const [aktifSekme, setAktifSekme] = useState<
+    "profil" | "ayna" | "sektor" | "ara" | "adaylar"
+  >("profil");
+  const [durum, setDurum] = useState<{
+    yapilandirildi: boolean;
+    kaynak: string;
+    iletisimHavuzuHazir: boolean;
+  } | null>(null);
+  const [hata, setHata] = useState("");
 
   useEffect(() => {
-    const readTab = () => {
-      const match = new URLSearchParams(window.location.search).get('sekme');
-      setTab(tabs.find(([key]) => key === match)?.[0] ?? 'profil');
-    };
-    readTab();
-    window.addEventListener('popstate', readTab);
-    return () => window.removeEventListener('popstate', readTab);
+    firmaBulma
+      .durum()
+      .then(setDurum)
+      .catch((e) => setHata((e as Error).message));
   }, []);
 
-  function openTab(key: Tab) {
-    setTab(key);
-    const url = new URL(window.location.href);
-    if (key === 'profil') url.searchParams.delete('sekme');
-    else url.searchParams.set('sekme', key);
-    window.history.replaceState(window.history.state, '', url);
-  }
-
   return (
-    <main className={style.shell}>
-      <header className={style.header}>
-        <h1>Firma Bulma</h1>
-        <p>Potansiyel müşterileri bulun, firma kayıtlarını inceleyin ve CRM’e aktarın.</p>
-      </header>
+    <div data-template="desktop" data-firma-bulma-surface>
+      <div data-ui-workspace="page">
+        <UiPageShell className="w-full space-y-6">
+          <PageHeader
+            title="Potansiyel Müşteriler"
+            description="Firma profilinize göre potansiyel müşterileri bulun, iletişim bilgilerini zenginleştirin ve CRM'e aktarın."
+            breadcrumbs={[{ label: "Firma ve Müşteri Bulma" }]}
+          />
 
-      <nav aria-label="Firma bulma bölümleri" className={style.tabs}>
-        {tabs.map(([key, title, Icon]) => (
-          <button type="button" key={key} onClick={() => openTab(key)} aria-current={tab === key ? 'page' : undefined}>
-            <span className={style.icon}><Icon size={10} aria-hidden /></span>{title}
-          </button>
-        ))}
-      </nav>
+          <nav
+            aria-label="Firma bulma bölümleri"
+            className="flex flex-wrap gap-2 rounded-sunplex-panel border border-sunplex-line bg-sunplex-surface p-3 shadow-sunplex-card"
+          >
+            {(
+              [
+                ["profil", "Potansiyel Müşteriler", Radar],
+                ["ayna", "Firma Aynası", Building2],
+                ["sektor", "Hedef Pazar Araştırması", BarChart3],
+                ["ara", "Müşteri Arama", Search],
+                ["adaylar", "CRM Adayları", Users],
+              ] as const
+            ).map(([id, etiket, Ikon]) => (
+              <UiButton
+                key={id}
+                type="button"
+                onClick={() => setAktifSekme(id)}
+                aria-current={aktifSekme === id ? "page" : undefined}
+                className={`inline-flex items-center gap-2 rounded-sunplex-panel px-4 py-2.5 text-sm font-black transition ${aktifSekme === id ? "bg-sunplex-emphasis text-sunplex-on-emphasis" : "border border-sunplex-line bg-sunplex-surface text-sunplex-secondary hover:bg-sunplex-muted"}`}
+              >
+                <Ikon size={15} /> {etiket}
+              </UiButton>
+            ))}
+          </nav>
 
-      {(isLoading || error || status) && (
-        <div className={`${style.health} ${error || status && (!status.yapilandirildi || !status.iletisimHavuzuHazir) ? style.healthAlert : ''}`}
-          role={error || status?.yapilandirildi === false ? 'alert' : 'status'}>
-          <span className={style.icon}>
-            {status?.yapilandirildi ? <CircleCheck size={13} aria-hidden /> : <Database size={13} aria-hidden />}
-          </span>
-          <div>
-            <strong>Veri havuzu bağlantısı</strong>
-            <p>{isLoading ? 'Gümrük bağlantısı kontrol ediliyor…' : error ? errorText(error)
-              : status?.yapilandirildi ? `Gümrük havuzu hazır · ${status.iletisimHavuzuHazir ? 'İletişim havuzu hazır' : 'İletişim havuzu bağlı değil'}`
-              : 'Gümrük veri havuzu bağlantısı hazır değil.'}</p>
-          </div>
-        </div>
-      )}
+          {hata ? (
+            <p
+              role="alert"
+              className="rounded-sunplex-panel bg-sunplex-danger-soft p-4 text-sm font-bold text-sunplex-danger-ink"
+            >
+              {hata}
+            </p>
+          ) : null}
+          {durum?.yapilandirildi === false ? (
+            <div className="rounded-sunplex-panel border border-dashed border-sunplex-warning-line bg-sunplex-warning-soft p-6 text-sm text-sunplex-warning-ink">
+              <p className="font-black">
+                Gümrük veri havuzu bağlantısı hazır değil
+              </p>
+              <p className="mt-2 text-xs leading-5">
+                ERP motoru etkin; gümrük veri havuzuna salt okunur bağlantı
+                kurulamadı. Sistem yöneticisi bağlantıyı kontrol etmelidir.
+              </p>
+            </div>
+          ) : null}
+          {durum?.yapilandirildi ? (
+            <HealthBanner tone={durum.iletisimHavuzuHazir ? "good" : "attention"} title="Veri havuzu bağlantısı"
+              description={`${durum.kaynak === "yerel_gumruk_havuzu" ? "Yerel" : "Uzak"} gümrük havuzu · salt okunur bağlantı hazır${durum.iletisimHavuzuHazir ? " · iletişim havuzu hazır" : " · iletişim havuzu bağlı değil"}`} />
+          ) : null}
 
-      {tab === 'profil' && <ProfileTab customsReady={Boolean(status?.yapilandirildi)} />}
-      {status?.yapilandirildi && tab === 'ayna' && <FirmaAynasi />}
-      {status?.yapilandirildi && tab === 'sektor' && <SectorTab />}
-      {status?.yapilandirildi && tab === 'ara' && <TradeTab />}
-      {tab === 'adaylar' && <CandidatesTab importedOnly />}
-    </main>
+          {aktifSekme === "ara" ? (
+            <div className="rounded-sunplex-panel border border-sunplex-warning-line bg-sunplex-warning-soft p-4 text-sm text-sunplex-warning-ink">
+              <strong className="font-black">
+                Bu liste seçilen ürünün doğrulanmış kullanıcıları değildir.
+              </strong>
+              <p className="mt-1 text-xs leading-5">
+                Gümrük kaydına göre seçilen HS kodundan <strong>ithal etmiş</strong>{" "}
+                veya ihraç etmiş firmaları gösterir. Sevkiyat ve son sevkiyat kanıtı
+                sonuç satırlarında açıkça yer alır.
+              </p>
+            </div>
+          ) : null}
+
+          {aktifSekme === "profil" && durum?.yapilandirildi ? (
+            <ProfilPotansiyel />
+          ) : null}
+          {aktifSekme === "ayna" && durum?.yapilandirildi ? <FirmaAynasi /> : null}
+          {aktifSekme === "sektor" && durum?.yapilandirildi ? (
+            <SektorAnalizi onOpenProfile={() => setAktifSekme("profil")} />
+          ) : null}
+          {aktifSekme === "ara" && durum?.yapilandirildi ? (
+            <RadarTradeWorkspace />
+          ) : null}
+          {aktifSekme === "adaylar" ? <AdaylarSekmesi /> : null}
+        </UiPageShell>
+      </div>
+    </div>
   );
 }
 
-function ProfileTab({ customsReady }: { customsReady: boolean }) {
-  const { data: saved, isLoading, error: profileError } = useFirmaProfilQuery();
-  const { data: sources } = useFirmaGtipKaynaklariQuery();
-  const [form, setForm] = useState<FirmaProfil>({ sektor: null, hsKodlari: [], hedefUlkeler: [], aynaAdlari: [] });
-  const [countries, setCountries] = useState('');
-  const [aliases, setAliases] = useState('');
-  const [limit, setLimit] = useState(5);
-  const [filter, setFilter] = useState('tumu');
-  const [save, saveState] = useFirmaProfilKaydetMutation();
-  const [scan, scanState] = useFirmaProfilTaraMutation();
-  useEffect(() => { if (saved) { setForm(saved); setCountries(saved.hedefUlkeler.join(', ')); setAliases(saved.aynaAdlari.join(', ')); } }, [saved]);
-  const addCode = (code: string) => { const cleaned = code.replace(/\D/g, '').slice(0,6); if (!sources?.codes.some((item) => item.code === cleaned)) return toast.error('Önce Promats ürününe GTİP kodu bağlayın.'); setForm((p) => ({ ...p, hsKodlari: [...new Set([...p.hsKodlari, cleaned])].slice(0, 20) })); };
-  async function persist() { try { await save({ ...form, hedefUlkeler: countries.split(',').map((s) => s.trim()).filter(Boolean), aynaAdlari: aliases.split(',').map((s) => s.trim()).filter(Boolean) }).unwrap(); toast.success('Firma profili kaydedildi.'); return true; } catch (error) { toast.error(errorText(error)); return false; } }
-  async function runScan() {
-    if (!form.hsKodlari.length) return toast.error('Tarama için bir Promats GTİP kodu seçin.');
-    if (!await persist()) return;
-    try {
-      const result = await scan({ limit }).unwrap();
-      if (result.bulunan) toast.success(`${result.bulunan} gümrük kaydı adayı bulundu.`);
-      else if (!result.kayitliKodSayisi) toast.info('Seçili GTİP kodları ve ülke filtresi için gümrük havuzunda kayıt yok. Kayıtlı adaylar aşağıda duruyor.');
-      else toast.info('Bu taramada aday bulunamadı.');
-    } catch (error) { toast.error(errorText(error)); }
-  }
-  return <div className="space-y-4">
-    <section className={card}><div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-black">Firma profiliniz</h2><p className="mt-1 text-xs text-muted-foreground">Seçilen HS kodundan ithalat yapmış firmalar aranır. Bu, ürününüzü kullandıkları anlamına gelmez.</p></div><button onClick={() => void runScan()} disabled={!customsReady || !saved || scanState.isLoading || saveState.isLoading || isLoading} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white">{scanState.isLoading ? 'Taranıyor…' : 'Gümrükte firma ara'}</button></div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2"><label className="text-xs font-bold">Sektör<input value={form.sektor ?? ''} onChange={(e) => setForm({ ...form, sektor: e.target.value || null })} className={`mt-1 ${input}`} placeholder="Sektör" /></label><label className="text-xs font-bold">Hedef ülkeler (isteğe bağlı)<input value={countries} onChange={(e) => setCountries(e.target.value)} className={`mt-1 ${input}`} placeholder="Ör. Almanya, Fransa" /><span className="mt-1 block font-normal text-muted-foreground">Boşken ülke filtresi uygulanmaz.</span></label><label className="text-xs font-bold">En fazla sonuç<input type="number" min={1} max={50} value={limit} onChange={(event) => setLimit(Math.min(50, Math.max(1, Number(event.target.value)||1)))} className={`mt-1 ${input}`} /></label><label className="lg:col-span-2 text-xs font-bold">Firma Aynası için ek ihracatçı unvanları<input value={aliases} onChange={(e) => setAliases(e.target.value)} className={`mt-1 ${input}`} placeholder="Unvanları virgülle ayırın" /><span className="mt-1 block font-normal text-muted-foreground">Firma Kurulumu’ndaki unvan ve kısa ad otomatik aranır.</span></label></div>
-      <div className="mt-4"><p className="text-xs font-bold">Aramada kullanılacak Promats HS6 aileleri</p><p className="mt-1 text-xs text-muted-foreground">Aşağıdaki ürün kodlarından seçim yapın. Kod eklemek için Firma Kurulumu’na gidin.</p><div className="mt-2 flex flex-wrap gap-2">{form.hsKodlari.map((code) => <button key={code} onClick={() => setForm({ ...form, hsKodlari: form.hsKodlari.filter((x) => x !== code) })} className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">{code} ×</button>)}</div></div>
-      {profileError && <p role="alert" className="mt-3 text-sm text-destructive">Firma profili yüklenemedi.</p>}<div className="mt-4 flex justify-end"><button onClick={() => void persist()} disabled={!saved || saveState.isLoading} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold">Profili kaydet</button></div>
+function AdaylarSekmesi() {
+  const firmaBulma = useFirmaBulma();
+  const [items, setItems] = useState<RadarAdayi[]>([]);
+  const [selected, setSelected] = useState<RadarAdayi | null>(null);
+  const [hata, setHata] = useState("");
+  const [yukleniyor, setYukleniyor] = useState(true);
+
+  useEffect(() => {
+    let aktif = true;
+    firmaBulma
+      .adaylar()
+      .then((cevap) => {
+        if (aktif) setItems(cevap.items);
+      })
+      .catch((e) => {
+        if (aktif) setHata((e as Error).message);
+      })
+      .finally(() => {
+        if (aktif) setYukleniyor(false);
+      });
+    return () => {
+      aktif = false;
+    };
+  }, []);
+
+  if (yukleniyor)
+    return (
+      <UiSectionPanel className="flex items-center justify-center gap-2 rounded-sunplex-panel border bg-sunplex-surface p-10 text-sm font-bold text-sunplex-muted-content">
+        <Loader2 size={17} className="animate-spin" /> Yükleniyor
+      </UiSectionPanel>
+    );
+  if (hata)
+    return (
+      <p
+        role="alert"
+        className="rounded-sunplex-panel bg-sunplex-danger-soft p-4 text-sm font-bold text-sunplex-danger-ink"
+      >
+        {hata}
+      </p>
+    );
+  return (
+    <section className="overflow-hidden rounded-sunplex-panel border border-sunplex-line bg-sunplex-surface shadow-sunplex-card">
+      <div className="border-b border-sunplex-line p-4">
+        <h2 className="font-black text-sunplex-content">
+          CRM'e aktarılan potansiyel müşteriler
+        </h2>
+        <p className="mt-1 text-xs text-sunplex-muted-content">
+          Firma Bulma sonuçlarından satış takibi için CRM'e aktarılan firmalar.
+        </p>
+      </div>
+      {!items.length ? (
+        <div className="p-10 text-center text-sm font-bold text-sunplex-muted-content">
+          Henüz CRM'e potansiyel müşteri aktarılmamış.
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <UiTable className="w-full min-w-[980px] text-left text-sm">
+            <thead className="bg-sunplex-muted text-[10px] font-black uppercase tracking-widest text-sunplex-muted-content">
+              <tr>
+                <th className="px-4 py-3">Firma</th>
+                <th className="px-4 py-3">Ülke</th>
+                <th className="px-4 py-3">Web</th>
+                <th className="px-4 py-3">E-posta</th>
+                <th className="px-4 py-3">Kanıt</th>
+                <th className="px-4 py-3">Eklenme</th>
+                <th className="px-4 py-3">İşlem</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-sunplex-line">
+              {items.map((item) => (
+                <tr
+                  key={item.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelected(item)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") setSelected(item);
+                  }}
+                  className="cursor-pointer hover:bg-sunplex-action-soft"
+                >
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <CompanyAvatar name={item.unvan} domain={item.web} />
+                      <span className="font-black text-sunplex-content">
+                        {item.unvan}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-xs font-bold text-sunplex-secondary">
+                    {countryDisplay(item.ulke)}
+                  </td>
+                  <td className="max-w-[160px] truncate px-4 py-3 text-xs text-sunplex-muted-content">
+                    {item.web ?? "—"}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-sunplex-muted-content">
+                    {item.eposta ?? "—"}
+                  </td>
+                  <td className="max-w-md px-4 py-3 text-xs text-sunplex-muted-content">
+                    <span className="line-clamp-2">{item.notlar ?? "—"}</span>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-sunplex-muted-content">
+                    {tarihYaz(item.olusturulma)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/admin/crm?firma=${item.id}`}
+                      onClick={(event) => event.stopPropagation()}
+                      className="text-xs font-black text-sunplex-info-ink hover:underline"
+                    >
+                      CRM kartını aç
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </UiTable>
+        </div>
+      )}
+      {selected ? (
+        <RadarFirmaDetayDrawer
+          company={{
+            rol: "alici",
+            ad: selected.unvan,
+            ulke: selected.ulke,
+            ulkeKodu: null,
+            sevkiyat: 0,
+            sonSevkiyatAyi: null,
+          }}
+          onClose={() => setSelected(null)}
+          actions={
+            <Link
+              href={`/admin/crm?firma=${selected.id}`}
+              className="inline-flex min-h-10 items-center rounded-sunplex-panel bg-sunplex-emphasis px-4 text-xs font-black text-sunplex-on-emphasis"
+            >
+              CRM firma kartını aç
+            </Link>
+          }
+        />
+      ) : null}
     </section>
-    <section className={card}><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-black">Promats ürün GTİP kodları</h2><Link href="/admin/firma-kurulumu#urunler" className="text-xs font-bold text-primary">Ürün eşlemelerini yönet</Link></div><p className="mt-1 text-xs text-muted-foreground">{sources?.note || 'Ürün kodları Firma Kurulumu içinden yönetilir.'}</p><div className="mt-3 flex flex-wrap gap-2">{sources?.codes.map((source) => <button key={source.code} onClick={() => addCode(source.code)} title={source.productNames.join(', ')} className="rounded-xl border border-border px-3 py-2 text-left text-xs hover:bg-muted"><strong>{source.code}</strong><span className="ml-2 text-muted-foreground">{source.productCount} Promats ürünü</span></button>)}</div>{!sources?.codes.length && <p className="mt-3 text-xs text-amber-800">Henüz doğrulanmış Promats ürün GTİP eşlemesi yok.</p>}</section>
-    <div className="flex items-center justify-between"><h2 className="font-black">Potansiyel müşteriler</h2><select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-xl border px-3 py-2 text-sm">{[['tumu', 'İncelenecekler'], ['aday', 'Aday'], ['nitelikli', 'Nitelikli'], ['elenmis', 'Elenmiş'], ['crm_aktarildi', 'CRM’e aktarıldı']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
-    <CandidatesTab durum={filter} />
-  </div>;
-}
-
-function CandidatesTab({ durum = 'tumu', importedOnly = false }: { durum?: string; importedOnly?: boolean }) {
-  const { currentData: data, isFetching, isError, refetch } = useFirmaAdaylarQuery(importedOnly ? 'crm_aktarildi' : durum);
-  const [statusChange] = useFirmaAdayDurumMutation();
-  const [sendToCrm, crmState] = useFirmaAdayCrmMutation();
-  const [selected, setSelected] = useState<FirmaAday | null>(null);
-  async function change(id: string, state: string) { try { await statusChange({ id, durum: state }).unwrap(); toast.success('Durum kaydedildi.'); } catch (error) { toast.error(errorText(error)); } }
-  async function importToCrm(id: string) { try { await sendToCrm(id).unwrap(); toast.success('Aday CRM’e aktarıldı.'); setSelected(null); } catch (error) { toast.error(errorText(error)); } }
-  return <section className="overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm"><div className="border-b p-4"><h2 className="font-black">{importedOnly ? 'CRM’e aktarılan potansiyel müşteriler' : 'Kayıtlı gümrük adayları'}</h2><p className="mt-1 text-xs text-muted-foreground">İthalat kanıtı müşteri ilişkisi veya ürün kullanımı doğrulaması değildir.</p></div>{isError ? <p role="alert" className="p-6 text-sm text-destructive">Adaylar yüklenemedi. <button className="underline" onClick={() => void refetch()}>Yeniden dene</button></p> : isFetching && !data ? <p className="p-6 text-sm">Yükleniyor…</p> : data?.items.length ? <div className="overflow-x-auto"><table className="w-full min-w-[var(--panel-appearance-min-w-4ecdc0f90)] text-left text-sm"><thead className="bg-muted text-xs text-muted-foreground"><tr>{['Firma', 'Ülke', 'HS kodu', 'Sevkiyat', 'Son kayıt', 'Durum'].map((label) => <th key={label} className="p-3">{label}</th>)}</tr></thead><tbody>{data.items.map((item) => <tr key={item.id} onClick={() => setSelected(item)} className="cursor-pointer border-t hover:bg-indigo-50"><td className="p-3 font-bold">{item.firmaAdi}</td><td className="p-3">{item.ulke || 'Bilinmiyor'}</td><td className="p-3">{item.hsKodlari.join(', ')}</td><td className="p-3">{item.sevkiyatSayisi}</td><td className="p-3">{date(item.sonSevkiyat)}</td><td className="p-3">{item.durum}</td></tr>)}</tbody></table></div> : <p className="p-10 text-center text-sm text-muted-foreground">{importedOnly ? 'CRM’ye aktarılmış firma yok.' : 'Bu görünümde kayıtlı aday yok.'}</p>}
-    {selected && <div className="fixed inset-0 z-[90] bg-slate-950/[var(--panel-appearance-color-opacity-28fdae8de)]" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelected(null); }}><aside role="dialog" aria-modal="true" aria-label="Potansiyel müşteri detayı" className="absolute inset-y-0 right-0 w-full max-w-[var(--panel-appearance-max-w-fd7c61ba7)] overflow-y-auto bg-muted p-5 shadow-2xl"><div className="flex justify-between"><h2 className="text-xl font-black">{selected.firmaAdi}</h2><button onClick={() => setSelected(null)} aria-label="Kapat"><X size={20} /></button></div><section className={`mt-4 ${card}`}><p className="text-sm">Ülke: <strong>{selected.ulke || 'Bilinmiyor'}</strong></p><p className="mt-1 text-sm">HS kodları: <strong>{selected.hsKodlari.join(', ')}</strong></p><p className="mt-1 text-sm">Kaynak sevkiyat: <strong>{selected.sevkiyatSayisi}</strong></p><p className="mt-1 text-sm">Son kayıt: <strong>{date(selected.sonSevkiyat)}</strong></p><p className="mt-3 text-xs text-muted-foreground">{selected.uygunlukNedenleri.join(' · ')}</p><p className="mt-3 text-xs text-muted-foreground">Kaynak: {selected.kaynak.join(', ')}</p></section><section className={`mt-4 ${card}`}><ContactCard name={selected.firmaAdi} country={selected.ulke} /><h3 className="font-black">Satış takibi</h3>{selected.crmMusteriId ? <Link href={`/admin/crm?firma=${selected.crmMusteriId}`} className="mt-3 inline-block text-sm font-bold text-primary">CRM kartını aç</Link> : <><div className="mt-3 flex flex-wrap gap-2">{(['aday', 'nitelikli', 'elenmis'] as const).map((state) => <button key={state} onClick={() => void change(selected.id, state)} className="rounded-lg border px-3 py-2 text-xs font-bold">{state}</button>)}</div><button onClick={() => void importToCrm(selected.id)} disabled={crmState.isLoading} className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white">CRM’e aday olarak aktar</button></>}<p className="mt-2 text-xs text-amber-800">Aktarım müşteri durumunu “aday” yapar; doğrulanmış müşteri veya sipariş sayılmaz.</p></section></aside></div>}
-  </section>;
-}
-
-function SectorTab() {
-  const { data: profile } = useFirmaProfilQuery();
-  const [code, setCode] = useState('');
-  const [origin, setOrigin] = useState('TURKEY');
-  const [search, setSearch] = useState<{ hsCode: string; origin: string } | null>(null);
-  const { data, isFetching, error } = useFirmaSektorQuery(search!, { skip: !search });
-  useEffect(() => { if (profile?.hsKodlari[0] && !code) setCode(profile.hsKodlari[0].slice(0, 6)); }, [profile, code]);
-  return <div className="space-y-4"><section className={card}><h2 className="font-black">Sektör Analizi</h2><p className="mt-1 text-xs text-muted-foreground">İki eşit dönem içindeki gümrük kaydı ve pazar yoğunluğu karşılaştırılır; satış cirosu veya toplam pazar büyüklüğü değildir.</p><div className="mt-4 flex flex-wrap gap-2"><input value={code} onChange={(e) => setCode(e.target.value)} className={`${input} sm:w-48`} placeholder="6 haneli HS kodu" /><input value={origin} onChange={(e) => setOrigin(e.target.value)} className={`${input} sm:w-48`} placeholder="Menşe ülke" /><button onClick={() => { const hs = code.replace(/\D/g, '').slice(0, 6); if (hs.length !== 6) return toast.error('6 haneli HS kodu girin.'); setSearch({ hsCode: hs, origin }); }} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white">Analiz et</button></div>{isFetching && <p className="mt-3 text-xs text-muted-foreground">Analiz hazırlanıyor…</p>}{error && <p role="alert" className="mt-3 text-xs text-rose-700">{errorText(error)}</p>}</section>{data && <><section className={card}><h3 className="font-black">{search?.hsCode} · pazarlar</h3><p className="mt-1 text-xs text-muted-foreground">{data.period ? `${date(data.period.start)} – ${date(data.period.end)}` : 'Karşılaştırılabilir dönem bulunamadı.'} · {data.coverage.records} kaynak kayıt</p><div className="mt-4 overflow-x-auto"><table className="w-full min-w-[var(--panel-appearance-min-w-24aa210c0)] text-left text-sm"><thead className="text-xs text-muted-foreground"><tr>{['Pazar', 'Son dönem', 'Önceki', 'Alıcı', 'İhracatçı', 'Puan'].map((x) => <th key={x} className="p-2">{x}</th>)}</tr></thead><tbody>{data.markets.map((market) => <tr key={market.country} className="border-t"><td className="p-2 font-bold">{market.country}</td><td className="p-2">{market.current}</td><td className="p-2">{market.previous}</td><td className="p-2">{market.buyers}</td><td className="p-2">{market.exporters}</td><td className="p-2">{market.score ?? '—'}</td></tr>)}</tbody></table></div></section><section className={card}><h3 className="font-black">Veri notları</h3><ul className="mt-2 list-disc pl-5 text-xs text-muted-foreground">{data.notes.map((note) => <li key={note}>{note}</li>)}</ul></section></>}</div>;
-}
-
-function TradeTab() {
-  const [q, setQ] = useState('');
-  const [role, setRole] = useState('all');
-  const [hsCode, setHsCode] = useState('');
-  const [origin, setOrigin] = useState('');
-  const [destination, setDestination] = useState('');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [params, setParams] = useState<{ q: string; offset: number; role: string; hsCode?: string; origin?: string; destination?: string; dateFrom?: string; dateTo?: string } | null>(null);
-  const [selected, setSelected] = useState<FirmaSonuc | null>(null);
-  const { data, isFetching, error } = useFirmaTradeQuery(params!, { skip: !params });
-  function search(offset = 0) { const term = q.trim(); const code = hsCode.trim(); if ((term && term.length < 3) || (!term && !/^\d{6,12}$/.test(code))) return toast.error('Firma adı veya en az 6 haneli GTİP girin.'); setParams({ q: term, offset, role, hsCode: code || undefined, origin: origin || undefined, destination: destination || undefined, dateFrom: dateFrom || undefined, dateTo: dateTo || undefined }); }
-  return <div className="space-y-4"><div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950"><strong>Bu liste seçilen ürünün doğrulanmış kullanıcıları değildir.</strong><p className="mt-1">Gümrük kaydına göre seçilen HS kodundan ithalat veya ihracat yapan firmaları gösterir.</p></div><section className={card}><h2 className="font-black">Detaylı Arama</h2><div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4"><input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') search(); }} placeholder="Firma adı veya HS kodu" className={`${input} sm:col-span-2`} /><select value={role} onChange={(e) => setRole(e.target.value)} className={input}><option value="all">Alıcı ve tedarikçi</option><option value="alici">Alıcılar</option><option value="tedarikci">Tedarikçiler</option></select><input value={hsCode} onChange={(e) => setHsCode(e.target.value)} placeholder="HS filtresi" className={input} /><input value={origin} onChange={(e) => setOrigin(e.target.value)} placeholder="Çıkış ülkesi" className={input} /><input value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Varış ülkesi" className={input} /><input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className={input} /><input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className={input} /></div><button onClick={() => search()} className="mt-3 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white">Ara</button></section>{isFetching && <p className="text-sm text-muted-foreground">Gümrük kayıtları aranıyor…</p>}{error && <p role="alert" className="text-sm text-rose-700">{errorText(error)}</p>}{data && <section className="overflow-hidden rounded-2xl border bg-card text-card-foreground"><div className="border-b p-4 text-sm font-bold">{data.total} firma · {data.summary.buyers} alıcı · {data.summary.suppliers} tedarikçi · {data.summary.countries} ülke</div><div className="overflow-x-auto"><table className="w-full min-w-[var(--panel-appearance-min-w-38402fb8b)] text-left text-sm"><thead className="bg-muted text-xs text-muted-foreground"><tr>{['Firma', 'Rol', 'Ülke', 'Sevkiyat', 'Son sevkiyat'].map((x) => <th key={x} className="p-3">{x}</th>)}</tr></thead><tbody>{data.sonuclar.map((result, index) => <tr key={`${result.rol}-${result.ad}-${result.ulke}-${index}`} onClick={() => setSelected(result)} className="cursor-pointer border-t hover:bg-indigo-50"><td className="p-3 font-bold">{result.ad}</td><td className="p-3">{result.rol}</td><td className="p-3">{result.ulke || '—'}</td><td className="p-3">{result.sevkiyat}</td><td className="p-3">{result.sonSevkiyatAyi || '—'}</td></tr>)}</tbody></table></div><div className="flex justify-between border-t p-3"><button disabled={!params?.offset} onClick={() => search(Math.max(0, (params?.offset ?? 0) - 50))} className="text-xs font-bold text-primary">Önceki</button><button disabled={!data.dahaFazlaVar} onClick={() => search(data.nextOffset ?? 0)} className="text-xs font-bold text-primary">Sonraki</button></div></section>}{selected && <TradeDetail item={selected} onClose={() => setSelected(null)} />}</div>;
-}
-
-function TradeDetail({ item, onClose }: { item: FirmaSonuc; onClose: () => void }) {
-  return <CustomsCompanyDrawer company={{ name: item.ad, country: item.ulke, role: item.rol }} onClose={onClose} />;
-}
-
-function ContactCard({ name, country }: { name: string; country: string | null }) {
-  const { data, isFetching } = useFirmaBilgileriQuery({ name, country });
-  const contact = data?.items?.[name];
-  return <section className={card}><h3 className="font-black">İletişim bilgileri</h3>{isFetching ? <p className="mt-2 text-xs text-muted-foreground">İletişim havuzu kontrol ediliyor…</p> : contact ? <div className="mt-2 space-y-2 text-sm">{contact.website && <p>Web: <a href={contact.website} target="_blank" rel="noopener noreferrer" className="text-primary underline">{contact.website}</a></p>}{contact.emails.length > 0 && <p>E-posta: {contact.emails.join(", ")}</p>}{contact.phones.length > 0 && <p>Telefon: {contact.phones.join(", ")}</p>}{contact.address && <p>Adres: {contact.address}</p>}{contact.people.map((person, index) => <p key={index}>{person.fullName} · {person.title || "İlgili kişi"}{person.email ? " · " + person.email : ""}</p>)}<p className="text-xs text-muted-foreground">Kaynak: {contact.sources.join(", ") || "İletişim havuzu"}</p></div> : <p className="mt-2 text-xs text-muted-foreground">Eşleşen iletişim kaydı bulunamadı.</p>}</section>;
+  );
 }

@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { Palette } from 'lucide-react';
+import { MenuSymbol } from '@/lib/panel-theme/icons/menu-symbol';
+import { PrismMenuSearch, PrismTopNavigation } from './panel-navigation';
 import type { ReactNode } from 'react';
 import { Separator } from '@/components/ui/separator';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
@@ -27,12 +30,12 @@ export function ThemeSidebarInset({ children }: { children: ReactNode }) {
 }
 
 export function ThemeHeader() {
-  const { resolved, shell } = usePanelTheme();
+  const { resolved, shell, firmaBulmaPrism } = usePanelTheme();
   const { user } = useAdminMenuIdentity();
   const { branding, companyInfo } = useAdminSettings();
 
   if (resolved.theme.template === 'desktop') {
-    const icon = branding?.apple_touch_icon || branding?.logo_url;
+    const icon = firmaBulmaPrism ? branding?.logo_url || branding?.apple_touch_icon : branding?.apple_touch_icon || branding?.logo_url;
     return (
       <header data-slot="admin-topbar" className="panel-prism-header">
         <div className="panel-prism-brand">
@@ -40,18 +43,24 @@ export function ThemeHeader() {
           {shell.showHeaderBrand && (
             <Link href="/admin/masaustu" className="flex min-w-0 items-center gap-2" prefetch={false}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {icon && <img src={resolveMediaUrl(icon)} alt="" className="size-8 shrink-0 object-contain" />}
-              <span className="grid min-w-0">
+              {icon && <img src={resolveMediaUrl(icon)} alt="" className={firmaBulmaPrism ? "h-9 w-[108px] shrink-0 object-contain object-left" : "size-8 shrink-0 object-contain"} />}
+              {(!firmaBulmaPrism || !icon) && <span className="grid min-w-0">
                 <span className="truncate font-semibold tracking-tight">{companyInfo.sidebarTitle || 'Promats'}</span>
                 <span className="hidden truncate text-xs font-semibold uppercase tracking-widest text-muted-foreground sm:block">Yönetim paneli</span>
-              </span>
+              </span>}
             </Link>
           )}
+          {firmaBulmaPrism && <PrismMenuSearch />}
         </div>
-        <div className="hidden min-w-0 md:flex"><ThemeSwitcher compact /></div>
+        {firmaBulmaPrism ? <PrismTopNavigation inHeader /> : <div className="hidden min-w-0 md:flex"><ThemeSwitcher compact /></div>}
         <div className="panel-prism-header-actions">
-          {shell.showNotifications && <AdminNotificationsLive />}
-          <div className="md:hidden"><ThemeSwitcher /></div>
+          {shell.showNotifications && !firmaBulmaPrism && <AdminNotificationsLive />}
+          {firmaBulmaPrism ? (
+            <Link href="/admin/tema" className="firma-prism-theme" aria-label="Prizma Masaüstü tema yönetimi">
+              <MenuSymbol icon={Palette} menuKey="theme-picker" size={15} /> Prizma Masaüstü
+            </Link>
+          ) : <div className="md:hidden"><ThemeSwitcher /></div>}
+          {shell.showNotifications && firmaBulmaPrism && <AdminNotificationsLive />}
           <NavUser user={user} compact />
         </div>
       </header>

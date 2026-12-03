@@ -229,7 +229,10 @@ function filtreKosulu(f: Filtreler) {
   if (f.quantityMax) { kosullar.push('NULLIF(r.total_quantity,0)<=?'); params.push(Number(f.quantityMax)); }
   if (f.weightMin) { kosullar.push('NULLIF(r.net_weight,0)>=?'); params.push(Number(f.weightMin)); }
   if (f.weightMax) { kosullar.push('NULLIF(r.net_weight,0)<=?'); params.push(Number(f.weightMax)); }
-  // Eski havuzda birim kaniti yoktur; dolu birim filtresi sonuc dondurmez.
+  if (f.quantityUnit) {
+    kosullar.push(useRecoveredCustoms ? `EXISTS (SELECT 1 FROM trade_observation obs WHERE obs.trade_id=CAST(r.id AS SIGNED)-${RECOVERED_ROW_ID_OFFSET} AND obs.legacy_customs_id IS NULL AND obs.quantity_unit=?)` : '1=0');
+    if (useRecoveredCustoms) params.push(f.quantityUnit);
+  }
   return { sql: kosullar.length ? ` AND ${kosullar.join(' AND ')}` : '', params };
 }
 
@@ -333,6 +336,7 @@ export async function firmaDetayi(query: Record<string, unknown>) {
   const where = [`${nameColumn}=?`]; const params: unknown[] = [name];
   if (country === '__unknown__') where.push(`NULLIF(TRIM(${countryColumn}),'') IS NULL`);
   else if (country) { where.push(`${countryColumn}=?`); params.push(country); }
+  if (query.hsCode) { where.push('hs_code LIKE ?'); params.push(`${query.hsCode}%`); }
   const displayedCountry = country === '__unknown__' ? null : country || null;
   const clause = where.join(' AND ');
   const shipmentOffset = Math.max(0, Number(query.shipmentsOffset) || 0), counterpartOffset = Math.max(0, Number(query.counterpartOffset) || 0), productOffset = Math.max(0, Number(query.productOffset) || 0);
