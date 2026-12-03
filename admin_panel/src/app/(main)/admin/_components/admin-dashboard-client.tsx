@@ -139,7 +139,7 @@ function WidgetSkeleton({ rows = 4 }: { rows?: number }) {
 
 // ─── OZ-1: Gerçekleşen Üretim ───────────────────────────────
 function UretimWidget() {
-  const [period, setPeriod] = useState<DashboardPeriod>('today');
+  const [period, setPeriod] = useState<DashboardPeriod>('week');
   const [shift, setShift] = useState<ShiftFilter>('all');
 
   const range = getPeriodRange(period);
@@ -168,6 +168,7 @@ function UretimWidget() {
                   key={opt.value}
                   size="sm"
                   variant={period === opt.value ? 'default' : 'ghost'}
+                  aria-pressed={period === opt.value}
                   className="h-6 px-2 text-xs"
                   onClick={() => setPeriod(opt.value)}
                 >
@@ -181,6 +182,7 @@ function UretimWidget() {
                   key={opt.value}
                   size="sm"
                   variant={shift === opt.value ? 'secondary' : 'ghost'}
+                  aria-pressed={shift === opt.value}
                   className="h-6 px-2 text-xs"
                   onClick={() => setShift(opt.value)}
                 >
@@ -227,7 +229,7 @@ function UretimWidget() {
 
 // ─── OZ-2: Sevkiyat ─────────────────────────────────────────
 function SevkiyatWidget() {
-  const [period, setPeriod] = useState<DashboardPeriod>('today');
+  const [period, setPeriod] = useState<DashboardPeriod>('week');
   const { currentData: data, isFetching, isError, refetch } = useShipmentLineHistoryQuery({
     period: period || 'all', group: 'yok', limit: 10,
   }, { refetchOnMountOrArgChange: true, pollingInterval: 60000, skipPollingIfUnfocused: true });
@@ -244,6 +246,7 @@ function SevkiyatWidget() {
                 key={opt.value}
                 size="sm"
                 variant={period === opt.value ? 'default' : 'ghost'}
+                aria-pressed={period === opt.value}
                 className="h-6 px-2 text-xs"
                 onClick={() => setPeriod(opt.value)}
               >
@@ -291,7 +294,7 @@ function SevkiyatWidget() {
 
 // ─── OZ-3: Mal Kabul ────────────────────────────────────────
 function MalKabulWidget() {
-  const [period, setPeriod] = useState<DashboardPeriod>('today');
+  const [period, setPeriod] = useState<DashboardPeriod>('week');
   const range = getPeriodRange(period);
   const { data, isLoading } = useListMalKabulAdminQuery({
     sort: 'kabul_tarihi',
@@ -313,6 +316,7 @@ function MalKabulWidget() {
                 key={opt.value}
                 size="sm"
                 variant={period === opt.value ? 'default' : 'ghost'}
+                aria-pressed={period === opt.value}
                 className="h-6 px-2 text-xs"
                 onClick={() => setPeriod(opt.value)}
               >
@@ -558,7 +562,7 @@ function sumForBucket(items: { createdAt: string; miktar: number }[], match: (da
 
 function UretimSevkiyatWidget() {
   const chartStyle = usePanelChartStyle();
-  const [chartPeriod, setChartPeriod] = useState<'week' | 'month' | 'all'>('month');
+  const [chartPeriod, setChartPeriod] = useState<'week' | 'month' | 'all'>('week');
 
   const backendPeriod = chartPeriod === 'week' ? 'week' : chartPeriod === 'month' ? 'month' : undefined;
 
@@ -597,6 +601,7 @@ function UretimSevkiyatWidget() {
                 key={opt.value}
                 size="sm"
                 variant={chartPeriod === opt.value ? 'default' : 'ghost'}
+                aria-pressed={chartPeriod === opt.value}
                 className="h-6 px-2 text-xs"
                 onClick={() => setChartPeriod(opt.value as 'week' | 'month' | 'all')}
               >

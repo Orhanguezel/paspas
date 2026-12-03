@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, desc, eq, gte, inArray, like, lte, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, like, lt, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import { db } from '@/db/client';
@@ -19,10 +19,10 @@ function buildWhere(query: ListQuery): SQL | undefined {
   const conditions: SQL[] = [];
 
   if (query.dateFrom) {
-    conditions.push(gte(malKabulKayitlari.kabul_tarihi, new Date(`${query.dateFrom}T00:00:00`)));
+    conditions.push(gte(malKabulKayitlari.kabul_tarihi, new Date(`${query.dateFrom}T00:00:00+03:00`)));
   }
   if (query.dateTo) {
-    conditions.push(lte(malKabulKayitlari.kabul_tarihi, new Date(`${query.dateTo}T23:59:59`)));
+    conditions.push(lt(malKabulKayitlari.kabul_tarihi, new Date(`${query.dateTo}T24:00:00+03:00`)));
   }
   if (query.kaynakTipi) {
     conditions.push(eq(malKabulKayitlari.kaynak_tipi, query.kaynakTipi));
