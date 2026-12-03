@@ -19,6 +19,7 @@ import {
 import { Input } from '@/components/ui/input';
 
 import { useAuthTokenMutation } from '@/integrations/hooks';
+import { useGoogleLoginStatusQuery } from '@/integrations/endpoints/users/auth_public.endpoints';
 import { useAdminTranslations } from '@/i18n';
 import { useLocaleShort } from '@/i18n/useLocaleShort';
 import { ROLE_HOME } from '@/navigation/permissions';
@@ -67,6 +68,8 @@ export function LoginForm({ mode = 'admin', fallbackNext }: LoginFormProps = {})
   const t = useAdminTranslations(locale);
 
   const [login, loginState] = useAuthTokenMutation();
+  const { currentData: google } = useGoogleLoginStatusQuery(undefined, { skip: mode !== 'admin' });
+  const googleResult = sp?.get('google');
 
   const FormSchema = z.object({
     email: z.string().email({ message: t('admin.auth.login.emailRequired') }),
@@ -197,6 +200,16 @@ export function LoginForm({ mode = 'admin', fallbackNext }: LoginFormProps = {})
         <Button className="w-full" type="submit" disabled={isBusy}>
           {isBusy ? t('admin.auth.login.loggingIn') : t('admin.auth.login.loginButton')}
         </Button>
+        {google?.available && <Button asChild variant="outline" className="w-full">
+          <a href="/api/auth/google/baslat">Google ile giriş</a>
+        </Button>}
+        {googleResult && <p role="status" className="text-sm text-muted-foreground">
+          {googleResult === 'baglama_gerekli'
+            ? 'Önce Paspas şifrenizle giriş yapın ve Hesabım sayfasından Google hesabınızı bağlayın.'
+            : googleResult === 'hesap' || googleResult === 'bagli'
+              ? 'Google hesabınızla eşleşen etkin bir Paspas hesabı bulunamadı. Hesabım sayfasından Google bağlantınızı kontrol edebilirsiniz.'
+              : 'Google ile giriş tamamlanamadı. Yeniden deneyebilirsiniz.'}
+        </p>}
       </form>
     </Form>
   );

@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS `crm_gmail_connections` (
+  `user_id` CHAR(36) NOT NULL,
+  `email` VARCHAR(254) NOT NULL,
+  `refresh_cipher` TEXT NOT NULL,
+  `connected_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `checked_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

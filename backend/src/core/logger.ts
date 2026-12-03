@@ -64,7 +64,7 @@ export function registerRequestLoggingHooks(app: FastifyInstance): void {
     const logPayload = {
       event: 'http_response',
       method: req.method,
-      url: req.url,
+      url: /^\/api\/(?:auth|admin\/crm\/eposta)\/google\/donus(?:\?|$)/.test(req.url) ? req.url.split('?', 1)[0] : req.url,
       route: (req as any).routeOptions?.url ?? null,
       statusCode: reply.statusCode,
       durationMs,
