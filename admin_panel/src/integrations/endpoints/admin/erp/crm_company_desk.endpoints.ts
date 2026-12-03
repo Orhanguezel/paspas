@@ -25,7 +25,23 @@ export type CompanyDesk = {
     source_task_id?: string | null; interaction_kind?: string | null; task_resolution?: string | null; contact_name?: string | null } >;
 };
 export type CompanyResearchListItem = CompanyDesk['research'][number] & {customer_id:string;company_name:string;company_code:string;created_at:string};
-export type CrmGtipCandidates = { prefix: string; hasMore: boolean; matches: Array<{ name: string; role: 'alici' | 'tedarikci'; country: string | null; recordCount: number; lastShipment: string | null; matchType: 'exact' | 'name_prefix' | 'first_four' }> };
+export type CrmGtipMatch = {
+  name: string;
+  role: 'alici' | 'tedarikci';
+  country: string | null;
+  countryCode: string | null;
+  recordCount: number;
+  lastShipment: string | null;
+  matchType: 'exact' | 'name_prefix';
+  hsCodes: string[];
+};
+export type CrmGtipCandidates = {
+  prefix: string;
+  country: string | null;
+  hasMore: boolean;
+  matches: CrmGtipMatch[];
+  review: CrmGtipMatch[];
+};
 
 const root = '/admin/crm/sirketler';
 const tag = (id: string) => [{ type: 'CrmCompanyDesk' as const, id }];

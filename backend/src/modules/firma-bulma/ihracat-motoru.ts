@@ -131,24 +131,54 @@ export async function crmFirmaAdaylari(name: string, country?: string | null, al
   const cleaned = name.trim().replace(/\s+/g, ' ').slice(0, 160);
   const targetCountry = countryCode(country);
   const names = [...new Set([cleaned, ...aliases.map((value) => value.trim().slice(0, 160))])]
-    .filter((value) => normalizeName(value).length >= 4).slice(0, 10);
-  if (!targetCountry || !names.length) return { prefix: cleaned, matches: [], hasMore: false };
-  const clauses = names.map(() => "company_name LIKE ? ESCAPE '!'");
-  const [rows] = await db().query<RowDataPacket[]>(`SELECT company_name,role,record_count,country,last_shipment
-    FROM customs_company_dictionary WHERE (${clauses.join(' OR ')})
-    ORDER BY record_count DESC,company_name LIMIT 250`,
-  names.map((value) => `${value.replace(/[!%_]/g, (char) => `!${char}`)}%`));
-  const targets = names.map(normalizeName);
-  const qualified = rows.flatMap((row) => {
-    if (countryCode(row.country) !== targetCountry) return [];
-    const candidateName = String(row.company_name);
-    const canonical = normalizeName(candidateName);
-    const exact = targets.includes(canonical);
-    if (!exact && !targets.some((target) => target.length >= 12 && canonical.startsWith(target))) return [];
-    return [{ name: candidateName, role: row.role === 'tedarikci' ? 'tedarikci' : 'alici', country: String(row.country),
-      recordCount: Number(row.record_count), lastShipment: row.last_shipment ?? null, matchType: exact ? 'exact' : 'name_prefix' }];
-  }).sort((a, b) => Number(b.matchType === 'exact') - Number(a.matchType === 'exact') || b.recordCount - a.recordCount);
-  return { prefix: cleaned, matches: qualified.slice(0, 8), hasMore: qualified.length > 8 };
+    .filter((value) => normalizeName(value).length >= 3).slice(0, 10);
+  if (!names.length) return { prefix: cleaned, country: targetCountry, matches: [], review: [], hasMore: false };
+
+  const prefixes = [...new Set(names.flatMap((name) => {
+    const spaced = name.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    // Source unvanları S.A., S A ve SA biçimlerinde yazılabilir.
+    const compact = spaced.replace(/\b(?:[A-Z] ){1,}[A-Z]$/i, (suffix) => suffix.replace(/ /g, ''));
+    return [name, spaced, compact].filter(Boolean);
+  }))];
+  const patterns = prefixes.map((value) =>
+    `${value.replace(/[!%_]/g, '!$&')}${normalizeName(value).length < 5 ? '' : '%'}`);
+  const countries = targetCountry ? [targetCountry, new Intl.DisplayNames(['en'], { type: 'region' }).of(targetCountry)]
+    .filter((value): value is string => Boolean(value)) : [];
+  const targets = new Set(names.map(normalizeName));
+  const sources = [
+    { role: 'alici' as const, relation: CUSTOMS_BUYER_RELATION, title: 'buyer_name', location: ALICI_ULKE },
+    { role: 'tedarikci' as const, relation: CUSTOMS_MIRROR_RELATION, title: 'exporter_name', location: TEDARIKCI_ULKE },
+  ];
+  const candidates = (await Promise.all(sources.map(async ({ role, relation, title, location }) => {
+    const condition = patterns.map(() => `${title} LIKE ? ESCAPE '!'`).join(' OR ');
+    const priority = countries.length ? `(country IN (${countries.map(() => '?').join(',')})) DESC,` : '';
+    const [rows] = await db().query<RowDataPacket[]>(
+      `SELECT ${title} name,${location} country,COUNT(*) recordCount,MAX(shipment_date) lastShipment,
+              SUBSTRING_INDEX(GROUP_CONCAT(DISTINCT NULLIF(hs_code,'') ORDER BY hs_code SEPARATOR ','),',',6) codes
+         FROM ${relation} WHERE (${condition})
+        GROUP BY ${title},${location}
+        ORDER BY ${priority}recordCount DESC,name LIMIT 250`,
+      [...patterns, ...countries],
+    );
+    return rows.flatMap((row) => {
+      const matchName = String(row.name);
+      const comparable = normalizeName(matchName);
+      const sameName = targets.has(comparable);
+      const matchedCountry = countryCode(row.country);
+      const sameCountry = Boolean(targetCountry && matchedCountry === targetCountry);
+      if (!sameName && !(sameCountry && [...targets].some((target) => target.length >= 12 && comparable.startsWith(target)))) return [];
+      return [{
+        name: matchName, role, country: row.country == null ? null : String(row.country),
+        countryCode: matchedCountry, recordCount: Number(row.recordCount), lastShipment: row.lastShipment ?? null,
+        hsCodes: String(row.codes ?? '').split(',').filter((code) => /^\d{6,12}$/.test(code)),
+        matchType: sameName ? 'exact' as const : 'name_prefix' as const, sameCountry,
+      }];
+    });
+  }))).flat().sort((a, b) => Number(b.matchType === 'exact') - Number(a.matchType === 'exact') || b.recordCount - a.recordCount);
+  const matches = candidates.filter((row) => row.sameCountry);
+  const review = candidates.filter((row) => !row.sameCountry);
+  return { prefix: cleaned, country: targetCountry, matches: matches.slice(0, 8), review: review.slice(0, 8),
+    hasMore: matches.length > 8 || review.length > 8 };
 }
 
 export async function oneriler(q: string) {
@@ -301,7 +331,9 @@ export async function firmaDetayi(query: Record<string, unknown>) {
   const counterpart = role === 'tedarikci' ? 'buyer_name' : 'exporter_name';
   const counterpartCountry = role === 'tedarikci' ? ALICI_ULKE : TEDARIKCI_ULKE;
   const where = [`${nameColumn}=?`]; const params: unknown[] = [name];
-  if (country) { where.push(`${countryColumn}=?`); params.push(country); }
+  if (country === '__unknown__') where.push(`NULLIF(TRIM(${countryColumn}),'') IS NULL`);
+  else if (country) { where.push(`${countryColumn}=?`); params.push(country); }
+  const displayedCountry = country === '__unknown__' ? null : country || null;
   const clause = where.join(' AND ');
   const shipmentOffset = Math.max(0, Number(query.shipmentsOffset) || 0), counterpartOffset = Math.max(0, Number(query.counterpartOffset) || 0), productOffset = Math.max(0, Number(query.productOffset) || 0);
   const counterpartSearch = String(query.counterpartSearch ?? '').trim().slice(0, 100), productSearch = String(query.productSearch ?? '').trim().slice(0, 100);
@@ -317,13 +349,13 @@ export async function firmaDetayi(query: Record<string, unknown>) {
     db().query<RowDataPacket[]>(`SELECT id,shipment_date,month_year,buyer_name,buyer_country,exporter_name,${TEDARIKCI_ULKE} origin_country,hs_code,hs_description,total_quantity,net_weight,source_provider FROM ${records} WHERE ${clause} ORDER BY shipment_date DESC,id DESC LIMIT 20 OFFSET ?`, [...params, shipmentOffset]),
   ]);
   const total = Number(totals[0]?.shipments ?? 0);
-  const matches = [{ role, name, country: country || null, shipments: total, hsCodes: products.map((r) => String(r.hs_code)) }];
+  const matches = [{ role, name, country: displayedCountry, shipments: total, hsCodes: products.map((r) => String(r.hs_code)) }];
   return {
     companyMatch: { status: total ? 'matched' : 'not_found', checkedAt: new Date().toISOString(), matches, candidates: [] },
     identity: null, profileEvidence: [], tradeAnalysis: { basis: 'source_records', totalRecords: total }, coverage: { countUnit: 'source_record', shipmentIdentityVerified: false, notice: 'Sayılar kaynak gümrük kayıtlarını gösterir.' },
     counterpartPage: { offset: counterpartOffset, limit: 20, total: Number(counterpartTotal[0]?.total ?? 0), hasMore: counterpartOffset + counterparts.length < Number(counterpartTotal[0]?.total ?? 0), search: counterpartSearch },
     productPage: { offset: productOffset, limit: 20, total: Number(productTotal[0]?.total ?? 0), hasMore: productOffset + products.length < Number(productTotal[0]?.total ?? 0), search: productSearch },
-    buyer: { name, country: country || null }, totals: { shipments: total, totalValue: null, netWeight: totals[0]?.net_weight == null ? null : Number(totals[0].net_weight), firstDate: totals[0]?.first_date ?? null, lastDate: totals[0]?.last_date ?? null, suppliers: Number(totals[0]?.suppliers ?? 0), products: Number(totals[0]?.products ?? 0) },
+    buyer: { name, country: displayedCountry }, totals: { shipments: total, totalValue: null, netWeight: totals[0]?.net_weight == null ? null : Number(totals[0].net_weight), firstDate: totals[0]?.first_date ?? null, lastDate: totals[0]?.last_date ?? null, suppliers: Number(totals[0]?.suppliers ?? 0), products: Number(totals[0]?.products ?? 0) },
     sourceLinks: { status: 'unavailable', items: [], reason: 'Kaynak dosya bağlantıları bu ERP görünümünde yayımlanmıyor.' },
     shipments: { items: shipments.map((r) => ({ id: String(r.id), date: r.shipment_date ?? null, period: r.month_year ?? null, buyer: String(r.buyer_name), buyerCountry: r.buyer_country ? String(r.buyer_country) : null, exporter: r.exporter_name ? String(r.exporter_name) : null, originCountry: r.origin_country ? String(r.origin_country) : null, hsCode: String(r.hs_code), description: r.hs_description ? String(r.hs_description) : null, quantity: Number(r.total_quantity) || null, quantityUnit: null, netWeight: Number(r.net_weight) || null, source: r.source_provider ? String(r.source_provider) : null })), offset: shipmentOffset, limit: 20, total, hasMore: shipmentOffset + shipments.length < total },
     timeline: timeline.map((r) => ({ period: String(r.period), shipments: Number(r.shipments), netWeight: Number(r.net_weight) })),

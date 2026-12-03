@@ -1,40 +1,78 @@
 'use client';
 
 import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useCompanyGtipCandidatesQuery } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
+import { type CrmGtipMatch, useCompanyGtipCandidatesQuery } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import CustomsCompanyDrawer, { type CustomsCompany } from '../firma-bulma/customs-company-drawer';
+
+const countries = new Intl.DisplayNames(['tr'], { type: 'region' });
+const number = new Intl.NumberFormat('tr-TR');
+const date = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeZone: 'UTC' });
+
+function MatchList({ matches, onOpen, verifiedCountry }: {
+  matches: CrmGtipMatch[];
+  onOpen: (match: CrmGtipMatch) => void;
+  verifiedCountry: boolean;
+}) {
+  return (
+    <ul className="grid min-w-0 gap-2 sm:grid-cols-2">
+      {matches.map((match) => (
+        <li key={JSON.stringify([match.name, match.role, match.country])} className="min-w-0">
+          <button type="button" aria-haspopup="dialog" className="w-full rounded-lg border p-3 text-left hover:border-primary focus-visible:ring-2 focus-visible:ring-primary"
+            onClick={() => onOpen(match)}>
+            <strong className="block break-words">{match.name}</strong>
+            <span className="mt-1 block text-xs text-muted-foreground">
+              {match.role === 'alici' ? 'Alıcı' : 'Tedarikçi'} · {match.countryCode ? countries.of(match.countryCode) : 'Ülke doğrulanamadı'} · {number.format(match.recordCount)} kaynak kaydı
+            </span>
+            <span className="mt-1 block text-xs text-muted-foreground">
+              {verifiedCountry ? match.matchType === 'exact' ? 'Unvan ve ülke eşleşiyor' : 'Benzer unvan, aynı ülke' : 'Kimlik incelemesi gerekli'}
+              {match.lastShipment ? ` · Son kayıt: ${date.format(new Date(match.lastShipment))}` : ''}
+            </span>
+            {!!match.hsCodes?.length && (
+              <span className="mt-2 flex flex-wrap items-center gap-1">
+                <span className="mr-1 text-xs text-muted-foreground">GTİP</span>
+                {match.hsCodes.map((code) => <Badge key={code} variant="outline">{code}</Badge>)}
+              </span>
+            )}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function CrmGtipMatches({ id }: { id: string }) {
   const [selected, setSelected] = useState<CustomsCompany | null>(null);
-  const [showAll, setShowAll] = useState(false);
-  const { data, isLoading, isError, refetch } = useCompanyGtipCandidatesQuery(id);
+  const { currentData: data, isFetching, isError, refetch } = useCompanyGtipCandidatesQuery(id);
+  const review = data?.review ?? [];
+  const matches = data?.matches ?? [];
+  function open(match: CrmGtipMatch) {
+    setSelected({ name: match.name, role: match.role, country: match.country || null, queryCountry: match.country || '__unknown__' });
+  }
 
-  return <Card className="min-w-0">
-    <CardHeader className="pb-2"><CardTitle className="text-sm">GTİP / gümrük kayıtları</CardTitle></CardHeader>
-    <CardContent className="min-w-0 space-y-3 text-sm">
-      <p className="text-muted-foreground">Firma unvanı, kayıtlı varyantlar ve ülkeyle desteklenen olası eşleşmeler gösterilir.</p>
-      {isLoading && <p>GTİP kayıtları aranıyor…</p>}
-      {isError && <div className="flex flex-wrap items-center gap-2"><span className="text-destructive">Gümrük havuzuna erişilemedi.</span><Button size="sm" variant="outline" onClick={() => refetch()}>Yeniden dene</Button></div>}
-      {data && data.matches.length === 0 && <p>Bu firmaya ait olduğu doğrulanmış gümrük kaydı bulunamadı.</p>}
-      {data && data.matches.length > 0 && <>
-        <p className="text-xs text-muted-foreground">“{data.prefix}” başlangıcı · {data.matches.length}{data.hasMore ? '+' : ''} olası kayıt</p>
-        <div className="grid min-w-0 gap-2 sm:grid-cols-2">
-          {(showAll ? data.matches : data.matches.slice(0, 8)).map((match, index) => <button
-            key={`${match.name}-${match.role}-${index}`} type="button"
-            className="min-w-0 rounded-md border p-3 text-left hover:border-primary focus-visible:outline focus-visible:outline-[length:var(--panel-appearance-outline-747614001)] focus-visible:outline-primary"
-            aria-expanded={selected?.name === match.name && selected.role === match.role}
-            onClick={() => setSelected({ name: match.name, role: match.role, country: match.country, queryCountry: match.country })}
-          >
-            <strong className="block break-words">{match.name}</strong>
-            <span className="block text-xs text-muted-foreground">{match.matchType === 'exact' ? 'Ad eşleşmesi' : match.matchType === 'name_prefix' ? 'Ad başlangıcı eşleşmesi' : 'İlk dört harf eşleşmesi'} · {match.role === 'alici' ? 'Alıcı' : 'Tedarikçi'}{match.country ? ` · ${match.country}` : ''} · {match.recordCount.toLocaleString('tr-TR')} kaynak kaydı</span>
-          </button>)}
-        </div>
-        {data.matches.length > 8 && <Button type="button" size="sm" variant="outline" onClick={() => setShowAll(value => !value)}>{showAll ? 'Daha az göster' : 'Tüm adayları göster'}</Button>}
-        {data.hasMore && <p className="text-xs text-muted-foreground">Daha fazla olası eşleşme var. Firma Bulma sayfasında adla arama yapılabilir.</p>}
-      </>}
-      {selected && <CustomsCompanyDrawer company={selected} onClose={() => setSelected(null)} />}
-    </CardContent>
-  </Card>;
+  return (
+    <Card className="min-w-0">
+      <CardHeader className="pb-2"><CardTitle className="text-sm">GTİP / gümrük kayıtları</CardTitle></CardHeader>
+      <CardContent className="min-w-0 space-y-3 text-sm">
+        {isFetching && !data && <p role="status">GTİP kayıtları aranıyor…</p>}
+        {isError && <div className="flex flex-wrap items-center gap-2"><span className="text-destructive" role="alert">Gümrük havuzuna erişilemedi.</span><Button size="sm" variant="outline" onClick={() => refetch()}>Yeniden dene</Button></div>}
+        {data && !isError && <>
+          {!data.country && <p className="text-muted-foreground">Firma kartında ülke bilgisi eksik. Olası kayıtların firmaya ait olduğunu doğrulamak için önce ülkeyi kontrol edin.</p>}
+          {matches.length ? <MatchList matches={matches} onOpen={open} verifiedCountry />
+            : data.country && <p>Bu unvan ve ülke için eşleşen gümrük kaydı bulunmadı.</p>}
+          {!!review.length && (
+            <details open={!matches.length} className="space-y-2 rounded-lg border p-3">
+              <summary className="cursor-pointer font-semibold">Kimliği incelenecek kayıtlar ({review.length})</summary>
+              <p className="text-xs text-muted-foreground">Aynı unvanla bulunan bu kayıtlarda ülke farklı veya eksik.</p>
+              <MatchList matches={review} onOpen={open} verifiedCountry={false} />
+            </details>
+          )}
+          {data.hasMore && <p className="text-xs text-muted-foreground">Diğer sonuçları Firma Bulma’da unvanla arayabilirsiniz.</p>}
+        </>}
+        {selected && <CustomsCompanyDrawer company={selected} onClose={() => setSelected(null)} />}
+      </CardContent>
+    </Card>
+  );
 }
