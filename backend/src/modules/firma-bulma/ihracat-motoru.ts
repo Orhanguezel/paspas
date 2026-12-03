@@ -25,6 +25,8 @@ type Filtreler = Record<FiltreAdi, string>;
 const useRecoveredCustoms = process.env.PASPAS_CUSTOMS_RECOVERED_READ === '1';
 const CUSTOMS_RECORDS_RELATION = useRecoveredCustoms ? 'paspas_customs_records_v1' : 'customs_records';
 const CUSTOMS_MIRROR_RELATION = useRecoveredCustoms ? 'paspas_customs_seller_records_v1' : 'customs_records';
+const CUSTOMS_BUYER_RELATION = useRecoveredCustoms ? 'paspas_customs_buyer_records_v1' : 'customs_records';
+const RECOVERED_ROW_ID_OFFSET = 1_000_000_000_000;
 
 let havuz: Pool | null = null;
 let firmaVeriHavuzu: Pool | null = null;
@@ -201,6 +203,32 @@ function filtreKosulu(f: Filtreler) {
   return { sql: kosullar.length ? ` AND ${kosullar.join(' AND ')}` : '', params };
 }
 
+async function latestTradeRows(ids: string[]) {
+  const legacyIds = useRecoveredCustoms ? ids.filter((id) => Number(id) < RECOVERED_ROW_ID_OFFSET) : ids;
+  const recoveredIds = useRecoveredCustoms ? ids.map(Number).filter((id) => id >= RECOVERED_ROW_ID_OFFSET)
+    .map((id) => id - RECOVERED_ROW_ID_OFFSET) : [];
+  const [[legacy], [recovered]] = await Promise.all([
+    legacyIds.length ? db().query<RowDataPacket[]>(
+      `SELECT r.id,r.shipment_date,r.month_year,r.buyer_name,${ALICI_ULKE} buyer_country,
+              r.exporter_name,${TEDARIKCI_ULKE} origin_country,cr.departure_country,cr.loading_port,
+              r.hs_code,r.total_quantity,NULL quantity_unit,r.net_weight
+         FROM customs_records r${TRADE_ROUTE_JOIN}
+        WHERE r.id IN (${legacyIds.map(() => '?').join(',')})`, legacyIds) : [[] as RowDataPacket[]],
+    recoveredIds.length ? db().query<RowDataPacket[]>(
+      `SELECT o.trade_id + ${RECOVERED_ROW_ID_OFFSET} id,o.shipment_date,o.period_month month_year,
+              COALESCE(buyer.display_name,'') buyer_name,COALESCE(o.destination_country_code,buyer.country_label) buyer_country,
+              seller.display_name exporter_name,COALESCE(o.origin_country_code,seller.country_label) origin_country,
+              COALESCE(o.departure_country_code,o.departure_country_raw) departure_country,o.loading_port,
+              o.hs_code,o.reported_quantity total_quantity,o.quantity_unit,IF(o.weight_kind='net',o.reported_weight,NULL) net_weight
+         FROM trade_observation o
+         JOIN trade_import_batch b ON b.batch_id=o.batch_id AND b.state='published'
+         LEFT JOIN trade_party_identity buyer ON buyer.party_id=o.buyer_party_id
+         LEFT JOIN trade_party_identity seller ON seller.party_id=o.seller_party_id
+        WHERE o.legacy_customs_id IS NULL AND o.trade_id IN (${recoveredIds.map(() => '?').join(',')})`, recoveredIds) : [[] as RowDataPacket[]],
+  ]);
+  return [...legacy, ...recovered];
+}
+
 export async function ticaretAra(query: Record<string, unknown>) {
   const arama = temizSorgu(query.q);
   if (!arama || arama.tur === 'gtip_kisa') throw new Error(arama?.tur === 'gtip_kisa' ? 'gtip_en_az_alti_hane' : 'gecersiz_arama');
@@ -210,9 +238,15 @@ export async function ticaretAra(query: Record<string, unknown>) {
   const role = query.role === 'alici' || query.role === 'tedarikci' ? query.role : 'all';
   const filters = filtreleriCoz(query);
   const ek = filtreKosulu(filters);
-  const kapsam = hsCodes.length ? `(${hsCodes.map(() => 'r.hs_code LIKE ?').join(' OR ')})` : arama.tur === 'gtip' ? 'r.hs_code LIKE ?' : '(r.buyer_name LIKE ? OR r.exporter_name LIKE ?)';
+  const indexedCompanySearch = useRecoveredCustoms && !hsCodes.length && arama.tur !== 'gtip';
+  const records = indexedCompanySearch
+    ? `(SELECT * FROM ${CUSTOMS_BUYER_RELATION} WHERE buyer_name LIKE ?
+         UNION DISTINCT
+         SELECT * FROM ${CUSTOMS_MIRROR_RELATION} WHERE exporter_name LIKE ?)`
+    : CUSTOMS_RECORDS_RELATION;
+  const kapsam = indexedCompanySearch ? '1=1' : hsCodes.length ? `(${hsCodes.map(() => 'r.hs_code LIKE ?').join(' OR ')})` : arama.tur === 'gtip' ? 'r.hs_code LIKE ?' : '(r.buyer_name LIKE ? OR r.exporter_name LIKE ?)';
   const kapsamParams = hsCodes.length ? hsCodes.map((code) => `${code}%`) : arama.tur === 'gtip' ? [`${arama.deger}%`] : [`${arama.deger}%`, `${arama.deger}%`];
-  const filtered = `SELECT r.id,r.buyer_name,r.exporter_name,${ALICI_ULKE} destination,${TEDARIKCI_ULKE} origin,r.shipment_date,r.month_year,r.hs_code,r.total_quantity,r.net_weight,r.source_provider FROM ${CUSTOMS_RECORDS_RELATION} r${TRADE_ROUTE_JOIN} WHERE ${kapsam}${ek.sql}`;
+  const filtered = `SELECT r.id,r.buyer_name,r.exporter_name,${ALICI_ULKE} destination,${TEDARIKCI_ULKE} origin,r.shipment_date,r.month_year,r.hs_code,r.total_quantity,r.net_weight,r.source_provider FROM ${records} r${TRADE_ROUTE_JOIN} WHERE ${kapsam}${ek.sql}`;
   const cte = `WITH filtered AS (${filtered}), ranked AS (
     SELECT 'alici' rol,buyer_name ad,destination ulke,id,shipment_date,COUNT(*) OVER(PARTITION BY buyer_name,destination) sevkiyat,ROW_NUMBER() OVER(PARTITION BY buyer_name,destination ORDER BY shipment_date DESC,id DESC) pos FROM filtered WHERE buyer_name NOT IN (${YER_TUTUCU_SQL})
     UNION ALL
@@ -224,13 +258,13 @@ export async function ticaretAra(query: Record<string, unknown>) {
   const [[firms], [summaries], [countryRows], [hsRows]] = await Promise.all([
     db().query<RowDataPacket[]>(`${cte} SELECT * FROM firms${roleSql} ORDER BY sevkiyat DESC,rol,ad,ulke LIMIT 51 OFFSET ?`, [...params, ...roleParams, offset]),
     db().query<RowDataPacket[]>(`${cte} SELECT COUNT(*) total,COALESCE(SUM(rol='alici'),0) buyers,COALESCE(SUM(rol='tedarikci'),0) suppliers,COUNT(DISTINCT NULLIF(ulke,'')) countries,MAX(shipment_date) lastShipment,(SELECT COUNT(*) FROM filtered) matchingRecords,(SELECT COUNT(*) FROM filtered WHERE NULLIF(TRIM(destination),'') IS NULL) unknownDestinations FROM firms`, params),
-    db().query<RowDataPacket[]>(`SELECT ${TRADE_DEPARTURE} origin,${ALICI_ULKE} destination FROM ${CUSTOMS_RECORDS_RELATION} r${TRADE_ROUTE_JOIN} WHERE ${kapsam} GROUP BY origin,destination`, kapsamParams),
-    db().query<RowDataPacket[]>(`SELECT hs_code code,MAX(NULLIF(TRIM(hs_description),'')) description,COUNT(*) records FROM ${CUSTOMS_RECORDS_RELATION} r WHERE ${kapsam} GROUP BY hs_code ORDER BY hs_code`, kapsamParams),
+    db().query<RowDataPacket[]>(`SELECT ${TRADE_DEPARTURE} origin,${ALICI_ULKE} destination FROM ${records} r${TRADE_ROUTE_JOIN} WHERE ${kapsam} GROUP BY origin,destination`, kapsamParams),
+    db().query<RowDataPacket[]>(`SELECT hs_code code,MAX(NULLIF(TRIM(hs_description),'')) description,COUNT(*) records FROM ${records} r WHERE ${kapsam} GROUP BY hs_code ORDER BY hs_code`, kapsamParams),
   ]);
   const secilen = firms.slice(0, 50);
   const ids = secilen.map((r) => String(r.id));
-  const [shipments] = ids.length ? await db().query<RowDataPacket[]>(`SELECT r.id,r.shipment_date,r.month_year,r.buyer_name,${ALICI_ULKE} buyer_country,r.exporter_name,${TEDARIKCI_ULKE} origin_country,cr.departure_country,cr.loading_port,r.hs_code,r.total_quantity,r.net_weight,r.source_provider FROM ${CUSTOMS_RECORDS_RELATION} r${TRADE_ROUTE_JOIN} WHERE r.id IN (${ids.map(() => '?').join(',')})`, ids) : [[] as RowDataPacket[]];
-  const shipmentById = new Map(shipments.map((r) => [String(r.id), { id: String(r.id), date: r.shipment_date ?? null, period: r.month_year ?? null, buyer: String(r.buyer_name), buyerCountry: r.buyer_country ? String(r.buyer_country) : null, departureCountry: r.departure_country ? String(r.departure_country) : null, loadingPort: r.loading_port ? String(r.loading_port) : null, exporter: r.exporter_name ? String(r.exporter_name) : null, originCountry: r.origin_country ? String(r.origin_country) : null, hsCode: String(r.hs_code), quantity: Number(r.total_quantity) || null, quantityUnit: null, netWeight: Number(r.net_weight) || null }]));
+  const shipments = await latestTradeRows(ids);
+  const shipmentById = new Map(shipments.map((r) => [String(r.id), { id: String(r.id), date: r.shipment_date ?? null, period: r.month_year ?? null, buyer: String(r.buyer_name), buyerCountry: r.buyer_country ? String(r.buyer_country) : null, departureCountry: r.departure_country ? String(r.departure_country) : null, loadingPort: r.loading_port ? String(r.loading_port) : null, exporter: r.exporter_name ? String(r.exporter_name) : null, originCountry: r.origin_country ? String(r.origin_country) : null, hsCode: String(r.hs_code), quantity: Number(r.total_quantity) || null, quantityUnit: r.quantity_unit ? String(r.quantity_unit) : null, netWeight: Number(r.net_weight) || null }]));
   const summaryRow = summaries[0] ?? {};
   const summary = { total: Number(summaryRow.total ?? 0), buyers: Number(summaryRow.buyers ?? 0), suppliers: Number(summaryRow.suppliers ?? 0), countries: Number(summaryRow.countries ?? 0), lastShipmentMonth: ay(summaryRow.lastShipment) };
   const total = role === 'alici' ? summary.buyers : role === 'tedarikci' ? summary.suppliers : summary.total;
@@ -261,6 +295,7 @@ export async function firmaDetayi(query: Record<string, unknown>) {
   const name = String(query.buyer ?? '').trim();
   const country = String(query.country ?? '').trim();
   const role = query.role === 'tedarikci' ? 'tedarikci' : 'alici';
+  const records = role === 'tedarikci' ? CUSTOMS_MIRROR_RELATION : CUSTOMS_BUYER_RELATION;
   const nameColumn = role === 'tedarikci' ? 'exporter_name' : 'buyer_name';
   const countryColumn = role === 'tedarikci' ? TEDARIKCI_ULKE : ALICI_ULKE;
   const counterpart = role === 'tedarikci' ? 'buyer_name' : 'exporter_name';
@@ -273,13 +308,13 @@ export async function firmaDetayi(query: Record<string, unknown>) {
   const counterpartClause = `${clause}${counterpartSearch ? ` AND ${counterpart} LIKE ? ESCAPE '!'` : ''}`, counterpartParams = counterpartSearch ? [...params, like(counterpartSearch)] : params;
   const productClause = `${clause}${productSearch ? " AND (hs_code LIKE ? ESCAPE '!' OR hs_description LIKE ? ESCAPE '!')" : ''}`, productParams = productSearch ? [...params, like(productSearch), like(productSearch)] : params;
   const [[totals], [timeline], [counterparts], [counterpartTotal], [products], [productTotal], [shipments]] = await Promise.all([
-    db().query<RowDataPacket[]>(`SELECT COUNT(*) shipments,SUM(net_weight) net_weight,MIN(shipment_date) first_date,MAX(shipment_date) last_date,COUNT(DISTINCT ${counterpart}) suppliers,COUNT(DISTINCT hs_code) products FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${clause}`, params),
-    db().query<RowDataPacket[]>(`SELECT DATE_FORMAT(shipment_date,'%Y-%m') period,COUNT(*) shipments,SUM(net_weight) net_weight FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${clause} AND shipment_date IS NOT NULL GROUP BY period ORDER BY period`, params),
-    db().query<RowDataPacket[]>(`SELECT ${counterpart} name,${counterpartCountry} country,COUNT(*) shipments,MAX(shipment_date) last_shipment FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${counterpartClause} GROUP BY ${counterpart},country ORDER BY shipments DESC,name LIMIT 20 OFFSET ?`, [...counterpartParams, counterpartOffset]),
-    db().query<RowDataPacket[]>(`SELECT COUNT(*) total FROM (SELECT ${counterpart},${counterpartCountry} FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${counterpartClause} GROUP BY ${counterpart},${counterpartCountry}) x`, counterpartParams),
-    db().query<RowDataPacket[]>(`SELECT hs_code,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${productClause} GROUP BY hs_code ORDER BY shipments DESC,hs_code LIMIT 20 OFFSET ?`, [...productParams, productOffset]),
-    db().query<RowDataPacket[]>(`SELECT COUNT(DISTINCT hs_code) total FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${productClause}`, productParams),
-    db().query<RowDataPacket[]>(`SELECT id,shipment_date,month_year,buyer_name,buyer_country,exporter_name,${TEDARIKCI_ULKE} origin_country,hs_code,hs_description,total_quantity,net_weight,source_provider FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${clause} ORDER BY shipment_date DESC,id DESC LIMIT 20 OFFSET ?`, [...params, shipmentOffset]),
+    db().query<RowDataPacket[]>(`SELECT COUNT(*) shipments,SUM(net_weight) net_weight,MIN(shipment_date) first_date,MAX(shipment_date) last_date,COUNT(DISTINCT ${counterpart}) suppliers,COUNT(DISTINCT hs_code) products FROM ${records} WHERE ${clause}`, params),
+    db().query<RowDataPacket[]>(`SELECT DATE_FORMAT(shipment_date,'%Y-%m') period,COUNT(*) shipments,SUM(net_weight) net_weight FROM ${records} WHERE ${clause} AND shipment_date IS NOT NULL GROUP BY period ORDER BY period`, params),
+    db().query<RowDataPacket[]>(`SELECT ${counterpart} name,${counterpartCountry} country,COUNT(*) shipments,MAX(shipment_date) last_shipment FROM ${records} WHERE ${counterpartClause} GROUP BY ${counterpart},country ORDER BY shipments DESC,name LIMIT 20 OFFSET ?`, [...counterpartParams, counterpartOffset]),
+    db().query<RowDataPacket[]>(`SELECT COUNT(*) total FROM (SELECT ${counterpart},${counterpartCountry} FROM ${records} WHERE ${counterpartClause} GROUP BY ${counterpart},${counterpartCountry}) x`, counterpartParams),
+    db().query<RowDataPacket[]>(`SELECT hs_code,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments FROM ${records} WHERE ${productClause} GROUP BY hs_code ORDER BY shipments DESC,hs_code LIMIT 20 OFFSET ?`, [...productParams, productOffset]),
+    db().query<RowDataPacket[]>(`SELECT COUNT(DISTINCT hs_code) total FROM ${records} WHERE ${productClause}`, productParams),
+    db().query<RowDataPacket[]>(`SELECT id,shipment_date,month_year,buyer_name,buyer_country,exporter_name,${TEDARIKCI_ULKE} origin_country,hs_code,hs_description,total_quantity,net_weight,source_provider FROM ${records} WHERE ${clause} ORDER BY shipment_date DESC,id DESC LIMIT 20 OFFSET ?`, [...params, shipmentOffset]),
   ]);
   const total = Number(totals[0]?.shipments ?? 0);
   const matches = [{ role, name, country: country || null, shipments: total, hsCodes: products.map((r) => String(r.hs_code)) }];
