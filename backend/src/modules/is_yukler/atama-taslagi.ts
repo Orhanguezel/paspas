@@ -145,6 +145,7 @@ async function runDraft(
     const op = opMap.get(operationId(move))!;
     const target = machines.find((row) => row.id === move.target);
     if (move.target && (!target || target.is_active !== 1 || target.durum !== 'aktif')) throw Error('Hedef makine aktif değil.');
+    if (target && target.is_yuklerinde_goster !== 1) throw Error('Hedef makine iş yüklerinde gizli.');
     if (target) await assertKalipMakineUyumlu(tx, op.kalip_id, target.id);
     if (move.unassigned && target) {
       displayIds.set(await assignOperationInTransaction(tx, { emirOperasyonId: op.id, makineId: target.id, position: move.position }), move.id);

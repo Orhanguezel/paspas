@@ -1,8 +1,8 @@
 'use client';
 import { machineLabel } from '@/lib/erp/machine-label';
-import { QueueEstimate, ForecastEnd, QuantitySummary } from '@/components/queue-estimate';
+import { ForecastEnd, QuantitySummary } from '@/components/queue-estimate';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import MakineAtamalariDialog from './makine-atamalari-dialog';
 
@@ -35,19 +35,6 @@ function fmtDate(value: string | null) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
   return d.toLocaleString('tr-TR', {timeZone:'Europe/Istanbul',  day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-}
-
-function fmtDuration(totalDk: number) {
-  if (totalDk >= 1440) {
-    const gun = Math.floor(totalDk / 1440);
-    const saat = Math.floor((totalDk % 1440) / 60);
-    const dakika = totalDk % 60;
-    return [`${gun} gün`, saat ? `${saat} saat` : '', dakika ? `${dakika} dk` : ''].filter(Boolean).join(' ');
-  }
-  if (totalDk < 60) return `${totalDk}dk`;
-  const s = Math.floor(totalDk / 60);
-  const d = totalDk % 60;
-  return d ? `${s}s ${d}dk` : `${s}s`;
 }
 
 const workloadColumns = 'items-start gap-x-4 gap-y-2 px-2 md:min-w-[44rem] md:grid-cols-[minmax(14rem,2fr)_minmax(18rem,2fr)_minmax(10rem,1fr)]';
@@ -88,23 +75,20 @@ function ListRow({ item }: { item: IsYukuDto }) {
         {productInfo && <p className="wrap-anywhere text-muted-foreground">{productInfo}</p>}
       </div>
       <div className="min-w-0">
-        <QuantitySummary item={item} compact grouped />
+        <QuantitySummary item={{
+          planlananMiktar: item.planlananMiktar,
+          uretilenMiktar: item.uretilenMiktar,
+          birim: item.operasyonBirim ?? item.birim,
+        }} compact grouped />
       </div>
       <div className="min-w-0">
         <ForecastEnd value={item.tahminiBitis} compact grouped />
-        <details className="text-sm text-muted-foreground">
-          <summary className="cursor-pointer">Kaydedilmiş plan ve ayrıntılar</summary>
-          <p>Plan başlangıcı: {fmtDate(item.planlananBaslangic)}</p>
-          <p>Plan bitişi: {fmtDate(item.planlananBitis)}</p>
-          <p>Net üretim süresi: {fmtDuration(item.hazirlikSuresiDk + item.planlananSureDk)}</p>
-          <QueueEstimate {...item} />
-        </details>
       </div>
     </div>
   );
 }
 
-function MakineGrubuBasligi({ group }: { group: MakineGrubu }) {
+function MakineGrubuBasligi({ group, board = false }: { group: MakineGrubu; board?: boolean }) {
   const calisanSayisi = group.items.filter((item) => item.durum === 'calisiyor').length;
   const bitisBelirsiz = group.items.some(item => item.tahminAciklama && !item.tahminiBitis);
   const sonIsBitis = group.items.reduce((latest, item) => {
@@ -116,15 +100,15 @@ function MakineGrubuBasligi({ group }: { group: MakineGrubu }) {
 
   return (<div className="flex flex-wrap items-center gap-2 border-b bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-1">
         <span className="text-sm font-semibold">{group.makineAd}</span>
-        <div className="ml-auto grid grid-cols-2 items-center gap-3 text-xs sm:grid-cols-4">
+        <div className="ml-auto flex flex-wrap items-center gap-3 text-xs">
           <div className="text-center">
             <div className="text-muted-foreground">İş</div>
             <div className="font-semibold tabular-nums">{group.items.length}</div>
           </div>
-          <div className="text-center">
+          {board && <div className="text-center">
             <div className="text-muted-foreground">Aktif</div>
             <div className="font-semibold tabular-nums text-[color:var(--panel-success-ink)]">{calisanSayisi}</div>
-          </div>
+          </div>}
           <div className="text-center">
             <div className="text-muted-foreground">Net kalan süre</div>
             <div className="font-semibold tabular-nums whitespace-nowrap">{group.items.reduce((sum,item)=>sum+(item.miktarHesabi?.hesaplanabilir?item.miktarHesabi.kalanSureSaniye/3600:Math.max(0,item.planlananMiktar-item.uretilenMiktar)/Math.max(1,item.planlananMiktar)*item.planlananSureDk/60),0).toLocaleString('tr-TR',{maximumFractionDigits:2})} saat</div>
@@ -144,7 +128,7 @@ function MakineGrubuBasligi({ group }: { group: MakineGrubu }) {
 function IsYukuPanosu({ groups }: { groups: MakineGrubu[] }) {
   return <div role="region" aria-label="Makine panosu" tabIndex={0} className="grid max-w-full grid-cols-[repeat(auto-fit,minmax(min(100%,21rem),1fr))] gap-3 pb-2">
     {groups.map(group => <section key={group.makineId} aria-label={group.makineAd} className="min-w-0 rounded-lg border">
-      <MakineGrubuBasligi group={group} />
+      <MakineGrubuBasligi group={group} board />
       <ol className="space-y-2 p-2">
         {!group.items.length && <li className="p-3 text-center text-sm text-muted-foreground">Kuyruk boş</li>}
         {group.items.map(item => <li key={item.kuyrukId} className="space-y-2 rounded-md border bg-card p-2">
@@ -168,19 +152,10 @@ function MakineGrubuPanel({ group }: { group: MakineGrubu }) {
   return (
     <section className="rounded-lg border">
       <MakineGrubuBasligi group={group} />
-      <div className="overflow-x-auto" role="region" aria-label={`İş yükleri · ${group.makineAd}`} tabIndex={0}>
+      <div>
         {group.items.length === 0 ? (
           <div className="py-4 text-center text-xs text-muted-foreground">Kuyruk boş</div>
-        ) : <>
-          <div className={`${workloadColumns} hidden border-b bg-muted/50 py-1.5 text-sm font-medium md:grid`} aria-hidden="true">
-            <span>Operasyon</span>
-            <div className="grid grid-cols-3 gap-x-3">
-              <span>Hedef Üretim</span><span>Üretilen</span><span>Kalan</span>
-            </div>
-            <span>Planlanan Bitiş</span>
-          </div>
-          {group.items.map((item) => <ListRow key={item.kuyrukId} item={item} />)}
-        </>}
+        ) : group.items.map((item) => <ListRow key={item.kuyrukId} item={item} />)}
       </div>
     </section>
   );
@@ -191,18 +166,33 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
   const [makineId, setMakineId] = useState('hepsi');
   const [editAssignments, setEditAssignments] = useState(false);
   const [showCompleted, setShowCompleted] = useState(false);
+  const { data: makineler, isLoading: makinelerLoading, refetch: refetchMakineler } = useListMakinelerAdminQuery({}, { refetchOnMountOrArgChange: true });
+  const visibleMachines = useMemo(() => (makineler?.items ?? [])
+    .filter((machine) => machine.isActive && machine.durum === 'aktif' && machine.isYuklerindeGoster)
+    .map((machine) => ({ id: machine.id, kod: machine.kod, ad: machineLabel(machine.kod, machine.ad) })), [makineler?.items]);
+  const selectedMachine = visibleMachines.some((machine) => machine.id === makineId) ? makineId : 'hepsi';
   const params = {
-    ...(makineId !== 'hepsi' ? { makineId } : {}),
+    ...(selectedMachine !== 'hepsi' ? { makineId: selectedMachine } : {}),
     ...(showCompleted ? { tamamlananlariGoster: true } : {}),
   };
 
-  const { data, isLoading, isFetching, refetch } = useListIsYukleriAdminQuery(
+  const { currentData: data, isLoading, isFetching, refetch } = useListIsYukleriAdminQuery(
     Object.keys(params).length > 0 ? params : undefined,
     { pollingInterval: 30_000, refetchOnFocus: true },
   );
-  const { data: makineler } = useListMakinelerAdminQuery({});
-
-  const [localGroups, setLocalGroups] = useState<MakineGrubu[]>([]);
+  const localGroups = useMemo<MakineGrubu[]>(() => visibleMachines
+    .filter((machine) => selectedMachine === 'hepsi' || machine.id === selectedMachine)
+    .map((machine) => ({
+      makineId: machine.id,
+      makineKod: machine.kod,
+      makineAd: machine.ad,
+      items: (data?.items ?? [])
+        .filter((item) => item.makineId === machine.id && !item.bosMakine)
+        .sort((a, b) => {
+          const priority = (state: string) => state === 'calisiyor' || state === 'duraklatildi' ? 0 : state === 'bekliyor' ? 1 : 2;
+          return priority(a.durum) - priority(b.durum) || a.sira - b.sira;
+        }),
+    })), [data?.items, selectedMachine, visibleMachines]);
   const summary = useMemo(() => {
     const groups = localGroups.length;
     const totalJobs = localGroups.reduce((sum, group) => sum + group.items.length, 0);
@@ -212,28 +202,6 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
     );
     return { groups, totalJobs, activeJobs };
   }, [localGroups]);
-
-  useEffect(() => {
-    const machineList = (makineler?.items ?? [])
-      .filter(
-        (machine) =>
-          machine.isActive &&
-          machine.durum === 'aktif' &&
-          machine.isYuklerindeGoster &&
-          (makineId === 'hepsi' || machine.id === makineId),
-      )
-      .map((machine) => ({ makineId: machine.id, makineKod: machine.kod, makineAd: machineLabel(machine.kod, machine.ad) }));
-    const nextGroups = machineList.map((machine) => ({
-      ...machine,
-      items: (data?.items ?? [])
-          .filter((item) => item.makineId === machine.makineId && !item.bosMakine)
-          .sort((a, b) => {
-            const p = (d: string) => (d === 'calisiyor' || d === 'duraklatildi' ? 0 : d === 'bekliyor' ? 1 : 2);
-            return p(a.durum) !== p(b.durum) ? p(a.durum) - p(b.durum) : a.sira - b.sira;
-          }),
-    }));
-    setLocalGroups(nextGroups);
-  }, [data?.items, makineler?.items, makineId]);
 
   return (
     <div className="space-y-3">
@@ -250,14 +218,14 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
 
         <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
           <Button size="sm" onClick={() => setEditAssignments(true)}>Makine Atamalarını Düzenle</Button>
-          <Select value={makineId} onValueChange={setMakineId}>
+          <Select value={selectedMachine} onValueChange={setMakineId}>
             <SelectTrigger className="h-8 w-48 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="hepsi">Tüm Makineler</SelectItem>
-              {(makineler?.items ?? []).map((m) => (
-                <SelectItem key={m.id} value={m.id}>{m.kod} — {m.ad}</SelectItem>
+              {visibleMachines.map((m) => (
+                <SelectItem key={m.id} value={m.id}>{m.ad}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -271,19 +239,18 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
             {showCompleted ? 'Tümü' : 'Tamamlananları Göster'}
           </Button>
 
-          <Button variant="outline" size="icon" className="size-8" onClick={() => refetch()} disabled={isFetching}>
+          <Button variant="outline" size="icon" className="size-8" aria-label="İş yüklerini yenile" onClick={() => { void refetch(); void refetchMakineler(); }} disabled={isFetching}>
             <RefreshCcw className={isFetching ? 'size-3.5 animate-spin' : 'size-3.5'} />
           </Button>
         </div>
       </div>
 
       {editAssignments && <MakineAtamalariDialog open={editAssignments} onOpenChange={setEditAssignments}
-        machines={(makineler?.items ?? []).filter((machine) => machine.isActive && machine.durum === 'aktif')
-          .map((machine) => ({ id: machine.id, ad: machineLabel(machine.kod, machine.ad) }))}
+        machines={visibleMachines}
         jobs={(data?.items ?? []).filter((item) => !item.bosMakine)} />}
 
       {/* İçerik */}
-      {isLoading ? (
+      {isLoading || makinelerLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <Skeleton key={i} className="h-24 w-full" />
@@ -294,7 +261,14 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
           {t('admin.erp.isYukler.notFound')}
         </div>
       ) : board ? <IsYukuPanosu groups={localGroups} /> : (
-        <div className="space-y-3">
+        <div role="region" aria-label="Makine iş yükleri listesi" tabIndex={0} className="max-h-[70dvh] space-y-3 overflow-auto">
+          <div className={`${workloadColumns} sticky top-0 z-10 hidden border bg-card py-1.5 text-sm font-medium md:grid`} aria-hidden="true">
+            <span>Operasyon</span>
+            <div className="grid grid-cols-3 gap-x-3">
+              <span>Hedef Üretim</span><span>Üretilen</span><span>Kalan</span>
+            </div>
+            <span>Planlanan Bitiş</span>
+          </div>
           {localGroups.map((group) => <MakineGrubuPanel key={group.makineId} group={group} />)}
         </div>
       )}

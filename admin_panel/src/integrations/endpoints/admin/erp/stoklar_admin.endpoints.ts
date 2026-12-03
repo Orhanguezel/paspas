@@ -54,7 +54,7 @@ export const stoklarAdminApi = baseApi.injectEndpoints({
       ],
     }),
 
-    checkYeterlilikAdmin: b.query<YeterlilikResponse, { urunId: string; miktar: number }>({
+    checkYeterlilikAdmin: b.query<YeterlilikResponse, { urunId: string; miktar: number; receteId?: string }>({
       query: (params) => ({ url: `${BASE}/yeterlilik`, params }),
       transformResponse: (res: unknown) => normalizeYeterlilik(res),
       providesTags: [{ type: "Stoklar" as const, id: "YETERLILIK" }],

@@ -30,6 +30,7 @@ export interface UretimEmriOperasyonOzet {
   tahminiBitis?: string | null;
   operasyonUrunAd?: string | null;
   operasyonUrunKod?: string | null;
+  operasyonBirim?: string | null;
   makineAd: string | null;
   montaj: boolean;
   planlananMiktar: number;
@@ -257,6 +258,7 @@ export function normalizeUretimEmri(raw: unknown): UretimEmriDto {
             tahminiBitis: op.tahminiBitis != null ? toStr(op.tahminiBitis) : null,
             operasyonUrunAd: op.operasyonUrunAd != null ? toStr(op.operasyonUrunAd) : null,
             operasyonUrunKod: op.operasyonUrunKod != null ? toStr(op.operasyonUrunKod) : null,
+            operasyonBirim: op.operasyonBirim != null ? toStr(op.operasyonBirim) : null,
             makineAd: op.makineAd != null ? toStr(op.makineAd) : null,
             montaj: toBool(op.montaj, false),
             planlananMiktar: toNum(op.planlananMiktar),

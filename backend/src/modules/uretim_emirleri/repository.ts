@@ -92,6 +92,7 @@ type EmirOperasyonPlanRow = {
   operasyonAdi: string;
   operasyonUrunAd?: string | null;
   operasyonUrunKod?: string | null;
+  operasyonBirim?: string | null;
   montaj: boolean;
   sira: number;
   hazirlikSuresiDk: number;
@@ -396,6 +397,7 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
         operasyonAdi: uretimEmriOperasyonlari.operasyon_adi,
         operasyonUrunAd: operasyonUrunler.ad,
         operasyonUrunKod: operasyonUrunler.kod,
+        operasyonBirim: operasyonUrunler.birim,
         montaj: uretimEmriOperasyonlari.montaj,
         sira: uretimEmriOperasyonlari.sira,
         hazirlikSuresiDk: uretimEmriOperasyonlari.hazirlik_suresi_dk,
@@ -469,6 +471,7 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
       operasyonAdi: row.operasyonAdi,
       operasyonUrunAd: row.operasyonUrunAd,
       operasyonUrunKod: row.operasyonUrunKod,
+      operasyonBirim: row.operasyonBirim,
       montaj: row.montaj === 1,
       sira: Number(row.sira ?? 0),
       hazirlikSuresiDk: Number(row.hazirlikSuresiDk ?? 0),
@@ -544,6 +547,7 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
           operasyonAdi: op.operasyonAdi,
           operasyonUrunAd: op.operasyonUrunAd,
           operasyonUrunKod: op.operasyonUrunKod,
+          operasyonBirim: op.operasyonBirim,
           makineAd: op.makineAd ?? null,
           montaj: op.montaj,
           planlananMiktar: op.planlananMiktar,

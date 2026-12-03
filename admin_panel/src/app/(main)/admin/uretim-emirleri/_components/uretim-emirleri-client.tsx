@@ -14,14 +14,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
-  Factory,
   Pencil,
   Plus,
   RefreshCcw,
   Search,
   Trash2,
   Wrench,
-  X,
+  Ellipsis,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -43,18 +42,12 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useLocaleContext } from "@/i18n/LocaleProvider";
-import { getApiErrorMessage } from "@/integrations/api-error";
-import {
-  useKuyrukCikarAdminMutation,
-  useListKuyrukAdminQuery,
-} from "@/integrations/endpoints/admin/erp/makine_havuzu_admin.endpoints";
 import {
   useListSiparisIslemleriAdminQuery,
   useUretimeAktarAdminMutation,
 } from "@/integrations/endpoints/admin/erp/satis_siparisleri_admin.endpoints";
-import { useCheckYeterlilikAdminQuery } from "@/integrations/endpoints/admin/erp/stoklar_admin.endpoints";
 import {
   useDeleteUretimEmriAdminMutation,
   useGetUretimEmriMamulGroupAdminQuery,
@@ -76,40 +69,8 @@ import {
   mamulGrupKey,
 } from "@/integrations/shared/erp/uretim_emirleri.types";
 
-import { MakineMontajPlanlama } from "./makine-montaj-planlama";
+import { MalzemeYeterlilikButton } from "./malzeme-yeterlilik-modal";
 import { ReceteDetayModal } from "./recete-detay-modal";
-
-// ── MalzemeBadge ─────────────────────────────────────────────
-function MalzemeBadge({
-  urunId,
-  miktar,
-  receteId,
-  atla = false,
-}: {
-  urunId: string;
-  miktar: number;
-  receteId: string | null;
-  atla?: boolean;
-}) {
-  // Tamamlanmış emirde yeterlilik kontrolü anlamsız — sorgu atılmaz (R7).
-  const { data } = useCheckYeterlilikAdminQuery({ urunId, miktar }, { skip: !receteId || atla });
-
-  if (!receteId || atla || !data || data.tumYeterli) return null;
-
-  const eksikler = data.kalemler.filter((kalem) => !kalem.yeterli);
-  return (
-    <details className="mt-1 whitespace-normal text-xs">
-      <summary className="cursor-pointer text-destructive">{eksikler.length} malzeme eksik</summary>
-      <ul className="mt-1 space-y-1">
-        {eksikler.map((kalem) => (
-          <li key={kalem.malzemeId}>
-            {kalem.malzemeAd} · stok {kalem.mevcutStok.toFixed(1)} · gerekli {kalem.gerekliMiktarFireli.toFixed(1)} {kalem.birim}
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
 
 function UretimOlusturGrid({
   mod = "olustur",
@@ -480,8 +441,8 @@ class DialogErrorBoundary extends Component<{ children: ReactNode }, { hasError:
 // (çift taraflı üretimde 2 satır). Tasarım Makine İş Yükleri görünümüne yakın.
 // YN a2b9aa7a.
 const OP_DURUM_ETIKET: Record<string, { metin: string; sinif: string }> = {
-  bekliyor: { metin: "Makineye atandı", sinif: "bg-muted text-muted-foreground" },
-  planlandi: { metin: "Makineye atandı", sinif: "bg-muted text-muted-foreground" },
+  bekliyor: { metin: "Bekliyor", sinif: "bg-muted text-muted-foreground" },
+  planlandi: { metin: "Planlandı", sinif: "bg-muted text-muted-foreground" },
   calisiyor: { metin: "Üretiliyor", sinif: "bg-[var(--state-info)] text-[color:var(--state-on-info)]" },
   duraklatildi: { metin: "Duraklatıldı", sinif: "bg-[var(--state-warning)] text-[color:var(--state-on-warning)]" },
   tamamlandi: { metin: "Tamamlandı", sinif: "bg-[var(--state-success)] text-[color:var(--state-on-success)]" },
@@ -494,83 +455,42 @@ function opDurumu(op: UretimEmriOperasyonOzet): { metin: string; sinif: string }
   return OP_DURUM_ETIKET[op.durum] ?? { metin: op.durum, sinif: "bg-muted text-muted-foreground" };
 }
 
-/** "17/08 Pazartesi" + saat (planlanan) veya "17/08/2026" + saat (gerçekleşen). */
-function panelTarih(value: string | null, tamamlandi: boolean): { tarih: string; saat: string } | null {
-  if (!value) return null;
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return null;
-  const saat = d.toLocaleTimeString("tr-TR", { timeZone: 'Europe/Istanbul', hour: "2-digit", minute: "2-digit" });
-  if (tamamlandi) return { tarih: d.toLocaleDateString("tr-TR", { timeZone: 'Europe/Istanbul', day: "2-digit", month: "2-digit", year: "numeric" }), saat };
-  const gun = d.toLocaleDateString("tr-TR", { timeZone: 'Europe/Istanbul', day: "2-digit", month: "2-digit" });
-  const haftaGunu = d.toLocaleDateString("tr-TR", { timeZone: 'Europe/Istanbul', weekday: "long" });
-  return { tarih: `${gun} ${haftaGunu}`, saat };
+function planTarihi(value: string | null | undefined) {
+  const date = value ? new Date(value) : null;
+  if (!date || Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+function UretimMiktari({ uretilen, hedef, birim }: { uretilen: number | null; hedef: number; birim: string }) {
+  return <span className="tabular-nums"><strong>{uretilen?.toLocaleString("tr-TR") ?? "—"}</strong>{" / "}{hedef.toLocaleString("tr-TR")} {birim}</span>;
 }
 
 function MamulDetay({ listedEmirler, planla }: { listedEmirler: UretimEmriDto[]; planla: boolean }) {
-  const { data, isLoading, isError } = useGetUretimEmriMamulGroupAdminQuery(listedEmirler[0].id);
-  const emirler = data ?? listedEmirler;
-  const parcaToplamlari = emirler.filter((emir) => emir.montajMiktarlari &&
-    !emir.operasyonlar.some((op) => !op.montaj &&
-      op.planlananMiktar === emir.planlananMiktar && op.uretilenMiktar === emir.uretilenMiktar));
-  const tarafAdi = { sag: "Sağ", sol: "Sol", parca: "Parça" };
-  const operasyonlar = emirler.flatMap((emir) => (emir.operasyonlar ?? []).map((op) => ({ emir, op })));
+  const { currentData, isLoading, isError } = useGetUretimEmriMamulGroupAdminQuery(listedEmirler[0].id);
+  const emirler = currentData ?? listedEmirler;
+  const operasyonlar = emirler.flatMap((emir) => emir.operasyonlar.map((op) => ({ emir, op })));
   const mesaj = isLoading ? "Parça kayıtları yükleniyor…" : isError ? "Parça kayıtları yüklenemedi."
-    : operasyonlar.length === 0 ? "Bu emir için operasyon kaydı yok."
-    : emirler.length === 1 && (emirler[0].taraf === "sag" || emirler[0].taraf === "sol")
-      ? "Bu üretime bağlı eş parça kaydı bulunamadı." : null;
+    : operasyonlar.length === 0 ? "Bu emir için operasyon kaydı yok." : null;
 
   return <>
-    {mesaj && <TableRow className="bg-muted"><TableCell colSpan={planla ? 10 : 9}
+    {mesaj && <TableRow className="bg-muted"><TableCell colSpan={planla ? 8 : 7}
       className={isError ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>{mesaj}</TableCell></TableRow>}
-    {parcaToplamlari.map((emir) => (
-      <TableRow key={emir.id} className="bg-muted/60">
-        <TableCell colSpan={2} />
-        <TableCell colSpan={3} className="whitespace-normal">
-          {emir.taraf ? `${tarafAdi[emir.taraf]} · ` : ""}Yarı mamul toplamı · {emir.emirNo}
-        </TableCell>
-        <TableCell className="whitespace-normal text-right tabular-nums">{emir.planlananMiktar.toLocaleString("tr-TR")} adet</TableCell>
-        <TableCell className="whitespace-normal text-right tabular-nums">{emir.uretilenMiktar.toLocaleString("tr-TR")} adet</TableCell>
-        <TableCell colSpan={planla ? 3 : 2} />
-      </TableRow>
-    ))}
     {operasyonlar.map(({ emir, op }, index) => {
       const durum = opDurumu(op);
-      const tahmin = panelTarih(op.tahminiBitis ?? null, true);
-      const ilkPlan = panelTarih(op.planlananBitis, false);
-      const baslangic = panelTarih(op.gercekBaslangic ?? null, true);
-      const bitis = panelTarih(op.gercekBitis, true);
-      const birim = op.montaj ? "Takım" : emir.montajMiktarlari ? "yarı mamul adedi" : "Adet";
-      const kalan = Math.max(0, op.planlananMiktar - op.uretilenMiktar);
       return <TableRow key={`${emir.id}-${op.operasyonAdi}-${index}`} className="bg-muted/60 text-xs">
         <TableCell />
-        <TableCell />
-        <TableCell className="whitespace-normal break-words">
-          <div className="font-medium">{op.operasyonUrunAd ?? emir.urunAd ?? op.operasyonAdi}</div>
-          <div className="text-muted-foreground">{op.operasyonUrunKod ?? emir.urunKod ?? "—"} · {emir.emirNo}</div>
-          {(emir.taraf || op.operasyonAdi) && (
-            <div className="text-muted-foreground">{[emir.taraf && tarafAdi[emir.taraf], op.operasyonAdi].filter(Boolean).join(" · ")}</div>
-          )}
+        <TableCell className="whitespace-normal wrap-anywhere">{op.makineAd ?? "Atama bekliyor"}</TableCell>
+        <TableCell className="whitespace-normal wrap-anywhere">
+          <div className="font-medium">{op.operasyonUrunAd ?? op.operasyonAdi}</div>
+          {op.operasyonUrunKod && <div className="text-muted-foreground">{op.operasyonUrunKod}</div>}
         </TableCell>
         <TableCell />
         <TableCell className="whitespace-normal">
           <span className={`inline-block rounded px-1.5 py-0.5 ${durum.sinif}`}>{durum.metin}</span>
           {op.montaj && <Badge variant="outline" className="mt-1">Montaj</Badge>}
         </TableCell>
-        <TableCell className="whitespace-normal text-right tabular-nums">{op.planlananMiktar.toLocaleString("tr-TR")} {birim}</TableCell>
-        <TableCell className="whitespace-normal text-right tabular-nums">
-          <div className="font-medium">{op.uretilenMiktar.toLocaleString("tr-TR")} {birim}</div>
-          {op.planlananMiktar > 0 && <div className="text-muted-foreground">Kalan {kalan.toLocaleString("tr-TR")} {birim}</div>}
-        </TableCell>
-        <TableCell className="whitespace-normal tabular-nums">
-          <div className="font-medium">{tahmin ? `${tahmin.tarih} ${tahmin.saat}` : "—"}</div>
-          {ilkPlan && <div className="text-muted-foreground">İlk plan {ilkPlan.tarih} {ilkPlan.saat}</div>}
-          {(baslangic || bitis) && <details className="text-muted-foreground">
-            <summary>Gerçek tarihler</summary>
-            {baslangic && <div>Başlangıç {baslangic.tarih} {baslangic.saat}</div>}
-            {bitis && <div>Bitiş {bitis.tarih} {bitis.saat}</div>}
-          </details>}
-        </TableCell>
-        <TableCell className="whitespace-normal break-words">{op.makineAd ?? "Atama bekliyor"}</TableCell>
+        <TableCell className="whitespace-normal text-right"><UretimMiktari uretilen={op.uretilenMiktar} hedef={op.planlananMiktar} birim={op.operasyonBirim ?? "adet"} /></TableCell>
+        <TableCell className="whitespace-normal tabular-nums">{planTarihi(op.tahminiBitis)}</TableCell>
         {planla && <TableCell />}
       </TableRow>;
     })}
@@ -609,13 +529,7 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
   const [editing, setEditing] = useState<UretimEmriDto | null>(null);
   const [deleteTarget, setDelete] = useState<UretimEmriDto[] | null>(null);
   const [selectedEmirForRecete, setSelectedEmirForRecete] = useState<string | null>(null);
-  // Makineden Çıkar bir mamul (tek/çift taraflı) bazında çalışır: aynı mamulün
-  // tüm üretim emirlerinin kuyruk kayıtları çıkarılır.
-  const [cikarTarget, setCikarTarget] = useState<{ emirNo: string; emirIds: string[] } | null>(null);
   const [page, setPage] = useState(0);
-  // Parti bazında "Makine ve Montaj Planlama" bloğunu buton ile açma (YN 1ea4431f):
-  // otomatik render cache/zamanlama sorunlarına takılıyordu; kullanıcı butonla açar.
-  const [acikPlanlama, setAcikPlanlama] = useState<Set<string>>(new Set());
   // Emir satırının altında açılan üretim detayı (YN a2b9aa7a)
   const [acikDetay, setAcikDetay] = useState<Set<string>>(new Set());
   const PAGE_SIZE = 25;
@@ -626,15 +540,6 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
       const next = new Set(current);
       if (next.has(key)) next.delete(key);
       else next.add(key);
-      return next;
-    });
-  }
-
-  function togglePlanlama(partiKey: string) {
-    setAcikPlanlama((current) => {
-      const next = new Set(current);
-      if (next.has(partiKey)) next.delete(partiKey);
-      else next.add(partiKey);
       return next;
     });
   }
@@ -668,11 +573,6 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
 
   const { data, isLoading, isFetching, refetch } = useListUretimEmirleriAdminQuery(params, { pollingInterval: 15000, refetchOnFocus: true });
   const [deleteEmri, deleteState] = useDeleteUretimEmriAdminMutation();
-  const { data: kuyruklar = [], isFetching: kuyrukFetching } = useListKuyrukAdminQuery(undefined, {
-    skip: !cikarTarget,
-  });
-  const [kuyrukCikar, { isLoading: cikarLoading }] = useKuyrukCikarAdminMutation();
-
   const rawItems = data?.items ?? [];
 
   const items = useMemo(() => {
@@ -772,45 +672,6 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
     }
   }
 
-  async function confirmCikar() {
-    if (!cikarTarget) return;
-    const emirIdSet = new Set(cikarTarget.emirIds);
-    const allItems = kuyruklar.flatMap((g) => g.kuyruk);
-    const emirItems = allItems.filter((k) => emirIdSet.has(k.uretimEmriId));
-
-    if (emirItems.length === 0) {
-      toast.error("Bu emrin kuyrukta atanmış operasyonu bulunamadı.");
-      setCikarTarget(null);
-      return;
-    }
-
-    // Aktif veya duraklatılmış operasyonlar çıkarılamaz
-    const aktifler = emirItems.filter((k) => k.durum === "calisiyor" || k.durum === "duraklatildi");
-    if (aktifler.length > 0) {
-      toast.error("Aktif veya duraklatılmış operasyonlar çıkarılamaz. Önce operasyonu durdurun.");
-      setCikarTarget(null);
-      return;
-    }
-
-    const cikarilacaklar = emirItems.filter((k) => k.durum === "bekliyor");
-    if (cikarilacaklar.length === 0) {
-      toast.error("Bu emrin çıkarılabilir operasyonu bulunamadı.");
-      setCikarTarget(null);
-      return;
-    }
-
-    try {
-      for (const item of cikarilacaklar) {
-        await kuyrukCikar(item.id).unwrap();
-      }
-      toast.success(`${cikarilacaklar.length} operasyon makineden çıkarıldı.`);
-    } catch (err) {
-      toast.error(getApiErrorMessage(err) ?? "Makineden çıkarma sırasında hata oluştu.");
-    } finally {
-      setCikarTarget(null);
-    }
-  }
-
   function getDurumLabel(d: UretimEmriDurum): string {
     return t(`admin.erp.uretimEmirleri.statuses.${d}`);
   }
@@ -859,8 +720,6 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
       ? siparisPlanlananMiktar
       : planlananMiktar;
     const yuzde = ilerlemeHedefi > 0 ? Math.min(100, Math.round((uretilenMiktar / ilerlemeHedefi) * 100)) : 0;
-    const makineAdlari = Array.from(new Set(emirler.map((e) => e.makineAdlari).filter((x): x is string => Boolean(x))));
-    const tumAtanmamis = emirler.every((e) => e.makineAtamaSayisi === 0);
     const silinebilir = emirler.every((e) => e.silinebilir);
     const silmeNedeni = emirler.map((e) => e.silmeNedeni).find((x): x is string => Boolean(x)) ?? null;
     const terminRiski = emirler.some((e) => e.terminRiski && e.durum !== "tamamlandi");
@@ -880,7 +739,6 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
     return {
       temsilci,
       ciftTarafli,
-      emirIds: emirler.map((e) => e.id),
       planlananMiktar,
       siparisPlanlananMiktar,
       ilerlemeHedefi,
@@ -889,42 +747,11 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
       uretilenBirim: uretilen.birim,
       uretilenVar,
       yuzde,
-      makineAdlari,
-      tumAtanmamis,
       silinebilir,
       silmeNedeni,
       terminRiski,
       durum,
     };
-  }
-
-  function renderMamulDeleteButton(silinebilir: boolean, silmeNedeni: string | null, emirler: UretimEmriDto[]) {
-    const button = (
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-7 text-destructive hover:text-destructive disabled:text-muted-foreground"
-        onClick={() => setDelete(emirler)}
-        disabled={!silinebilir}
-      >
-        <Trash2 className="size-3.5" />
-      </Button>
-    );
-    if (!silinebilir && silmeNedeni) {
-      return (
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span>{button}</span>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="max-w-xs">
-              <p className="whitespace-pre-line text-xs">{silmeNedeni}</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      );
-    }
-    return button;
   }
 
   return (
@@ -1048,51 +875,28 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
                 <TableHead className="w-[22%] min-w-44">Ürün</TableHead>
                 <TableHead className="w-[18%] min-w-40">Müşteri</TableHead>
                 <TableHead>Durum</TableHead>
-                <TableHead className="text-right">Hedef Üretim</TableHead>
-                <TableHead className="text-right">Üretilen</TableHead>
+                <TableHead className="text-right">Üretilen / Hedef</TableHead>
                 <TableHead>Planlanan Bitiş</TableHead>
-                <TableHead>Makine</TableHead>
                 {isPlanlaTab && <TableHead><span className="sr-only">İşlemler</span></TableHead>}
               </TableRow>
             </TableHeader>
               {partiGruplari.map((parti) => (
                 <TableBody key={parti.parti} aria-label={parti.parti}>
-                  <TableRow className="bg-muted/50">
-                    <TableHead colSpan={isPlanlaTab ? 10 : 9} scope="rowgroup">
-                      <div className="flex flex-wrap items-center justify-between gap-2 py-1">
-                  <div className="flex flex-wrap items-baseline gap-2">
-                    {/* Satırdaki emir no ile aynı biçim — daha belirgin (YN b23bee2e) */}
-                    <span className="font-bold font-mono text-foreground text-sm">{parti.parti}</span>
-                    {parti.urunGrubu && (
-                      <span className="text-muted-foreground text-xs">{parti.urunGrubu}</span>
-                    )}
-                  </div>
-                  {isPlanlaTab && (
-                    <Button
-                      size="sm"
-                      variant={acikPlanlama.has(parti.parti) ? "secondary" : "outline"}
-                      className="h-7 gap-1 text-xs"
-                      onClick={() => togglePlanlama(parti.parti)}
-                    >
-                      <Wrench className="size-3.5" />
-                      Makine ve Montaj Planlama
-                      {acikPlanlama.has(parti.parti) ? (
-                        <ChevronLeft className="size-3.5 rotate-90" />
-                      ) : (
-                        <ChevronRight className="size-3.5 rotate-90" />
-                      )}
-                    </Button>
-                  )}
+                  {parti.emirIds.length > 1 && <TableRow className="bg-muted/50">
+                    <TableHead colSpan={isPlanlaTab ? 8 : 7} scope="rowgroup">
+                      <div className="flex flex-wrap items-baseline gap-2 py-1">
+                        <span className="font-bold font-mono text-foreground text-sm">{parti.parti}</span>
+                        {parti.urunGrubu && <span className="text-muted-foreground text-xs">{parti.urunGrubu}</span>}
                       </div>
                     </TableHead>
-                  </TableRow>
+                  </TableRow>}
                     {parti.mamuller.map((mamul) => {
                       const agg = aggregateMamul(mamul.emirler);
                       const e = agg.temsilci;
                       const activeEmirler = mamul.emirler.filter(x=>!['tamamlandi','iptal'].includes(x.durum));
                       const estimates = activeEmirler.map(x=>x.tahminiBitisTarihi);
                       const estimatedEnd = estimates.length && estimates.every((v):v is string=>!!v) ? [...estimates].sort().at(-1)! : null;
-                      const planlananBitis = estimatedEnd ? panelTarih(estimatedEnd, true) : null;
+                      const planlananBitis = planTarihi(estimatedEnd);
                       const displayUrunAd = e.mamulAd || e.urunAd || e.mamulUrunId;
                       const displayUrunKod = e.mamulKod ?? e.urunKod;
                       return (
@@ -1151,111 +955,38 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
                             >
                               {getDurumLabel(agg.durum)}
                             </Badge>
-                            <MalzemeBadge
-                              urunId={e.urunId}
-                              miktar={e.planlananMiktar}
-                              receteId={e.receteId}
-                              atla={agg.durum === "tamamlandi"}
-                            />
+                            {agg.terminRiski && <span className="ml-1 inline-flex items-center gap-1 text-xs text-destructive"><AlertTriangle className="size-3" /> Termin riski</span>}
+                            <MalzemeYeterlilikButton urunId={e.urunId} miktar={e.planlananMiktar} receteId={e.receteId} />
                           </TableCell>
 
-                          <TableCell className="text-right tabular-nums">
-                            <span className="font-semibold">
-                              {agg.ilerlemeHedefi > 0 ? `${agg.ilerlemeHedefi.toLocaleString("tr-TR")} ${agg.uretilenBirim}` : "—"}
-                            </span>
-                            {agg.asimetrik && (
-                              <div className="whitespace-normal font-medium text-xs text-[color:var(--panel-warning-ink)]">Taraflar farklı planlı</div>
-                            )}
+                          <TableCell className="whitespace-normal text-right">
+                            <UretimMiktari uretilen={agg.uretilenVar ? agg.uretilenMiktar : null} hedef={agg.ilerlemeHedefi} birim={agg.uretilenBirim.toLocaleLowerCase("tr-TR")} />
+                            {agg.asimetrik && <div className="text-xs text-[color:var(--panel-warning-ink)]">Taraflar farklı planlı</div>}
                           </TableCell>
 
-                          <TableCell className="text-right tabular-nums">
-                            {agg.uretilenVar ? (
-                              <span className="font-semibold">{agg.uretilenMiktar.toLocaleString("tr-TR")} {agg.uretilenBirim}</span>
-                            ) : (
-                              <span className="text-muted-foreground">—</span>
-                            )}
-                          </TableCell>
+                          <TableCell className="whitespace-normal tabular-nums">{planlananBitis}</TableCell>
 
-                          {/* Planlanan Bitiş */}
-                          <TableCell className="whitespace-normal">
-                            {planlananBitis ? (
-                              <div className="text-sm font-medium text-foreground">{planlananBitis.tarih} {planlananBitis.saat}</div>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">{activeEmirler.length ? "Bitiş belirsiz" : "Tamamlandı"}</span>
-                            )}
-                            {agg.terminRiski && (
-                              <div className="flex items-center gap-1 mt-0.5">
-                                <AlertTriangle className="size-3 text-destructive" />
-                                <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-destructive font-medium">Termin riski</span>
-                              </div>
-                            )}
-                          </TableCell>
-
-                          <TableCell className="whitespace-normal">
-                            {agg.tumAtanmamis ? (
-                              <span className="text-xs text-muted-foreground">Atanmamış</span>
-                            ) : (
-                              <div className="space-y-1">
-                                <div className="flex items-start gap-1">
-                                  <Factory className="size-3 shrink-0 text-muted-foreground" />
-                                  <span className="wrap-anywhere">{agg.makineAdlari.join(", ")}</span>
-                                </div>
-                                {isPlanlaTab && (
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    className="h-6 px-1.5 text-xs text-destructive hover:text-destructive"
-                                    onClick={() => setCikarTarget({ emirNo: e.emirNo, emirIds: agg.emirIds })}
-                                  >
-                                    <X className="size-3" /> Makineden Çıkar
-                                  </Button>
-                                )}
-                              </div>
-                            )}
-                          </TableCell>
-
-                          {/* Aksiyonlar */}
-                          {isPlanlaTab && (
-                            <TableCell className="text-right pr-3">
-                              <div className="flex justify-end items-center gap-0.5">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="size-7 text-indigo-600"
-                                  title="Reçete Detayı"
-                                  onClick={() => setSelectedEmirForRecete(e.id)}
-                                >
-                                  <Wrench className="size-3.5" />
-                                </Button>
-                                <Button variant="ghost" size="icon" className="size-7" asChild>
-                                  <Link href={`/admin/uretim-emirleri/${e.id}`}>
-                                    <Eye className="size-3.5" />
-                                  </Link>
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  className="size-7"
-                                  onClick={() => {
-                                    setEditing(e);
-                                  }}
-                                >
-                                  <Pencil className="size-3.5" />
-                                </Button>
-                                {renderMamulDeleteButton(agg.silinebilir, agg.silmeNedeni, mamul.emirler)}
-                              </div>
-                            </TableCell>
-                          )}
+                          {isPlanlaTab && <TableCell className="text-right">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="size-7" aria-label={`${e.emirNo} işlemleri`}><Ellipsis className="size-4" /></Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onSelect={() => setSelectedEmirForRecete(e.id)}><Wrench /> Reçete Detayı</DropdownMenuItem>
+                                <DropdownMenuItem asChild><Link href={`/admin/uretim-emirleri/${e.id}`}><Eye /> Görüntüle</Link></DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => setEditing(e)}><Pencil /> Düzenle</DropdownMenuItem>
+                                <DropdownMenuItem variant="destructive" disabled={!agg.silinebilir} title={agg.silmeNedeni ?? undefined} onSelect={() => setDelete(mamul.emirler)}>
+                                  <Trash2 /> Sil
+                                </DropdownMenuItem>
+                                {!agg.silinebilir && agg.silmeNedeni && <p className="max-w-56 px-2 py-1 text-xs text-muted-foreground">{agg.silmeNedeni}</p>}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>}
                         </TableRow>
                         {acikDetay.has(mamul.key) && <MamulDetay listedEmirler={mamul.emirler} planla={isPlanlaTab} />}
                       </Fragment>
                       );
                     })}
-                  {isPlanlaTab && acikPlanlama.has(parti.parti) && (
-                    <TableRow><TableCell colSpan={10} className="whitespace-normal">
-                      <MakineMontajPlanlama uretimEmriIds={parti.emirIds} />
-                    </TableCell></TableRow>
-                  )}
                 </TableBody>
               ))}
             </Table>
@@ -1343,28 +1074,6 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
               className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* Makineden Çıkar Onayı */}
-      <AlertDialog open={!!cikarTarget} onOpenChange={(v) => !v && setCikarTarget(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Makineden Çıkar</AlertDialogTitle>
-            <AlertDialogDescription>
-              <strong>{cikarTarget?.emirNo}</strong> emrinin tüm makine atamaları kaldırılacak. Devam edilsin mi?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>İptal</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmCikar}
-              disabled={cikarLoading || kuyrukFetching}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
-            >
-              {cikarLoading ? "Çıkarılıyor…" : kuyrukFetching ? "Yükleniyor…" : "Evet, Çıkar"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

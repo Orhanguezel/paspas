@@ -328,7 +328,8 @@ export default function UretimEmriDetayClient({ id }: Props) {
             <div className="flex justify-between sm:flex-col sm:gap-0.5">
               <span className="text-muted-foreground">Planlanan Bitiş</span>
               <div>
-                <div>{formatDateTime(emri.planlananBitisTarihi ?? emri.bitisTarihi)}</div>
+                <div>{formatDateTime(emri.tahminiBitisTarihi)}</div>
+                <div className="text-xs text-muted-foreground">İlk plan {formatDateTime(emri.planlananBitisTarihi ?? emri.bitisTarihi)}</div>
                 <div className="text-muted-foreground text-xs">
                   {emri.makineAtamaSayisi > 0 ? `${emri.makineAtamaSayisi} makine ataması` : "Operasyon tahmini"}
                 </div>
@@ -357,6 +358,7 @@ export default function UretimEmriDetayClient({ id }: Props) {
                   <TableHead>Sıra</TableHead>
                   <TableHead>Makine</TableHead>
                   <TableHead>Planlanan Süre (dk)</TableHead>
+                  <TableHead>Planlanan Bitiş</TableHead>
                   <TableHead>Durum</TableHead>
                 </TableRow>
               </TableHeader>
@@ -369,6 +371,10 @@ export default function UretimEmriDetayClient({ id }: Props) {
                       <span className="ml-1 text-muted-foreground text-xs">— {y.makineAd}</span>
                     </TableCell>
                     <TableCell>{y.planlananSureDk}</TableCell>
+                    <TableCell>
+                      <div>{formatDateTime(y.tahminiBitis)}</div>
+                      <div className="text-xs text-muted-foreground">İlk plan {formatDateTime(y.planlananBitis)}</div>
+                    </TableCell>
                     <TableCell>
                       <Badge variant={IS_YUKU_DURUM_BADGE[y.durum] ?? "outline"}>
                         {IS_YUKU_DURUM_LABELS[y.durum] ?? y.durum}

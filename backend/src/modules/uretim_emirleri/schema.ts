@@ -47,6 +47,7 @@ export type UretimEmriOperasyonOzetDto = {
   tahminiBitis?: string | null;
   operasyonUrunAd?: string | null;
   operasyonUrunKod?: string | null;
+  operasyonBirim?: string | null;
   makineAd: string | null;
   montaj: boolean;
   planlananMiktar: number;

@@ -57,7 +57,7 @@ type QueryRow = {
 };
 
 function buildWhere(query: ListQuery): SQL | undefined {
-  const conditions: SQL[] = [];
+  const conditions: SQL[] = [eq(makineler.is_yuklerinde_goster, 1)];
   if (query.dateFrom) {
     const from = new Date(`${query.dateFrom}T00:00:00`);
     conditions.push(sql`((${makineKuyrugu.durum} in ('bekliyor','calisiyor','duraklatildi') and ${makineKuyrugu.gercek_bitis} is null) or coalesce(${makineKuyrugu.gercek_bitis}, ${makineKuyrugu.planlanan_bitis}) >= ${from})`);
@@ -176,11 +176,12 @@ export async function repoList(query: ListQuery): Promise<{ items: GanttMachineD
         saatlikKapasite: makineler.saatlik_kapasite,
       })
       .from(makineler)
-      .where(
-        query.makineId
-          ? and(eq(makineler.id, query.makineId), eq(makineler.is_active, 1))
-          : eq(makineler.is_active, 1),
-      )
+      .where(and(
+        eq(makineler.is_active, 1),
+        eq(makineler.durum, 'aktif'),
+        eq(makineler.is_yuklerinde_goster, 1),
+        query.makineId ? eq(makineler.id, query.makineId) : undefined,
+      ))
       .orderBy(asc(makineler.gosterim_sira), asc(makineler.kod)),
   ]);
 
