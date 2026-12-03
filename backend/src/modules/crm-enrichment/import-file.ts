@@ -146,24 +146,20 @@ export function readImport(
     ? header : `${header || "Başlıksız"} [${XLSX.utils.encode_col(columns[i])}]`);
   const samples = Object.fromEntries(columns.map((column, i) => [headers[i], [...data].sort(([a],[b]) => a-b)
     .flatMap(([row, cells]) => row > headerIndex && cells.get(column) ? [cells.get(column)!.slice(0, 180)] : []).slice(0,3)]));
-  const suggested = Object.fromEntries(Object.keys(IMPORT_COLUMNS).map((field) => {
+  const mapping = Object.fromEntries(Object.keys(IMPORT_COLUMNS).map((field) => {
     const header = originalHeaders.findIndex((value) => headerAliases[field as keyof typeof IMPORT_COLUMNS]
       .some((alias) => normalizeName(alias) === normalizeName(value)));
-    return [field, header >= 0 ? headers[header] : ""];
+    return [field, options.mapping?.[field] ?? (header >= 0 ? headers[header] : "")];
   }));
-  function sampleColumn(check: (value: string) => boolean) {
-    const possible = headers.filter((header) => samples[header].length >= 2 && samples[header].every(check));
-    return possible.length === 1 ? possible[0] : "";
+  function suggestFromSamples(field: string, check: (value: string) => boolean) {
+    if (mapping[field] || options.mapping?.[field] != null) return;
+    const used = new Set(Object.values(mapping).filter(Boolean));
+    const possible = headers.filter((header) => !used.has(header) && samples[header].length >= 2 && samples[header].every(check));
+    if (possible.length === 1) mapping[field] = possible[0];
   }
-  suggested.email ||= sampleColumn((value) => Boolean(emailValue(value)));
-  suggested.website ||= sampleColumn((value) => /^https?:\/\//i.test(value) && Boolean(websiteUrl(value)));
-  suggested.country ||= sampleColumn((value) => /^[A-Za-z]{2}$/.test(value) && Boolean(countryCode(value)));
-  const mapping = Object.fromEntries(
-    Object.entries(IMPORT_COLUMNS).map(([key]) => [
-      key,
-      options.mapping?.[key] ?? suggested[key] ?? "",
-    ]),
-  );
+  suggestFromSamples("email", (value) => Boolean(emailValue(value)));
+  suggestFromSamples("website", (value) => /^https?:\/\//i.test(value) && Boolean(websiteUrl(value)));
+  suggestFromSamples("country", (value) => /^[A-Za-z]{2}$/.test(value) && Boolean(countryCode(value)));
   if (
     Object.values(mapping)
       .filter(Boolean)

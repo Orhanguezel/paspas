@@ -38,6 +38,24 @@ describe("CRM source and spreadsheet boundaries", () => {
     expect(r.rows[0].values.phone).toBe("+49 001234567");
     expect(r.rows[0].errors).toEqual([]);
   });
+  it("reserves mapped columns before guessing country codes from samples", () => {
+    const file = book([
+      ["Mağaza adı", "Pazar"],
+      ["IT", "DE"],
+      ["TR", "FR"],
+    ]);
+    const preview = readImport(file, "test.xlsx");
+    expect(preview.mapping.name).toBe("Mağaza adı");
+    expect(preview.mapping.country).toBe("Pazar");
+    expect(preview.rows.map((row) => row.values.country)).toEqual(["DE", "FR"]);
+
+    const manual = readImport(file, "test.xlsx", { mapping: { note: "Pazar" } });
+    expect(manual.mapping.country).toBe("");
+    expect(manual.mapping.note).toBe("Pazar");
+
+    const namesOnly = readImport(book([["Mağaza adı"], ["IT"], ["TR"]]), "test.xlsx");
+    expect(namesOnly.mapping.country).toBe("");
+  });
   it("reads wide and sparse books without counting formatted blank columns", () => {
     const wideHeader = ["Mağaza adı", ...Array.from({ length: 59 }, (_, i) => `Ek alan ${i + 1}`), "Ülke"];
     const wideRow = ["Örnek Mağaza", ...Array<string>(59).fill(""), "Romanya"];
