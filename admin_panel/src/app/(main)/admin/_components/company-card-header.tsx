@@ -17,6 +17,7 @@ type CompanyCardHeaderProps = {
   name: string;
   code?: string | null;
   country?: string | null;
+  buyerType?: string | null;
   status: CompanyStatus;
   actions?: ReactNode;
   heading?: 'h1' | 'h2';
@@ -24,7 +25,7 @@ type CompanyCardHeaderProps = {
 };
 
 export default function CompanyCardHeader({
-  name, code, country, status, actions, heading: Heading = 'h1', className,
+  name, code, country, buyerType, status, actions, heading: Heading = 'h1', className,
 }: CompanyCardHeaderProps) {
   return (
     <header data-slot="company-card-header" className={cn(
@@ -41,6 +42,7 @@ export default function CompanyCardHeader({
             <Badge variant={status.startsWith('Pasif') ? 'secondary' : 'outline'}>{status}</Badge>
             {code && <span className="tabular-nums [overflow-wrap:anywhere]">Firma ID <span className="font-medium text-card-foreground">{code}</span></span>}
             {country && <span className="min-w-0 [overflow-wrap:anywhere]">{country}</span>}
+            {buyerType && <span className="min-w-0 [overflow-wrap:anywhere]">{buyerType}</span>}
           </div>
         </div>
       </div>

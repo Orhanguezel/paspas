@@ -330,7 +330,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
     <>
     {quickAction && <CompanyQuickActions id={quickAction.firm.id} name={quickAction.firm.ad} action={quickAction.type}
       onClose={() => setQuickAction(null)} />}
-    {crmMode && selectedId && <CompanyWorkspace key={selectedId} id={selectedId} onBack={closeCompany} />}
+    {crmMode && selectedId && <CompanyWorkspace key={selectedId} id={selectedId} onBack={closeCompany} onEdit={openEdit} />}
     <div hidden={Boolean(crmMode && selectedId)} className={crmMode ? 'min-w-0 max-w-full space-y-3 rounded-xl bg-[#f5f7f5] p-3 text-slate-900 sm:p-4' : 'min-w-0 max-w-full space-y-4 overflow-x-hidden'}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

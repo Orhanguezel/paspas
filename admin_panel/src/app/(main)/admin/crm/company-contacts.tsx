@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { primaryCompanyContact } from './company-profile-summary';
+import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,7 +23,7 @@ function whatsappLink(phone: string | null | undefined, details?: WhatsappDetail
   return /^\+[1-9]\d{6,14}$/.test(normalized) ? 'https://wa.me/' + normalized.slice(1) : null;
 }
 
-function phoneLink(phone: string | null) {
+export function phoneLink(phone: string | null) {
   if (!phone) return null;
   const trimmed = phone.trim();
   const digits = trimmed.replace(/[ .()-]/g, '');
@@ -139,7 +141,12 @@ function ContactForm({ id, contact, onClose }: { id: string; contact: CompanyCon
   );
 }
 
-export default function CompanyContacts({ id, contacts }: { id: string; contacts: CompanyContact[] }) {
+export default function CompanyContacts({ id, contacts, primaryName }: {
+  id: string;
+  contacts: CompanyContact[];
+  primaryName?: string | null;
+}) {
+  const primary = primaryCompanyContact(primaryName ?? null, contacts);
   const [editing, setEditing] = useState<CompanyContact | null | undefined>(undefined);
   return (
     <Card>
@@ -148,16 +155,20 @@ export default function CompanyContacts({ id, contacts }: { id: string; contacts
         <Button size="sm" variant="outline" onClick={() => setEditing(null)}>Kişi ekle</Button>
       </CardHeader>
       <CardContent className="space-y-3">
+        {primaryName?.trim() && !primary && <p className="break-words text-sm">
+          {primaryName} <Badge variant="outline">Ana yetkili</Badge>
+        </p>}
         {contacts.map((contact) => (
           <section key={contact.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border p-3 text-sm">
             <div className="min-w-0">
               <strong className="break-words">{contact.name}</strong>
+              {primary?.id === contact.id && <Badge className="ml-2" variant="outline">Ana yetkili</Badge>}
               {contact.title && <p className="text-muted-foreground">{contact.title}</p>}
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 break-all">
                 {phoneLink(contact.phone)}
                 {contact.email && <a className="underline" href={'mailto:' + contact.email}>{contact.email}</a>}
                 {linkedinLink(contact.linkedin_url)}
-                <WhatsappLink phone={contact.phone} details={contact} />
+                {whatsappLink(contact.phone, contact) && <WhatsappLink phone={contact.phone} details={contact} />}
               </div>
             </div>
             <Button size="sm" variant="ghost" aria-label={contact.name + ' düzenle'} onClick={() => setEditing(contact)}>Düzenle</Button>
