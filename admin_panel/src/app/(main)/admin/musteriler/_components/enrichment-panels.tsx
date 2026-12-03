@@ -357,11 +357,15 @@ function ImportConflict({ job, row }: { job: Job; row: ImportRow }) {
     {candidate && <>
       <p className="text-sm">{candidate.matches.join(" · ")}. <Link target="_blank" rel="noreferrer" className="underline" href={`/admin/crm?firma=${candidate.id}`}>Mevcut firmayı aç</Link></p>
       <div className="space-y-1">
-        {Object.entries(inputFields).filter(([, key]) => row.values[key]).map(([field, key]) => (
+        {Object.entries(inputFields).filter(([field, key]) => {
+          if (row.contactReview && key === "contact") return field === "contact" && row.contactReview.people.length > 0;
+          return Boolean(row.values[key]);
+        }).map(([field, key]) => (
           <label key={field} className="flex items-start gap-2 text-sm">
             <input type="checkbox" checked={fields.includes(field)} onChange={(event) => setFields((current) => event.target.checked
               ? [...current, field] : current.filter((value) => value !== field))} />
-            <span><strong>{fieldNames[field] ?? "Ayrı kişi kaydı"}</strong> · CRM {candidate.current[field] || "—"} → Dosya {row.values[key]}</span>
+            <span><strong>{fieldNames[field] ?? "Ayrı kişi kaydı"}</strong> · CRM {candidate.current[field] || "—"} → Dosya {field === "contact" && row.contactReview
+              ? row.contactReview.people.map((person) => person.name).join(" · ") : row.values[key]}</span>
           </label>
         ))}
       </div>
@@ -380,8 +384,12 @@ function ImportConflict({ job, row }: { job: Job; row: ImportRow }) {
   </div>;
 }
 
-function ImportRows({ job, selected, onSelect, ready }: {
-  job: Job; selected: number[]; onSelect: (ids: number[]) => void; ready: boolean;
+const mayImportPeople = (row: ImportRow) => Boolean(row.contactReview?.people.length
+  && (row.choice?.type !== "same" || row.choice.fields?.includes("contact")));
+
+function ImportRows({ job, selected, onSelect, contactRows, onContact, ready }: {
+  job: Job; selected: number[]; onSelect: (ids: number[]) => void; contactRows: number[];
+  onContact: (row: number, checked: boolean) => void; ready: boolean;
 }) {
   const [filter, setFilter] = useState("");
   const [details, setDetails] = useState<number>();
@@ -404,6 +412,7 @@ function ImportRows({ job, selected, onSelect, ready }: {
         <thead className="bg-muted"><tr><th className="p-2">Seç</th><th className="p-2">Firma</th><th className="p-2">Ülke</th><th className="p-2">Durum</th><th className="p-2">İşlem</th></tr></thead>
         <tbody>{records.map((row) => <ImportTableRow key={row.row} row={row} open={details === row.row}
           job={job} ready={ready} eligible={eligible(row)} selected={selected.includes(row.row)}
+          contactsSelected={contactRows.includes(row.row)} onContact={(checked) => onContact(row.row, checked)}
           onOpen={() => setDetails((current) => current === row.row ? undefined : row.row)}
           onChange={(checked) => onSelect(checked ? [...selected, row.row] : selected.filter((number) => number !== row.row))} />)}</tbody>
       </table>
@@ -412,8 +421,9 @@ function ImportRows({ job, selected, onSelect, ready }: {
   </div>;
 }
 
-function ImportTableRow({ row, job, open, onOpen, ready, eligible, selected, onChange }: {
+function ImportTableRow({ row, job, open, onOpen, ready, eligible, selected, onChange, contactsSelected, onContact }: {
   row: ImportRow; job: Job; open: boolean; onOpen: () => void; ready: boolean; eligible: boolean; selected: boolean; onChange: (value: boolean) => void;
+  contactsSelected: boolean; onContact: (checked: boolean) => void;
 }) {
   return <>
     <tr className="border-t">
@@ -422,13 +432,30 @@ function ImportTableRow({ row, job, open, onOpen, ready, eligible, selected, onC
       <td className="p-2"><strong>{row.values.name || "Firma adı eksik"}</strong><p className="text-xs text-muted-foreground">Satır {row.row}</p></td>
       <td className="p-2">{row.values.country || "—"}</td>
       <td className="p-2">{rowLabels[row.action]}{row.duplicateOf ? ` · İlk satır ${row.duplicateOf}` : ""}</td>
-      <td className="p-2"><Button variant="outline" size="sm" aria-expanded={open} onClick={onOpen}>{row.action === "conflict" ? "İncele" : "Ayrıntı"}</Button></td>
+      <td className="p-2"><Button variant="outline" size="sm" aria-expanded={open} onClick={onOpen}>{row.action === "conflict"
+        ? "İncele" : row.contactReview?.people.length ? `Ayrıntı · ${row.contactReview.people.length} kişi` : "Ayrıntı"}</Button></td>
     </tr>
     {open && <tr className="border-t"><td colSpan={5} className="space-y-3 bg-muted/30 p-3">
       {!!(row.errors.length + row.warnings.length) && <p className="text-sm text-muted-foreground">{[...row.errors, ...row.warnings].join(" ")}</p>}
       <dl className="grid gap-1 text-sm sm:grid-cols-2">{Object.entries(row.values).filter(([, value]) => value).map(([key, value]) => <div key={key}>
         <dt className="inline font-medium">{columns[key]} </dt><dd className="inline break-words">{value}</dd>
       </div>)}</dl>
+      {row.contactReview && <div className="space-y-2 text-sm">
+        {row.contactReview.people.length > 0 && <>
+          <strong>Ayrı kişi kayıtları</strong>
+          <ul className="space-y-1">
+            {row.contactReview.people.map((person) => <li className="break-words" key={person.name}>
+              {[person.name, person.title, person.email, person.phone, person.note].filter(Boolean).join(" · ")}
+            </li>)}
+          </ul>
+          {ready && eligible && mayImportPeople(row) &&
+            <label className="erp-check"><input type="checkbox" checked={contactsSelected} disabled={!selected}
+              onChange={(event) => onContact(event.target.checked)} /> Bu kişileri ayrı kayıt olarak ekle</label>}
+        </>}
+        {row.contactReview.unresolved.length > 0 && <p className="break-words">
+          İnceleme bekleyen kişi bilgileri {row.contactReview.unresolved.join(" · ")}
+        </p>}
+      </div>}
       {ready && (row.action === "conflict" || row.choice) && <ImportConflict job={job} row={row} />}
     </td></tr>}
   </>;
@@ -442,6 +469,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
         ) ?? [],
     ),
     [rows, setRows] = useState<number[]>([]),
+    [contacts, setContacts] = useState<{ revision: Job["revision"]; rows: number[] }>({ revision: null, rows: [] }),
     [overwrite, setOverwrite] = useState(false),
     [confirm, setConfirm] = useState(false),
     [error, setError] = useState("");
@@ -477,13 +505,16 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
         : v.filter((id) => id !== p.id),
     );
   };
-  const selectedRows = (job.result?.rows ?? [])
+  const selectedImports = (job.result?.rows ?? [])
     .filter(
       (r) =>
         rows.includes(r.row) &&
         (!r.duplicateOf || rows.includes(r.duplicateOf)),
-    )
-    .map((r) => r.row);
+    );
+  const selectedRows = selectedImports.map((row) => row.row);
+  const confirmedContacts = contacts.revision === job.revision ? contacts.rows : [];
+  const contactRows = selectedImports.filter((row) => confirmedContacts.includes(row.row) && mayImportPeople(row));
+  const contactCount = contactRows.reduce((count, row) => count + (row.contactReview?.people.length ?? 0), 0);
   const submit = async () => {
     if (!job.revision) return;
     setError("");
@@ -493,6 +524,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
         revision: job.revision,
         proposalIds: selected,
         rows: selectedRows,
+        ...(job.kind === "import" ? { contactRows: contactRows.map((row) => row.row) } : {}),
         overwrite,
         confirm: true,
       }).unwrap();
@@ -619,7 +651,12 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
       {nothingToSave && <p className="text-sm text-muted-foreground">{job.result?.summary.errors ? "Bazı kaynaklar kontrol edilemedi. Aşağıdaki kaynak durumundan hata nedenini görebilirsiniz." : "Bu aramada kaydedilecek yeni bilgi bulunamadı."}{job.input.web === false && " Eksik alanlar için internet seçeneğiyle aramayı genişletebilirsiniz."}</p>}
       {otherCompanies.length > 0 && <details className="erp-item"><summary>Diğer firmaların kaynak durumu ({otherCompanies.length})</summary><div className="erp-stack mt-3">{otherCompanies.map(i => <details className="erp-item" key={i.customerId}><summary>{i.code} · {i.name}{i.steps.some(s => s.status === "error") ? " · Kaynak hatası" : ""}</summary>{i.steps.map((s, n) => <p className="erp-muted" key={n}><strong>{stepNames[s.name] ?? s.name}: {stepNames[s.status] ?? s.status}</strong> · {s.detail}</p>)}</details>)}</div></details>}
       {job.result?.rows && <ImportRows job={job} selected={rows} onSelect={(value) => {
-        setRows(value); setConfirm(false);
+        setRows(value);
+        setContacts({ revision: job.revision, rows: confirmedContacts.filter((row) => value.includes(row)) });
+        setConfirm(false);
+      }} contactRows={confirmedContacts} onContact={(row, checked) => {
+        setContacts({ revision: job.revision, rows: checked ? [...confirmedContacts, row] : confirmedContacts.filter((id) => id !== row) });
+        setConfirm(false);
       }} ready={ready} />}
       {applied && job.result?.applied && (
         <Alert>
@@ -660,7 +697,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
               checked={confirm}
               onChange={(e) => setConfirm(e.target.checked)}
             />
-            {job.kind !== "import" ? "Seçilen bilgileri ve kaynaklarını inceledim; firma kartlarına kaydedilsin." : <>Seçtiğim alanları / {selectedRows.length} dosya satırını ve kaynaklarını inceledim; uygulanmasını onaylıyorum.</>}
+            {job.kind !== "import" ? "Seçilen bilgileri ve kaynaklarını inceledim; firma kartlarına kaydedilsin." : <>Seçtiğim {selectedRows.length} dosya satırını{contactCount > 0 ? ` ve ${contactCount} kişi bilgisini` : ""} inceledim, aktarımı onaylıyorum.</>}
           </label>
           {error && <p role="alert">{error}</p>}
           <Button

@@ -12,7 +12,7 @@ import {
   websiteUrl,
 } from "./identity";
 import { companies, snapshot, createJob, getJob, type Row } from "./repository";
-import type { ImportCandidate, ImportRow, JobResult } from "./types";
+import type { ImportCandidate, ImportContact, ImportRow, JobResult } from "./types";
 export const MAX_FILE = 5 * 1024 * 1024,
   MAX_ROWS = 1000;
 const MAX_DATA_COLUMNS = 250;
@@ -87,6 +87,53 @@ export const importMappingOptions = z.object({
   sourceLabel: z.string().trim().max(255).optional(),
 });
 type ImportOptions = z.infer<typeof importMappingOptions>;
+
+export const isCombinedContact = (value: string) => /[;|\r\n]|<[^>]+>/.test(value);
+
+function contactPerson(line: string): ImportContact | null {
+  const [first, ...fields] = line.split("|").map((part) => part.trim());
+  const namedEmail = /^(.+?)\s*<([^<>]+)>$/.exec(first);
+  const name = (namedEmail?.[1] ?? first).trim();
+  if (name.length > 255 || !/^[\p{L}][\p{L}\p{M} .’'-]*$/u.test(name)) return null;
+  const person: ImportContact = { name };
+  if (namedEmail) fields.unshift(namedEmail[2]);
+  for (const field of fields.filter(Boolean)) {
+    const email = emailValue(field);
+    const note = /^not\s*:\s*(.+)$/i.exec(field)?.[1];
+    const phone = /^\+?[\d ()-]+$/.test(field) && /^\d{7,15}$/.test(field.replace(/\D/g, ""));
+    if (email && email.length <= 255 && !person.email) person.email = email;
+    else if (phone && field.length <= 32 && !person.phone) person.phone = field;
+    else if (note && !person.note) person.note = note;
+    else if (!email && !phone && !note && !/[@<>\d]/.test(field) && field.length <= 160 && !person.title) person.title = field;
+    else return null;
+  }
+  return person;
+}
+
+function reviewContacts(value: string): ImportRow["contactReview"] {
+  if (!isCombinedContact(value)) return undefined;
+  const lines = [...new Set(value.split(/[;\r\n]+/).map((line) => line.trim()).filter(Boolean))];
+  const unresolved: string[] = [];
+  const grouped = new Map<string, { person: ImportContact; line: string }[]>();
+  for (const line of lines) {
+    const person = contactPerson(line);
+    if (!person) {
+      unresolved.push(line);
+      continue;
+    }
+    const name = normalizeName(person.name);
+    const group = grouped.get(name) ?? [];
+    group.push({ person, line });
+    grouped.set(name, group);
+  }
+  const people: ImportContact[] = [];
+  for (const group of grouped.values()) {
+    if (new Set(group.map(({ person }) => hash([person.title, person.email, person.phone, person.note]))).size === 1)
+      people.push(group[0].person);
+    else unresolved.push(...group.map(({ line }) => line));
+  }
+  return { people, unresolved };
+}
 
 export function readImport(
   buffer: Buffer,
@@ -176,6 +223,7 @@ export function readImport(
     );
     const errors: string[] = [],
       warnings: string[] = [];
+    const contactReview = reviewContacts(values.contact);
     if (formulaRows.has(i)) errors.push("Formüllü hücreyi sabit değerle değiştirin.");
     if (!values.name || values.name.length > 255 || values.name.startsWith("="))
       errors.push("Firma adı 1–255 karakter olmalı.");
@@ -187,7 +235,7 @@ export function readImport(
       errors.push("Telefon en fazla 32 karakter olabilir.");
     if (
       values.address.length > 500 ||
-      values.contact.length > 255 ||
+      (!contactReview && values.contact.length > 255) ||
       values.title.length > 160 ||
       values.note.length > 5000 ||
       values.source.length > 1000
@@ -197,6 +245,8 @@ export function readImport(
       errors.push("Ülke tanınmadı; iki harfli ülke kodunu kullanın.");
     if (!values.country)
       warnings.push("Ülke eksik; kimlik doğrulaması bekleyecek.");
+    if (contactReview?.unresolved.length)
+      warnings.push("Ayrıştırılamayan kişi bilgileri özgün dosyada duruyor.");
     rows.push({
       row: i + 1,
       sheet: name,
@@ -206,6 +256,7 @@ export function readImport(
       targetId: null,
       targetRevision: null,
       action: errors.length ? "invalid" : "create",
+      ...(contactReview ? { contactReview } : {}),
     });
   }
   if (!rows.length) throw Error("Aktarılacak veri satırı yok.");

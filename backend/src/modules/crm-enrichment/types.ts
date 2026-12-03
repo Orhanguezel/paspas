@@ -65,6 +65,13 @@ export type ImportCandidate = {
   matches: string[];
   current: Record<string, string | null>;
 };
+export type ImportContact = {
+  name: string;
+  title?: string;
+  email?: string;
+  phone?: string;
+  note?: string;
+};
 export type ImportRow = {
   row: number;
   sheet: string;
@@ -77,6 +84,7 @@ export type ImportRow = {
   candidates?: ImportCandidate[];
   choice?: { type: "same" | "different" | "skip"; reason?: string; fields?: string[] };
   duplicateOf?: number;
+  contactReview?: { people: ImportContact[]; unresolved: string[] };
 };
 export type JobResult = {
   items?: CompanyItem[];

@@ -59,6 +59,10 @@ export type ImportRow = {
   duplicateOf?: number;
   candidates?: ImportCandidate[];
   choice?: { type: ImportResolution['type']; reason?: string; fields?: string[] };
+  contactReview?: {
+    people: { name: string; title?: string; email?: string; phone?: string; note?: string }[];
+    unresolved: string[];
+  };
 };
 export type Job = {
   id: string;
@@ -196,6 +200,7 @@ const api = baseApi.injectEndpoints({
         revision: string;
         proposalIds: string[];
         rows: number[];
+        contactRows?: number[];
         overwrite: boolean;
         confirm: true;
       }

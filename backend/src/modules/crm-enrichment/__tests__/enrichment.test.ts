@@ -74,6 +74,27 @@ describe("CRM source and spreadsheet boundaries", () => {
     expect(sparse.headers).toEqual(["Mağaza adı"]);
     expect(sparse.rows).toHaveLength(1);
   });
+  it("previews distinct people, preserving ambiguous entries in the original contact cell", () => {
+    const contact = "Örnek Kaya | Satış | +90 555 123 4567 | Not: Fuar görüşmesi\nDeneme Eren <deneme@example.invalid>;Kontrol 555";
+    const [row] = readImport(book([["Firma adı", "Ülke", "İlgili kişi"], ["Örnek Firma", "TR", contact]]), "test.xlsx").rows;
+    expect(row.errors).toEqual([]);
+    expect(row.values.contact).toBe(contact);
+    expect(row.contactReview).toEqual({
+      people: [
+        { name: "Örnek Kaya", title: "Satış", phone: "+90 555 123 4567", note: "Fuar görüşmesi" },
+        { name: "Deneme Eren", email: "deneme@example.invalid" },
+      ],
+      unresolved: ["Kontrol 555"],
+    });
+  });
+  it("leaves contradictory e-mail addresses for the same person to be reviewed", () => {
+    const [row] = readImport(book([
+      ["Firma adı", "Ülke", "İlgili kişi"],
+      ["Örnek Firma", "TR", "Örnek Kaya <ilk@example.invalid>;Örnek Kaya <ikinci@example.invalid>"],
+    ]), "test.xlsx").rows;
+    expect(row.contactReview?.people).toEqual([]);
+    expect(row.contactReview?.unresolved).toHaveLength(2);
+  });
   it("returns headers and invalid rows when name mapping is missing, allowing correction", () => {
     const r = readImport(book([["Mystery"], ["One"]]), "test.xlsx");
     expect(r.headers).toEqual(["Mystery"]);

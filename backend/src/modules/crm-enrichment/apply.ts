@@ -18,13 +18,14 @@ import {
   textValue,
   websiteUrl,
 } from "./identity";
-import { distinguishImport } from "./import-file";
+import { distinguishImport, isCombinedContact } from "./import-file";
 import type { Evidence, Field, JobResult } from "./types";
 export const applySchema = z
   .object({
     revision: z.string().length(64),
     proposalIds: z.array(z.string().length(64)).max(3000).default([]),
     rows: z.array(z.number().int().min(2).max(1050)).max(1000).default([]),
+    contactRows: z.array(z.number().int().min(2).max(1050)).max(1000).optional(),
     overwrite: z.boolean().default(false),
     confirm: z.literal(true),
   })
@@ -65,6 +66,7 @@ async function addContact(
     email?: string | null;
     phone?: string | null;
     title?: string | null;
+    note?: string | null;
   },
   source: Evidence,
 ) {
@@ -84,7 +86,7 @@ async function addContact(
       c.title ?? null,
       c.email ?? null,
       c.phone ?? null,
-      source.label,
+      c.note ?? source.label,
     ],
   );
 }
@@ -144,12 +146,21 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
       );
       if (!rows.length || rows.length !== new Set(input.rows).size)
         throw Error("Aktarılacak satırları seçin.");
+      const contactRows = new Set(input.contactRows ?? []);
+      if ([...contactRows].some((number) => !rows.some((row) => row.row === number && row.contactReview?.people.length
+        && (row.choice?.type !== "same" || row.choice.fields?.includes("contact"))))) {
+        throw Error("Yalnız seçili ve önizlemede onaylanan satırlardaki kişiler aktarılabilir.");
+      }
       const fresh = await companies("", false, c, true);
       const resolved = new Map<number, string>();
       for (const row of rows.sort((a, b) => a.row - b.row)) {
         if (["invalid", "conflict", "skipped"].includes(row.action) || row.errors.length)
           throw Error("Hatalı veya çelişkili satır uygulanamaz.");
         const v = row.values;
+        const canAddContact = row.choice?.type !== "same" || row.choice.fields?.includes("contact");
+        const combined = isCombinedContact(v.contact);
+        if (combined && !row.contactReview && canAddContact)
+          throw Error("Birleşik kişi bilgilerini görmek için Excel önizlemesini yenileyin.");
         let customerId = row.targetId;
         if (row.duplicateOf) {
           customerId = resolved.get(row.duplicateOf) ?? null;
@@ -207,7 +218,7 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
           ["telefon", v.phone],
           ["website_url", websiteUrl(v.website)],
           ["adres", v.address],
-          ["ilgili_kisi", v.contact],
+          ["ilgili_kisi", combined ? null : v.contact],
         ];
         for (const [field, value] of fields) {
           if (!value || (row.choice?.type === "same" && !row.choice.fields?.includes(field))) continue;
@@ -231,7 +242,11 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
           });
           stats.fields++;
         }
-        if (v.contact && (row.choice?.type !== "same" || row.choice.fields?.includes("contact")))
+        if (contactRows.has(row.row)) {
+          for (const person of row.contactReview?.people ?? []) {
+            await addContact(c, customerId, person, source);
+          }
+        } else if (v.contact && !combined && canAddContact)
           await addContact(
             c,
             customerId,

@@ -151,6 +151,27 @@ suite("CRM research and import transactions", () => {
     expect(await count("musteriler")).toBe(1);
     expect(await count("crm_company_contacts")).toBe(1);
   });
+  it("saves people from a combined cell only after confirming the preview, without creating another company", async () => {
+    const bytes = file([
+      ["Firma adı", "Ülke", "İlgili kişi"],
+      ["Örnek Firma", "DE", "Örnek Kaya | Satış | Not: Fuar görüşmesi\nDeneme Eren <deneme@example.invalid>"],
+    ]);
+    const initial = await previewImport(actor, bytes, "ornek.xlsx");
+    await applyJob(initial.id, actor, applyInput(initial));
+    expect(await count("crm_company_contacts")).toBe(0);
+
+    const review = await previewImport(actor, bytes, "ornek.xlsx");
+    const applied = await applyJob(review.id, actor, applyInput(review, { contactRows: [2] }));
+    expect(applied.created).toBe(0);
+    expect(await count("musteriler")).toBe(1);
+    const [people] = await pool.query<Row[]>("SELECT name, title, email, note FROM crm_company_contacts ORDER BY name");
+    expect(people).toEqual([
+      { name: "Deneme Eren", title: null, email: "deneme@example.invalid", note: "ornek.xlsx" },
+      { name: "Örnek Kaya", title: "Satış", email: null, note: "Fuar görüşmesi" },
+    ]);
+    expect((await applyJob(review.id, actor, applyInput(review, { contactRows: [2] }))).alreadyApplied).toBe(true);
+    expect(await count("crm_company_contacts")).toBe(2);
+  });
   it("preserves existing active status and filled values while adding missing fields and multiple contacts", async () => {
     await seed();
     await pool.execute(
