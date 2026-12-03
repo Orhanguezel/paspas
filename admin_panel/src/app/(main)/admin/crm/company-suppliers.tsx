@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useSaveCompanySupplierMutation, type CompanySupplier } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 
-export default function CompanySuppliers({ id, suppliers }: { id: string; suppliers: CompanySupplier[] }) {
+export default function CompanySuppliers({ id, suppliers, showEvidence = false }: { id: string; suppliers: CompanySupplier[]; showEvidence?: boolean }) {
   const [editor, setEditor] = useState<CompanySupplier | 'new' | null>(null);
   const [saveSupplier, saving] = useSaveCompanySupplierMutation();
   const current = editor === 'new' ? null : editor;
@@ -37,13 +37,14 @@ export default function CompanySuppliers({ id, suppliers }: { id: string; suppli
         <Button type="button" size="sm" variant="outline" onClick={() => setEditor('new')}>Tedarikçi ekle</Button>
       </CardHeader>
       <CardContent className="space-y-3">
-        {importsFromTurkey && <p className="text-sm font-medium">Türkiye’den ithalat · Evet</p>}
+        {importsFromTurkey && <p className="text-sm font-medium">Türkiye’den belgelenen alım kaydı var.</p>}
         {suppliers.map(item => (
           <div key={item.id} className="flex flex-wrap items-start justify-between gap-2 border-b pb-2 text-sm">
             <div className="min-w-0 break-words">
               <p><strong>{item.supplier_name}</strong> · {item.country} → {item.product}</p>
               {(item.source_label || item.observed_at) && (
-                <details className="text-xs text-muted-foreground">
+                showEvidence ? <p className="text-xs text-muted-foreground">{[item.source_label, item.observed_at].filter(Boolean).join(' · ')}</p>
+                : <details className="text-xs text-muted-foreground">
                   <summary className="cursor-pointer">Kaynak ve tarih</summary>
                   <p>{[item.source_label, item.observed_at].filter(Boolean).join(' · ')}</p>
                 </details>

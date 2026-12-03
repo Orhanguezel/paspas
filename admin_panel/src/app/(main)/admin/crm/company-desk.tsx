@@ -12,6 +12,7 @@ import { useAddCompanyResearchMutation, useCompanyDeskQuery, useSaveCompanyProdu
 import {useCrmEnrichmentFirmQuery} from '@/integrations/endpoints/admin/erp/crm_enrichment.endpoints';
 import CrmGtipMatches from './crm-gtip-matches';
 import CompanySuppliers from './company-suppliers';
+import { CompanyProfileSources } from './company-profile-sources';
 import CompanyContacts, { CompanyWhatsapp } from './company-contacts';
 import { formatCrmDate } from './takip/task-outcome';
 import { contactChannels, useCrmCompanyCommunicationsQuery, useCrmDealsQuery, useCrmOpenTasksQuery, type CrmActivity } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
@@ -62,15 +63,42 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   const profile = !section || section === 'profile';
   const research = !section || section === 'research';
 
+  const productGroups = (categoryLinks: Partial<Record<typeof groups[number]['id'], string[]>> = {}) => groups.map(group => {
+        const product = data.products.find(p => p.product_group === group.id);
+        const editing = editingGroup === group.id;
+        if (section === 'profile' && !product) return null;
+        return <Card key={group.id}><CardHeader className="pb-2"><CardTitle className="text-sm">{group.label}</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
+          <p className="font-medium">{interestLabels[product?.interest_status ?? 'unknown']}</p>
+          {product && <dl className="grid gap-1">
+            {[['Mevcut tedarikçi', product.current_supplier], ['Engel', product.blocker], ['Alım zamanı', product.purchase_timing]]
+              .filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="inline text-muted-foreground">{label} </dt><dd className="inline">{value}</dd></div>)}
+          </dl>}
+          {product?.evidence_note && <p className="whitespace-pre-wrap break-words">{product.evidence_note}</p>}
+          {(categoryLinks[group.id] ?? []).map((url, index) => <a key={url} href={url} target="_blank" rel="noreferrer" className="block w-fit text-sm underline">
+            Firmanın kategori sayfası{(categoryLinks[group.id]?.length ?? 0) > 1 ? ` ${index + 1}` : ''}
+          </a>)}
+          <div className="flex flex-wrap gap-2">
+            {product && <Button size="sm" variant="outline" asChild><Link href={`/admin/firsat?firma=${id}&urunIlgisi=${product.id}`}>Satış fırsatı aç</Link></Button>}
+            {!editing && <Button size="sm" variant="outline" onClick={() => setEditingGroup(group.id)}>Düzenle</Button>}
+          </div>
+          {editing && <form key={product?.id ?? 'new'} className="space-y-2" onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);run(async()=>{ await saveProduct({id,body:{productGroup:group.id,interestStatus:String(form.get('interestStatus')) as 'unknown'|'possible'|'confirmed'|'not_interested',currentSupplier:String(form.get('currentSupplier')||'').trim()||null,blocker:String(form.get('blocker')||'').trim()||null,purchaseTiming:String(form.get('purchaseTiming')||'').trim()||null,evidenceNote:String(form.get('evidenceNote')||'').trim()||null}}).unwrap(); setEditingGroup(null); },'Ürün ilgisi kaydedildi.');}}>
+          <select className={fieldClass} name="interestStatus" aria-label={`${group.id} ilgi durumu`} defaultValue={product?.interest_status ?? 'unknown'}>
+            <option value="unknown">İlgi bilinmiyor</option><option value="possible">Olası uygunluk</option><option value="confirmed">Doğrulanmış ilgi</option><option value="not_interested">İlgilenmiyor</option>
+          </select>
+          <Input name="currentSupplier" defaultValue={product?.current_supplier ?? ''} placeholder="Mevcut tedarikçi" /><Input name="blocker" defaultValue={product?.blocker ?? ''} placeholder="Engel" /><Input name="purchaseTiming" defaultValue={product?.purchase_timing ?? ''} placeholder="Alım zamanı" /><Input name="evidenceNote" defaultValue={product?.evidence_note ?? ''} placeholder="İlgi kanıtı / açıklama" /><div className="flex gap-2"><Button size="sm" disabled={busy}>Kaydet</Button><Button size="sm" type="button" variant="outline" onClick={() => setEditingGroup(null)}>Vazgeç</Button></div>
+          </form>}
+        </CardContent></Card>;
+      });
+
   return <div className="min-w-0 space-y-4">
     {!section && <p className="text-sm text-muted-foreground">Araştırma bulguları, müşteri beyanları, kişiler ve ürün ilgisi bu firma kartına bağlıdır. Taslak, gönderilmiş mesaj ve yanıt ayrı olaylardır.</p>}
-    {(profile || research) && <CrmGtipMatches key={id} id={id} />}
+    {research && <CrmGtipMatches key={id} id={id} />}
     {research && <CompanyResearch id={id} onApplied={() => { void refetch(); void enriched.refetch(); }}/>}
-    {profile && enriched.data&&<Card><CardHeader><CardTitle>Firma kimliği ve bilgi kaynakları</CardTitle></CardHeader><CardContent className="flex flex-col gap-3"><p>{enriched.data.identity.legal_name} · {enriched.data.identity.country_code??'Ülke eksik'} · {enriched.data.identity.domain??'Alan adı eksik'}</p>{enriched.data.evidence.length>0?<details><summary>Alan geçmişini göster ({enriched.data.evidence.length})</summary>{enriched.data.evidence.map(e=><div key={e.id} className="border-b py-3"><p>{({email:'E-posta',telefon:'Telefon',website_url:'Web sitesi',adres:'Adres',ilgili_kisi:'İlgili kişi',country_code:'Ülke kodu',country_label:'Ülke',legal_name:'Unvan',domain:'Alan adı'} as Record<string,string>)[e.field_name]??e.field_name}: {e.after_value}</p><p className="text-sm text-muted-foreground">Önceki: {e.before_value??'Boş'} · {e.source.url?<a className="underline" href={e.source.url} target="_blank" rel="noreferrer">{e.source.label}</a>:e.source.label} · {e.source.observedAt.slice(0,10)}</p></div>)}</details>:<p className="text-sm text-muted-foreground">Henüz onaylanmış alan değişikliği yok.</p>}</CardContent></Card>}
+    {research && enriched.data&&<Card><CardHeader><CardTitle>Firma kimliği ve bilgi kaynakları</CardTitle></CardHeader><CardContent className="flex flex-col gap-3"><p>{enriched.data.identity.legal_name} · {enriched.data.identity.country_code??'Ülke eksik'} · {enriched.data.identity.domain??'Alan adı eksik'}</p>{enriched.data.evidence.length>0?<details><summary>Alan geçmişini göster ({enriched.data.evidence.length})</summary>{enriched.data.evidence.map(e=><div key={e.id} className="border-b py-3"><p>{({email:'E-posta',telefon:'Telefon',website_url:'Web sitesi',adres:'Adres',ilgili_kisi:'İlgili kişi',country_code:'Ülke kodu',country_label:'Ülke',legal_name:'Unvan',domain:'Alan adı'} as Record<string,string>)[e.field_name]??e.field_name}: {e.after_value}</p><p className="text-sm text-muted-foreground">Önceki: {e.before_value??'Boş'} · {e.source.url?<a className="underline" href={e.source.url} target="_blank" rel="noreferrer">{e.source.label}</a>:e.source.label} · {e.source.observedAt.slice(0,10)}</p></div>)}</details>:<p className="text-sm text-muted-foreground">Henüz onaylanmış alan değişikliği yok.</p>}</CardContent></Card>}
 
     {profile && <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Firma profili</CardTitle></CardHeader><CardContent><form key={data.profile?.buyer_type ?? 'new'} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]" onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);run(()=>saveProfile({id,body:{buyerType:String(form.get('buyerType')||'').trim()||null,companyNote:String(form.get('companyNote')||'').trim()||null}}).unwrap(),'Firma profili kaydedildi.');}}><Input name="buyerType" defaultValue={data.profile?.buyer_type ?? ''} placeholder="Alıcı tipi (ör. distribütör)" /><Input name="companyNote" defaultValue={data.profile?.company_note ?? ''} placeholder="Firma özeti" /><Button size="sm" disabled={busy}>Kaydet</Button></form></CardContent></Card>}
     <div className="grid gap-4">
-      {profile && <CompanySuppliers id={id} suppliers={data.suppliers ?? []} />}
+      {!section && <CompanySuppliers id={id} suppliers={data.suppliers ?? []} />}
       {!section && <CompanyContacts id={id} contacts={data.contacts} />}
       {!section && <Card><CardContent className="p-4"><CompanyWhatsapp id={id} phone={data.company.telefon} details={data.profile} /></CardContent></Card>}
       {research && <Card><CardHeader><CardTitle className="text-sm">Kaynaklar ve manuel bulgular</CardTitle></CardHeader><CardContent className="space-y-3">
@@ -86,6 +114,8 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
         </div>}
       </CardContent></Card>}
     </div>
+    {section === 'profile' && <CompanyProfileSources id={id} productInterest={productGroups}
+      suppliers={<CompanySuppliers id={id} suppliers={data.suppliers ?? []} showEvidence />} />}
     {followup && <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="min-w-0 space-y-4">
       <section className="space-y-3 rounded-xl border bg-card p-4">
@@ -126,28 +156,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
       <section className="space-y-3">
         <h2 className="font-semibold">Ürün grupları</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-      {groups.map(group => {
-        const product = data.products.find(p => p.product_group === group.id);
-        const editing = editingGroup === group.id;
-        return <Card key={group.id}><CardHeader className="pb-2"><CardTitle className="text-sm">{group.label}</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
-          <p className="font-medium">{interestLabels[product?.interest_status ?? 'unknown']}</p>
-          {product && <dl className="grid gap-1">
-            {[['Mevcut tedarikçi', product.current_supplier], ['Engel', product.blocker], ['Alım zamanı', product.purchase_timing]]
-              .filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="inline text-muted-foreground">{label} </dt><dd className="inline">{value}</dd></div>)}
-          </dl>}
-          {product?.evidence_note && <details><summary className="cursor-pointer">Açıklama</summary><p className="whitespace-pre-wrap">{product.evidence_note}</p></details>}
-          <div className="flex flex-wrap gap-2">
-            {product && <Button size="sm" variant="outline" asChild><Link href={`/admin/firsat?firma=${id}&urunIlgisi=${product.id}`}>Satış fırsatı aç</Link></Button>}
-            {!editing && <Button size="sm" variant="outline" onClick={() => setEditingGroup(group.id)}>Düzenle</Button>}
-          </div>
-          {editing && <form key={product?.id ?? 'new'} className="space-y-2" onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);run(async()=>{ await saveProduct({id,body:{productGroup:group.id,interestStatus:String(form.get('interestStatus')) as 'unknown'|'possible'|'confirmed'|'not_interested',currentSupplier:String(form.get('currentSupplier')||'').trim()||null,blocker:String(form.get('blocker')||'').trim()||null,purchaseTiming:String(form.get('purchaseTiming')||'').trim()||null,evidenceNote:String(form.get('evidenceNote')||'').trim()||null}}).unwrap(); setEditingGroup(null); },'Ürün ilgisi kaydedildi.');}}>
-          <select className={fieldClass} name="interestStatus" aria-label={`${group.id} ilgi durumu`} defaultValue={product?.interest_status ?? 'unknown'}>
-            <option value="unknown">İlgi bilinmiyor</option><option value="possible">Olası uygunluk</option><option value="confirmed">Doğrulanmış ilgi</option><option value="not_interested">İlgilenmiyor</option>
-          </select>
-          <Input name="currentSupplier" defaultValue={product?.current_supplier ?? ''} placeholder="Mevcut tedarikçi" /><Input name="blocker" defaultValue={product?.blocker ?? ''} placeholder="Engel" /><Input name="purchaseTiming" defaultValue={product?.purchase_timing ?? ''} placeholder="Alım zamanı" /><Input name="evidenceNote" defaultValue={product?.evidence_note ?? ''} placeholder="İlgi kanıtı / açıklama" /><div className="flex gap-2"><Button size="sm" disabled={busy}>Kaydet</Button><Button size="sm" type="button" variant="outline" onClick={() => setEditingGroup(null)}>Vazgeç</Button></div>
-          </form>}
-        </CardContent></Card>;
-      })}
+          {productGroups()}
         </div>
       </section>
       </div>

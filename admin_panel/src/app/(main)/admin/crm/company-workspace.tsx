@@ -114,8 +114,11 @@ export default function CompanyWorkspace({ id, onBack, onEdit }: {
               <CompanyDesk id={id} section="profile" />
             </TabsContent>
             <TabsContent value="arastirma" className="space-y-4">
-              <CompanySourcePanel id={id} mode="research" />
               <CompanyDesk id={id} section="research" />
+              <details className={surface}>
+                <summary className="cursor-pointer font-medium">Kaynak ve değişiklik geçmişi</summary>
+                <div className="mt-4 space-y-3"><CompanyReconciliation id={id} /><CompanySourcePanel id={id} /></div>
+              </details>
             </TabsContent>
             <TabsContent value="takip" className="space-y-4">
               <CompanyDesk id={id} section="followup" />
@@ -124,10 +127,6 @@ export default function CompanyWorkspace({ id, onBack, onEdit }: {
               </details>}
             </TabsContent>
           </Tabs>
-          <details className={surface}>
-            <summary className="cursor-pointer font-medium">Kaynak ve değişiklik geçmişi</summary>
-            <div className="mt-4 space-y-3"><CompanyReconciliation id={id} /><CompanySourcePanel id={id} /></div>
-          </details>
         </>
       )}
     </section>
