@@ -22,9 +22,9 @@ const FILTRELER = ['hsCode', 'exporter', 'buyer', 'origin', 'destination', 'date
 type FiltreAdi = typeof FILTRELER[number];
 type Filtreler = Record<FiltreAdi, string>;
 
-const CUSTOMS_RECORDS_RELATION = process.env.PASPAS_CUSTOMS_RECOVERED_READ === '1'
-  ? 'paspas_customs_records_v1'
-  : 'customs_records';
+const useRecoveredCustoms = process.env.PASPAS_CUSTOMS_RECOVERED_READ === '1';
+const CUSTOMS_RECORDS_RELATION = useRecoveredCustoms ? 'paspas_customs_records_v1' : 'customs_records';
+const CUSTOMS_MIRROR_RELATION = useRecoveredCustoms ? 'paspas_customs_seller_records_v1' : 'customs_records';
 
 let havuz: Pool | null = null;
 let firmaVeriHavuzu: Pool | null = null;
@@ -422,7 +422,7 @@ export async function firmaAynasiUrunleri(names: string[]) {
   const clause = variants.map(() => 'exporter_name LIKE ?').join(' OR ');
   const [rows] = await db().query<RowDataPacket[]>(
     `SELECT hs_code hsCode,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments
-       FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${clause}
+       FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause}
       GROUP BY hs_code ORDER BY shipments DESC LIMIT 200`,
     variants.map((name) => `${name}%`),
   );
@@ -438,12 +438,12 @@ export async function firmaAynasi(names:string[]) {
   if(!variants.length) throw new Error('firma_adi_gerekli');
   const clause=variants.map(()=>"exporter_name LIKE ?").join(' OR '),params=variants.map((n)=>`${n}%`);
   const [[spellings],[buyers],[timeline],[products],[totals],[shipments]]=await Promise.all([
-    db().query<RowDataPacket[]>(`SELECT exporter_name name,COUNT(*) shipments FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${clause} GROUP BY exporter_name ORDER BY shipments DESC LIMIT 15`,params),
-    db().query<RowDataPacket[]>(`SELECT buyer_name name,${ALICI_ULKE} country,COUNT(*) shipments,SUM(total_value) totalValue,MIN(shipment_date) firstDate,MAX(shipment_date) lastDate FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${clause} GROUP BY buyer_name,${ALICI_ULKE} ORDER BY shipments DESC LIMIT 100`,params),
-    db().query<RowDataPacket[]>(`SELECT YEAR(shipment_date) year,COUNT(*) shipments,SUM(total_value) totalValue FROM ${CUSTOMS_RECORDS_RELATION} WHERE (${clause}) AND shipment_date IS NOT NULL GROUP BY YEAR(shipment_date) ORDER BY year`,params),
-    db().query<RowDataPacket[]>(`SELECT hs_code hsCode,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${clause} GROUP BY hs_code ORDER BY shipments DESC LIMIT 20`,params),
-    db().query<RowDataPacket[]>(`SELECT COUNT(*) shipments,COUNT(DISTINCT buyer_name) buyers,COUNT(DISTINCT ${ALICI_ULKE}) markets,SUM(total_value) totalValue,MIN(shipment_date) firstDate,MAX(shipment_date) lastDate FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${clause}`,params),
-    db().query<RowDataPacket[]>(`SELECT shipment_date date,buyer_name buyer,${ALICI_ULKE} country,hs_code hsCode,hs_description description,total_value totalValue,total_quantity quantity,net_weight netWeight,origin_country origin FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${clause} ORDER BY shipment_date DESC LIMIT 50`,params),
+    db().query<RowDataPacket[]>(`SELECT exporter_name name,COUNT(*) shipments FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} GROUP BY exporter_name ORDER BY shipments DESC LIMIT 15`,params),
+    db().query<RowDataPacket[]>(`SELECT buyer_name name,${ALICI_ULKE} country,COUNT(*) shipments,SUM(total_value) totalValue,MIN(shipment_date) firstDate,MAX(shipment_date) lastDate FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} GROUP BY buyer_name,${ALICI_ULKE} ORDER BY shipments DESC LIMIT 100`,params),
+    db().query<RowDataPacket[]>(`SELECT YEAR(shipment_date) year,COUNT(*) shipments,SUM(total_value) totalValue FROM ${CUSTOMS_MIRROR_RELATION} WHERE (${clause}) AND shipment_date IS NOT NULL GROUP BY YEAR(shipment_date) ORDER BY year`,params),
+    db().query<RowDataPacket[]>(`SELECT hs_code hsCode,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} GROUP BY hs_code ORDER BY shipments DESC LIMIT 20`,params),
+    db().query<RowDataPacket[]>(`SELECT COUNT(*) shipments,COUNT(DISTINCT buyer_name) buyers,COUNT(DISTINCT ${ALICI_ULKE}) markets,SUM(total_value) totalValue,MIN(shipment_date) firstDate,MAX(shipment_date) lastDate FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause}`,params),
+    db().query<RowDataPacket[]>(`SELECT shipment_date date,buyer_name buyer,${ALICI_ULKE} country,hs_code hsCode,hs_description description,total_value totalValue,total_quantity quantity,net_weight netWeight,origin_country origin FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} ORDER BY shipment_date DESC LIMIT 50`,params),
   ]);
   const t=totals[0]??{};
   const contacts=await firmaBilgileriToplu(buyers.map(r=>({name:String(r.name),country:r.country?String(r.country):null})));
