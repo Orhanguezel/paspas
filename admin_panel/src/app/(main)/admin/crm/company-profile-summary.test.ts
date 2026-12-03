@@ -27,7 +27,7 @@ test('the first scheduled task takes priority over an unclear date and undated t
   const undated: CrmTask = {
     id: 'undated', subject: 'Takip et', type: 'task', created_at: '2026-11-25',
     ref_type: 'musteri', ref_id: 'company', company_id: 'company', company_name: 'Örnek',
-    deal_title: null, due_at: null, done: 0, result: null, waiting_on_customer: 0, owner_user_id: null,
+    deal_title: null, due_at: null, body: null, done: 0, result: null, waiting_on_customer: 0, owner_user_id: null,
   };
   const unclear = { ...undated, id: 'unclear', due_at: '2026-11-26', needs_clarification: 1 };
   const next = { ...undated, id: 'next', due_at: '2026-11-27', owner_name: 'Satış' };
