@@ -20,6 +20,7 @@ import {
 } from "@/modules/tedarikci/repository";
 
 import { musteriler } from "../schema";
+import { listQuerySchema } from "../validation";
 
 const runIntegration = process.env.RUN_DB_INTEGRATION === "1";
 const describeIntegration = runIntegration ? describe : describe.skip;
@@ -53,6 +54,36 @@ describeIntegration("gerçek veri iş ortakları operasyonları", () => {
   });
 
   afterAll(async () => {
+  });
+
+  it("CRM açılış listesinde aktif müşterileri ve adayları birlikte sayar", async () => {
+    const fixtures = [
+      { id: crypto.randomUUID(), kod: "IT-CRM-LIST-01", tur: "musteri" },
+      { id: crypto.randomUUID(), kod: "IT-CRM-LIST-02", tur: "musteri", musteri_durumu: "aday", is_active: 0 },
+      { id: crypto.randomUUID(), kod: "IT-CRM-LIST-03", tur: "musteri", musteri_durumu: "pasif" },
+      { id: crypto.randomUUID(), kod: "IT-CRM-LIST-04", tur: "musteri", is_active: 0 },
+      { id: crypto.randomUUID(), kod: "IT-CRM-LIST-05", tur: "tedarikci" },
+    ];
+    const name = `IT CRM listesi ${crypto.randomUUID()}`;
+
+    try {
+      await db.insert(musteriler).values(fixtures.map((row) => ({ ...row, ad: name })));
+      const query = { q: name, tur: "musteri" };
+      const opening = await repoListMusteriler(listQuerySchema.parse({
+        ...query, gorunum: "aktif_ve_adaylar", limit: 1,
+      }));
+      expect(opening.items).toHaveLength(1);
+      expect(opening.total).toBe(2);
+
+      const combined = await repoListMusteriler(listQuerySchema.parse({ ...query, gorunum: "aktif_ve_adaylar" }));
+      expect(combined.items.map((row) => row.kod).sort()).toEqual(["IT-CRM-LIST-01", "IT-CRM-LIST-02"]);
+
+      const all = await repoListMusteriler(listQuerySchema.parse(query));
+      expect(all.items.map((row) => row.kod).sort()).toEqual(fixtures.slice(0, 4).map((row) => row.kod));
+      expect(all.total).toBe(4);
+    } finally {
+      await db.delete(musteriler).where(inArray(musteriler.id, fixtures.map((row) => row.id)));
+    }
   });
 
   it("müşteri oluşturur, düzenler, pasifleştirir ve bağlantı yokken siler", async () => {

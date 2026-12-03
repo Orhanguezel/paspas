@@ -24,7 +24,7 @@ export const listQuerySchema = z.object({
   q: z.string().trim().min(1).optional(),
   tur: musteriTurEnum.optional(),
   musteriDurumu: musteriDurumEnum.optional(),
-  gorunum: z.enum(['musteriler', 'adaylar', 'arastirmalar']).optional(),
+  gorunum: z.enum(['musteriler', 'adaylar', 'arastirmalar', 'aktif_ve_adaylar']).optional(),
   crmOzet: z.literal('true').optional(),
   isActive: isActiveQuerySchema.optional(),
   limit: z.coerce.number().int().min(1).max(500).default(100),

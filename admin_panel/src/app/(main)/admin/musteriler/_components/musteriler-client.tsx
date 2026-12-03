@@ -64,12 +64,13 @@ function formatHost(url: string): string {
   }
 }
 
-type FirmaGorunumu = 'tumu' | 'musteriler' | 'adaylar' | 'arastirmalar';
+type FirmaGorunumu = 'aktif_ve_adaylar' | 'tumu' | 'musteriler' | 'adaylar' | 'arastirmalar';
 
 function firmaGorunumu(value: string | null, crmMode: boolean): FirmaGorunumu {
   if (value === 'musteriler' || value === 'adaylar') return value;
   if (value === 'arastirmalar') return crmMode ? value : 'adaylar';
-  return crmMode ? 'tumu' : 'musteriler';
+  if (crmMode) return value === 'tumu' ? 'tumu' : 'aktif_ve_adaylar';
+  return 'musteriler';
 }
 
 const contactLabels = { mutual: 'Karşılıklı görüşme', one_way: 'Tek yönlü temas', none: 'Temas yok' } as const;
@@ -266,7 +267,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
     ...(crmMode ? { tur: 'musteri', crmOzet: true } : turFilter ? { tur: turFilter } : {}),
     ...(crmMode
       ? crmView === 'adaylar' ? { musteriDurumu: 'aday' }
-        : crmView === 'musteriler' ? { gorunum: 'musteriler' as const } : {}
+        : crmView === 'musteriler' || crmView === 'aktif_ve_adaylar' ? { gorunum: crmView } : {}
       : { gorunum: crmView === 'adaylar' ? 'adaylar' as const : 'musteriler' as const }),
     limit: 500,
   };
@@ -279,6 +280,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const filterLabels = { country: 'Ülke', source: 'Kaynak', profile: 'Profil', contactStatus: 'Temas' } as const;
   const filterKeys = Object.keys(filterLabels) as Array<keyof typeof filterLabels>;
   const items = crmMode ? rows.filter((row) => filterKeys.every((key) => !crmFilters[key] || row.crmOzet?.[key] === crmFilters[key])) : rows;
+  const showType = crmView === 'tumu' || crmView === 'aktif_ve_adaylar';
   const showTradeColumns = crmView === 'musteriler';
   const columnCount = 8 + Number(canEnrich) + (showTradeColumns ? 2 : 0);
   const eligible = items.filter(m => m.tur === 'musteri');
@@ -321,7 +323,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
 
   const research = crmMode && crmView === 'arastirmalar';
   const companyTabs: Array<[FirmaGorunumu, string]> = crmMode
-    ? [['tumu', 'Tümü'], ['musteriler', 'Müşteriler'], ['adaylar', 'Adaylar']]
+    ? [['aktif_ve_adaylar', 'Aktif ve Adaylar'], ['tumu', 'Tümü'], ['musteriler', 'Müşteriler'], ['adaylar', 'Adaylar']]
     : [['musteriler', 'Müşteriler'], ['adaylar', 'Adaylar ve Araştırmalar']];
   const listLoading = isLoading || (isFetching && !data);
   return (
@@ -336,7 +338,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
             {research ? 'Araştırmalar' : 'Firmalar'}
           </h1>
           {!research && data && <p className="text-sm text-muted-foreground">
-            {crmMode && filterKeys.some((key) => crmFilters[key]) ? items.length : data.total} {crmView === 'adaylar' ? (crmMode ? 'aday' : 'aday ve araştırılan firma') : crmView === 'tumu' ? 'firma' : 'müşteri'}
+            {crmMode && filterKeys.some((key) => crmFilters[key]) ? items.length : data.total} {crmView === 'adaylar' ? (crmMode ? 'aday' : 'aday ve araştırılan firma') : showType ? 'firma' : 'müşteri'}
           </p>}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -429,7 +431,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
 
       {crmMode ? (
         isError ? <p role="alert" className="text-sm text-destructive">Firmalar yüklenemedi.</p> :
-          <CrmFirmaListesi firms={items} loading={listLoading} showType={crmView === 'tumu'} selection={canEnrich && selectMode} selected={selectedCompanies}
+          <CrmFirmaListesi firms={items} loading={listLoading} showType={showType} selection={canEnrich && selectMode} selected={selectedCompanies}
             onToggle={toggleCompany} onOpen={openCompany} onEdit={openEdit} onDelete={setDeleteTarget} onQuickAction={(firm, type) => setQuickAction({ firm, type })} />
       ) : <>
       <div className="grid gap-3 xl:hidden sm:grid-cols-2">

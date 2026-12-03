@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, desc, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, ne, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import { db, pool } from '@/db/client';
@@ -35,7 +35,12 @@ function buildWhere(query: ListQuery): SQL | undefined {
   if (query.musteriDurumu) {
     conditions.push(eq(musteriler.musteri_durumu, query.musteriDurumu));
   }
-  if (query.gorunum === 'musteriler') {
+  if (query.gorunum === 'aktif_ve_adaylar') {
+    conditions.push(or(
+      eq(musteriler.musteri_durumu, 'aday'),
+      and(eq(musteriler.musteri_durumu, 'aktif'), eq(musteriler.is_active, 1)),
+    )!);
+  } else if (query.gorunum === 'musteriler') {
     conditions.push(ne(musteriler.musteri_durumu, 'aday'));
   } else if (query.gorunum === 'adaylar' || query.gorunum === 'arastirmalar') {
     conditions.push(sql`(${musteriler.musteri_durumu} = 'aday' OR EXISTS (SELECT 1 FROM crm_company_research r WHERE r.customer_id = ${musteriler.id}) OR EXISTS (SELECT 1 FROM crm_source_links sl WHERE sl.customer_id = ${musteriler.id}))`);
