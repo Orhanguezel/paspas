@@ -63,6 +63,10 @@ export type CrmCommunication = {
   subject: string | null;
   body: string | null;
   recipient: string | null;
+  sender?: string | null;
+  customer_id?: string | null;
+  cc?: string[] | null;
+  attachment_names?: string[] | null;
   status: 'logged' | 'sent' | 'failed';
   occurred_at: string;
 };

@@ -1,4 +1,5 @@
 import { registerCrmGmail } from './gmail';
+import { registerCrmGmailDrafts } from './gmail-drafts';
 import {registerCrmSource} from '@/modules/crm-source/routes';
 import type { FastifyInstance } from 'fastify';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
@@ -21,6 +22,7 @@ export async function registerCrm(app: FastifyInstance) {
   await registerCompanyDesk(app);
   registerTaskDetails(app);
   registerCrmGmail(app);
+  registerCrmGmailDrafts(app);
   registerStageLifecycle(app);
   await registerCrmSource(app);
   await registerCrmEnrichment(app);

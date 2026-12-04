@@ -11,10 +11,10 @@ const countries = new Intl.DisplayNames(['tr'], { type: 'region' });
 const number = new Intl.NumberFormat('tr-TR');
 const date = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'short', timeZone: 'UTC' });
 
-function MatchList({ matches, onOpen, verifiedCountry }: {
+function MatchList({ matches, onOpen, consistent }: {
   matches: CrmGtipMatch[];
   onOpen: (match: CrmGtipMatch) => void;
-  verifiedCountry: boolean;
+  consistent: boolean;
 }) {
   return (
     <ul className="grid min-w-0 gap-2 sm:grid-cols-2">
@@ -27,7 +27,7 @@ function MatchList({ matches, onOpen, verifiedCountry }: {
               {match.role === 'alici' ? 'Alıcı' : 'Tedarikçi'} · {match.countryCode ? countries.of(match.countryCode) : 'Ülke doğrulanamadı'} · {number.format(match.recordCount)} kaynak kaydı
             </span>
             <span className="mt-1 block text-xs text-muted-foreground">
-              {verifiedCountry ? match.matchType === 'exact' ? 'Unvan ve ülke eşleşiyor' : 'Benzer unvan, aynı ülke' : 'Kimlik incelemesi gerekli'}
+              {consistent ? 'Unvan ve ülke tutarlı' : match.matchType === 'name_prefix' ? 'Unvan benzer, ülke aynı' : 'Ülke farklı veya eksik'}
               {match.lastShipment ? ` · Son kayıt: ${date.format(new Date(match.lastShipment))}` : ''}
             </span>
             {!!match.hsCodes?.length && (
@@ -60,13 +60,17 @@ export default function CrmGtipMatches({ id }: { id: string }) {
         {isError && <div className="flex flex-wrap items-center gap-2"><span className="text-destructive" role="alert">Gümrük havuzuna erişilemedi.</span><Button size="sm" variant="outline" onClick={() => refetch()}>Yeniden dene</Button></div>}
         {data && !isError && <>
           {!data.country && <p className="text-muted-foreground">Firma kartında ülke bilgisi eksik. Olası kayıtların firmaya ait olduğunu doğrulamak için önce ülkeyi kontrol edin.</p>}
-          {matches.length ? <MatchList matches={matches} onOpen={open} verifiedCountry />
-            : data.country && <p>Bu unvan ve ülke için eşleşen gümrük kaydı bulunmadı.</p>}
+          <p>Bu firmaya ait olduğu doğrulanmış gümrük kaydı bulunamadı.</p>
+          {matches.length > 0 && <details className="space-y-2 rounded-lg border p-3">
+            <summary className="cursor-pointer font-semibold">Unvanı ve ülkesi eşleşen kaynak kayıtları ({matches.length})</summary>
+            <p className="text-xs text-muted-foreground">Firma kimliğini doğrulamak için kaynak kaydını inceleyin.</p>
+            <MatchList matches={matches} onOpen={open} consistent />
+          </details>}
           {!!review.length && (
-            <details open={!matches.length} className="space-y-2 rounded-lg border p-3">
+            <details className="space-y-2 rounded-lg border p-3">
               <summary className="cursor-pointer font-semibold">Kimliği incelenecek kayıtlar ({review.length})</summary>
-              <p className="text-xs text-muted-foreground">Aynı unvanla bulunan bu kayıtlarda ülke farklı veya eksik.</p>
-              <MatchList matches={review} onOpen={open} verifiedCountry={false} />
+              <p className="text-xs text-muted-foreground">Eşleşmenin dayanağını ve firma ayrıntılarını inceleyin.</p>
+              <MatchList matches={review} onOpen={open} consistent={false} />
             </details>
           )}
           {data.hasMore && <p className="text-xs text-muted-foreground">Diğer sonuçları Firma Bulma’da unvanla arayabilirsiniz.</p>}

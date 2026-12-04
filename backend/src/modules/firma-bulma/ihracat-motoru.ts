@@ -145,6 +145,8 @@ export async function crmFirmaAdaylari(name: string, country?: string | null, al
   const countries = targetCountry ? [targetCountry, new Intl.DisplayNames(['en'], { type: 'region' }).of(targetCountry)]
     .filter((value): value is string => Boolean(value)) : [];
   const targets = new Set(names.map(normalizeName));
+  const spacedName = (value: string) => value.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(normalizeName).join(' ');
+  const knownTitles = names.map(spacedName).filter(value => value.length >= 12);
   const sources = [
     { role: 'alici' as const, relation: CUSTOMS_BUYER_RELATION, title: 'buyer_name', location: ALICI_ULKE },
     { role: 'tedarikci' as const, relation: CUSTOMS_MIRROR_RELATION, title: 'exporter_name', location: TEDARIKCI_ULKE },
@@ -166,7 +168,7 @@ export async function crmFirmaAdaylari(name: string, country?: string | null, al
       const sameName = targets.has(comparable);
       const matchedCountry = countryCode(row.country);
       const sameCountry = Boolean(targetCountry && matchedCountry === targetCountry);
-      if (!sameName && !(sameCountry && [...targets].some((target) => target.length >= 12 && comparable.startsWith(target)))) return [];
+      if (!sameName && !(sameCountry && knownTitles.some((target) => spacedName(matchName).startsWith(target + ' ')))) return [];
       return [{
         name: matchName, role, country: row.country == null ? null : String(row.country),
         countryCode: matchedCountry, recordCount: Number(row.recordCount), lastShipment: row.lastShipment ?? null,
@@ -175,8 +177,8 @@ export async function crmFirmaAdaylari(name: string, country?: string | null, al
       }];
     });
   }))).flat().sort((a, b) => Number(b.matchType === 'exact') - Number(a.matchType === 'exact') || b.recordCount - a.recordCount);
-  const matches = candidates.filter((row) => row.sameCountry);
-  const review = candidates.filter((row) => !row.sameCountry);
+  const matches = candidates.filter((row) => row.sameCountry && row.matchType === 'exact');
+  const review = candidates.filter((row) => !row.sameCountry || row.matchType !== 'exact');
   return { prefix: cleaned, country: targetCountry, matches: matches.slice(0, 8), review: review.slice(0, 8),
     hasMore: matches.length > 8 || review.length > 8 };
 }

@@ -62,6 +62,14 @@ async function getConnection(actorId: string) {
   return rows[0];
 }
 
+export async function getCrmMailbox(actorId: string) {
+  const config = configuration();
+  const row = config && await getConnection(actorId);
+  if (!config || !row) return null;
+  config.client.setCredentials({ refresh_token: decrypt(row.refresh_cipher, config.key, actorId) });
+  return { email: row.email, client: config.client };
+}
+
 async function profile(client: OAuth2Client) {
   const response = await client.request<unknown>({ url: 'https://gmail.googleapis.com/gmail/v1/users/me/profile', timeout: 10000 });
   return mailboxProfile.parse(response.data).emailAddress.toLowerCase();

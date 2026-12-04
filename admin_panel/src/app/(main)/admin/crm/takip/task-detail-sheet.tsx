@@ -15,6 +15,7 @@ import {
   contactChannels, useCrmAddTaskStepMutation, useCrmTaskDetailsQuery, useCrmTaskOwnersQuery, useCrmUpdateTaskMutation,
   useCrmUpdateTaskStepMutation, type CrmTask, type CrmTaskDetails, type CrmTaskPatch, type CrmTaskStep,
 } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
+import CompanyMail from '../company-mail';
 import { TaskOutcomeContent, formatCrmDate, taskDatePayload, taskInputDate, type TaskIntent } from './task-outcome';
 
 function TaskFields({ task, canAssign, onSaved }: Pick<CrmTaskDetails, 'task' | 'canAssign'> & { onSaved: () => void }) {
@@ -165,6 +166,7 @@ function TaskSteps({ id, steps }: { id: string; steps: CrmTaskStep[] }) {
 }
 
 function TaskDetails({ initial, intent, close }: { initial: CrmTask; intent: TaskIntent; close: () => void }) {
+  const [mailOpen, setMailOpen] = useState(false);
   const [editing, setEditing] = useState(intent === 'edit');
   const { currentData, isError, refetch } = useCrmTaskDetailsQuery(initial.id);
   const task = currentData?.task ?? initial;
@@ -176,6 +178,9 @@ function TaskDetails({ initial, intent, close }: { initial: CrmTask; intent: Tas
       <SheetDescription>Görev ve takip sonucu</SheetDescription>
     </SheetHeader>
     <SheetBody>
+      {task.company_id && task.channel === 'email' && (mailOpen
+        ? <CompanyMail customerId={task.company_id} taskId={task.id} onClose={() => setMailOpen(false)} />
+        : <Button type="button" size="sm" variant="outline" onClick={() => setMailOpen(true)}>Taslağı incele</Button>)}
       <div className="space-y-4">
         <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
           {task.company_id && <div><dt className="text-muted-foreground">Firma</dt><dd><Link className="break-words underline" href={`/admin/crm?firma=${task.company_id}`}>{task.company_name || 'Firma kartı'}</Link></dd></div>}

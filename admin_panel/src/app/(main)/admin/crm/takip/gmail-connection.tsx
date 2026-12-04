@@ -14,9 +14,11 @@ const gmailApi = baseApi.injectEndpoints({ endpoints: build => ({
   }),
 }) });
 
+export const useCrmGmailStatusQuery = gmailApi.useCrmGmailStatusQuery;
+
 export function GmailConnection() {
   const params = useSearchParams();
-  const { currentData, refetch } = gmailApi.useCrmGmailStatusQuery();
+  const { currentData, refetch } = useCrmGmailStatusQuery();
   const [check, { isLoading }] = gmailApi.useCheckCrmGmailMutation();
   const [notice, setNotice] = useState('');
   if (!currentData?.available) return null;

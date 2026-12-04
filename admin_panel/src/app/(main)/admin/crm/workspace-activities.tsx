@@ -139,6 +139,8 @@ export function CrmActivityHistory({ items, communications = [] }: { items: CrmA
     ...items.map((item) => ({
       id: item.id, subject: item.subject, body: item.body, result: item.result,
       date: item.occurred_at || item.created_at,
+      attachments: [],
+      companyId: null,
       details: [
         item.type === 'note' ? 'İç not' : item.type === 'task' ? (item.task_resolution === 'cancelled' ? 'İptal edilen görev' : 'Görev sonucu')
           : item.interaction_kind === 'attempt' ? 'Temas denemesi' : item.interaction_kind === 'contact' ? 'Görüşme' : 'Temas',
@@ -148,8 +150,12 @@ export function CrmActivityHistory({ items, communications = [] }: { items: CrmA
     ...communications.map((item) => ({
       id: item.id, subject: item.subject || communicationChannels[item.channel], body: item.body, result: null,
       date: item.occurred_at,
+      attachments: Array.isArray(item.attachment_names) ? item.attachment_names : [],
+      companyId: item.customer_id,
       details: [communicationChannels[item.channel], item.direction === 'incoming' ? 'Gelen' : 'Giden',
-        item.status === 'sent' ? 'Gönderildi' : item.status === 'failed' ? 'Gönderilemedi' : 'Kayıtlı', item.recipient],
+        item.status === 'sent' ? 'Gönderildi' : item.status === 'failed' ? 'Gönderilemedi' : 'Kayıtlı',
+        item.sender ? 'Kimden ' + item.sender : null, item.recipient,
+        Array.isArray(item.cc) && item.cc.length ? 'Bilgi ' + item.cc.join(', ') : null],
     })),
   ].sort((a, b) => parseCrmDate(b.date).getTime() - parseCrmDate(a.date).getTime());
 
@@ -158,6 +164,10 @@ export function CrmActivityHistory({ items, communications = [] }: { items: CrmA
       <p className="break-words font-medium">{item.subject}</p>
       <p className="break-words text-sm text-muted-foreground">{[...item.details, formatCrmDate(item.date)].filter(Boolean).join(' · ')}</p>
       {item.result && <p className="whitespace-pre-wrap break-words text-sm">{item.result}</p>}
+      {item.companyId && item.attachments.length > 0 && <ul className="space-y-1 text-sm">
+        {item.attachments.map((file, index) => <li key={index}><a className="break-all underline"
+          href={'/api/admin/crm/eposta/firmalar/' + item.companyId + '/gonderimler/' + item.id + '/ekler/' + index}>{file}</a></li>)}
+      </ul>}
       {item.body && <details className="text-sm"><summary className="cursor-pointer">Açıklamayı aç</summary><p className="mt-1 whitespace-pre-wrap break-words">{item.body}</p></details>}
     </li>)}
   </ul> : <p className="text-sm text-muted-foreground">Henüz iletişim, görüşme veya not yok.</p>;

@@ -1,5 +1,6 @@
 // src/index.ts
 import {startCrmResearchWorker,stopCrmResearchWorker} from '@/modules/crm-enrichment/research';
+import { startCrmGmailFollowupWorker } from '@/modules/crm/gmail-drafts';
 import { createApp } from './app';
 import { env } from '@/core/env';
 import { startShiftAutoCloseScheduler, stopShiftAutoCloseScheduler } from '@/modules/operator/shift_scheduler';
@@ -24,7 +25,9 @@ async function main() {
 
   startCrmResearchWorker(error=>app.log.error({error},'crm_research_worker_error'));
 
+  const stopGmailFollowups = startCrmGmailFollowupWorker(error => app.log.error({ error }, 'crm_gmail_followup_worker_error'));
   const shutdown = async () => {
+    stopGmailFollowups?.();
     stopCrmResearchWorker();
     stopShiftAutoCloseScheduler();
     stopOfferExpiryScheduler();

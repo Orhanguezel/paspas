@@ -18,6 +18,7 @@ import { formatCrmDate } from './takip/task-outcome';
 import { contactChannels, useCrmCompanyCommunicationsQuery, useCrmDealsQuery, useCrmOpenTasksQuery, type CrmActivity } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 
 import CompanyResearch from './company-research';
+import CompanyMail, { CompanyMailReplies } from './company-mail';
 import CompanyQuickActions from './company-quick-actions';
 import { CrmActivityForm, CrmActivityHistory, CrmOpenTaskList } from './workspace-activities';
 
@@ -39,7 +40,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   const deals = useCrmDealsQuery({ musteriId: id, limit: 500 }, { skip: !followup });
   const tasks = useCrmOpenTasksQuery({ id, refType: 'musteri' }, { skip: !followup });
   const communications = useCrmCompanyCommunicationsQuery(id, { skip: !followup });
-  const [dialog, setDialog] = useState<'task' | 'interaction' | 'note' | 'deal' | null>(null);
+  const [dialog, setDialog] = useState<'task' | 'interaction' | 'note' | 'deal' | 'mail' | null>(null);
   const [editingNote, setEditingNote] = useState(false);
   const [editingGroup, setEditingGroup] = useState<string | null>(null);
   const [finding, setFinding] = useState('');
@@ -165,17 +166,20 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">İletişim ve takip</h2>
             <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={() => setDialog('mail')}>E-posta hazırla</Button>
               <Button size="sm" variant="outline" onClick={() => setDialog('interaction')}>Görüşme kaydet</Button>
               <Button size="sm" variant="outline" onClick={() => setDialog('note')}>İç not ekle</Button>
               <Button size="sm" onClick={() => setDialog('task')}>Görev planla</Button>
             </div>
           </div>
+          {dialog === 'mail' && <CompanyMail customerId={id} onClose={() => setDialog(null)} />}
           <h3 className="font-semibold">Açık görevler ve takip</h3>
           {tasks.currentData ? <CrmOpenTaskList tasks={tasks.currentData} /> :
             <p role={tasks.isError ? 'alert' : 'status'} className="text-sm">{tasks.isError ? 'Görevler yüklenemedi.' : 'Görevler yükleniyor…'}</p>}
         </section>
         <section className="rounded-xl border bg-card p-4">
           <h3 className="mb-2 font-semibold">İletişim geçmişi</h3>
+          <CompanyMailReplies customerId={id} />
           {communications.isError && <p role="alert" className="text-sm">Yazışma kayıtları yüklenemedi. <Button type="button" size="sm" variant="link" onClick={() => void communications.refetch()}>Yeniden dene</Button></p>}
           {communications.isLoading && <p role="status" className="text-sm">Yazışma kayıtları yükleniyor…</p>}
           <CrmActivityHistory items={history.map((item) => ({ ...item, task_resolution: item.task_resolution as CrmActivity['task_resolution'] }))}
