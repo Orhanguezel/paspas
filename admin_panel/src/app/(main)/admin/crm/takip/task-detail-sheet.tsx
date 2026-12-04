@@ -178,7 +178,7 @@ function TaskDetails({ initial, intent, close }: { initial: CrmTask; intent: Tas
       <SheetDescription>Görev ve takip sonucu</SheetDescription>
     </SheetHeader>
     <SheetBody>
-      {task.company_id && task.channel === 'email' && (mailOpen
+      {task.company_id && (!task.channel || task.channel === 'email') && (mailOpen
         ? <CompanyMail customerId={task.company_id} taskId={task.id} onClose={() => setMailOpen(false)} />
         : <Button type="button" size="sm" variant="outline" onClick={() => setMailOpen(true)}>Taslağı incele</Button>)}
       <div className="space-y-4">
