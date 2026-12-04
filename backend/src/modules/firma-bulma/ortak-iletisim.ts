@@ -10,6 +10,7 @@ const publicLink = z.string().trim().max(1000).url().refine(value => {
   return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password &&
     url.hostname.includes('.') && !isIP(url.hostname) && !url.hostname.endsWith('.local');
 }, 'Herkese açık bir web adresi girin.');
+const englishRegion = new Intl.DisplayNames(['en'], { type: 'region' });
 const phoneKey = (value: string) => value.replace(/\D/g, '').replace(/^00/, '');
 
 export const ortakFirmaSchema = z.object({
@@ -37,10 +38,12 @@ export async function ortakIletisimKaydet(input: z.infer<typeof ortakIletisimSch
   const country = countryCode(input.country);
   if (!country) throw new OrtakIletisimHatasi(422, 'Firma için geçerli bir ülke adı veya kodu girin.');
   let name = input.name;
+  let customsCountry: string | null = null;
   if (input.role) {
     const customs = await gumrukFirmaEslesmesi(input.name, input.country, input.role);
     if (!customs) throw new OrtakIletisimHatasi(422, 'Bu unvan ve ülkeyle eşleşen gümrük kaydı bulunamadı.');
     name = String(customs.company_name).trim();
+    customsCountry = String(customs.country).trim();
   }
   const db = firmaVeriDb();
   if (!db) throw new OrtakIletisimHatasi(503, 'Ortak iletişim havuzu bağlı değil.');
@@ -48,7 +51,7 @@ export async function ortakIletisimKaydet(input: z.infer<typeof ortakIletisimSch
   const conflict = () => new OrtakIletisimHatasi(409, 'Firma bilgileri başka bir oturumda değişti. Güncel kartı yükleyip tekrar deneyin.');
   try {
     const [[saved], profiles] = await Promise.all([
-      db.execute<RowDataPacket[]>(`SELECT s.revision,e.website,e.domain,e.address,e.emails,e.phones,e.source_urls
+      db.execute<RowDataPacket[]>(`SELECT s.revision,e.country,e.website,e.domain,e.address,e.emails,e.phones,e.source_urls
         FROM shared_company_contacts s JOIN company_enrichment e ON e.fingerprint=s.fingerprint WHERE s.fingerprint=?`, [fingerprint]),
       firmaBilgileriToplu([{ name, country }]),
     ]);
@@ -69,17 +72,20 @@ export async function ortakIletisimKaydet(input: z.infer<typeof ortakIletisimSch
     const website = input.website ? new URL(input.website).href : null;
     const changedWebsite = website && website !== current?.website ? website : null;
     const changedAddress = input.address && input.address !== current?.address ? input.address : null;
-    if (!emails.length && !phones.length && !changedWebsite && !changedAddress) return { changed: false, contact: current };
+    const changedCountry = previous && customsCountry && customsCountry !== previous.country ? customsCountry : null;
+    if (!emails.length && !phones.length && !changedWebsite && !changedAddress && !changedCountry) return { changed: false, contact: current };
 
-    await db.execute('CALL paspas_save_shared_contact_v1(?,?,?,?,?,?,?,?,?,?,?,?,?)', [
-      fingerprint, name, country, input.revision, actor, input.sourceUrl,
+    const publishedCountry = customsCountry ?? previous?.country ??
+      (country === 'TR' ? 'TURKEY' : englishRegion.of(country)?.toUpperCase() ?? country);
+    await db.execute('CALL paspas_save_shared_contact_v2(?,?,?,?,?,?,?,?,?,?,?,?,?)', [
+      fingerprint, name, publishedCountry, input.revision, actor, input.sourceUrl,
       changedWebsite ? domainOf(changedWebsite) : previous?.domain ?? null,
       changedWebsite ?? previous?.website ?? null,
       changedAddress ?? previous?.address ?? null,
       JSON.stringify([...jsonListe(previous?.emails), ...emails]),
       JSON.stringify([...jsonListe(previous?.phones), ...phones]),
       JSON.stringify([...new Set([...jsonListe(previous?.source_urls), input.sourceUrl])]),
-      JSON.stringify({ emails, phones, website: changedWebsite, address: changedAddress }),
+      JSON.stringify({ emails, phones, website: changedWebsite, address: changedAddress, country: changedCountry }),
     ]);
   } catch (error) {
     if (error instanceof OrtakIletisimHatasi) throw error;

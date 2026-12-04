@@ -99,7 +99,7 @@ export async function motorDurumu() {
       await iletisimDb.query('SELECT company_name FROM company_enrichment LIMIT 0');
       iletisimHavuzuHazir = true;
       const [routines] = await iletisimDb.query<RowDataPacket[]>(`SELECT ROUTINE_NAME FROM information_schema.ROUTINES
-        WHERE ROUTINE_SCHEMA=DATABASE() AND ROUTINE_NAME='paspas_save_shared_contact_v1'`);
+        WHERE ROUTINE_SCHEMA=DATABASE() AND ROUTINE_NAME='paspas_save_shared_contact_v2'`);
       ortakHavuzYazilabilir = Boolean(routines.length);
     } catch { /* Gümrük araması bağımsız çalışmaya devam eder. */ }
   }

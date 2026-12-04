@@ -21,13 +21,13 @@ GRANT INSERT (fingerprint, revision, actor_id, source_url, changes)
   ON shared_company_contact_changes TO 'shared_contact_writer'@'localhost';
 GRANT SELECT (fingerprint),
   INSERT (fingerprint, company_name, country, domain, website, emails, phones, address, status, source_urls, enriched_at),
-  UPDATE (domain, website, emails, phones, address, source_urls, enriched_at)
+  UPDATE (country, domain, website, emails, phones, address, source_urls, enriched_at)
   ON company_enrichment TO 'shared_contact_writer'@'localhost';
 
 DELIMITER $$
-CREATE DEFINER='shared_contact_writer'@'localhost' PROCEDURE paspas_save_shared_contact_v1(
+CREATE DEFINER='shared_contact_writer'@'localhost' PROCEDURE IF NOT EXISTS paspas_save_shared_contact_v2(
   IN p_fingerprint CHAR(64) CHARACTER SET ascii COLLATE ascii_bin,
-  IN p_name VARCHAR(500) CHARACTER SET utf8mb4, IN p_country CHAR(2),
+  IN p_name VARCHAR(500) CHARACTER SET utf8mb4, IN p_country VARCHAR(100) CHARACTER SET utf8mb4,
   IN p_revision INT UNSIGNED, IN p_actor VARCHAR(100), IN p_source VARCHAR(1000),
   IN p_domain VARCHAR(255), IN p_website VARCHAR(1000), IN p_address VARCHAR(1000),
   IN p_emails JSON, IN p_phones JSON, IN p_source_urls JSON, IN p_changes JSON
@@ -57,7 +57,7 @@ BEGIN
       VALUES (p_fingerprint, p_name, p_country, p_domain, p_website, p_emails, p_phones, p_address, 'ready', p_source_urls, UTC_TIMESTAMP(3));
   ELSE
     UPDATE company_enrichment
-      SET domain = p_domain, website = p_website, emails = p_emails, phones = p_phones,
+      SET country = p_country, domain = p_domain, website = p_website, emails = p_emails, phones = p_phones,
           address = p_address, source_urls = p_source_urls, enriched_at = UTC_TIMESTAMP(3)
       WHERE fingerprint = CONVERT(p_fingerprint USING utf8mb4) COLLATE utf8mb4_unicode_ci;
   END IF;
@@ -68,7 +68,7 @@ BEGIN
 END$$
 DELIMITER ;
 
-GRANT EXECUTE ON PROCEDURE paspas_save_shared_contact_v1 TO 'shared_contact_writer'@'localhost';
-GRANT EXECUTE ON PROCEDURE paspas_save_shared_contact_v1 TO 'paspas_firma_ro'@'127.0.0.1';
+GRANT EXECUTE ON PROCEDURE paspas_save_shared_contact_v2 TO 'shared_contact_writer'@'localhost';
+GRANT EXECUTE ON PROCEDURE paspas_save_shared_contact_v2 TO 'paspas_firma_ro'@'127.0.0.1';
 GRANT SELECT (fingerprint) ON company_enrichment TO 'paspas_firma_ro'@'127.0.0.1';
 GRANT SELECT (fingerprint, revision) ON shared_company_contacts TO 'paspas_firma_ro'@'127.0.0.1';
