@@ -45,7 +45,7 @@ function rowToDto(r: typeof siteSettings.$inferSelect) {
   return {
     id: r.id,
     key: r.key,
-    value: parseDbValue(r.value),
+    value: r.key.trim().toLowerCase() === "serper_api_key" ? null : parseDbValue(r.value),
     created_at: r.created_at ? new Date(r.created_at).toISOString() : undefined,
     updated_at: r.updated_at ? new Date(r.updated_at).toISOString() : undefined,
   };

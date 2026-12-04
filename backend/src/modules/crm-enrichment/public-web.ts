@@ -9,7 +9,7 @@ import { downloadPublic } from "./safe-download";
 import { htmlText, folded, valueOnPage } from "./web-text";
 import type { WebFindings } from "./web-research";
 import type { Evidence, Field } from "./types";
-import { serperLinks } from "./serper";
+import { SerperError, serperLinks, serperNotice } from "./serper";
 let searchPausedUntil = 0;
 export function resetPublicSearchCircuit() {
   searchPausedUntil = 0;
@@ -151,6 +151,8 @@ export async function publicWebResearch(
   const roots: string[] = [];
   let searchFailed = false;
   let searchError = "";
+  let provider: WebFindings["provider"] = "direct";
+  let warning: WebFindings["warning"];
   if (knownDomain) {
     const u = websiteUrl(knownDomain);
     if (u) roots.push(u);
@@ -166,22 +168,33 @@ export async function publicWebResearch(
       "q",
       coreName(name) + " " + label + (fields.every(field => field === "ilgili_kisi") ? " official company contact person" : " official contact"),
     );
-    try {
-      if (serperKey) {
+    if (serperKey) {
+      try {
         roots.push(...await serperLinks(query.searchParams.get("q")!, serperKey));
-      } else {
-        if (Date.now() < searchPausedUntil)
-          throw Error(
-            "Arama kaynağının hız sınırı nedeniyle 15 dakikalık bekleme etkin.",
-          );
+        provider = "serper";
+      } catch (error) {
+        warning = serperNotice(error instanceof SerperError ? error.code : "unavailable");
+      }
+    } else {
+      warning = serperNotice("missing");
+    }
+    if (provider !== "serper") {
+      provider = "public_web";
+      try {
+        if (Date.now() < searchPausedUntil) throw Error("Genel arama kaynağında 15 dakikalık bekleme etkin.");
         const page = await fetchPage(query.href, 2 * 1024 * 1024);
         roots.push(...searchLinks(page.body.toString()).slice(0, 5));
+      } catch (error) {
+        searchFailed = true;
+        const reason = error instanceof Error ? error.message : "";
+        const status = /HTTP (429|403)/.exec(reason)?.[0];
+        searchError = status ? `Genel arama kaynağına erişilemedi (${status}).`
+          : reason.includes("15 dakikalık") ? "Genel arama kaynağında 15 dakikalık bekleme etkin."
+          : "Genel arama kaynağına erişilemedi.";
+        if (status || reason.includes("insan doğrulaması")) {
+          searchPausedUntil = Date.now() + 15 * 60 * 1000;
+        }
       }
-    } catch (error) {
-      searchFailed = true;
-      searchError = (error as Error).message;
-      if (!serperKey && /HTTP (429|403)|insan doğrulaması/.test(searchError))
-        searchPausedUntil = Date.now() + 15 * 60 * 1000;
     }
   }
   let matchedWebsite: string | null = null;
@@ -224,14 +237,11 @@ export async function publicWebResearch(
             ) &&
             !/\.(css|js|png|jpg|svg|pdf|ico|webp)(?:$|\?)/i.test(u),
         );
-      for (const url of [...new Set(contactLinks)].slice(0, 2)) {
-        if (url === page.url) continue;
-        try {
-          const c = await fetchPage(url, 2 * 1024 * 1024);
-          if (domainOf(c.url) === domain)
-            pages.push({ url: c.url, raw: c.body.toString() });
-        } catch {
-          /* Preserve already checked public pages. */
+      const urls = [...new Set(contactLinks)].filter(url => url !== page.url).slice(0, 2);
+      const contacts = await Promise.allSettled(urls.map(url => fetchPage(url, 2 * 1024 * 1024)));
+      for (const contact of contacts) {
+        if (contact.status === "fulfilled" && domainOf(contact.value.url) === domain && /html|text/i.test(contact.value.contentType)) {
+          pages.push({ url: contact.value.url, raw: contact.value.body.toString() });
         }
       }
       const identitySource: Evidence = {
@@ -267,14 +277,19 @@ export async function publicWebResearch(
       /* Unreachable sites remain unknown, never fabricated. */
     }
   }
+  const directFailed = provider === "direct" && !matchedWebsite;
   return {
     companyName: name,
     country,
     website: matchedWebsite,
     facts: facts.filter(fact => fields.includes(fact.field)),
-    unavailable: searchFailed && !matchedWebsite,
+    provider,
+    warning,
+    unavailable: searchFailed || directFailed,
     note: searchFailed
-      ? `Genel web araması kullanılamadı: ${searchError} ${reason} Resmî web adresini firma kimliğine ekleyin veya ChatGPT web araştırmasının kaynaklı bulgularını MCP ile gönderin.`
+      ? [searchError, warning?.message, reason, "Resmî web adresini girerek doğrudan kontrol edebilirsiniz."].filter(Boolean).join(" ")
+      : directFailed
+        ? "Girilen web sitesi açılamadı veya sayfada firma unvanı doğrulanamadı."
       : matchedWebsite
         ? `Açık web kaynakları ve resmî sayfalar okundu. ${knownDomain ? "Mevcut alan adı kullanıldı." : "Unvan benzerliği ve ülke/şirket kimliği onay öncesinde incelenmeli."}`
         : "Açık web aramasında doğrulanabilir resmî sayfa bulunamadı. Firma kimliği/web adresi inceleme bekliyor.",

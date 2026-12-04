@@ -33,7 +33,7 @@ export type CompanyItem = {
   proposals: Proposal[];
   sourceHighlights?: { id: string; label: string; value: string; sourceRef: string }[];
   contacts?: {name: string; title?: string | null; source: Evidence}[];
-  steps: { name: string; status: string; detail: string }[];
+  steps: { name: string; status: string; detail: string; warning?: { message: string; settingsPath: string } }[];
   candidates: {
     name: string;
     country: string | null;

@@ -349,6 +349,8 @@ function FirmaDetayKarti({
               {data?.directory?.city ? (
                 <span>· {data.directory.city}</span>
               ) : null}
+              <a href={"/admin/firma-bulma?" + new URLSearchParams({ sekme: "web", webFirma: companyName })}
+                target="_blank" rel="noreferrer" className="text-xs font-bold text-sunplex-secondary underline">Web’de araştır</a>
               {(data?.directory?.website ?? known?.website) ? (
                 <a
                   href={data?.directory?.website ?? known.website}

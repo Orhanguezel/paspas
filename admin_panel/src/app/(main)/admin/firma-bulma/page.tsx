@@ -22,12 +22,13 @@ import { PageHeader } from "./ui/PageHeader";
 import { RadarTradeWorkspace } from "./RadarTradeWorkspace";
 import { ProfilPotansiyel } from "./ProfilPotansiyel";
 import { FirmaAynasi } from "./FirmaAynasi";
+import WebArastirma from "./WebArastirma";
 
 const SektorAnalizi = dynamic(() => import("./SektorAnalizi").then(module => module.SektorAnalizi));
 import { CompanyAvatar } from "./CompanyAvatar";
 import { countryDisplay } from "./countries";
 import { RadarFirmaDetayDrawer } from "./RadarFirmaDetayDrawer";
-import { useFirmaBulma, type RadarAdayi } from "./firma-bulma-api";
+import { useFirmaBulma, type CompanyWebInput, type RadarAdayi } from "./firma-bulma-api";
 
 function tarihYaz(deger: string | null | undefined) {
   if (!deger) return "—";
@@ -40,7 +41,7 @@ function tarihYaz(deger: string | null | undefined) {
 export default function FirmaBulmaPage() {
   const firmaBulma = useFirmaBulma();
   const [aktifSekme, setAktifSekme] = useState<
-    "profil" | "ayna" | "sektor" | "ara" | "adaylar"
+    "profil" | "ayna" | "sektor" | "ara" | "adaylar" | "web"
   >("profil");
   const [durum, setDurum] = useState<{
     yapilandirildi: boolean;
@@ -48,6 +49,13 @@ export default function FirmaBulmaPage() {
     iletisimHavuzuHazir: boolean;
   } | null>(null);
   const [hata, setHata] = useState("");
+  const [webInput, setWebInput] = useState<CompanyWebInput>({ name: "" });
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("sekme") !== "web") return;
+    setWebInput({ name: params.get("webFirma")?.slice(0,160) ?? "", country: params.get("webUlke")?.slice(0,80) });
+    setAktifSekme("web");
+  }, []);
 
   useEffect(() => {
     firmaBulma
@@ -76,6 +84,7 @@ export default function FirmaBulmaPage() {
                 ["ayna", "Firma Aynası", Building2],
                 ["sektor", "Hedef Pazar Araştırması", BarChart3],
                 ["ara", "Müşteri Arama", Search],
+                ["web", "Web Araştırması", Search],
                 ["adaylar", "CRM Adayları", Users],
               ] as const
             ).map(([id, etiket, Ikon]) => (
@@ -138,6 +147,7 @@ export default function FirmaBulmaPage() {
           {aktifSekme === "ara" && durum?.yapilandirildi ? (
             <RadarTradeWorkspace />
           ) : null}
+          {aktifSekme === "web" ? <WebArastirma initial={webInput} /> : null}
           {aktifSekme === "adaylar" ? <AdaylarSekmesi /> : null}
         </UiPageShell>
       </div>

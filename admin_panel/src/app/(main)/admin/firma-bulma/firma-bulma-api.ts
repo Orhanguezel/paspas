@@ -18,6 +18,26 @@ const requestApi = baseApi.injectEndpoints({
   }),
 });
 
+export type SerperStatus = {
+  code: 'missing' | 'configured' | 'ready' | 'invalid' | 'quota' | 'rate_limited' | 'unavailable';
+  message: string;
+  settingsPath: string;
+  accountUrl: string;
+  checkedAt: string | null;
+  canManage: boolean;
+};
+export type CompanyWebInput = { name: string; country?: string; website?: string };
+export type CompanyWebResult = {
+  companyName: string;
+  country: string | null;
+  website: string | null;
+  facts: Array<{ field: string; value: string; source: { url: string; label: string } }>;
+  unavailable?: boolean;
+  note: string;
+  provider?: 'direct' | 'serper' | 'public_web';
+  warning?: Pick<SerperStatus,'code' | 'message' | 'settingsPath'>;
+};
+
 type Candidate = FirmaAday & { iletisim?: FirmaBulmaIletisim | null; createdAt: string };
 const root = '/admin/firma-bulma';
 
@@ -51,6 +71,10 @@ export function useFirmaBulma() {
 
     return {
       durum: () => send<{ yapilandirildi: boolean; kaynak: string; iletisimHavuzuHazir: boolean }>('/durum'),
+      webStatus: () => send<SerperStatus>('/web/durum'),
+      webSearch: (input: CompanyWebInput) => send<CompanyWebResult>('/web/ara', 'POST', input),
+      serperTest: () => send<Omit<SerperStatus,'canManage'>>('/web/serper/test', 'POST'),
+      serperSave: (key: string) => send<Omit<SerperStatus,'canManage'>>('/web/serper', 'PUT', { key }),
       profil: () => send<FirmaProfil>('/profil'),
       profilKaydet: async (body: FirmaBulmaProfili) => {
         const saved = await send<FirmaProfil>('/profil');

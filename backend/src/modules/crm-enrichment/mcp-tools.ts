@@ -23,6 +23,8 @@ import { companySource } from '@/modules/crm-source/service';
 import { listDeals } from '@/modules/crm/repository';
 import { listActivities } from '@/modules/crm/activities.repository';
 import { downloadPublic } from "./safe-download";
+import { firmaWebSchema, searchCompanyWeb } from "@/modules/firma-bulma/internet";
+import { getSerperStatus } from "./serper";
 const id = z.string().uuid();
 const out = (v: unknown) => ({
   content: [{ type: "text" as const, text: JSON.stringify(v) }],
@@ -197,6 +199,12 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
       inputSchema: reconciliationSchema.shape,
       annotations: { readOnlyHint: false, destructiveHint: false },
     }, async body => safe(async () => jobPage(await previewReconciliation(ctx.userId, reconciliationSchema.parse(body), "assistant"))));
+    server.registerTool("firma_bulma_web_ara", {
+      title: "Firma Bulma web araştırması",
+      description: "Firma unvanı, isteğe bağlı ülke ve bilinen HTTPS sitesiyle herkese açık şirket sayfalarında web/iletişim araştırması yapar. Sonuçta kaynak bağlantıları ve Serper uyarısı varsa kullanıcıya göster. Anahtar isteme ve CRM kaydını değiştirme.",
+      inputSchema: firmaWebSchema.shape,
+      annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
+    }, async body => safe(async () => searchCompanyWeb(firmaWebSchema.parse(body))));
     server.registerTool(
       "crm_bilgileri_doldur_onizle",
       {
@@ -210,10 +218,13 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
           idempotentHint: false,
         },
       },
-      async (body) =>
-        safe(async () =>
-          jobPage(await startResearch(ctx.userId, researchSchema.parse(body), "assistant")),
-        ),
+      async (body) => safe(async () => {
+        const input = researchSchema.parse(body);
+        const job = jobPage(await startResearch(ctx.userId, input, "assistant"));
+        if (!input.web) return job;
+        const serper = await getSerperStatus();
+        return serper.code === "ready" || serper.code === "configured" ? job : { ...job, warning: serper };
+      }),
     );
     server.registerTool(
       "crm_kimlik_onizle",

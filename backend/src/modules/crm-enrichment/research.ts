@@ -242,6 +242,7 @@ export async function inspectCompany(
         name: "web",
         status: found.unavailable ? "error" : found.facts.length ? "done" : "not_found",
         detail: found.note || "Resmî web kaynakları kontrol edildi.",
+        warning: found.warning,
       });
       for (const f of found.facts)
         if (enabled.has(f.field) && (options.fullScan || !textValue(s.company[f.field])))

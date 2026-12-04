@@ -45,6 +45,7 @@ export type CompanyItem = {
     name: string;
     status: "done" | "error" | "not_found" | "skipped";
     detail: string;
+    warning?: { code: string; message: string; settingsPath: string; accountUrl: string };
   }[];
   contacts?: {
     name: string;

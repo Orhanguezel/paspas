@@ -21,20 +21,6 @@ export type ApiSettingSection = {
 
 export const API_SETTING_SECTIONS: readonly ApiSettingSection[] = [
   {
-    id: "search",
-    title: "Web Araştırması · Serper",
-    description: "Aday firmaların resmî web sitelerini bulmak için Google arama API bağlantısı.",
-    fields: [
-      {
-        key: "serper_api_key",
-        label: "Serper API Key",
-        placeholder: "Serper API anahtarınızı girin",
-        help: "Anahtar kaydedildiğinde Bilgileri doldur ve MCP araştırmaları Serper kullanır. Sonuçlar resmî sayfalardan doğrulanır; Serper sorgu kotası hesabınıza bağlıdır.",
-        kind: "password",
-      },
-    ],
-  },
-  {
     id: "ai",
     title: "Yapay Zeka",
     description: "Test Merkezi risk notları, log özetleri ve ileride otomatik teşhis akışları için LLM servisleri.",

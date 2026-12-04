@@ -582,6 +582,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
                 {stepNames[s.name] ?? s.name}: {stepNames[s.status] ?? s.status}
               </strong>{" "}
               · {s.detail}
+              {s.warning && <>{!s.detail.includes(s.warning.message) && <> · {s.warning.message}</>} <a className="underline" href={s.warning.settingsPath}>Serper ayarları</a></>}
             </p>
           ))}
           {i.candidates.length > 0 && (
@@ -649,7 +650,7 @@ export function JobReview({ job, onApplied }: { job: Job; onApplied: () => void 
         </details>
       ))}
       {nothingToSave && <p className="text-sm text-muted-foreground">{job.result?.summary.errors ? "Bazı kaynaklar kontrol edilemedi. Aşağıdaki kaynak durumundan hata nedenini görebilirsiniz." : "Bu aramada kaydedilecek yeni bilgi bulunamadı."}{job.input.web === false && " Eksik alanlar için internet seçeneğiyle aramayı genişletebilirsiniz."}</p>}
-      {otherCompanies.length > 0 && <details className="erp-item"><summary>Diğer firmaların kaynak durumu ({otherCompanies.length})</summary><div className="erp-stack mt-3">{otherCompanies.map(i => <details className="erp-item" key={i.customerId}><summary>{i.code} · {i.name}{i.steps.some(s => s.status === "error") ? " · Kaynak hatası" : ""}</summary>{i.steps.map((s, n) => <p className="erp-muted" key={n}><strong>{stepNames[s.name] ?? s.name}: {stepNames[s.status] ?? s.status}</strong> · {s.detail}</p>)}</details>)}</div></details>}
+      {otherCompanies.length > 0 && <details className="erp-item"><summary>Diğer firmaların kaynak durumu ({otherCompanies.length})</summary><div className="erp-stack mt-3">{otherCompanies.map(i => <details className="erp-item" key={i.customerId}><summary>{i.code} · {i.name}{i.steps.some(s => s.status === "error") ? " · Kaynak hatası" : ""}</summary>{i.steps.map((s, n) => <p className="erp-muted" key={n}><strong>{stepNames[s.name] ?? s.name}: {stepNames[s.status] ?? s.status}</strong> · {s.detail}{s.warning && <>{!s.detail.includes(s.warning.message) && <> · {s.warning.message}</>} <a className="underline" href={s.warning.settingsPath}>Serper ayarları</a></>}</p>)}</details>)}</div></details>}
       {job.result?.rows && <ImportRows job={job} selected={rows} onSelect={(value) => {
         setRows(value);
         setContacts({ revision: job.revision, rows: confirmedContacts.filter((row) => value.includes(row)) });

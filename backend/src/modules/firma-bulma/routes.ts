@@ -3,13 +3,15 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { RowDataPacket } from 'mysql2';
 import { z } from 'zod';
 import { pool } from '@/db/client';
-import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
+import { canAccessAdminPermission, makeAdminPermissionGuard } from '@/common/middleware/permissions';
 import { getErpCompanyProfile } from '@/modules/siteSettings/service';
 import * as motor from './ihracat-motoru';
 import { uygunlukHesapla } from './uygunluk';
 import { countryCode } from '@/modules/crm-enrichment/identity';
 import { marketCountries } from './hedef-ulkeler';
 import { writeCrmAudit } from '@/modules/crm/audit';
+import { getSerperStatus, saveSerperKey, SerperError, serperNotice, testSerperKey } from '@/modules/crm-enrichment/serper';
+import { firmaWebSchema, searchCompanyWeb } from './internet';
 
 type Row = RowDataPacket & Record<string, unknown>;
 const hs = z.string().trim().regex(/^\d{6,12}$/);
@@ -92,6 +94,32 @@ export async function registerFirmaBulma(app: FastifyInstance) {
   const setup = makeAdminPermissionGuard('admin.app_settings');
 
   app.get('/firma-bulma/durum', { preHandler: read }, async () => motor.motorDurumu());
+  app.get('/firma-bulma/web/durum', { preHandler: read }, async (req,reply) => {
+    reply.header('Cache-Control','private, no-store');
+    return { ...(await getSerperStatus()), canManage: await canAccessAdminPermission(req,'admin.app_settings') };
+  });
+  const providerLimit = { preHandler: setup, config: { rateLimit: { max: 6, timeWindow: '1 minute' } } };
+  app.post('/firma-bulma/web/serper/test', providerLimit, async (_req,reply) => {
+    reply.header('Cache-Control','private, no-store');
+    return testSerperKey();
+  });
+  app.put('/firma-bulma/web/serper', providerLimit, async (req,reply) => {
+    reply.header('Cache-Control','private, no-store');
+    const input = z.object({ key: z.string().trim().min(12).max(256).regex(/^[A-Za-z0-9._-]+$/) }).safeParse(req.body);
+    if (!input.success) return reply.code(400).send({ error: { message: 'Serper API anahtarının biçimini kontrol edin.' } });
+    try {
+      return await saveSerperKey(input.data.key);
+    } catch (error) {
+      if (!(error instanceof SerperError)) throw error;
+      return reply.code(error.code === 'invalid' ? 422 : 503).send({ error: serperNotice(error.code) });
+    }
+  });
+  app.post('/firma-bulma/web/ara', { preHandler: write, config: { rateLimit: { max: 8, timeWindow: '1 minute' } } }, async (req,reply) => {
+    reply.header('Cache-Control','private, no-store');
+    const input = firmaWebSchema.safeParse(req.body);
+    if (!input.success) return reply.code(400).send({ error: { message: input.error.issues[0]?.message || 'Firma bilgilerini kontrol edin.' } });
+    return searchCompanyWeb(input.data);
+  });
   app.get('/firma-bulma/profil', { preHandler: read }, profile);
   app.put('/firma-bulma/profil', { preHandler: write }, async (req, reply) => {
     const parsed = profileSchema.safeParse(req.body);

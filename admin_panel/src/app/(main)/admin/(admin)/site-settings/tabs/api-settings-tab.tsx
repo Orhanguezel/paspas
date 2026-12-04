@@ -186,6 +186,11 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
           `.env` değerlerini kullanır; Test Merkezi ileride log özeti ve risk önerisi için bu hattı çağırabilir.
         </div>
 
+        <section className="space-y-2 border-b pb-3">
+          <h3 className="font-semibold text-sm">Web Araştırması · Serper</h3>
+          <a className="text-sm font-medium underline" href="/admin/firma-bulma?sekme=web">Anahtarı yönet ve bağlantıyı test et</a>
+        </section>
+
         {panelSections.map((section) => (
           <section key={section.id} className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-3">

@@ -4,6 +4,7 @@ import jwt from "@fastify/jwt";
 import { pool } from "@/db/client";
 import { registerSiteSettings } from "@/modules/siteSettings/router";
 import { registerSiteSettingsAdmin } from "@/modules/siteSettings/admin.routes";
+import { registerFirmaBulma } from "@/modules/firma-bulma/routes";
 import { getSerperApiKey, serperLinks } from "../serper";
 import { webResearch } from "../web-research";
 import { publicWebResearch } from "../public-web";
@@ -21,20 +22,34 @@ suite("Serper settings and source-backed research", () => {
     guard();
     await pool.execute("DELETE FROM site_settings WHERE `key`='serper_api_key'");
   });
-  it("saves and loads the key through the existing admin API while hiding it on all public reads", async () => {
+  it("validates a replacement before saving and never returns the saved key", async () => {
     guard();
     const app = Fastify();
     await app.register(jwt, {secret:"isolated-settings"});
     await app.register(registerSiteSettings);
     await app.register(registerSiteSettingsAdmin, {prefix:"/admin"});
+    await app.register(registerFirmaBulma, {prefix:"/admin"});
     const headers = {authorization:"Bearer "+app.jwt.sign({sub:"settings-owner",role:"admin",roles:["admin"]})};
     try {
       expect((await app.inject({method:"PUT",url:"/admin/site_settings/serper_api_key",payload:{value:key}})).statusCode).toBe(401);
-      const saved = await app.inject({method:"PUT",url:"/admin/site_settings/serper_api_key",headers,payload:{value:key}});
+      const missing = await app.inject({url:"/admin/firma-bulma/web/durum",headers});
+      expect(missing.json().code).toBe("missing");
+      globalThis.fetch = (async (_url, init) => {
+        const supplied = (init?.headers as Record<string,string>)["X-API-KEY"];
+        return supplied === key ? Response.json({ organic: [] }) : Response.json({ message: "Unauthorized" }, { status: 403 });
+      }) as typeof fetch;
+      const saved = await app.inject({method:"PUT",url:"/admin/firma-bulma/web/serper",headers,payload:{key}});
       expect(saved.statusCode).toBe(200);
+      expect(saved.json().code).toBe("ready");
+      expect(saved.body).not.toContain(key);
+      expect(await getSerperApiKey()).toBe(key);
+      const rejected = await app.inject({method:"PUT",url:"/admin/firma-bulma/web/serper",headers,payload:{key:"wrong-fixture-api-key"}});
+      expect(rejected.statusCode).toBe(422);
+      expect(rejected.json().error.code).toBe("invalid");
       expect(await getSerperApiKey()).toBe(key);
       const loaded = await app.inject({url:"/admin/site_settings/list?keys=serper_api_key",headers});
-      expect(loaded.json()[0].value).toBe(key);
+      expect(loaded.json()[0].value).toBeNull();
+      expect(loaded.body).not.toContain(key);
       for (const url of ["/site_settings","/site_settings?keys=serper_api_key","/site_settings?key=serper_api_key","/site_settings?prefix=serper_"]) {
         const response = await app.inject({url});
         expect(response.statusCode).toBe(200);
@@ -68,7 +83,7 @@ suite("Serper settings and source-backed research", () => {
     guard();
     const links = await serperLinks("Example",key,(async () => Response.json({organic:[{link:"https://company.example/"},{link:"https://company.example/"},{link:"http://insecure.example"},{link:"javascript:alert(1)"},{link:42}]})) as any);
     expect(links).toEqual(["https://company.example/"]);
-    await expect(serperLinks("Example",key,(async () => new Response("secret body",{status:403})) as any)).rejects.toThrow("Serper arama API HTTP 403");
-    await expect(serperLinks("Example",key,(async () => Response.json({message:"Invalid"})) as any)).rejects.toThrow("beklenen biçimde");
+    await expect(serperLinks("Example",key,(async () => new Response("secret body",{status:403})) as any)).rejects.toMatchObject({code:"invalid"});
+    await expect(serperLinks("Example",key,(async () => Response.json({message:"Invalid"})) as any)).rejects.toMatchObject({code:"unavailable"});
   });
 });

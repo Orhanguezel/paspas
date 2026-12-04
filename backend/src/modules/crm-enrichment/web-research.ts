@@ -1,5 +1,5 @@
 import { publicWebResearch } from "./public-web";
-import { getSerperApiKey } from "./serper";
+import { getSerperApiKey, type serperNotice } from "./serper";
 import { htmlText, folded, valueOnPage } from "./web-text";
 export { htmlText, valueOnPage } from "./web-text";
 let openAiPausedUntil = 0;
@@ -37,6 +37,8 @@ export type WebFindings = {
   website: string | null;
   facts: { field: Field; value: string; source: Evidence }[];
   note: string;
+  provider?: "direct" | "serper" | "public_web";
+  warning?: ReturnType<typeof serperNotice>;
 };
 async function modelWebResearch(
   name: string,
