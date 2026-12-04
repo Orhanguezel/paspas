@@ -33,7 +33,7 @@ const root = (scope: Scope) => '/admin/crm/eposta/firmalar/' + scope.customerId;
 const params = (scope: Scope) => scope.taskId ? { taskId: scope.taskId } : undefined;
 type Suggestion = { subject: string; text: string; nextAction: string | null; missing: string[] };
 
-const mail = baseApi.injectEndpoints({
+const mail = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTasks', 'CrmCompanyDesk'] }).injectEndpoints({
   endpoints: build => ({
     crmMailPreview: build.query<Preview, Scope>({
       query: scope => ({ url: root(scope) + '/taslak', params: params(scope) }),

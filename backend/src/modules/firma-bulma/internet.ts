@@ -12,7 +12,17 @@ export const firmaWebSchema = z.object({
   }, "Herkese açık HTTPS web adresini girin.").optional(),
 });
 
+let activeSearches = 0;
+
 export async function searchCompanyWeb(input: z.infer<typeof firmaWebSchema>) {
-  const key = await getSerperApiKey();
-  return publicWebResearch(input.name, countryCode(input.country), input.website ?? null, "", undefined, key);
+  if (activeSearches >= 2) {
+    throw Object.assign(new Error("Web araştırması meşgul. Biraz sonra tekrar deneyin."), { statusCode: 429 });
+  }
+  activeSearches++;
+  try {
+    const key = await getSerperApiKey();
+    return await publicWebResearch(input.name, countryCode(input.country), input.website ?? null, "", undefined, key);
+  } finally {
+    activeSearches--;
+  }
 }

@@ -6,10 +6,11 @@ import {
   websiteUrl,
 } from "./identity";
 import { downloadPublic } from "./safe-download";
-import { htmlText, folded, valueOnPage } from "./web-text";
+import { htmlText, folded } from "./web-text";
 import type { WebFindings } from "./web-research";
 import type { Evidence, Field } from "./types";
 import { SerperError, serperLinks, serperNotice } from "./serper";
+const maxWebPageBytes = 1280 * 1024;
 let searchPausedUntil = 0;
 export function resetPublicSearchCircuit() {
   searchPausedUntil = 0;
@@ -41,13 +42,16 @@ const coreName = (name: string) =>
     .replace(/\b(gmbh|spa|sa|ltd|limited|llc|inc|ek)\b/gi, "")
     .trim();
 export function pageMatchesCompany(raw: string, name: string, known = false) {
+  return companyTextMatches(htmlText(raw), name, known);
+}
+function companyTextMatches(text: string, name: string, known: boolean) {
   const target = normalizeName(coreName(name));
   if (
     (target.length < 5 && !known) ||
     ["ACCESSORIES", "AUTOPARTS", "CARACCESSORIES", "COMPANY"].includes(target)
   )
     return false;
-  return normalizeName(htmlText(raw)).includes(target);
+  return normalizeName(text).includes(target);
 }
 export function domainMatchesCompany(url: string, name: string) {
   const domain = normalizeName(domainOf(url) ?? "");
@@ -68,9 +72,12 @@ export function domainMatchesCompany(url: string, name: string) {
   );
 }
 export function countryMentioned(raw: string, country: string | null) {
+  return hasCountry(raw, htmlText(raw), country);
+}
+function hasCountry(raw: string, pageText: string, country: string | null) {
   const code = countryCode(country);
   if (!code) return false;
-  const text = normalizeName(htmlText(raw));
+  const text = normalizeName(pageText);
   return (
     ["en", "tr", "de", "it", "pl", "fr", "es", "pt", "nl"].some((locale) => {
       const term =
@@ -83,11 +90,13 @@ export function extractPublicFacts(
   raw: string,
   url: string,
 ): WebFindings["facts"] {
-  const text = htmlText(raw),
-    facts: WebFindings["facts"] = [];
+  return extractContactText(htmlText(raw), url);
+}
+function extractContactText(text: string, url: string): WebFindings["facts"] {
+  const facts: WebFindings["facts"] = [];
   const seen = new Set<string>();
   const add = (field: Field, value: string, index: number) => {
-    if (!valueOnPage(field, value, text, url) || seen.has(field + value))
+    if (seen.has(field + value))
       return;
     seen.add(field + value);
     facts.push({
@@ -106,32 +115,32 @@ export function extractPublicFacts(
     });
   };
   for (const m of text.matchAll(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi)) {
+    if (facts.length >= 2) break;
     const email = emailValue(m[0]);
     if (
       email &&
       (email.split("@")[1] === domainOf(url) ||
         email.split("@")[1].endsWith("." + domainOf(url))) &&
-      !/\.(png|jpg|webp|svg)$/i.test(email) &&
-      facts.filter((f) => f.field === "email").length < 2
+      !/\.(png|jpg|webp|svg)$/i.test(email)
     )
       add("email", email, m.index ?? 0);
   }
   const phoneMatches = [
-    ...text.matchAll(/\+\s*\d[\d ().-]{6,25}\d/g),
-    ...text.matchAll(
+    text.matchAll(/\+\s*\d[\d ().-]{6,25}\d/g),
+    text.matchAll(
       /(?:telefon|phone|telephone|telefono|tel\.?)\s*[:.]?\s*(\d[\d ().-]{6,25}\d)/gi,
     ),
   ];
   const phoneDigits = new Set<string>();
-  for (const m of phoneMatches) {
+  for (const matches of phoneMatches) for (const m of matches) {
+    if (phoneDigits.size >= 2) break;
     const value = (m[1] ?? m[0]).trim(),
       digits = value.replace(/\D/g, "");
     if (
       digits.length < 7 ||
       digits.length > 16 ||
       value.length > 32 ||
-      phoneDigits.has(digits) ||
-      phoneDigits.size >= 2
+      phoneDigits.has(digits)
     )
       continue;
     phoneDigits.add(digits);
@@ -182,7 +191,7 @@ export async function publicWebResearch(
       provider = "public_web";
       try {
         if (Date.now() < searchPausedUntil) throw Error("Genel arama kaynağında 15 dakikalık bekleme etkin.");
-        const page = await fetchPage(query.href, 2 * 1024 * 1024);
+        const page = await fetchPage(query.href, maxWebPageBytes);
         roots.push(...searchLinks(page.body.toString()).slice(0, 5));
       } catch (error) {
         searchFailed = true;
@@ -211,16 +220,13 @@ export async function publicWebResearch(
     tried.add(domain);
     if (tried.size > 3) break;
     try {
-      const page = await fetchPage(root, 2 * 1024 * 1024);
+      const page = await fetchPage(root, maxWebPageBytes);
+      if (!/html|text/i.test(page.contentType) || domainOf(page.url) !== domain) continue;
       const raw = page.body.toString();
-      if (
-        !/html|text/i.test(page.contentType) ||
-        !pageMatchesCompany(raw, name, Boolean(knownDomain)) ||
-        domainOf(page.url) !== domain
-      )
-        continue;
+      const pageText = htmlText(raw);
+      if (!companyTextMatches(pageText, name, Boolean(knownDomain))) continue;
       matchedWebsite = page.url;
-      const pages = [{ url: page.url, raw }];
+      const pages = [{ url: page.url, raw, text: pageText }];
       const contactLinks = [...raw.matchAll(/href=["']([^"']+)["']/gi)]
         .map((m) => {
           try {
@@ -238,11 +244,13 @@ export async function publicWebResearch(
             !/\.(css|js|png|jpg|svg|pdf|ico|webp)(?:$|\?)/i.test(u),
         );
       const urls = [...new Set(contactLinks)].filter(url => url !== page.url).slice(0, 2);
-      const contacts = await Promise.allSettled(urls.map(url => fetchPage(url, 2 * 1024 * 1024)));
-      for (const contact of contacts) {
-        if (contact.status === "fulfilled" && domainOf(contact.value.url) === domain && /html|text/i.test(contact.value.contentType)) {
-          pages.push({ url: contact.value.url, raw: contact.value.body.toString() });
-        }
+      for (const url of urls) {
+        try {
+          const contact = await fetchPage(url, maxWebPageBytes);
+          if (domainOf(contact.url) !== domain || !/html|text/i.test(contact.contentType)) continue;
+          const contactRaw = contact.body.toString();
+          pages.push({ url: contact.url, raw: contactRaw, text: htmlText(contactRaw) });
+        } catch { /* The other pages remain usable. */ }
       }
       const identitySource: Evidence = {
         kind: "web",
@@ -251,7 +259,7 @@ export async function publicWebResearch(
           : "Web sitesi adayı · kimlik incelemesi gerekli",
         url: page.url,
         observedAt: new Date().toISOString(),
-        note: htmlText(raw).slice(0, 250),
+        note: pageText.slice(0, 250),
       };
       facts.push({
         field: "website_url",
@@ -260,10 +268,10 @@ export async function publicWebResearch(
       });
       for (const p of pages)
         if (
-          pageMatchesCompany(p.raw, name, Boolean(knownDomain)) &&
-          (knownDomain || countryMentioned(p.raw, country))
+          companyTextMatches(p.text, name, Boolean(knownDomain)) &&
+          (knownDomain || hasCountry(p.raw, p.text, country))
         )
-          for (const f of extractPublicFacts(p.raw, p.url)) {
+          for (const f of extractContactText(p.text, p.url)) {
             if (
               !facts.some(
                 (x) =>
