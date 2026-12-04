@@ -21,6 +21,7 @@ import {
 } from "./ui/icons";
 import { useFirmaBulma, type FirmaBulmaPotansiyeli, type RadarTradeResult } from "./firma-bulma-api";
 import { CompanyAvatar } from "./CompanyAvatar";
+import { OrtakIletisimEditor } from "./OrtakIletisimEditor";
 import { countryDisplay } from "./countries";
 
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 });
@@ -349,7 +350,7 @@ function FirmaDetayKarti({
               {data?.directory?.city ? (
                 <span>· {data.directory.city}</span>
               ) : null}
-              <a href={"/admin/firma-bulma?" + new URLSearchParams({ sekme: "web", webFirma: companyName })}
+              <a href={"/admin/firma-bulma?" + new URLSearchParams({ sekme: "web", webFirma: companyName, webUlke: company.ulke ?? "" })}
                 target="_blank" rel="noreferrer" className="text-xs font-bold text-sunplex-secondary underline">Web’de araştır</a>
               {(data?.directory?.website ?? known?.website) ? (
                 <a
@@ -389,6 +390,11 @@ function FirmaDetayKarti({
           </p>
         ) : data ? (
           <div className="space-y-5 p-6">
+            {company.ulke && data.companyMatch?.status === "matched" && <OrtakIletisimEditor
+              key={JSON.stringify([company.ad, company.ulke, role])}
+              company={{ name: company.ad, country: company.ulke, role }}
+              onSaved={setKnown}
+            />}
             <section className="rounded-sunplex-panel border border-sunplex-line bg-sunplex-surface p-4">
               <h3 className="text-sm font-black">Gümrük ürün eşleşmesi</h3>
               {company.kayitliAday ? (

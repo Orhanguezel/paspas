@@ -47,6 +47,7 @@ export default function FirmaBulmaPage() {
     yapilandirildi: boolean;
     kaynak: string;
     iletisimHavuzuHazir: boolean;
+    ortakHavuzYazilabilir: boolean;
   } | null>(null);
   const [hata, setHata] = useState("");
   const [webInput, setWebInput] = useState<CompanyWebInput>({ name: "" });
@@ -121,7 +122,7 @@ export default function FirmaBulmaPage() {
           ) : null}
           {durum?.yapilandirildi ? (
             <HealthBanner tone={durum.iletisimHavuzuHazir ? "good" : "attention"} title="Veri havuzu bağlantısı"
-              description={`${durum.kaynak === "yerel_gumruk_havuzu" ? "Yerel" : "Uzak"} gümrük havuzu · salt okunur bağlantı hazır${durum.iletisimHavuzuHazir ? " · iletişim havuzu hazır" : " · iletişim havuzu bağlı değil"}`} />
+              description={`Gümrük kayıtlarına erişiliyor · ${durum.ortakHavuzYazilabilir ? "Ortak iletişim havuzuna kayıt yapılabilir" : durum.iletisimHavuzuHazir ? "İletişim bilgileri görüntülenebilir" : "İletişim havuzu bağlı değil"}`} />
           ) : null}
 
           {aktifSekme === "ara" ? (

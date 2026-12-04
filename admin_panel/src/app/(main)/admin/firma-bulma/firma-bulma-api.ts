@@ -38,6 +38,11 @@ export type CompanyWebResult = {
   warning?: Pick<SerperStatus,'code' | 'message' | 'settingsPath'>;
 };
 
+export type SharedCompanyIdentity = { name: string; country: string; role?: 'alici' | 'tedarikci' };
+export type SharedContactUpdate = SharedCompanyIdentity & {
+  revision: number; sourceUrl: string; website?: string; address?: string; emails: string[]; phones: string[];
+};
+
 type Candidate = FirmaAday & { iletisim?: FirmaBulmaIletisim | null; createdAt: string };
 const root = '/admin/firma-bulma';
 
@@ -70,7 +75,7 @@ export function useFirmaBulma() {
     }
 
     return {
-      durum: () => send<{ yapilandirildi: boolean; kaynak: string; iletisimHavuzuHazir: boolean }>('/durum'),
+      durum: () => send<{ yapilandirildi: boolean; kaynak: string; iletisimHavuzuHazir: boolean; ortakHavuzYazilabilir: boolean }>('/durum'),
       webStatus: () => send<SerperStatus>('/web/durum'),
       webSearch: (input: CompanyWebInput) => send<CompanyWebResult>('/web/ara', 'POST', input),
       serperTest: () => send<Omit<SerperStatus,'canManage'>>('/web/serper/test', 'POST'),
@@ -91,6 +96,9 @@ export function useFirmaBulma() {
         send<RadarTradeResponse>(withParams('/ticaret-ara', { q, offset, role, ...filters, hsCodes: hsCodes.join(',') }), 'GET', undefined, signal),
       firmaDetay: (buyer: string, country: string | null | undefined, role: 'alici' | 'tedarikci', options: Record<string, string | number | undefined>) =>
         send<Record<string, unknown>>(withParams('/firma-detay', { buyer, country: country ?? '__unknown__', role, ...options })),
+      ortakIletisimYetki: () => send<{ canSave: boolean }>('/ortak-iletisim/yetki'),
+      ortakIletisimKaydet: (input: SharedContactUpdate) =>
+        send<{ changed: boolean; contact: FirmaBulmaIletisim | null }>('/ortak-iletisim', 'PUT', input),
       firmaBilgileri: (name: string, country?: string | null) =>
         send<{ items: Record<string, FirmaBulmaIletisim | null> }>(withParams('/firma-bilgileri', { name, country })),
       potansiyeller: async (durum = 'tumu') => {

@@ -12,6 +12,7 @@ import { marketCountries } from './hedef-ulkeler';
 import { writeCrmAudit } from '@/modules/crm/audit';
 import { getSerperStatus, saveSerperKey, SerperError, serperNotice, testSerperKey } from '@/modules/crm-enrichment/serper';
 import { firmaWebSchema, searchCompanyWeb } from './internet';
+import { OrtakIletisimHatasi, ortakIletisimKaydet, ortakIletisimSchema } from './ortak-iletisim';
 
 type Row = RowDataPacket & Record<string, unknown>;
 const hs = z.string().trim().regex(/^\d{6,12}$/);
@@ -94,6 +95,21 @@ export async function registerFirmaBulma(app: FastifyInstance) {
   const setup = makeAdminPermissionGuard('admin.app_settings');
 
   app.get('/firma-bulma/durum', { preHandler: read }, async () => motor.motorDurumu());
+  app.get('/firma-bulma/ortak-iletisim/yetki', { preHandler: read }, async (req) => ({
+    canSave: await canAccessAdminPermission(req, 'admin.firma_bulma', 'update'),
+  }));
+  app.put('/firma-bulma/ortak-iletisim', { preHandler: write, config: { rateLimit: { max: 20, timeWindow: '1 minute' } } }, async (req, reply) => {
+    const parsed = ortakIletisimSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: { message: parsed.error.issues[0]?.message ?? 'Firma bilgilerini kontrol edin.' } });
+    const actorId = actor(req);
+    if (!actorId) return reply.code(403).send({ error: { message: 'Aktif kullanıcı doğrulanamadı.' } });
+    try {
+      return await ortakIletisimKaydet(parsed.data, actorId);
+    } catch (error) {
+      if (!(error instanceof OrtakIletisimHatasi)) throw error;
+      return reply.code(error.statusCode).send({ error: { message: error.message } });
+    }
+  });
   app.get('/firma-bulma/web/durum', { preHandler: read }, async (req,reply) => {
     reply.header('Cache-Control','private, no-store');
     return { ...(await getSerperStatus()), canManage: await canAccessAdminPermission(req,'admin.app_settings') };

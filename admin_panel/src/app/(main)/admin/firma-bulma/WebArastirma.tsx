@@ -5,6 +5,8 @@ import { Button, Input, SectionPanel } from './ui/Controls';
 import { HealthBanner } from './ui/HealthBanner';
 import { useFirmaBulma, type CompanyWebInput, type CompanyWebResult, type SerperStatus } from './firma-bulma-api';
 
+import { OrtakIletisimEditor } from './OrtakIletisimEditor';
+
 const labels: Record<string, string> = { website_url: 'Web sitesi', email: 'E-posta', telefon: 'Telefon', adres: 'Adres', ilgili_kisi: 'Yetkili' };
 type Operation = 'search' | 'test' | 'save';
 
@@ -93,7 +95,7 @@ export default function WebArastirma({ initial = { name: '' } }: { initial?: Com
           </label>
           <label className="text-sm font-bold text-sunplex-content">Ülke
             <Input maxLength={80} value={country} onChange={event => setCountry(event.currentTarget.value)}
-              placeholder="İsteğe bağlı" className="mt-1 w-full rounded-sunplex-panel border border-sunplex-line bg-sunplex-surface p-2" />
+              placeholder="Örn. Türkiye veya TR" className="mt-1 w-full rounded-sunplex-panel border border-sunplex-line bg-sunplex-surface p-2" />
           </label>
           <label className="text-sm font-bold text-sunplex-content">Bilinen web adresi
             <Input type="url" maxLength={300} value={website} onChange={event => setWebsite(event.currentTarget.value)}
@@ -119,6 +121,9 @@ export default function WebArastirma({ initial = { name: '' } }: { initial?: Com
             title={fact.source.label}>Kaynağı aç</a>
         </li>)}
       </ul>}
+      {result.facts.length > 0 && (result.country
+        ? <OrtakIletisimEditor company={{ name: result.companyName, country: result.country }} findings={result} />
+        : <p className="text-sm text-sunplex-secondary">Ortak havuza eklemek için firmanın ülkesini girerek aramayı yenileyin.</p>)}
     </SectionPanel>}
   </div>;
 }

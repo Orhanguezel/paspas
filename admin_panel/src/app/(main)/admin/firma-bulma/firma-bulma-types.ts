@@ -30,6 +30,7 @@ export type FirmaAynasiSonucu = {
 };
 
 export type FirmaBulmaIletisim = {
+  sharedRevision?: number;
   domain?: string | null;
   website?: string | null;
   emails?: string[];

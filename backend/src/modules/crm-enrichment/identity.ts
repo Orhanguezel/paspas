@@ -46,7 +46,7 @@ const groups = [
   "ME|MNE|MONTENEGRO|KARADAĞ",
   "MK|MKD|NORTH MACEDONIA|MAKEDONYA",
   "IE|IRL|IRELAND|İRLANDA",
-  "RU|RUS|RUSSIA|RUSYA",
+  "RU|RUS|RUSSIA|RUSSIA FEDERATION|RUSSIAN FEDERATION|RUSYA",
   "UA|UKR|UKRAINE|UKRAYNA",
   "MD|MDA|MOLDOVA",
   "MA|MAR|MOROCCO|FAS",
@@ -75,7 +75,7 @@ const groups = [
   "JP|JPN|JAPAN|JAPONYA",
   "KR|KOR|SOUTH KOREA|GÜNEY KORE",
   "TH|THA|THAILAND|TAYLAND",
-  "VN|VNM|VIETNAM|VİETNAM",
+  "VN|VNM|VIETNAM|VİETNAM|VIET NAM",
   "MY|MYS|MALAYSIA|MALEZYA",
   "ID|IDN|INDONESIA|ENDONEZYA",
   "PK|PAK|PAKISTAN|PAKİSTAN",
@@ -106,17 +106,25 @@ const aliases = new Map(
     return [code, ...names].map((n) => [normalizeName(n), code] as const);
   }),
 );
+const englishRegions = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
+const turkishRegions = new Intl.DisplayNames(["tr"], { type: "region", fallback: "none" });
+const nonCountryCodes = new Set(["AC", "CP", "DG", "EA", "EU", "EZ", "IC", "QO", "TA", "UN", "ZZ"]);
+for (const first of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+  for (const second of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+    const code = first + second;
+    if (nonCountryCodes.has(code)) continue;
+    const english = englishRegions.of(code);
+    if (!english) continue;
+    for (const label of [code, english, turkishRegions.of(code)]) {
+      if (!label) continue;
+      const key = normalizeName(label);
+      if (!aliases.has(key)) aliases.set(key, code);
+    }
+  }
+}
+
 export function countryCode(value: unknown): string | null {
-  if (typeof value !== "string" || !value.trim()) return null;
-  const v = normalizeName(value);
-  return (
-    aliases.get(v) ??
-    (/^[A-Z]{2}$/.test(v) &&
-    !["ZZ", "EU", "UN", "XA", "XB"].includes(v) &&
-    new Intl.DisplayNames(["en"], { type: "region" }).of(v) !== v
-      ? v
-      : null)
-  );
+  return typeof value === "string" ? aliases.get(normalizeName(value)) ?? null : null;
 }
 export function countryFromNote(note: string | null) {
   return /Lead Desk kaynak listesi:\s*(.*?)\s*·/.exec(note ?? "")?.[1] ?? null;

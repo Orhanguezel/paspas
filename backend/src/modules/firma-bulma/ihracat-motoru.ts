@@ -58,7 +58,7 @@ function db(): Pool {
   return havuz;
 }
 
-function firmaVeriDb(): Pool | null {
+export function firmaVeriDb(): Pool | null {
   const host = process.env.COMPANY_DATA_DB_HOST?.trim() || '';
   const user = process.env.COMPANY_DATA_DB_USER?.trim() || '';
   const password = process.env.COMPANY_DATA_DB_PASSWORD || '';
@@ -89,14 +89,21 @@ export class MotorYapilandirilmamis extends Error {
 export async function motorDurumu() {
   const cfg = ayarlar();
   const kaynak = ['localhost', '127.0.0.1', '::1'].includes(cfg.host) ? 'yerel_gumruk_havuzu' : 'uzak_gumruk_havuzu';
-  if (!cfg.host || !cfg.user || !cfg.password) return { yapilandirildi: false, kaynak, iletisimHavuzuHazir: false };
+  if (!cfg.host || !cfg.user || !cfg.password) return { yapilandirildi: false, kaynak, iletisimHavuzuHazir: false, ortakHavuzYazilabilir: false };
   await db().query('SELECT 1');
   const iletisimDb = firmaVeriDb();
   let iletisimHavuzuHazir = false;
+  let ortakHavuzYazilabilir = false;
   if (iletisimDb) {
-    try { await iletisimDb.query('SELECT 1'); iletisimHavuzuHazir = true; } catch { /* Gümrük araması bağımsız çalışmaya devam eder. */ }
+    try {
+      await iletisimDb.query('SELECT company_name FROM company_enrichment LIMIT 0');
+      iletisimHavuzuHazir = true;
+      const [routines] = await iletisimDb.query<RowDataPacket[]>(`SELECT ROUTINE_NAME FROM information_schema.ROUTINES
+        WHERE ROUTINE_SCHEMA=DATABASE() AND ROUTINE_NAME='paspas_save_shared_contact_v1'`);
+      ortakHavuzYazilabilir = Boolean(routines.length);
+    } catch { /* Gümrük araması bağımsız çalışmaya devam eder. */ }
   }
-  return { yapilandirildi: true, kaynak, iletisimHavuzuHazir };
+  return { yapilandirildi: true, kaynak, iletisimHavuzuHazir, ortakHavuzYazilabilir };
 }
 
 /** Sunplex ürün kodları sadece kaynak kanıtı olarak okunur; Paspas ürünlerine yazılmaz. */
@@ -371,7 +378,8 @@ export async function firmaDetayi(query: Record<string, unknown>) {
 }
 
 type FirmaBilgisiGirdisi = { name: string; country?: string | null };
-type BilinenIletisim = {
+export type BilinenIletisim = {
+  sharedRevision: number;
   companyName: string; country: string | null; domain: string | null; website: string | null;
   emails: string[]; phones: string[]; people: Array<{ fullName: string | null; title: string | null; email: string | null }>;
   matchedCountries: string[];
@@ -381,7 +389,7 @@ type BilinenIletisim = {
   status: 'ready' | 'pending' | 'failed';
 };
 
-function jsonListe(value: unknown): unknown[] {
+export function jsonListe(value: unknown): unknown[] {
   if (Array.isArray(value)) return value;
   if (typeof value !== 'string' || !value) return [];
   try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch { return []; }
@@ -394,12 +402,28 @@ function alan(value: unknown) {
   const clean = String(value ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
   return clean || null;
 }
+export function ortakFirmaAdi(name: string) {
+  return name.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
+}
+
 function ayniKimlik(input: FirmaBilgisiGirdisi, row: Record<string, unknown>) {
-  if (String(row.company_name ?? row.name ?? '').trim().toLocaleLowerCase('tr') !== input.name.trim().toLocaleLowerCase('tr')) return false;
+  if (ortakFirmaAdi(String(row.company_name ?? row.name ?? '')) !== ortakFirmaAdi(input.name)) return false;
   const wanted = String(input.country ?? '').trim().toLocaleUpperCase('tr');
   const actual = String(row.country ?? '').trim().toLocaleUpperCase('tr');
   return !wanted || Boolean(actual && countryCode(wanted) && countryCode(wanted) === countryCode(actual));
 }
+export async function gumrukFirmaEslesmesi(name: string, country: string, role: 'alici' | 'tedarikci') {
+  const buyer = role === 'alici';
+  const nameColumn = buyer ? 'buyer_name' : 'exporter_name';
+  const countryColumn = buyer ? ALICI_ULKE : TEDARIKCI_ULKE;
+  const relation = buyer ? CUSTOMS_BUYER_RELATION : CUSTOMS_MIRROR_RELATION;
+  const [rows] = await db().query<RowDataPacket[]>(
+    `SELECT DISTINCT ${nameColumn} company_name, ${countryColumn} country FROM ${relation} WHERE ${nameColumn}=? AND ${countryColumn}=?`,
+    [name, country],
+  );
+  return rows.find(row => ayniKimlik({ name, country }, row));
+}
+
 async function guvenliSorgu(sql: string, params: unknown[]) {
   const veriDb = firmaVeriDb();
   if (!veriDb) return [];
@@ -412,7 +436,7 @@ async function guvenliSorgu(sql: string, params: unknown[]) {
 }
 
 /**
- * Radar'ın ortak iletişim havuzunu salt okunur kullanır. Birleştirme yalnız tam
+ * Radar'ın ortak iletişim havuzunu kullanır. Birleştirme yalnız tam
  * unvan + uyumlu ülke ile yapılır; benzer adlı iki firma asla sessizce birleşmez.
  * Bastırılmış/teslim edilemez e-postalar sonuçlara alınmaz.
  */
@@ -421,9 +445,12 @@ export async function firmaBilgileriToplu(companies: FirmaBilgisiGirdisi[]) {
   const names = [...new Set(inputs.map((item) => item.name))];
   if (!names.length) return new Map<number, BilinenIletisim>();
   const marks = names.map(() => '?').join(',');
-  const [enrichment, directory] = await Promise.all([
+  const [enrichment, directory, shared] = await Promise.all([
     guvenliSorgu(`SELECT company_name,country,domain,website,emails,phones,contact_people,social_links,logo_url,address,status,error_message,source_urls,enriched_at FROM company_enrichment WHERE company_name IN (${marks})`, names),
     guvenliSorgu(`SELECT name company_name,country,domain,website,emails,phones,NULL contact_people,NULL social_links,NULL logo_url,NULL address,'ready' status,NULL error_message,NULL source_urls,NULL enriched_at FROM discovery_companies WHERE name IN (${marks})`, names),
+    guvenliSorgu(`SELECT e.company_name,e.country,e.domain,e.website,e.address,e.enriched_at,s.revision
+      FROM company_enrichment e JOIN shared_company_contacts s ON s.fingerprint=e.fingerprint
+      WHERE e.company_name IN (${marks})`, names),
   ]);
   const domains = [...new Set([...enrichment, ...directory].map((row) => alan(row.domain)).filter((item): item is string => Boolean(item)))];
   const poolRows = await guvenliSorgu(
@@ -441,7 +468,9 @@ export async function firmaBilgileriToplu(companies: FirmaBilgisiGirdisi[]) {
   inputs.forEach((input, index) => {
     const rows = [...enrichment, ...directory].filter((row) => ayniKimlik(input, row));
     const rowDomains = new Set(rows.map((row) => alan(row.domain)).filter(Boolean));
-    const mails = poolRows.filter((row) => ayniKimlik(input, row) || (alan(row.domain) && rowDomains.has(alan(row.domain))));
+    const mails = poolRows.filter((row) => ayniKimlik(input, row) ||
+      ((!row.country || !input.country || countryCode(row.country) === countryCode(input.country)) &&
+        alan(row.domain) && rowDomains.has(alan(row.domain))));
     let emails = [...new Set([...rows.flatMap((row) => jsonListe(row.emails).map(eposta)), ...mails.map((row) => eposta(row.email))].filter((item): item is string => Boolean(item)))];
     const suppressed = awaitSuppressed;
     emails = emails.filter(email=>!suppressed.has(email.toLowerCase()));
@@ -458,19 +487,24 @@ export async function firmaBilgileriToplu(companies: FirmaBilgisiGirdisi[]) {
     }).filter((entry) => /^https?:\/\//i.test(entry.url));
     const sourceUrls = [...new Set(rows.flatMap((row) => jsonListe(row.source_urls).map(String)).map((item) => item.trim()).filter((item) => /^https?:\/\//i.test(item)))];
     for (const mail of mails) if (mail.contact_name) people.push({ fullName: String(mail.contact_name), title: null, email: eposta(mail.email) });
+    const edited = input.country ? shared.find((row) => ayniKimlik(input, row)) : undefined;
     const primary = rows.find((row) => row.website || row.domain || row.address || row.logo_url) ?? rows[0];
+    const website = websiteUrl(edited?.website ?? primary?.website ?? primary?.domain);
+    const address = edited?.address ?? rows.find((row) => row.address)?.address;
+    const domain = alan(edited?.domain ?? primary?.domain);
+    const enrichedAt = edited?.enriched_at ?? primary?.enriched_at;
     if (!primary && !emails.length && !phones.length) return;
     result.set(index, {
       matchedCountries:[...new Set(rows.map(r=>countryCode(r.country)).filter((c):c is string=>!!c))],
-      companyName: input.name, country: input.country, domain: alan(primary?.domain),
-      website: websiteUrl(primary?.website??primary?.domain),
-      emails, phones, people, address: primary?.address ? String(primary.address) : null,
-      logoUrl: primary?.logo_url ? String(primary.logo_url) : null,
+      companyName: input.name, country: input.country, domain,
+      sharedRevision: Number(edited?.revision ?? 0),
+      website, emails, phones, people, address: address ? String(address) : null,
+      logoUrl: rows.find((row) => row.logo_url)?.logo_url ?? null,
       socialLinks: [...new Map(socialLinks.map((item) => [item.url, item])).values()], sourceUrls,
-      sources: [...new Set([rows.some((row) => enrichment.includes(row)) ? 'tarama' : null, rows.some((row) => directory.includes(row)) ? 'dizin' : null, mails.length ? 'eposta_havuzu' : null].filter((item): item is string => Boolean(item)))],
-      enrichedAt: primary?.enriched_at ? new Date(String(primary.enriched_at)).toISOString() : null,
-      errorMessage: primary?.error_message ? String(primary.error_message) : null,
-      status: emails.length || phones.length || primary?.website ? 'ready' : primary?.status === 'failed' ? 'failed' : 'pending',
+      sources: [...new Set([edited ? 'ortak_havuz' : null, rows.some((row) => enrichment.includes(row)) ? 'tarama' : null, rows.some((row) => directory.includes(row)) ? 'dizin' : null, mails.length ? 'eposta_havuzu' : null].filter((item): item is string => Boolean(item)))],
+      enrichedAt: enrichedAt ? new Date(enrichedAt).toISOString() : null,
+      errorMessage: !edited && primary?.error_message ? String(primary.error_message) : null,
+      status: emails.length || phones.length || website || address ? 'ready' : primary?.status === 'failed' ? 'failed' : 'pending',
     });
   });
   return result;
