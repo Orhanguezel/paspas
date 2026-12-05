@@ -23,6 +23,10 @@ export type LegalPageSlug =
 
 type LegalPage = { title: string; html: string };
 
+export function isPromatsLegalPageSlug(slug: string): boolean {
+  return Object.hasOwn(LEGAL_PAGE_TITLES.tr, slug) || Object.hasOwn(LEGAL_PAGE_TITLES.en, slug);
+}
+
 export function legalPageTitle(locale: string, slug: LegalPageSlug): string | undefined {
   if (locale !== 'tr' && locale !== 'en') return undefined;
   const titles: Partial<Record<LegalPageSlug, string>> = LEGAL_PAGE_TITLES[locale];
