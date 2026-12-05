@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { PromatsArticleDetailPage, type ResourcesPageContent } from '@/components/promats/PromatsEditorialPages';
 import { assetPath, getArticle, getArticles, getPageContent, stripHtml } from '@/lib/promats/api';
 import { getPublicSiteOrigin } from '@/lib/site-config';
-import { localeHref } from '@/lib/promats/links';
+import { absolutePromatsHref } from '@/lib/promats/links';
 import { getSiteConfig } from '@/lib/promats/site-config.server';
 import { organizationLogoUrl, PROMATS_ORGANIZATION_ID } from '@/seo/promatsStructuredData';
 
@@ -27,14 +27,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const article = await getArticle(locale, slug);
   if (!article) return {};
   const description = article.metaDescription || article.excerpt || stripHtml(article.content).slice(0, 155);
+  const canonical = absolutePromatsHref(locale, `/kaynaklar/${article.slug}`);
   return {
     title: article.metaTitle || article.title,
     description,
-    alternates: { canonical: localeHref(locale, `/kaynaklar/${article.slug}`) },
+    alternates: { canonical },
     openGraph: {
       title: article.title,
       description,
       type: 'article',
+      url: canonical,
       images: article.image ? [assetPath(article.image)] : undefined,
     },
   };
@@ -61,11 +63,11 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: article.title,
-    image: article.image ? [`${origin}${assetPath(article.image)}`] : undefined,
+    image: article.image ? [new URL(assetPath(article.image), origin).href] : undefined,
     datePublished: article.publishedAt,
     author: organization,
     publisher: { '@id': PROMATS_ORGANIZATION_ID },
-    mainEntityOfPage: `${origin}${localeHref(locale, `/kaynaklar/${article.slug}`)}`,
+    mainEntityOfPage: absolutePromatsHref(locale, `/kaynaklar/${article.slug}`),
   };
 
   return (
