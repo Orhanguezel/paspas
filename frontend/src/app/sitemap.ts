@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { getPublicSiteOrigin } from '@/lib/site-config';
 import { getArticles, getProducts } from '@/lib/promats/api';
+import { getPromatsLegalPages } from '@/lib/promats/legal-pages';
 import { localizedPromatsPath } from '@/lib/promats/links';
 
 const BASE_URL = getPublicSiteOrigin();
@@ -18,11 +19,6 @@ const STATIC_PAGES = [
   '/faqs',
   '/editorial-policy',
 ] as const;
-
-const LOCALE_ONLY_PAGES = {
-  tr: ['/hakkimizda', '/gizlilik', '/kvkk', '/kullanim-sartlari', '/cerez-politikasi'],
-  en: ['/about-us', '/privacy-policy', '/privacy-notice', '/terms', '/cookie-policy', '/legal-notice'],
-} as const;
 
 // Yalnizca EN'de var olan sayfalar (TR yolu 404 doner) — hreflang alternatifi verilmez.
 const EN_ONLY_PAGES = ['/oem-manufacturing'] as const;
@@ -85,13 +81,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   };
 
-  const localeOnlyEntries = LOCALES.flatMap((locale) =>
-    LOCALE_ONLY_PAGES[locale].map((page) => ({
-      url: `${BASE_URL}/${locale}${page}`,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    })),
+  const localeOnlyEntries = await Promise.all(
+    LOCALES.map(async (locale) => {
+      const legalPages = await getPromatsLegalPages(locale).catch(() => null);
+      const slugs = [locale === 'tr' ? 'hakkimizda' : 'about-us', ...(legalPages?.keys() ?? [])];
+      return slugs.map((slug) => ({
+        url: `${BASE_URL}/${locale}/${slug}`,
+        changeFrequency: 'monthly' as const,
+        priority: 0.6,
+      }));
+    }),
   );
 
-  return [...staticEntries, ...localeOnlyEntries, ...enOnlyEntries, partnerEntry, ...dynamicEntries.flat()];
+  return [...staticEntries, ...localeOnlyEntries.flat(), ...enOnlyEntries, partnerEntry, ...dynamicEntries.flat()];
 }
