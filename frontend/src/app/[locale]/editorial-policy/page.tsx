@@ -3,6 +3,7 @@ import Link from 'next/link';
 import JsonLd from '@/seo/JsonLd';
 import { articleSchema, breadcrumbSchema, graph } from '@/seo/jsonld';
 import { getEditorialPolicyCopy } from '@/lib/page-copy';
+import { localizedPromatsPath } from '@/lib/promats/links';
 import {
   getEditorialTeamName,
   getPublicAppName,
@@ -38,6 +39,7 @@ export default async function EditorialPolicyPage({ params }: Props) {
   const siteUrl = getPublicSiteOrigin();
   const copy = await getEditorialPolicyCopy(locale, app);
   const pageUrl = `${siteUrl}/${locale}${policyPath}`;
+  const aboutPath = `/${locale}${localizedPromatsPath(locale, '/hakkimizda')}`;
   const editorialName = getEditorialTeamName();
 
   return (
@@ -47,7 +49,7 @@ export default async function EditorialPolicyPage({ params }: Props) {
         data={graph([
           breadcrumbSchema([
             { name: app, item: `${siteUrl}/${locale}` },
-            { name: locale === 'tr' ? 'Hakkımızda' : 'About', item: `${siteUrl}/${locale}/about` },
+            { name: locale === 'tr' ? 'Hakkımızda' : 'About', item: `${siteUrl}${aboutPath}` },
             { name: copy.title, item: pageUrl },
           ]),
           articleSchema({
@@ -55,7 +57,7 @@ export default async function EditorialPolicyPage({ params }: Props) {
             description: copy.description,
             datePublished: '2026-04-30T00:00:00.000Z',
             dateModified: '2026-04-30T00:00:00.000Z',
-            author: { name: editorialName, url: `${siteUrl}/${locale}/about` },
+            author: { name: editorialName, url: `${siteUrl}${aboutPath}` },
             publisherId: `${siteUrl}/#org`,
             url: pageUrl,
             speakableSelectors: ['h1', '[data-speakable]'],
@@ -65,7 +67,7 @@ export default async function EditorialPolicyPage({ params }: Props) {
       />
 
       <div className="mx-auto max-w-4xl">
-        <Link href={`/${locale}/about`} className="text-xs font-bold uppercase tracking-[var(--web-appearance-tracking-c1ecbe74d)] text-[var(--gm-gold)]">
+        <Link href={aboutPath} className="text-xs font-bold uppercase tracking-[var(--web-appearance-tracking-c1ecbe74d)] text-[var(--gm-gold)]">
           {copy.back}
         </Link>
         <section data-speakable className="mt-8 rounded-2xl border border-[var(--gm-border-soft)] bg-[var(--gm-surface)]/60 p-6 md:p-10">
