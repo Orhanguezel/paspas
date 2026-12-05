@@ -11,14 +11,24 @@ import {
 } from '@/lib/site-config';
 
 type Props = { params: Promise<{ locale: string }> };
+const policyPath = '/editorial-policy';
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const app = getPublicAppName();
+  const siteUrl = getPublicSiteOrigin();
   const copy = await getEditorialPolicyCopy(locale, app);
   return {
-    title: titleWithAppName(copy.title),
+    title: { absolute: titleWithAppName(copy.title) },
     description: copy.description,
+    alternates: {
+      canonical: `${siteUrl}/${locale}${policyPath}`,
+      languages: {
+        tr: `${siteUrl}/tr${policyPath}`,
+        en: `${siteUrl}/en${policyPath}`,
+        'x-default': `${siteUrl}/tr${policyPath}`,
+      },
+    },
   };
 }
 
@@ -27,7 +37,7 @@ export default async function EditorialPolicyPage({ params }: Props) {
   const app = getPublicAppName();
   const siteUrl = getPublicSiteOrigin();
   const copy = await getEditorialPolicyCopy(locale, app);
-  const pageUrl = `${siteUrl}/${locale}/editorial-policy`;
+  const pageUrl = `${siteUrl}/${locale}${policyPath}`;
   const editorialName = getEditorialTeamName();
 
   return (
