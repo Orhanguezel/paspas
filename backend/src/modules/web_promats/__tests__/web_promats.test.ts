@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { webPromatsTestUtils } from '../router';
+import { Database, type SQLQueryBindings } from 'bun:sqlite';
+import Fastify, { type FastifyInstance } from 'fastify';
+import { registerWebPromatsPublic, webPromatsTestUtils } from '../router';
 
 const {
   languageId,
@@ -144,4 +146,44 @@ describe('web_promats admin write guards', () => {
       excerpt: null,
     });
   });
+});
+
+test('public special pages only expose published content in the requested language', async () => {
+  const db = new Database(':memory:');
+  db.exec(`
+    CREATE TABLE web_promats_special_pages (
+      id INTEGER, language_id INTEGER, position INTEGER, sort_order INTEGER,
+      title TEXT, detail TEXT, slug TEXT, status INTEGER
+    );
+    CREATE TABLE web_promats_special_page_gallery (id INTEGER, special_page_id INTEGER, sort_order INTEGER);
+    INSERT INTO web_promats_special_pages VALUES
+      (1, 2, 4, 0, 'Draft notice', 'Draft English text', 'privacy-notice', 1),
+      (2, 2, 4, 1, 'Published notice', 'Published English text', 'privacy-notice', 0),
+      (3, 1, 4, 0, 'Yayımlanmış metin', 'Türkçe metin', 'kvkk', 0),
+      (4, 2, 4, 0, 'Draft policy', 'Draft policy text', 'cookie-policy', 1);
+  `);
+
+  const app = Fastify();
+  app.decorate('mysql', {
+    query: async (sql: string, params: SQLQueryBindings[]) => [db.query(sql).all(...params)],
+  } as unknown as FastifyInstance['mysql']);
+  try {
+    await registerWebPromatsPublic(app);
+    const list = await app.inject('/web/promats/content?lang=en');
+    expect(list.statusCode).toBe(200);
+    expect(list.json().data.map((document: { id: number }) => document.id)).toEqual([2]);
+
+    const banners = await app.inject('/web/promats/banners?lang=en&konum=4');
+    expect(banners.statusCode).toBe(200);
+    expect(banners.json().data.map((document: { id: number }) => document.id)).toEqual([2]);
+
+    const published = await app.inject('/web/promats/pages/privacy-notice?lang=en');
+    expect(published.statusCode).toBe(200);
+    expect(published.json().data.detail).toBe('Published English text');
+    expect((await app.inject('/web/promats/pages/cookie-policy?lang=en')).statusCode).toBe(404);
+    expect((await app.inject('/web/promats/pages/kvkk?lang=en')).statusCode).toBe(404);
+  } finally {
+    await app.close();
+    db.close();
+  }
 });

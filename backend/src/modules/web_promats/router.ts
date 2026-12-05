@@ -310,7 +310,7 @@ export async function registerWebPromatsPublic(app: FastifyInstance): Promise<vo
     const parsed = localeQuery.parse(req.query);
     const position = parsed.konum ?? parsed.position;
     const items = await rows(app,
-      `SELECT * FROM web_promats_special_pages WHERE language_id=?${position === undefined ? '' : ' AND position=?'}
+      `SELECT * FROM web_promats_special_pages WHERE language_id=? AND status=0${position === undefined ? '' : ' AND position=?'}
        ORDER BY sort_order,id`, position === undefined ? [languageId(req.query)] : [languageId(req.query), position]);
     return { ok: true, data: items.map((item) => page(item)) };
   };
@@ -319,7 +319,7 @@ export async function registerWebPromatsPublic(app: FastifyInstance): Promise<vo
 
   app.get('/web/promats/pages/:slug', async (req, reply) => {
     const [item] = await rows(app,
-      'SELECT * FROM web_promats_special_pages WHERE language_id=? AND slug=? LIMIT 1',
+      'SELECT * FROM web_promats_special_pages WHERE language_id=? AND slug=? AND status=0 LIMIT 1',
       [languageId(req.query), (req.params as Row).slug]);
     if (!item) return reply.code(404).send({ error: { message: 'İçerik bulunamadı.' } });
     const gallery = await rows(app,
