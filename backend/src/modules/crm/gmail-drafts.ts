@@ -326,6 +326,7 @@ export function registerCrmGmailDrafts(app: FastifyInstance) {
   });
 
   app.post(base + '/oneri', limited, async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
     const scope = await context(req, reply);
     if (!scope) return;
     const [products, contacts, mailHistory] = await Promise.all([
@@ -336,9 +337,22 @@ export function registerCrmGmailDrafts(app: FastifyInstance) {
         LEFT JOIN crm_deals d ON a.ref_type='firsat' AND d.id=a.ref_id
         WHERE ((a.ref_type='musteri' AND a.ref_id=?) OR d.musteri_id=?) AND a.type IN ('call','meeting','email','whatsapp')
         ORDER BY c.occurred_at DESC LIMIT 3`, [scope.customerId,scope.customerId]),
-      pool.execute<RowDataPacket[]>(`SELECT direction,subject,LEFT(body,600) body FROM crm_communications
-        WHERE customer_id=? AND channel='email' AND (status='sent' OR direction='incoming')
-        ORDER BY occurred_at DESC LIMIT 4`, [scope.customerId]),
+      // A synchronized message is eligible only when its saved conversation belongs to the current mailbox.
+      pool.execute<RowDataPacket[]>(`SELECT c.direction,c.subject,LEFT(c.body,600) body FROM crm_communications c
+        LEFT JOIN crm_gmail_connections mailbox ON mailbox.user_id=?
+        WHERE c.customer_id=? AND c.channel='email' AND (c.status='sent' OR c.direction='incoming')
+        AND (NULLIF(c.provider_message_id,'') IS NULL OR (
+          c.created_by=? AND EXISTS (
+            SELECT 1 FROM crm_gmail_drafts d
+            LEFT JOIN crm_gmail_replies r ON r.draft_id=d.id AND r.user_id=d.user_id
+              AND r.gmail_id=c.provider_message_id AND r.kind='reply'
+            WHERE d.customer_id=c.customer_id AND d.user_id=c.created_by AND d.state='sent'
+              AND CAST(d.sender AS BINARY)=CAST(mailbox.email AS BINARY)
+              AND ((c.direction='outgoing' AND d.id=c.id AND d.gmail_id=c.provider_message_id)
+                OR (c.direction='incoming' AND r.gmail_id IS NOT NULL))
+          )
+        ))
+        ORDER BY c.occurred_at DESC,c.id DESC LIMIT 4`, [scope.userId, scope.customerId, scope.userId]),
     ]);
     const resultSchema = z.object({
       subject: z.string().trim().min(1).max(240).refine(text => !/[\r\n]/.test(text)),
