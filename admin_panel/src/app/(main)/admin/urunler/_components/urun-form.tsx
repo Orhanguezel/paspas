@@ -1387,10 +1387,17 @@ function MalzemeCombobox({ malzemeOptions, value, onChange, placeholder, label }
           <Button
             type="button"
             variant="outline"
-            aria-label={selected ? `${label}: ${selected.kod} — ${selected.ad}` : label}
+            aria-label={selected ? `${label}: ${selected.ad} — ${selected.kod}` : label}
             className="h-auto min-h-9 w-full justify-start whitespace-normal text-left font-normal [overflow-wrap:anywhere]"
           >
-            <span className="min-w-0">{selected ? `${selected.kod} — ${selected.ad}` : placeholder}</span>
+            <span className="min-w-0">
+              {selected ? (
+                <>
+                  <span className="block font-medium">{selected.ad}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">{selected.kod}</span>
+                </>
+              ) : placeholder}
+            </span>
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
