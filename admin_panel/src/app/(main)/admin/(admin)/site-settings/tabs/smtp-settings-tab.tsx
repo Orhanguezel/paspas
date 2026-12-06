@@ -38,6 +38,7 @@ const SMTP_KEYS = [
 ] as const;
 
 type SmtpKey = (typeof SMTP_KEYS)[number];
+const SMTP_READ_KEYS = SMTP_KEYS.filter((key) => key !== 'smtp_password');
 
 type SmtpForm = {
   smtp_host: string;
@@ -96,7 +97,7 @@ export const SmtpSettingsTab: React.FC<SmtpSettingsTabProps> = ({ locale }) => {
     isFetching,
     refetch,
   } = useListSiteSettingsAdminQuery({
-    keys: SMTP_KEYS as unknown as string[],
+    keys: SMTP_READ_KEYS,
     // GLOBAL => locale göndermiyoruz
   });
 
@@ -113,7 +114,6 @@ export const SmtpSettingsTab: React.FC<SmtpSettingsTabProps> = ({ locale }) => {
     next.smtp_host = valueToString(map.get('smtp_host')?.value);
     next.smtp_port = valueToString(map.get('smtp_port')?.value);
     next.smtp_username = valueToString(map.get('smtp_username')?.value);
-    next.smtp_password = valueToString(map.get('smtp_password')?.value);
     next.smtp_from_email = valueToString(map.get('smtp_from_email')?.value);
     next.smtp_from_name = valueToString(map.get('smtp_from_name')?.value);
     next.smtp_ssl = toBool(map.get('smtp_ssl')?.value);
@@ -138,17 +138,18 @@ export const SmtpSettingsTab: React.FC<SmtpSettingsTabProps> = ({ locale }) => {
         { key: 'smtp_host', value: form.smtp_host.trim() },
         { key: 'smtp_port', value: form.smtp_port.trim() || '' },
         { key: 'smtp_username', value: form.smtp_username.trim() },
-        { key: 'smtp_password', value: form.smtp_password },
         { key: 'smtp_from_email', value: form.smtp_from_email.trim() },
         { key: 'smtp_from_name', value: form.smtp_from_name.trim() },
         { key: 'smtp_ssl', value: form.smtp_ssl },
       ];
+      if (form.smtp_password.trim()) updates.push({ key: 'smtp_password', value: form.smtp_password });
 
       for (const u of updates) {
         await updateSetting({ key: u.key, locale: '*', value: u.value }).unwrap();
       }
 
       toast.success(t('admin.siteSettings.smtp.saved'));
+      setForm((previous) => ({ ...previous, smtp_password: '' }));
       await refetch();
     } catch (err: any) {
       const msg = err?.data?.error?.message || err?.message || t('admin.siteSettings.smtp.saved');

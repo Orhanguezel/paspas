@@ -3,7 +3,7 @@
 // ===================================================================
 
 import type { FastifyInstance } from "fastify";
-import { requireAuth } from "@/common/middleware/auth";
+import { makeAdminPermissionGuard } from "@/common/middleware/permissions";
 import {
   sendTestMail,
   sendMailHandler,
@@ -13,11 +13,12 @@ import {
 const BASE = "/mail";
 
 export async function registerMail(app: FastifyInstance) {
-  app.post(`${BASE}/test`, { preHandler: [requireAuth] }, sendTestMail);
-  app.post(`${BASE}/send`, { preHandler: [requireAuth] }, sendMailHandler);
+  const guard = makeAdminPermissionGuard("admin.app_settings");
+  app.post(`${BASE}/test`, { preHandler: guard }, sendTestMail);
+  app.post(`${BASE}/send`, { preHandler: guard }, sendMailHandler);
   app.post(
     `${BASE}/order-created`,
-    { preHandler: [requireAuth] },
+    { preHandler: guard },
     sendOrderCreatedMailHandler,
   );
 }

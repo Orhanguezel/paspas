@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 
 import { insertAdminAuditLog } from '@/modules/admin_audit/repository';
+import { redactSettingsAuditBody } from '@/modules/admin_audit/settings-redaction';
 
 const AUDIT_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -118,11 +119,11 @@ export function registerAdminAuditHook(app: FastifyInstance): void {
         request_id: req.id ?? null,
         ip: extractClientIp(req),
         user_agent: typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : null,
-        payload: sanitizeValue({
+        payload: sanitizeValue(redactSettingsAuditBody(routeForAction, {
           params: req.params ?? null,
           query: req.query ?? null,
           body: req.body ?? null,
-        }),
+        })),
       });
     } catch (error) {
       req.log.warn({ error }, 'admin_audit_log_failed');

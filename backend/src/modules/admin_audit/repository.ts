@@ -4,6 +4,7 @@ import type { SQL } from 'drizzle-orm';
 import { db } from '@/db/client';
 
 import { adminAuditLogs } from './schema';
+import { redactSettingsAuditBody } from './settings-redaction';
 import type { NewAdminAuditLog } from './schema';
 import type { ListAuditQuery } from './validation';
 
@@ -168,6 +169,7 @@ export async function repoListAuditLogs(query: ListAuditQuery): Promise<ListResu
     const moduleInfo = detectModule(item.path);
     return {
       ...item,
+      payload: redactSettingsAuditBody(item.path, item.payload),
       module_key: moduleInfo.key,
       module_label: moduleInfo.label,
       impact_level: detectImpactLevel(item.method, item.status_code),

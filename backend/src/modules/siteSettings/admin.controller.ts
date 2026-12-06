@@ -2,18 +2,43 @@ import type { RouteHandler } from 'fastify';
 import { randomUUID } from 'crypto';
 import { db } from '@/db/client';
 import { siteSettings } from './schema';
-import { and, asc, desc, eq, inArray, like, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, getTableColumns, inArray, like, ne, sql } from 'drizzle-orm';
 import {
   siteSettingUpsertSchema,
   siteSettingBulkUpsertSchema,
   type JsonLike,
+  type SiteSettingUpsertInput,
 } from './validation';
+import { isUsableSmtpPassword, SMTP_PASSWORD_KEY, SMTP_PASSWORD_PLACEHOLDER } from './smtp-settings';
+
+const settingsReadColumns = {
+  ...getTableColumns(siteSettings),
+  value: sql<string | null>`CASE WHEN ${siteSettings.key} = ${SMTP_PASSWORD_KEY} THEN NULL ELSE ${siteSettings.value} END`,
+};
 
 function parseDbValue(s: string): unknown {
   try { return JSON.parse(s); } catch { return s; }
 }
 function stringifyValue(v: JsonLike): string {
   return JSON.stringify(v);
+}
+
+async function writeSettings(items: SiteSettingUpsertInput[]) {
+  const now = new Date();
+  const values = items.filter(item => item.key.trim().toLowerCase() !== SMTP_PASSWORD_KEY || isUsableSmtpPassword(item.value))
+    .map(item => ({ id: randomUUID(), key: item.key, value: stringifyValue(item.value), created_at: now, updated_at: now }));
+  if (!values.length) return;
+
+  // Match the database collation for alternate spellings of the existing key.
+  const keepPassword = sql`${siteSettings.key} = ${SMTP_PASSWORD_KEY} AND (
+    JSON_TYPE(VALUES(${siteSettings.value})) <> 'STRING' OR
+    REGEXP_LIKE(JSON_UNQUOTE(VALUES(${siteSettings.value})), ${SMTP_PASSWORD_PLACEHOLDER}, 'i'))`;
+  await db.insert(siteSettings).values(values).onDuplicateKeyUpdate({
+    set: {
+      value: sql`CASE WHEN ${keepPassword} THEN ${siteSettings.value} ELSE VALUES(${siteSettings.value}) END`,
+      updated_at: sql`CASE WHEN ${keepPassword} THEN ${siteSettings.updated_at} ELSE VALUES(${siteSettings.updated_at}) END`,
+    },
+  });
 }
 
 function normalizeAppLocalesValue(v: unknown): Array<{ code: string; label?: string; is_active?: boolean; is_default?: boolean }> {
@@ -41,11 +66,11 @@ function normalizeDefaultLocaleValue(v: unknown): string {
   if (v == null) return '';
   return String(v).trim().toLowerCase();
 }
-function rowToDto(r: typeof siteSettings.$inferSelect) {
+function rowToDto(r: Omit<typeof siteSettings.$inferSelect, 'value'> & { value: string | null }) {
   return {
     id: r.id,
     key: r.key,
-    value: parseDbValue(r.value),
+    value: r.value === null ? null : parseDbValue(r.value),
     created_at: r.created_at ? new Date(r.created_at).toISOString() : undefined,
     updated_at: r.updated_at ? new Date(r.updated_at).toISOString() : undefined,
   };
@@ -63,7 +88,7 @@ export const adminListSiteSettings: RouteHandler = async (req, reply) => {
     offset?: string | number;
   };
 
-  let qb = db.select().from(siteSettings).$dynamic();
+  let qb = db.select(settingsReadColumns).from(siteSettings).$dynamic();
 
   const conds: any[] = []; // group kolonu şeman yoksa kaldır
   if (q.prefix) conds.push(like(siteSettings.key, `${q.prefix}%`));
@@ -100,7 +125,7 @@ export const adminListSiteSettings: RouteHandler = async (req, reply) => {
 /** GET /admin/site_settings/:key (opsiyonel) */
 export const adminGetSiteSettingByKey: RouteHandler = async (req, reply) => {
   const { key } = req.params as { key: string };
-  const rows = await db.select().from(siteSettings).where(eq(siteSettings.key, key)).limit(1);
+  const rows = await db.select(settingsReadColumns).from(siteSettings).where(eq(siteSettings.key, key)).limit(1);
   if (!rows.length) return reply.code(404).send({ error: { message: 'not_found' } });
   return reply.send(rowToDto(rows[0]));
 };
@@ -123,22 +148,12 @@ export const adminGetDefaultLocale: RouteHandler = async (_req, reply) => {
 export const adminCreateSiteSetting: RouteHandler = async (req, reply) => {
   try {
     const input = siteSettingUpsertSchema.parse(req.body || {});
-    const now = new Date();
-
-    await db.insert(siteSettings).values({
-      id: randomUUID(),
-      key: input.key,
-      value: stringifyValue(input.value),
-      created_at: now,
-      updated_at: now,
-    }).onDuplicateKeyUpdate({
-      set: { value: stringifyValue(input.value), updated_at: now },
-    });
-
-    const [row] = await db.select().from(siteSettings).where(eq(siteSettings.key, input.key)).limit(1);
+    await writeSettings([input]);
+    const [row] = await db.select(settingsReadColumns).from(siteSettings).where(eq(siteSettings.key, input.key)).limit(1);
+    if (!row) return reply.code(404).send({ error: { message: 'not_found' } });
     return reply.code(201).send(rowToDto(row));
-  } catch (e) {
-    req.log.error(e);
+  } catch {
+    req.log.error('site_setting_create_failed');
     return reply.code(400).send({ error: { message: 'validation_error' } });
   }
 };
@@ -150,56 +165,31 @@ export const adminUpdateSiteSetting: RouteHandler = async (req, reply) => {
     const body = (req.body || {}) as Partial<{ key: string; value: JsonLike }>;
     const parsed = siteSettingUpsertSchema.parse({ key, value: body.value });
 
-    const now = new Date();
-    await db.insert(siteSettings).values({
-      id: randomUUID(),
-      key: parsed.key,
-      value: stringifyValue(parsed.value),
-      created_at: now,
-      updated_at: now,
-    }).onDuplicateKeyUpdate({
-      set: { value: stringifyValue(parsed.value), updated_at: now },
-    });
-
-    const [row] = await db.select().from(siteSettings).where(eq(siteSettings.key, key)).limit(1);
+    await writeSettings([parsed]);
+    const [row] = await db.select(settingsReadColumns).from(siteSettings).where(eq(siteSettings.key, key)).limit(1);
+    if (!row) return reply.code(404).send({ error: { message: 'not_found' } });
     return reply.send(rowToDto(row));
-  } catch (e) {
-    req.log.error(e);
+  } catch {
+    req.log.error('site_setting_update_failed');
     return reply.code(400).send({ error: { message: 'validation_error' } });
   }
 };
 
 /** POST /admin/site_settings/bulk-upsert  body: { items: [{ key, value }, ...] } */
-/** POST /admin/site_settings/bulk-upsert  body: { items: [{ key, value }, ...] } */
 export const adminBulkUpsertSiteSettings: RouteHandler = async (req, reply) => {
   try {
     const input = siteSettingBulkUpsertSchema.parse(req.body || {});
-    const now = new Date();
-
-    const values = input.items.map(i => ({
-      id: randomUUID(),
-      key: i.key,
-      value: stringifyValue(i.value),
-      created_at: now,
-      updated_at: now,
-    }));
-
-    await db.insert(siteSettings).values(values).onDuplicateKeyUpdate({
-      set: {
-        value: sql`VALUES(${siteSettings.value})`,
-        updated_at: sql`VALUES(${siteSettings.updated_at})`,
-      },
-    });
+    await writeSettings(input.items);
 
     const keys = input.items.map(i => i.key);
     const rows = await db
-      .select()
+      .select(settingsReadColumns)
       .from(siteSettings)
       .where(inArray(siteSettings.key, keys));
 
     return reply.send(rows.map(rowToDto));
-  } catch (e) {
-    req.log.error(e);
+  } catch {
+    req.log.error('site_settings_bulk_upsert_failed');
     return reply.code(400).send({ error: { message: 'validation_error' } });
   }
 };

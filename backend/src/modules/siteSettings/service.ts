@@ -6,16 +6,7 @@ import { db } from "@/db/client";
 import { siteSettings } from "./schema";
 import { eq, inArray } from "drizzle-orm";
 import { env } from "@/core/env";
-
-const SMTP_KEYS = [
-  "smtp_host",
-  "smtp_port",
-  "smtp_username",
-  "smtp_password",
-  "smtp_from_email",
-  "smtp_from_name",
-  "smtp_ssl",
-] as const;
+import { SMTP_PASSWORD_KEY, SMTP_SETTING_KEYS } from "./smtp-settings";
 
 // ---------------------------------------------------------------------------
 // SMTP SETTINGS
@@ -41,7 +32,7 @@ export async function getSmtpSettings(): Promise<SmtpSettings> {
   const rows = await db
     .select()
     .from(siteSettings)
-    .where(inArray(siteSettings.key, SMTP_KEYS));
+    .where(inArray(siteSettings.key, SMTP_SETTING_KEYS));
 
   const map = new Map<string, string>();
   for (const r of rows) {
@@ -61,7 +52,7 @@ export async function getSmtpSettings(): Promise<SmtpSettings> {
   const portStr = map.get("smtp_port") ?? "";
   const port = portStr ? Number(portStr) : null;
   const username = map.get("smtp_username") ?? null;
-  const password = map.get("smtp_password") ?? null;
+  const password = map.get(SMTP_PASSWORD_KEY) ?? null;
   const fromEmail = map.get("smtp_from_email") ?? null;
   const fromName = map.get("smtp_from_name") ?? null;
   const secure = toBool(map.get("smtp_ssl"));

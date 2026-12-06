@@ -2,13 +2,16 @@
 import type { RouteHandler } from 'fastify';
 import { randomUUID } from 'crypto';
 import { db } from '@/db/client';
-import { eq, like, inArray, asc, desc, and, sql } from 'drizzle-orm';
+import { eq, like, inArray, notInArray, asc, desc, and, sql } from 'drizzle-orm';
 import { siteSettings } from './schema';
+import { SMTP_SETTING_KEYS } from './smtp-settings';
 import {
   siteSettingUpsertSchema,
   siteSettingBulkUpsertSchema,
   type JsonLike,
 } from './validation';
+
+const publicSettingKey = notInArray(siteSettings.key, [...SMTP_SETTING_KEYS]);
 
 function parseDbValue(s: string): unknown {
   try { return JSON.parse(s); } catch { return s; }
@@ -77,7 +80,7 @@ export const listSiteSettings: RouteHandler = async (req, reply) => {
   };
 
   let qb = db.select().from(siteSettings).$dynamic();
-  const conditions: unknown[] = [];
+  const conditions: unknown[] = [publicSettingKey];
 
   if (q.prefix) conditions.push(like(siteSettings.key, `${q.prefix}%`));
   if (q.key)    conditions.push(eq(siteSettings.key, q.key));
@@ -123,7 +126,7 @@ export const getSiteSettingByKey: RouteHandler = async (req, reply) => {
   const { key } = req.params as { key: string };
 
   const rows = await db.select().from(siteSettings)
-    .where(eq(siteSettings.key, key))
+    .where(and(eq(siteSettings.key, key), publicSettingKey))
     .limit(1);
 
   if (!rows.length) return reply.code(404).send({ error: { message: 'not_found' } });

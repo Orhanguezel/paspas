@@ -2,6 +2,7 @@
 // FILE: src/modules/mail/service.ts
 // ===================================================================
 
+import { createHash } from "node:crypto";
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 import {
@@ -14,68 +15,51 @@ import {
   getSmtpSettings,
   type SmtpSettings,
 } from "@/modules/siteSettings/service";
+import { isUsableSmtpPassword } from "@/modules/siteSettings/smtp-settings";
 import { z } from "zod";
 
 // Basit cache (aynı config için transporter'ı tekrar tekrar kurmamak için)
 let cachedTransporter: Transporter | null = null;
 let cachedSignature: string | null = null;
 
-function buildSignature(cfg: SmtpSettings): string {
-  return [
-    cfg.host ?? "",
-    cfg.port ?? "",
-    cfg.username ?? "",
-    cfg.secure ? "1" : "0",
-  ].join("|");
-}
-
 /**
- * SMTP config'ini site_settings tablosundan okuyup transporter üretir
+ * SMTP ayarlarına karşılık gelen transporter'ı üretir.
  */
-async function getTransporter(): Promise<Transporter> {
-  const cfg = await getSmtpSettings();
-
+function getTransporter(cfg: SmtpSettings): Transporter {
   if (!cfg.host) {
     throw new Error("smtp_host_not_configured");
   }
-  if (!cfg.username || !cfg.password || cfg.password.startsWith("__")) {
+  if (!cfg.username || !isUsableSmtpPassword(cfg.password)) {
     throw new Error("smtp_credentials_not_configured");
   }
 
   // Port fallback:
   // - secure=true ise default 465
   // - secure=false ise default 587
-  if (!cfg.port) {
-    cfg.port = cfg.secure ? 465 : 587;
-  }
-
-  const signature = buildSignature(cfg);
+  const port = cfg.port || (cfg.secure ? 465 : 587);
+  const signature = createHash("sha256")
+    .update(JSON.stringify([cfg.host, port, cfg.username, cfg.password, cfg.secure]))
+    .digest("hex");
   if (cachedTransporter && cachedSignature === signature) {
     return cachedTransporter;
   }
 
-  const auth =
-    cfg.username && cfg.password
-      ? { user: cfg.username, pass: cfg.password }
-      : undefined;
-
-  const transporter = nodemailer.createTransport({
-    host: cfg.host,
-    port: cfg.port,
-    secure: cfg.secure,
-    auth,
-  });
+  let transporter: Transporter;
+  try {
+    transporter = nodemailer.createTransport({ host: cfg.host, port, secure: cfg.secure,
+      auth: { user: cfg.username, pass: cfg.password } });
+  } catch {
+    throw new Error("smtp_transport_unavailable");
+  }
 
   cachedTransporter = transporter;
   cachedSignature = signature;
   return transporter;
 }
 
-/**
- * Düşük seviye mail gönderici (genel kullanım)
- * SMTP config'ini site_settings tablosundan okur.
- */
-export async function sendMailRaw(input: SendMailInput) {
+type MailAttachment = { filename: string; content: Buffer; contentType?: string };
+
+async function deliverMail(input: SendMailInput, attachments?: MailAttachment[]) {
   const data = sendMailSchema.parse(input);
 
   const smtpCfg = await getSmtpSettings();
@@ -91,37 +75,22 @@ export async function sendMailRaw(input: SendMailInput) {
       ? `${smtpCfg.fromName} <${fromEmail}>`
       : fromEmail;
 
-  const transporter = await getTransporter();
+  const transporter = getTransporter(smtpCfg);
 
-  const info = await transporter.sendMail({
-    from,
-    to: data.to,
-    subject: data.subject,
-    text: data.text,
-    html: data.html,
-  });
+  try {
+    return await transporter.sendMail({ from, to: data.to, subject: data.subject, text: data.text, html: data.html, attachments });
+  } catch {
+    throw new Error("smtp_delivery_failed");
+  }
+}
 
-  return info;
+export async function sendMailRaw(input: SendMailInput) {
+  return deliverMail(input);
 }
 
 /** sendMailRaw + PDF/dosya eki (teklif gönderimi gibi). */
-export async function sendMailWithAttachments(
-  input: SendMailInput,
-  attachments: Array<{ filename: string; content: Buffer; contentType?: string }>,
-) {
-  const data = sendMailSchema.parse(input);
-  const smtpCfg = await getSmtpSettings();
-  const fromEmail = smtpCfg.fromEmail || smtpCfg.username || 'no-reply@example.com';
-  const from = smtpCfg.fromName && fromEmail ? `${smtpCfg.fromName} <${fromEmail}>` : fromEmail;
-  const transporter = await getTransporter();
-  return transporter.sendMail({
-    from,
-    to: data.to,
-    subject: data.subject,
-    text: data.text,
-    html: data.html,
-    attachments,
-  });
+export async function sendMailWithAttachments(input: SendMailInput, attachments: MailAttachment[]) {
+  return deliverMail(input, attachments);
 }
 
 /**

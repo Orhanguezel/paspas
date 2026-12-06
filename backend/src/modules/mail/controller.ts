@@ -47,11 +47,11 @@ export const sendTestMail: RouteHandler = async (req, reply) => {
     });
 
     return reply.send({ ok: true });
-  } catch (e: any) {
-    req.log.error(e);
+  } catch {
+    req.log.error("mail_test_failed");
     return reply
       .code(500)
-      .send({ error: { message: "mail_test_failed", details: e?.message } });
+      .send({ error: { message: "mail_test_failed" } });
   }
 };
 
@@ -73,10 +73,10 @@ export const sendMailHandler: RouteHandler = async (req, reply) => {
         .code(400)
         .send({ error: { message: "validation_error", details: e.issues } });
     }
-    req.log.error(e);
+    req.log.error("mail_send_failed");
     return reply
       .code(500)
-      .send({ error: { message: "mail_send_failed", details: e?.message } });
+      .send({ error: { message: "mail_send_failed" } });
   }
 };
 
@@ -103,9 +103,9 @@ export const sendOrderCreatedMailHandler: RouteHandler = async (
         .code(400)
         .send({ error: { message: "validation_error", details: e.issues } });
     }
-    req.log.error(e);
+    req.log.error("order_created_mail_failed");
     return reply.code(500).send({
-      error: { message: "order_created_mail_failed", details: e?.message },
+      error: { message: "order_created_mail_failed" },
     });
   }
 };
