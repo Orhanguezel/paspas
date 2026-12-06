@@ -10,6 +10,7 @@ import {
   useListSiteSettingsAdminQuery,
   useUpdateSiteSettingAdminMutation,
   useSendTestMailMutation,
+  useSmtpSettingsSourceQuery,
 } from '@/integrations/hooks';
 
 import type { SettingValue, SiteSetting } from '@/integrations/shared';
@@ -90,16 +91,15 @@ function toMap(settings?: any) {
 export const SmtpSettingsTab: React.FC<SmtpSettingsTabProps> = ({ locale }) => {
   const adminLocale = usePreferencesStore((s) => s.adminLocale);
   const t = useAdminTranslations(adminLocale || undefined);
+  const { data: settingsSource, isLoading: isSourceLoading } = useSmtpSettingsSourceQuery();
+  const useDatabaseSettings = settingsSource?.source === 'database';
 
   const {
     data: settings,
     isLoading,
     isFetching,
     refetch,
-  } = useListSiteSettingsAdminQuery({
-    keys: SMTP_READ_KEYS,
-    // GLOBAL => locale göndermiyoruz
-  });
+  } = useListSiteSettingsAdminQuery({ keys: SMTP_READ_KEYS }, { skip: !useDatabaseSettings });
 
   const [updateSetting, { isLoading: isSaving }] = useUpdateSiteSettingAdminMutation();
   const [sendTestMail, { isLoading: isTesting }] = useSendTestMailMutation();
@@ -172,6 +172,20 @@ export const SmtpSettingsTab: React.FC<SmtpSettingsTabProps> = ({ locale }) => {
       toast.error(msg || t('admin.siteSettings.smtp.testSent'));
     }
   };
+
+  if (!useDatabaseSettings) {
+    let text = t('admin.siteSettings.smtp.sourceUnavailable');
+    if (isSourceLoading) text = t('admin.siteSettings.smtp.sourceLoading');
+    if (settingsSource?.source === 'environment') {
+      text = t(settingsSource.configured ? 'admin.siteSettings.smtp.sourceEnvironment' : 'admin.siteSettings.smtp.sourceIncomplete');
+    }
+    return (
+      <Card>
+        <CardHeader><CardTitle>{t('admin.siteSettings.smtp.title')}</CardTitle></CardHeader>
+        <CardContent><p role="status">{text}</p></CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card>

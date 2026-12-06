@@ -9,6 +9,9 @@ import type { SendTestMailBody, SendTestMailResponse } from '@/integrations/shar
 
 export const mailAdminApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
+    smtpSettingsSource: b.query<{ source: 'database' | 'environment' | 'invalid'; configured?: boolean }, void>({
+      query: () => ({ url: '/mail/settings-source', method: 'GET' }),
+    }),
     sendTestMail: b.mutation<SendTestMailResponse, SendTestMailBody | void>({
       query: (body) => ({
         url: '/mail/test',
@@ -21,4 +24,4 @@ export const mailAdminApi = baseApi.injectEndpoints({
   overrideExisting: true,
 });
 
-export const { useSendTestMailMutation } = mailAdminApi;
+export const { useSendTestMailMutation, useSmtpSettingsSourceQuery } = mailAdminApi;

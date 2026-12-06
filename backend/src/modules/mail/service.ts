@@ -38,7 +38,7 @@ function getTransporter(cfg: SmtpSettings): Transporter {
   // - secure=false ise default 587
   const port = cfg.port || (cfg.secure ? 465 : 587);
   const signature = createHash("sha256")
-    .update(JSON.stringify([cfg.host, port, cfg.username, cfg.password, cfg.secure]))
+    .update(JSON.stringify([cfg.host, port, cfg.username, cfg.password, cfg.secure, cfg.requireTLS]))
     .digest("hex");
   if (cachedTransporter && cachedSignature === signature) {
     return cachedTransporter;
@@ -46,7 +46,7 @@ function getTransporter(cfg: SmtpSettings): Transporter {
 
   let transporter: Transporter;
   try {
-    transporter = nodemailer.createTransport({ host: cfg.host, port, secure: cfg.secure,
+    transporter = nodemailer.createTransport({ host: cfg.host, port, secure: cfg.secure, requireTLS: cfg.requireTLS,
       auth: { user: cfg.username, pass: cfg.password } });
   } catch {
     throw new Error("smtp_transport_unavailable");

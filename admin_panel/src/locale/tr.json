@@ -3290,6 +3290,10 @@
         }
       },
       "smtp": {
+        "sourceLoading": "SMTP bağlantı ayarlarının kaynağı kontrol ediliyor.",
+        "sourceUnavailable": "SMTP bağlantı ayarlarının kaynağı doğrulanamadı.",
+        "sourceEnvironment": "SMTP bağlantı ayarları sunucu ortamında yönetiliyor.",
+        "sourceIncomplete": "Sunucudaki SMTP bağlantı ayarları eksik veya geçersiz. Posta gönderimi durduruldu.",
         "title": "SMTP / E-posta Ayarları",
         "description": "Bu ayarlar genellikle globaldir (locale=`*`). Seçili dil sadece arayüz bilgisidir.",
         "badge": "Global (locale=`*`) • Seçili dil: {locale}",

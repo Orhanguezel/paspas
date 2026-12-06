@@ -7,7 +7,7 @@ import type { RowDataPacket } from 'mysql2';
 import { registerAdminAuditHook } from '@/common/hooks/adminAudit';
 import { env } from '@/core/env';
 import { registerRequestLoggingHooks } from '@/core/logger';
-import { pool } from '@/db/client';
+import { db, pool } from '@/db/client';
 import { registerAdminAudit } from '@/modules/admin_audit/router';
 import * as offerAutomation from '@/modules/crm/automation.repository';
 import * as offerCommunications from '@/modules/crm/communications.repository';
@@ -35,16 +35,17 @@ suite('SMTP settings and mail boundary', () => {
   const orderPayload = { to: recipient, customer_name: 'Fixture User', order_number: 'FIXTURE-1', final_amount: '125.00', status: 'pending' };
   const adminSettings = '/api/admin/site_settings';
   const publicSettings = '/api/site_settings';
-  const attempts: Array<{ password?: string }> = [];
-  const sends: Array<{ to: string; attachments?: Array<{ filename: string }> }> = [];
+  const attempts: Array<{ password?: string; username?: string; host?: string; port?: number; secure?: boolean; requireTLS?: boolean }> = [];
+  const sends: Array<{ to: string; from?: string; attachments?: Array<{ filename: string }> }> = [];
   let simulateFailure = false;
   let origin: string;
   let transportMock: ReturnType<typeof spyOn<typeof nodemailer, 'createTransport'>>;
 
   beforeAll(async () => {
     transportMock = spyOn(nodemailer, 'createTransport').mockImplementation((options: unknown) => {
-      const { auth } = options as { auth?: { pass?: string } };
-      attempts.push({ password: auth?.pass });
+      const { auth, host, port, secure, requireTLS } = options as { auth?: { user?: string; pass?: string };
+        host?: string; port?: number; secure?: boolean; requireTLS?: boolean };
+      attempts.push({ password: auth?.pass, username: auth?.user, host, port, secure, requireTLS });
       return { sendMail: async (message: (typeof sends)[number]) => {
         sends.push(message);
         if (simulateFailure) throw new Error('simulated-provider-internal-detail');
@@ -90,6 +91,28 @@ suite('SMTP settings and mail boundary', () => {
     const [[row]] = await pool.query<(RowDataPacket & { value: string })[]>(
       'SELECT value FROM site_settings WHERE `key` = ?', ['smtp_password']);
     return Boolean(row && JSON.parse(row.value) === expected);
+  }
+
+  const environmentSmtp = {
+    SMTP_HOST: 'server-managed.example.invalid', SMTP_PORT: '587', SMTP_USER: 'environment-account',
+    SMTP_PASS: 'fixture-environment-password', MAIL_FROM: 'environment-sender@example.invalid', SMTP_SECURE: 'false',
+  };
+
+  async function withSmtpEnvironment(source: string | undefined, run: () => Promise<void>) {
+    const values = { ...environmentSmtp, SMTP_CONFIG_SOURCE: source };
+    const saved = Object.keys(values).map(key => [key, process.env[key]] as const);
+    try {
+      for (const [key, value] of Object.entries(values)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+      await run();
+    } finally {
+      for (const [key, value] of saved) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
   }
 
   it('omits SMTP settings from public single, filtered, and unfiltered reads', async () => {
@@ -167,6 +190,68 @@ suite('SMTP settings and mail boundary', () => {
     expect(sends.map(row => row.to)).toEqual([recipient, recipient, recipient, recipient]);
     expect(attempts.at(-1)?.password === replacement).toBe(true);
     expect(update.body.includes(replacement)).toBe(false);
+  });
+
+  it('keeps the existing database account when complete SMTP variables are present without explicit selection', async () => {
+    const headers = loggedIn(adminUser, 'admin');
+    await withSmtpEnvironment(undefined, async () => {
+      expect((await request({ url: '/api/mail/settings-source', headers })).json()).toEqual({ source: 'database' });
+      expect((await request({ method: 'POST', url: '/api/mail/test', headers, payload: { to: recipient } })).statusCode).toBe(200);
+      expect(attempts.at(-1)?.password === credential).toBe(true);
+      expect(attempts.at(-1)?.host).toBe('smtp.example.invalid');
+      expect(sends.at(-1)?.from).toBe('smtp@example.invalid');
+    });
+  });
+
+  it('uses the selected environment account and mandatory TLS without reading site settings', async () => {
+    const headers = loggedIn(adminUser, 'admin');
+    await withSmtpEnvironment('environment', async () => {
+      const select = spyOn(db, 'select');
+      try {
+        expect((await request({ url: '/api/mail/settings-source' })).statusCode).toBe(401);
+        const status = await request({ url: '/api/mail/settings-source', headers });
+        expect(status.headers.get('cache-control')).toBe('private, no-store');
+        expect(status.json()).toEqual({ source: 'environment', configured: true });
+        expect((await request({ method: 'POST', url: '/api/mail/test', headers, payload: { to: recipient } })).statusCode).toBe(200);
+        expect(attempts.at(-1)).toMatchObject({ host: environmentSmtp.SMTP_HOST, port: 587,
+          username: environmentSmtp.SMTP_USER, secure: false, requireTLS: true });
+        expect(attempts.at(-1)?.password === environmentSmtp.SMTP_PASS).toBe(true);
+        expect(sends.at(-1)?.from).toBe(environmentSmtp.MAIL_FROM);
+
+        process.env.SMTP_SECURE = 'true';
+        process.env.SMTP_PORT = '465';
+        process.env.SMTP_PASS = 'fixture-rotated-environment-password';
+        expect((await request({ method: 'POST', url: '/api/mail/send', headers, payload: mailPayload })).statusCode).toBe(201);
+        expect(attempts.at(-1)).toMatchObject({ port: 465, secure: true, requireTLS: false });
+        expect(attempts.at(-1)?.password === process.env.SMTP_PASS).toBe(true);
+        expect(select.mock.calls).toHaveLength(0);
+      } finally {
+        select.mockRestore();
+      }
+      expect(await passwordMatches(credential)).toBe(true);
+      const settings = await request({ url: adminSettings + '/list?prefix=smtp', headers });
+      expect(settings.body.includes(environmentSmtp.SMTP_PASS)).toBe(false);
+      expect(settings.body.includes(process.env.SMTP_PASS ?? '')).toBe(false);
+    });
+  });
+
+  it('fails closed on missing environment values or an invalid source even with a usable database account', async () => {
+    const headers = loggedIn(adminUser, 'admin');
+    const previousAttempts = attempts.length;
+    await withSmtpEnvironment('environment', async () => {
+      for (const [key, value] of Object.entries(environmentSmtp)) {
+        delete process.env[key];
+        expect((await request({ url: '/api/mail/settings-source', headers })).json()).toEqual({ source: 'environment', configured: false });
+        expect((await request({ method: 'POST', url: '/api/mail/test', headers, payload: { to: recipient } })).statusCode).toBe(500);
+        process.env[key] = value;
+      }
+      process.env.SMTP_CONFIG_SOURCE = 'fixture-invalid';
+      expect((await request({ url: '/api/mail/settings-source', headers })).json()).toEqual({ source: 'invalid' });
+      expect((await request({ method: 'POST', url: '/api/mail/send', headers, payload: mailPayload })).statusCode).toBe(500);
+      expect(sends).toHaveLength(0);
+      expect(attempts).toHaveLength(previousAttempts);
+      expect(await passwordMatches(credential)).toBe(true);
+    });
   });
 
   it('lets the authorized offer owner deliver a PDF without granting generic mail access', async () => {

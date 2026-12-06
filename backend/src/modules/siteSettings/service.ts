@@ -6,7 +6,7 @@ import { db } from "@/db/client";
 import { siteSettings } from "./schema";
 import { eq, inArray } from "drizzle-orm";
 import { env } from "@/core/env";
-import { SMTP_PASSWORD_KEY, SMTP_SETTING_KEYS } from "./smtp-settings";
+import { getSmtpConfigSource, readEnvironmentSmtpSettings, SMTP_PASSWORD_KEY, SMTP_SETTING_KEYS } from "./smtp-settings";
 
 // ---------------------------------------------------------------------------
 // SMTP SETTINGS
@@ -20,6 +20,7 @@ export type SmtpSettings = {
   fromEmail: string | null;
   fromName: string | null;
   secure: boolean; // smtp_ssl
+  requireTLS: boolean;
 };
 
 const toBool = (v: string | null | undefined): boolean => {
@@ -29,6 +30,14 @@ const toBool = (v: string | null | undefined): boolean => {
 };
 
 export async function getSmtpSettings(): Promise<SmtpSettings> {
+  const source = getSmtpConfigSource();
+  if (source === "invalid") throw new Error("smtp_config_source_invalid");
+  if (source === "environment") {
+    const config = readEnvironmentSmtpSettings();
+    if (!config) throw new Error("smtp_environment_not_configured");
+    return config;
+  }
+
   const rows = await db
     .select()
     .from(siteSettings)
@@ -57,7 +66,7 @@ export async function getSmtpSettings(): Promise<SmtpSettings> {
   const fromName = map.get("smtp_from_name") ?? null;
   const secure = toBool(map.get("smtp_ssl"));
 
-  return { host, port, username, password, fromEmail, fromName, secure };
+  return { host, port, username, password, fromEmail, fromName, secure, requireTLS: false };
 }
 
 // ---------------------------------------------------------------------------
