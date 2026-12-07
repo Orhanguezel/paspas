@@ -18,6 +18,8 @@ export function MalzemeYeterlilikButton({ urunId, miktar, receteId }: { urunId: 
   );
   const groups = new Map<string, { ad: string; kod: string; birim: string; ihtiyac: number; stok: number; aciklamalar: Set<string> }>();
   for (const kalem of currentData?.kalemler ?? []) {
+    if (kalem.malzemeKategori === "operasyonel_ym") continue;
+
     const group = groups.get(kalem.malzemeId) ?? {
       ad: kalem.malzemeAd, kod: kalem.malzemeKod, birim: kalem.birim,
       ihtiyac: 0, stok: kalem.mevcutStok, aciklamalar: new Set<string>(),
@@ -44,7 +46,7 @@ export function MalzemeYeterlilikButton({ urunId, miktar, receteId }: { urunId: 
           </DialogHeader>
           {isLoading ? <p role="status" className="text-sm">Malzeme bilgisi yükleniyor…</p>
             : isError ? <p role="alert" className="text-sm text-destructive">Malzeme bilgisi alınamadı.</p>
-            : !rows.length ? <p className="text-sm text-muted-foreground">Bu emir için stok takibine tabi reçete kalemi bulunamadı.</p>
+            : !rows.length ? <p className="text-sm text-muted-foreground">Bu pencerede gösterilecek malzeme bulunamadı.</p>
             : <div className="rounded-lg border bg-card">
               <Table className="min-w-[34rem] text-xs [&_td]:px-2 [&_td]:py-1.5 [&_th]:h-8 [&_th]:px-2 [&_th]:whitespace-normal">
                 <TableHeader className="bg-muted"><TableRow>
