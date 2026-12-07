@@ -29,6 +29,11 @@ export const IMPORT_COLUMNS = {
   note: "Not",
   code: "Mevcut firma kodu",
 };
+const combinedContactHeaders = ["ilgili kişi / görev", "ilgili kişi / görevi"];
+const companyContactLabels = new Set([
+  "santral", "telefon", "şirket telefonu", "firma telefonu", "ofis telefonu", "genel telefon", "genel iletişim",
+].map(normalizeName));
+
 const headerAliases: Record<keyof typeof IMPORT_COLUMNS, string[]> = {
   name: [
     "firma",
@@ -42,7 +47,7 @@ const headerAliases: Record<keyof typeof IMPORT_COLUMNS, string[]> = {
     "unvan",
   ],
   country: ["ülke", "country", "country code", "ülke kodu"],
-  contact: ["ilgili kişi", "yetkili", "contact", "contact name", "person"],
+  contact: ["ilgili kişi", "yetkili", "contact", "contact name", "person", ...combinedContactHeaders],
   title: ["görevi", "görev", "title", "position"],
   email: ["e-posta", "eposta", "e posta", "email", "e-mail"],
   phone: ["telefon", "phone", "telephone", "tel"],
@@ -88,30 +93,39 @@ export const importMappingOptions = z.object({
 });
 type ImportOptions = z.infer<typeof importMappingOptions>;
 
-export const isCombinedContact = (value: string) => /[;|\r\n]|<[^>]+>/.test(value);
+export function isCombinedContact(value: string, header?: string) {
+  if (!value) return false;
+  if (/[;|\r\n]|<[^>]+>/.test(value)) return true;
+  const headerName = normalizeName((header ?? "").replace(/\s+\[[A-Z]+\]$/, ""));
+  return combinedContactHeaders.some(alias => normalizeName(alias) === headerName);
+}
 
 function contactPerson(line: string): ImportContact | null {
   const [first, ...fields] = line.split("|").map((part) => part.trim());
   const namedEmail = /^(.+?)\s*<([^<>]+)>$/.exec(first);
   const name = (namedEmail?.[1] ?? first).trim();
-  if (name.length > 255 || !/^[\p{L}][\p{L}\p{M} .’'-]*$/u.test(name)) return null;
+  if ((!namedEmail && !fields.some(Boolean)) || name.length > 255 ||
+      !/^[\p{L}][\p{L}\p{M} .’'-]*$/u.test(name) ||
+      /\s(?:ve|ile|and)\s/iu.test(name) || companyContactLabels.has(normalizeName(name))) return null;
   const person: ImportContact = { name };
   if (namedEmail) fields.unshift(namedEmail[2]);
   for (const field of fields.filter(Boolean)) {
     const email = emailValue(field);
     const note = /^not\s*:\s*(.+)$/i.exec(field)?.[1];
-    const phone = /^\+?[\d ()-]+$/.test(field) && /^\d{7,15}$/.test(field.replace(/\D/g, ""));
+    const phone = field.replace(/^(?:telefon|cep)\s*:\s*/iu, "");
+    const isPhone = /^\+?[\d ()-]+$/.test(phone) && /^\d{7,15}$/.test(phone.replace(/\D/g, ""));
+    const title = field.replace(/^(?:görev(?:i)?|unvan(?:ı)?)\s*:\s*/iu, "").trim();
     if (email && email.length <= 255 && !person.email) person.email = email;
-    else if (phone && field.length <= 32 && !person.phone) person.phone = field;
-    else if (note && !person.note) person.note = note;
-    else if (!email && !phone && !note && !/[@<>\d]/.test(field) && field.length <= 160 && !person.title) person.title = field;
+    else if (isPhone && phone.length <= 32 && !person.phone) person.phone = phone;
+    else if (note && note.length <= 5000 && !person.note) person.note = note;
+    else if (!email && !isPhone && !note && title && !/[:@<>\d]/.test(title) && title.length <= 160 && !person.title) person.title = title;
     else return null;
   }
   return person;
 }
 
-function reviewContacts(value: string): ImportRow["contactReview"] {
-  if (!isCombinedContact(value)) return undefined;
+function reviewContacts(value: string, header: string): ImportRow["contactReview"] {
+  if (!isCombinedContact(value, header)) return undefined;
   const lines = [...new Set(value.split(/[;\r\n]+/).map((line) => line.trim()).filter(Boolean))];
   const unresolved: string[] = [];
   const grouped = new Map<string, { person: ImportContact; line: string }[]>();
@@ -223,7 +237,7 @@ export function readImport(
     );
     const errors: string[] = [],
       warnings: string[] = [];
-    const contactReview = reviewContacts(values.contact);
+    const contactReview = reviewContacts(values.contact, mapping.contact);
     if (formulaRows.has(i)) errors.push("Formüllü hücreyi sabit değerle değiştirin.");
     if (!values.name || values.name.length > 255 || values.name.startsWith("="))
       errors.push("Firma adı 1–255 karakter olmalı.");

@@ -386,6 +386,7 @@ function ImportConflict({ job, row }: { job: Job; row: ImportRow }) {
 
 const mayImportPeople = (row: ImportRow) => Boolean(row.contactReview?.people.length
   && (row.choice?.type !== "same" || row.choice.fields?.includes("contact")));
+const importRowLayout = "grid grid-cols-[2.25rem_minmax(0,1fr)_7rem] items-start sm:table-row";
 
 function ImportRows({ job, selected, onSelect, contactRows, onContact, ready }: {
   job: Job; selected: number[]; onSelect: (ids: number[]) => void; contactRows: number[];
@@ -408,9 +409,15 @@ function ImportRows({ job, selected, onSelect, contactRows, onContact, ready }: 
       <span className="text-sm text-muted-foreground">{selected.length} satır seçili</span>
     </div>
     <div className="overflow-auto rounded-md border">
-      <table className="w-full min-w-[32rem] text-left text-sm">
-        <thead className="bg-muted"><tr><th className="p-2">Seç</th><th className="p-2">Firma</th><th className="p-2">Ülke</th><th className="p-2">Durum</th><th className="p-2">İşlem</th></tr></thead>
-        <tbody>{records.map((row) => <ImportTableRow key={row.row} row={row} open={details === row.row}
+      <table role="table" className="block w-full text-left text-sm sm:table sm:min-w-[32rem]">
+        <thead role="rowgroup" className="block bg-muted sm:table-header-group"><tr role="row" className={importRowLayout}>
+          <th role="columnheader" className="p-2">Seç</th>
+          <th role="columnheader" className="p-2">Firma</th>
+          <th role="columnheader" className="hidden p-2 sm:table-cell">Ülke</th>
+          <th role="columnheader" className="hidden p-2 sm:table-cell">Durum</th>
+          <th role="columnheader" className="p-2">İşlem</th>
+        </tr></thead>
+        <tbody role="rowgroup" className="block sm:table-row-group">{records.map((row) => <ImportTableRow key={row.row} row={row} open={details === row.row}
           job={job} ready={ready} eligible={eligible(row)} selected={selected.includes(row.row)}
           contactsSelected={contactRows.includes(row.row)} onContact={(checked) => onContact(row.row, checked)}
           onOpen={() => setDetails((current) => current === row.row ? undefined : row.row)}
@@ -425,17 +432,22 @@ function ImportTableRow({ row, job, open, onOpen, ready, eligible, selected, onC
   row: ImportRow; job: Job; open: boolean; onOpen: () => void; ready: boolean; eligible: boolean; selected: boolean; onChange: (value: boolean) => void;
   contactsSelected: boolean; onContact: (checked: boolean) => void;
 }) {
+  const status = rowLabels[row.action] + (row.duplicateOf ? ` · İlk satır ${row.duplicateOf}` : "");
   return <>
-    <tr className="border-t">
-      <td className="p-2"><input type="checkbox" aria-label={`Satır ${row.row} ${row.values.name}`}
+    <tr role="row" className={importRowLayout + " border-t"}>
+      <td role="cell" className="p-2"><input type="checkbox" aria-label={`Satır ${row.row} ${row.values.name}`}
         disabled={!ready || !eligible} checked={selected} onChange={(event) => onChange(event.target.checked)} /></td>
-      <td className="p-2"><strong>{row.values.name || "Firma adı eksik"}</strong><p className="text-xs text-muted-foreground">Satır {row.row}</p></td>
-      <td className="p-2">{row.values.country || "—"}</td>
-      <td className="p-2">{rowLabels[row.action]}{row.duplicateOf ? ` · İlk satır ${row.duplicateOf}` : ""}</td>
-      <td className="p-2"><Button variant="outline" size="sm" aria-expanded={open} onClick={onOpen}>{row.action === "conflict"
+      <td role="cell" className="p-2 [overflow-wrap:anywhere]">
+        <strong>{row.values.name || "Firma adı eksik"}</strong>
+        <p className="text-xs text-muted-foreground">Satır {row.row}</p>
+        <p className="text-xs text-muted-foreground sm:hidden">{[row.values.country, status].filter(Boolean).join(" · ")}</p>
+      </td>
+      <td role="cell" className="hidden p-2 sm:table-cell">{row.values.country || "—"}</td>
+      <td role="cell" className="hidden p-2 sm:table-cell">{status}</td>
+      <td role="cell" className="p-2"><Button variant="outline" size="sm" className="h-auto min-h-8 max-w-full whitespace-normal text-left" aria-expanded={open} onClick={onOpen}>{row.action === "conflict"
         ? "İncele" : row.contactReview?.people.length ? `Ayrıntı · ${row.contactReview.people.length} kişi` : "Ayrıntı"}</Button></td>
     </tr>
-    {open && <tr className="border-t"><td colSpan={5} className="space-y-3 bg-muted/30 p-3">
+    {open && <tr role="row" className="block border-t sm:table-row"><td role="cell" colSpan={5} className="block space-y-3 bg-muted/30 p-3 [overflow-wrap:anywhere] sm:table-cell">
       {!!(row.errors.length + row.warnings.length) && <p className="text-sm text-muted-foreground">{[...row.errors, ...row.warnings].join(" ")}</p>}
       <dl className="grid gap-1 text-sm sm:grid-cols-2">{Object.entries(row.values).filter(([, value]) => value).map(([key, value]) => <div key={key}>
         <dt className="inline font-medium">{columns[key]} </dt><dd className="inline break-words">{value}</dd>
