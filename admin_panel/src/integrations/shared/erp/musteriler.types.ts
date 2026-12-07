@@ -48,6 +48,11 @@ export interface MusteriDto {
 }
 
 export interface CrmFirmaOzeti {
+  matSale?: 'yes' | 'no' | null;
+  matCoverage?: string | null;
+  productGroups?: string[];
+  marketplaces?: { name: string; url: string }[];
+  promatsInterest?: 'unknown' | 'possible' | 'confirmed' | 'not_interested' | null;
   country: string | null;
   profile: string | null;
   scale: string | null;

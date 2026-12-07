@@ -103,6 +103,44 @@ function CrmIthalat({ value }: { value: CrmFirmaOzeti['worldImport'] }) {
   </Badge>;
 }
 
+
+const promatsInterestLabels = {
+  unknown: 'Bilinmiyor', possible: 'Olası', confirmed: 'Doğrulandı', not_interested: 'İlgilenmiyor',
+} as const;
+
+function CrmUrunGami({ overview }: { overview?: CrmFirmaOzeti }) {
+  if (!overview?.matSale && !overview?.matCoverage && !overview?.productGroups?.length && !overview?.promatsInterest) return unavailable;
+  return <div className="space-y-1">
+    {(overview.matSale || overview.matCoverage) && <p className="font-medium">
+      {overview.matSale === 'yes' ? 'Paspas satıyor' : overview.matSale === 'no' ? 'Paspas satmıyor' : 'Paspas kapsamı'}
+      {overview.matCoverage && <span className="block font-normal">{overview.matCoverage}</span>}
+    </p>}
+    {!!overview.productGroups?.length && <ul aria-label="İlgili ürün grupları" className="flex flex-wrap gap-1">
+      {overview.productGroups.map(group => <li key={group}><Badge variant="outline" className="h-auto whitespace-normal">{group}</Badge></li>)}
+    </ul>}
+    {(overview.matSale || overview.matCoverage || !!overview.productGroups?.length) && <p className="text-xs text-slate-600">Kaynak kaydı</p>}
+    {overview.promatsInterest && <p className="text-xs text-slate-600">PROMATS alım ilgisi · {promatsInterestLabels[overview.promatsInterest]}</p>}
+  </div>;
+}
+
+function CrmSatisKanallari({ firm }: { firm: MusteriDto }) {
+  const website = firm.websiteUrl && /^https?:\/\/[^\s<>]+$/i.test(firm.websiteUrl) ? firm.websiteUrl : null;
+  const marketplaces = firm.crmOzet?.marketplaces ?? [];
+  if (!website && !marketplaces.length) return unavailable;
+  return <ul className="flex flex-wrap gap-x-2 gap-y-1">
+    {website && <li><a href={website} title={formatHost(website)} target="_blank" rel="noreferrer" className="underline">Kendi sitesi</a></li>}
+    {marketplaces.map(({ name, url }) => <li key={url}><a href={url} target="_blank" rel="noreferrer" className="underline">{name}</a></li>)}
+  </ul>;
+}
+
+function CrmIthalatOzeti({ overview }: { overview?: CrmFirmaOzeti }) {
+  return <dl className="space-y-1">
+    <div className="flex flex-wrap items-baseline gap-x-1.5"><dt>Dünyadan</dt><dd><CrmIthalat value={overview?.worldImport ?? null} /></dd></div>
+    <div className="flex flex-wrap items-baseline gap-x-1.5"><dt>Türkiye’den</dt><dd><CrmIthalat value={overview?.turkeyImport ?? null} /></dd></div>
+    {(overview?.worldImport || overview?.turkeyImport) && <div className="text-xs text-slate-600"><dt className="sr-only">Bilginin niteliği</dt><dd>Kaynak kaydı</dd></div>}
+  </dl>;
+}
+
 function CrmFirmaListesi({
   firms, loading, showType, selection, selected, onToggle, onOpen, onEdit, onDelete, onQuickAction,
 }: {
@@ -117,7 +155,7 @@ function CrmFirmaListesi({
   onDelete: (firm: MusteriDto) => void;
   onQuickAction: (firm: MusteriDto, action: CompanyQuickAction) => void;
 }) {
-  const columns = 7 + Number(selection);
+  const columns = 8 + Number(selection);
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900">
       <Table aria-label="CRM firmaları" className="table-fixed">
@@ -125,11 +163,12 @@ function CrmFirmaListesi({
           <TableRow className="border-slate-200">
             {selection && <TableHead scope="col" className={tableHead + ' w-9 px-2'}><span className="sr-only">Firma seçimi</span></TableHead>}
             <TableHead scope="col" className={tableHead + ' pl-3'}>Firma</TableHead>
-            <TableHead scope="col" className={tableHead + ' hidden w-[17%] lg:table-cell'}>Ana yetkili</TableHead>
-            <TableHead scope="col" className={tableHead + ' hidden w-[14%] lg:table-cell'}>Profil / Ölçek</TableHead>
-            <TableHead scope="col" className={tableHead + ' hidden w-[11%] text-center lg:table-cell'}>Dünyadan ithalat</TableHead>
-            <TableHead scope="col" className={tableHead + ' hidden w-[11%] text-center lg:table-cell'}>Türkiye’den ithalat</TableHead>
-            <TableHead scope="col" className={tableHead + ' hidden w-[17%] lg:table-cell'}>Temas / Takip</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[18%] lg:table-cell'}>Ürün gamı ve ilgi</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[13%] lg:table-cell'}>Ana yetkili</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[12%] lg:table-cell'}>Profil / Ölçek</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[12%] lg:table-cell'}>Satış kanalları</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[14%] lg:table-cell'}>İthalat</TableHead>
+            <TableHead scope="col" className={tableHead + ' hidden w-[13%] lg:table-cell'}>Temas / Takip</TableHead>
             <TableHead scope="col" className={tableHead + ' w-10 px-1'}><span className="sr-only">İşlemler</span></TableHead>
           </TableRow>
         </TableHeader>
@@ -151,16 +190,17 @@ function CrmFirmaListesi({
                     <button type="button" className="block text-left leading-5 font-semibold hover:underline" onClick={() => onOpen(firm.id)}>{firm.ad}</button>
                     {metadata && <p className="text-xs leading-4 text-slate-600">{metadata}</p>}
                     {takip && <p className="text-xs leading-4 text-slate-600">Takip durumu {takip}</p>}
-                    {(firm.ilgiliKisi || overview?.contactTitle || profile || overview?.worldImport || overview?.turkeyImport || overview?.contactStatus || overview?.nextFollowup) && (
-                      <dl className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-4 lg:hidden">
-                        {(firm.ilgiliKisi || overview?.contactTitle) && <div><dt className="sr-only">Ana yetkili</dt><dd>{[firm.ilgiliKisi, overview?.contactTitle].filter(Boolean).join(' · ')}</dd></div>}
-                        {profile && <div><dt className="sr-only">Profil / Ölçek</dt><dd>{profile}</dd></div>}
-                        {overview?.worldImport && <div className="flex items-center gap-1"><dt>Dünyadan ithalat</dt><dd><CrmIthalat value={overview.worldImport} /></dd></div>}
-                        {overview?.turkeyImport && <div className="flex items-center gap-1"><dt>Türkiye’den ithalat</dt><dd><CrmIthalat value={overview.turkeyImport} /></dd></div>}
-                        {(overview?.contactStatus || overview?.nextFollowup) && <div className="basis-full"><dt className="sr-only">Temas / Takip</dt><dd><CrmTemas overview={overview} /></dd></div>}
-                      </dl>
-                    )}
+                    <dl className="mt-2 grid gap-2 text-sm leading-5 lg:hidden">
+                      <div><dt className="font-medium">Ürün gamı ve ilgi</dt><dd><CrmUrunGami overview={overview} /></dd></div>
+                      {(firm.ilgiliKisi || overview?.contactTitle) && <div><dt className="font-medium">Ana yetkili</dt>
+                        <dd>{[firm.ilgiliKisi, overview?.contactTitle].filter(Boolean).join(' · ')}</dd></div>}
+                      {profile && <div><dt className="font-medium">Profil / Ölçek</dt><dd>{profile}</dd></div>}
+                      {(firm.websiteUrl || overview?.marketplaces?.length) && <div><dt className="font-medium">Satış kanalları</dt><dd><CrmSatisKanallari firm={firm} /></dd></div>}
+                      <div><dt className="font-medium">İthalat</dt><dd><CrmIthalatOzeti overview={overview} /></dd></div>
+                      {(overview?.contactStatus || overview?.nextFollowup) && <div><dt className="font-medium">Temas / Takip</dt><dd><CrmTemas overview={overview} /></dd></div>}
+                    </dl>
                   </TableCell>
+                  <TableCell className={detailCell}><CrmUrunGami overview={overview} /></TableCell>
                   <TableCell className={detailCell}>
                     {firm.ilgiliKisi || (!overview?.contactTitle && unavailable)}
                     {overview?.contactTitle && <div className="text-xs leading-4 text-slate-600">{overview.contactTitle}</div>}
@@ -169,8 +209,8 @@ function CrmFirmaListesi({
                     {overview?.profile || (!overview?.scale && unavailable)}
                     {overview?.scale && <div className="text-xs leading-4 text-slate-600">{overview.scale}</div>}
                   </TableCell>
-                  <TableCell className={detailCell + ' text-center'}><CrmIthalat value={overview?.worldImport ?? null} /></TableCell>
-                  <TableCell className={detailCell + ' text-center'}><CrmIthalat value={overview?.turkeyImport ?? null} /></TableCell>
+                  <TableCell className={detailCell}><CrmSatisKanallari firm={firm} /></TableCell>
+                  <TableCell className={detailCell}><CrmIthalatOzeti overview={overview} /></TableCell>
                   <TableCell className={detailCell}><CrmTemas overview={overview} /></TableCell>
                   <TableCell className="px-1 py-1.5 text-center align-top">
                     <DropdownMenu>

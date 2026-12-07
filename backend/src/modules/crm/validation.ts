@@ -62,9 +62,11 @@ const requestId = z.string().uuid().optional();
 const timestamp = z.string().datetime().optional();
 const reason = z.string().trim().max(500).default('');
 const result = z.string().trim().min(1).max(500);
+const outcomeContact = actualContactSchema.extend({ details: z.string().trim().max(5000).optional() }).optional();
+const keepOpen = z.boolean().optional();
 export const taskOutcomeSchema = z.discriminatedUnion('outcome', [
-  z.object({ outcome: z.literal('completed'), requestId, result, occurredAt: timestamp, actualContact: actualContactSchema.optional(), nextTask: nextTask.optional() }),
-  z.object({ outcome: z.literal('no_response'), requestId, result, actualContact: actualContactSchema.optional(), nextTask: nextTask.optional() }),
+  z.object({ outcome: z.literal('completed'), requestId, result, occurredAt: timestamp, actualContact: outcomeContact, nextTask: nextTask.optional(), keepOpen }),
+  z.object({ outcome: z.literal('no_response'), requestId, result, actualContact: outcomeContact, nextTask: nextTask.optional(), keepOpen }),
   z.object({ outcome: z.literal('rescheduled'), requestId, result: reason, nextDueAt: taskDateSchema, waitingOnCustomer: z.boolean().optional() }),
   z.object({ outcome: z.literal('cancelled'), requestId, result: reason }),
 ]);

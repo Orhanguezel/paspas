@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { primaryCompanyContact } from './company-profile-summary';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -69,7 +68,9 @@ function showError(error: unknown) {
     : 'Bilgiler kaydedilemedi. E-posta ve LinkedIn profil adresini kontrol edin.');
 }
 
-export function CompanyWhatsapp({ id, phone, details }: { id: string; phone: string | null; details?: WhatsappDetails | null }) {
+export function CompanyWhatsapp({ id, phone, details, profile }: {
+  id: string; phone: string | null; details?: WhatsappDetails | null; profile?: boolean;
+}) {
   const [edit, setEdit] = useState(false);
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [save, state] = useSaveCompanyWhatsappMutation();
@@ -85,7 +86,7 @@ export function CompanyWhatsapp({ id, phone, details }: { id: string; phone: str
   return (
     <div className="mt-3 space-y-2 border-t pt-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <WhatsappLink phone={phone} details={details} />
+        {(!profile || whatsappLink(phone, details)) && <WhatsappLink phone={phone} details={details} />}
         {!edit && <Button size="sm" variant="outline" onClick={() => {
           setEnabled(details?.whatsapp_enabled == null ? null : details.whatsapp_enabled === 1);
           setEdit(true);
@@ -141,28 +142,26 @@ function ContactForm({ id, contact, onClose }: { id: string; contact: CompanyCon
   );
 }
 
-export default function CompanyContacts({ id, contacts, primaryName }: {
+export default function CompanyContacts({ id, contacts, primaryContactId, profile }: {
   id: string;
   contacts: CompanyContact[];
-  primaryName?: string | null;
+  primaryContactId?: string;
+  profile?: boolean;
 }) {
-  const primary = primaryCompanyContact(primaryName ?? null, contacts);
   const [editing, setEditing] = useState<CompanyContact | null | undefined>(undefined);
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle className="text-sm">Yetkililer</CardTitle>
+    <Card className={profile ? 'gap-3 rounded-lg py-4' : undefined}>
+      <CardHeader className={profile ? 'flex flex-row flex-wrap items-center justify-between gap-2 px-4' : 'flex flex-row flex-wrap items-center justify-between gap-2'}>
+        {profile ? <h2 className="text-lg font-semibold">Yetkililer</h2> : <CardTitle className="text-sm">Yetkililer</CardTitle>}
         <Button size="sm" variant="outline" onClick={() => setEditing(null)}>Kişi ekle</Button>
       </CardHeader>
-      <CardContent className="space-y-3">
-        {primaryName?.trim() && !primary && <p className="break-words text-sm">
-          {primaryName} <Badge variant="outline">Ana yetkili</Badge>
-        </p>}
+      <CardContent className={profile ? 'space-y-3 px-4 text-[15px] leading-5' : 'space-y-3'}>
+        {profile && contacts.length === 0 && <p className="text-muted-foreground">Kayıtlı yetkili yok.</p>}
         {contacts.map((contact) => (
-          <section key={contact.id} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border p-3 text-sm">
+          <section key={contact.id} className={'flex flex-wrap items-start justify-between gap-2 rounded-lg border p-3' + (profile ? '' : ' text-sm')}>
             <div className="min-w-0">
               <strong className="break-words">{contact.name}</strong>
-              {primary?.id === contact.id && <Badge className="ml-2" variant="outline">Ana yetkili</Badge>}
+              {primaryContactId === contact.id && <Badge className="ml-2" variant="outline">Ana yetkili</Badge>}
               {contact.title && <p className="text-muted-foreground">{contact.title}</p>}
               <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 break-all">
                 {phoneLink(contact.phone)}

@@ -11,6 +11,8 @@ import {
   type ContactChannel, type CrmTaskOutcomeInput, type TaskResolution,
 } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 
+import { ContactRecordFields } from '../contact-record-fields';
+
 const selectClass = 'block min-h-10 w-full rounded-md border bg-background px-2';
 export const resolutionLabels: Record<TaskResolution, string> = {
   completed: 'Görüşme/iş gerçekleşti',
@@ -41,7 +43,7 @@ export function TaskOutcomeContent({ id, done = false, intent, waiting = false, 
   id: string; done?: boolean; intent?: TaskIntent; waiting?: boolean; onSaved?: () => void;
 }) {
   const [operation, setOperation] = useState<TaskResolution | ''>(
-    intent === 'rescheduled' || intent === 'cancelled' ? intent : '',
+    intent === 'rescheduled' || intent === 'cancelled' || intent === 'completed' ? intent : '',
   );
   const [contactOverride, setContactOverride] = useState<boolean>();
   const [followUp, setFollowUp] = useState(false);
@@ -53,7 +55,7 @@ export function TaskOutcomeContent({ id, done = false, intent, waiting = false, 
   const retry = useRef<{ values: string; id: string }>(null);
   const canFollowUp = operation === 'completed' || operation === 'no_response';
   const logContact = canFollowUp && Boolean(plan.data?.hasCompany) &&
-    (contactOverride ?? (operation === 'completed' && Boolean(plan.data?.channel)));
+    (contactOverride ?? (operation === 'completed' && (intent === 'completed' || Boolean(plan.data?.channel))));
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -66,12 +68,13 @@ export function TaskOutcomeContent({ id, done = false, intent, waiting = false, 
       body.nextDueAt = taskDatePayload(read('nextDate'), read('nextTime'));
       body.waitingOnCustomer = fields.has('waiting');
     }
+    if (canFollowUp && read('taskStatus') === 'open') body.keepOpen = true;
     if (occurred) body.occurredAt = new Date(occurred + '+03:00').toISOString();
     if (logContact && body.occurredAt) {
       body.actualContact = {
         contactId: read('contactId') || null,
         channel: read('channel') as ContactChannel,
-        subject: read('subject'), topic: read('topic') || null, occurredAt: body.occurredAt,
+        subject: read('subject'), topic: read('topic') || null, occurredAt: body.occurredAt, details: read('body') || undefined,
       };
     }
     if (canFollowUp && followUp) {
@@ -131,29 +134,20 @@ export function TaskOutcomeContent({ id, done = false, intent, waiting = false, 
           <input type="checkbox" checked={logContact} onChange={event => setContactOverride(event.target.checked)} />
           {operation === 'no_response' ? 'Temas denemesini kaydet' : 'Gerçekleşen teması kaydet'}
         </label>}
-        {logContact && <div className="grid gap-2 sm:grid-cols-2">
-          <label className="text-sm">Yetkili
-            <select name="contactId" defaultValue={plan.data?.contactId ?? ''} className={selectClass}>
-              <option value="">Belirtilmedi</option>
-              {plan.data?.contacts.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}
-            </select>
+        {logContact ? <ContactRecordFields contacts={plan.data?.contacts ?? []}
+          initial={plan.data ?? undefined} attempted={operation === 'no_response'} resultRequired /> : <>
+          {operation === 'completed' && <label className="block text-sm">Gerçekleşen tarih ve saat (Türkiye saati)
+            <Input name="occurredAt" type="datetime-local" required />
+          </label>}
+          <label className="block text-sm">{canFollowUp ? 'Kısa sonuç' : 'Gerekçe (isteğe bağlı)'}
+            <Textarea name="result" rows={2} required={canFollowUp} maxLength={500} />
           </label>
-          <label className="text-sm">Kanal
-            <select name="channel" defaultValue={plan.data?.channel ?? ''} className={selectClass} required>
-              <option value="">Kanal seçin</option>
-              {Object.entries(contactChannels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-            </select>
-          </label>
-          <label className="text-sm">Görüşme başlığı<Input name="subject" defaultValue={plan.data?.subject} maxLength={255} required /></label>
-          <label className="text-sm">Konu<Input name="topic" defaultValue={plan.data?.topic ?? ''} maxLength={255} /></label>
-        </div>}
-        {(operation === 'completed' || logContact) && <label className="block text-sm">
-          {operation === 'no_response' ? 'Deneme tarihi ve saati' : 'Gerçekleşen tarih ve saat'} (Türkiye saati)
-          <Input name="occurredAt" type="datetime-local" required />
+        </>}
+        {canFollowUp && <label className="block text-sm">Kayıttan sonra görev
+          <select className={selectClass} name="taskStatus" defaultValue="complete">
+            <option value="complete">Tamamla</option><option value="open">Açık bırak</option>
+          </select>
         </label>}
-        <label className="block text-sm">{canFollowUp ? 'Kısa sonuç' : 'Gerekçe (isteğe bağlı)'}
-          <Textarea name="result" rows={2} required={canFollowUp} maxLength={500} />
-        </label>
         {operation === 'rescheduled' && <>
           <DateFields name="next" required />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="waiting" defaultChecked={waiting} /> Karşı taraftan yanıt bekleniyor</label>
@@ -189,7 +183,7 @@ export function TaskOutcomeContent({ id, done = false, intent, waiting = false, 
       {history.isError && <p role="alert">Geçmiş yüklenemedi.</p>}
       <ul className="mt-2 divide-y">
         {history.data?.map(item => <li key={item.id} className="space-y-1 py-2 text-sm">
-          <div className="font-medium">{resolutionLabels[item.outcome]}</div>
+          <div className="font-medium">{resolutionLabels[item.outcome]}{Boolean(item.kept_open) && ' · Görev açık bırakıldı'}</div>
           {item.result && <p className="break-words">{item.result}</p>}
           <p className="text-muted-foreground">Kayıt {formatCrmDate(item.created_at)}</p>
           {item.occurred_at && <p>Gerçekleşme {formatCrmDate(item.occurred_at)}</p>}

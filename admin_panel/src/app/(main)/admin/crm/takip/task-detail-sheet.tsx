@@ -165,11 +165,16 @@ function TaskSteps({ id, steps }: { id: string; steps: CrmTaskStep[] }) {
   );
 }
 
-function TaskDetails({ initial, intent, close }: { initial: CrmTask; intent: TaskIntent; close: () => void }) {
+function TaskDetails({ id, initial, intent, close }: { id: string; initial?: CrmTask; intent: TaskIntent; close: () => void }) {
   const [mailOpen, setMailOpen] = useState(false);
   const [editing, setEditing] = useState(intent === 'edit');
-  const { currentData, isError, refetch } = useCrmTaskDetailsQuery(initial.id);
+  const { currentData, isError, refetch } = useCrmTaskDetailsQuery(id);
   const task = currentData?.task ?? initial;
+  if (!task) return <>
+    <SheetHeader><SheetTitle>Görev detayı</SheetTitle><SheetDescription>Bağlı görev ve takip sonucu</SheetDescription></SheetHeader>
+    <SheetBody>{isError ? <p role="alert">Görev yüklenemedi. <Button variant="link" onClick={() => void refetch()}>Yeniden dene</Button></p>
+      : <p role="status">Görev yükleniyor…</p>}</SheetBody>
+  </>;
   const closed = Boolean(task.done || task.task_resolution === 'cancelled');
 
   return <>
@@ -220,7 +225,8 @@ function TaskDetails({ initial, intent, close }: { initial: CrmTask; intent: Tas
   </>;
 }
 
-export default function TaskDetailSheet({ task, intent, open, onOpenChange, returnFocus }: {
+export default function TaskDetailSheet({ task, taskId = task?.id, intent, open, onOpenChange, returnFocus }: {
+  taskId?: string;
   task?: CrmTask;
   intent: TaskIntent;
   open: boolean;
@@ -229,7 +235,7 @@ export default function TaskDetailSheet({ task, intent, open, onOpenChange, retu
 }) {
   return <Sheet open={open} onOpenChange={onOpenChange}>
     <SheetContent scroll="body" returnFocus={returnFocus}>
-      {task && <TaskDetails key={task.id + intent} initial={task} intent={intent} close={() => onOpenChange(false)} />}
+      {taskId && open && <TaskDetails key={taskId + intent} id={taskId} initial={task} intent={intent} close={() => onOpenChange(false)} />}
     </SheetContent>
   </Sheet>;
 }

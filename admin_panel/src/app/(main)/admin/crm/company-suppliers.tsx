@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { formatCrmDate } from './takip/task-outcome';
 import { useSaveCompanySupplierMutation, type CompanySupplier } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 
 export default function CompanySuppliers({ id, suppliers, showEvidence = false }: { id: string; suppliers: CompanySupplier[]; showEvidence?: boolean }) {
@@ -31,19 +32,19 @@ export default function CompanySuppliers({ id, suppliers, showEvidence = false }
   }
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+    <Card className={showEvidence ? 'gap-2 rounded-lg py-3 shadow-none' : undefined}>
+      <CardHeader className={showEvidence ? 'flex flex-row items-center justify-between gap-2 px-3' : 'flex flex-row items-center justify-between gap-2 pb-2'}>
         <CardTitle className="text-sm">Kimden, ne alıyor?</CardTitle>
         <Button type="button" size="sm" variant="outline" onClick={() => setEditor('new')}>Tedarikçi ekle</Button>
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent className={showEvidence ? 'space-y-3 px-3' : 'space-y-3'}>
         {importsFromTurkey && <p className="text-sm font-medium">Türkiye’den belgelenen alım kaydı var.</p>}
         {suppliers.map(item => (
-          <div key={item.id} className="flex flex-wrap items-start justify-between gap-2 border-b pb-2 text-sm">
+          <div key={item.id} className={'flex flex-wrap items-start justify-between gap-2 border-b pb-2' + (showEvidence ? '' : ' text-sm')}>
             <div className="min-w-0 break-words">
               <p><strong>{item.supplier_name}</strong> · {item.country} → {item.product}</p>
               {(item.source_label || item.observed_at) && (
-                showEvidence ? <p className="text-xs text-muted-foreground">{[item.source_label, item.observed_at].filter(Boolean).join(' · ')}</p>
+                showEvidence ? <p className="text-xs text-muted-foreground">{[item.source_label, item.observed_at && formatCrmDate(item.observed_at, true)].filter(Boolean).join(' · ')}</p>
                 : <details className="text-xs text-muted-foreground">
                   <summary className="cursor-pointer">Kaynak ve tarih</summary>
                   <p>{[item.source_label, item.observed_at].filter(Boolean).join(' · ')}</p>

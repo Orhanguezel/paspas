@@ -6,6 +6,7 @@ import type { SQL } from 'drizzle-orm';
 import { db, pool } from '@/db/client';
 import type { RowDataPacket } from 'mysql2';
 
+import { crmProductRange, crmVerifiedMarketplaces } from './crm-list-summary';
 import { musteriler, type MusteriRow } from './schema';
 import type { CreateBody, ListQuery, PatchBody } from './validation';
 
@@ -170,6 +171,9 @@ export async function repoCrmOzet(ids: string[]) {
     country: string | null;
     profile: string | null;
     source: unknown;
+    productRange: unknown;
+    marketplaces: unknown;
+    promatsInterest: 'unknown' | 'possible' | 'confirmed' | 'not_interested' | null;
     contactTitle: string | null;
     nextFollowup: Date | string | null;
   };
@@ -185,6 +189,23 @@ export async function repoCrmOzet(ids: string[]) {
         ) FROM crm_source_items s
        WHERE s.customer_id=m.id AND s.kind='company' AND s.source_system='crm'
        ORDER BY s.created_at, s.id LIMIT 1) source,
+      (SELECT JSON_OBJECT(
+          'coverage', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."Paspas kategori kapsamı"'), JSON_EXTRACT(s.payload_json, '$.data.company."Paspas kategori kapsamı"')),
+          'sale', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."Paspas satışı"'), JSON_EXTRACT(s.payload_json, '$.data.company."Paspas satışı"')),
+          'groups', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."İlgili ürün grupları"'), JSON_EXTRACT(s.payload_json, '$.data.company."İlgili ürün grupları"'))
+        ) FROM crm_source_items s
+       WHERE s.customer_id=m.id AND s.kind='company'
+       ORDER BY JSON_EXTRACT(s.payload_json, '$.values."Paspas kategori kapsamı"') IS NULL
+          AND JSON_EXTRACT(s.payload_json, '$.data.company."Paspas kategori kapsamı"') IS NULL,
+         s.created_at DESC, s.id LIMIT 1) productRange,
+      (SELECT JSON_ARRAYAGG(JSON_OBJECT(
+          'type', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."Kanal türü"'), JSON_EXTRACT(s.payload_json, '$."Kanal türü"')),
+          'status', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."Doğrulama durumu"'), JSON_EXTRACT(s.payload_json, '$."Doğrulama durumu"')),
+          'name', COALESCE(JSON_EXTRACT(s.payload_json, '$.values.Platform'), JSON_EXTRACT(s.payload_json, '$.Platform')),
+          'url', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."Mağaza/profil linki"'), JSON_EXTRACT(s.payload_json, '$."Mağaza/profil linki"'))
+        )) FROM crm_source_items s
+       WHERE s.customer_id=m.id AND s.kind='sales_channel') marketplaces,
+      pi.interest_status promatsInterest,
       (SELECT c.title FROM crm_company_contacts c
        WHERE c.customer_id=m.id AND c.name=m.ilgili_kisi AND c.title IS NOT NULL
        ORDER BY c.created_at,c.id LIMIT 1) contactTitle,
@@ -194,6 +215,7 @@ export async function repoCrmOzet(ids: string[]) {
     FROM musteriler m
     LEFT JOIN crm_company_identity i ON i.customer_id=m.id
     LEFT JOIN crm_company_profiles p ON p.customer_id=m.id
+    LEFT JOIN crm_company_product_interest pi ON pi.customer_id=m.id AND pi.product_group='PROMATS'
     WHERE m.id IN (?)
   `, [ids]);
   const stringValue = (value: unknown) => typeof value === 'string' && value.trim() ? value.trim() : null;
@@ -201,7 +223,7 @@ export async function repoCrmOzet(ids: string[]) {
     const normalized = stringValue(value)?.toLocaleLowerCase('tr');
     return normalized === 'evet' ? 'yes' : normalized === 'hayır' ? 'no' : null;
   };
-  return new Map(rows.map(({ id, country, profile, source, contactTitle, nextFollowup }) => {
+  return new Map(rows.map(({ id, country, profile, source, productRange, marketplaces, promatsInterest, contactTitle, nextFollowup }) => {
     let fields: Record<string, unknown> = {};
     try {
       const decoded = typeof source === 'string' ? JSON.parse(source) : source;
@@ -212,6 +234,9 @@ export async function repoCrmOzet(ids: string[]) {
       : communication?.startsWith('tek yönlü temas') ? 'one_way'
       : communication === 'temas yok' ? 'none' : null;
     return [id, {
+      ...crmProductRange(productRange),
+      marketplaces: crmVerifiedMarketplaces(marketplaces),
+      promatsInterest,
       country,
       profile: profile?.replace(/^P\d+\s*·\s*/i, '') ?? null,
       scale: stringValue(fields.scale),

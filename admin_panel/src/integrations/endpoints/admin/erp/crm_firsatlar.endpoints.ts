@@ -21,7 +21,7 @@ export type CrmDeal = {
 };
 export type CrmActivity = { id: string; type: string; subject: string; body: string | null; created_at: string; owner_name?: string;
   done?: number; task_resolution?: TaskResolution | null; interaction_kind?: string | null; occurred_at?: string | null; contact_name?: string | null;
-  channel?: ContactChannel | null; result?: string | null;
+  channel?: ContactChannel | null; result?: string | null; source_task_id?: string | null;
 };
 export type DealClosingInput = { lostReasonId?: string; nextActionDate?: string; closedDate?: string;
   lostDescription?: string | null; cancelTaskIds?: string[]; followup?: { subject: string; date: string };
@@ -42,15 +42,15 @@ export type CrmTaskStep = { id: string; title: string; completed_at: string | nu
 export type CrmTaskDetails = { task: CrmTask; steps: CrmTaskStep[]; canAssign: boolean };
 export type CrmTaskPatch = { subject?: string; body?: string | null; ownerUserId?: string | null; dueAt?: string | null };
 export type TaskResolution = 'completed' | 'rescheduled' | 'no_response' | 'cancelled';
-export type CrmTaskOutcome = { id: string; outcome: TaskResolution; result: string; previous_due_at: string | null; next_due_at: string | null; previous_due_date_only?: number | null; next_due_date_only?: number | null; occurred_at: string | null; created_at: string };
+export type CrmTaskOutcome = { id: string; outcome: TaskResolution; kept_open?: number; result: string; previous_due_at: string | null; next_due_at: string | null; previous_due_date_only?: number | null; next_due_date_only?: number | null; occurred_at: string | null; created_at: string };
 export const contactChannels = { call: 'Telefon', meeting: 'Toplantı', email: 'E-posta', whatsapp: 'WhatsApp' } as const;
 export type ContactChannel = keyof typeof contactChannels;
 export type CrmContactPlan = { subject: string; plannedAt: string | null; topic: string | null; channel: ContactChannel | null; hasCompany: boolean;
   contactId: string | null; contacts: { id: string; name: string }[];
 };
 export type CrmTaskOutcomeInput = {
-  outcome: TaskResolution; result: string; requestId: string; nextDueAt?: string; waitingOnCustomer?: boolean; occurredAt?: string;
-  actualContact?: { contactId: string | null; topic: string | null; channel: ContactChannel; subject: string; occurredAt: string };
+  outcome: TaskResolution; result: string; requestId: string; nextDueAt?: string; waitingOnCustomer?: boolean; occurredAt?: string; keepOpen?: boolean;
+  actualContact?: { contactId: string | null; topic: string | null; channel: ContactChannel; subject: string; occurredAt: string; details?: string };
   nextTask?: { subject: string; dueAt?: string; contactId?: string | null; channel?: ContactChannel; waitingOnCustomer: boolean };
 };
 export type CrmLossReason = { id: string; name: string };

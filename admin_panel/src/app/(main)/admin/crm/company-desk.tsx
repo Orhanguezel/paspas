@@ -21,6 +21,8 @@ import CompanyResearch from './company-research';
 import CompanyMail, { CompanyMailReplies } from './company-mail';
 import CompanyQuickActions from './company-quick-actions';
 import { CrmActivityForm, CrmActivityHistory, CrmOpenTaskList } from './workspace-activities';
+import TaskDetailSheet, { plannedTaskDate } from './takip/task-detail-sheet';
+import { nextCompanyTask } from './company-profile-summary';
 
 const interestLabels = { unknown: 'İlgi bilinmiyor', possible: 'Olası uygunluk', confirmed: 'Doğrulanmış ilgi', not_interested: 'İlgilenmiyor' };
 const groups = [
@@ -40,6 +42,7 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   const deals = useCrmDealsQuery({ musteriId: id, limit: 500 }, { skip: !followup });
   const tasks = useCrmOpenTasksQuery({ id, refType: 'musteri' }, { skip: !followup });
   const communications = useCrmCompanyCommunicationsQuery(id, { skip: !followup });
+  const [historyTask, setHistoryTask] = useState<string>();
   const [dialog, setDialog] = useState<'task' | 'interaction' | 'note' | 'deal' | 'mail' | null>(null);
   const [editingNote, setEditingNote] = useState(false);
   const [editingGroup, setEditingGroup] = useState<string | null>(null);
@@ -57,16 +60,18 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
   }
   if (isLoading) return <p className="text-sm text-muted-foreground">İhracat masası yükleniyor…</p>;
   if (isError || !data) return <p className="text-sm text-destructive">Firma araştırma bilgileri açılamadı.</p>;
-  const history = data.activities.filter((item) => item.type !== 'task' || item.done || item.task_resolution === 'cancelled');
+  const history = data.activities.filter(item => item.type !== 'task');
+  const finishedTasks = data.activities.filter(item => item.type === 'task' && (item.done || item.task_resolution === 'cancelled'));
+  const upcoming = nextCompanyTask(tasks.currentData ?? []);
   const actual = data.activities.filter((item) => ['call', 'email', 'meeting', 'whatsapp'].includes(item.type));
   const last = actual[0];
   const lastConversation = actual.find((item) => item.interaction_kind === 'contact' || (item.interaction_kind !== 'attempt' && item.result));
   const research = !section || section === 'research';
 
-  const productGroups = (categoryLinks: Partial<Record<typeof groups[number]['id'], string[]>> = {}) => groups.map(group => {
+  const productGroups = (categoryLinks: Partial<Record<typeof groups[number]['id'], string[]>> = {}, visibility?: 'known') => groups.map(group => {
         const product = data.products.find(p => p.product_group === group.id);
         const editing = editingGroup === group.id;
-        if (section === 'profile' && !product) return null;
+        if ((section === 'profile' || visibility === 'known') && !product) return null;
         return <Card key={group.id}><CardHeader className="pb-2"><CardTitle className="text-sm">{group.label}</CardTitle></CardHeader><CardContent className="space-y-2 text-sm">
           <p className="font-medium">{interestLabels[product?.interest_status ?? 'unknown']}</p>
           {product && <dl className="grid gap-1">
@@ -92,8 +97,8 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
 
   return <div className="min-w-0 space-y-4">
     {!section && <p className="text-sm text-muted-foreground">Araştırma bulguları, müşteri beyanları, kişiler ve ürün ilgisi bu firma kartına bağlıdır. Taslak, gönderilmiş mesaj ve yanıt ayrı olaylardır.</p>}
-    {research && <CrmGtipMatches key={id} id={id} />}
     {research && <CompanyResearch id={id} onApplied={() => { void refetch(); void enriched.refetch(); }}/>}
+    {research && <CrmGtipMatches key={id} id={id} />}
     {research && enriched.data&&<Card><CardHeader><CardTitle>Firma kimliği ve bilgi kaynakları</CardTitle></CardHeader><CardContent className="flex flex-col gap-3"><p>{enriched.data.identity.legal_name} · {enriched.data.identity.country_code??'Ülke eksik'} · {enriched.data.identity.domain??'Alan adı eksik'}</p>{enriched.data.evidence.length>0?<details><summary>Alan geçmişini göster ({enriched.data.evidence.length})</summary>{enriched.data.evidence.map(e=><div key={e.id} className="border-b py-3"><p>{({email:'E-posta',telefon:'Telefon',website_url:'Web sitesi',adres:'Adres',ilgili_kisi:'İlgili kişi',country_code:'Ülke kodu',country_label:'Ülke',legal_name:'Unvan',domain:'Alan adı'} as Record<string,string>)[e.field_name]??e.field_name}: {e.after_value}</p><p className="text-sm text-muted-foreground">Önceki: {e.before_value??'Boş'} · {e.source.url?<a className="underline" href={e.source.url} target="_blank" rel="noreferrer">{e.source.label}</a>:e.source.label} · {e.source.observedAt.slice(0,10)}</p></div>)}</details>:<p className="text-sm text-muted-foreground">Henüz onaylanmış alan değişikliği yok.</p>}</CardContent></Card>}
 
     {!section && <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Firma profili</CardTitle></CardHeader><CardContent><form key={data.profile?.buyer_type ?? 'new'} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto]" onSubmit={event=>{event.preventDefault();const form=new FormData(event.currentTarget);run(()=>saveProfile({id,body:{buyerType:String(form.get('buyerType')||'').trim()||null,companyNote:String(form.get('companyNote')||'').trim()||null}}).unwrap(),'Firma profili kaydedildi.');}}><Input name="buyerType" defaultValue={data.profile?.buyer_type ?? ''} placeholder="Alıcı tipi (ör. distribütör)" /><Input name="companyNote" defaultValue={data.profile?.company_note ?? ''} placeholder="Firma özeti" /><Button size="sm" disabled={busy}>Kaydet</Button></form></CardContent></Card>}
@@ -138,12 +143,52 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
           <p>{[last.subject, last.occurred_at && formatCrmDate(last.occurred_at), last.contact_name, last.channel && contactChannels[last.channel]].filter(Boolean).join(' · ')}</p>
           {last.result && <p className="whitespace-pre-wrap">{last.result}</p>}
         </div>}
+        {upcoming && <div className="text-sm">
+          <p className="font-medium">Sonraki açık görev</p>
+          <Button type="button" variant="link" className="h-auto p-0" onClick={() => setHistoryTask(upcoming.id)}>{upcoming.subject}</Button>
+          <p>{[plannedTaskDate(upcoming), upcoming.deal_title].filter(Boolean).join(' · ')}</p>
+        </div>}
         {lastConversation && lastConversation.id !== last?.id && <div className="text-sm">
           <p className="font-medium">Son görüşmenin sonucu</p>
           <p>{[lastConversation.subject, lastConversation.occurred_at && formatCrmDate(lastConversation.occurred_at), lastConversation.contact_name].filter(Boolean).join(' · ')}</p>
           {lastConversation.result && <p className="whitespace-pre-wrap">{lastConversation.result}</p>}
         </div>}
       </section>
+      <section className="space-y-3 rounded-xl border bg-card p-4">
+        <h3 className="font-semibold">Açık görevler</h3>
+        {tasks.currentData ? <CrmOpenTaskList tasks={tasks.currentData} /> :
+          <p role={tasks.isError ? 'alert' : 'status'} className="text-sm">{tasks.isError ? 'Görevler yüklenemedi.' : 'Görevler yükleniyor…'}</p>}
+      </section>
+      <section className="space-y-2 rounded-xl border bg-card p-4">
+        <h3 className="font-semibold">Görev geçmişi</h3>
+        {finishedTasks.length > 0 ? <CrmActivityHistory items={finishedTasks.map(item => ({
+          ...item, task_resolution: item.task_resolution as CrmActivity['task_resolution'],
+        }))} onOpenTask={setHistoryTask} /> : <p className="text-sm text-muted-foreground">Kapanan görev yok.</p>}
+      </section>
+      </div>
+      <div className="min-w-0 space-y-4" aria-label="İletişim ve takip">
+        <section className="space-y-3 rounded-xl border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">İletişim ve takip</h2>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" variant="outline" onClick={() => setDialog('mail')}>E-posta hazırla</Button>
+              <Button size="sm" variant="outline" onClick={() => setDialog('interaction')}>İletişim kaydet</Button>
+              <Button size="sm" variant="outline" onClick={() => setDialog('note')}>İç not ekle</Button>
+              <Button size="sm" onClick={() => setDialog('task')}>Görev planla</Button>
+            </div>
+          </div>
+          {dialog === 'mail' && <CompanyMail customerId={id} onClose={() => setDialog(null)} />}
+        </section>
+        <section className="rounded-xl border bg-card p-4">
+          <h3 className="mb-2 font-semibold">İletişim geçmişi</h3>
+          <CompanyMailReplies customerId={id} />
+          {communications.isError && <p role="alert" className="text-sm">Yazışma kayıtları yüklenemedi. <Button type="button" size="sm" variant="link" onClick={() => void communications.refetch()}>Yeniden dene</Button></p>}
+          {communications.isLoading && <p role="status" className="text-sm">Yazışma kayıtları yükleniyor…</p>}
+          <CrmActivityHistory items={history.map((item) => ({ ...item, task_resolution: item.task_resolution as CrmActivity['task_resolution'] }))}
+            communications={communications.currentData} onOpenTask={setHistoryTask} />
+        </section>
+      </div>
+      <div className="space-y-3 xl:col-span-2">
       <section className="space-y-2 rounded-xl border bg-card p-4">
         <div className="flex flex-wrap justify-between gap-2"><h2 className="font-semibold">Satış fırsatları</h2>
           <Button size="sm" variant="outline" onClick={() => setDialog('deal')}>Satış fırsatı ekle</Button></div>
@@ -155,37 +200,18 @@ export default function CompanyDesk({ id, section }: { id: string; section?: 'pr
       </section>
       <section className="space-y-3">
         <h2 className="font-semibold">Ürün grupları</h2>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-          {productGroups()}
+        <div className="grid gap-3 md:grid-cols-3">
+          {productGroups({}, 'known')}
         </div>
+        <details className="rounded-lg border p-3">
+          <summary className="cursor-pointer text-sm font-medium">Tüm ürün grupları</summary>
+          <div className="mt-3 grid gap-3 md:grid-cols-3">{productGroups()}</div>
+        </details>
       </section>
       </div>
-      <div className="min-w-0 space-y-4" aria-label="İletişim ve takip">
-        <section className="space-y-3 rounded-xl border bg-card p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">İletişim ve takip</h2>
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={() => setDialog('mail')}>E-posta hazırla</Button>
-              <Button size="sm" variant="outline" onClick={() => setDialog('interaction')}>Görüşme kaydet</Button>
-              <Button size="sm" variant="outline" onClick={() => setDialog('note')}>İç not ekle</Button>
-              <Button size="sm" onClick={() => setDialog('task')}>Görev planla</Button>
-            </div>
-          </div>
-          {dialog === 'mail' && <CompanyMail customerId={id} onClose={() => setDialog(null)} />}
-          <h3 className="font-semibold">Açık görevler ve takip</h3>
-          {tasks.currentData ? <CrmOpenTaskList tasks={tasks.currentData} /> :
-            <p role={tasks.isError ? 'alert' : 'status'} className="text-sm">{tasks.isError ? 'Görevler yüklenemedi.' : 'Görevler yükleniyor…'}</p>}
-        </section>
-        <section className="rounded-xl border bg-card p-4">
-          <h3 className="mb-2 font-semibold">İletişim geçmişi</h3>
-          <CompanyMailReplies customerId={id} />
-          {communications.isError && <p role="alert" className="text-sm">Yazışma kayıtları yüklenemedi. <Button type="button" size="sm" variant="link" onClick={() => void communications.refetch()}>Yeniden dene</Button></p>}
-          {communications.isLoading && <p role="status" className="text-sm">Yazışma kayıtları yükleniyor…</p>}
-          <CrmActivityHistory items={history.map((item) => ({ ...item, task_resolution: item.task_resolution as CrmActivity['task_resolution'] }))}
-            communications={communications.currentData} />
-        </section>
-      </div>
     </div>}
+    <TaskDetailSheet taskId={historyTask} intent="detail" open={Boolean(historyTask)}
+      onOpenChange={open => { if (!open) setHistoryTask(undefined); }} returnFocus={() => null} />
     {(dialog === 'task' || dialog === 'interaction' || dialog === 'note') && <CrmActivityForm target={{ id, refType: 'musteri' }} companyName={data.company.ad}
       contacts={data.contacts} opportunities={deals.currentData?.items.filter((deal) => ['open', 'on_hold'].includes(deal.status))}
       mode={dialog === 'task' ? 'task' : 'interaction'} initialKind={dialog === 'interaction' ? 'contact' : 'note'} onClose={() => setDialog(null)} />}

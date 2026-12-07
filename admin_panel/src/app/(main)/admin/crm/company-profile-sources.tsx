@@ -35,12 +35,12 @@ function Records({ records, fields, titleField }: { records: SourceItem[]; field
   if (!rows.length) return null;
   const content = <ul className="space-y-2">{rows.map(({ item, fields }) => <li key={item.id} className="rounded-lg border p-3">
     <h3 className="mb-1 text-sm font-medium">{titleOf(item, titleField)}</h3>
-    <SourceValues value={fields} />
+    <SourceValues value={fields} compact />
   </li>)}</ul>;
-  return rows.length <= 6 ? content : <details><summary className="mb-2 cursor-pointer text-sm">Tüm kayıtları göster ({rows.length})</summary>{content}</details>;
+  return rows.length <= 3 ? content : <details><summary className="mb-2 cursor-pointer text-sm">Tüm kayıtları göster ({rows.length})</summary>{content}</details>;
 }
 
-const box = 'min-w-0 space-y-3 rounded-xl border bg-card p-5';
+const box = 'min-w-0 space-y-3 rounded-lg border bg-card p-4 text-[15px] leading-5';
 
 type ProductGroup = 'PROMATS' | 'MEFATECH' | 'WOGEN';
 type CategoryLinks = Partial<Record<ProductGroup, string[]>>;
@@ -118,30 +118,38 @@ export function CompanyProfileSources({ id, productInterest, suppliers }: { id: 
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <section className={box}>
         <h2 className="text-lg font-semibold">Satış kanalları ve ölçek</h2>
-        {Object.keys(sales).length > 0 && <SourceValues value={sales} />}
+        {Object.keys(sales).length > 0 && <SourceValues value={sales} compact />}
         <Records records={distribution} titleField="Konu" fields={['Bulgu', 'Bilginin niteliği', 'Kaynak bağlantısı']} />
         <Records records={channels} titleField="Platform" fields={['Kanal türü', 'Mağaza/profil linki', 'Kanıt/örnek ilan linki', 'Doğrulama durumu']} />
         {!Object.keys(sales).length && !channels.length && !query.isError && <p className="text-sm text-muted-foreground">{query.isLoading ? 'Kaynak kayıtları yükleniyor…' : 'Satış kanalı ve ölçek bilgisi kayıtlı değil.'}</p>}
       </section>
       <section className={box}>
         <h2 className="text-lg font-semibold">Ürün gamı</h2>
-        {Object.keys(range).length > 0 && <SourceValues value={range} />}
-        <Records records={products} titleField="Marka / model" fields={['Satış platformu', 'Ürün linki', 'PROMATS benzerliği', 'Kontrol tarihi']} />
+        {Object.keys(range).length > 0 && <SourceValues value={range} compact />}
         <div className="space-y-3 border-t pt-3">
           <h3 className="text-sm font-semibold">Bize uygun ürünler</h3>
           {productInterest(links)}
         </div>
+        {products.length > 0 && <details>
+          <summary className="cursor-pointer">Örnek ürünler ({products.length})</summary>
+          <div className="mt-2"><Records records={products} titleField="Marka / model"
+            fields={['Satış platformu', 'Ürün linki', 'PROMATS benzerliği', 'Kontrol tarihi']} /></div>
+        </details>}
       </section>
     </div>
     <section className={box}>
-      <h2 className="text-lg font-semibold">Tedarik ve markalar</h2>
+      <h2 className="text-lg font-semibold">Tedarik</h2>
       {suppliers}
       {Object.keys(sourcing).length > 0 && <div className="space-y-2">
         <p className="text-sm font-medium">Firma beyanı ve geçmiş araştırma</p>
-        <SourceValues value={sourcing} />
+        <SourceValues value={sourcing} compact />
       </div>}
-      <Records records={brands} titleField="Tedarikçi" fields={['İlişki türü', 'Doğrudanlık', 'Kanıt türü', 'Güncellik', 'Kontrol tarihi', 'Not / belirsizlik']} />
     </section>
+    {brands.length > 0 && <section className={box}>
+      <h2 className="text-lg font-semibold">Markalar ve ticari ilişkiler</h2>
+      <Records records={brands} titleField="Tedarikçi"
+        fields={['İlişki türü', 'Doğrudanlık', 'Kanıt türü', 'Güncellik', 'Kontrol tarihi', 'Not / belirsizlik']} />
+    </section>}
     {Object.keys(summaries).length > 0 && <details className={box}>
       <summary className="cursor-pointer text-sm font-medium">Kaynaklardaki firma özeti</summary>
       <SourceValues value={summaries} />

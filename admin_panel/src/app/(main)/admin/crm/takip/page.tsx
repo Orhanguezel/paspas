@@ -108,7 +108,7 @@ export default function FollowUpPage() {
             <p className="tabular-nums">{plannedTaskDate(task)}</p>
             <div><Badge variant="outline">{taskStatus(task)}</Badge></div>
             <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-1 lg:col-span-1 lg:w-44">
-              <Button size="sm" variant="outline" onClick={event => openTask(task, 'detail', event.currentTarget)}>{closed ? 'Sonuç geçmişi' : 'Sonuç kaydet'}</Button>
+              <Button size="sm" variant="outline" onClick={event => openTask(task, closed ? 'detail' : 'completed', event.currentTarget)}>{closed ? 'Sonuç geçmişi' : 'Sonuç kaydet'}</Button>
               {!closed && <>
                 <Button size="sm" variant="ghost" onClick={event => openTask(task, 'rescheduled', event.currentTarget)}>Ertele</Button>
                 <DropdownMenu>

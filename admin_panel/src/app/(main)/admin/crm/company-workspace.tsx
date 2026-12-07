@@ -5,7 +5,7 @@ import type { MusteriDto } from '@/integrations/shared/erp/musteriler.types';
 import { useCompanyDeskQuery } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import { useCrmOpenTasksQuery, type CrmTask } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 import CompanyContacts, { CompanyWhatsapp, phoneLink } from './company-contacts';
-import { companyContactValues, latestCompanyContact, nextCompanyTask } from './company-profile-summary';
+import { companyContactValues, latestCompanyContact, nextCompanyTask, primaryCompanyContact } from './company-profile-summary';
 import TaskDetailSheet, { plannedTaskDate } from './takip/task-detail-sheet';
 import { formatCrmDate } from './takip/task-outcome';
 import { ArrowLeft } from 'lucide-react';
@@ -20,7 +20,7 @@ import CompanyDesk from './company-desk';
 import CompanySourcePanel from './company-source-panel';
 import { CompanyProfileText } from './company-profile-sources';
 
-const surface = 'min-w-0 rounded-xl border bg-card p-5';
+const surface = 'min-w-0 rounded-lg border bg-card p-4';
 
 export default function CompanyWorkspace({ id, onBack, onEdit }: {
   id: string;
@@ -78,18 +78,18 @@ export default function CompanyWorkspace({ id, onBack, onEdit }: {
                   </div>
                 </section>
               </div>
-              <div className="grid gap-4 lg:grid-cols-2">
+              <div className="grid items-start gap-4 lg:grid-cols-2">
                 <section className={surface}>
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-lg font-semibold">İletişim</h2>
                     <Button variant="outline" size="sm" onClick={() => onEdit(company)}>İletişimi düzenle</Button>
                   </div>
-                  <dl className="grid gap-4 text-sm sm:grid-cols-2">
+                  <dl className="grid gap-4 text-[15px] sm:grid-cols-2">
                     {[
                       ['Yasal unvan', enriched?.identity?.legal_name || company.ad],
                       ['Adres', company.adres],
                       ['Web sitesi', company.websiteUrl && /^https?:\/\//i.test(company.websiteUrl)
-                        ? <a href={company.websiteUrl} target="_blank" rel="noreferrer" className="underline">{company.websiteUrl}</a> : company.websiteUrl],
+                        ? <a href={company.websiteUrl} target="_blank" rel="noreferrer" className="underline">Firmanın web sitesi</a> : company.websiteUrl],
                     ].filter(([, value]) => Boolean(value)).map(([label, value]) => (
                       <div key={String(label)} className="min-w-0">
                         <dt className="text-muted-foreground">{label}</dt>
@@ -107,9 +107,10 @@ export default function CompanyWorkspace({ id, onBack, onEdit }: {
                       </dd>)}
                     </div>}
                   </dl>
-                  {desk.currentData && <CompanyWhatsapp id={id} phone={company.telefon} details={desk.currentData.profile} />}
+                  {desk.currentData && <CompanyWhatsapp id={id} phone={company.telefon} details={desk.currentData.profile} profile />}
                 </section>
-                {desk.currentData ? <CompanyContacts id={id} contacts={desk.currentData.contacts} primaryName={company.ilgiliKisi} />
+                {desk.currentData ? <CompanyContacts id={id} contacts={desk.currentData.contacts} profile
+                    primaryContactId={primaryCompanyContact(company.ilgiliKisi, desk.currentData.contacts)?.id} />
                   : <section className={surface}><h2 className="text-lg font-semibold">Yetkililer</h2>
                     <p>{desk.isError ? 'Yetkililer yüklenemedi.' : 'Yetkililer yükleniyor…'}</p></section>}
               </div>

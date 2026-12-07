@@ -12,7 +12,7 @@ export const taskDateValue = (value: string) =>
 
 export async function taskOutcomes(activityId: string) {
   const [rows] = await pool.execute<RowDataPacket[]>(
-    `SELECT id, outcome, result, previous_result, previous_due_at, next_due_at, previous_due_date_only, next_due_date_only, occurred_at, created_at
+    `SELECT id, outcome, kept_open, result, previous_result, previous_due_at, next_due_at, previous_due_date_only, next_due_date_only, occurred_at, created_at
      FROM crm_task_outcomes WHERE activity_id = ? ORDER BY created_at DESC, id DESC`, [activityId],
   );
   return rows;
@@ -44,7 +44,8 @@ export async function recordTaskOutcome(activityId: string, actor: string | null
 
     const rescheduled = body.outcome === 'rescheduled';
     const previousDateOnly = task.due_date_only ?? Number(!task.planned_start_at && String(task.due_at).endsWith('00:00:00'));
-    const completed = body.outcome === 'completed' || body.outcome === 'no_response';
+    const keptOpen = 'keepOpen' in body && body.keepOpen === true;
+    const completed = !keptOpen && (body.outcome === 'completed' || body.outcome === 'no_response');
     const actual = 'actualContact' in body ? body.actualContact : undefined;
     const following = 'nextTask' in body ? body.nextTask : undefined;
     const occurredAt = actual?.occurredAt ?? ('occurredAt' in body ? body.occurredAt : undefined);
@@ -68,9 +69,9 @@ export async function recordTaskOutcome(activityId: string, actor: string | null
       await assertCompanyContact(conn, companyId, actual.contactId);
       const actualId = randomUUID();
       await conn.execute(`
-        INSERT INTO crm_activities (id,ref_type,ref_id,type,subject,result,done,done_at,owner_user_id,created_by)
-        VALUES (?,?,?,?,?,?,1,?,?,?)
-      `, [actualId, task.ref_type, task.ref_id, actual.channel, actual.subject, body.result, occurred, task.owner_user_id, actor]);
+        INSERT INTO crm_activities (id,ref_type,ref_id,type,subject,body,result,done,done_at,owner_user_id,created_by)
+        VALUES (?,?,?,?,?,?,?,1,?,?,?)
+      `, [actualId, task.ref_type, task.ref_id, actual.channel, actual.subject, actual.details || null, body.result, occurred, task.owner_user_id, actor]);
       await conn.execute(`
         INSERT INTO crm_activity_contacts(activity_id,contact_id,channel,topic,occurred_at,source_task_id,interaction_kind)
         VALUES(?,?,?,?,?,?,?)
@@ -93,14 +94,16 @@ export async function recordTaskOutcome(activityId: string, actor: string | null
     }
 
     await conn.execute(`
-      INSERT INTO crm_task_outcomes (id, activity_id, actor_user_id, outcome, result, previous_result, previous_due_at, next_due_at, previous_due_date_only, next_due_date_only, occurred_at, request_hash)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [outcomeId, activityId, actor, body.outcome, body.result, task.result, task.due_at, next, previousDateOnly, Number(nextDate?.length === 10), occurred, hash]);
+      INSERT INTO crm_task_outcomes (id, activity_id, actor_user_id, outcome, result, previous_result, previous_due_at, next_due_at, previous_due_date_only, next_due_date_only, occurred_at, request_hash, kept_open)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [outcomeId, activityId, actor, body.outcome, body.result, task.result, task.due_at, next, previousDateOnly, Number(nextDate?.length === 10), occurred, hash, Number(keptOpen)]);
 
     if (rescheduled) {
       await conn.execute(`
         UPDATE crm_activities SET result=COALESCE(NULLIF(?,''),result), due_at=?, due_date_only=?, waiting_on_customer=? WHERE id=?
       `, [body.result, next, body.nextDueAt.length === 10 ? 1 : 0, body.waitingOnCustomer === undefined ? task.waiting_on_customer : Number(body.waitingOnCustomer), activityId]);
+    } else if (keptOpen) {
+      await conn.execute('UPDATE crm_activities SET result=? WHERE id=?', [body.result, activityId]);
     } else {
       await conn.execute(`
         UPDATE crm_activities SET result=COALESCE(NULLIF(?,''),result), done=?, done_at=IF(?, UTC_TIMESTAMP(), NULL),
