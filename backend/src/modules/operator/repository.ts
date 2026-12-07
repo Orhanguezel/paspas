@@ -103,10 +103,6 @@ function parseClockToMinutes(clock: string): number {
   return (hour * 60) + minute;
 }
 
-function getCurrentMinutes(now: Date): number {
-  return (now.getHours() * 60) + now.getMinutes();
-}
-
 function normalizeShiftName(value: string): string {
   return value
     .toLocaleLowerCase('tr-TR')
@@ -125,58 +121,45 @@ function inferVardiyaTipi(ad: string, baslangicSaati: string, bitisSaati: string
   return baslangic >= (12 * 60) ? 'gece' : 'gunduz';
 }
 
-function createDateForClock(reference: Date, clock: string): Date {
-  const [hour, minute] = clock.split(':').map(Number);
-  const date = new Date(reference);
-  date.setHours(hour, minute, 0, 0);
-  return date;
+// Legacy shift definitions use the original UTC-backed clock, as do the stored
+// legacy shift rows. Model-based shifts instead come from the factory calendar.
+function legacyShiftOnDay(day: Date, tanim: VardiyaTanimi): VardiyaPenceresi {
+  const midnight = new Date(day).setUTCHours(0, 0, 0, 0);
+  const start = parseClockToMinutes(tanim.baslangicSaati);
+  const end = parseClockToMinutes(tanim.bitisSaati);
+  return {
+    vardiyaTipi: tanim.vardiyaTipi,
+    ad: tanim.ad,
+    baslangic: new Date(midnight + start * 60_000),
+    bitis: new Date(midnight + (end + (end <= start ? 1440 : 0)) * 60_000),
+  };
+}
+
+export function buildLegacyShiftWindows(
+  now: Date,
+  definitions: VardiyaTanimi[],
+  days: number,
+): VardiyaPenceresi[] {
+  return Array.from({ length: days }, (_, daysAgo) => {
+    const day = new Date(now);
+    day.setUTCDate(day.getUTCDate() - daysAgo);
+    return definitions.map((definition) => legacyShiftOnDay(day, definition));
+  }).flat().filter((shift) => shift.baslangic <= now)
+    .sort((a, b) => +b.baslangic - +a.baslangic);
 }
 
 export function buildShiftWindow(now: Date, tanim: VardiyaTanimi): VardiyaPenceresi {
-  const currentMinutes = getCurrentMinutes(now);
-  const baslangicMinutes = parseClockToMinutes(tanim.baslangicSaati);
-  const bitisMinutes = parseClockToMinutes(tanim.bitisSaati);
-  const overnight = baslangicMinutes >= bitisMinutes;
-
-  const baslangic = createDateForClock(now, tanim.baslangicSaati);
-  const bitis = createDateForClock(now, tanim.bitisSaati);
-
-  if (overnight) {
-    if (currentMinutes >= baslangicMinutes) {
-      bitis.setDate(bitis.getDate() + 1);
-    } else {
-      baslangic.setDate(baslangic.getDate() - 1);
-    }
-  }
-
-  return {
-    vardiyaTipi: tanim.vardiyaTipi,
-    ad: tanim.ad,
-    baslangic,
-    bitis,
-  };
+  const today = legacyShiftOnDay(now, tanim);
+  const overnight = parseClockToMinutes(tanim.baslangicSaati) >= parseClockToMinutes(tanim.bitisSaati);
+  return overnight && now < today.baslangic ? buildShiftWindowFromStart(now, tanim) : today;
 }
 
 export function buildShiftWindowFromStart(start: Date, tanim: VardiyaTanimi): VardiyaPenceresi {
-  const baslangic = createDateForClock(start, tanim.baslangicSaati);
-  const bitis = createDateForClock(start, tanim.bitisSaati);
-  const baslangicMinutes = parseClockToMinutes(tanim.baslangicSaati);
-  const bitisMinutes = parseClockToMinutes(tanim.bitisSaati);
-
-  if (baslangicMinutes >= bitisMinutes) {
-    bitis.setDate(bitis.getDate() + 1);
-  }
-  if (start < baslangic) {
-    baslangic.setDate(baslangic.getDate() - 1);
-    bitis.setDate(bitis.getDate() - 1);
-  }
-
-  return {
-    vardiyaTipi: tanim.vardiyaTipi,
-    ad: tanim.ad,
-    baslangic,
-    bitis,
-  };
+  const today = legacyShiftOnDay(start, tanim);
+  if (start >= today.baslangic) return today;
+  const previous = new Date(start);
+  previous.setUTCDate(previous.getUTCDate() - 1);
+  return legacyShiftOnDay(previous, tanim);
 }
 
 function isNowWithinShiftWindow(now: Date, pencere: VardiyaPenceresi): boolean {
@@ -540,26 +523,21 @@ async function materializeVirtualShift(
     .limit(1);
   if (existing) return existing.id;
 
-  if (pencere.bitis <= now) {
-    const id = randomUUID();
-    await tx.insert(vardiyaKayitlari).values({
-      id,
-      makine_id: makineId,
-      operator_user_id: operatorUserId,
-      vardiya_tipi: virtual.vardiyaTipi,
-      baslangic: pencere.baslangic,
-      bitis: pencere.bitis,
-    });
-    return id;
+  if (pencere.bitis > now) {
+    const open = await closeExpiredOpenShiftForMachine(tx, makineId, now);
+    if (open) throw new Error('vardiya_saati_gecersiz');
   }
-  const shift = await ensureAutomaticShiftForMachine(tx, {
-    makineId,
-    operatorUserId,
-    now,
-    preferredVardiyaTipi: virtual.vardiyaTipi,
-    bypassWorkingDay: true,
+  const id = randomUUID();
+  await tx.insert(vardiyaKayitlari).values({
+    id,
+    makine_id: makineId,
+    operator_user_id: operatorUserId,
+    vardiya_tipi: virtual.vardiyaTipi,
+    planlanan_bitis: pencere.bitis,
+    baslangic: pencere.baslangic,
+    bitis: pencere.bitis <= now ? pencere.bitis : null,
   });
-  return shift.id;
+  return id;
 }
 
 /**
@@ -2712,9 +2690,38 @@ type VardiyaSecenegi = ShiftTimes & {
   id: string; vardiyaTipi: string; vardiyaAdi?: string | null; planliCalisma?: boolean;
 };
 
-export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
-  const now = new Date();
+export function dailyShiftOptions(
+  windows: VardiyaPenceresi[],
+  stored: VardiyaSecenegi[],
+  now: Date,
+): VardiyaSecenegi[] {
+  const key = (shift: VardiyaSecenegi) => `${shift.vardiyaTipi}:${+new Date(shift.baslangic)}`;
+  const options = new Map<string, VardiyaSecenegi>();
+  for (const shift of windows) {
+    if (shift.baslangic > now) continue;
+    const planned = {
+      id: buildVirtualShiftId(shift),
+      vardiyaTipi: shift.vardiyaTipi,
+      vardiyaAdi: shift.ad,
+      baslangic: shift.baslangic,
+      bitis: shift.bitis <= now ? shift.bitis : null,
+      planlananBitis: shift.bitis,
+    };
+    options.set(key(planned), planned);
+  }
+  for (const shift of stored) {
+    if (+new Date(shift.baslangic) > +now) continue;
+    const identity = key(shift);
+    const planned = options.get(identity);
+    options.set(identity, {
+      ...shift,
+      planlananBitis: shift.planlananBitis ?? planned?.planlananBitis,
+    });
+  }
+  return [...options.values()].sort((a, b) => +new Date(b.baslangic) - +new Date(a.baslangic));
+}
 
+export async function repoGetAcikVardiyalar(now = new Date()): Promise<AcikVardiyaDto[]> {
   const targetMachines = await db
     .select({
       makineId: makineler.id,
@@ -2812,8 +2819,9 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
   }
 
   // İçinde bulunulan vardiya penceresi (tüm makineler için ortak — tanımlar global).
-  const currentWindow = await getCurrentShiftWindow(now);
-  const optionWindow = currentWindow ?? (await listActiveVardiyaTanimlari())
+  const [currentWindow, legacyDefinitions] = await Promise.all([getCurrentShiftWindow(now), listActiveVardiyaTanimlari()]);
+  const legacyWindows = buildLegacyShiftWindows(now, legacyDefinitions, 3);
+  const optionWindow = currentWindow ?? legacyDefinitions
     .map((tanim) => buildShiftWindow(now, tanim))
     .filter((window) => window.baslangic <= now)
     .sort((a, b) => b.baslangic.getTime() - a.baslangic.getTime())[0] ?? null;
@@ -2867,9 +2875,8 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
       recent.splice(0, recent.length, ...options);
     }
     if(model.modelled){const options=model.windows.filter(w=>w.baslangic<=now).slice(0,3).map(w=>{const saved=recent.find(r=>r.vardiyaTipi===w.vardiyaTipi&&+new Date(r.baslangic)===+w.baslangic);return saved??{id:buildVirtualShiftId(w),vardiyaTipi:w.vardiyaTipi,vardiyaAdi:w.ad,baslangic:w.baslangic,bitis:w.bitis<=now?w.bitis:null,planlananBitis:w.bitis};});const merged=[...options,...recent].filter((v,i,all)=>all.findIndex(x=>x.vardiyaTipi===v.vardiyaTipi&&+new Date(x.baslangic)===+new Date(v.baslangic))===i).sort((a,b)=>+new Date(b.baslangic)-+new Date(a.baslangic));recent.splice(0,recent.length,...merged);}
-    const daily = [...new Map([...recent, ...stored].map((shift) => [shift.id, shift])).values()]
-      .map((shift) => ({ ...shift, planliCalisma: working(shift) }))
-      .sort((left, right) => +new Date(right.baslangic) - +new Date(left.baslangic));
+    const daily = dailyShiftOptions(model.modelled ? model.windows : legacyWindows, stored, now)
+      .map((shift) => ({ ...shift, planliCalisma: working(shift) }));
     return {
       makineId: r.makineId,
       makineKod: r.makineKod,

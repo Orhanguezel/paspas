@@ -5,6 +5,7 @@
 // Paspas ERP — Operatör Ekranı (makine-merkezli V2, 2 sekmeli)
 // =============================================================
 
+import Link from "next/link";
 import { machineLabel } from '@/lib/erp/machine-label';
 import { Fragment, useEffect, useRef, useState } from "react";
 
@@ -37,6 +38,7 @@ import {
 import { useListDurusNedenleriAdminQuery } from "@/integrations/endpoints/admin/erp/tanimlar_admin.endpoints";
 import type { MakineKuyruguDetayDto } from "@/integrations/shared/erp/operator.types";
 import { ReceteDetayModal } from "../../uretim-emirleri/_components/recete-detay-modal";
+import { EkstruzyonPanel } from "./ekstruzyon-panel";
 import { formatShiftWindow, VardiyaSecici, type VardiyaOption } from "./vardiya-secici";
 
 const DURUM_BADGE: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
@@ -138,13 +140,21 @@ function OperatorClock() {
   </div>;
 }
 
-export default function OperatorClient() {
+export default function OperatorClient({ ekstruzyon }: { ekstruzyon: boolean }) {
   return <div className="flex flex-col gap-3 pb-8">
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2">
       <h1 className="text-sm font-semibold">Operatör</h1>
       <OperatorClock />
     </div>
-    <MakineKuyruguTab />
+    <nav aria-label="Operatör ekranları" className="flex flex-wrap gap-2">
+      <Button asChild size="sm" variant={ekstruzyon ? "outline" : "default"}>
+        <Link href="/admin/operator" aria-current={ekstruzyon ? undefined : "page"}>Makine Kuyruğu</Link>
+      </Button>
+      <Button asChild size="sm" variant={ekstruzyon ? "default" : "outline"}>
+        <Link href="/admin/operator?gorunum=ekstruzyon" aria-current={ekstruzyon ? "page" : undefined}>Ekstrüzyon</Link>
+      </Button>
+    </nav>
+    {ekstruzyon ? <EkstruzyonPanel /> : <MakineKuyruguTab />}
   </div>;
 }
 
@@ -155,7 +165,7 @@ export default function OperatorClient() {
 function MakineKuyruguTab() {
   const { t } = useLocaleContext();
   const { data, isLoading, isFetching, refetch } = useListMakineKuyruguAdminQuery({ limit: 500 }, { pollingInterval: 30_000, refetchOnFocus: true });
-  const { data: vardiyaData } = useGetAcikVardiyalarAdminQuery();
+  const { data: vardiyaData, refetch: refetchVardiyalar } = useGetAcikVardiyalarAdminQuery(undefined, { refetchOnFocus: true, refetchOnReconnect: true });
   const { data: aktifKalipDegisimleri } = useListAktifKalipDegisimleriAdminQuery();
   const [geriAl] = useGeriAlAdminMutation();
   const actionLock = useRef(false);
@@ -365,6 +375,7 @@ function MakineKuyruguTab() {
     setDailyCalendarReason("");
     setDailyVardiya(null);
     setDailyEntry(item);
+    void refetchVardiyalar();
   }
 
   async function confirmDailyEntry() {

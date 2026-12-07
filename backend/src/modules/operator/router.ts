@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { directPhysicalShipment } from '@/modules/sevkiyat/controller';
 
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
+import { registerEkstruzyonRoutes } from './ekstruzyon-routes';
 
 import {
   listMakineKuyrugu,
@@ -28,6 +29,7 @@ import {
 export async function registerOperator(app: FastifyInstance) {
   const BASE = '/operator';
   const guard = makeAdminPermissionGuard('admin.operator');
+  registerEkstruzyonRoutes(app);
 
   // Tab 1: Makine Kuyrugu
   app.get(`${BASE}/kuyruk`, { preHandler: guard }, listMakineKuyrugu);

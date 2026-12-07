@@ -234,7 +234,7 @@ export const gunlukUretimGir: RouteHandler = async (req, reply) => {
     if (msg === 'aktif_uretim_bulunamadi') return sendError(reply, 404, msg);
     if (msg === 'vardiya_kaydi_bulunamadi') return sendError(reply, 404, msg);
     if (msg === 'makine_bugun_calismiyor') return sendError(reply, 409, msg);
-    if (['vardiya_tarihi_gecersiz', 'takvim_disi_gerekce_gerekli', 'is_degisti_yenileyin'].includes(msg)) return sendError(reply, 409, msg);
+    if (['vardiya_tarihi_gecersiz', 'vardiya_saati_gecersiz', 'takvim_disi_gerekce_gerekli', 'is_degisti_yenileyin'].includes(msg)) return sendError(reply, 409, msg);
     req.log.error({ error: msg, stack }, 'gunluk_uretim_gir_failed');
     return sendError(reply, 500, msg || 'sunucu_hatasi');
   }
