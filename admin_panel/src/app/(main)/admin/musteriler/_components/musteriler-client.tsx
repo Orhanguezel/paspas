@@ -65,6 +65,7 @@ function formatHost(url: string): string {
 }
 
 type FirmaGorunumu = 'aktif_ve_adaylar' | 'tumu' | 'musteriler' | 'adaylar' | 'arastirmalar';
+const takipDurumuEtiketleri = { aktif: 'Aktif', beklemede: 'Beklemede', pasif: 'Pasif' };
 
 function firmaGorunumu(value: string | null, crmMode: boolean): FirmaGorunumu {
   if (value === 'musteriler' || value === 'adaylar') return value;
@@ -140,6 +141,7 @@ function CrmFirmaListesi({
               const selectedFirm = selected.includes(firm.id);
               const profile = [overview?.profile, overview?.scale].filter(Boolean).join(' · ');
               const metadata = [overview?.country, firm.kod, showType ? (firm.musteriDurumu === 'aday' ? 'Aday' : 'Müşteri') : null, overview?.source].filter(Boolean).join(' · ');
+              const takip = firm.crmTakip && takipDurumuEtiketleri[firm.crmTakip.durum];
               return (
                 <TableRow key={firm.id} className="border-slate-200 even:bg-slate-50/60 hover:bg-slate-100 data-[state=selected]:bg-slate-100" data-state={selectedFirm ? 'selected' : undefined}>
                   {selection && <TableCell className="px-2 py-2 text-center align-top">
@@ -148,6 +150,7 @@ function CrmFirmaListesi({
                   <TableCell className="px-3 py-2 align-top whitespace-normal [overflow-wrap:anywhere]">
                     <button type="button" className="block text-left leading-5 font-semibold hover:underline" onClick={() => onOpen(firm.id)}>{firm.ad}</button>
                     {metadata && <p className="text-xs leading-4 text-slate-600">{metadata}</p>}
+                    {takip && <p className="text-xs leading-4 text-slate-600">Takip durumu {takip}</p>}
                     {(firm.ilgiliKisi || overview?.contactTitle || profile || overview?.worldImport || overview?.turkeyImport || overview?.contactStatus || overview?.nextFollowup) && (
                       <dl className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-4 lg:hidden">
                         {(firm.ilgiliKisi || overview?.contactTitle) && <div><dt className="sr-only">Ana yetkili</dt><dd>{[firm.ilgiliKisi, overview?.contactTitle].filter(Boolean).join(' · ')}</dd></div>}
@@ -545,7 +548,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
 
       </>}
       </>}
-      <MusteriForm open={formOpen} onClose={() => setFormOpen(false)} musteri={editing} />
+      <MusteriForm open={formOpen} onClose={() => setFormOpen(false)} musteri={editing} crmMode={crmMode} onOpenCompany={crmMode ? openCompany : undefined} />
 
       {!crmMode && <Sheet open={Boolean(selectedId)} onOpenChange={(open) => { if (!open) closeCompany(); }}>
         <SheetContent aria-describedby={undefined} returnFocus={() => companyTrigger.current}>

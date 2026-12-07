@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { crmTakipDurumlari } from './schema';
 
 const musteriTurEnum = z.enum(['musteri', 'tedarikci']);
 const musteriDurumEnum = z.enum(['aday', 'aktif', 'pasif']);
@@ -40,6 +41,14 @@ export const nextKodQuerySchema = z.object({
 export const createSchema = z.object({
   tur: musteriTurEnum.default('musteri'),
   musteriDurumu: musteriDurumEnum.optional(),
+  crmTakip: z.object({
+    durum: z.enum(crmTakipDurumlari),
+    beklemeNedeni: z.string().trim().min(1).max(500).nullable().optional(),
+    yenidenTakipTarihi: z.string().date().nullable().optional(),
+  }).refine(
+    (value) => value.durum === 'beklemede' || (!value.beklemeNedeni && !value.yenidenTakipTarihi),
+    { message: 'bekleme_bilgileri_icin_takip_durumu_beklemede_olmali' },
+  ).optional(),
   kod: z.string().trim().min(1).max(32).optional(),
   ad: z.string().trim().min(1).max(255),
   ilgiliKisi: optionalText(255),

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, desc, eq, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, ne, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import { db, pool } from '@/db/client';
@@ -38,7 +38,13 @@ function buildWhere(query: ListQuery): SQL | undefined {
   if (query.gorunum === 'aktif_ve_adaylar') {
     conditions.push(or(
       eq(musteriler.musteri_durumu, 'aday'),
-      and(eq(musteriler.musteri_durumu, 'aktif'), eq(musteriler.is_active, 1)),
+      and(
+        eq(musteriler.is_active, 1),
+        or(
+          eq(musteriler.crm_takip_durumu, 'aktif'),
+          and(isNull(musteriler.crm_takip_durumu), eq(musteriler.musteri_durumu, 'aktif')),
+        ),
+      ),
     )!);
   } else if (query.gorunum === 'musteriler') {
     conditions.push(ne(musteriler.musteri_durumu, 'aday'));
@@ -72,11 +78,21 @@ export async function repoGetNextKod(tur: 'musteri' | 'tedarikci'): Promise<stri
   return generateMusteriKod(tur);
 }
 
+function mapCrmTakip(takip: PatchBody['crmTakip']) {
+  if (!takip) return {};
+  return {
+    crm_takip_durumu: takip.durum,
+    crm_bekleme_nedeni: takip.beklemeNedeni ?? null,
+    crm_yeniden_takip_tarihi: takip.yenidenTakipTarihi ?? null,
+  };
+}
+
 function mapCreateInput(data: CreateBody, kod: string): typeof musteriler.$inferInsert {
   return {
     id: randomUUID(),
     tur: data.tur,
     musteri_durumu: data.musteriDurumu,
+    ...mapCrmTakip(data.crmTakip),
     kod,
     ad: data.ad,
     ilgili_kisi: data.ilgiliKisi,
@@ -102,7 +118,7 @@ function mapCreateInput(data: CreateBody, kod: string): typeof musteriler.$infer
 }
 
 function mapPatchInput(data: PatchBody): Partial<typeof musteriler.$inferInsert> {
-  const payload: Partial<typeof musteriler.$inferInsert> = {};
+  const payload: Partial<typeof musteriler.$inferInsert> = mapCrmTakip(data.crmTakip);
   if (data.tur !== undefined) payload.tur = data.tur;
   if (data.musteriDurumu !== undefined) payload.musteri_durumu = data.musteriDurumu;
   if (data.kod !== undefined) payload.kod = data.kod;
