@@ -18,6 +18,7 @@ import MusteriDetayClient from '../musteriler/[id]/_components/musteri-detay-cli
 import CompanyReconciliation from './company-reconciliation';
 import CompanyDesk from './company-desk';
 import CompanySourcePanel from './company-source-panel';
+import { CompanyProfileText } from './company-profile-sources';
 
 const surface = 'min-w-0 rounded-xl border bg-card p-5';
 
@@ -54,26 +55,29 @@ export default function CompanyWorkspace({ id, onBack, onEdit }: {
               <TabsTrigger className="min-h-11 flex-none" value="takip">Görüşmeler ve Takip</TabsTrigger>
             </TabsList>
             <TabsContent value="profil" className="space-y-4">
-              <section className={surface}>
-                <h2 className="mb-3 text-lg font-semibold">Son temas ve sonraki adım</h2>
-                <div className="grid gap-4 text-sm md:grid-cols-2">
-                  <div className="min-w-0">
-                    <p className="font-medium">Son gerçekleşen temas</p>
-                    {last ? <>
-                      <p className="break-words">{formatCrmDate(last.occurred_at || last.created_at)} · {last.subject}</p>
-                      {last.result && <p className="whitespace-pre-wrap break-words">{last.result}</p>}
-                    </> : <p>{desk.isError ? 'Temas bilgisi yüklenemedi.' : desk.currentData ? 'Gerçekleşen temas yok.' : 'Temas bilgisi yükleniyor…'}</p>}
+              <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <CompanyProfileText id={id} storedSummary={desk.currentData?.profile?.company_summary} />
+                <section className="min-w-0 rounded-lg border bg-card p-4">
+                  <h2 className="mb-3 text-lg font-semibold">Son temas ve sonraki adım</h2>
+                  <div className="grid gap-3 text-[15px] leading-5">
+                    <div className="min-w-0">
+                      <p className="font-medium">Son gerçekleşen temas</p>
+                      {last ? <>
+                        <p className="break-words">{formatCrmDate(last.occurred_at || last.created_at)} · {last.subject}</p>
+                        {last.result && <p className="whitespace-pre-wrap break-words">{last.result}</p>}
+                      </> : <p>{desk.isError ? 'Temas bilgisi yüklenemedi.' : desk.currentData ? 'Gerçekleşen temas yok.' : 'Temas bilgisi yükleniyor…'}</p>}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-medium">Sonraki açık görev</p>
+                      {next ? <>
+                        <p className="break-words">{next.subject}</p>
+                        <p>{plannedTaskDate(next)} · {next.owner_name || 'Sorumlu atanmadı'}</p>
+                        <Button ref={taskButton} size="sm" variant="outline" className="mt-2" onClick={() => setSelectedTask(next)}>Görevi aç</Button>
+                      </> : <p>{tasks.isError ? 'Görevler yüklenemedi.' : tasks.currentData ? 'Açık görev yok.' : 'Görevler yükleniyor…'}</p>}
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="font-medium">Sonraki açık görev</p>
-                    {next ? <>
-                      <p className="break-words">{next.subject}</p>
-                      <p>{plannedTaskDate(next)} · {next.owner_name || 'Sorumlu atanmadı'}</p>
-                      <Button ref={taskButton} size="sm" variant="outline" className="mt-2" onClick={() => setSelectedTask(next)}>Görevi aç</Button>
-                    </> : <p>{tasks.isError ? 'Görevler yüklenemedi.' : tasks.currentData ? 'Açık görev yok.' : 'Görevler yükleniyor…'}</p>}
-                  </div>
-                </div>
-              </section>
+                </section>
+              </div>
               <div className="grid gap-4 lg:grid-cols-2">
                 <section className={surface}>
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

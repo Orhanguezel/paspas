@@ -10,7 +10,11 @@ import { snapshot } from '@/modules/crm-enrichment/repository';
 import { crmFirmaAdaylari } from '@/modules/firma-bulma/ihracat-motoru';
 
 const idSchema = z.object({ id: z.string().uuid() });
-const profileSchema = z.object({ buyerType: z.string().trim().max(100).nullable().optional(), companyNote: z.string().trim().max(5000).nullable().optional() });
+const profileSchema = z.object({
+  buyerType: z.string().trim().max(100).nullable().optional(),
+  companyNote: z.string().trim().max(5000).nullable().optional(),
+  companySummary: z.string().trim().max(10000).nullable().optional(),
+});
 const linkedInUrl = z.string().url().max(500).refine((url) => {
   try {
     const parsed = new URL(url);

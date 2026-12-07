@@ -39,12 +39,19 @@ export async function getCompanyDesk(customerId: string) {
   return { company: company[0], profile: profile[0] ?? null, contacts, research, products, activities, suppliers };
 }
 
-export async function saveCompanyProfile(customerId: string, body: { buyerType?: string | null; companyNote?: string | null }) {
+export async function saveCompanyProfile(customerId: string, body: {
+  buyerType?: string | null; companyNote?: string | null; companySummary?: string | null;
+}) {
   const [[company]] = await pool.execute<Row[]>('SELECT id FROM musteriler WHERE id=? AND tur=?', [customerId, 'musteri']);
   if (!company) return null;
-  await pool.execute(`INSERT INTO crm_company_profiles (customer_id,buyer_type,company_note) VALUES (?,?,?)
-    ON DUPLICATE KEY UPDATE buyer_type=IF(?,VALUES(buyer_type),buyer_type),company_note=IF(?,VALUES(company_note),company_note)`,
-  [customerId, body.buyerType ?? null, body.companyNote ?? null, body.buyerType !== undefined, body.companyNote !== undefined]);
+  await pool.execute(`INSERT INTO crm_company_profiles (customer_id,buyer_type,company_note,company_summary) VALUES (?,?,?,?)
+    ON DUPLICATE KEY UPDATE
+      buyer_type=IF(?,VALUES(buyer_type),buyer_type),
+      company_note=IF(?,VALUES(company_note),company_note),
+      company_summary=IF(?,VALUES(company_summary),company_summary)`, [
+    customerId, body.buyerType ?? null, body.companyNote ?? null, body.companySummary ?? null,
+    body.buyerType !== undefined, body.companyNote !== undefined, body.companySummary !== undefined,
+  ]);
   const [[profile]] = await pool.execute<Row[]>('SELECT * FROM crm_company_profiles WHERE customer_id=?', [customerId]);
   return profile ?? null;
 }
