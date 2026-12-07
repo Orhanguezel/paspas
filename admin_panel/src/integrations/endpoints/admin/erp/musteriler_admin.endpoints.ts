@@ -16,7 +16,7 @@ const BASE = '/admin/musteriler';
 
 export const musterilerAdminApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
-    listMusterilerAdmin: b.query<MusteriListResponse, { search?: string; tur?: string; musteriDurumu?: string; gorunum?: 'musteriler' | 'adaylar' | 'arastirmalar' | 'aktif_ve_adaylar'; crmOzet?: boolean; limit?: number } | void>({
+    listMusterilerAdmin: b.query<MusteriListResponse, { search?: string; tur?: string; musteriDurumu?: string; gorunum?: 'musteriler' | 'adaylar' | 'arastirmalar' | 'aktif_ve_adaylar'; crmOzet?: boolean; isActive?: boolean; limit?: number } | void>({
       query: (params) => ({
         url: BASE,
         params: params
@@ -27,6 +27,7 @@ export const musterilerAdminApi = baseApi.injectEndpoints({
               ...(params.gorunum ? { gorunum: params.gorunum } : {}),
               ...(params.limit ? { limit: params.limit } : {}),
               ...(params.crmOzet ? { crmOzet: 'true' } : {}),
+              ...(params.isActive === undefined ? {} : { isActive: String(params.isActive) }),
             }
           : undefined,
       }),
