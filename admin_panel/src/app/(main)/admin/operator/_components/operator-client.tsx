@@ -151,7 +151,7 @@ export default function OperatorClient({ ekstruzyon }: { ekstruzyon: boolean }) 
         <Link href="/admin/operator" aria-current={ekstruzyon ? undefined : "page"}>Makine Kuyruğu</Link>
       </Button>
       <Button asChild size="sm" variant={ekstruzyon ? "default" : "outline"}>
-        <Link href="/admin/operator?gorunum=ekstruzyon" aria-current={ekstruzyon ? "page" : undefined}>Ekstrüzyon</Link>
+        <Link href="/admin/operator/ekstruzyon" aria-current={ekstruzyon ? "page" : undefined}>Ekstrüzyon</Link>
       </Button>
     </nav>
     {ekstruzyon ? <EkstruzyonPanel /> : <MakineKuyruguTab />}

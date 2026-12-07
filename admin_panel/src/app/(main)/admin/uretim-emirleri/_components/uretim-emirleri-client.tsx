@@ -761,7 +761,7 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
         <h1 className="font-semibold text-lg">{t("admin.erp.uretimEmirleri.title")}</h1>
         <div className="flex items-center gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link href="/admin/operator?gorunum=ekstruzyon">Ekstrüzyon</Link>
+            <Link href="/admin/operator/ekstruzyon">Ekstrüzyon</Link>
           </Button>
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCcw className={isFetching ? "size-4 animate-spin" : "size-4"} />
