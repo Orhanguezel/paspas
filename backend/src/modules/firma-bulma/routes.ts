@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { RowDataPacket } from 'mysql2';
+import type { PoolConnection } from 'mysql2/promise';
 import { z } from 'zod';
 import { pool } from '@/db/client';
 import { canAccessAdminPermission, makeAdminPermissionGuard } from '@/common/middleware/permissions';
@@ -54,11 +55,14 @@ async function candidatesWithContacts(rows: Row[]) {
   return items;
 }
 
-export async function importCandidateToCrm(id: string, actorId: string | null) {
+type CandidateReference = string | ((connection: PoolConnection) => Promise<string>);
+
+export async function importCandidateToCrm(candidate: CandidateReference, actorId: string | null) {
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
     await connection.execute('SELECT id FROM crm_import_lock WHERE id=1 FOR UPDATE');
+    const id = typeof candidate === 'string' ? candidate : await candidate(connection);
     const [[row]] = await connection.execute<Row[]>('SELECT * FROM firma_bulma_adaylari WHERE id=? FOR UPDATE', [id]);
     if (!row) return { kind: 'missing' as const };
     if (row.crm_musteri_id) return { kind: 'linked' as const, customerId: String(row.crm_musteri_id) };
@@ -71,20 +75,20 @@ export async function importCandidateToCrm(id: string, actorId: string | null) {
       [customerId, code, row.firma_adi, `Firma Bulma · HS ${json<string[]>(row.hs_kodlari_json, []).join(', ')} · ${row.sevkiyat_sayisi} gümrük sevkiyatı. Ürün kullanımı doğrulanmadı.`]);
     await connection.execute(`UPDATE firma_bulma_adaylari SET crm_musteri_id=?,durum='crm_aktarildi',updated_by=? WHERE id=?`, [customerId, actorId, id]);
     await connection.commit();
-    return { kind: 'created' as const, customerId };
+    return { kind: 'created' as const, customerId, candidateId: id };
   } finally {
     try { await connection.rollback(); } finally { connection.release(); }
   }
 }
 
-async function transferCandidate(id: string, req: FastifyRequest, reply: FastifyReply) {
-  const result = await importCandidateToCrm(id, actor(req));
+async function transferCandidate(candidate: CandidateReference, req: FastifyRequest, reply: FastifyReply) {
+  const result = await importCandidateToCrm(candidate, actor(req));
   if (result.kind === 'missing') return reply.code(404).send({ error: { message: 'aday_bulunamadi' } });
   if (result.kind === 'eliminated') return reply.code(409).send({ error: { message: 'Elenen adayı önce incelemeye geri alın.' } });
   if (result.kind === 'duplicate') return reply.code(409).send({ error: { message: 'Aynı ünvanlı CRM kaydı var; eşleştirmeyi müşteri kartından doğrulayın.' } });
   if (result.kind === 'created') await writeCrmAudit({
     actorUserId: actor(req), action: 'CRM_RESEARCH_CANDIDATE_TRANSFERRED', resource: 'research-candidates',
-    resourceId: id, after: { customerId: result.customerId, status: 'crm_aktarildi' },
+    resourceId: result.candidateId, after: { customerId: result.customerId, status: 'crm_aktarildi' },
   }).catch(error => req.log.warn({ error }, 'crm_research_audit_failed'));
   return { ok: true, musteriId: result.customerId, zatenVardi: result.kind === 'linked' };
 }
@@ -319,14 +323,17 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     if (!detail.totals.shipments) return reply.code(404).send({ error: { message: 'Bu firma ve filtre için kaynak kaydı bulunamadı.' } });
 
     const key = identity(detail.buyer.name, detail.buyer.country);
-    await pool.execute(`INSERT INTO firma_bulma_adaylari
-      (id,kimlik_anahtari,firma_adi,ulke,hs_kodlari_json,sevkiyat_sayisi,tedarikci_sayisi,son_sevkiyat,uygunluk_puani,uygunluk_nedenleri_json,kaynak_json,created_by,updated_by)
-      VALUES (?,?,?,?,?,?,?,?,0,JSON_ARRAY(),JSON_ARRAY('Gümrük veri havuzu'),?,?)
-      ON DUPLICATE KEY UPDATE kimlik_anahtari=kimlik_anahtari`,
-      [randomUUID(), key, detail.buyer.name, detail.buyer.country, JSON.stringify(hsCode ? [hsCode] : []),
-        detail.totals.shipments, detail.totals.suppliers, asDate(detail.totals.lastDate), actor(req), actor(req)]);
-    const [[saved]] = await pool.execute<Row[]>('SELECT id FROM firma_bulma_adaylari WHERE kimlik_anahtari=?', [key]);
-    return transferCandidate(String(saved.id), req, reply);
+    const actorId = actor(req);
+    return transferCandidate(async connection => {
+      await connection.execute(`INSERT INTO firma_bulma_adaylari
+        (id,kimlik_anahtari,firma_adi,ulke,hs_kodlari_json,sevkiyat_sayisi,tedarikci_sayisi,son_sevkiyat,uygunluk_puani,uygunluk_nedenleri_json,kaynak_json,created_by,updated_by)
+        VALUES (?,?,?,?,?,?,?,?,0,JSON_ARRAY(),JSON_ARRAY('Gümrük veri havuzu'),?,?)
+        ON DUPLICATE KEY UPDATE kimlik_anahtari=kimlik_anahtari`,
+        [randomUUID(), key, detail.buyer.name, detail.buyer.country, JSON.stringify(hsCode ? [hsCode] : []),
+          detail.totals.shipments, detail.totals.suppliers, asDate(detail.totals.lastDate), actorId, actorId]);
+      const [[saved]] = await connection.execute<Row[]>('SELECT id FROM firma_bulma_adaylari WHERE kimlik_anahtari=?', [key]);
+      return String(saved.id);
+    }, req, reply);
   });
   app.get('/firma-bulma/adaylar', { preHandler: read }, async () => {
     const [rows] = await pool.execute<Row[]>('SELECT * FROM firma_bulma_adaylari WHERE crm_musteri_id IS NOT NULL ORDER BY updated_at DESC LIMIT 500');
