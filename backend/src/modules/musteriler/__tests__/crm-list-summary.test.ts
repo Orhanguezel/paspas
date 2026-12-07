@@ -31,3 +31,16 @@ test('only explicitly verified marketplace profile links appear in the summary',
   ]))).toEqual([{ name: 'Pazar', url: 'https://example.test/shop' }]);
   expect(crmVerifiedMarketplaces(null)).toEqual([]);
 });
+
+test('affirmative range descriptions preserve the difference between fit and unconfirmed stock', () => {
+  expect(crmProductRange({
+    coverage: 'Görünür ürünler marka/model/yıla özel. Universal tam set doğrulanmadı.',
+    activity: 'Araca özel paspas/bagaj havuzu; çeki demiri',
+  })).toEqual({ matSale: 'yes', matCoverage: 'Araca özel', productGroups: [] });
+  expect(crmProductRange({
+    coverage: 'Kauçuk/pool ve universal modeller içeriyor.',
+    activity: 'Oto aksesuar; universal paspas; Lampa R-9/R-12 metal kar zinciri; Lampa topcase ve touring çantaları',
+  })).toEqual({ matSale: 'yes', matCoverage: 'Universal', productGroups: ['Zincir', 'Topcase'] });
+  expect(crmProductRange({ activity: 'Araca özel paspas satmıyor; Topcase bulunamadı.' }))
+    .toEqual({ matSale: null, matCoverage: null, productGroups: [] });
+});

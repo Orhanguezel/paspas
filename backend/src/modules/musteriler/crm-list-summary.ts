@@ -28,11 +28,23 @@ const matScopes: Record<string, string> = {
   'universal / araca özel': 'Her ikisi',
 };
 
+function confirmedPhrases(value: unknown) {
+  return normalized(value).split(/[.;\n]+/)
+    .filter(part => !/satmıyor|satılmıyor|doğrulanmadı|bulunamadı|mevcut değil|(?:^|\s)yok(?:\s|$)/u.test(part));
+}
+
 export function crmProductRange(value: unknown) {
   const range = fields(sourceJson(value));
   const coverage = label(range.coverage);
   const scope = normalized(coverage);
-  const knownCoverage = Object.hasOwn(matScopes, scope) ? matScopes[scope] : null;
+  const recordedScope = Object.hasOwn(matScopes, scope) ? matScopes[scope] : null;
+  const activity = confirmedPhrases(range.activity);
+  const coverageFacts = confirmedPhrases(range.coverage);
+  const universal = activity.some(part => /universal (?:pvc |kauçuk |oto )?paspas/u.test(part)) ||
+    coverageFacts.some(part => /universal modeller içeriyor|universal pvc, kauçuk ve halı modelleri/u.test(part));
+  const tailored = activity.some(part => /araca özel (?:oto )?paspas/u.test(part)) ||
+    coverageFacts.some(part => /görünür ürünler marka\/model\/yıla özel/u.test(part));
+  const knownCoverage = recordedScope ?? (universal && tailored ? 'Her ikisi' : universal ? 'Universal' : tailored ? 'Araca özel' : null);
   const sale = normalized(range.sale);
   const matSale = sale === 'hayır' || scope === 'hayır' || scope === 'paspas satmıyor'
     ? 'no'
@@ -40,6 +52,10 @@ export function crmProductRange(value: unknown) {
       ? 'yes' : null;
   const productGroups = (Array.isArray(range.groups) ? range.groups : [range.groups])
     .flatMap(group => label(group).split(/[,;\r\n]+/).map(part => part.trim()).filter(Boolean));
+  if (activity.some(part => /(?:kar|metal|van|kamyon) zincir/u.test(part)) &&
+    !productGroups.some(group => /zincir/u.test(normalized(group)))) productGroups.push('Zincir');
+  if (activity.some(part => /topcase/u.test(part)) &&
+    !productGroups.some(group => /topcase/u.test(normalized(group)))) productGroups.push('Topcase');
   return {
     matSale,
     matCoverage: matSale === 'no' || scope === 'evet' ? null : knownCoverage ?? (coverage || null),

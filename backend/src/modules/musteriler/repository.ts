@@ -192,7 +192,8 @@ export async function repoCrmOzet(ids: string[]) {
       (SELECT JSON_OBJECT(
           'coverage', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."Paspas kategori kapsamı"'), JSON_EXTRACT(s.payload_json, '$.data.company."Paspas kategori kapsamı"')),
           'sale', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."Paspas satışı"'), JSON_EXTRACT(s.payload_json, '$.data.company."Paspas satışı"')),
-          'groups', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."İlgili ürün grupları"'), JSON_EXTRACT(s.payload_json, '$.data.company."İlgili ürün grupları"'))
+          'groups', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."İlgili ürün grupları"'), JSON_EXTRACT(s.payload_json, '$.data.company."İlgili ürün grupları"')),
+          'activity', COALESCE(JSON_EXTRACT(s.payload_json, '$.values."Ana faaliyet / ürün gamı"'), JSON_EXTRACT(s.payload_json, '$.data.company."Ana faaliyet / ürün gamı"'))
         ) FROM crm_source_items s
        WHERE s.customer_id=m.id AND s.kind='company'
        ORDER BY JSON_EXTRACT(s.payload_json, '$.values."Paspas kategori kapsamı"') IS NULL
