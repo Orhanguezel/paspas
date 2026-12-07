@@ -8,11 +8,19 @@ export type BayiSegment = 'toptanci' | 'otomotiv' | 'kucuk_bayi' | 'ihracat' | '
 export type MusteriPortalStatus = 'not_invited' | 'invited' | 'active' | 'suspended';
 
 export type MusteriDurumu = 'aday' | 'aktif' | 'pasif';
+export type CrmTakipDurumu = 'aktif' | 'beklemede' | 'pasif';
+
+export interface CrmFirmaTakibi {
+  durum: CrmTakipDurumu;
+  beklemeNedeni: string | null;
+  yenidenTakipTarihi: string | null;
+}
 
 export interface MusteriDto {
   id: string;
   tur: MusteriTur;
   musteriDurumu: MusteriDurumu;
+  crmTakip?: CrmFirmaTakibi | null;
   kod: string;
   ad: string;
   ilgiliKisi: string | null;
@@ -59,6 +67,7 @@ export interface MusteriListResponse {
 export interface MusteriCreatePayload {
   tur?: MusteriTur;
   musteriDurumu?: MusteriDurumu;
+  crmTakip?: CrmFirmaTakibi;
   kod?: string;
   ad: string;
   ilgiliKisi?: string;
@@ -108,6 +117,7 @@ export function normalizeMusteri(raw: unknown): MusteriDto {
     id:       toStr(r.id),
     tur:      tur === 'tedarikci' ? 'tedarikci' : 'musteri',
     musteriDurumu: (toStr(r.musteriDurumu, 'aktif') as MusteriDurumu),
+    crmTakip: normalizeCrmTakip(r.crmTakip),
     kod:      toStr(r.kod),
     ad:       toStr(r.ad),
     crmOzet: isRecord(r.crmOzet) ? r.crmOzet as unknown as CrmFirmaOzeti : undefined,
@@ -132,6 +142,17 @@ export function normalizeMusteri(raw: unknown): MusteriDto {
     isActive: toBool(r.isActive),
     createdAt: toStr(r.createdAt),
     updatedAt: toStr(r.updatedAt),
+  };
+}
+
+function normalizeCrmTakip(value: unknown): CrmFirmaTakibi | null {
+  if (!isRecord(value)) return null;
+  const { durum } = value;
+  if (durum !== 'aktif' && durum !== 'beklemede' && durum !== 'pasif') return null;
+  return {
+    durum,
+    beklemeNedeni: toStr(value.beklemeNedeni) || null,
+    yenidenTakipTarihi: toStr(value.yenidenTakipTarihi) || null,
   };
 }
 

@@ -1,6 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import { useCompanySourceQuery, type SourceItem } from '@/integrations/endpoints/admin/erp/crm_source.endpoints';
 import { SourceValues } from './source-values';
 
@@ -45,6 +48,53 @@ function categoryLinks(companies: SourceItem[], field: string) {
   return [...new Set(companies.map(item => sourceValues(item)[field])
     .filter((value): value is string => typeof value === 'string')
     .map(value => value.trim()).filter(value => /^https?:\/\/[^\s<>]+$/i.test(value)))];
+}
+
+export function CompanyProfileText({ id, storedSummary }: { id: string; storedSummary?: string | null }) {
+  const source = useCompanySourceQuery(id);
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState('');
+  const [save, state] = useSaveCompanyProfileMutation();
+  const companies = source.currentData?.items.filter(item => item.kind === 'company') ?? [];
+  const summaries = selectedFields(companies, ['Firma özeti / notlar', 'Firma genel bilgisi']);
+  const sourceText = summaries['Firma özeti / notlar'] ?? summaries['Firma genel bilgisi'];
+  const summary = storedSummary ?? (Array.isArray(sourceText) ? sourceText.join('\n\n') : String(sourceText ?? ''));
+
+  function edit(value: boolean) {
+    setError('');
+    setEditing(value);
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const text = String(new FormData(event.currentTarget).get('companySummary') ?? '').trim();
+    try {
+      await save({ id, body: { companySummary: text } }).unwrap();
+      edit(false);
+    } catch (reason) {
+      setError((reason as { status?: number })?.status === 403 ?
+        'Firma özetini düzenleme yetkiniz yok.' : 'Firma özeti kaydedilemedi.');
+    }
+  }
+
+  return <section aria-label="Firma özeti" className="min-w-0 space-y-3 rounded-lg border bg-card p-4 text-[15px] leading-5">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-lg font-semibold">Firma özeti</h2>
+      {!editing && <Button type="button" size="sm" variant="outline" onClick={() => edit(true)}>Düzenle</Button>}
+    </div>
+    {editing ? <form onSubmit={submit} className="space-y-2">
+      <label className="block space-y-1">Firma özeti
+        <Textarea name="companySummary" defaultValue={summary} rows={6} maxLength={10000} />
+      </label>
+      {error && <p role="alert" className="text-destructive">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" disabled={state.isLoading}>Kaydet</Button>
+        <Button type="button" size="sm" variant="outline" disabled={state.isLoading} onClick={() => edit(false)}>Vazgeç</Button>
+      </div>
+    </form> : <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">
+      {summary || (source.isLoading ? 'Firma özeti yükleniyor…' : source.isError ? 'Firma özeti okunamadı.' : 'Firma özeti eklenmedi.')}
+    </p>}
+  </section>;
 }
 
 export function CompanyProfileSources({ id, productInterest, suppliers }: { id: string; productInterest: (links: CategoryLinks) => ReactNode; suppliers: ReactNode }) {

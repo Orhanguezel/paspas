@@ -16,7 +16,7 @@ type SupplierInput = { supplierName: string; country: string; product: string; i
 export type CompanyDesk = {
   suppliers?: CompanySupplier[];
   company: { id: string; ad: string; kod: string; musteri_durumu: string; telefon: string | null };
-  profile: (WhatsappDetails & { buyer_type: string | null; company_note: string | null; source_ref: string | null }) | null;
+  profile: (WhatsappDetails & { buyer_type: string | null; company_note: string | null; company_summary?: string | null; source_ref: string | null }) | null;
   contacts: CompanyContact[];
   research: Array<{ id: string; finding: string; information_type: 'research' | 'customer_statement'; source_url: string | null; source_label: string | null; observed_at: string | null; verification_status: 'unverified' | 'verified' | 'disputed' }>;
   products: Array<{ id: string; product_group: 'PROMATS' | 'MEFATECH' | 'WOGEN'; interest_status: 'unknown' | 'possible' | 'confirmed' | 'not_interested'; current_supplier: string | null; blocker: string | null; purchase_timing: string | null; evidence_note: string | null }>;
@@ -50,7 +50,7 @@ export const crmCompanyDeskApi = baseApi.enhanceEndpoints({ addTagTypes: ['CrmCo
     companyResearchList: b.query<CompanyResearchListItem[], string>({ query: q => ({url:'/admin/crm/arastirmalar',params:q?{q}:undefined}), providesTags:[{type:'CrmCompanyDesk' as const,id:'RESEARCH_LIST'}] }),
     companyDesk: b.query<CompanyDesk, string>({ query: id => `${root}/${id}/masa`, providesTags: (_r,_e,id) => tag(id) }),
     companyGtipCandidates: b.query<CrmGtipCandidates, string>({ query: id => `${root}/${id}/gtip-adaylari` }),
-    saveCompanyProfile: b.mutation<unknown,{id:string; body:{buyerType?:string|null;companyNote?:string|null}}>({ query: ({id,body}) => ({url:`${root}/${id}/profil`,method:'PUT',body}), invalidatesTags: (_r,_e,{id}) => tag(id) }),
+    saveCompanyProfile: b.mutation<unknown,{id:string; body:{buyerType?:string|null;companyNote?:string|null;companySummary?:string|null}}>({ query: ({id,body}) => ({url:`${root}/${id}/profil`,method:'PUT',body}), invalidatesTags: (_r,_e,{id}) => tag(id) }),
     saveCompanySupplier: b.mutation<CompanySupplier,{ id: string; supplierId?: string; body: SupplierInput }>({
       query: ({ id, supplierId, body }) => ({
         url: `${root}/${id}/tedarikciler${supplierId ? '/' + supplierId : ''}`,

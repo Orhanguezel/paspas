@@ -87,6 +87,40 @@ describe("CRM source and spreadsheet boundaries", () => {
       unresolved: ["Kontrol 555"],
     });
   });
+  it("maps the combined person/title header and keeps a company phone out of personal records", () => {
+    const contact = "Örnek Kaya | Görev: Satın Alma | Telefon: +90 555 123 4567 | Not: Fuar görüşmesi";
+    const generalPhone = "+90 212 555 0100";
+    const preview = readImport(book([
+      ["Firma adı", "Ülke", "İlgili kişi / görev", "Telefon"],
+      ["Kurgusal Birinci", "TR", contact, generalPhone],
+      ["Kurgusal Santral", "TR", generalPhone, ""],
+    ]), "kurgusal.xlsx");
+    expect(preview.mapping.contact).toBe("İlgili kişi / görev");
+    expect(preview.rows[0].values.contact).toBe(contact);
+    expect(preview.rows[0].values.phone).toBe(generalPhone);
+    expect(preview.rows[0].contactReview).toEqual({
+      people: [{ name: "Örnek Kaya", title: "Satın Alma", phone: "+90 555 123 4567", note: "Fuar görüşmesi" }],
+      unresolved: [],
+    });
+    expect(preview.rows[1].values.contact).toBe(generalPhone);
+    expect(preview.rows[1].contactReview).toEqual({ people: [], unresolved: [generalPhone] });
+  });
+
+  it("retains unlabeled multi-person text and generic channel labels for review", () => {
+    const cases = [
+      "Örnek Kaya ve Deneme Eren | Satış",
+      "Santral | +90 212 555 0100",
+      "Şirket telefonu | +90 212 555 0100",
+    ];
+    const [row] = readImport(book([
+      ["Firma adı", "Ülke", "İlgili kişi"],
+      ["Kurgusal Firma", "TR", "Örnek Kaya | Satış;Deneme Eren <deneme@example.invalid>;" + cases.join(";")],
+    ]), "kurgusal.xlsx").rows;
+    expect(row.contactReview).toEqual({
+      people: [{ name: "Örnek Kaya", title: "Satış" }, { name: "Deneme Eren", email: "deneme@example.invalid" }],
+      unresolved: cases,
+    });
+  });
   it("leaves contradictory e-mail addresses for the same person to be reviewed", () => {
     const [row] = readImport(book([
       ["Firma adı", "Ülke", "İlgili kişi"],

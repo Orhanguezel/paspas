@@ -158,7 +158,7 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
           throw Error("Hatalı veya çelişkili satır uygulanamaz.");
         const v = row.values;
         const canAddContact = row.choice?.type !== "same" || row.choice.fields?.includes("contact");
-        const combined = isCombinedContact(v.contact);
+        const combined = Boolean(row.contactReview) || isCombinedContact(v.contact, result.mapping?.contact);
         if (combined && !row.contactReview && canAddContact)
           throw Error("Birleşik kişi bilgilerini görmek için Excel önizlemesini yenileyin.");
         let customerId = row.targetId;

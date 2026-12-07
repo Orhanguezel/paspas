@@ -102,6 +102,51 @@ describe("Public web fallback without an API credit dependency", () => {
       "https://company.example/contact",
     ]);
   });
+  it("withholds a discovered site when the requested country has no source evidence", async () => {
+    const fake = async (url: string) => ({
+      url,
+      body: Buffer.from(url.includes("search.brave")
+        ? '<title>Search</title><a href="https://targetcompany.example/">Target Company</a>'
+        : "<h1>Target Company</h1><p>France · sales@targetcompany.example</p>"),
+      contentType: "text/html",
+    });
+    const result = await publicWebResearch("Target Company", "DE", null, "", fake);
+    expect(result.website).toBeNull();
+    expect(result.facts).toEqual([]);
+    expect(result.unavailable).toBe(false);
+    expect(result.note).toContain("hedef ülke bağlantısı");
+  });
+
+  it("checks the next discovered site and attributes a match to its country-bearing source", async () => {
+    const fake = async (url: string) => ({
+      url,
+      body: Buffer.from(url.includes("search.brave")
+        ? '<a href="https://targetcompany.example/">First</a><a href="https://targetcompany-market.example/">Second</a>'
+        : url.endsWith("/contact")
+          ? '<h1>Target Company</h1><p>Germany · sales@targetcompany-market.example</p>'
+          : url.includes("-market")
+            ? '<h1>Target Company</h1><a href="/contact">Contact</a>'
+            : '<h1>Target Company</h1>'),
+      contentType: "text/html",
+    });
+    const result = await publicWebResearch("Target Company", "DE", null, "", fake);
+    expect(result.website).toBe("https://targetcompany-market.example/");
+    expect(result.facts.find(fact => fact.field === "website_url")?.source.url)
+      .toBe("https://targetcompany-market.example/contact");
+  });
+  it("distinguishes an unreachable candidate source from a completed empty search", async () => {
+    const empty = await publicWebResearch("Target Company", "DE", null, "", async url => ({
+      url, body: Buffer.from("<title>Search</title>"), contentType: "text/html",
+    }));
+    const failed = await publicWebResearch("Target Company", "DE", null, "", async url => {
+      if (!url.includes("search.brave")) throw Error("Fixture site unavailable");
+      return {url, body: Buffer.from('<a href="https://targetcompany.example/">Target</a>'), contentType: "text/html"};
+    });
+    expect(empty.unavailable).toBe(false);
+    expect(empty.facts).toEqual([]);
+    expect(failed.unavailable).toBe(true);
+    expect(failed.note).toContain("Kaynak kontrolü tamamlanamadı.");
+  });
   it("does not turn an unrelated search result into company contact details", async () => {
     const fake = async (url: string) => ({
       url,

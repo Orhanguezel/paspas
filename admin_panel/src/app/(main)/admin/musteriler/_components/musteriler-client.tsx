@@ -65,6 +65,7 @@ function formatHost(url: string): string {
 }
 
 type FirmaGorunumu = 'aktif_ve_adaylar' | 'tumu' | 'musteriler' | 'adaylar' | 'arastirmalar';
+const takipDurumuEtiketleri = { aktif: 'Aktif', beklemede: 'Beklemede', pasif: 'Pasif' };
 
 function firmaGorunumu(value: string | null, crmMode: boolean): FirmaGorunumu {
   if (value === 'musteriler' || value === 'adaylar') return value;
@@ -140,6 +141,7 @@ function CrmFirmaListesi({
               const selectedFirm = selected.includes(firm.id);
               const profile = [overview?.profile, overview?.scale].filter(Boolean).join(' · ');
               const metadata = [overview?.country, firm.kod, showType ? (firm.musteriDurumu === 'aday' ? 'Aday' : 'Müşteri') : null, overview?.source].filter(Boolean).join(' · ');
+              const takip = firm.crmTakip && takipDurumuEtiketleri[firm.crmTakip.durum];
               return (
                 <TableRow key={firm.id} className="border-slate-200 even:bg-slate-50/60 hover:bg-slate-100 data-[state=selected]:bg-slate-100" data-state={selectedFirm ? 'selected' : undefined}>
                   {selection && <TableCell className="px-2 py-2 text-center align-top">
@@ -148,6 +150,7 @@ function CrmFirmaListesi({
                   <TableCell className="px-3 py-2 align-top whitespace-normal [overflow-wrap:anywhere]">
                     <button type="button" className="block text-left leading-5 font-semibold hover:underline" onClick={() => onOpen(firm.id)}>{firm.ad}</button>
                     {metadata && <p className="text-xs leading-4 text-slate-600">{metadata}</p>}
+                    {takip && <p className="text-xs leading-4 text-slate-600">Takip durumu {takip}</p>}
                     {(firm.ilgiliKisi || overview?.contactTitle || profile || overview?.worldImport || overview?.turkeyImport || overview?.contactStatus || overview?.nextFollowup) && (
                       <dl className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-4 lg:hidden">
                         {(firm.ilgiliKisi || overview?.contactTitle) && <div><dt className="sr-only">Ana yetkili</dt><dd>{[firm.ilgiliKisi, overview?.contactTitle].filter(Boolean).join(' · ')}</dd></div>}
@@ -233,6 +236,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const viewFromUrl = searchParams.get('gorunum');
   const [crmView, setCrmView] = useState(() => firmaGorunumu(viewFromUrl, crmMode));
   useEffect(() => { setCrmView(firmaGorunumu(viewFromUrl, crmMode)); }, [viewFromUrl, crmMode]);
+  const [activityFilter, setActivityFilter] = useState('');
   const [crmFilters, setCrmFilters] = useState({ country: '', source: '', profile: '', contactStatus: '' });
   const [selectMode, setSelectMode] = useState(() => searchParams.has('tamamla'));
   const [enrichmentMode, setEnrichmentMode] = useState<'search' | 'import' | null>(() => searchParams.has('is') || searchParams.has('bilgi') || searchParams.has('tamamla') ? 'search' : null);
@@ -264,6 +268,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
 
   const queryParams = {
     ...(search ? { search } : {}),
+    ...(crmMode && activityFilter ? { isActive: activityFilter === 'true' } : {}),
     ...(crmMode ? { tur: 'musteri', crmOzet: true } : turFilter ? { tur: turFilter } : {}),
     ...(crmMode
       ? crmView === 'adaylar' ? { musteriDurumu: 'aday' }
@@ -291,7 +296,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
     setCrmView(view);
     setSelectedCompanies([]);
     setSelectMode(false);
-    setCrmFilters({ country: '', source: '', profile: '', contactStatus: '' });
+    if (!crmMode) setCrmFilters({ country: '', source: '', profile: '', contactStatus: '' });
     setEnrichmentMode(null);
     const next = new URLSearchParams(searchParams.toString()); next.set('gorunum', view);
     for (const key of ['is', 'bilgi', 'tamamla']) next.delete(key);
@@ -374,8 +379,8 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
       </div>
 
       {!crmMode && crmView === 'adaylar' && <SourcePackagePanel canImport={canEnrich} />}
-      <div className={crmMode ? 'grid grid-cols-2 items-center gap-2 lg:grid-cols-[minmax(12rem,1.7fr)_repeat(4,minmax(0,1fr))]' : 'flex flex-wrap items-center gap-3'}>
-        <div className={crmMode ? 'relative col-span-2 min-w-0 lg:col-span-1' : 'relative max-w-sm flex-1'}>
+      <div className={crmMode ? 'grid items-center gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(12rem,1.7fr)_repeat(5,minmax(0,1fr))]' : 'flex flex-wrap items-center gap-3'}>
+        <div className={crmMode ? 'relative min-w-0 sm:col-span-2 xl:col-span-1' : 'relative max-w-sm flex-1'}>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             aria-label="Firma ara"
@@ -386,7 +391,9 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
           />
         </div>
         {crmMode && filterKeys.map((key) => {
-          const values = [...new Set(rows.map((firm) => firm.crmOzet?.[key]).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, 'tr'));
+          const values = [...new Set(
+            [crmFilters[key], ...rows.map((firm) => firm.crmOzet?.[key])].filter((value): value is string => Boolean(value)),
+          )].sort((a, b) => a.localeCompare(b, 'tr'));
           return (
             <select key={key} aria-label={filterLabels[key]} className="h-9 w-full min-w-0 rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-900"
               value={crmFilters[key]}
@@ -396,6 +403,15 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
             </select>
           );
         })}
+        {crmMode && (
+          <select aria-label="Aktiflik" className="h-9 w-full min-w-0 rounded-md border border-slate-200 bg-white px-2 text-sm text-slate-900"
+            value={activityFilter}
+            onChange={(event) => { setActivityFilter(event.target.value); setSelectedCompanies([]); }}>
+            <option value="">Tüm aktiflik durumları</option>
+            <option value="true">Aktif</option>
+            <option value="false">Pasif</option>
+          </select>
+        )}
         {!crmMode && <Select
           value={turFilter || 'all'}
           onValueChange={(v) => { setTurFilter(v === 'all' ? '' : v); setSelectedCompanies([]); }}
@@ -545,7 +561,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
 
       </>}
       </>}
-      <MusteriForm open={formOpen} onClose={() => setFormOpen(false)} musteri={editing} />
+      <MusteriForm open={formOpen} onClose={() => setFormOpen(false)} musteri={editing} crmMode={crmMode} onOpenCompany={crmMode ? openCompany : undefined} />
 
       {!crmMode && <Sheet open={Boolean(selectedId)} onOpenChange={(open) => { if (!open) closeCompany(); }}>
         <SheetContent aria-describedby={undefined} returnFocus={() => companyTrigger.current}>

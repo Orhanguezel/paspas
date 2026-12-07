@@ -207,6 +207,8 @@ export async function publicWebResearch(
     }
   }
   let matchedWebsite: string | null = null;
+  let countryReview = false;
+  let sourceFailed = false;
   const facts: WebFindings["facts"] = [];
   const tried = new Set<string>();
   for (const root of roots) {
@@ -225,7 +227,6 @@ export async function publicWebResearch(
       const raw = page.body.toString();
       const pageText = htmlText(raw);
       if (!companyTextMatches(pageText, name, Boolean(knownDomain))) continue;
-      matchedWebsite = page.url;
       const pages = [{ url: page.url, raw, text: pageText }];
       const contactLinks = [...raw.matchAll(/href=["']([^"']+)["']/gi)]
         .map((m) => {
@@ -252,14 +253,22 @@ export async function publicWebResearch(
           pages.push({ url: contact.url, raw: contactRaw, text: htmlText(contactRaw) });
         } catch { /* The other pages remain usable. */ }
       }
+      const countryPage = !knownDomain && country ? pages.find(candidate =>
+        companyTextMatches(candidate.text, name, false) && hasCountry(candidate.raw, candidate.text, country),
+      ) : undefined;
+      if (!knownDomain && country && !countryPage) {
+        countryReview = true;
+        continue;
+      }
+      matchedWebsite = page.url;
       const identitySource: Evidence = {
         kind: "web",
         label: knownDomain
           ? "Mevcut alan adı · resmî sayfa kontrolü"
           : "Web sitesi adayı · kimlik incelemesi gerekli",
-        url: page.url,
+        url: countryPage?.url ?? page.url,
         observedAt: new Date().toISOString(),
-        note: pageText.slice(0, 250),
+        note: (countryPage?.text ?? pageText).slice(0, 250),
       };
       facts.push({
         field: "website_url",
@@ -282,10 +291,25 @@ export async function publicWebResearch(
           }
       break;
     } catch {
-      /* Unreachable sites remain unknown, never fabricated. */
+      sourceFailed = true;
     }
   }
   const directFailed = provider === "direct" && !matchedWebsite;
+  const sourceUnavailable = !matchedWebsite && sourceFailed;
+  let note = "Açık web aramasında doğrulanabilir resmî sayfa bulunamadı. Firma kimliği/web adresi inceleme bekliyor.";
+  if (searchFailed) {
+    note = [searchError, warning?.message, reason, "Resmî web adresini girerek doğrudan kontrol edebilirsiniz."].filter(Boolean).join(" ");
+  } else if (directFailed) {
+    note = "Girilen web sitesi açılamadı veya sayfada firma unvanı doğrulanamadı.";
+  } else if (matchedWebsite) {
+    note = knownDomain
+      ? "Açık web kaynakları ve resmî sayfalar okundu. Mevcut alan adı kullanıldı."
+      : "Açık web kaynakları ve resmî sayfalar okundu. Unvan benzerliği ve ülke/şirket kimliği onay öncesinde incelenmeli.";
+  } else if (sourceUnavailable) {
+    note = "Aday firma sayfalarına erişilemedi. Kaynak kontrolü tamamlanamadı.";
+  } else if (countryReview) {
+    note = "Benzer unvanlı sayfaların hedef ülke bağlantısı inceleme bekliyor.";
+  }
   return {
     companyName: name,
     country,
@@ -293,13 +317,7 @@ export async function publicWebResearch(
     facts: facts.filter(fact => fields.includes(fact.field)),
     provider,
     warning,
-    unavailable: searchFailed || directFailed,
-    note: searchFailed
-      ? [searchError, warning?.message, reason, "Resmî web adresini girerek doğrudan kontrol edebilirsiniz."].filter(Boolean).join(" ")
-      : directFailed
-        ? "Girilen web sitesi açılamadı veya sayfada firma unvanı doğrulanamadı."
-      : matchedWebsite
-        ? `Açık web kaynakları ve resmî sayfalar okundu. ${knownDomain ? "Mevcut alan adı kullanıldı." : "Unvan benzerliği ve ülke/şirket kimliği onay öncesinde incelenmeli."}`
-        : "Açık web aramasında doğrulanabilir resmî sayfa bulunamadı. Firma kimliği/web adresi inceleme bekliyor.",
+    unavailable: searchFailed || directFailed || sourceUnavailable,
+    note,
   };
 }
