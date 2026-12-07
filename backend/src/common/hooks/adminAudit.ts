@@ -6,6 +6,7 @@ import { insertAdminAuditLog } from '@/modules/admin_audit/repository';
 
 const AUDIT_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const SIGN_IN_PATH = '/api/auth/token';
+const CRM_MAIL_CREDENTIAL_PATH = '/api/admin/crm/eposta/kurumsal';
 type AuditActor = { userId: string | null; email: string | null; role: string | null };
 const signInActors = new WeakMap<FastifyRequest, AuditActor>();
 
@@ -134,7 +135,7 @@ export function registerAdminAuditHook(app: FastifyInstance): void {
         payload: signInActor ? null : sanitizeValue({
           params: req.params ?? null,
           query: req.query ?? null,
-          body: req.body ?? null,
+          body: req.url.split('?')[0] === CRM_MAIL_CREDENTIAL_PATH ? null : req.body ?? null,
         }),
       });
     } catch (error) {

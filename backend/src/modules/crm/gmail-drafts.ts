@@ -9,11 +9,13 @@ import { chat } from '@/modules/llm/provider';
 import { createJob } from '@/modules/crm-enrichment/repository';
 import { researchSchema } from '@/modules/crm-enrichment/routes';
 import { getCrmMailbox } from './gmail';
+import { getCorporateMailbox, readCorporateReplies, submitCorporateMail } from './corporate-mail';
 import { buildCrmMessage, gmailLocation, gmailMessage, inspectCrmReply, mailContentSchema, messageId, type MailContent } from './gmail-message';
 
 const base = '/crm/eposta/firmalar/:id';
 const uuid = z.string().uuid();
 const version = z.object({ id: uuid, revision: z.number().int().positive() });
+const sendSchema = version.extend({ provider: z.enum(['gmail', 'smtp']).default('gmail') });
 const querySchema = z.object({ taskId: uuid.optional() });
 const followupSchema = z.object({
   draftId: uuid,
@@ -23,17 +25,18 @@ const followupSchema = z.object({
 });
 const saveSchema = z.object({ previous: version.nullable(), content: mailContentSchema });
 const sentMessage = gmailMessage.pick({ id: true, threadId: true });
-type ProviderMessage = z.infer<typeof sentMessage>;
+type ProviderMessage = { id: string; threadId: string | null };
 type Draft = RowDataPacket & {
   id: string; user_id: string; customer_id: string; task_id: string | null; deal_id: string | null;
   revision: number; state: 'draft' | 'sending' | 'unconfirmed' | 'sent'; content: string | MailContent;
+  provider?: 'gmail' | 'smtp';
   sender: string | null; gmail_id: string | null; gmail_thread_id: string | null; attempted_at: string | null;
 };
 
 const dateSql = (date: Date) => date.toISOString().slice(0, 19).replace('T', ' ');
 const fail = (reply: FastifyReply, status: number, message: string) => reply.code(status).send({ error: { message } });
 const decode = (row: Draft) => mailContentSchema.parse(typeof row.content === 'string' ? JSON.parse(row.content) : row.content);
-const serialize = (row: Draft) => ({ id: row.id, revision: row.revision, state: row.state, content: decode(row) });
+const serialize = (row: Draft) => ({ id: row.id, revision: row.revision, state: row.state, provider: row.provider ?? 'gmail', sender: row.sender, content: decode(row) });
 
 async function context(req: FastifyRequest, reply: FastifyReply) {
   const { userId, isTeam } = crmScope(req);
@@ -340,6 +343,7 @@ export function registerCrmGmailDrafts(app: FastifyInstance) {
       // A synchronized message is eligible only when its saved conversation belongs to the current mailbox.
       pool.execute<RowDataPacket[]>(`SELECT c.direction,c.subject,LEFT(c.body,600) body FROM crm_communications c
         LEFT JOIN crm_gmail_connections mailbox ON mailbox.user_id=?
+        LEFT JOIN crm_smtp_connections corporate ON corporate.user_id=?
         WHERE c.customer_id=? AND c.channel='email' AND (c.status='sent' OR c.direction='incoming')
         AND (NULLIF(c.provider_message_id,'') IS NULL OR (
           c.created_by=? AND EXISTS (
@@ -347,12 +351,12 @@ export function registerCrmGmailDrafts(app: FastifyInstance) {
             LEFT JOIN crm_gmail_replies r ON r.draft_id=d.id AND r.user_id=d.user_id
               AND r.gmail_id=c.provider_message_id AND r.kind='reply'
             WHERE d.customer_id=c.customer_id AND d.user_id=c.created_by AND d.state='sent'
-              AND CAST(d.sender AS BINARY)=CAST(mailbox.email AS BINARY)
+              AND CAST(d.sender AS BINARY)=CAST(IF(d.provider='smtp',corporate.email,mailbox.email) AS BINARY)
               AND ((c.direction='outgoing' AND d.id=c.id AND d.gmail_id=c.provider_message_id)
                 OR (c.direction='incoming' AND r.gmail_id IS NOT NULL))
           )
         ))
-        ORDER BY c.occurred_at DESC,c.id DESC LIMIT 4`, [scope.userId, scope.customerId, scope.userId]),
+        ORDER BY c.occurred_at DESC,c.id DESC LIMIT 4`, [scope.userId, scope.userId, scope.customerId, scope.userId]),
     ]);
     const resultSchema = z.object({
       subject: z.string().trim().min(1).max(240).refine(text => !/[\r\n]/.test(text)),
@@ -381,7 +385,7 @@ export function registerCrmGmailDrafts(app: FastifyInstance) {
   app.post(base + '/gonder', limited, async (req, reply) => {
     const scope = await context(req, reply);
     if (!scope) return;
-    const input = version.safeParse(req.body);
+    const input = sendSchema.safeParse(req.body);
     if (!input.success) return fail(reply, 400, 'Önce taslağı kaydedin.');
     const [[draft]] = await pool.execute<Draft[]>(
       'SELECT * FROM crm_gmail_drafts WHERE id=? AND customer_id=? AND user_id=? AND task_id<=>?',
@@ -389,10 +393,38 @@ export function registerCrmGmailDrafts(app: FastifyInstance) {
     );
     if (!draft || draft.revision !== input.data.revision) return fail(reply, 409, 'Önce taslağın güncel sürümünü kaydedin.');
     if (draft.state === 'sent') return { state: 'sent' };
-    const mail = await getCrmMailbox(scope.userId);
-    if (!mail) return fail(reply, 409, 'Göndermek için Gmail hesabınızı bağlayın.');
     const content = decode(draft);
     if (!content.to || !content.subject || !content.text.trim()) return fail(reply, 400, 'Alıcı, konu ve metin gerekli.');
+    const provider = draft.state === 'draft' ? input.data.provider : draft.provider ?? 'gmail';
+    if (provider === 'smtp') {
+      if (draft.state !== 'draft') return fail(reply, 409,
+        'Kurumsal e-posta gönderimi henüz doğrulanamadı. Posta sağlayıcınızdan teslim durumunu kontrol edin.');
+      const account = await getCorporateMailbox(scope.userId);
+      if (!account) return fail(reply, 409, 'Önce kurumsal e-posta hesabınızı bağlayın.');
+
+      const attempted = dateSql(new Date());
+      const [claimed] = await pool.execute<ResultSetHeader>(
+        "UPDATE crm_gmail_drafts SET state='sending',provider='smtp',sender=?,attempted_at=? WHERE id=? AND revision=? AND state='draft'",
+        [account.email,attempted,draft.id,draft.revision],
+      );
+      if (!claimed.affectedRows) return fail(reply, 409, 'Taslak başka bir işlemde. Güncel durumunu kontrol edin.');
+
+      const id = messageId(draft.id, account.email);
+      const result = await submitCorporateMail(account, content, id);
+      if (result.state === 'sent') {
+        await recordSent({ ...draft, attempted_at: attempted }, { id, threadId: null });
+        return { state: 'sent', ...(result.rejectedCc.length ? { rejectedCc: result.rejectedCc } : {}) };
+      }
+
+      await pool.execute("UPDATE crm_gmail_drafts SET state=? WHERE id=? AND state='sending'",
+        [result.state === 'rejected' ? 'draft' : 'unconfirmed',draft.id]);
+      return result.state === 'rejected'
+        ? fail(reply, 422, 'Kurumsal posta sunucusu gönderimi reddetti. Bağlantıyı ve alıcı adresini kontrol edin.')
+        : fail(reply, 409, 'Kurumsal e-posta gönderimi henüz doğrulanamadı. Posta sağlayıcınızdan teslim durumunu kontrol edin.');
+    }
+
+    const mail = await getCrmMailbox(scope.userId);
+    if (!mail) return fail(reply, 409, 'Göndermek için Gmail hesabınızı bağlayın.');
     const token = await mail.client.getAccessToken().then(value => value.token).catch(() => null);
     if (!token) return fail(reply, 409, 'Gmail bağlantısı doğrulanamadı. Yeniden bağlanıp deneyin.');
 
@@ -409,15 +441,15 @@ export function registerCrmGmailDrafts(app: FastifyInstance) {
     const raw = await buildCrmMessage(content, mail.email, draft.id);
     const attempted = dateSql(new Date());
     const [updated] = await pool.execute<ResultSetHeader>(
-      "UPDATE crm_gmail_drafts SET state='sending',sender=?,attempted_at=? WHERE id=? AND revision=? AND state='draft'",
+      "UPDATE crm_gmail_drafts SET state='sending',provider='gmail',sender=?,attempted_at=? WHERE id=? AND revision=? AND state='draft'",
       [mail.email,attempted,draft.id,draft.revision],
     );
     if (!updated.affectedRows) return fail(reply, 409, 'Taslak başka bir işlemde. Güncel durumunu kontrol edin.');
 
     const result = await mailRequest(token, '/messages/send', { raw }).catch(() => null);
-    const provider = result?.ok ? sentMessage.safeParse(await result.json().catch(() => null)) : null;
-    if (provider?.success) {
-      await recordSent({ ...draft, attempted_at: attempted }, provider.data);
+    const sent = result?.ok ? sentMessage.safeParse(await result.json().catch(() => null)) : null;
+    if (sent?.success) {
+      await recordSent({ ...draft, attempted_at: attempted }, sent.data);
       return { state: 'sent' };
     }
     const rejected = result !== null && [400, 401, 403, 413].includes(result.status);
@@ -440,7 +472,7 @@ export function registerCrmGmailDrafts(app: FastifyInstance) {
     try {
       await connection.beginTransaction();
       const [[draft]] = await connection.execute<Draft[]>(
-        "SELECT id FROM crm_gmail_drafts WHERE id=? AND user_id=? AND customer_id=? AND task_id<=>? AND state='sent' FOR UPDATE",
+        "SELECT id FROM crm_gmail_drafts WHERE id=? AND user_id=? AND customer_id=? AND task_id<=>? AND state='sent' AND provider='gmail' FOR UPDATE",
         [draftId,scope.userId,scope.customerId,scope.taskId],
       );
       if (!draft) {
@@ -489,6 +521,34 @@ export function registerCrmGmailDrafts(app: FastifyInstance) {
   app.post(base + '/yanitlari-kontrol-et', limited, async (req, reply) => {
     const scope = await context(req, reply);
     if (!scope) return;
+    const source = z.object({ provider: z.enum(['gmail', 'smtp']).default('gmail') }).safeParse(req.body ?? {});
+    if (!source.success) return fail(reply, 400, 'Posta hesabı geçerli değil.');
+    if (source.data.provider === 'smtp') {
+      const account = await getCorporateMailbox(scope.userId);
+      if (!account?.readReplies) return fail(reply, 409, 'Kurumsal e-posta hesabınızı yanıt kontrolü seçeneğiyle bağlayın.');
+      const [drafts] = await pool.execute<Draft[]>(
+        "SELECT * FROM crm_gmail_drafts WHERE user_id=? AND customer_id=? AND state='sent' AND provider='smtp' AND sender=? AND gmail_id IS NOT NULL AND attempted_at IS NOT NULL ORDER BY attempted_at DESC LIMIT 20",
+        [scope.userId,scope.customerId,account.email],
+      );
+      try {
+        const byId = new Map(drafts.map(draft => [draft.id, draft]));
+        const found = await readCorporateReplies(account, drafts.map(draft => {
+          const content = decode(draft);
+          return { id: draft.id, messageId: messageId(draft.id, account.email), participants: [content.to, ...content.cc], attemptedAt: draft.attempted_at! };
+        }));
+        let replies = 0;
+        let review = 0;
+        for (const { draftId, reply: incoming } of found) {
+          const draft = byId.get(draftId);
+          if (!draft || !await recordReply(draft, incoming)) continue;
+          if (incoming.kind === 'reply') replies++;
+          else if (incoming.kind === 'review') review++;
+        }
+        return { checked: drafts.length, replies, review };
+      } catch {
+        return fail(reply, 502, 'Kurumsal posta yanıtları kontrol edilemedi. Bağlantıyı test edin.');
+      }
+    }
     const mail = await getCrmMailbox(scope.userId);
     if (!mail) return fail(reply, 409, 'Yanıt kontrolü için Gmail hesabınızı bağlayın.');
     const [drafts] = await pool.execute<Draft[]>(

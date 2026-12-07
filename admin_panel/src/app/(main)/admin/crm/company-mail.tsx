@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { baseApi } from '@/integrations/baseApi';
 import { useCrmGmailStatusQuery } from './takip/gmail-connection';
+import { CorporateMailConnection, useCorporateMailboxQuery } from './takip/corporate-mail-connection';
 import { useCrmAddActivityMutation } from '@/integrations/endpoints/admin/erp/crm_firsatlar.endpoints';
 import { formatCrmDate, taskDatePayload } from './takip/task-outcome';
 
@@ -13,7 +14,8 @@ type Scope = { customerId: string; taskId?: string };
 type Attachment = { name: string; data: string };
 type Content = { to: string; cc: string[]; subject: string; text: string; nextAction: string; attachments: Attachment[] };
 type Version = { id: string; revision: number };
-type Draft = Version & { state: 'draft' | 'sending' | 'unconfirmed' | 'sent'; content: Content };
+type Provider = 'gmail' | 'smtp';
+type Draft = Version & { provider?: Provider; sender?: string | null; state: 'draft' | 'sending' | 'unconfirmed' | 'sent'; content: Content };
 type Preview = {
   draft: Draft | null; followup?: { state: string; due_at: string; research_job_id: string | null } | null; recipient: string; taskSubject: string | null;
   contacts: { name: string; email: string }[];
@@ -46,9 +48,9 @@ const mail = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTasks', 'CrmCompanyDes
     crmMailSuggest: build.mutation<Suggestion, Scope>({
       query: scope => ({ url: root(scope) + '/oneri', params: params(scope), method: 'POST' }),
     }),
-    crmMailSend: build.mutation<{ state: 'sent' }, Scope & Version>({
-      query: ({ id, revision, ...scope }) => ({
-        url: root(scope) + '/gonder', params: params(scope), method: 'POST', body: { id, revision },
+    crmMailSend: build.mutation<{ state: 'sent'; rejectedCc?: string[] }, Scope & Version & { provider: Provider }>({
+      query: ({ id, revision, provider, ...scope }) => ({
+        url: root(scope) + '/gonder', params: params(scope), method: 'POST', body: { id, revision, provider },
       }),
       invalidatesTags: ['FirsatAktiviteler'],
     }),
@@ -58,8 +60,8 @@ const mail = baseApi.enhanceEndpoints({ addTagTypes: ['CrmTasks', 'CrmCompanyDes
       }),
       invalidatesTags: ['FirsatAktiviteler','CrmTasks','CrmCompanyDesk'],
     }),
-    crmMailSync: build.mutation<{ checked: number; replies: number; review: number }, Scope>({
-      query: scope => ({ url: root(scope) + '/yanitlari-kontrol-et', params: params(scope), method: 'POST' }),
+    crmMailSync: build.mutation<{ checked: number; replies: number; review: number }, Scope & { provider: Provider }>({
+      query: ({ provider, ...scope }) => ({ url: root(scope) + '/yanitlari-kontrol-et', params: params(scope), method: 'POST', body: { provider } }),
       invalidatesTags: ['FirsatAktiviteler'],
     }),
   }),
@@ -79,8 +81,11 @@ function readFile(file: File) {
   });
 }
 
-function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: Preview; email: string | null; onClose: () => void }) {
+function MailForm({ scope, preview, accounts, onClose }: {
+  scope: Scope; preview: Preview; accounts: Record<Provider, string | null>; onClose: () => void;
+}) {
   const [draft, setDraft] = useState(preview.draft);
+  const [selectedProvider, setSelectedProvider] = useState<Provider | null>(null);
   const [recipient, setRecipient] = useState(preview.draft?.content.to ?? preview.recipient);
   const [cc, setCc] = useState(preview.draft?.content.cc.join(', ') ?? '');
   const [subject, setSubject] = useState(preview.draft?.content.subject ?? '');
@@ -106,6 +111,8 @@ function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: P
   const [createTask, taskCreate] = useCrmAddActivityMutation();
   const choices = useId();
   const editable = !draft || draft.state === 'draft';
+  const provider = editable ? selectedProvider ?? (accounts.gmail ? 'gmail' : 'smtp') : draft?.provider ?? 'gmail';
+  const email = editable ? accounts[provider] : draft?.sender ?? accounts[provider];
   const content = { to: recipient.trim(), cc: cc.split(/[,;\s]+/).filter(Boolean), subject: subject.trim(), text: body, nextAction, attachments };
 
   async function persist() {
@@ -124,16 +131,18 @@ function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: P
       if (intent === 'save') {
         setMessage('Taslak kaydedildi.');
       } else if (current) {
-        await send({ ...scope, id: current.id, revision: current.revision }).unwrap();
-        setDraft({ ...current, state: 'sent' });
-        setMessage('Gmail gönderimi kabul etti. İleti firma geçmişine eklendi.');
+        const sent = await send({ ...scope, id: current.id, revision: current.revision, provider }).unwrap();
+        setDraft({ ...current, state: 'sent', provider, sender: email });
+        setMessage(sent.rejectedCc?.length
+          ? 'İleti firma geçmişine eklendi. Posta sunucusu şu Bilgi adreslerini reddetti: ' + sent.rejectedCc.join(', ')
+          : 'Posta sunucusu gönderimi kabul etti. İleti firma geçmişine eklendi.');
       }
     } catch (error) {
       setProblem(true);
       const notice = errorMessage(error, 'İşlem tamamlanamadı. Güncel taslağı yeniden açın.');
       setMessage(notice);
       if (intent === 'send' && notice.includes('henüz doğrulanamadı')) {
-        setDraft(current => current ? { ...current, state: 'unconfirmed' } : current);
+        setDraft(current => current ? { ...current, state: 'unconfirmed', provider, sender: email } : current);
       }
     } finally {
       setBusy(false);
@@ -201,8 +210,20 @@ function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: P
       <Button type="button" size="sm" variant="ghost" onClick={onClose}>Kapat</Button>
     </div>
     {preview.taskSubject && <p className="break-words text-sm text-muted-foreground">Görev · {preview.taskSubject}</p>}
-    <div className="text-sm"><span className="font-medium">Kimden </span>{email ?? 'Gmail hesabınızı bağlayın'}
-      {!email && <Button asChild size="sm" variant="link"><a href="/api/admin/crm/eposta/google/baslat">Gmail hesabını bağla</a></Button>}
+    <div className="flex flex-wrap items-end gap-2 text-sm">
+      {editable && accounts.gmail && accounts.smtp ? <label className="grid min-w-0 gap-1 font-medium">
+        Kimden
+        <select className="min-h-9 w-full rounded-md border bg-background px-2 font-normal" value={provider} disabled={busy}
+          onChange={event => {
+            setSelectedProvider(event.target.value as Provider);
+            setConfirm(false);
+          }}>
+          <option value="gmail">{accounts.gmail} · Gmail</option>
+          <option value="smtp">{accounts.smtp} · Kurumsal</option>
+        </select>
+      </label> : <p className="break-all"><strong>Kimden</strong> {email ?? 'Bir posta hesabı bağlayın'}</p>}
+      {editable && !accounts.gmail && <Button asChild size="sm" variant="link"><a href="/api/admin/crm/eposta/google/baslat">Gmail hesabını bağla</a></Button>}
+      {editable && !accounts.smtp && <CorporateMailConnection compact />}
     </div>
     {editable && <Button type="button" size="sm" variant="outline" disabled={suggesting.isLoading || busy}
       onClick={() => void requestSuggestion()}>{suggesting.isLoading ? 'Öneri hazırlanıyor…' : 'Yapay zekâ ile taslak öner'}</Button>}
@@ -283,8 +304,8 @@ function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: P
         <label className="text-sm">Tarih<Input type="date" value={nextDate} onChange={event => setNextDate(event.target.value)} /></label>
         <label className="text-sm">Saat (Türkiye)<Input type="time" value={nextTime} onChange={event => setNextTime(event.target.value)} /></label>
       </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={condition}
-        onChange={event => setCondition(event.target.checked)} />Yanıt gelmezse yetkili araştırmasını başlat</label>
+      {provider === 'gmail' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={condition}
+        onChange={event => setCondition(event.target.checked)} />Yanıt gelmezse yetkili araştırmasını başlat</label>}
       {condition && <label className="block text-sm">Araştırma odağı
         <Input value={focus} maxLength={180} onChange={event => setFocus(event.target.value)} />
         {!nextTime && <span className="text-xs text-muted-foreground">Saat seçilmezse yanıt kontrolü Türkiye saatiyle 17.00’de yapılır.</span>}
@@ -298,14 +319,16 @@ function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: P
         onClick={() => setConfirm(true)}>Gönder…</Button>
     </div>}
     {editable && confirm && <div className="space-y-2 rounded-md border p-2 text-sm">
-      <p className="break-all">E-posta {content.to} adresine gönderilecek{content.cc.length ? ' · Bilgi: ' + content.cc.join(', ') : ''}.</p>
+      <p className="break-all">E-posta {email} hesabından {content.to} adresine gönderilecek{content.cc.length ? ' · Bilgi: ' + content.cc.join(', ') : ''}.</p>
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={busy} onClick={() => void action('send')}>Gönderimi onayla</Button>
         <Button type="button" variant="ghost" onClick={() => setConfirm(false)}>Vazgeç</Button>
       </div>
     </div>}
-    {(draft?.state === 'sending' || draft?.state === 'unconfirmed') && <Button type="button" variant="outline" disabled={busy || !email}
-      onClick={() => void action('check')}>Gönderim durumunu kontrol et</Button>}
+    {(draft?.state === 'sending' || draft?.state === 'unconfirmed') && (provider === 'smtp'
+      ? <p role="status" className="text-sm">Gönderimi posta sağlayıcınızdan kontrol edin. Bu taslak yeniden gönderime kapalı.</p>
+      : <Button type="button" variant="outline" disabled={busy || !accounts.gmail}
+          onClick={() => void action('check')}>Gönderim durumunu kontrol et</Button>)}
   </section>;
 }
 
@@ -313,11 +336,13 @@ export default function CompanyMail({ customerId, taskId, onClose }: Scope & { o
   const scope = { customerId, taskId };
   const query = mail.useCrmMailPreviewQuery(scope, { refetchOnMountOrArgChange: true });
   const mailbox = useCrmGmailStatusQuery();
+  const corporate = useCorporateMailboxQuery();
   if (query.isError) return <p role="alert" className="text-sm">{errorMessage(query.error, 'E-posta taslağı açılamadı.')}
     <Button type="button" size="sm" variant="link" onClick={() => void query.refetch()}>Yeniden dene</Button></p>;
   if (query.isFetching) return <p role="status" className="text-sm">Taslak açılıyor…</p>;
   if (!query.currentData) return null;
-  return <MailForm key={customerId + (taskId ?? '')} scope={scope} preview={query.currentData} email={mailbox.currentData?.email ?? null} onClose={onClose} />;
+  return <MailForm key={customerId + (taskId ?? '')} scope={scope} preview={query.currentData}
+    accounts={{ gmail: mailbox.currentData?.email ?? null, smtp: corporate.currentData?.email ?? null }} onClose={onClose} />;
 }
 
 export function CompanyMailReplies({ customerId }: { customerId: string }) {
@@ -325,10 +350,11 @@ export function CompanyMailReplies({ customerId }: { customerId: string }) {
   const [attempted, setAttempted] = useState(false);
   const preview = mail.useCrmMailPreviewQuery({ customerId }, { skip: !attempted });
   const connection = useCrmGmailStatusQuery();
+  const corporate = useCorporateMailboxQuery();
 
-  async function check() {
+  async function check(provider: Provider) {
     try {
-      await sync({ customerId }).unwrap();
+      await sync({ customerId, provider }).unwrap();
       if (attempted) void preview.refetch();
       else setAttempted(true);
     } catch {
@@ -336,12 +362,17 @@ export function CompanyMailReplies({ customerId }: { customerId: string }) {
     }
   }
 
-  if (!connection.currentData?.email) return null;
+  if (!connection.currentData?.email && !corporate.currentData?.readReplies) return null;
   return <div className="space-y-2 text-sm">
-    <Button type="button" size="sm" variant="outline" disabled={status.isLoading} onClick={() => void check()}>Gmail yanıtlarını kontrol et</Button>
+    <div className="flex flex-wrap gap-2">
+      {connection.currentData?.email && <Button type="button" size="sm" variant="outline" disabled={status.isLoading}
+        onClick={() => void check('gmail')}>Gmail yanıtlarını kontrol et</Button>}
+      {corporate.currentData?.readReplies && <Button type="button" size="sm" variant="outline" disabled={status.isLoading}
+        onClick={() => void check('smtp')}>Kurumsal e-posta yanıtlarını kontrol et</Button>}
+    </div>
     {status.error && <p role="alert">{errorMessage(status.error, 'Yanıt kontrolü tamamlanamadı.')}</p>}
     {status.data && <p role="status">
-      {status.data.checked ? status.data.replies + ' yeni yanıt geçmişe eklendi.' : 'Bu Gmail hesabından firmaya gönderilmiş bir Paspas iletisi yok.'}
+      {status.data.checked ? status.data.replies + ' yeni yanıt geçmişe eklendi.' : 'Bu posta hesabından firmaya gönderilmiş bir Paspas iletisi yok.'}
     </p>}
     {Boolean(preview.currentData?.pending.length) && <details>
       <summary>İnceleme bekleyen yazışmalar</summary>

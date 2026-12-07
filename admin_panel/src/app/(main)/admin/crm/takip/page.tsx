@@ -1,6 +1,7 @@
 'use client';
 
 import { GmailConnection } from "./gmail-connection";
+import { CorporateMailConnection } from "./corporate-mail-connection";
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Ellipsis } from 'lucide-react';
@@ -68,6 +69,7 @@ export default function FollowUpPage() {
       <Button variant="outline" asChild><Link href={companyId ? `/admin/crm?firma=${companyId}` : '/admin/crm'} onClick={rememberScroll}>Firmalara dön</Link></Button>
     </div>
     <GmailConnection />
+    <CorporateMailConnection />
     <div className="flex flex-wrap gap-2" aria-label="Görev görünümü">
       {views.map(([value, label]) => <Button key={value} size="sm" variant={!missing && value === taskView ? 'default' : 'outline'}
         aria-pressed={!missing && taskView === value} onClick={() => selectView(value)}>
