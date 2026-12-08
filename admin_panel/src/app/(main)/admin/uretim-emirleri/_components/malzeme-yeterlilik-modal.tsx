@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCheckYeterlilikAdminQuery } from "@/integrations/endpoints/admin/erp/stoklar_admin.endpoints";
+import { operasyonelYmKalemi, receteGrubunaGoreSirala } from "@/lib/recete-grup-sirasi";
 
 const fmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 
@@ -16,13 +17,13 @@ export function MalzemeYeterlilikButton({ urunId, miktar, receteId }: { urunId: 
     { urunId, miktar, receteId: receteId ?? undefined },
     { skip: !receteId || miktar <= 0 },
   );
-  const groups = new Map<string, { ad: string; kod: string; birim: string; ihtiyac: number; stok: number; aciklamalar: Set<string> }>();
+  const groups = new Map<string, { ad: string; kod: string; birim: string; urunGrubu: string | null; ihtiyac: number; stok: number; aciklamalar: Set<string> }>();
   for (const kalem of currentData?.kalemler ?? []) {
-    if (kalem.malzemeKategori === "operasyonel_ym") continue;
+    if (operasyonelYmKalemi(kalem)) continue;
 
     const group = groups.get(kalem.malzemeId) ?? {
       ad: kalem.malzemeAd, kod: kalem.malzemeKod, birim: kalem.birim,
-      ihtiyac: 0, stok: kalem.mevcutStok, aciklamalar: new Set<string>(),
+      urunGrubu: kalem.malzemeUrunGrubu ?? null, ihtiyac: 0, stok: kalem.mevcutStok, aciklamalar: new Set<string>(),
     };
     group.ihtiyac += kalem.gerekliMiktar;
     if (kalem.aciklama) group.aciklamalar.add(kalem.aciklama);
@@ -30,6 +31,7 @@ export function MalzemeYeterlilikButton({ urunId, miktar, receteId }: { urunId: 
   }
   const rows = Array.from(groups, ([id, group]) => ({ id, ...group, eksik: Math.max(0, group.ihtiyac - group.stok) }));
   rows.sort((a, b) => Number(b.eksik > 0) - Number(a.eksik > 0));
+  const displayedRows = receteGrubunaGoreSirala(rows, (row) => row.urunGrubu);
   const eksik = rows.filter((row) => row.eksik > 0).length;
   const label = `Malzeme Yeterliliği${currentData ? `, ${eksik} eksik kalem` : ""}`;
   return (
@@ -55,7 +57,7 @@ export function MalzemeYeterlilikButton({ urunId, miktar, receteId }: { urunId: 
                   <TableHead className="text-right">Eksik Miktar</TableHead><TableHead>Açıklama</TableHead>
                 </TableRow></TableHeader>
                 <TableBody>
-                  {rows.map((row) => <TableRow key={row.id} className={row.eksik > 0 ? "bg-destructive/5" : undefined}>
+                  {displayedRows.map((row) => <TableRow key={row.id} className={row.eksik > 0 ? "bg-destructive/5" : undefined}>
                     <TableCell className="min-w-36 whitespace-normal"><strong>{row.ad || row.kod || "—"}</strong>{row.ad && row.kod && <p className="text-muted-foreground">{row.kod}</p>}</TableCell>
                     <TableCell className="text-right tabular-nums">{fmt.format(row.ihtiyac)}</TableCell><TableCell>{row.birim}</TableCell>
                     <TableCell className="text-right tabular-nums">{fmt.format(row.stok)}</TableCell>

@@ -39,6 +39,7 @@ import {
 import { useListSubCategoriesAdminQuery } from "@/integrations/endpoints/admin/subcategories_admin.endpoints";
 import type { CategoryDto } from "@/integrations/shared/category.types";
 import type { ReceteKalemDto } from "@/integrations/shared/erp/receteler.types";
+import { receteGrubunaGoreSirala } from "@/lib/recete-grup-sirasi";
 import type { TedarikTipi, UrunDto } from "@/integrations/shared/erp/urunler.types";
 import type { SubCategoryDto } from "@/integrations/shared/subcategory.types";
 import { useAuthStatusQuery } from "@/integrations/endpoints/users/auth_public.endpoints";
@@ -623,7 +624,10 @@ function ExpandableProductRow({
     skip: !isExpanded,
   });
 
-  const receteItems = receteData?.items ?? [];
+  const receteItems = useMemo(
+    () => receteGrubunaGoreSirala(receteData?.items ?? [], (item) => item.malzemeUrunGrubu),
+    [receteData?.items],
+  );
   const receteToplamMaliyet = useMemo(
     () => receteItems.reduce((sum, item) => sum + getReceteSatirMaliyeti(item), 0),
     [receteItems],

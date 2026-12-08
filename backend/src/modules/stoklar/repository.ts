@@ -189,6 +189,7 @@ export type YeterlilikKalemResult = {
   malzemeKod: string;
   malzemeAd: string;
   malzemeKategori: string | null;
+  malzemeUrunGrubu: string | null;
   malzemeGorselUrl: string | null;
   aciklama: string | null;
   birim: string;
@@ -271,6 +272,7 @@ export async function repoCheckYeterlilik(query: YeterlilikQuery): Promise<Yeter
       malzemeKod: malzeme?.kod ?? '',
       malzemeAd: malzeme?.ad ?? '',
       malzemeKategori: malzeme?.kategori ?? null,
+      malzemeUrunGrubu: malzeme?.urun_grubu ?? null,
       malzemeGorselUrl: malzeme?.image_url ?? null,
       aciklama: kalem.aciklama,
       birim: malzeme?.birim ?? 'kg',

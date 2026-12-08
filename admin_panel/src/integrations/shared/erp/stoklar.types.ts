@@ -99,6 +99,7 @@ export interface YeterlilikKalemDto {
   malzemeKod: string;
   malzemeAd: string;
   malzemeKategori: string | null;
+  malzemeUrunGrubu?: string | null;
   malzemeGorselUrl: string | null;
   aciklama: string | null;
   birim: string;
@@ -131,6 +132,7 @@ function normalizeYeterlilikKalem(raw: unknown): YeterlilikKalemDto {
     malzemeKod: toStr(r.malzemeKod),
     malzemeAd: toStr(r.malzemeAd),
     malzemeKategori: r.malzemeKategori != null ? toStr(r.malzemeKategori) : null,
+    malzemeUrunGrubu: r.malzemeUrunGrubu != null ? toStr(r.malzemeUrunGrubu) : null,
     malzemeGorselUrl: r.malzemeGorselUrl != null ? toStr(r.malzemeGorselUrl) : null,
     aciklama: r.aciklama != null ? toStr(r.aciklama) : null,
     birim: toStr(r.birim, "kg"),

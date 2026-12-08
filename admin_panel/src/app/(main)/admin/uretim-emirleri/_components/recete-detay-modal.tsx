@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useGetReceteAdminQuery } from "@/integrations/endpoints/admin/erp/receteler_admin.endpoints";
 import { useGetUretimEmriAdminQuery } from "@/integrations/endpoints/admin/erp/uretim_emirleri_admin.endpoints";
 import { useGetUrunReceteAdminQuery } from "@/integrations/endpoints/admin/erp/urunler_admin.endpoints";
+import { operasyonelYmKalemi, receteGrubunaGoreSirala } from "@/lib/recete-grup-sirasi";
 import { resolveMediaUrl } from "@/lib/media-url";
 
 interface Props {
@@ -136,10 +137,10 @@ export function ReceteDetayModal({ emirId, urunId, urunAd, urunKod, onOpenChange
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {recete.items
-                            .filter((k) => k.malzemeKategori !== "operasyonel_ym")
-                            .slice()
-                            .sort((a, b) => a.sira - b.sira)
+                          {receteGrubunaGoreSirala(
+                            recete.items.filter((kalem) => !operasyonelYmKalemi(kalem)),
+                            (kalem) => kalem.malzemeUrunGrubu,
+                          )
                             .map((kalem) => (
                               <TableRow key={kalem.id} className="group hover:bg-primary/[0.02] transition-colors border-b last:border-[length:var(--panel-appearance-border-33a3c91b4)] h-24">
                                 <TableCell className="text-muted-foreground text-center font-mono font-medium">

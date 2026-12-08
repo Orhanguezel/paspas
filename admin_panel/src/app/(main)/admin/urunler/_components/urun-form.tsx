@@ -34,7 +34,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useLocaleContext } from "@/i18n/LocaleProvider";
@@ -57,6 +57,7 @@ import {
 import { useListSubCategoriesAdminQuery } from "@/integrations/endpoints/admin/subcategories_admin.endpoints";
 import type { CategoryDto } from "@/integrations/shared/category.types";
 import type { ReceteKalemDto } from "@/integrations/shared/erp/receteler.types";
+import { receteGrubunaGoreSirala } from "@/lib/recete-grup-sirasi";
 import type {
   OperasyonTipi,
   TedarikTipi,
@@ -1767,9 +1768,10 @@ function ReceteSection({ urunId, allowedCategoryCodes, categoryIds }: ReceteSect
     ...rows.map((row) => row.grupFiltresi),
   ])).filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")), [subCategories, categoryIds, rows]);
 
-  const displayedRows = useMemo(() => [...rows].sort((a, b) =>
-    (a.malzeme?.urunGrubu ?? "").localeCompare(b.malzeme?.urunGrubu ?? "", "tr") || a.sira - b.sira,
-  ), [rows]);
+  const displayedRows = useMemo(
+    () => receteGrubunaGoreSirala(rows, (row) => row.malzeme?.urunGrubu),
+    [rows],
+  );
 
   function addRow() {
     setRows((prev) => [...prev, {
@@ -1949,15 +1951,17 @@ function ReceteSection({ urunId, allowedCategoryCodes, categoryIds }: ReceteSect
                 );
               })}
             </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell colSpan={6} className="text-right">{tForm("receteToplamMaliyet")}</TableCell>
+                <TableCell className="text-right font-semibold tabular-nums">
+                  {toplamMaliyet.toLocaleString("tr-TR", { style: "currency", currency: "TRY" })}
+                </TableCell>
+                <TableCell />
+              </TableRow>
+            </TableFooter>
           </Table>
         </div>
-      )}
-
-      {rows.length > 0 && (
-        <p className="pt-2 font-medium text-sm">
-          {tForm("receteToplamMaliyet")}:{" "}
-          {toplamMaliyet.toLocaleString("tr-TR", { style: "currency", currency: "TRY" })}
-        </p>
       )}
 
       <AlertDialog open={deleteConfirm} onOpenChange={setDeleteConfirm}>
