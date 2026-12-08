@@ -3,22 +3,27 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
+  ekstruzyonApi,
   useBaslatEkstruzyonMutation,
   useDurdurEkstruzyonMutation,
   useGetEkstruzyonQuery,
 } from '@/integrations/endpoints/admin/erp/ekstruzyon_admin.endpoints';
 
-const kg = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 4 });
+import { useAppDispatch } from '@/stores/hooks';
+import { aktifGranuluOneAl, uretimToplamiKg } from './ekstruzyon-gorunum';
+
+const kg = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const dateTime = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' });
 const shortDate = new Intl.DateTimeFormat('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short' });
 const formatDay = (date: string | null) => date ? shortDate.format(new Date(date + 'T12:00:00+03:00')) : 'Tarih planlanmadı';
-const maxMiktar = 99_999_999.9999;
+const anaDugme = 'min-h-12 w-full rounded-xl text-base font-bold sm:w-auto';
 
 const nedenler: Record<string, string> = {
   aktif_recete_yok: 'Bu granüle bağlı aktif üretim reçetesi yok.',
@@ -45,29 +50,38 @@ export function EkstruzyonPanel() {
   });
   const [baslat, baslatma] = useBaslatEkstruzyonMutation();
   const [durdur, durdurma] = useDurdurEkstruzyonMutation();
-  const [secim, setSecim] = useState<{ granulId: string; id: string } | null>(null);
+  const dispatch = useAppDispatch();
+  const [baslatmaHatasi, setBaslatmaHatasi] = useState<string | null>(null);
   const [bitirId, setBitirId] = useState<string | null>(null);
   const [formul, setFormul] = useState('');
   const [islemHatasi, setIslemHatasi] = useState<string | null>(null);
-  const secilen = data?.oneriler.find((row) => row.id === secim?.granulId);
   const aktif = data?.aktif;
   const calisan = data?.oneriler.find((row) => row.id === aktif?.granulId);
   const formulSayisi = Number(formul);
-  const toplamKg = calisan?.formulKg && Number.isSafeInteger(formulSayisi) && formulSayisi > 0
-    ? Number((calisan.formulKg * formulSayisi).toFixed(4)) : null;
-  const kaydedilebilir = bitirId === aktif?.id && calisan && !calisan.engel && toplamKg && toplamKg <= maxMiktar;
+  const toplamKg = uretimToplamiKg(formulSayisi, calisan?.formulKg);
+  const kaydedilebilir = bitirId === aktif?.id && calisan && !calisan.engel && toplamKg !== null;
 
-  async function baslatmayiOnayla() {
-    if (!secim || baslatma.isLoading) return;
+  async function baslatmayiOnayla(granulId: string) {
+    if (!data?.hat || aktif || baslatma.isLoading) return;
+    setBaslatmaHatasi(null);
     try {
-      await baslat(secim).unwrap();
+      const row = await baslat({ granulId, id: crypto.randomUUID() }).unwrap();
+      dispatch(ekstruzyonApi.util.updateQueryData('getEkstruzyon', undefined, (draft) => {
+        if (!row.bitis && !draft.aktif && !draft.sonKayitlar.some(({ id }) => id === row.id)) {
+          draft.aktif = row;
+        }
+      }));
       toast.success('Ekstrüzyon başlatıldı.');
-      setSecim(null);
-      void refetch();
     } catch (error) {
-      setIslemHatasi(errorText(error));
-      void refetch();
+      setBaslatmaHatasi(errorText(error));
     }
+  }
+
+  function uretimGir(id: string) {
+    setFormul('');
+    setIslemHatasi(null);
+    setBitirId(id);
+    void refetch();
   }
 
   async function durdurmayiOnayla() {
@@ -75,8 +89,10 @@ export function EkstruzyonPanel() {
     try {
       const row = await durdur({ id: aktif.id, formulSayisi, receteId: calisan.receteId, formulKg: calisan.formulKg }).unwrap();
       toast.success(`${kg.format(row.toplamKg ?? 0)} kg üretim stoğa işlendi.`);
+      dispatch(ekstruzyonApi.util.updateQueryData('getEkstruzyon', undefined, (draft) => {
+        if (row.bitis && draft.aktif?.id === row.id) draft.aktif = null;
+      }));
       setBitirId(null);
-      void refetch();
     } catch (error) {
       setIslemHatasi(errorText(error));
       void refetch();
@@ -101,15 +117,7 @@ export function EkstruzyonPanel() {
 
       {isError && <p role="alert" className="text-sm text-destructive">Plan yenilenemedi. Son alınan değerler gösteriliyor.</p>}
 
-      {aktif && <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
-        <div>
-          <p className="font-semibold">{calisan?.ad ?? 'Granül üretimi'} çalışıyor</p>
-          <p className="text-sm text-muted-foreground">{dateTime.format(new Date(aktif.baslangic))}</p>
-        </div>
-        <Button onClick={() => { setFormul(''); setIslemHatasi(null); setBitirId(aktif.id); void refetch(); }}>
-          Durdur ve kaydet
-        </Button>
-      </div>}
+      {baslatmaHatasi && <p role="alert" className="text-sm text-destructive">{baslatmaHatasi}</p>}
 
       {data.plan.hesaplanamayan.length > 0 && <div className="space-y-1 rounded-lg border border-amber-500/60 bg-amber-500/10 p-3 text-sm">
         <p className="font-semibold">İhtiyacı tam hesaplanamayan paspas emirleri</p>
@@ -118,30 +126,46 @@ export function EkstruzyonPanel() {
         </ul>
       </div>}
 
-      <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-        {data.oneriler.map((row) => <Card key={row.id}>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+        {aktif && !calisan && <Card className="border-primary shadow-lg">
           <CardHeader>
-            <CardTitle className="text-base">{row.ad}</CardTitle>
-            <p className="text-sm text-muted-foreground">{row.kod}</p>
+            <Badge className="w-fit">Çalışıyor</Badge>
+            <CardTitle className="text-xl font-black">Granül üretimi</CardTitle>
+            <p className="text-sm text-muted-foreground">Başlangıç · {dateTime.format(new Date(aktif.baslangic))}</p>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <dl className="grid grid-cols-3 gap-2 text-sm">
-              <div><dt>Toplam ihtiyaç</dt><dd className="font-semibold">{kg.format(row.toplamIhtiyacKg)} kg</dd></div>
-              <div><dt>Kullanılabilir stok</dt><dd className="font-semibold">{kg.format(row.kullanilabilirStokKg)} kg</dd></div>
-              <div><dt>Net açık</dt><dd className="font-semibold">{kg.format(row.netAcikKg)} kg</dd></div>
-            </dl>
-            {row.ilkAcik && <p className="text-sm">
-              İlk açık · {row.ilkAcik.emirNo} · {formatDay(row.ilkAcik.tarih)} · {kg.format(row.ilkAcik.acikKg)} kg
-            </p>}
-            {row.engel && <p className="text-sm text-muted-foreground">{nedenler[row.engel]}</p>}
-            <Button className="w-full sm:w-auto" disabled={!data.hat || !!aktif || baslatma.isLoading}
-              aria-label={`${row.ad} başlat`}
-              onClick={() => { setIslemHatasi(null); setSecim({ granulId: row.id, id: crypto.randomUUID() }); }}>
-              Başlat
-            </Button>
+          <CardContent>
+            <Button className={anaDugme} onClick={() => uretimGir(aktif.id)}>Üretim Gir</Button>
           </CardContent>
-        </Card>)}
-        {data.oneriler.length === 0 && <p>Tanımlı aktif granül kartı yok.</p>}
+        </Card>}
+        {aktifGranuluOneAl(data.oneriler, aktif?.granulId).map((row) => {
+          const calisanKayit = aktif?.granulId === row.id ? aktif : null;
+          return <Card key={row.id} className={calisanKayit ? 'min-w-0 border-primary shadow-lg' : 'min-w-0'}>
+            <CardHeader>
+              {calisanKayit && <Badge className="w-fit">Çalışıyor</Badge>}
+              <CardTitle className="break-words text-xl font-black">{row.ad}</CardTitle>
+              <p className="text-sm text-muted-foreground">{row.kod}</p>
+              {calisanKayit && <p className="text-sm text-muted-foreground">
+                Başlangıç · {dateTime.format(new Date(calisanKayit.baslangic))}
+              </p>}
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div><dt className="text-sm">Toplam ihtiyaç</dt><dd className="break-words text-lg font-bold tabular-nums">{kg.format(row.toplamIhtiyacKg)} kg</dd></div>
+                <div><dt className="text-sm">Kullanılabilir stok</dt><dd className="break-words text-lg font-bold tabular-nums">{kg.format(row.kullanilabilirStokKg)} kg</dd></div>
+                <div><dt className="text-sm">Net açık</dt><dd className="break-words text-lg font-bold tabular-nums">{kg.format(row.netAcikKg)} kg</dd></div>
+              </dl>
+              {row.ilkAcik && <p className="text-sm">
+                İlk açık · {row.ilkAcik.emirNo} · {formatDay(row.ilkAcik.tarih)} · {kg.format(row.ilkAcik.acikKg)} kg
+              </p>}
+              {row.engel && <p className="text-sm text-muted-foreground">{nedenler[row.engel]}</p>}
+              {calisanKayit
+                ? <Button className={anaDugme} onClick={() => uretimGir(calisanKayit.id)}>Üretim Gir</Button>
+                : <Button className={anaDugme} disabled={!data.hat || !!aktif || baslatma.isLoading}
+                    aria-label={`${row.ad} başlat`} onClick={() => void baslatmayiOnayla(row.id)}>Başlat</Button>}
+            </CardContent>
+          </Card>;
+        })}
+        {data.oneriler.length === 0 && !aktif && <p>Tanımlı aktif granül kartı yok.</p>}
       </div>
 
       {data.sonKayitlar.length > 0 && <section aria-labelledby="ekstruzyon-gecmis" className="space-y-2">
@@ -155,40 +179,34 @@ export function EkstruzyonPanel() {
         </ul>
       </section>}
 
-      <Sheet open={!!secim} onOpenChange={(open) => { if (!open && !baslatma.isLoading) setSecim(null); }}>
-        <SheetContent>
-          <SheetHeader><SheetTitle>Ekstrüzyonu başlat</SheetTitle></SheetHeader>
-          <SheetBody className="space-y-3">
-            <p>{secilen?.ad}</p>
-            {secilen?.engel && <p className="text-sm text-muted-foreground">{nedenler[secilen.engel]} Stok kaydı için bu bilgi gerekiyor.</p>}
-            {islemHatasi && <p role="alert" className="text-sm text-destructive">{islemHatasi}</p>}
-          </SheetBody>
-          <SheetFooter>
-            <Button variant="outline" disabled={baslatma.isLoading} onClick={() => setSecim(null)}>Vazgeç</Button>
-            <Button disabled={!secilen || baslatma.isLoading || !!aktif} onClick={() => void baslatmayiOnayla()}>Başlat</Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
-
       <Sheet open={!!bitirId} onOpenChange={(open) => { if (!open && !durdurma.isLoading) setBitirId(null); }}>
         <SheetContent>
           <SheetHeader><SheetTitle>Ekstrüzyon üretimini kaydet</SheetTitle></SheetHeader>
           <SheetBody className="space-y-3">
             <p>{calisan?.ad}</p>
             {calisan?.engel && <p role="alert" className="text-sm text-destructive">{nedenler[calisan.engel]}</p>}
-            {!aktif && <p role="status">Bu üretim artık açık görünmüyor.</p>}
+            {bitirId !== aktif?.id && <p role="status">Bu üretim artık açık görünmüyor.</p>}
+            {aktif && !calisan && <p role="alert">Aktif granülün reçete bilgisi bulunamadı.</p>}
             {islemHatasi && <p role="alert" className="text-sm text-destructive">{islemHatasi}</p>}
             <div className="space-y-1">
               <Label htmlFor="formul-sayisi">Üretilen formül sayısı</Label>
-              <Input id="formul-sayisi" type="number" step={1} min={1} inputMode="numeric"
+              <Input id="formul-sayisi" type="number" step={1} min={1} max={99_999_999} inputMode="numeric"
                 value={formul} onChange={(event) => setFormul(event.target.value)} />
             </div>
             {calisan?.formulKg && <p className="text-sm">Bir formül · {kg.format(calisan.formulKg)} kg</p>}
-            {toplamKg !== null && <p className="font-semibold">Stok girişi · {kg.format(toplamKg)} kg</p>}
+            <div aria-live="polite">
+              {formul && calisan?.formulKg && toplamKg === null && <p className="text-sm text-destructive">
+                Stok kaydı sınırını aşmayan, pozitif bir tam sayı girin.
+              </p>}
+              {toplamKg !== null && calisan?.formulKg && <div>
+                <p className="text-sm">{formulSayisi} formül × {kg.format(calisan.formulKg)} kg</p>
+                <p className="text-3xl font-black tabular-nums">{kg.format(toplamKg)} kg</p>
+              </div>}
+            </div>
           </SheetBody>
           <SheetFooter>
             <Button variant="outline" disabled={durdurma.isLoading} onClick={() => setBitirId(null)}>Vazgeç</Button>
-            <Button disabled={!kaydedilebilir || durdurma.isLoading} onClick={() => void durdurmayiOnayla()}>Durdur ve stoğa işle</Button>
+            <Button className={anaDugme} disabled={!kaydedilebilir || durdurma.isLoading} onClick={() => void durdurmayiOnayla()}>Durdur ve stoğa işle</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>

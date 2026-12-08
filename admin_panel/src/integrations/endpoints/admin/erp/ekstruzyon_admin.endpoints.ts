@@ -35,7 +35,7 @@ type EkstruzyonDurumu = {
 const base = '/admin/operator/ekstruzyon';
 const ekstruzyonTag = { type: 'UretimEmirleri', id: 'EKSTRUZYON' } as const;
 
-const api = baseApi.injectEndpoints({
+export const ekstruzyonApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     getEkstruzyon: build.query<EkstruzyonDurumu, void>({
       query: () => base,
@@ -43,7 +43,7 @@ const api = baseApi.injectEndpoints({
     }),
     baslatEkstruzyon: build.mutation<EkstruzyonKaydi, { id: string; granulId: string }>({
       query: (body) => ({ url: base + '/baslat', method: 'POST', body }),
-      invalidatesTags: [ekstruzyonTag],
+      invalidatesTags: (result) => result ? [ekstruzyonTag] : [],
     }),
     durdurEkstruzyon: build.mutation<EkstruzyonKaydi, { id: string; formulSayisi: number; receteId: string; formulKg: number }>({
       query: (body) => ({ url: base + '/durdur', method: 'POST', body }),
@@ -52,4 +52,4 @@ const api = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetEkstruzyonQuery, useBaslatEkstruzyonMutation, useDurdurEkstruzyonMutation } = api;
+export const { useGetEkstruzyonQuery, useBaslatEkstruzyonMutation, useDurdurEkstruzyonMutation } = ekstruzyonApi;
