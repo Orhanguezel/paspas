@@ -39,6 +39,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -71,6 +72,48 @@ import {
 
 import { MalzemeYeterlilikButton } from "./malzeme-yeterlilik-modal";
 import { ReceteDetayModal } from "./recete-detay-modal";
+
+function TerminRiskiBilgisi({ tarihler }: { tarihler: string[] }) {
+  const [acilis, setAcilis] = useState<"onizleme" | "sabit" | null>(null);
+
+  function goster() {
+    setAcilis((mevcut) => mevcut ?? "onizleme");
+  }
+
+  function onizlemeyiKapat() {
+    setAcilis((mevcut) => mevcut === "onizleme" ? null : mevcut);
+  }
+
+  return (
+    <Popover open={acilis !== null} onOpenChange={(acik) => setAcilis(acik ? "sabit" : null)}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="ml-1 inline-flex items-center gap-1 rounded text-xs text-destructive focus-visible:outline-2 focus-visible:outline-ring"
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") goster(); }}
+          onPointerLeave={onizlemeyiKapat}
+          onFocus={(event) => { if (event.target.matches(":focus-visible")) goster(); }}
+          onBlur={onizlemeyiKapat}
+          onClick={(event) => {
+            event.preventDefault();
+            setAcilis((mevcut) => mevcut === "sabit" ? null : "sabit");
+          }}
+        >
+          <AlertTriangle className="size-3" aria-hidden="true" /> Termin riski
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        className="w-auto max-w-[calc(100vw-2rem)] px-3 py-2 text-xs"
+        aria-label="Termin tarihi"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        {tarihler.length ? tarihler.map((tarih) => <div key={tarih}>Termin tarihi {tarih}</div>) : "Termin tarihi kayıtlı değil"}
+      </PopoverContent>
+    </Popover>
+  );
+}
 
 function UretimOlusturGrid({
   mod = "olustur",
@@ -722,7 +765,12 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
     const yuzde = ilerlemeHedefi > 0 ? Math.min(100, Math.round((uretilenMiktar / ilerlemeHedefi) * 100)) : 0;
     const silinebilir = emirler.every((e) => e.silinebilir);
     const silmeNedeni = emirler.map((e) => e.silmeNedeni).find((x): x is string => Boolean(x)) ?? null;
-    const terminRiski = emirler.some((e) => e.terminRiski && e.durum !== "tamamlandi");
+    const riskliEmirler = emirler.filter((e) => e.terminRiski && e.durum !== "tamamlandi");
+    const terminRiski = riskliEmirler.length > 0;
+    const riskTerminTarihleri = [...new Set(riskliEmirler.map((emir) => emir.terminTarihi).filter(Boolean))]
+      .sort()
+      .map(formatDateShort)
+      .filter((tarih): tarih is string => tarih !== null);
     const hepsiTamamlandi = emirler.every((e) => e.durum === "tamamlandi");
     // Birleşik durum: hepsi tamamlandıysa tamamlandi; değilse en az ilerlemiş anlamlı durum.
     const durumOncelik: UretimEmriDurum[] = [
@@ -750,6 +798,7 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
       silinebilir,
       silmeNedeni,
       terminRiski,
+      riskTerminTarihleri,
       durum,
     };
   }
@@ -958,7 +1007,7 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
                             >
                               {getDurumLabel(agg.durum)}
                             </Badge>
-                            {agg.terminRiski && <span className="ml-1 inline-flex items-center gap-1 text-xs text-destructive"><AlertTriangle className="size-3" /> Termin riski</span>}
+                            {agg.terminRiski && <TerminRiskiBilgisi tarihler={agg.riskTerminTarihleri} />}
                             <MalzemeYeterlilikButton urunId={e.urunId} miktar={e.planlananMiktar} receteId={e.receteId} />
                           </TableCell>
 
