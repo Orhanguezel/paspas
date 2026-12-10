@@ -1,4 +1,5 @@
 import type { CompanyFindingResult, FindingProposal } from "./company-findings";
+import type { CompanyFieldChange } from "@/modules/crm/structured-profile";
 
 export type Evidence = {
   kind: "erp" | "customs" | "contact_pool" | "web" | "excel" | "manual";
@@ -58,6 +59,7 @@ export type CompanyItem = {
   }[];
   research?: { finding: string; source: Evidence }[];
   companyFindings?: FindingProposal[];
+  companyFields?: CompanyFieldChange[];
 };
 export type ImportCandidate = {
   id: string;
@@ -107,6 +109,7 @@ export type JobResult = {
     skipped: number;
     companyResults?: CompanyFindingResult[];
     changed?: boolean;
+    profileChanges?: { customerId: string; code: string; changes: CompanyFieldChange[] };
   };
 };
 export type ResearchInput = { ids: string[]; web: boolean };

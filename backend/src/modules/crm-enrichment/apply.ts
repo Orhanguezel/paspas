@@ -3,6 +3,7 @@ import { z } from "zod";
 import { pool } from "@/db/client";
 import {
   companies,
+  createJob,
   getJob,
   saveEvidence,
   snapshot,
@@ -20,6 +21,8 @@ import {
 } from "./identity";
 import { distinguishImport, isCombinedContact } from "./import-file";
 import { applyCompanyFindings, companyFindingsMode } from "./company-findings";
+import { structuredCompanyFields, structuredCompanyMode, writeStructuredCompany } from "@/modules/crm/structured-profile";
+import { customsTransferMode, requireCustomsTransferPolicy } from "./customs-transfer";
 import type { Evidence, Field, JobResult } from "./types";
 export const applySchema = z
   .object({
@@ -151,7 +154,22 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
         .map(({ customerId }) => customerId);
       stats.existing = results.length;
       stats.changed = stats.customerIds.length > 0;
+    } else if (job.kind === "finding" && job.input.mode === structuredCompanyMode) {
+      const item = result.items?.[0];
+      const selected = item?.companyFields?.filter(({ id }) => input.proposalIds.includes(id)) ?? [];
+      if (!item || !selected.length || selected.length !== new Set(input.proposalIds).size || input.rows.length) {
+        throw Error("Önizlemedeki ERP firma alanlarını seçin.");
+      }
+      const fields = structuredCompanyFields.parse(Object.fromEntries(selected.map(({ field, after }) => [field, after])));
+      const applied = await writeStructuredCompany(c, item.customerId, item.revision, fields);
+      stats.profileChanges = applied;
+      stats.fields = applied.changes.length;
+      stats.customerIds = stats.fields ? [item.customerId] : [];
+      stats.existing = 1;
+      stats.changed = stats.fields > 0;
     } else if (job.kind === "import") {
+      const customsTransfer = job.input.mode === customsTransferMode;
+      if (customsTransfer) requireCustomsTransferPolicy(job.input.declarations);
       const rows = (result.rows ?? []).filter((r) =>
         input.rows.includes(r.row),
       );
@@ -214,9 +232,9 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
         stats.customerIds.push(customerId);
         const current = await snapshot(customerId, c);
         const source: Evidence = {
-          kind: "excel",
-          label: job.input.sourceLabel || job.label,
-          record: `sha256:${job.input.sha256};sheet:${row.sheet};row:${row.row}`,
+          kind: customsTransfer ? "customs" : "excel",
+          label: customsTransfer ? v.source : job.input.sourceLabel || job.label,
+          record: customsTransfer ? `customs:${v.source}:${v.recordId}` : `sha256:${job.input.sha256};sheet:${row.sheet};row:${row.row}`,
           observedAt: new Date().toISOString(),
           note: [v.source, v.note, row.choice?.reason].filter(Boolean).join(" · ") || undefined,
         };
@@ -273,8 +291,8 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
           c,
           customerId,
           id,
-          "Dosya kaydı",
-          `Sayfa ${row.sheet}, satır ${row.row}${v.note ? " · " + v.note : ""}`,
+          customsTransfer ? "Gümrük kaydı" : "Dosya kaydı",
+          customsTransfer ? v.note : `Sayfa ${row.sheet}, satır ${row.row}${v.note ? " · " + v.note : ""}`,
           source,
         );
       }
@@ -367,9 +385,15 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
         "CRM_ENRICHMENT_APPLIED",
         "crm_research_jobs",
         id,
-        JSON.stringify(stats),
+      JSON.stringify({ ...stats, sourceNote: job.input.sourceNote ?? null }),
       ],
     );
+    if (job.input.origin === "assistant" && (stats.changed || stats.created) && stats.customerIds.length) {
+      for (let offset = 0; offset < stats.customerIds.length; offset += 10) {
+        await createJob(actor, "customs_company_search", "Firma gümrük sorgusu",
+          { ids: stats.customerIds.slice(offset, offset + 10) }, null, c);
+      }
+    }
     await c.commit();
     return { alreadyApplied: false, ...stats };
   } catch (e) {

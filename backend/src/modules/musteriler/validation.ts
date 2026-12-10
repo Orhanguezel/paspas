@@ -39,6 +39,8 @@ export const nextKodQuerySchema = z.object({
 });
 
 export const createSchema = z.object({
+  crmUlke: z.string().trim().regex(/^[A-Z]{2}$/).optional(),
+  crmKaynak: optionalText(500),
   tur: musteriTurEnum.default('musteri'),
   musteriDurumu: musteriDurumEnum.optional(),
   crmTakip: z.object({
@@ -75,7 +77,7 @@ export const createSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export const patchSchema = createSchema.partial().refine(
+export const patchSchema = createSchema.omit({ crmUlke: true, crmKaynak: true }).partial().refine(
   (value) => Object.keys(value).length > 0,
   { message: 'en_az_bir_alan_gonderilmeli' },
 );

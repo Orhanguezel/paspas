@@ -26,6 +26,10 @@ import { downloadPublic } from "./safe-download";
 import { firmaWebSchema, searchCompanyWeb } from "@/modules/firma-bulma/internet";
 import { getSerperStatus } from "./serper";
 import { companyFindingsMode, companyFindingsSchema, previewCompanyFindings } from "./company-findings";
+import { customsFilters } from "@/modules/firma-bulma/crm-customs";
+import { customsCompanySearch, customsProductSearch } from "@/modules/crm/customs";
+import { previewStructuredCompany, structuredCompanyMode, structuredCompanyPreview, structuredCompanyState } from "@/modules/crm/structured-profile";
+import { customsTransferMode, customsTransferPreview, previewCustomsTransfer } from "./customs-transfer";
 const id = z.string().uuid();
 const out = (v: unknown) => ({
   content: [{ type: "text" as const, text: JSON.stringify(v) }],
@@ -82,7 +86,36 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
   const read = ctx.kapsamlar.includes("crm_okuma"),
     research = ctx.kapsamlar.includes("crm_arastirma"),
     imports = ctx.kapsamlar.includes("crm_aktarim");
+  if (read && ctx.kapsamlar.includes("crm_gumruk_oku")) {
+    server.registerTool("crm_gumruk_urun_ara", {
+      title: "Ürün adıyla gümrük kayıtlarını sorgula",
+      description: "Ürün adını veya GTİP kodunu, Türkiye-Romanya gibi rota ve tarih filtreleriyle sorgular. Birim ve para birimi karıştırılmaz. Sayı kaynak satırlarını ifade eder. CRM kaydı oluşturmaz.",
+      inputSchema: customsFilters.shape,
+      annotations: { readOnlyHint: true },
+    }, async (body) => safe(() => customsProductSearch(ctx.userId, customsFilters.parse(body))));
+    server.registerTool("crm_firma_gumruk_oku", {
+      title: "Mevcut ERP firmasının gümrük kayıtlarını sorgula",
+      description: "ERP firma kimliğiyle sorgular. Kesin eşleşmeleri ve kimliği incelenecek satırları ayrı döndürür.",
+      inputSchema: { customerId: id, filters: customsFilters.optional() },
+      annotations: { readOnlyHint: true },
+    }, async ({ customerId, filters }) => safe(() => customsCompanySearch(ctx.userId, customerId, customsFilters.parse(filters ?? {}))));
+    if (imports) server.registerTool("crm_gumruk_aktarim_onizle", {
+      title: "Gümrük sorgusundaki firmaların CRM aktarımını önizle",
+      description: "Seçilen kaynak satırlarını mevcut ERP kartı veya yeni aday olarak gösterir. Yalnız lisansı doğrulanan alanlar taşınır. Açık onaydan sonra seçilen satırları crm_onizlemeyi_uygula ile gönder.",
+      inputSchema: customsTransferPreview.shape,
+      annotations: { readOnlyHint: false },
+    }, async body => safe(async () => jobPage(await previewCustomsTransfer(ctx.userId, customsTransferPreview.parse(body)))));
+  }
   if (read) {
+    server.registerTool("crm_firma_alanlari_oku", {
+      title: "ERP firma alanlarını oku",
+      description: "Seçilen ERP firmasının yapılandırılmış alanlarını ve kodunu getirir.",
+      inputSchema: { customerId: id },
+      annotations: { readOnlyHint: true },
+    }, async ({ customerId }) => safe(async () => {
+      const { state, details } = await structuredCompanyState(customerId);
+      return { id: customerId, code: state.company.kod, name: state.company.ad, fields: details };
+    }));
     server.registerTool(
       "crm_adaylari_listele",
       {
@@ -194,6 +227,12 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
     );
   }
   if (read && research) {
+    server.registerTool("crm_firma_alanlari_onizle", {
+      title: "Mevcut ERP firma alanlarını güncelleme önizlemesi",
+      description: "Mevcut ERP kaydına değişiklik önizlemesi hazırlar. Kayıt kodunu, önceki ve önerilen değerleri kullanıcıya göster. Açık onaydan sonra crm_onizlemeyi_uygula aracına companyFields kimliklerini proposalIds olarak ver.",
+      inputSchema: structuredCompanyPreview.shape,
+      annotations: { readOnlyHint: false },
+    }, async body => safe(async () => jobPage(await previewStructuredCompany(ctx.userId, structuredCompanyPreview.parse(body)))));
     server.registerTool("crm_mevcut_firma_bulgulari_onizle", {
       title: "Mevcut firma kartlarına kaynaklı bulguları önizle",
       description: "Kesin ERP firma kimliğiyle kaynaklı araştırma notu, ikincil site ve şirket WhatsApp bilgisini önizler. İkincil site ana siteyi değiştirmez. Kaynakları kullanıcıya göster. Açık onaydan sonra crm_onizlemeyi_uygula aracına seçilen companyFindings kimliklerini proposalIds olarak ver.",
@@ -335,8 +374,10 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
       async ({ jobId, ...body }) =>
         safe(async () => {
           const job = await getJob(jobId, ctx.userId);
-          const companyFindings = job.kind === "finding" && job.input.mode === companyFindingsMode;
-          if ((job.input.origin === "assistant" && !companyFindings) || job.kind === "reconciliation")
+          const companyFindings = job.kind === "finding" && [companyFindingsMode, structuredCompanyMode].includes(job.input.mode);
+          const customsTransfer = job.kind === "import" && job.input.mode === customsTransferMode;
+          if (customsTransfer && !ctx.kapsamlar.includes("crm_gumruk_oku")) throw Error("Gümrük sorgulama kapsamı eksik.");
+          if ((job.input.origin === "assistant" && !companyFindings && !customsTransfer) || job.kind === "reconciliation")
             throw Error("Bu taslak CRM panelinde kullanıcı tarafından seçilip onaylanmalı.");
           if (job.kind === "import" ? !imports : !research)
             throw Error("Bu işlem için bağlantı kapsamı yok.");

@@ -19,6 +19,7 @@ import CompanyReconciliation from './company-reconciliation';
 import CompanyDesk from './company-desk';
 import CompanySourcePanel from './company-source-panel';
 import { CompanyProfileText } from './company-profile-sources';
+import CompanyStructuredProfile from './company-structured-profile';
 
 const surface = 'min-w-0 rounded-lg border bg-card p-4';
 
@@ -57,6 +58,8 @@ export default function CompanyWorkspace({ id, onBack, onEdit }: {
             <TabsContent value="profil" className="space-y-4">
               <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <CompanyProfileText id={id} storedSummary={desk.currentData?.profile?.company_summary} />
+                <CompanyStructuredProfile id={id} contacts={desk.currentData?.contacts ?? []}
+                  onSaved={() => { void desk.refetch(); void refetch(); }} />
                 <section className="min-w-0 rounded-lg border bg-card p-4">
                   <h2 className="mb-3 text-lg font-semibold">Son temas ve sonraki adım</h2>
                   <div className="grid gap-3 text-[15px] leading-5">

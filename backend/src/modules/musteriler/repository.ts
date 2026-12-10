@@ -170,6 +170,7 @@ export async function repoCrmOzet(ids: string[]) {
     id: string;
     country: string | null;
     profile: string | null;
+    commercialDetails: unknown;
     source: unknown;
     productRange: unknown;
     marketplaces: unknown;
@@ -180,6 +181,7 @@ export async function repoCrmOzet(ids: string[]) {
   if (!ids.length) return new Map();
   const [rows] = await pool.query<Row[]>(`
     SELECT m.id, COALESCE(i.country_label, i.country_code) country, p.buyer_type profile,
+      p.commercial_details commercialDetails,
       (SELECT JSON_OBJECT(
           'Kaynak', JSON_EXTRACT(s.payload_json, '$.data.company."Kaynak"'),
           'scale', JSON_EXTRACT(s.payload_json, '$.data.company.scale'),
@@ -208,7 +210,10 @@ export async function repoCrmOzet(ids: string[]) {
        WHERE s.customer_id=m.id AND s.kind='sales_channel') marketplaces,
       pi.interest_status promatsInterest,
       (SELECT c.title FROM crm_company_contacts c
-       WHERE c.customer_id=m.id AND c.name=m.ilgili_kisi AND c.title IS NOT NULL
+       WHERE c.customer_id=m.id AND c.title IS NOT NULL
+       AND (c.id=JSON_UNQUOTE(JSON_EXTRACT(p.commercial_details,'$.primaryContactId'))
+          OR (p.commercial_details IS NULL OR JSON_EXTRACT(p.commercial_details,'$.primaryContactId') IS NULL)
+          AND c.name=m.ilgili_kisi)
        ORDER BY c.created_at,c.id LIMIT 1) contactTitle,
       (SELECT MIN(a.due_at) FROM crm_activities a
        WHERE a.ref_type='musteri' AND a.ref_id=m.id AND a.type='task' AND a.done=0
@@ -224,7 +229,9 @@ export async function repoCrmOzet(ids: string[]) {
     const normalized = stringValue(value)?.toLocaleLowerCase('tr');
     return normalized === 'evet' ? 'yes' : normalized === 'hayır' ? 'no' : null;
   };
-  return new Map(rows.map(({ id, country, profile, source, productRange, marketplaces, promatsInterest, contactTitle, nextFollowup }) => {
+  return new Map(rows.map(({ id, country, profile, commercialDetails, source, productRange, marketplaces, promatsInterest, contactTitle, nextFollowup }) => {
+    let details: Record<string, unknown> = {};
+    try { details = (typeof commercialDetails === 'string' ? JSON.parse(commercialDetails) : commercialDetails) as typeof details ?? {}; } catch {}
     let fields: Record<string, unknown> = {};
     try {
       const decoded = typeof source === 'string' ? JSON.parse(source) : source;
@@ -235,18 +242,20 @@ export async function repoCrmOzet(ids: string[]) {
       : communication?.startsWith('tek yönlü temas') ? 'one_way'
       : communication === 'temas yok' ? 'none' : null;
     return [id, {
-      ...crmProductRange(productRange),
+      ...crmProductRange(Object.hasOwn(details, 'productRange') ? details.productRange : productRange),
       marketplaces: crmVerifiedMarketplaces(marketplaces),
+      salesChannels: Array.isArray(details.salesChannels) ? details.salesChannels.filter((value): value is string => typeof value === 'string') : [],
+      priority: typeof details.priority === 'number' ? details.priority : null,
       promatsInterest,
       country,
       profile: profile?.replace(/^P\d+\s*·\s*/i, '') ?? null,
-      scale: stringValue(fields.scale),
-      source: stringValue(fields.Kaynak),
+      scale: stringValue(Object.hasOwn(details, 'scale') ? details.scale : fields.scale),
+      source: stringValue(Object.hasOwn(details, 'source') ? details.source : fields.Kaynak),
       contactTitle,
       nextFollowup,
       contactStatus,
-      worldImport: importValue(fields.importStatus),
-      turkeyImport: importValue(fields.turkeySupply),
+      worldImport: Object.hasOwn(details,'worldImport') ? (details.worldImport === 'yes' || details.worldImport === 'no' ? details.worldImport : null) : importValue(fields.importStatus),
+      turkeyImport: Object.hasOwn(details,'turkeyImport') ? (details.turkeyImport === 'yes' || details.turkeyImport === 'no' ? details.turkeyImport : null) : importValue(fields.turkeySupply),
     }] as const;
   }));
 }
@@ -262,6 +271,13 @@ export async function repoCreate(data: CreateBody): Promise<MusteriRow> {
     const kod = data.kod?.trim() || await generateMusteriKod(data.tur, tx);
     const payload = mapCreateInput(data, kod);
     await tx.insert(musteriler).values(payload);
+    if (data.tur === 'musteri' && data.crmUlke) {
+      const label = new Intl.DisplayNames(['tr'], { type: 'region' }).of(data.crmUlke);
+      await tx.execute(sql`INSERT INTO crm_company_identity(customer_id,country_code,country_label) VALUES (${payload.id},${data.crmUlke},${label ?? data.crmUlke})`);
+    }
+    if (data.tur === 'musteri' && data.crmKaynak) {
+      await tx.execute(sql`INSERT INTO crm_company_profiles(customer_id,commercial_details) VALUES (${payload.id},${JSON.stringify({ source: data.crmKaynak })})`);
+    }
     const [row] = await tx.select().from(musteriler).where(eq(musteriler.id, payload.id)).limit(1);
     if (!row) throw new Error('insert_failed');
     return row;

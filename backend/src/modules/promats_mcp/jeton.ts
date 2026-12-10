@@ -5,6 +5,7 @@ import { pool } from '@/db/client';
 export const KAPSAMLAR = [
   { kod: 'okuma', ad: 'ERP ve görev okuma', aciklama: 'Ürün, sipariş, stok, üretim emri ve yazılım görevlerini okur.' },
   {kod:'crm_okuma',ad:'CRM firma ve iletişim okuma',aciklama:'Aday firmaları, iletişimleri ve araştırma kaynaklarını okur.'},
+  {kod:'crm_gumruk_oku',ad:'CRM gümrük sorgulama',aciklama:'Gümrük kaynağında ürün ve firma sorgular. CRM gümrük aktarım yetkisi vermez.'},
   {kod:'crm_arastirma',ad:'CRM bilgi tamamlama (onaylı)',aciklama:'GTİP, iletişim ve web araştırması; onaylanan alanları uygular. CRM okuma da seçilmelidir.'},
   {kod:'crm_aktarim',ad:'Excel/CSV aday aktarımı (onaylı)',aciklama:'Dosyayı önizler ve onaylanan satırları aday olarak aktarır. CRM okuma da seçilmelidir.'},
   { kod: 'tema_oku', ad: 'Panel temasını okuma', aciklama: 'Panel temalarını, rollerini ve sürüm geçmişini okur.' },

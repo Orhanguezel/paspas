@@ -15,6 +15,7 @@ import { normalizeMeFromStatus } from '@/integrations/shared';
 const EnrichmentPanel = dynamic(() => import('./enrichment-panel'));
 import { Plus, RefreshCcw, Pencil, Trash2, Search, Eye, Ellipsis } from 'lucide-react';
 import { toast } from 'sonner';
+import { useBatchCompanyCustomsMutation } from '@/integrations/endpoints/admin/erp/crm_company_data.endpoints';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
 
@@ -126,10 +127,12 @@ function CrmUrunGami({ overview }: { overview?: CrmFirmaOzeti }) {
 function CrmSatisKanallari({ firm }: { firm: MusteriDto }) {
   const website = firm.websiteUrl && /^https?:\/\/[^\s<>]+$/i.test(firm.websiteUrl) ? firm.websiteUrl : null;
   const marketplaces = firm.crmOzet?.marketplaces ?? [];
-  if (!website && !marketplaces.length) return unavailable;
+  const channels = (firm.crmOzet?.salesChannels ?? []).filter(channel => !website || channel.toLocaleLowerCase('tr') !== 'kendi sitesi');
+  if (!website && !marketplaces.length && !channels.length) return unavailable;
   return <ul className="flex flex-wrap gap-x-2 gap-y-1">
     {website && <li><a href={website} title={formatHost(website)} target="_blank" rel="noreferrer" className="underline">Kendi sitesi</a></li>}
     {marketplaces.map(({ name, url }) => <li key={url}><a href={url} target="_blank" rel="noreferrer" className="underline">{name}</a></li>)}
+    {channels.map(channel => <li key={channel}>{channel}</li>)}
   </ul>;
 }
 
@@ -195,7 +198,8 @@ function CrmFirmaListesi({
                       {(firm.ilgiliKisi || overview?.contactTitle) && <div><dt className="font-medium">Ana yetkili</dt>
                         <dd>{[firm.ilgiliKisi, overview?.contactTitle].filter(Boolean).join(' · ')}</dd></div>}
                       {profile && <div><dt className="font-medium">Profil / Ölçek</dt><dd>{profile}</dd></div>}
-                      {(firm.websiteUrl || overview?.marketplaces?.length) && <div><dt className="font-medium">Satış kanalları</dt><dd><CrmSatisKanallari firm={firm} /></dd></div>}
+                      {(firm.websiteUrl || overview?.marketplaces?.length || overview?.salesChannels?.length) ? <div><dt className="font-medium">Satış kanalları</dt><dd><CrmSatisKanallari firm={firm} /></dd></div> : null}
+                      {overview?.priority != null && <div><dt className="font-medium">Öncelik</dt><dd>{overview.priority}/100</dd></div>}
                       <div><dt className="font-medium">İthalat</dt><dd><CrmIthalatOzeti overview={overview} /></dd></div>
                       {(overview?.contactStatus || overview?.nextFollowup) && <div><dt className="font-medium">Temas / Takip</dt><dd><CrmTemas overview={overview} /></dd></div>}
                     </dl>
@@ -208,6 +212,7 @@ function CrmFirmaListesi({
                   <TableCell className={detailCell}>
                     {overview?.profile || (!overview?.scale && unavailable)}
                     {overview?.scale && <div className="text-xs leading-4 text-slate-600">{overview.scale}</div>}
+                    {overview?.priority != null && <div className="text-xs leading-4 text-slate-600">Öncelik {overview.priority}/100</div>}
                   </TableCell>
                   <TableCell className={detailCell}><CrmSatisKanallari firm={firm} /></TableCell>
                   <TableCell className={detailCell}><CrmIthalatOzeti overview={overview} /></TableCell>
@@ -281,6 +286,24 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const [selectMode, setSelectMode] = useState(() => searchParams.has('tamamla'));
   const [enrichmentMode, setEnrichmentMode] = useState<'search' | 'import' | null>(() => searchParams.has('is') || searchParams.has('bilgi') || searchParams.has('tamamla') ? 'search' : null);
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>(() => searchParams.get('tamamla') ? [searchParams.get('tamamla')!] : []);
+  const [lookupCustoms] = useBatchCompanyCustomsMutation();
+  const [customsBusy, setCustomsBusy] = useState(false);
+  const [customsSummary, setCustomsSummary] = useState('');
+  async function bulkCustomsLookup() {
+    setCustomsBusy(true);
+    setCustomsSummary('');
+    const counts = { matched: 0, review: 0, not_found: 0, failed: 0 };
+    try {
+      for (let index = 0; index < selectedCompanies.length; index += 5) {
+        const ids = selectedCompanies.slice(index, index + 5);
+        try {
+          const result = await lookupCustoms(ids).unwrap();
+          for (const key of Object.keys(counts) as Array<keyof typeof counts>) counts[key] += result.counts[key];
+        } catch { counts.failed += ids.length; }
+      }
+      setCustomsSummary(`${counts.matched} bulundu · ${counts.review} inceleme · ${counts.not_found} sonuçsuz · ${counts.failed} sorgu hatası`);
+    } finally { setCustomsBusy(false); }
+  }
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<MusteriDto | null>(null);
   const [quickAction, setQuickAction] = useState<{ firm: MusteriDto; type: CompanyQuickAction } | null>(null);
@@ -472,6 +495,9 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
         <span className="text-muted-foreground">{selectedCompanies.length} firma seçili</span>
         {selectedCompanies.length > 0 && <Button variant="ghost" size="sm" onClick={() => setSelectedCompanies([])}>Seçimi kaldır</Button>}
         {crmMode ? <Button size="sm" variant="outline" onClick={openEnrichment} disabled={!selectedCompanies.length}>Eksik bilgileri doldur</Button> : <span className="text-xs text-muted-foreground">Firma veritabanı → e-posta havuzu → internet</span>}
+        {crmMode && <Button size="sm" variant="outline" onClick={() => void bulkCustomsLookup()}
+          disabled={!selectedCompanies.length || customsBusy}>{customsBusy ? 'Firmalar sorgulanıyor…' : 'Seçilenlerde gümrük sorgula'}</Button>}
+        {crmMode && customsSummary && <p role="status" className="w-full">{customsSummary}</p>}
       </div>}
       {canEnrich && enrichmentMode && (
         <Dialog open onOpenChange={open => { if (!open) setEnrichmentMode(null); }}>

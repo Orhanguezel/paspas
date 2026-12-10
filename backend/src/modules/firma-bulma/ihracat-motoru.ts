@@ -58,6 +58,18 @@ function db(): Pool {
   return havuz;
 }
 
+export function customsReadSource() {
+  return {
+    pool: db(),
+    all: CUSTOMS_RECORDS_RELATION,
+    buyers: CUSTOMS_BUYER_RELATION,
+    destination: ALICI_ULKE,
+    departure: TRADE_DEPARTURE,
+    routeJoin: TRADE_ROUTE_JOIN,
+    recoveredOffset: useRecoveredCustoms ? RECOVERED_ROW_ID_OFFSET : null,
+  };
+}
+
 export function firmaVeriDb(): Pool | null {
   const host = process.env.COMPANY_DATA_DB_HOST?.trim() || '';
   const user = process.env.COMPANY_DATA_DB_USER?.trim() || '';

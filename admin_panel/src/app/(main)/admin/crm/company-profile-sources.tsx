@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useSaveCompanyProfileMutation } from '@/integrations/endpoints/admin/erp/crm_company_desk.endpoints';
 import { useCompanySourceQuery, type SourceItem } from '@/integrations/endpoints/admin/erp/crm_source.endpoints';
 import { SourceValues } from './source-values';
+import CompanyCustoms from './company-customs';
 
 function sourceValues(item: SourceItem): Record<string, unknown> {
   const values = item.payload?.values ?? item.payload?.data?.company;
@@ -140,6 +141,7 @@ export function CompanyProfileSources({ id, productInterest, suppliers }: { id: 
     <section className={box}>
       <h2 className="text-lg font-semibold">Tedarik</h2>
       {suppliers}
+      <CompanyCustoms key={id} id={id} />
       {Object.keys(sourcing).length > 0 && <div className="space-y-2">
         <p className="text-sm font-medium">Firma beyanı ve geçmiş araştırma</p>
         <SourceValues value={sourcing} compact />

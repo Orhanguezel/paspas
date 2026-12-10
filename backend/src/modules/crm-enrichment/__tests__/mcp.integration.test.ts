@@ -67,6 +67,7 @@ suite("Real MCP CRM scope and file contract", () => {
     expect(read.body.result.tools.map((t: any) => t.name).sort()).toEqual([
       "baglanti_testi",
       "crm_adaylari_listele",
+      "crm_firma_alanlari_oku",
       "crm_firma_calismasi_oku",
       "crm_firma_oku",
       "crm_firmalari_ara",
@@ -188,6 +189,36 @@ suite("Real MCP CRM scope and file contract", () => {
       await pool.execute("DELETE FROM crm_company_research WHERE customer_id IN (?,?)", [companyId, otherCompanyId]);
       await pool.execute("DELETE FROM crm_company_profiles WHERE customer_id IN (?,?)", [companyId, otherCompanyId]);
       await pool.execute("DELETE FROM musteriler WHERE id IN (?,?)", [companyId, otherCompanyId]);
+    }
+  });
+  it("writes selected ERP profile fields atomically and queues the same firm's customs lookup", async () => {
+    const companyId = randomUUID();
+    await pool.execute(`INSERT INTO musteriler(id,tur,kod,ad) VALUES (?,'musteri','PROFILE-1','Firm Profile fixture')`, [companyId]);
+    const invoke = async (name: string, args: object) => {
+      const { body } = await rpc("research", "tools/call", { name, arguments: args });
+      expect(body.result.isError).not.toBe(true);
+      return JSON.parse(body.result.content[0].text);
+    };
+    try {
+      const preview = await invoke("crm_firma_alanlari_onizle", { customerId: companyId,
+        fields: { country: "Romanya", source: "Fixture", priority: 85, turkeyImport: "yes" }, sourceNote: "Controlled test" });
+      const proposalIds = preview.items[0].companyFields
+        .filter((entry: { field: string }) => entry.field !== "turkeyImport")
+        .map((entry: { id: string }) => entry.id);
+      const result = await invoke("crm_onizlemeyi_uygula", { jobId: preview.id, revision: preview.revision, proposalIds, confirm: true });
+      expect(result.profileChanges.code).toBe("PROFILE-1");
+      expect(result.fields).toBe(3);
+      const readback = await invoke("crm_firma_alanlari_oku", { customerId: companyId });
+      expect(readback.fields).toMatchObject({ country: "RO", source: "Fixture", priority: 85 });
+      expect(readback.fields.turkeyImport).toBeUndefined();
+      const [[queue]] = await pool.execute<any[]>(
+        `SELECT status FROM crm_research_jobs
+         WHERE kind='customs_company_search' AND JSON_CONTAINS(input_json, JSON_QUOTE(?), '$.ids')`, [companyId]);
+      expect(queue.status).toBe("queued");
+    } finally {
+      await pool.execute("DELETE FROM crm_company_profiles WHERE customer_id=?", [companyId]);
+      await pool.execute("DELETE FROM crm_company_identity WHERE customer_id=?", [companyId]);
+      await pool.execute("DELETE FROM musteriler WHERE id=?", [companyId]);
     }
   });
 });

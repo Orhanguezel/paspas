@@ -52,6 +52,8 @@ export interface CrmFirmaOzeti {
   matCoverage?: string | null;
   productGroups?: string[];
   marketplaces?: { name: string; url: string }[];
+  salesChannels?: string[];
+  priority?: number | null;
   promatsInterest?: 'unknown' | 'possible' | 'confirmed' | 'not_interested' | null;
   country: string | null;
   profile: string | null;
@@ -70,6 +72,8 @@ export interface MusteriListResponse {
 }
 
 export interface MusteriCreatePayload {
+  crmUlke?: string;
+  crmKaynak?: string;
   tur?: MusteriTur;
   musteriDurumu?: MusteriDurumu;
   crmTakip?: CrmFirmaTakibi;

@@ -10,6 +10,7 @@ import {
   domainOf,
 } from "./identity";
 import { snapshot, claimJob, finishJob, failJob, jobStep } from "./repository";
+import { customsBatchSearch } from "@/modules/crm/customs";
 import { webResearch } from "./web-research";
 import { defaultResearchGroups, type ResearchGroup } from "./types";
 import { selectedFields, sourceEvidence } from "./source-evidence";
@@ -298,6 +299,11 @@ export async function processNextResearch(
   const job = await claimJob();
   if (!job) return false;
   try {
+    if (job.kind === "customs_company_search") {
+      const { counts } = await customsBatchSearch(job.actor_id, job.input.ids as string[]);
+      await finishJob(job.id, { summary: counts });
+      return true;
+    }
     const items = job.result?.items ?? [];
     const ids = job.input.ids as string[];
     const groups = (job.input.groups ?? defaultResearchGroups) as ResearchGroup[];

@@ -34,6 +34,8 @@ import {
 import type { MusteriDto } from '@/integrations/shared/erp/musteriler.types';
 
 const schema = z.object({
+  crmUlke: z.string().trim().regex(/^[A-Za-z]{2}$/).optional().or(z.literal('')),
+  crmKaynak: z.string().trim().max(500).optional(),
   tur:      z.enum(['musteri', 'tedarikci']).default('musteri'),
   musteriDurumu: z.enum(['aday', 'aktif', 'pasif']).default('aktif'),
   crmTakipDurumu: z.enum(['', 'aktif', 'beklemede', 'pasif']).default(''),
@@ -163,12 +165,14 @@ export default function MusteriForm({ open, onClose, musteri, crmMode = false, o
   }, [musteri, open]);
 
   async function onSubmit(values: FormValues) {
-    const { crmTakipDurumu, crmBeklemeNedeni, crmYenidenTakipTarihi, ...company } = values;
+    const { crmTakipDurumu, crmBeklemeNedeni, crmYenidenTakipTarihi, crmUlke, crmKaynak, ...company } = values;
     const candidateProfile = crmMode && values.tur === 'musteri' && values.musteriDurumu === 'aday';
     const crmTakipChanged = !isEdit || form.getFieldState('crmTakipDurumu').isDirty ||
       form.getFieldState('crmBeklemeNedeni').isDirty || form.getFieldState('crmYenidenTakipTarihi').isDirty;
     const payload = {
       ...company,
+      crmUlke: crmMode && !isEdit ? crmUlke?.toUpperCase() || undefined : undefined,
+      crmKaynak: crmMode && !isEdit ? crmKaynak || undefined : undefined,
       crmTakip: crmMode && crmTakipChanged && crmTakipDurumu ? {
         durum: crmTakipDurumu,
         beklemeNedeni: crmTakipDurumu === 'beklemede' ? crmBeklemeNedeni || null : null,
@@ -249,6 +253,15 @@ export default function MusteriForm({ open, onClose, musteri, crmMode = false, o
           <SheetBody className="space-y-4">
             {crmMode ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {!isEdit && <>
+                  <div className="space-y-2"><Label htmlFor="crm-ulke">Ülke kodu</Label>
+                    <Input id="crm-ulke" placeholder="RO" maxLength={2} {...form.register('crmUlke')} />
+                    {form.formState.errors.crmUlke && <p role="alert" className="text-sm text-destructive">İki harfli ülke kodu girin.</p>}
+                  </div>
+                  <div className="space-y-2"><Label htmlFor="crm-kaynak">Kaynak</Label>
+                    <Input id="crm-kaynak" maxLength={500} {...form.register('crmKaynak')} />
+                  </div>
+                </>}
                 <div className="space-y-2">
                   <Label htmlFor="crm-firma-turu">Firma türü</Label>
                   <Select value={isProspect ? 'aday' : 'musteri'} onValueChange={(v) => form.setValue('musteriDurumu', v === 'aday' ? 'aday' : legacyCustomerStatus, { shouldDirty: true })}>

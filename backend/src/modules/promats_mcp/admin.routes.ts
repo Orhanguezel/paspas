@@ -27,7 +27,7 @@ const scopeUpdate = z.object({
 function scopeError(scopes: Kapsam[]) {
   if (scopes.includes('teklif_kurali_yaz') && !scopes.includes('teklif_kurali_oku')) return 'teklif_kurali_oku_gerekli';
   if (scopes.includes('tema_yaz') && !scopes.includes('tema_oku')) return 'tema_oku_gerekli';
-  if (scopes.some((scope) => scope === 'crm_arastirma' || scope === 'crm_aktarim') && !scopes.includes('crm_okuma')) return 'crm_okuma_gerekli';
+  if (scopes.some((scope) => scope === 'crm_arastirma' || scope === 'crm_aktarim' || scope === 'crm_gumruk_oku') && !scopes.includes('crm_okuma')) return 'crm_okuma_gerekli';
   return null;
 }
 const protectedRoute = { preHandler: [requireAuth, requireAdmin] };

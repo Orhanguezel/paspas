@@ -145,7 +145,7 @@ export async function listJobs(actor: string) {
   const [rows] = await pool.execute<Row[]>(
     `SELECT id,kind,label,status,step,error_message,created_at,updated_at,applied_at,revision,
       JSON_EXTRACT(input_json, '$.ids') AS input_ids
-      FROM crm_research_jobs WHERE actor_id=? ORDER BY created_at DESC,id DESC LIMIT 30`,
+      FROM crm_research_jobs WHERE actor_id=? AND kind<>'customs_company_search' ORDER BY created_at DESC,id DESC LIMIT 30`,
     [actor],
   );
   return rows.map(({ input_ids, ...job }) => ({ ...job, input: { ids: parseJson<string[]>(input_ids, []) } }));
@@ -174,7 +174,7 @@ export async function claimJob() {
   try {
     await c.beginTransaction();
     const [rows] = await c.query<Row[]>(
-      `SELECT id FROM crm_research_jobs WHERE kind='research' AND (status='queued' OR status='running' AND lease_until<NOW(3)) AND attempts<3 ORDER BY created_at,id LIMIT 1 FOR UPDATE SKIP LOCKED`,
+      `SELECT id FROM crm_research_jobs WHERE kind IN ('research','customs_company_search') AND (status='queued' OR status='running' AND lease_until<NOW(3)) AND attempts<3 ORDER BY created_at,id LIMIT 1 FOR UPDATE SKIP LOCKED`,
     );
     if (!rows[0]) {
       await c.rollback();

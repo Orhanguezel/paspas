@@ -8,6 +8,10 @@ import { addCompanyContact, addCompanyResearch, editCompanyContact, getCompanyDe
 import { writeCrmAudit } from './audit';
 import { snapshot } from '@/modules/crm-enrichment/repository';
 import { crmFirmaAdaylari } from '@/modules/firma-bulma/ihracat-motoru';
+import { customsFilters } from '@/modules/firma-bulma/crm-customs';
+import { companyCustomsBatch, customsBatchSearch, customsCompanySearch, lastCompanyCustomsSearch } from './customs';
+import { pool } from '@/db/client';
+import { structuredCompanyFields, structuredCompanyState, writeStructuredCompany } from './structured-profile';
 
 const idSchema = z.object({ id: z.string().uuid() });
 const profileSchema = z.object({
@@ -56,6 +60,47 @@ async function record(req: FastifyRequest, action: string, resource: string, res
 }
 export async function registerCompanyDesk(app: FastifyInstance) {
   const guard = makeAdminPermissionGuard('admin.crm_pipeline');
+  app.get('/crm/sirketler/:id/ticari-profil', { preHandler: guard }, async (req, reply) => {
+    const id = customerId(req, reply);
+    if (!id) return;
+    const { state, details, revision } = await structuredCompanyState(id);
+    return { code: state.company.kod, name: state.company.ad, fields: details, revision };
+  });
+  app.put('/crm/sirketler/:id/ticari-profil', { preHandler: guard }, async (req, reply) => {
+    const id = customerId(req, reply);
+    const input = parse(z.object({ revision: z.string().length(64), fields: structuredCompanyFields }).strict(), req.body, reply);
+    if (!id || !input) return;
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const result = await writeStructuredCompany(connection, id, input.revision, input.fields);
+      await connection.commit();
+      await record(req, 'CRM_STRUCTURED_PROFILE_UPDATED', 'company-profile', { id, ...result });
+      return reply.send(result);
+    } catch (error) {
+      await connection.rollback();
+      return reply.code(409).send({ error: { message: error instanceof Error ? error.message : 'Firma alanları kaydedilemedi.' } });
+    } finally { connection.release(); }
+  });
+  app.get('/crm/sirketler/:id/gumruk-son-sorgu', { preHandler: guard }, async (req, reply) => {
+    const id = customerId(req, reply);
+    if (id) return reply.send(await lastCompanyCustomsSearch(id));
+  });
+  app.post('/crm/sirketler/:id/gumruk-sorgula', { preHandler: guard }, async (req, reply) => {
+    const id = customerId(req, reply);
+    if (!id) return;
+    const filters = parse(customsFilters, req.body ?? {}, reply);
+    if (!filters) return;
+    try { return await customsCompanySearch(actor(req), id, filters); }
+    catch (error) {
+      req.log.warn({ error }, 'crm_company_customs_search_failed');
+      return reply.code(503).send({ error: { message: 'Gümrük sorgusu tamamlanamadı.' } });
+    }
+  });
+  app.post('/crm/sirketler/gumruk-toplu-sorgula', { preHandler: guard }, async (req, reply) => {
+    const body = parse(companyCustomsBatch, req.body, reply);
+    if (body) return customsBatchSearch(actor(req), body.ids);
+  });
   const supplierParams = idSchema.extend({ supplierId: z.string().uuid().optional() });
   app.route({
     method: 'POST',

@@ -46,9 +46,9 @@ export function crmProductRange(value: unknown) {
     coverageFacts.some(part => /görünür ürünler marka\/model\/yıla özel/u.test(part));
   const knownCoverage = recordedScope ?? (universal && tailored ? 'Her ikisi' : universal ? 'Universal' : tailored ? 'Araca özel' : null);
   const sale = normalized(range.sale);
-  const matSale = sale === 'hayır' || scope === 'hayır' || scope === 'paspas satmıyor'
+  const matSale = sale === 'hayır' || sale === 'no' || scope === 'hayır' || scope === 'paspas satmıyor'
     ? 'no'
-    : sale === 'evet' || knownCoverage
+    : sale === 'evet' || sale === 'yes' || knownCoverage
       ? 'yes' : null;
   const productGroups = (Array.isArray(range.groups) ? range.groups : [range.groups])
     .flatMap(group => label(group).split(/[,;\r\n]+/).map(part => part.trim()).filter(Boolean));
