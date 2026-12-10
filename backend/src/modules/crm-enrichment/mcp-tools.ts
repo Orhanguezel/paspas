@@ -89,7 +89,14 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
   if (read && ctx.kapsamlar.includes("crm_gumruk_oku")) {
     server.registerTool("crm_gumruk_urun_ara", {
       title: "Ürün adıyla gümrük kayıtlarını sorgula",
-      description: "Ürün adını veya GTİP kodunu, Türkiye-Romanya gibi rota ve tarih filtreleriyle sorgular. Birim ve para birimi karıştırılmaz. Sayı kaynak satırlarını ifade eder. CRM kaydı oluşturmaz.",
+      description: [
+        "Doğal dilde sorulan ürünün kimden kime, hangi ülkeye ve ne kadar satıldığını gümrük arşivinden okumak için kullan.",
+        "Örneğin “Türkiye’den satılan oto paspasları” için product=oto paspası, origin=TR gönder ve varış ülkesini boş bırak.",
+        "“Türkiye’den Romanya’ya son beş yılda” gibi bir istekte origin=TR, destination=RO ve hesapladığın tarih aralığını gönder.",
+        "GTİP istemeden eldeki filtrelerle sorguyu çalıştır. Kaynak satırlarını, alıcı–satıcı ve ülke özetlerini, birimleri ve dönemi yanıtında kullan.",
+        "rows ürün açıklamasıyla eşleşir. categoryCandidates yalnızca GTİP ailesine göre ilişkilidir ve kendi sayfalaması vardır.",
+        "İki sonucu ayrı belirt, birimleri ve para birimlerini ayrı tut, veri boşsa kaynaktaki kapsamı açıkla.",
+      ].join(" "),
       inputSchema: customsFilters.shape,
       annotations: { readOnlyHint: true },
     }, async (body) => safe(() => customsProductSearch(ctx.userId, customsFilters.parse(body))));

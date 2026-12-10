@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { productPatterns } from '../crm-customs';
+import { productDescriptionMatches, productPatterns } from '../crm-customs';
 import { requireCustomsTransferPolicy } from '@/modules/crm-enrichment/customs-transfer';
 
 describe('CRM gümrük araması', () => {
@@ -25,5 +25,17 @@ describe('CRM gümrük araması', () => {
       if (previous === undefined) delete process.env.PASPAS_CUSTOMS_CRM_TRANSFER_FIELDS;
       else process.env.PASPAS_CUSTOMS_CRM_TRANSFER_FIELDS = previous;
     }
+  });
+
+  it('araç bağlamı olan kaynak açıklamalarını genel paspas tarifelerinden ayırır', () => {
+    const archivedRubberMat = 'RUBBER MATS WITHOUT TEXTILE COATING FOR CAR INTERIORS (FOR ADULTS), IN KMPL';
+    expect(productDescriptionMatches('oto paspası', archivedRubberMat)).toBe(true);
+    expect(productDescriptionMatches('car floor mats', archivedRubberMat)).toBe(true);
+    expect(productDescriptionMatches('oto paspası', 'SET OF MATS/ RUBBER FLOORMATS LHD M1')).toBe(true);
+    expect(productDescriptionMatches('oto paspası', 'DE LOS TIPOS UTILIZADOS EN LOS VEHÍCULOS AUTOMOTORES. REVESTIMIENTOS PARA EL SUELO Y ALFOMBRAS')).toBe(true);
+    expect(productDescriptionMatches('oto paspası', 'FLOORING AND MATS')).toBe(false);
+    expect(productDescriptionMatches('oto paspası', 'CAR MATERIAL AND RUBBER MOP')).toBe(false);
+    expect(productDescriptionMatches('PVC oto paspası', archivedRubberMat)).toBe(false);
+    expect(productDescriptionMatches('PVC oto paspası', 'PVC FLOOR MATS FOR CAR INTERIORS')).toBe(true);
   });
 });
