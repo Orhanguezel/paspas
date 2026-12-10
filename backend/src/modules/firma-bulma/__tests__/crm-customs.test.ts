@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'bun:test';
 import { productDescriptionMatches, productPatterns } from '../crm-customs';
+import { customsCompanyNamePrefixes } from '../ihracat-motoru';
 import { requireCustomsTransferPolicy } from '@/modules/crm-enrichment/customs-transfer';
 
 describe('CRM gümrük araması', () => {
+  it('firma eki SRL, S R L ve S.R.L. biçimindeki aynı unvanı arar', () => {
+    const variants = ['AUTO TIME SRL', 'AUTO TIME S R L', 'AUTO TIME S.R.L'];
+    for (const recordedName of ['AUTO TIME SRL', 'AUTO TIME S.R.L.']) {
+      expect(customsCompanyNamePrefixes(recordedName)).toEqual(expect.arrayContaining(variants));
+    }
+    expect(customsCompanyNamePrefixes('AUTO TIME MOTORS')).not.toContain('AUTO TIME');
+  });
+
   it('oto paspası terimlerini diller arasında eşler ve PVC koşulunu korur', () => {
     const turkish = productPatterns('oto paspası');
     expect(turkish).toEqual(productPatterns('car floor mats'));

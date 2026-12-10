@@ -145,6 +145,15 @@ function ay(deger: unknown) {
 
 function like(deger: string) { return `%${deger.replace(/[!%_]/g, (c) => `!${c}`)}%`; }
 
+export function customsCompanyNamePrefixes(name: string) {
+  const spaced = name.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const compact = spaced.replace(/\b(?:[A-Z] ){1,}[A-Z]$/i, suffix => suffix.replace(/ /g, ''));
+  const legalSuffix = /\b(?:SRL|SA|SAS|SL|SPA|LLC|LTD|SRO|BV|NV|AG|AS)$/i;
+  const separated = compact.replace(legalSuffix, suffix => [...suffix].join(' '));
+  const dotted = compact.replace(legalSuffix, suffix => [...suffix].join('.'));
+  return [...new Set([name, spaced, compact, separated, dotted].filter(Boolean))];
+}
+
 /** Show only country-consistent name evidence for the selected CRM company. */
 export async function crmFirmaAdaylari(name: string, country?: string | null, aliases: string[] = []) {
   const cleaned = name.trim().replace(/\s+/g, ' ').slice(0, 160);
@@ -153,12 +162,7 @@ export async function crmFirmaAdaylari(name: string, country?: string | null, al
     .filter((value) => normalizeName(value).length >= 3).slice(0, 10);
   if (!names.length) return { prefix: cleaned, country: targetCountry, matches: [], review: [], hasMore: false };
 
-  const prefixes = [...new Set(names.flatMap((name) => {
-    const spaced = name.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-    // Source unvanları S.A., S A ve SA biçimlerinde yazılabilir.
-    const compact = spaced.replace(/\b(?:[A-Z] ){1,}[A-Z]$/i, (suffix) => suffix.replace(/ /g, ''));
-    return [name, spaced, compact].filter(Boolean);
-  }))];
+  const prefixes = [...new Set(names.flatMap(customsCompanyNamePrefixes))];
   const patterns = prefixes.map((value) =>
     `${value.replace(/[!%_]/g, '!$&')}${normalizeName(value).length < 5 ? '' : '%'}`);
   const countries = targetCountry ? [targetCountry, new Intl.DisplayNames(['en'], { type: 'region' }).of(targetCountry)]
