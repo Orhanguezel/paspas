@@ -19,6 +19,7 @@ import {
   websiteUrl,
 } from "./identity";
 import { distinguishImport, isCombinedContact } from "./import-file";
+import { applyCompanyFindings, companyFindingsMode } from "./company-findings";
 import type { Evidence, Field, JobResult } from "./types";
 export const applySchema = z
   .object({
@@ -133,14 +134,24 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
     )
       throw Error("Önizleme değişti veya süresi doldu. Yeniden hazırlayın.");
     const result = job.result as JobResult;
-    const stats = {
-      customerIds: [] as string[],
+    const stats: NonNullable<JobResult["applied"]> = {
+      customerIds: [],
       fields: 0,
       created: 0,
       existing: 0,
       skipped: 0,
     };
-    if (job.kind === "import") {
+    if (job.kind === "finding" && job.input.mode === companyFindingsMode) {
+      if (input.rows.length || input.contactRows?.length) throw Error("Bu önizleme Excel satırı içermez.");
+      const results = await applyCompanyFindings(c, result.items ?? [], input.proposalIds, input.overwrite);
+      stats.companyResults = results;
+      stats.fields = results.reduce((count, company) => count + company.updated.length, 0);
+      stats.skipped = results.reduce((count, company) => count + company.skipped.length, 0);
+      stats.customerIds = results.filter((company) => company.added.length || company.updated.length)
+        .map(({ customerId }) => customerId);
+      stats.existing = results.length;
+      stats.changed = stats.customerIds.length > 0;
+    } else if (job.kind === "import") {
       const rows = (result.rows ?? []).filter((r) =>
         input.rows.includes(r.row),
       );

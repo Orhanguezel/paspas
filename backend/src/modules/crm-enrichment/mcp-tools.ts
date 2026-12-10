@@ -25,6 +25,7 @@ import { listActivities } from '@/modules/crm/activities.repository';
 import { downloadPublic } from "./safe-download";
 import { firmaWebSchema, searchCompanyWeb } from "@/modules/firma-bulma/internet";
 import { getSerperStatus } from "./serper";
+import { companyFindingsMode, companyFindingsSchema, previewCompanyFindings } from "./company-findings";
 const id = z.string().uuid();
 const out = (v: unknown) => ({
   content: [{ type: "text" as const, text: JSON.stringify(v) }],
@@ -193,6 +194,14 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
     );
   }
   if (read && research) {
+    server.registerTool("crm_mevcut_firma_bulgulari_onizle", {
+      title: "Mevcut firma kartlarına kaynaklı bulguları önizle",
+      description: "Kesin ERP firma kimliğiyle kaynaklı araştırma notu, ikincil site ve şirket WhatsApp bilgisini önizler. İkincil site ana siteyi değiştirmez. Kaynakları kullanıcıya göster. Açık onaydan sonra crm_onizlemeyi_uygula aracına seçilen companyFindings kimliklerini proposalIds olarak ver.",
+      inputSchema: companyFindingsSchema.shape,
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    }, async (body) => safe(async () =>
+      jobPage(await previewCompanyFindings(ctx.userId, companyFindingsSchema.parse(body))),
+    ));
     server.registerTool("crm_kaynak_uzlastirma_onizle", {
       title: "Firma kaynağından değişiklik önizlemesi oluştur",
       description: "Yalnız bağlı kaynakların seçilen alanlarından taslak oluşturur. Kullanıcı, Firmalar → Eksik bilgileri doldur → Önceki aramalar ve aktarımlar üzerinden seçip onaylar.",
@@ -315,7 +324,7 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
       {
         title: "Onaylanan CRM önizlemesini uygula",
         description:
-          "Yalnız kullanıcıya önizlemeyi gösterip açık onayını aldıktan sonra çağır. jobId, revision ve seçilen proposalIds veya Excel satır numaraları gereklidir. İşlem bir kez uygulanır; dolu değerler varsayılan korunur. Yeni firmalar aday açılır.",
+          "Yalnız kullanıcıya önizlemeyi gösterip açık onayını aldıktan sonra çağır. jobId, revision ve seçilen proposalIds veya Excel satır numaraları gereklidir. İşlem bir kez uygulanır; dolu değerler varsayılan korunur. Mevcut firma bulgularında companyResults alanını ve changed=false ise atlama gerekçelerini göster.",
         inputSchema: { jobId: id, ...applySchema.shape },
         annotations: {
           readOnlyHint: false,
@@ -326,7 +335,8 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
       async ({ jobId, ...body }) =>
         safe(async () => {
           const job = await getJob(jobId, ctx.userId);
-          if (job.input.origin === "assistant" || job.kind === "reconciliation")
+          const companyFindings = job.kind === "finding" && job.input.mode === companyFindingsMode;
+          if ((job.input.origin === "assistant" && !companyFindings) || job.kind === "reconciliation")
             throw Error("Bu taslak CRM panelinde kullanıcı tarafından seçilip onaylanmalı.");
           if (job.kind === "import" ? !imports : !research)
             throw Error("Bu işlem için bağlantı kapsamı yok.");

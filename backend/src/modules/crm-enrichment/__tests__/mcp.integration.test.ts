@@ -135,4 +135,59 @@ suite("Real MCP CRM scope and file contract", () => {
     );
     expect(after[0].n).toBe(before[0].n);
   });
+  it("applies only the selected evidence to an existing firm and treats duplicates as no change", async () => {
+    const companyId = randomUUID();
+    const otherCompanyId = randomUUID();
+    await pool.execute(`INSERT INTO musteriler(id,tur,kod,ad,website_url)
+      VALUES (?,'musteri','FIND-1','Research fixture','https://main.example'),(?,'musteri','FIND-2','Other fixture',NULL)`, [companyId, otherCompanyId]);
+    try {
+      const source = { sourceUrl: "https://research.example/evidence", sourceLabel: "Source fixture" };
+      const companies = [
+        { customerId: companyId, findings: [
+          { ...source, kind: "research", value: "Product evidence for the existing firm" },
+          { ...source, kind: "secondary_website", value: "https://alternate.example" },
+          { ...source, kind: "whatsapp", value: "+40 771 734 135" },
+        ] },
+        { customerId: otherCompanyId, findings: [
+          { ...source, kind: "research", value: "Do not apply this unselected finding" },
+        ] },
+      ];
+      const call = async (scope: string, name: string, args: object) => {
+        const result = await rpc(scope, "tools/call", { name, arguments: args });
+        return { error: result.body.result.isError === true, data: JSON.parse(result.body.result.content[0].text) };
+      };
+      const preview = await call("research", "crm_mevcut_firma_bulgulari_onizle", { companies });
+      expect(preview.error).toBe(false);
+      expect(preview.data.items[0].companyFindings[1].before).toBe("https://main.example/");
+      const applyArgs = {
+        jobId: preview.data.id, revision: preview.data.revision, confirm: true,
+        proposalIds: preview.data.items[0].companyFindings.map(({ id }: { id: string }) => id),
+      };
+      expect((await call("import", "crm_onizlemeyi_uygula", applyArgs)).error).toBe(true);
+      const applied = await call("research", "crm_onizlemeyi_uygula", applyArgs);
+      expect(applied.data.changed).toBe(true);
+      expect(applied.data.companyResults[0].added).toHaveLength(3);
+      expect(applied.data.companyResults[0].updated).toHaveLength(1);
+      expect((await call("research", "crm_onizlemeyi_uygula", applyArgs)).data.alreadyApplied).toBe(true);
+
+      const repeated = (await call("research", "crm_mevcut_firma_bulgulari_onizle", { companies })).data;
+      const noChange = (await call("research", "crm_onizlemeyi_uygula", { ...applyArgs, jobId: repeated.id, revision: repeated.revision })).data;
+      expect(noChange.changed).toBe(false);
+      expect(noChange.companyResults[0].skipped).toHaveLength(3);
+      const [[company]] = await pool.execute<any[]>(
+        `SELECT m.website_url,p.whatsapp_phone,(SELECT COUNT(*) FROM crm_company_research WHERE customer_id=m.id) findings
+         FROM musteriler m JOIN crm_company_profiles p ON p.customer_id=m.id WHERE m.id=?`,
+        [companyId],
+      );
+      expect(company.website_url).toBe("https://main.example");
+      expect(company.whatsapp_phone).toBe("+40771734135");
+      expect(Number(company.findings)).toBe(3);
+      const [[other]] = await pool.execute<any[]>("SELECT COUNT(*) findings FROM crm_company_research WHERE customer_id=?", [otherCompanyId]);
+      expect(Number(other.findings)).toBe(0);
+    } finally {
+      await pool.execute("DELETE FROM crm_company_research WHERE customer_id IN (?,?)", [companyId, otherCompanyId]);
+      await pool.execute("DELETE FROM crm_company_profiles WHERE customer_id IN (?,?)", [companyId, otherCompanyId]);
+      await pool.execute("DELETE FROM musteriler WHERE id IN (?,?)", [companyId, otherCompanyId]);
+    }
+  });
 });

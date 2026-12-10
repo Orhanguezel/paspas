@@ -1,3 +1,5 @@
+import type { CompanyFindingResult, FindingProposal } from "./company-findings";
+
 export type Evidence = {
   kind: "erp" | "customs" | "contact_pool" | "web" | "excel" | "manual";
   label: string;
@@ -55,6 +57,7 @@ export type CompanyItem = {
     source: Evidence;
   }[];
   research?: { finding: string; source: Evidence }[];
+  companyFindings?: FindingProposal[];
 };
 export type ImportCandidate = {
   id: string;
@@ -102,6 +105,8 @@ export type JobResult = {
     created: number;
     existing: number;
     skipped: number;
+    companyResults?: CompanyFindingResult[];
+    changed?: boolean;
   };
 };
 export type ResearchInput = { ids: string[]; web: boolean };

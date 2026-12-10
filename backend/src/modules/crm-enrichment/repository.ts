@@ -86,6 +86,7 @@ export async function snapshot(id: string, conn: Conn = pool, lock = false) {
     company: rows[0],
     identity,
     rawIdentity,
+    rawProfile: profiles[0] ?? null,
     contacts,
     revision: hash({
       company: rows[0],
