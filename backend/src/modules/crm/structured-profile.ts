@@ -98,13 +98,22 @@ export async function writeStructuredCompany(conn: Conn, id: string, revision: s
   let leadDeskRef: string | null = null;
   if (next.leadDeskRef) {
     const [[source]] = await conn.execute<Row[]>(
-      `SELECT customer_id,label FROM crm_source_items WHERE source_system='crm'
+      `SELECT customer_id,label,batch_id FROM crm_source_items WHERE source_system='crm'
        AND kind='company' AND source_ref=? ORDER BY created_at DESC LIMIT 1 FOR UPDATE`, [next.leadDeskRef]);
     if (!source || (source.customer_id && source.customer_id !== id) ||
       normalizeName(source.label) !== normalizeName(state.identity.legal_name)) {
       throw Error('Araştırma Masası kaynağı bu ERP firması için doğrulanamadı.');
     }
     leadDeskRef = 'promats-lead-desk:' + next.leadDeskRef;
+    const [[link]] = await conn.execute<Row[]>(
+      "SELECT customer_id FROM crm_source_links WHERE source_system='crm' AND source_ref=? FOR UPDATE", [next.leadDeskRef]);
+    if (link && link.customer_id !== id) throw Error('Araştırma Masası kaydı başka ERP firmasına bağlı.');
+    if (!link) await conn.execute(
+      "INSERT INTO crm_source_links(source_system,source_ref,customer_id,batch_id) VALUES ('crm',?,?,?)",
+      [next.leadDeskRef, id, source.batch_id]);
+    if (!source.customer_id) await conn.execute(
+      "UPDATE crm_source_items SET customer_id=? WHERE source_system='crm' AND kind='company' AND source_ref=? AND batch_id=? AND customer_id IS NULL",
+      [id, next.leadDeskRef, source.batch_id]);
   }
   if (next.country) await conn.execute(
     `INSERT INTO crm_company_identity(customer_id,country_code,country_label) VALUES (?,?,?)
