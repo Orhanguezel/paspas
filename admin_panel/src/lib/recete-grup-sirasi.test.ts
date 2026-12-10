@@ -8,13 +8,13 @@ test("ürün reçetesi grup sırası kayıt sırasını ve eşit grupları korur
   const groups = [
     null, "Çember", "Etiket Barkod", "Koli Etiketi", "Koli", "Kutu", "Askı",
     "Poşet", "Kartela", "Arma", "Klips", "Şaft", "Granül", " Opr_YM ",
-    "GRANÜL", "Barkod Etiketi", "tanımsız", " ", undefined,
+    "GRANÜL", "Barkod Etiketi", "tanımsız", " ", undefined, "Paspas Poşeti",
   ];
   const rows = Object.freeze(groups.map((grup, sira) => Object.freeze({ grup, sira })));
   const displayed = receteGrubunaGoreSirala(rows, (row) => row.grup);
 
   assert.deepEqual(displayed.map((row) => row.sira), [
-    13, 12, 14, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 15, 1, 0, 16, 17, 18,
+    13, 12, 14, 11, 10, 9, 8, 7, 19, 6, 5, 4, 3, 2, 15, 1, 0, 16, 17, 18,
   ]);
   assert.deepEqual(rows.map((row) => row.grup), groups);
 });

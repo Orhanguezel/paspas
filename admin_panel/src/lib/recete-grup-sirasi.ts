@@ -2,6 +2,10 @@ const grupSirasi = [
   "opr_ym", "granül", "şaft", "klips", "arma", "kartela", "poşet",
   "askı", "kutu", "koli", "koli etiketi", "barkod etiketi", "çember",
 ];
+const grupEsAdlari: Readonly<Record<string, string>> = {
+  "etiket barkod": "barkod etiketi",
+  "paspas poşeti": "poşet",
+};
 
 function grupAnahtari(grup: string | null | undefined) {
   return grup?.trim().toLocaleLowerCase("tr") ?? "";
@@ -9,7 +13,7 @@ function grupAnahtari(grup: string | null | undefined) {
 
 function grupKonumu(grup: string | null | undefined) {
   const ad = grupAnahtari(grup);
-  const konum = grupSirasi.indexOf(ad === "etiket barkod" ? "barkod etiketi" : ad);
+  const konum = grupSirasi.indexOf(grupEsAdlari[ad] ?? ad);
   return konum === -1 ? grupSirasi.length : konum;
 }
 
