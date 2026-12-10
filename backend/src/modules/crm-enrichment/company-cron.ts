@@ -62,10 +62,10 @@ export async function companyCronStatus() {
     );
     jobs = rows.map(row => {
       const result = parseJson<JobResult | null>(row.result_json, null);
-      const input = parseJson<{ customerId?: string; code?: string }>(row.input_json, {});
+      const input = parseJson<{ companyId?: string; code?: string }>(row.input_json, {});
       const item = result?.items?.[0];
       return {
-        id: row.id, name: item?.name ?? row.label, code: item?.code ?? input.code, companyId: input.customerId,
+        id: row.id, name: item?.name ?? row.label, code: item?.code ?? input.code, companyId: item?.customerId ?? input.companyId,
         status: row.status, step: row.step, error: row.error_message, startedAt: row.created_at, updatedAt: row.updated_at,
         note: item?.steps[0]?.detail, sourcePages: item?.sourceHighlights?.map(source => ({ url: source.sourceRef, provider: source.label })),
         facts: item?.proposals.map(proposal => ({
@@ -91,7 +91,15 @@ async function researchCompany(actor: string, company: Row, serperKey: string) {
     const state = await snapshot(company.id);
     const domain = state.identity.domain ?? domainOf(state.company.website_url);
     const sources = new Map<string, string>();
-    const fetchPage = makeCompanyReader((url, provider) => sources.set(url, provider === 'shared' ? 'Müşteri Bulma scraperı' : 'Resmî web sayfası'));
+    const readPage = makeCompanyReader((url, provider) => sources.set(url, provider === 'shared' ? 'Müşteri Bulma scraperı' : 'Resmî web sayfası'));
+    const fetchPage: typeof readPage = async (url, maxBytes) => {
+      try {
+        return await readPage(url, maxBytes);
+      } catch (error) {
+        sources.set(url, 'Okunamadı');
+        throw error;
+      }
+    };
     const missing = fields.filter(field => !textValue(state.company[field]));
     const found = missing.length && (domain || serperKey)
       ? await publicWebResearch(state.identity.legal_name, state.identity.country_code, domain, '', fetchPage, serperKey, missing)
