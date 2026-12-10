@@ -28,6 +28,23 @@ export function productPatterns(query: string) {
   return { descriptions: [query], material: [] };
 }
 
+function legacyProductFamilies(input: CustomsFilters) {
+  if (input.hsCode) return [input.hsCode];
+  if (!input.product) return [];
+  const { descriptions } = productPatterns(input.product);
+  if (descriptions === mats) return ['401691', '392690979018', '57033999'];
+  if (descriptions === chains) return ['731520', '731589'];
+  return [];
+}
+
+function descriptionMatch(query: string, value: string | null) {
+  if (!value) return false;
+  const description = normalizeName(value);
+  const { descriptions, material } = productPatterns(query);
+  const matches = (terms: string[]) => terms.some(term => description.includes(normalizeName(term)));
+  return matches(descriptions) && (!material.length || matches(material));
+}
+
 function countryLabels(value: string) {
   const code = countryCode(value);
   if (!code) throw Error('Ülke tanınmadı.');
@@ -117,7 +134,7 @@ function splitBy(rows: Entry[], labels: (row: Entry) => (string | null)[]) {
 }
 
 async function selectRows(source: Source, relation: string, where: Where) {
-  const hasObservation = source.recoveredOffset !== null;
+  const hasObservation = source.recoveredOffset !== null && relation !== 'customs_records';
   const observation = hasObservation
     ? `LEFT JOIN trade_observation obs ON r.id>=${source.recoveredOffset} AND obs.trade_id=CAST(r.id AS SIGNED)-${source.recoveredOffset}`
     : '';
@@ -137,15 +154,75 @@ async function selectRows(source: Source, relation: string, where: Where) {
   return { rows: [...records.values()], truncated: rows.length > maxSummaryRows };
 }
 
+async function selectRecoveredProducts(source: Source, input: CustomsFilters) {
+  if (source.recoveredOffset === null) return { rows: [] as Entry[], truncated: false };
+  const where: Where = { sql: ["batch.state='published'", 'obs.legacy_customs_id IS NULL'], args: [] };
+  if (input.origin) {
+    where.sql.push('obs.origin_country_code=?');
+    where.args.push(countryCode(input.origin) ?? '');
+  }
+  if (input.destination) {
+    where.sql.push('obs.destination_country_code=?');
+    where.args.push(countryCode(input.destination) ?? '');
+  }
+  if (input.from) { where.sql.push('obs.period_month>=?'); where.args.push(input.from.slice(0, 7)); }
+  if (input.to) { where.sql.push('obs.period_month<=?'); where.args.push(input.to.slice(0, 7)); }
+  if (input.hsCode) { where.sql.push('obs.hs_code LIKE ?'); where.args.push(input.hsCode + '%'); }
+  if (input.buyer) { where.sql.push("obs.buyer_name_raw LIKE ? ESCAPE '!'"); where.args.push(like(input.buyer)); }
+  if (input.seller) { where.sql.push("obs.seller_name_raw LIKE ? ESCAPE '!'"); where.args.push(like(input.seller)); }
+  if (input.product) {
+    const patterns = productPatterns(input.product);
+    addDescription(where, 'obs.goods_description', patterns.descriptions);
+    addDescription(where, 'obs.goods_description', patterns.material);
+  }
+  const [rows] = await source.pool.query<RowDataPacket[]>(
+    `SELECT /*+ MAX_EXECUTION_TIME(9500) */ obs.trade_id+${source.recoveredOffset} id,
+       obs.shipment_date,obs.period_month month_year,COALESCE(buyer.display_name,obs.buyer_name_raw) buyer_name,
+       COALESCE(seller.display_name,obs.seller_name_raw) exporter_name,obs.destination_country_code destination,
+       COALESCE(obs.departure_country_code,obs.origin_country_code) departure,obs.hs_code,
+       obs.goods_description hs_description,obs.reported_quantity quantity,obs.quantity_unit,
+       IF(obs.weight_kind='net',obs.reported_weight,NULL) net_weight,obs.weight_unit,
+       obs.reported_value amount,obs.currency,batch.source_label source_provider,obs.shipment_reference,obs.record_grain
+     FROM trade_observation obs JOIN trade_import_batch batch ON batch.batch_id=obs.batch_id
+     LEFT JOIN trade_party_identity buyer ON buyer.party_id=obs.buyer_party_id
+     LEFT JOIN trade_party_identity seller ON seller.party_id=obs.seller_party_id
+     WHERE ${where.sql.join(' AND ')} ORDER BY obs.shipment_date DESC,obs.trade_id DESC LIMIT ?`,
+    [...where.args, maxSummaryRows + 1],
+  );
+  const entries = rows.slice(0, maxSummaryRows).map(shipmentDto).filter(row =>
+    (!row.date || !input.from || row.date >= input.from) && (!row.date || !input.to || row.date <= input.to));
+  return { rows: entries, truncated: rows.length > maxSummaryRows };
+}
+
 export async function searchCustomsShipments(input: CustomsFilters) {
   if (!input.product && !input.hsCode) throw Error('Ürün adı veya GTİP girin.');
   if (!input.origin && !input.destination && !input.hsCode && !input.buyer && !input.seller) {
     throw Error('Ürün aramasını ülke, firma veya GTİP ile daraltın.');
   }
   const source = customsReadSource();
-  const { rows, truncated } = await selectRows(source, source.all, filtersWhere(source, input, true));
+  const legacyFamilies = legacyProductFamilies(input);
+  const legacy = filtersWhere(source, { ...input, product: undefined }, true);
+  if (legacyFamilies.length && !input.hsCode) {
+    legacy.sql.push('(' + legacyFamilies.map(() => 'r.hs_code LIKE ?').join(' OR ') + ')');
+    legacy.args.push(...legacyFamilies.map(code => code + '%'));
+  }
+  if (input.destination && countryCode(input.destination) !== 'TR') addCountry(legacy, 'r.buyer_country', input.destination);
+  const [historical, recovered] = await Promise.all([
+    legacyFamilies.length ? selectRows(source, 'customs_records', legacy) : Promise.resolve({ rows: [] as Entry[], truncated: false }),
+    selectRecoveredProducts(source, input),
+  ]);
+  const matches = input.product ? historical.rows.filter(row => descriptionMatch(input.product!, row.description)) : historical.rows;
+  const candidates = input.product ? historical.rows.filter(row => !descriptionMatch(input.product!, row.description)) : [];
+  const allRows = [...matches, ...recovered.rows]
+    .sort((a,b) => (b.date ?? b.period ?? '').localeCompare(a.date ?? a.period ?? '') || b.id.localeCompare(a.id));
+  const rows = allRows.slice(0, maxSummaryRows);
+  const truncated = historical.truncated || recovered.truncated || allRows.length > maxSummaryRows;
   return {
     filters: input, totals: totals(rows), truncated, countUnit: 'source_record',
+    coverage: { legacyHsFamilies: legacyFamilies, recovered: source.recoveredOffset !== null,
+      legacyFreeTextRequiresHsCoverage: true },
+    categoryCandidates: { count: candidates.length, rows: candidates.slice(input.offset, input.offset + input.limit),
+      meaning: 'GTİP ailesi benzer; kaynak açıklaması ürün veya malzeme eşleşmesini doğrulamıyor.' },
     rows: rows.slice(input.offset, input.offset + input.limit), nextOffset: input.offset + input.limit < rows.length
       ? input.offset + input.limit : null,
     parties: splitBy(rows, row => [row.buyer, row.seller]).slice(0, 100),
