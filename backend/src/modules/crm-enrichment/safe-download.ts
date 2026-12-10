@@ -46,6 +46,7 @@ export async function downloadPublic(
   maxBytes = 5 * 1024 * 1024,
   onlyOpenAi = false,
   redirects = 0,
+  beforeRedirect?: (url: URL) => Promise<void>,
 ): Promise<{ body: Buffer; url: string; contentType: string }> {
   if (redirects > 3) throw Error("Çok fazla yönlendirme.");
   const u = new URL(url);
@@ -96,12 +97,13 @@ export async function downloadPublic(
           res.headers.location
         ) {
           res.resume();
-          downloadPublic(
-            new URL(res.headers.location!, u).href,
-            maxBytes,
-            onlyOpenAi,
-            redirects + 1,
-          ).then(resolve, reject);
+          const location = res.headers.location;
+          Promise.resolve().then(async () => {
+            const next = new URL(location, u);
+            await beforeRedirect?.(next);
+            return downloadPublic(next.href, maxBytes, onlyOpenAi, redirects + 1, beforeRedirect);
+          })
+            .then(resolve, reject);
           return;
         }
         if (res.statusCode !== 200) {

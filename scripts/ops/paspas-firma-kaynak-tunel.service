@@ -1,0 +1,14 @@
+[Unit]
+Description=Paspas firma araştırması için Müşteri Bulma bağlantısı
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ssh -NT -i /root/.ssh/paspas-firma-kaynak -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/root/.ssh/paspas-firma-kaynak.known-hosts -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 127.0.0.1:8894:127.0.0.1:8894 paspas-scraper@201.58.224.161
+Restart=always
+RestartSec=5s
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

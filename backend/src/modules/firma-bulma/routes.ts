@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { RowDataPacket } from 'mysql2';
 import type { PoolConnection } from 'mysql2/promise';
 import { z } from 'zod';
+import { companyCronStatus, setCompanyCronPaused, startCompanyCron } from '@/modules/crm-enrichment/company-cron';
 import { pool } from '@/db/client';
 import { canAccessAdminPermission, makeAdminPermissionGuard } from '@/common/middleware/permissions';
 import { getErpCompanyProfile } from '@/modules/siteSettings/service';
@@ -99,6 +100,26 @@ export async function registerFirmaBulma(app: FastifyInstance) {
   const setup = makeAdminPermissionGuard('admin.app_settings');
 
   app.get('/firma-bulma/durum', { preHandler: read }, async () => motor.motorDurumu());
+  app.get('/firma-bulma/arastirma-cron', { preHandler: read }, async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const [status, canManage] = await Promise.all([companyCronStatus(), canAccessAdminPermission(req, 'admin.app_settings', 'update')]);
+    return { ...status, canManage };
+  });
+  app.post('/firma-bulma/arastirma-cron/calistir', { preHandler: setup }, async (req, reply) => {
+    if (!await canAccessAdminPermission(req, 'admin.app_settings', 'update')) return reply.code(403).send();
+    const userId = actor(req);
+    if (!userId) return reply.code(403).send();
+    return startCompanyCron(userId, req.log);
+  });
+  app.patch('/firma-bulma/arastirma-cron', { preHandler: setup }, async (req, reply) => {
+    if (!await canAccessAdminPermission(req, 'admin.app_settings', 'update')) return reply.code(403).send();
+    const userId = actor(req);
+    const parsed = z.object({ paused: z.boolean() }).strict().safeParse(req.body);
+    if (!userId) return reply.code(403).send();
+    if (!parsed.success) return reply.code(400).send({ error: { message: 'Geçerli görev durumu gönderin.' } });
+    await setCompanyCronPaused(userId, parsed.data.paused);
+    return { paused: parsed.data.paused };
+  });
   app.get('/firma-bulma/ortak-iletisim/yetki', { preHandler: read }, async (req) => ({
     canSave: await canAccessAdminPermission(req, 'admin.firma_bulma', 'update'),
   }));

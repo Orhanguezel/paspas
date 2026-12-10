@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { baseApi } from '@/integrations/baseApi';
 import { useAppDispatch } from '@/stores/hooks';
 import type { FirmaAday, FirmaProfil } from '@/integrations/endpoints/admin/erp/firma_bulma.endpoints';
+import type { CronStatus } from './FirmaArastirmaCronPanel';
 import type {
   FirmaAynasiSonucu, FirmaBulmaIletisim, FirmaBulmaPotansiyeli, FirmaBulmaProfili,
   FirmaGtipKaynaklari, HsSatiri, RadarAdayi, RadarOneriCevabi, RadarTradeFilters,
@@ -12,11 +13,15 @@ export * from './firma-bulma-types';
 
 const requestApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    firmaArastirmaCron: builder.query<CronStatus, void>({
+      query: () => ({ url: '/admin/firma-bulma/arastirma-cron', cache: 'no-store' }),
+    }),
     firmaBulmaRequest: builder.mutation<unknown, { url: string; method: string; body?: object }>({
       query: (request) => ({ ...request, cache: 'no-store' }),
     }),
   }),
 });
+export const { useFirmaArastirmaCronQuery } = requestApi;
 
 export type SerperStatus = {
   code: 'missing' | 'configured' | 'ready' | 'invalid' | 'quota' | 'rate_limited' | 'unavailable';
@@ -75,6 +80,8 @@ export function useFirmaBulma() {
     }
 
     return {
+      cronRun: () => send<{ started: boolean; reason?: string }>('/arastirma-cron/calistir', 'POST'),
+      cronPause: (paused: boolean) => send<{ paused: boolean }>('/arastirma-cron', 'PATCH', { paused }),
       durum: () => send<{ yapilandirildi: boolean; kaynak: string; iletisimHavuzuHazir: boolean; ortakHavuzYazilabilir: boolean }>('/durum'),
       webStatus: () => send<SerperStatus>('/web/durum'),
       webSearch: (input: CompanyWebInput) => send<CompanyWebResult>('/web/ara', 'POST', input),

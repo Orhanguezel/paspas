@@ -25,6 +25,7 @@ import { FirmaAynasi } from "./FirmaAynasi";
 import WebArastirma from "./WebArastirma";
 
 const SektorAnalizi = dynamic(() => import("./SektorAnalizi").then(module => module.SektorAnalizi));
+const FirmaArastirmaCron = dynamic(() => import("./FirmaArastirmaCron"));
 import { CompanyAvatar } from "./CompanyAvatar";
 import { countryDisplay } from "./countries";
 import { RadarFirmaDetayDrawer } from "./RadarFirmaDetayDrawer";
@@ -41,7 +42,7 @@ function tarihYaz(deger: string | null | undefined) {
 export default function FirmaBulmaPage() {
   const firmaBulma = useFirmaBulma();
   const [aktifSekme, setAktifSekme] = useState<
-    "profil" | "ayna" | "sektor" | "ara" | "adaylar" | "web"
+    "profil" | "ayna" | "sektor" | "ara" | "adaylar" | "web" | "cron"
   >("profil");
   const [durum, setDurum] = useState<{
     yapilandirildi: boolean;
@@ -53,6 +54,10 @@ export default function FirmaBulmaPage() {
   const [webInput, setWebInput] = useState<CompanyWebInput>({ name: "" });
   useEffect(() => {
     const params = new URLSearchParams(location.search);
+    if (params.get("sekme") === "cron") {
+      setAktifSekme("cron");
+      return;
+    }
     if (params.get("sekme") !== "web") return;
     setWebInput({ name: params.get("webFirma")?.slice(0,160) ?? "", country: params.get("webUlke")?.slice(0,80) });
     setAktifSekme("web");
@@ -87,6 +92,7 @@ export default function FirmaBulmaPage() {
                 ["ara", "Müşteri Arama", Search],
                 ["web", "Web Araştırması", Search],
                 ["adaylar", "CRM Adayları", Users],
+                ["cron", "Araştırma ve cron", Database],
               ] as const
             ).map(([id, etiket, Ikon]) => (
               <UiButton
@@ -150,6 +156,7 @@ export default function FirmaBulmaPage() {
           ) : null}
           {aktifSekme === "web" ? <WebArastirma initial={webInput} /> : null}
           {aktifSekme === "adaylar" ? <AdaylarSekmesi /> : null}
+          {aktifSekme === "cron" ? <FirmaArastirmaCron /> : null}
         </UiPageShell>
       </div>
     </div>
