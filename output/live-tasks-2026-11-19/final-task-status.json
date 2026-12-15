@@ -1,0 +1,20 @@
+[
+  {
+    "id": "4da41ca7-14ed-423d-8427-71992c39f937",
+    "status": "closed",
+    "updatedAt": "2026-11-19T18:43:06.000Z",
+    "attachments": 2
+  },
+  {
+    "id": "0bc7686b-384d-4a4f-be41-db569235efe8",
+    "status": "closed",
+    "updatedAt": "2026-11-19T18:43:07.000Z",
+    "attachments": 2
+  },
+  {
+    "id": "6366bebf-3090-47d0-935d-76c9191ca44a",
+    "status": "open",
+    "updatedAt": "2026-11-19T18:42:03.000Z",
+    "attachments": 2
+  }
+]

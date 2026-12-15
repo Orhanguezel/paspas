@@ -1,0 +1,10 @@
+{
+  "route": "https://panel.avrasyaotomotiv.net/admin/sistem?tab=site-ayarlari",
+  "serperInputVisible": true,
+  "passwordField": true,
+  "draftEditable": true,
+  "savedLiveKey": false,
+  "mobileOverflow": false,
+  "errors": [],
+  "bad": []
+}

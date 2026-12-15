@@ -1,0 +1,44 @@
+CRM GELİŞTİRME VE VERİ TAMAMLAMA — 16.11.2026
+
+CANLI EKRAN
+https://panel.avrasyaotomotiv.net/admin/musteriler/arastirma
+Firmalar > Bilgileri doldur / Excel aktar.
+
+TAMAMLANAN ALTYAPI
+1. Firma kimliği, ülke, alan adı, kaynak ve önceki değerlerin saklanması.
+2. Seçili tüm firmalarda önce GTİP ve ortak iletişim kaynağı kontrolü, ardından internet araştırması. Arka plan işi, ilerleme ve kaynak hataları görünür.
+3. Bilgileri alan alan önizleme ve uygulama; dolu alanlar için ayrıca değiştirme onayı. Eski önizleme reddi, aynı işin tekrar uygulanmasını engelleme.
+4. XLSX/XLS/CSV yükleme: 5 MB / 1000 satır, sütun ve sayfa eşleme, hatalı/çelişkili satırlar, mükerrer kontrolü. Yeni kayıtlar aday; mevcut müşteri durumu korunur.
+5. Aynı servisleri kullanan 8 yeni MCP aracı; gerçek ChatGPT dosyası için dosya girdisi sözleşmesi. Yetkiler ayrı, eski bağlantılar kendiliğinden genişlemez.
+6. API kredisi yoksa bilinen resmî sayfalar doğrudan kontrol edilir. Genel arama hız sınırına takılırsa 15 dakika bekler; hata başarı gibi gösterilmez. ChatGPT kendi web araştırmasının kaynaklı bulgularını ayrıca gönderebilir; sunucu sayfayı yeniden doğrular.
+
+CANLI VERİ SONUCU
+71 araştırılan aday GTİP ve ortak iletişim kaynağında kontrol edildi.
+71 firmanın mevcut notlarındaki ülke bilgileri 142 yapılandırılmış alana aktarıldı. Bu, şirket kimliğinin resmen doğrulandığı anlamına gelmez; unverified durumu korunur.
+3Lines: mevcut ERP kişisinden ilgili kişi ve e-posta (2 alan).
+Bottari: resmî siteden web sitesi, e-posta, telefon ve adres (4 alan).
+HROMTECH: resmî künyeden web sitesi, e-posta, telefon, adres ve ilgili kişi (5 alan). Kaynakta kişisel iletişim verisi olmadığı için yalnız isimli kişi kaydı oluşturuldu.
+Polcar: resmî iletişim sayfasından web sitesi, ihracat e-postası, telefon ve merkez adresi (4 alan).
+Toplam 15 ana iletişim alanı / 4 firma; 142 ülke alanı. Yeni canlı aday oluşturulmadı. Müşteri sayısı 106, aday sayısı 72 olarak korundu.
+Kaynaklar: https://bottari.it/ ; https://hromtech.com/impressum ; https://polcar.com/en/contact . Her uygulamanın alan geçmişi firma ekranında tutulur.
+
+KALAN DIŞ BAĞIMLILIKLAR
+Araştırma API hesabında kredi yetersiz. Yedek genel web araması HTTP 429 veriyor. Son 71 firmalık toplu internet işinde 66 kaynak erişim hatası var; bunlar tamamlanmış araştırma kabul edilmez. Polcar bilgileri bu işten sonra resmî sayfadan ayrıca dolduruldu. Tüm firmaların iletişim bilgileri tamamlandı denemez. Firma bazında mevcut alanlar ve kalan boşluklar CSV dosyasında.
+Ücretli API bağlantısına kredi eklenmeden model destekli toplu araştırmanın tamamı çalışamaz. Resmî adresi bilinen firmalar ve ChatGPT kaynaklı bulgu aktarımı bu krediye bağlı değildir.
+
+HİDAYET İÇİN
+Mevcut ChatGPT bağlantısı okuma/not yetkilerinde korundu. Bağlantıyı yeniden yetkilendirirken CRM firma ve iletişim okuma (crm_okuma), CRM bilgi tamamlama (crm_arastirma), Excel/CSV aday aktarımı (crm_aktarim) kapsamlarını seçmeli.
+MCP adresi: https://panel.avrasyaotomotiv.net/api/mcp
+Panelde kullanım kılavuzu: /admin/dokumantasyon > Aday firma araştırması ve Excel aktarımı.
+Örnek: “Araştırmalardaki adayları önce GTİP ve iletişim kaynağında kontrol et, sonra internette araştır; uygulamadan önce önerileri göster.”
+Excel dosyasını gerçekten sohbete yükleyerek: “Bu dosyadaki firmaları aday olarak aktar; önce sütunları, hataları ve mükerrerleri göster.”
+Hidayet'in kendi ChatGPT oturumunda gerçek dosya yükleme ve kapsam yenilemesi henüz yapılmadı; sunucu tarafı MCP dosya ve yetki sözleşmeleri test edildi.
+
+DOĞRULAMA
+44 test geçti, 0 hata, 164 assertion. Gerçek MySQL/HTTP işlemleri; sahiplik/yetki, eski önizleme, atomiklik, aynı aktarımın tekrarı, çoklu kişi ve müşteri durumunu koruma; gerçek MCP HTTP sözleşmesi, internet kaynak kontrolü, kota/hız sınırı.
+Backend ve Next.js üretim derlemeleri geçti. Yerel gerçek tarayıcıda Excel yükleme > özel sütun eşleme > önizleme > onay > aday oluşturma akışı izole veritabanında doğrulandı. Canlıda gerçek Excel ile mevcut iki firma önizlendi; yeni sahte aday eklenmedi. Canlı masaüstü/mobil/koyu tema ve rehber doğrulandı.
+Migration 271 ayrı uygulandı. Üretim, stok ve sevkiyat bu çalışma kapsamında değiştirilmedi.
+Kod dalı: codex/crm-enrichment-20261116; izole çalışma ağacı: /tmp/paspas-open-tasks. Ana çalışma ağacındaki mevcut değişiklikler korunur.
+Son yayın: 20261116T224308Z-4f16eb91e321.
+
+Son canlı kabul: 8078/health, 3000/auth/login, 3010/promats/tr ve 3012/tr HTTP 200; dış panel araştırma rotası HTTP 200. Yeni sürümde gerçek bir araştırma işi başlatıldı; kredi ve HTTP 429 hatalarının arayüzde görünmesi, “İnternet adımı denenen” etiketi ve hatalı işte uygulama düğmesinin kapalı olması doğrulandı. Tarayıcı sayfa hatası yok. Geçici yerel API ve test MySQL konteyneri durduruldu; kanıtlar ve veritabanı dosyaları korundu.

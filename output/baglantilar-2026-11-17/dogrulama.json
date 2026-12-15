@@ -1,0 +1,20 @@
+{
+  "centralApi": "https://panel.avrasyaotomotiv.net/admin/sistem?tab=site-ayarlari&ayar=api&kaynak=crm",
+  "centralMcp": "https://panel.avrasyaotomotiv.net/admin/sistem?tab=site-ayarlari&ayar=mcp&kaynak=crm",
+  "moduleLinkWorks": true,
+  "deepLinksSurviveReload": true,
+  "mobileOverflow": false,
+  "errors": [],
+  "bad": [],
+  "release": "20261117T002745Z-ea2e143bd738",
+  "ports": {
+    "8078": 200,
+    "3000": 200,
+    "3010": 200,
+    "3012": 200
+  },
+  "menuRoleChecks": {
+    "adminConnectionLinks": 5,
+    "otherRolesConnectionLinks": 0
+  }
+}

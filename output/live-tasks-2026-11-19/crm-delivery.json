@@ -1,0 +1,21 @@
+{
+  "id": "6366bebf-3090-47d0-935d-76c9191ca44a",
+  "status": "open",
+  "attachments": [
+    {
+      "assetId": "b943079f-ba0d-40b6-a97d-890deeb5d80d",
+      "url": "/uploads/uploads/crm-6366bebf-20261119",
+      "name": "alan-api-ekran-on-eslestirme.csv",
+      "mime": "text/csv",
+      "size": 8899
+    },
+    {
+      "assetId": "ce8ec252-3fee-44c4-a022-19759a4c5b58",
+      "url": "/uploads/crm-6366bebf-20261119/6366bebf-kapsam-ve-bagimliliklar",
+      "name": "6366bebf-kapsam-ve-bagimliliklar.md",
+      "mime": "text/markdown",
+      "size": 3629
+    }
+  ],
+  "commentId": "6366bebf-3090-47d0-935d-76c9191ca44a"
+}

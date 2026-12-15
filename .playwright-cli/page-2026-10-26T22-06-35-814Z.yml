@@ -1,0 +1,338 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic: Genel
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/yazilim-gorevleri
+                      - generic: Yazılım Görevleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/contacts
+                      - generic: İletişim Mesajları
+                  - listitem:
+                    - button:
+                      - generic: İş Ortakları
+                  - listitem:
+                    - link:
+                      - /url: /admin/urunler
+                      - generic: Ürünler
+                  - listitem:
+                    - button:
+                      - generic: Üretim Tanımları
+                  - listitem:
+                    - button:
+                      - generic: Çalışma Planları
+            - generic:
+              - generic: Üretim Süreçleri
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/satis-siparisleri
+                      - generic: Satış Siparişleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/uretim-emirleri
+                      - generic: Üretim Emirleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/is-yukler
+                      - generic: Makine İş Yükleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/operator
+                      - generic: Operatör
+                  - listitem:
+                    - link:
+                      - /url: /admin/gantt
+                      - generic: Gantt Planı
+                  - listitem:
+                    - link:
+                      - /url: /admin/vardiya-analizi
+                      - generic: Vardiya Analizi
+            - generic:
+              - generic: Lojistik & Stok
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/sevkiyat
+                      - generic: Sevkiyat
+                  - listitem:
+                    - link:
+                      - /url: /admin/stoklar
+                      - generic: Malzeme Stokları
+                  - listitem:
+                    - link:
+                      - /url: /admin/satin-alma
+                      - generic: Satın Alma
+                  - listitem:
+                    - link:
+                      - /url: /admin/mal-kabul
+                      - generic: Mal Kabul
+                  - listitem:
+                    - link:
+                      - /url: /admin/hareketler
+                      - generic: Hareketler
+            - generic:
+              - generic: Teklif Modülü
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/teklif-talepleri
+                      - generic: Teklif Talepleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/teklifler
+                      - generic: Teklifler
+            - generic:
+              - generic: Web Sitesi
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/web-sayfasi
+                      - generic: Promats İçerik Yönetimi
+            - generic:
+              - generic: Sistem & Ayarlar
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/sistem
+                      - generic: Site Ayarları
+                  - listitem:
+                    - link:
+                      - /url: /admin/test-merkezi
+                      - generic: Test Merkezi
+                  - listitem:
+                    - link:
+                      - /url: /admin/dokumantasyon
+                      - generic: Dokumantasyon
+                  - listitem:
+                    - link:
+                      - /url: /admin/proje-teklifi
+                      - generic: Proje Teklifleri
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - heading [level=1]: Ürünler
+                - paragraph: Toplam 1 ürün
+              - generic:
+                - link:
+                  - /url: /admin/tanimlar?tab=kategoriler
+                  - text: Kategori Yönetimi
+                - button
+                - button: Yeni Ürün
+            - generic:
+              - button: Ürünler
+              - button: Yarımamuller
+              - button: Operasyonel YM
+              - button: Hammaddeler
+              - button: Tümü
+            - generic:
+              - generic:
+                - textbox:
+                  - /placeholder: Kod veya ada göre ara…
+                  - text: 1103 201
+              - combobox:
+                - generic: Ürün
+              - combobox:
+                - generic: Tüm Tedarik Tipleri
+              - combobox:
+                - generic: Tüm Ürün Grupları
+              - button: Filtreleri Sıfırla
+            - generic:
+              - generic:
+                - generic:
+                  - table:
+                    - rowgroup:
+                      - row:
+                        - columnheader
+                        - columnheader: Kod
+                        - columnheader: Görsel
+                        - columnheader: Ad
+                        - columnheader: Kategori
+                        - columnheader: Tedarik Tipi
+                        - columnheader: Birim
+                        - columnheader: Stok
+                        - columnheader: Kritik Stok
+                        - columnheader: Birim Fiyat
+                        - columnheader: Durum
+                        - columnheader
+                    - rowgroup:
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1103 201
+                        - cell
+                        - cell: BAŞAK PLUS SİYAH
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺400,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button:
+        - text: Yazilimci Notu
+        - generic: "1"
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f8e428]:
+    - heading "Ürünü Kopyala" [level=2] [ref=f8e430]
+    - generic [ref=f8e431]:
+      - generic [ref=f8e432]:
+        - tablist [ref=f8e433]:
+          - tab "Ürün Bilgileri" [active] [selected] [ref=f8e434]
+          - tab "Operasyonlar" [ref=f8e435]
+          - tab "Reçete" [ref=f8e436]
+          - tab "Medya" [ref=f8e437]
+        - tabpanel "Ürün Bilgileri" [ref=f8e438]:
+          - generic [ref=f8e439]:
+            - generic [ref=f8e440]:
+              - generic [ref=f8e441]: Kategori
+              - combobox [ref=f8e442]:
+                - generic: Ürün
+              - combobox [aria-hidden] [ref=f8e443]
+            - generic [ref=f8e444]:
+              - generic [ref=f8e445]: Tedarik Tipi
+              - combobox [ref=f8e446]:
+                - generic: Üretim
+              - combobox [aria-hidden] [ref=f8e447]
+          - generic [ref=f8e448]:
+            - generic [ref=f8e449]:
+              - generic [ref=f8e450]: Kod *
+              - textbox "URN-001" [ref=f8e451]: 1103 202
+            - generic [ref=f8e452]:
+              - generic [ref=f8e453]: Birim *
+              - combobox [ref=f8e454]:
+                - generic: Takım
+              - combobox [aria-hidden] [ref=f8e455]
+          - generic [ref=f8e456]:
+            - generic [ref=f8e457]: Ad *
+            - textbox "Ürün adı" [ref=f8e458]: BAŞAK PLUS SİYAH
+          - generic [ref=f8e459]:
+            - generic [ref=f8e460]:
+              - generic [ref=f8e461]: Ürün Grubu
+              - combobox [ref=f8e462]:
+                - generic: Paspas
+              - combobox [aria-hidden] [ref=f8e463]
+            - generic [ref=f8e464]:
+              - generic [ref=f8e465]: Ürün Alt Grubu
+              - combobox [ref=f8e466]:
+                - generic: —
+              - combobox [aria-hidden] [ref=f8e467]
+          - generic [ref=f8e469]:
+            - generic [ref=f8e470]: Özellik
+            - textbox "Renk, boyut, varyant…" [ref=f8e471]
+          - generic [ref=f8e472]:
+            - generic [ref=f8e473]:
+              - generic [ref=f8e474]: Stok Miktarı
+              - spinbutton "0" [ref=f8e475]
+            - generic [ref=f8e476]:
+              - generic [ref=f8e477]: Kritik Stok Miktarı
+              - spinbutton "0" [ref=f8e478]
+          - generic [ref=f8e479]:
+            - switch [checked] [ref=f8e480]
+            - checkbox [checked] [aria-hidden]
+            - generic [ref=f8e481]: Stok takibi
+          - generic [ref=f8e482]:
+            - generic [ref=f8e483]:
+              - generic [ref=f8e484]: Birim Fiyat (₺)
+              - spinbutton "0.00" [ref=f8e485]: "400"
+            - generic [ref=f8e486]:
+              - generic [ref=f8e487]: KDV Oranı (%)
+              - spinbutton "20" [ref=f8e488]
+          - generic [ref=f8e489]:
+            - generic [ref=f8e490]: Açıklama
+            - textbox "Üretim işçileri için not" [ref=f8e491]
+          - generic [ref=f8e492]:
+            - generic [ref=f8e493]:
+              - generic [ref=f8e494]:
+                - heading "Birim Dönüşümleri" [level=3] [ref=f8e495]
+                - paragraph [ref=f8e496]: "Ürünün ana biriminden diğer birimlere dönüşüm oranlarını tanımlayın. Örn: 1 koli = 6 takım"
+              - button "Dönüşüm Ekle" [ref=f8e497]
+            - generic [ref=f8e498]:
+              - generic [ref=f8e499]:
+                - generic [ref=f8e500]:
+                  - generic [ref=f8e501]: Hedef Birim
+                  - combobox [ref=f8e502]:
+                    - generic: Koli
+                  - combobox [aria-hidden] [ref=f8e503]
+                - generic [ref=f8e504]:
+                  - generic [ref=f8e505]: Çarpan
+                  - spinbutton "6" [ref=f8e506]: "9"
+                - button [ref=f8e507]
+              - generic [ref=f8e508]: 1 koli = 9 takim
+          - generic [ref=f8e509]:
+            - switch [checked] [ref=f8e510]
+            - checkbox [checked] [aria-hidden]
+            - generic [ref=f8e511]: Aktif
+      - generic [ref=f8e512]:
+        - button "İptal" [ref=f8e513]
+        - button "Kaydet" [ref=f8e514]
+    - button "Close" [ref=f8e515]

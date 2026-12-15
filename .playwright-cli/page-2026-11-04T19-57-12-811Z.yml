@@ -1,0 +1,1145 @@
+- generic [ref=f3e1]:
+  - generic [ref=f3e3]:
+    - generic [ref=f3e6]:
+      - link "Promats Promats Otomotiv paspas uretim ve planlama merkezi" [ref=f3e8] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - generic [ref=f3e9]:
+          - img "Promats" [ref=f3e11]
+          - generic [ref=f3e12]:
+            - generic [ref=f3e13]: Promats
+            - generic [ref=f3e14]: Otomotiv paspas uretim ve planlama merkezi
+      - generic [ref=f3e15]:
+        - generic [ref=f3e17]:
+          - button "Genel bölümünü aç veya kapat" [expanded] [ref=f3e18]:
+            - generic [ref=f3e19]: Genel
+          - list [ref=f3e24]:
+            - listitem [ref=f3e25]:
+              - button "İş Ortakları" [ref=f3e26]
+            - listitem [ref=f3e35]:
+              - link "Ürünler" [ref=f3e36] [cursor=pointer]:
+                - /url: /admin/urunler
+            - listitem [ref=f3e42]:
+              - button "Üretim Tanımları" [ref=f3e43]
+            - listitem [ref=f3e50]:
+              - button "Çalışma Planları" [ref=f3e51]
+        - generic [ref=f3e58]:
+          - button "Üretim Süreçleri bölümünü aç veya kapat" [expanded] [ref=f3e59]:
+            - generic [ref=f3e60]: Üretim Süreçleri
+          - list [ref=f3e65]:
+            - listitem [ref=f3e66]:
+              - link "Satış Siparişleri" [ref=f3e67] [cursor=pointer]:
+                - /url: /admin/satis-siparisleri
+            - listitem [ref=f3e73]:
+              - link "Üretim Emirleri" [ref=f3e74] [cursor=pointer]:
+                - /url: /admin/uretim-emirleri
+            - listitem [ref=f3e78]:
+              - link "Makine İş Yükleri" [ref=f3e79] [cursor=pointer]:
+                - /url: /admin/is-yukler
+            - listitem [ref=f3e84]:
+              - link "Operatör" [ref=f3e85] [cursor=pointer]:
+                - /url: /admin/operator
+            - listitem [ref=f3e89]:
+              - link "Gantt Planı" [ref=f3e90] [cursor=pointer]:
+                - /url: /admin/gantt
+            - listitem [ref=f3e94]:
+              - link "Vardiya Analizi" [ref=f3e95] [cursor=pointer]:
+                - /url: /admin/vardiya-analizi
+        - generic [ref=f3e101]:
+          - button "Lojistik & Stok bölümünü aç veya kapat" [expanded] [ref=f3e102]:
+            - generic [ref=f3e103]: Lojistik & Stok
+          - list [ref=f3e108]:
+            - listitem [ref=f3e109]:
+              - link "Sevkiyat" [ref=f3e110] [cursor=pointer]:
+                - /url: /admin/sevkiyat
+            - listitem [ref=f3e117]:
+              - link "Malzeme Stokları" [ref=f3e118] [cursor=pointer]:
+                - /url: /admin/stoklar
+            - listitem [ref=f3e121]:
+              - link "Satın Alma" [ref=f3e122] [cursor=pointer]:
+                - /url: /admin/satin-alma
+            - listitem [ref=f3e129]:
+              - link "Mal Kabul" [ref=f3e130] [cursor=pointer]:
+                - /url: /admin/mal-kabul
+            - listitem [ref=f3e136]:
+              - link "Hareketler" [ref=f3e137] [cursor=pointer]:
+                - /url: /admin/hareketler
+        - button "Diğer Modüller bölümünü aç veya kapat" [ref=f3e143]:
+          - generic [ref=f3e144]: Diğer Modüller
+        - button "Menüyü düzenle" [ref=f3e147]
+      - generic [ref=f3e151]:
+        - generic [ref=f3e152]:
+          - generic [ref=f3e153]: Promats
+          - generic [ref=f3e154]: Otomotiv paspas uretim ve planlama merkezi
+        - list [ref=f3e155]:
+          - listitem [ref=f3e156]:
+            - button "OG Orhan Güzel orhanguzell@gmail.com" [ref=f3e157]:
+              - generic [ref=f3e158]: OG
+              - generic [ref=f3e160]:
+                - generic [ref=f3e161]: Orhan Güzel
+                - generic [ref=f3e162]: orhanguzell@gmail.com
+    - main [ref=f3e167]:
+      - generic [ref=f3e169]:
+        - generic [ref=f3e170]:
+          - button "Toggle Sidebar" [ref=f3e171]
+          - heading "Promats Üretim ERP Admin Panel" [level=2] [ref=f3e173]
+        - generic [ref=f3e174]:
+          - link "Bildirimler (709)" [ref=f3e175] [cursor=pointer]:
+            - /url: /admin/notifications
+            - generic [ref=f3e176]: 99+
+          - button [ref=f3e177]
+          - button [ref=f3e178]
+      - generic [ref=f3e179]:
+        - generic [ref=f3e181]:
+          - generic [ref=f3e182]:
+            - generic [ref=f3e183]:
+              - heading "Malzeme Stokları" [level=1] [ref=f3e184]
+              - paragraph [ref=f3e185]: Toplam 85 stok
+            - generic [ref=f3e186]:
+              - button "Yeterlilik Kontrolü" [ref=f3e187]
+              - button [ref=f3e189]
+          - generic [ref=f3e190]:
+            - generic [ref=f3e191]:
+              - textbox "Ürün kodu veya adı ara…" [ref=f3e196]
+              - combobox [ref=f3e197]:
+                - generic: Tüm Kategoriler
+              - combobox [ref=f3e198]:
+                - generic: Tüm Durumlar
+              - button "Miktarı Negatif Olanlar" [ref=f3e199]
+              - generic [ref=f3e200]:
+                - switch "Sadece Stokta Olanlar" [checked] [ref=f3e201]
+                - generic [ref=f3e202] [cursor=pointer]: Sadece Stokta Olanlar
+            - tablist [ref=f3e204]:
+              - tab "Tümü" [active] [selected] [ref=f3e205]
+              - tab "Urun" [ref=f3e206]
+              - tab "Yarimamul" [ref=f3e207]
+              - tab "Operasyonel YM" [ref=f3e208]
+              - tab "Hammadde" [ref=f3e209]
+            - table [ref=f3e212]:
+              - rowgroup [ref=f3e213]:
+                - row [ref=f3e214]:
+                  - columnheader "Kod" [ref=f3e215]
+                  - columnheader "Ad" [ref=f3e216]
+                  - columnheader "Kategori" [ref=f3e217]
+                  - columnheader "Birim" [ref=f3e218]
+                  - columnheader "Stok Miktarı" [ref=f3e219]
+                  - columnheader "Rezerve" [ref=f3e220]
+                  - columnheader "Serbest" [ref=f3e221]
+                  - columnheader "Durum" [ref=f3e222]
+                  - columnheader [ref=f3e223]
+              - rowgroup [ref=f3e224]:
+                - row [ref=f3e914] [cursor=pointer]:
+                  - cell "1101 101-X" [ref=f3e915]
+                  - cell "Star Siyah Aramamul" [ref=f3e916]
+                  - cell "Operasyonel YM" [ref=f3e917]
+                  - cell "adet" [ref=f3e919]
+                  - cell "8" [ref=f3e920]
+                  - cell "—" [ref=f3e921]
+                  - cell "8" [ref=f3e922]
+                  - cell "Yeterli" [ref=f3e923]
+                  - cell [ref=f3e925]:
+                    - button "Detay" [ref=f3e926]
+                - row [ref=f3e225] [cursor=pointer]:
+                  - cell "1103 101" [ref=f3e226]
+                  - cell "BAŞAK SİYAH" [ref=f3e227]
+                  - cell "Ürün" [ref=f3e228]
+                  - cell "takim 1 koli = 9 takim" [ref=f3e230]:
+                    - text: takim
+                    - generic [ref=f3e231]: 1 koli = 9 takim
+                  - cell "360 40 koli" [ref=f3e233]:
+                    - text: "360"
+                    - generic [ref=f3e234]: 40 koli
+                  - cell "—" [ref=f3e236]
+                  - cell "360" [ref=f3e237]
+                  - cell "Yeterli" [ref=f3e238]
+                  - cell [ref=f3e240]:
+                    - button "Detay" [ref=f3e241]
+                - row [ref=f3e927] [cursor=pointer]:
+                  - cell "1103 101-X" [ref=f3e928]
+                  - cell "Başak Siyah Aramamul" [ref=f3e929]
+                  - cell "Operasyonel YM" [ref=f3e930]
+                  - cell "adet" [ref=f3e932]
+                  - cell "280" [ref=f3e933]
+                  - cell "—" [ref=f3e934]
+                  - cell "280" [ref=f3e935]
+                  - cell "Yeterli" [ref=f3e936]
+                  - cell [ref=f3e938]:
+                    - button "Detay" [ref=f3e939]
+                - row [ref=f3e242] [cursor=pointer]:
+                  - cell "1110 101" [ref=f3e243]
+                  - cell "PROFESYONEL SİYAH" [ref=f3e244]
+                  - cell "Ürün" [ref=f3e245]
+                  - cell "takim 1 koli = 6 takim" [ref=f3e247]:
+                    - text: takim
+                    - generic [ref=f3e248]: 1 koli = 6 takim
+                  - cell "1.056 176 koli" [ref=f3e250]:
+                    - text: "1.056"
+                    - generic [ref=f3e251]: 176 koli
+                  - cell "—" [ref=f3e253]
+                  - cell "1.056" [ref=f3e254]
+                  - cell "Yeterli" [ref=f3e255]
+                  - cell [ref=f3e257]:
+                    - button "Detay" [ref=f3e258]
+                - row [ref=f3e940] [cursor=pointer]:
+                  - cell "1110 101-L" [ref=f3e941]
+                  - cell "Profesyonel Siyah Aramamul Sol" [ref=f3e942]
+                  - cell "Operasyonel YM" [ref=f3e943]
+                  - cell "adet" [ref=f3e945]
+                  - cell "6.567" [ref=f3e946]
+                  - cell "—" [ref=f3e947]
+                  - cell "6.567" [ref=f3e948]
+                  - cell "Yeterli" [ref=f3e949]
+                  - cell [ref=f3e951]:
+                    - button "Detay" [ref=f3e952]
+                - row [ref=f3e259] [cursor=pointer]:
+                  - cell "1110 102" [ref=f3e260]
+                  - cell "PROFESYONEL GRİ" [ref=f3e261]
+                  - cell "Ürün" [ref=f3e262]
+                  - cell "takim 1 koli = 6 takim" [ref=f3e264]:
+                    - text: takim
+                    - generic [ref=f3e265]: 1 koli = 6 takim
+                  - cell "312 52 koli" [ref=f3e267]:
+                    - text: "312"
+                    - generic [ref=f3e268]: 52 koli
+                  - cell "—" [ref=f3e270]
+                  - cell "312" [ref=f3e271]
+                  - cell "Yeterli" [ref=f3e272]
+                  - cell [ref=f3e274]:
+                    - button "Detay" [ref=f3e275]
+                - row [ref=f3e953] [cursor=pointer]:
+                  - cell "1110 102-L" [ref=f3e954]
+                  - cell "Profesyonel Gri Aramamul Sol" [ref=f3e955]
+                  - cell "Operasyonel YM" [ref=f3e956]
+                  - cell "adet" [ref=f3e958]
+                  - cell "606" [ref=f3e959]
+                  - cell "—" [ref=f3e960]
+                  - cell "606" [ref=f3e961]
+                  - cell "Yeterli" [ref=f3e962]
+                  - cell [ref=f3e964]:
+                    - button "Detay" [ref=f3e965]
+                - row [ref=f3e276] [cursor=pointer]:
+                  - cell "1110 103" [ref=f3e277]
+                  - cell "PROFESYONEL BEJ" [ref=f3e278]
+                  - cell "Ürün" [ref=f3e279]
+                  - cell "takim 1 koli = 6 takim" [ref=f3e281]:
+                    - text: takim
+                    - generic [ref=f3e282]: 1 koli = 6 takim
+                  - cell "144 24 koli" [ref=f3e284]:
+                    - text: "144"
+                    - generic [ref=f3e285]: 24 koli
+                  - cell "—" [ref=f3e287]
+                  - cell "144" [ref=f3e288]
+                  - cell "Yeterli" [ref=f3e289]
+                  - cell [ref=f3e291]:
+                    - button "Detay" [ref=f3e292]
+                - row [ref=f3e966] [cursor=pointer]:
+                  - cell "1110 103-L" [ref=f3e967]
+                  - cell "Profesyonel Bej Aramamul Sol" [ref=f3e968]
+                  - cell "Operasyonel YM" [ref=f3e969]
+                  - cell "adet" [ref=f3e971]
+                  - cell "763" [ref=f3e972]
+                  - cell "—" [ref=f3e973]
+                  - cell "763" [ref=f3e974]
+                  - cell "Yeterli" [ref=f3e975]
+                  - cell [ref=f3e977]:
+                    - button "Detay" [ref=f3e978]
+                - row [ref=f3e293] [cursor=pointer]:
+                  - cell "1112 101" [ref=f3e294]
+                  - cell "MAXIMUM SİYAH" [ref=f3e295]
+                  - cell "Ürün" [ref=f3e296]
+                  - cell "takim 1 koli = 5 takim" [ref=f3e298]:
+                    - text: takim
+                    - generic [ref=f3e299]: 1 koli = 5 takim
+                  - cell "1.642 328,4 koli" [ref=f3e301]:
+                    - text: "1.642"
+                    - generic [ref=f3e302]: 328,4 koli
+                  - cell "100" [ref=f3e304]
+                  - cell "1.542" [ref=f3e305]
+                  - cell "Yeterli" [ref=f3e306]
+                  - cell [ref=f3e308]:
+                    - button "Detay" [ref=f3e309]
+                - row [ref=f3e979] [cursor=pointer]:
+                  - cell "1112 101-L" [ref=f3e980]
+                  - cell "Maximum Siyah Aramamul Sol" [ref=f3e981]
+                  - cell "Operasyonel YM" [ref=f3e982]
+                  - cell "adet" [ref=f3e984]
+                  - cell "9.356" [ref=f3e985]
+                  - cell "—" [ref=f3e986]
+                  - cell "9.356" [ref=f3e987]
+                  - cell "Yeterli" [ref=f3e988]
+                  - cell [ref=f3e990]:
+                    - button "Detay" [ref=f3e991]
+                - row [ref=f3e310] [cursor=pointer]:
+                  - cell "1112 102" [ref=f3e311]
+                  - cell "MAXIMUM GRİ" [ref=f3e312]
+                  - cell "Ürün" [ref=f3e313]
+                  - cell "takim 1 koli = 5 takim" [ref=f3e315]:
+                    - text: takim
+                    - generic [ref=f3e316]: 1 koli = 5 takim
+                  - cell "259 51,8 koli" [ref=f3e318]:
+                    - text: "259"
+                    - generic [ref=f3e319]: 51,8 koli
+                  - cell "—" [ref=f3e321]
+                  - cell "259" [ref=f3e322]
+                  - cell "Yeterli" [ref=f3e323]
+                  - cell [ref=f3e325]:
+                    - button "Detay" [ref=f3e326]
+                - row [ref=f3e992] [cursor=pointer]:
+                  - cell "1112 102-L" [ref=f3e993]
+                  - cell "Maximum Gri Aramamul Sol" [ref=f3e994]
+                  - cell "Operasyonel YM" [ref=f3e995]
+                  - cell "adet" [ref=f3e997]
+                  - cell "655" [ref=f3e998]
+                  - cell "—" [ref=f3e999]
+                  - cell "655" [ref=f3e1000]
+                  - cell "Yeterli" [ref=f3e1001]
+                  - cell [ref=f3e1003]:
+                    - button "Detay" [ref=f3e1004]
+                - row [ref=f3e327] [cursor=pointer]:
+                  - cell "1112 103" [ref=f3e328]
+                  - cell "MAXIMUM BEJ" [ref=f3e329]
+                  - cell "Ürün" [ref=f3e330]
+                  - cell "takim 1 koli = 5 takim" [ref=f3e332]:
+                    - text: takim
+                    - generic [ref=f3e333]: 1 koli = 5 takim
+                  - cell "460 92 koli" [ref=f3e335]:
+                    - text: "460"
+                    - generic [ref=f3e336]: 92 koli
+                  - cell "—" [ref=f3e338]
+                  - cell "460" [ref=f3e339]
+                  - cell "Yeterli" [ref=f3e340]
+                  - cell [ref=f3e342]:
+                    - button "Detay" [ref=f3e343]
+                - row [ref=f3e1005] [cursor=pointer]:
+                  - cell "1112 103-L" [ref=f3e1006]
+                  - cell "Maximum Bej Aramamul Sol" [ref=f3e1007]
+                  - cell "Operasyonel YM" [ref=f3e1008]
+                  - cell "adet" [ref=f3e1010]
+                  - cell "773" [ref=f3e1011]
+                  - cell "—" [ref=f3e1012]
+                  - cell "773" [ref=f3e1013]
+                  - cell "Yeterli" [ref=f3e1014]
+                  - cell [ref=f3e1016]:
+                    - button "Detay" [ref=f3e1017]
+                - row [ref=f3e344] [cursor=pointer]:
+                  - cell "1112 201" [ref=f3e345]
+                  - cell "MAXIPLUS SİYAH" [ref=f3e346]
+                  - cell "Ürün" [ref=f3e347]
+                  - cell "takim" [ref=f3e349]
+                  - cell "360" [ref=f3e350]
+                  - cell "—" [ref=f3e351]
+                  - cell "360" [ref=f3e352]
+                  - cell "Yeterli" [ref=f3e353]
+                  - cell [ref=f3e355]:
+                    - button "Detay" [ref=f3e356]
+                - row [ref=f3e357] [cursor=pointer]:
+                  - cell "1112 202" [ref=f3e358]
+                  - cell "MAXIPLUS GRİ" [ref=f3e359]
+                  - cell "Ürün" [ref=f3e360]
+                  - cell "takim" [ref=f3e362]
+                  - cell "156" [ref=f3e363]
+                  - cell "—" [ref=f3e364]
+                  - cell "156" [ref=f3e365]
+                  - cell "Yeterli" [ref=f3e366]
+                  - cell [ref=f3e368]:
+                    - button "Detay" [ref=f3e369]
+                - row [ref=f3e370] [cursor=pointer]:
+                  - cell "1112 203" [ref=f3e371]
+                  - cell "MAXIPLUS BEJ" [ref=f3e372]
+                  - cell "Ürün" [ref=f3e373]
+                  - cell "takim" [ref=f3e375]
+                  - cell "135" [ref=f3e376]
+                  - cell "—" [ref=f3e377]
+                  - cell "135" [ref=f3e378]
+                  - cell "Yeterli" [ref=f3e379]
+                  - cell [ref=f3e381]:
+                    - button "Detay" [ref=f3e382]
+                - row [ref=f3e383] [cursor=pointer]:
+                  - cell "1114 101" [ref=f3e384]
+                  - cell "TUNA SİYAH" [ref=f3e385]
+                  - cell "Ürün" [ref=f3e386]
+                  - cell "takim 1 koli = 5 takim" [ref=f3e388]:
+                    - text: takim
+                    - generic [ref=f3e389]: 1 koli = 5 takim
+                  - cell "525 105 koli" [ref=f3e391]:
+                    - text: "525"
+                    - generic [ref=f3e392]: 105 koli
+                  - cell "—" [ref=f3e394]
+                  - cell "525" [ref=f3e395]
+                  - cell "Yeterli" [ref=f3e396]
+                  - cell [ref=f3e398]:
+                    - button "Detay" [ref=f3e399]
+                - row [ref=f3e1018] [cursor=pointer]:
+                  - cell "1114 101-L" [ref=f3e1019]
+                  - cell "Tuna Siyah Aramamul Sol" [ref=f3e1020]
+                  - cell "Operasyonel YM" [ref=f3e1021]
+                  - cell "adet" [ref=f3e1023]
+                  - cell "80" [ref=f3e1024]
+                  - cell "—" [ref=f3e1025]
+                  - cell "80" [ref=f3e1026]
+                  - cell "Yeterli" [ref=f3e1027]
+                  - cell [ref=f3e1029]:
+                    - button "Detay" [ref=f3e1030]
+                - row [ref=f3e400] [cursor=pointer]:
+                  - cell "1114 102" [ref=f3e401]
+                  - cell "TUNA GRİ" [ref=f3e402]
+                  - cell "Ürün" [ref=f3e403]
+                  - cell "takim 1 koli = 5 takim" [ref=f3e405]:
+                    - text: takim
+                    - generic [ref=f3e406]: 1 koli = 5 takim
+                  - cell "155 31 koli" [ref=f3e408]:
+                    - text: "155"
+                    - generic [ref=f3e409]: 31 koli
+                  - cell "—" [ref=f3e411]
+                  - cell "155" [ref=f3e412]
+                  - cell "Yeterli" [ref=f3e413]
+                  - cell [ref=f3e415]:
+                    - button "Detay" [ref=f3e416]
+                - row [ref=f3e417] [cursor=pointer]:
+                  - cell "1114 103" [ref=f3e418]
+                  - cell "TUNA BEJ" [ref=f3e419]
+                  - cell "Ürün" [ref=f3e420]
+                  - cell "takim 1 koli = 5 takim" [ref=f3e422]:
+                    - text: takim
+                    - generic [ref=f3e423]: 1 koli = 5 takim
+                  - cell "135 27 koli" [ref=f3e425]:
+                    - text: "135"
+                    - generic [ref=f3e426]: 27 koli
+                  - cell "—" [ref=f3e428]
+                  - cell "135" [ref=f3e429]
+                  - cell "Yeterli" [ref=f3e430]
+                  - cell [ref=f3e432]:
+                    - button "Detay" [ref=f3e433]
+                - row [ref=f3e434] [cursor=pointer]:
+                  - cell "1116 211" [ref=f3e435]
+                  - cell "ORBITAL KROM KARBON" [ref=f3e436]
+                  - cell "Ürün" [ref=f3e437]
+                  - cell "takim 1 koli = 6 takim" [ref=f3e439]:
+                    - text: takim
+                    - generic [ref=f3e440]: 1 koli = 6 takim
+                  - cell "36 6 koli" [ref=f3e442]:
+                    - text: "36"
+                    - generic [ref=f3e443]: 6 koli
+                  - cell "—" [ref=f3e445]
+                  - cell "36" [ref=f3e446]
+                  - cell "Yeterli" [ref=f3e447]
+                  - cell [ref=f3e449]:
+                    - button "Detay" [ref=f3e450]
+                - row [ref=f3e1031] [cursor=pointer]:
+                  - cell "1116 211-R" [ref=f3e1032]
+                  - cell "Orbital Karbon Aramamul Sağ" [ref=f3e1033]
+                  - cell "Operasyonel YM" [ref=f3e1034]
+                  - cell "adet" [ref=f3e1036]
+                  - cell "51" [ref=f3e1037]
+                  - cell "—" [ref=f3e1038]
+                  - cell "51" [ref=f3e1039]
+                  - cell "Yeterli" [ref=f3e1040]
+                  - cell [ref=f3e1042]:
+                    - button "Detay" [ref=f3e1043]
+                - row [ref=f3e1044] [cursor=pointer]:
+                  - cell "1116 212-L" [ref=f3e1045]
+                  - cell "Orbital Kırmızı Aramamul Sol" [ref=f3e1046]
+                  - cell "Operasyonel YM" [ref=f3e1047]
+                  - cell "adet" [ref=f3e1049]
+                  - cell "10" [ref=f3e1050]
+                  - cell "—" [ref=f3e1051]
+                  - cell "10" [ref=f3e1052]
+                  - cell "Yeterli" [ref=f3e1053]
+                  - cell [ref=f3e1055]:
+                    - button "Detay" [ref=f3e1056]
+                - row [ref=f3e1057] [cursor=pointer]:
+                  - cell "1116 212-R" [ref=f3e1058]
+                  - cell "Orbital Kırmızı Aramamul Sağ" [ref=f3e1059]
+                  - cell "Operasyonel YM" [ref=f3e1060]
+                  - cell "adet" [ref=f3e1062]
+                  - cell "2" [ref=f3e1063]
+                  - cell "—" [ref=f3e1064]
+                  - cell "2" [ref=f3e1065]
+                  - cell "Yeterli" [ref=f3e1066]
+                  - cell [ref=f3e1068]:
+                    - button "Detay" [ref=f3e1069]
+                - row [ref=f3e451] [cursor=pointer]:
+                  - cell "1116 213" [ref=f3e452]
+                  - cell "ORBITAL KROM MAVİ" [ref=f3e453]
+                  - cell "Ürün" [ref=f3e454]
+                  - cell "takim 1 koli = 6 takim" [ref=f3e456]:
+                    - text: takim
+                    - generic [ref=f3e457]: 1 koli = 6 takim
+                  - cell "6 1 koli" [ref=f3e459]:
+                    - text: "6"
+                    - generic [ref=f3e460]: 1 koli
+                  - cell "—" [ref=f3e462]
+                  - cell "6" [ref=f3e463]
+                  - cell "Yeterli" [ref=f3e464]
+                  - cell [ref=f3e466]:
+                    - button "Detay" [ref=f3e467]
+                - row [ref=f3e1070] [cursor=pointer]:
+                  - cell "1116 213-L" [ref=f3e1071]
+                  - cell "Orbital Mavi Aramamul Sol" [ref=f3e1072]
+                  - cell "Operasyonel YM" [ref=f3e1073]
+                  - cell "adet" [ref=f3e1075]
+                  - cell "36" [ref=f3e1076]
+                  - cell "—" [ref=f3e1077]
+                  - cell "36" [ref=f3e1078]
+                  - cell "Yeterli" [ref=f3e1079]
+                  - cell [ref=f3e1081]:
+                    - button "Detay" [ref=f3e1082]
+                - row [ref=f3e1083] [cursor=pointer]:
+                  - cell "1116 213-R" [ref=f3e1084]
+                  - cell "Orbital Mavi Aramamul Sağ" [ref=f3e1085]
+                  - cell "Operasyonel YM" [ref=f3e1086]
+                  - cell "adet" [ref=f3e1088]
+                  - cell "20" [ref=f3e1089]
+                  - cell "—" [ref=f3e1090]
+                  - cell "20" [ref=f3e1091]
+                  - cell "Yeterli" [ref=f3e1092]
+                  - cell [ref=f3e1094]:
+                    - button "Detay" [ref=f3e1095]
+                - row [ref=f3e468] [cursor=pointer]:
+                  - cell "1116 214" [ref=f3e469]
+                  - cell "ORBITAL KROM SİLVER" [ref=f3e470]
+                  - cell "Ürün" [ref=f3e471]
+                  - cell "takim 1 koli = 6 takim" [ref=f3e473]:
+                    - text: takim
+                    - generic [ref=f3e474]: 1 koli = 6 takim
+                  - cell "24 4 koli" [ref=f3e476]:
+                    - text: "24"
+                    - generic [ref=f3e477]: 4 koli
+                  - cell "—" [ref=f3e479]
+                  - cell "24" [ref=f3e480]
+                  - cell "Yeterli" [ref=f3e481]
+                  - cell [ref=f3e483]:
+                    - button "Detay" [ref=f3e484]
+                - row [ref=f3e1096] [cursor=pointer]:
+                  - cell "1116 214-L" [ref=f3e1097]
+                  - cell "Orbital Silver Aramamul Sol" [ref=f3e1098]
+                  - cell "Operasyonel YM" [ref=f3e1099]
+                  - cell "adet" [ref=f3e1101]
+                  - cell "174" [ref=f3e1102]
+                  - cell "—" [ref=f3e1103]
+                  - cell "174" [ref=f3e1104]
+                  - cell "Yeterli" [ref=f3e1105]
+                  - cell [ref=f3e1107]:
+                    - button "Detay" [ref=f3e1108]
+                - row [ref=f3e1109] [cursor=pointer]:
+                  - cell "1117 101-R" [ref=f3e1110]
+                  - cell "Proton Siyah Aramamul Sağ" [ref=f3e1111]
+                  - cell "Operasyonel YM" [ref=f3e1112]
+                  - cell "adet" [ref=f3e1114]
+                  - cell "378" [ref=f3e1115]
+                  - cell "—" [ref=f3e1116]
+                  - cell "378" [ref=f3e1117]
+                  - cell "Yeterli" [ref=f3e1118]
+                  - cell [ref=f3e1120]:
+                    - button "Detay" [ref=f3e1121]
+                - row [ref=f3e1122] [cursor=pointer]:
+                  - cell "1118 101-R" [ref=f3e1123]
+                  - cell "Pars Siyah Aramamul Sağ" [ref=f3e1124]
+                  - cell "Operasyonel YM" [ref=f3e1125]
+                  - cell "adet" [ref=f3e1127]
+                  - cell "950" [ref=f3e1128]
+                  - cell "—" [ref=f3e1129]
+                  - cell "950" [ref=f3e1130]
+                  - cell "Yeterli" [ref=f3e1131]
+                  - cell [ref=f3e1133]:
+                    - button "Detay" [ref=f3e1134]
+                - row [ref=f3e1135] [cursor=pointer]:
+                  - cell "1118 102-L" [ref=f3e1136]
+                  - cell "Pars Gri Aramamul Sol" [ref=f3e1137]
+                  - cell "Operasyonel YM" [ref=f3e1138]
+                  - cell "adet" [ref=f3e1140]
+                  - cell "499" [ref=f3e1141]
+                  - cell "—" [ref=f3e1142]
+                  - cell "499" [ref=f3e1143]
+                  - cell "Yeterli" [ref=f3e1144]
+                  - cell [ref=f3e1146]:
+                    - button "Detay" [ref=f3e1147]
+                - row [ref=f3e1148] [cursor=pointer]:
+                  - cell "1118 102-R" [ref=f3e1149]
+                  - cell "Pars Gri Aramamul Sağ" [ref=f3e1150]
+                  - cell "Operasyonel YM" [ref=f3e1151]
+                  - cell "adet" [ref=f3e1153]
+                  - cell "529" [ref=f3e1154]
+                  - cell "—" [ref=f3e1155]
+                  - cell "529" [ref=f3e1156]
+                  - cell "Yeterli" [ref=f3e1157]
+                  - cell [ref=f3e1159]:
+                    - button "Detay" [ref=f3e1160]
+                - row [ref=f3e1161] [cursor=pointer]:
+                  - cell "1118 103-L" [ref=f3e1162]
+                  - cell "Pars Bej Aramamul Sol" [ref=f3e1163]
+                  - cell "Operasyonel YM" [ref=f3e1164]
+                  - cell "adet" [ref=f3e1166]
+                  - cell "764" [ref=f3e1167]
+                  - cell "—" [ref=f3e1168]
+                  - cell "764" [ref=f3e1169]
+                  - cell "Yeterli" [ref=f3e1170]
+                  - cell [ref=f3e1172]:
+                    - button "Detay" [ref=f3e1173]
+                - row [ref=f3e1174] [cursor=pointer]:
+                  - cell "1118 103-R" [ref=f3e1175]
+                  - cell "Pars Bej Aramamul Sağ" [ref=f3e1176]
+                  - cell "Operasyonel YM" [ref=f3e1177]
+                  - cell "adet" [ref=f3e1179]
+                  - cell "760" [ref=f3e1180]
+                  - cell "—" [ref=f3e1181]
+                  - cell "760" [ref=f3e1182]
+                  - cell "Yeterli" [ref=f3e1183]
+                  - cell [ref=f3e1185]:
+                    - button "Detay" [ref=f3e1186]
+                - row [ref=f3e1187] [cursor=pointer]:
+                  - cell "1119 101-L" [ref=f3e1188]
+                  - cell "Vector Siyah Aramamul Sol" [ref=f3e1189]
+                  - cell "Operasyonel YM" [ref=f3e1190]
+                  - cell "adet" [ref=f3e1192]
+                  - cell "65" [ref=f3e1193]
+                  - cell "—" [ref=f3e1194]
+                  - cell "65" [ref=f3e1195]
+                  - cell "Yeterli" [ref=f3e1196]
+                  - cell [ref=f3e1198]:
+                    - button "Detay" [ref=f3e1199]
+                - row [ref=f3e485] [cursor=pointer]:
+                  - cell "1120 101" [ref=f3e486]
+                  - cell "ICON SİYAH" [ref=f3e487]
+                  - cell "Ürün" [ref=f3e488]
+                  - cell "takim 1 koli = 5 takim" [ref=f3e490]:
+                    - text: takim
+                    - generic [ref=f3e491]: 1 koli = 5 takim
+                  - cell "760 152 koli" [ref=f3e493]:
+                    - text: "760"
+                    - generic [ref=f3e494]: 152 koli
+                  - cell "—" [ref=f3e496]
+                  - cell "760" [ref=f3e497]
+                  - cell "Yeterli" [ref=f3e498]
+                  - cell [ref=f3e500]:
+                    - button "Detay" [ref=f3e501]
+                - row [ref=f3e502] [cursor=pointer]:
+                  - cell "1120 102" [ref=f3e503]
+                  - cell "ICON GRİ" [ref=f3e504]
+                  - cell "Ürün" [ref=f3e505]
+                  - cell "takim 1 koli = 5 takim" [ref=f3e507]:
+                    - text: takim
+                    - generic [ref=f3e508]: 1 koli = 5 takim
+                  - cell "100 20 koli" [ref=f3e510]:
+                    - text: "100"
+                    - generic [ref=f3e511]: 20 koli
+                  - cell "—" [ref=f3e513]
+                  - cell "100" [ref=f3e514]
+                  - cell "Yeterli" [ref=f3e515]
+                  - cell [ref=f3e517]:
+                    - button "Detay" [ref=f3e518]
+                - row [ref=f3e519] [cursor=pointer]:
+                  - cell "1120 103" [ref=f3e520]
+                  - cell "ICON BEJ" [ref=f3e521]
+                  - cell "Ürün" [ref=f3e522]
+                  - cell "takim 1 koli = 5 takim" [ref=f3e524]:
+                    - text: takim
+                    - generic [ref=f3e525]: 1 koli = 5 takim
+                  - cell "145 29 koli" [ref=f3e527]:
+                    - text: "145"
+                    - generic [ref=f3e528]: 29 koli
+                  - cell "—" [ref=f3e530]
+                  - cell "145" [ref=f3e531]
+                  - cell "Yeterli" [ref=f3e532]
+                  - cell [ref=f3e534]:
+                    - button "Detay" [ref=f3e535]
+                - row [ref=f3e1200] [cursor=pointer]:
+                  - cell "1131 101-R" [ref=f3e1201]
+                  - cell "Megane Siyah Aramamul Sağ" [ref=f3e1202]
+                  - cell "Operasyonel YM" [ref=f3e1203]
+                  - cell "adet" [ref=f3e1205]
+                  - cell "92" [ref=f3e1206]
+                  - cell "—" [ref=f3e1207]
+                  - cell "92" [ref=f3e1208]
+                  - cell "Yeterli" [ref=f3e1209]
+                  - cell [ref=f3e1211]:
+                    - button "Detay" [ref=f3e1212]
+                - row [ref=f3e1213] [cursor=pointer]:
+                  - cell "1132 111-L" [ref=f3e1214]
+                  - cell "Tiger Karbon Aramamul Sol" [ref=f3e1215]
+                  - cell "Operasyonel YM" [ref=f3e1216]
+                  - cell "adet" [ref=f3e1218]
+                  - cell "10" [ref=f3e1219]
+                  - cell "—" [ref=f3e1220]
+                  - cell "10" [ref=f3e1221]
+                  - cell "Yeterli" [ref=f3e1222]
+                  - cell [ref=f3e1224]:
+                    - button "Detay" [ref=f3e1225]
+                - row [ref=f3e1226] [cursor=pointer]:
+                  - cell "1132 112-L" [ref=f3e1227]
+                  - cell "Tiger Kırmızı Aramamul Sol" [ref=f3e1228]
+                  - cell "Operasyonel YM" [ref=f3e1229]
+                  - cell "adet" [ref=f3e1231]
+                  - cell "21" [ref=f3e1232]
+                  - cell "—" [ref=f3e1233]
+                  - cell "21" [ref=f3e1234]
+                  - cell "Yeterli" [ref=f3e1235]
+                  - cell [ref=f3e1237]:
+                    - button "Detay" [ref=f3e1238]
+                - row [ref=f3e1239] [cursor=pointer]:
+                  - cell "1132 113-L" [ref=f3e1240]
+                  - cell "Tiger Mavi Aramamul Sol" [ref=f3e1241]
+                  - cell "Operasyonel YM" [ref=f3e1242]
+                  - cell "adet" [ref=f3e1244]
+                  - cell "2" [ref=f3e1245]
+                  - cell "—" [ref=f3e1246]
+                  - cell "2" [ref=f3e1247]
+                  - cell "Yeterli" [ref=f3e1248]
+                  - cell [ref=f3e1250]:
+                    - button "Detay" [ref=f3e1251]
+                - row [ref=f3e1252] [cursor=pointer]:
+                  - cell "1134 101-L" [ref=f3e1253]
+                  - cell "Modern Siyah Aramamul Sol" [ref=f3e1254]
+                  - cell "Operasyonel YM" [ref=f3e1255]
+                  - cell "adet" [ref=f3e1257]
+                  - cell "780" [ref=f3e1258]
+                  - cell "—" [ref=f3e1259]
+                  - cell "780" [ref=f3e1260]
+                  - cell "Yeterli" [ref=f3e1261]
+                  - cell [ref=f3e1263]:
+                    - button "Detay" [ref=f3e1264]
+                - row [ref=f3e1265] [cursor=pointer]:
+                  - cell "1136 101-R" [ref=f3e1266]
+                  - cell "Clio-Sandero Siyah Aramamul Sağ" [ref=f3e1267]
+                  - cell "Operasyonel YM" [ref=f3e1268]
+                  - cell "adet" [ref=f3e1270]
+                  - cell "24" [ref=f3e1271]
+                  - cell "—" [ref=f3e1272]
+                  - cell "24" [ref=f3e1273]
+                  - cell "Yeterli" [ref=f3e1274]
+                  - cell [ref=f3e1276]:
+                    - button "Detay" [ref=f3e1277]
+                - row [ref=f3e1278] [cursor=pointer]:
+                  - cell "1138 101-L" [ref=f3e1279]
+                  - cell "Duster Full Siyah Aramamul Sol" [ref=f3e1280]
+                  - cell "Operasyonel YM" [ref=f3e1281]
+                  - cell "adet" [ref=f3e1283]
+                  - cell "40" [ref=f3e1284]
+                  - cell "—" [ref=f3e1285]
+                  - cell "40" [ref=f3e1286]
+                  - cell "Yeterli" [ref=f3e1287]
+                  - cell [ref=f3e1289]:
+                    - button "Detay" [ref=f3e1290]
+                - row [ref=f3e1291] [cursor=pointer]:
+                  - cell "1140 101-R" [ref=f3e1292]
+                  - cell "Boreal Siyah Aramamul Sağ" [ref=f3e1293]
+                  - cell "Operasyonel YM" [ref=f3e1294]
+                  - cell "adet" [ref=f3e1296]
+                  - cell "68" [ref=f3e1297]
+                  - cell "—" [ref=f3e1298]
+                  - cell "68" [ref=f3e1299]
+                  - cell "Yeterli" [ref=f3e1300]
+                  - cell [ref=f3e1302]:
+                    - button "Detay" [ref=f3e1303]
+                - row [ref=f3e536] [cursor=pointer]:
+                  - cell "1198 102" [ref=f3e537]
+                  - cell "4 PARÇA OTO PASPAS - 00100358" [ref=f3e538]
+                  - cell "Ürün" [ref=f3e539]
+                  - cell "takim" [ref=f3e541]
+                  - cell "1.215" [ref=f3e542]
+                  - cell "500" [ref=f3e543]
+                  - cell "715" [ref=f3e544]
+                  - cell "Yeterli" [ref=f3e545]
+                  - cell [ref=f3e547]:
+                    - button "Detay" [ref=f3e548]
+                - row [ref=f3e549] [cursor=pointer]:
+                  - cell "1201 008" [ref=f3e550]
+                  - cell "X MODEL MEFATECH KAR ZİNCİRİ NO:8" [ref=f3e551]
+                  - cell "Ürün" [ref=f3e552]
+                  - cell "Takım" [ref=f3e554]
+                  - cell "138" [ref=f3e555]
+                  - cell "—" [ref=f3e556]
+                  - cell "138" [ref=f3e557]
+                  - cell "Yeterli" [ref=f3e558]
+                  - cell [ref=f3e560]:
+                    - button "Detay" [ref=f3e561]
+                - row [ref=f3e562] [cursor=pointer]:
+                  - cell "1201 009" [ref=f3e563]
+                  - cell "X MODEL MEFATECH KAR ZİNCİRİ NO:9" [ref=f3e564]
+                  - cell "Ürün" [ref=f3e565]
+                  - cell "Takım" [ref=f3e567]
+                  - cell "120" [ref=f3e568]
+                  - cell "—" [ref=f3e569]
+                  - cell "120" [ref=f3e570]
+                  - cell "Yeterli" [ref=f3e571]
+                  - cell [ref=f3e573]:
+                    - button "Detay" [ref=f3e574]
+                - row [ref=f3e575] [cursor=pointer]:
+                  - cell "1201 010" [ref=f3e576]
+                  - cell "X MODEL MEFATECH KAR ZİNCİRİ NO:10" [ref=f3e577]
+                  - cell "Ürün" [ref=f3e578]
+                  - cell "Takım" [ref=f3e580]
+                  - cell "256" [ref=f3e581]
+                  - cell "—" [ref=f3e582]
+                  - cell "256" [ref=f3e583]
+                  - cell "Yeterli" [ref=f3e584]
+                  - cell [ref=f3e586]:
+                    - button "Detay" [ref=f3e587]
+                - row [ref=f3e588] [cursor=pointer]:
+                  - cell "1201 011" [ref=f3e589]
+                  - cell "X MODEL MEFATECH KAR ZİNCİRİ NO:11" [ref=f3e590]
+                  - cell "Ürün" [ref=f3e591]
+                  - cell "Takım" [ref=f3e593]
+                  - cell "275" [ref=f3e594]
+                  - cell "—" [ref=f3e595]
+                  - cell "275" [ref=f3e596]
+                  - cell "Yeterli" [ref=f3e597]
+                  - cell [ref=f3e599]:
+                    - button "Detay" [ref=f3e600]
+                - row [ref=f3e601] [cursor=pointer]:
+                  - cell "1201 012" [ref=f3e602]
+                  - cell "X MODEL MEFATECH KAR ZİNCİRİ NO:12" [ref=f3e603]
+                  - cell "Ürün" [ref=f3e604]
+                  - cell "Takım" [ref=f3e606]
+                  - cell "364" [ref=f3e607]
+                  - cell "—" [ref=f3e608]
+                  - cell "364" [ref=f3e609]
+                  - cell "Yeterli" [ref=f3e610]
+                  - cell [ref=f3e612]:
+                    - button "Detay" [ref=f3e613]
+                - row [ref=f3e614] [cursor=pointer]:
+                  - cell "1203 100" [ref=f3e615]
+                  - cell "4X4 TİPİ MEFATECH KAR ZİNCİRİ NO:1000" [ref=f3e616]
+                  - cell "Ürün" [ref=f3e617]
+                  - cell "Takım" [ref=f3e619]
+                  - cell "59" [ref=f3e620]
+                  - cell "—" [ref=f3e621]
+                  - cell "59" [ref=f3e622]
+                  - cell "Yeterli" [ref=f3e623]
+                  - cell [ref=f3e625]:
+                    - button "Detay" [ref=f3e626]
+                - row [ref=f3e627] [cursor=pointer]:
+                  - cell "1203 105" [ref=f3e628]
+                  - cell "4X4 TİPİ MEFATECH KAR ZİNCİRİ NO:1050" [ref=f3e629]
+                  - cell "Ürün" [ref=f3e630]
+                  - cell "Takım" [ref=f3e632]
+                  - cell "32" [ref=f3e633]
+                  - cell "—" [ref=f3e634]
+                  - cell "32" [ref=f3e635]
+                  - cell "Yeterli" [ref=f3e636]
+                  - cell [ref=f3e638]:
+                    - button "Detay" [ref=f3e639]
+                - row [ref=f3e640] [cursor=pointer]:
+                  - cell "1203 110" [ref=f3e641]
+                  - cell "4X4 TİPİ MEFATECH KAR ZİNCİRİ NO:1100" [ref=f3e642]
+                  - cell "Ürün" [ref=f3e643]
+                  - cell "Takım" [ref=f3e645]
+                  - cell "87" [ref=f3e646]
+                  - cell "—" [ref=f3e647]
+                  - cell "87" [ref=f3e648]
+                  - cell "Yeterli" [ref=f3e649]
+                  - cell [ref=f3e651]:
+                    - button "Detay" [ref=f3e652]
+                - row [ref=f3e653] [cursor=pointer]:
+                  - cell "1203 120" [ref=f3e654]
+                  - cell "4X4 TİPİ MEFATECH KAR ZİNCİRİ NO:1200" [ref=f3e655]
+                  - cell "Ürün" [ref=f3e656]
+                  - cell "Takım" [ref=f3e658]
+                  - cell "63" [ref=f3e659]
+                  - cell "—" [ref=f3e660]
+                  - cell "63" [ref=f3e661]
+                  - cell "Yeterli" [ref=f3e662]
+                  - cell [ref=f3e664]:
+                    - button "Detay" [ref=f3e665]
+                - row [ref=f3e666] [cursor=pointer]:
+                  - cell "1203 140" [ref=f3e667]
+                  - cell "4X4 TİPİ MEFATECH KAR ZİNCİRİ NO:1400" [ref=f3e668]
+                  - cell "Ürün" [ref=f3e669]
+                  - cell "Takım" [ref=f3e671]
+                  - cell "66" [ref=f3e672]
+                  - cell "—" [ref=f3e673]
+                  - cell "66" [ref=f3e674]
+                  - cell "Yeterli" [ref=f3e675]
+                  - cell [ref=f3e677]:
+                    - button "Detay" [ref=f3e678]
+                - row [ref=f3e679] [cursor=pointer]:
+                  - cell "1203 150" [ref=f3e680]
+                  - cell "4X4 TİPİ MEFATECH KAR ZİNCİRİ NO:1500" [ref=f3e681]
+                  - cell "Ürün" [ref=f3e682]
+                  - cell "Takım" [ref=f3e684]
+                  - cell "46" [ref=f3e685]
+                  - cell "—" [ref=f3e686]
+                  - cell "46" [ref=f3e687]
+                  - cell "Yeterli" [ref=f3e688]
+                  - cell [ref=f3e690]:
+                    - button "Detay" [ref=f3e691]
+                - row [ref=f3e692] [cursor=pointer]:
+                  - cell "1203 160" [ref=f3e693]
+                  - cell "4X4 TİPİ MEFATECH KAR ZİNCİRİ NO:1600" [ref=f3e694]
+                  - cell "Ürün" [ref=f3e695]
+                  - cell "Takım" [ref=f3e697]
+                  - cell "45" [ref=f3e698]
+                  - cell "—" [ref=f3e699]
+                  - cell "45" [ref=f3e700]
+                  - cell "Yeterli" [ref=f3e701]
+                  - cell [ref=f3e703]:
+                    - button "Detay" [ref=f3e704]
+                - row [ref=f3e705] [cursor=pointer]:
+                  - cell "1203 170" [ref=f3e706]
+                  - cell "4X4 TİPİ MEFATECH KAR ZİNCİRİ NO:1700" [ref=f3e707]
+                  - cell "Ürün" [ref=f3e708]
+                  - cell "Takım" [ref=f3e710]
+                  - cell "33" [ref=f3e711]
+                  - cell "—" [ref=f3e712]
+                  - cell "33" [ref=f3e713]
+                  - cell "Yeterli" [ref=f3e714]
+                  - cell [ref=f3e716]:
+                    - button "Detay" [ref=f3e717]
+                - row [ref=f3e718] [cursor=pointer]:
+                  - cell "1203 800" [ref=f3e719]
+                  - cell "4X4 TİPİ MEFATECHKAR ZİNCİRİ NO:800" [ref=f3e720]
+                  - cell "Ürün" [ref=f3e721]
+                  - cell "Takım" [ref=f3e723]
+                  - cell "14" [ref=f3e724]
+                  - cell "—" [ref=f3e725]
+                  - cell "14" [ref=f3e726]
+                  - cell "Yeterli" [ref=f3e727]
+                  - cell [ref=f3e729]:
+                    - button "Detay" [ref=f3e730]
+                - row [ref=f3e731] [cursor=pointer]:
+                  - cell "1203 900" [ref=f3e732]
+                  - cell "4X4 TİPİ MEFATECH KAR ZİNCİRİ NO:900" [ref=f3e733]
+                  - cell "Ürün" [ref=f3e734]
+                  - cell "Takım" [ref=f3e736]
+                  - cell "13" [ref=f3e737]
+                  - cell "—" [ref=f3e738]
+                  - cell "13" [ref=f3e739]
+                  - cell "Yeterli" [ref=f3e740]
+                  - cell [ref=f3e742]:
+                    - button "Detay" [ref=f3e743]
+                - row [ref=f3e744] [cursor=pointer]:
+                  - cell "1204 002" [ref=f3e745]
+                  - cell "MERDİVEN TİPİ MEFATECH SERME ZİNCİR:155x13" [ref=f3e746]
+                  - cell "Ürün" [ref=f3e747]
+                  - cell "Takım" [ref=f3e749]
+                  - cell "2" [ref=f3e750]
+                  - cell "—" [ref=f3e751]
+                  - cell "2" [ref=f3e752]
+                  - cell "Yeterli" [ref=f3e753]
+                  - cell [ref=f3e755]:
+                    - button "Detay" [ref=f3e756]
+                - row [ref=f3e757] [cursor=pointer]:
+                  - cell "1204 009" [ref=f3e758]
+                  - cell "MERDİVEN TİPİ MEFATECH SERME ZİNCİR:700x16" [ref=f3e759]
+                  - cell "Ürün" [ref=f3e760]
+                  - cell "Takım" [ref=f3e762]
+                  - cell "104" [ref=f3e763]
+                  - cell "—" [ref=f3e764]
+                  - cell "104" [ref=f3e765]
+                  - cell "Yeterli" [ref=f3e766]
+                  - cell [ref=f3e768]:
+                    - button "Detay" [ref=f3e769]
+                - row [ref=f3e770] [cursor=pointer]:
+                  - cell "1204 012" [ref=f3e771]
+                  - cell "MERDİVEN TİPİ MEFATECH SERME ZİNCİR:845x15" [ref=f3e772]
+                  - cell "Ürün" [ref=f3e773]
+                  - cell "Takım" [ref=f3e775]
+                  - cell "41" [ref=f3e776]
+                  - cell "—" [ref=f3e777]
+                  - cell "41" [ref=f3e778]
+                  - cell "Yeterli" [ref=f3e779]
+                  - cell [ref=f3e781]:
+                    - button "Detay" [ref=f3e782]
+                - row [ref=f3e783] [cursor=pointer]:
+                  - cell "1204 013" [ref=f3e784]
+                  - cell "MERDİVEN TİPİ MEFATECH SERME ZİNCİR:600x18" [ref=f3e785]
+                  - cell "Ürün" [ref=f3e786]
+                  - cell "Takım" [ref=f3e788]
+                  - cell "100" [ref=f3e789]
+                  - cell "—" [ref=f3e790]
+                  - cell "100" [ref=f3e791]
+                  - cell "Yeterli" [ref=f3e792]
+                  - cell [ref=f3e794]:
+                    - button "Detay" [ref=f3e795]
+                - row [ref=f3e796] [cursor=pointer]:
+                  - cell "1204 015" [ref=f3e797]
+                  - cell "MEFATECH MERDİVEN TİPİ SERME ZİNCİR:245x70x16" [ref=f3e798]
+                  - cell "Ürün" [ref=f3e799]
+                  - cell "Takım" [ref=f3e801]
+                  - cell "100" [ref=f3e802]
+                  - cell "—" [ref=f3e803]
+                  - cell "100" [ref=f3e804]
+                  - cell "Yeterli" [ref=f3e805]
+                  - cell [ref=f3e807]:
+                    - button "Detay" [ref=f3e808]
+                - row [ref=f3e809] [cursor=pointer]:
+                  - cell "1204 016" [ref=f3e810]
+                  - cell "MERDİVEN TİPİ MEFATECH SERME ZİNCİR:285x65x16" [ref=f3e811]
+                  - cell "Ürün" [ref=f3e812]
+                  - cell "Takım" [ref=f3e814]
+                  - cell "92" [ref=f3e815]
+                  - cell "—" [ref=f3e816]
+                  - cell "92" [ref=f3e817]
+                  - cell "Yeterli" [ref=f3e818]
+                  - cell [ref=f3e820]:
+                    - button "Detay" [ref=f3e821]
+                - row [ref=f3e822] [cursor=pointer]:
+                  - cell "1205 001" [ref=f3e823]
+                  - cell "MERDİVEN TİPİ MEFATECH SERME ZİNCİRi 8 MM 8,5x17,5" [ref=f3e824]
+                  - cell "Ürün" [ref=f3e825]
+                  - cell "Takım" [ref=f3e827]
+                  - cell "100" [ref=f3e828]
+                  - cell "—" [ref=f3e829]
+                  - cell "100" [ref=f3e830]
+                  - cell "Yeterli" [ref=f3e831]
+                  - cell [ref=f3e833]:
+                    - button "Detay" [ref=f3e834]
+                - row [ref=f3e835] [cursor=pointer]:
+                  - cell "1209 001" [ref=f3e836]
+                  - cell "MEFATECH SMARTPALET DYNAMIC * LARGE *" [ref=f3e837]
+                  - cell "Ürün" [ref=f3e838]
+                  - cell "Takım" [ref=f3e840]
+                  - cell "1.288" [ref=f3e841]
+                  - cell "—" [ref=f3e842]
+                  - cell "1.288" [ref=f3e843]
+                  - cell "Yeterli" [ref=f3e844]
+                  - cell [ref=f3e846]:
+                    - button "Detay" [ref=f3e847]
+                - row [ref=f3e848] [cursor=pointer]:
+                  - cell "1209 002" [ref=f3e849]
+                  - cell "MEFATECH SMARTPALET DYNAMIC * X-LARGE *" [ref=f3e850]
+                  - cell "Ürün" [ref=f3e851]
+                  - cell "Takım" [ref=f3e853]
+                  - cell "866" [ref=f3e854]
+                  - cell "—" [ref=f3e855]
+                  - cell "866" [ref=f3e856]
+                  - cell "Yeterli" [ref=f3e857]
+                  - cell [ref=f3e859]:
+                    - button "Detay" [ref=f3e860]
+                - row [ref=f3e861] [cursor=pointer]:
+                  - cell "1210 002" [ref=f3e862]
+                  - cell "MEFATECH SMARTZİNCİR STARMATİC * LARGE *" [ref=f3e863]
+                  - cell "Ürün" [ref=f3e864]
+                  - cell "Takım" [ref=f3e866]
+                  - cell "140" [ref=f3e867]
+                  - cell "—" [ref=f3e868]
+                  - cell "140" [ref=f3e869]
+                  - cell "Yeterli" [ref=f3e870]
+                  - cell [ref=f3e872]:
+                    - button "Detay" [ref=f3e873]
+                - row [ref=f3e874] [cursor=pointer]:
+                  - cell "1210 003" [ref=f3e875]
+                  - cell "MEFATECH SMARTZİNCİR STARMATİC * X-LARGE *" [ref=f3e876]
+                  - cell "Ürün" [ref=f3e877]
+                  - cell "Takım" [ref=f3e879]
+                  - cell "445" [ref=f3e880]
+                  - cell "—" [ref=f3e881]
+                  - cell "445" [ref=f3e882]
+                  - cell "Yeterli" [ref=f3e883]
+                  - cell [ref=f3e885]:
+                    - button "Detay" [ref=f3e886]
+                - row [ref=f3e887] [cursor=pointer]:
+                  - cell "1210 004" [ref=f3e888]
+                  - cell "MEFATECH SMARTZİNCİR STARMATİC * XX-LARGE *" [ref=f3e889]
+                  - cell "Ürün" [ref=f3e890]
+                  - cell "Takım" [ref=f3e892]
+                  - cell "150" [ref=f3e893]
+                  - cell "—" [ref=f3e894]
+                  - cell "150" [ref=f3e895]
+                  - cell "Yeterli" [ref=f3e896]
+                  - cell [ref=f3e898]:
+                    - button "Detay" [ref=f3e899]
+                - row [ref=f3e1304] [cursor=pointer]:
+                  - cell "2801 024" [ref=f3e1305]
+                  - cell "Baskısız Large Koli" [ref=f3e1306]
+                  - cell "Yarımamül" [ref=f3e1307]
+                  - cell "adet" [ref=f3e1309]
+                  - cell "700" [ref=f3e1310]
+                  - cell "—" [ref=f3e1311]
+                  - cell "700" [ref=f3e1312]
+                  - cell "Yeterli" [ref=f3e1313]
+                  - cell [ref=f3e1315]:
+                    - button "Detay" [ref=f3e1316]
+                - row [ref=f3e1317] [cursor=pointer]:
+                  - cell "2801 037" [ref=f3e1318]
+                  - cell "Paspas Kolisi Large" [ref=f3e1319]
+                  - cell "Yarımamül" [ref=f3e1320]
+                  - cell "adet" [ref=f3e1322]
+                  - cell "737,73" [ref=f3e1323]
+                  - cell "—" [ref=f3e1324]
+                  - cell "737,73" [ref=f3e1325]
+                  - cell "Yeterli" [ref=f3e1326]
+                  - cell [ref=f3e1328]:
+                    - button "Detay" [ref=f3e1329]
+                - row [ref=f3e1330] [cursor=pointer]:
+                  - cell "2801 039" [ref=f3e1331]
+                  - cell "Paspas Kolisi Medium" [ref=f3e1332]
+                  - cell "Yarımamül" [ref=f3e1333]
+                  - cell "adet" [ref=f3e1335]
+                  - cell "226,9" [ref=f3e1336]
+                  - cell "—" [ref=f3e1337]
+                  - cell "226,9" [ref=f3e1338]
+                  - cell "Yeterli" [ref=f3e1339]
+                  - cell [ref=f3e1341]:
+                    - button "Detay" [ref=f3e1342]
+                - row [ref=f3e1343] [cursor=pointer]:
+                  - cell "2801 044" [ref=f3e1344]
+                  - cell "Şok Paspas Kolisi 740x490x125" [ref=f3e1345]
+                  - cell "Yarımamül" [ref=f3e1346]
+                  - cell "adet" [ref=f3e1348]
+                  - cell "3.000" [ref=f3e1349]
+                  - cell "—" [ref=f3e1350]
+                  - cell "3.000" [ref=f3e1351]
+                  - cell "Yeterli" [ref=f3e1352]
+                  - cell [ref=f3e1354]:
+                    - button "Detay" [ref=f3e1355]
+                - row [ref=f3e1356] [cursor=pointer]:
+                  - cell "2801 047" [ref=f3e1357]
+                  - cell "Maximum İç Kutu - PND" [ref=f3e1358]
+                  - cell "Yarımamül" [ref=f3e1359]
+                  - cell "adet" [ref=f3e1361]
+                  - cell "550" [ref=f3e1362]
+                  - cell "—" [ref=f3e1363]
+                  - cell "550" [ref=f3e1364]
+                  - cell "Yeterli" [ref=f3e1365]
+                  - cell [ref=f3e1367]:
+                    - button "Detay" [ref=f3e1368]
+                - row [ref=f3e1369] [cursor=pointer]:
+                  - cell "2801 048" [ref=f3e1370]
+                  - cell "XX Large Baskısız Koli" [ref=f3e1371]
+                  - cell "Yarımamül" [ref=f3e1372]
+                  - cell "adet" [ref=f3e1374]
+                  - cell "592" [ref=f3e1375]
+                  - cell "—" [ref=f3e1376]
+                  - cell "592" [ref=f3e1377]
+                  - cell "Yeterli" [ref=f3e1378]
+                  - cell [ref=f3e1380]:
+                    - button "Detay" [ref=f3e1381]
+                - row [ref=f3e1382] [cursor=pointer]:
+                  - cell "2905 002" [ref=f3e1383]
+                  - cell "Baskılı Koli Etiketi - Ekstra" [ref=f3e1384]
+                  - cell "Yarımamül" [ref=f3e1385]
+                  - cell "adet" [ref=f3e1387]
+                  - cell "50" [ref=f3e1388]
+                  - cell "—" [ref=f3e1389]
+                  - cell "50" [ref=f3e1390]
+                  - cell "Yeterli" [ref=f3e1391]
+                  - cell [ref=f3e1393]:
+                    - button "Detay" [ref=f3e1394]
+                - row [ref=f3e1395] [cursor=pointer]:
+                  - cell "HM-0001" [ref=f3e1396]
+                  - cell "SAN Siyah" [ref=f3e1397]
+                  - cell "Hammadde" [ref=f3e1398]
+                  - cell "kg" [ref=f3e1400]
+                  - cell "1.000" [ref=f3e1401]
+                  - cell "—" [ref=f3e1402]
+                  - cell "1.000" [ref=f3e1403]
+                  - cell "Yeterli" [ref=f3e1404]
+                  - cell [ref=f3e1406]:
+                    - button "Detay" [ref=f3e1407]
+        - generic [ref=f3e901]:
+          - generic [ref=f3e902]:
+            - generic [ref=f3e903]: Promats Üretim ERP Admin Panel
+            - generic [ref=f3e904]: "|"
+            - generic [ref=f3e905]: v2.2.0
+          - generic [ref=f3e906]:
+            - generic [ref=f3e907]: Promats Universal Paspaslar
+            - generic [ref=f3e908]: "|"
+            - generic [ref=f3e909]: admin@promats.com
+            - generic [ref=f3e910]: "|"
+            - link "Design by GWD" [ref=f3e911] [cursor=pointer]:
+              - /url: https://guezelwebdesign.com/tr
+      - button "Yazilimci Notu 1" [ref=f3e912]:
+        - text: Yazilimci Notu
+        - generic [ref=f3e913]: "1"
+  - region "Notifications alt+T"
+  - alert [ref=f3e2]

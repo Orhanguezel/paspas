@@ -1,0 +1,499 @@
+[
+  {
+    "url": "https://promats.com.tr/en/",
+    "status": 200,
+    "final": "https://promats.com.tr/en",
+    "error": "",
+    "inline": 40
+  },
+  {
+    "url": "https://promats.com.tr/en/about-us",
+    "status": 200,
+    "final": "https://promats.com.tr/en/about-us",
+    "error": "",
+    "inline": 11
+  },
+  {
+    "url": "https://promats.com.tr/en/become-a-partner",
+    "status": 200,
+    "final": "https://promats.com.tr/en/become-a-partner",
+    "error": "",
+    "inline": 5
+  },
+  {
+    "url": "https://promats.com.tr/en/blog",
+    "status": 200,
+    "final": "https://promats.com.tr/en/blog",
+    "error": "",
+    "inline": 5
+  },
+  {
+    "url": "https://promats.com.tr/en/contact",
+    "status": 200,
+    "final": "https://promats.com.tr/en/contact",
+    "error": "",
+    "inline": 2
+  },
+  {
+    "url": "https://promats.com.tr/en/cookie-policy",
+    "status": 200,
+    "final": "https://promats.com.tr/en/cookie-policy",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/en/faqs",
+    "status": 200,
+    "final": "https://promats.com.tr/en/faqs",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/en/legal-notice",
+    "status": 200,
+    "final": "https://promats.com.tr/en/legal-notice",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/en/oem-manufacturing",
+    "status": 200,
+    "final": "https://promats.com.tr/en/oem-manufacturing",
+    "error": "",
+    "inline": 29
+  },
+  {
+    "url": "https://promats.com.tr/en/privacy-notice",
+    "status": 200,
+    "final": "https://promats.com.tr/en/privacy-notice",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/en/privacy-policy",
+    "status": 200,
+    "final": "https://promats.com.tr/en/privacy-policy",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/en/production",
+    "status": 200,
+    "final": "https://promats.com.tr/en/production",
+    "error": "",
+    "inline": 15
+  },
+  {
+    "url": "https://promats.com.tr/en/products",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products",
+    "error": "",
+    "inline": 34
+  },
+  {
+    "url": "https://promats.com.tr/en/products/almond-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/almond-series",
+    "error": "",
+    "inline": 39
+  },
+  {
+    "url": "https://promats.com.tr/en/products/basak-plus-series-1199545",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/basak-plus-series-1199545",
+    "error": "",
+    "inline": 42
+  },
+  {
+    "url": "https://promats.com.tr/en/products/extra-deep-tray-chrome-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/extra-deep-tray-chrome-series",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/en/products/extra-deep-tray-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/extra-deep-tray-series",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/en/products/extra-plus-chrome-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/extra-plus-chrome-series",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/en/products/extra-plus-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/extra-plus-series",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/en/products/gliptone-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/gliptone-series",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/en/products/icon-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/icon-series",
+    "error": "",
+    "inline": 52
+  },
+  {
+    "url": "https://promats.com.tr/en/products/maximum-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/maximum-series",
+    "error": "",
+    "inline": 51
+  },
+  {
+    "url": "https://promats.com.tr/en/products/new-generation-chrome-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/new-generation-chrome-series",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/en/products/new-generation-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/new-generation-series",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/en/products/orbital-chrome-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/orbital-chrome-series",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/en/products/orbital-series-4521350",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/orbital-series-4521350",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/en/products/pars-series-4156973",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/pars-series-4156973",
+    "error": "",
+    "inline": 45
+  },
+  {
+    "url": "https://promats.com.tr/en/products/premium-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/premium-series",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/en/products/professional-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/professional-series",
+    "error": "",
+    "inline": 51
+  },
+  {
+    "url": "https://promats.com.tr/en/products/quilted-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/quilted-series",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/en/products/star-plus-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/star-plus-series",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/en/products/star-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/star-series",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/en/products/tuna-series",
+    "status": 200,
+    "final": "https://promats.com.tr/en/products/tuna-series",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/en/resources",
+    "status": 200,
+    "final": "https://promats.com.tr/en/resources",
+    "error": "",
+    "inline": 7
+  },
+  {
+    "url": "https://promats.com.tr/en/resources/durability-criteria-pvc-car-mats",
+    "status": 200,
+    "final": "https://promats.com.tr/en/resources/durability-criteria-pvc-car-mats",
+    "error": "",
+    "inline": 5
+  },
+  {
+    "url": "https://promats.com.tr/en/resources/mold-accuracy-tailor-made-automotive-mats",
+    "status": 200,
+    "final": "https://promats.com.tr/en/resources/mold-accuracy-tailor-made-automotive-mats",
+    "error": "",
+    "inline": 5
+  },
+  {
+    "url": "https://promats.com.tr/en/terms",
+    "status": 200,
+    "final": "https://promats.com.tr/en/terms",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/tr/",
+    "status": 200,
+    "final": "https://promats.com.tr/tr",
+    "error": "",
+    "inline": 43
+  },
+  {
+    "url": "https://promats.com.tr/tr/blog",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/blog",
+    "error": "",
+    "inline": 5
+  },
+  {
+    "url": "https://promats.com.tr/tr/cerez-politikasi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/cerez-politikasi",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/tr/faqs",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/faqs",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/tr/gizlilik",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/gizlilik",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/tr/hakkimizda",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/hakkimizda",
+    "error": "",
+    "inline": 11
+  },
+  {
+    "url": "https://promats.com.tr/tr/iletisim",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/iletisim",
+    "error": "",
+    "inline": 2
+  },
+  {
+    "url": "https://promats.com.tr/tr/kaynaklar",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/kaynaklar",
+    "error": "",
+    "inline": 7
+  },
+  {
+    "url": "https://promats.com.tr/tr/kaynaklar/araca-ozel-paspas-uretiminde-kalip-hassasiyeti",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/kaynaklar/araca-ozel-paspas-uretiminde-kalip-hassasiyeti",
+    "error": "",
+    "inline": 5
+  },
+  {
+    "url": "https://promats.com.tr/tr/kaynaklar/pvc-oto-paspasta-dayaniklilik-kriterleri",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/kaynaklar/pvc-oto-paspasta-dayaniklilik-kriterleri",
+    "error": "",
+    "inline": 5
+  },
+  {
+    "url": "https://promats.com.tr/tr/kullanim-sartlari",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/kullanim-sartlari",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/tr/kvkk",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/kvkk",
+    "error": "",
+    "inline": 3
+  },
+  {
+    "url": "https://promats.com.tr/tr/uretim",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/uretim",
+    "error": "",
+    "inline": 15
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler",
+    "error": "",
+    "inline": 34
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/badem-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/badem-serisi",
+    "error": "",
+    "inline": 39
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/basak-plus-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/basak-plus-serisi",
+    "error": "",
+    "inline": 42
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/extra-havuzlu-krom-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/extra-havuzlu-krom-serisi",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/extra-havuzlu-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/extra-havuzlu-serisi",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/extra-plus-krom-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/extra-plus-krom-serisi",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/extra-plus-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/extra-plus-serisi",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/gliptone-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/gliptone-serisi",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/icon-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/icon-serisi",
+    "error": "",
+    "inline": 52
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/kapitone-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/kapitone-serisi",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/maximum-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/maximum-serisi",
+    "error": "",
+    "inline": 51
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/orbital-krom-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/orbital-krom-serisi",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/orbital-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/orbital-serisi",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/pars-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/pars-serisi",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/premium-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/premium-serisi",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/profesyonel-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/profesyonel-serisi",
+    "error": "",
+    "inline": 51
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/star-plus-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/star-plus-serisi",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/star-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/star-serisi",
+    "error": "",
+    "inline": 36
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/tuna-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/tuna-serisi",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/yeni-nesil-krom-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/yeni-nesil-krom-serisi",
+    "error": "",
+    "inline": 48
+  },
+  {
+    "url": "https://promats.com.tr/tr/urunler/yeni-nesil-serisi",
+    "status": 200,
+    "final": "https://promats.com.tr/tr/urunler/yeni-nesil-serisi",
+    "error": "",
+    "inline": 36
+  }
+]

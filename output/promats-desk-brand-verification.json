@@ -1,0 +1,51 @@
+{
+  "release": "20261113T010400Z-dd6b8ebee8e3",
+  "applicationCommit": "dd6b8ebee8e3",
+  "migrationFixCommit": "a8d09ad",
+  "migration": "266_promats_desk_brand.sql",
+  "branding": "Promats Desk",
+  "updated": {
+    "commentAuthorLabels": 17,
+    "commentBodies": 4,
+    "auditPayloadLabels": 16,
+    "sourceAndDocumentation": true,
+    "launcherAndSheet": true
+  },
+  "preserved": {
+    "noteIdsStatusesActorsAndTimestamps": true,
+    "noteMetadataSha256": "6274ec3019a56e47e830bb97b0885e9fb955aa2acbd496fee9e6b8e496efe776",
+    "auditActorsActionsRequestIdsAndTimestamps": true
+  },
+  "databaseBackup": "/var/backups/paspas-desk-brand/",
+  "scans": [
+    {
+      "textColumnsScanned": 429,
+      "remainingMatches": ""
+    },
+    {
+      "canonicalSourceRemaining": []
+    }
+  ],
+  "tests": {
+    "passed": 6,
+    "failed": 0,
+    "backendTypeCheck": "passed",
+    "adminTypeCheck": "passed",
+    "authorContract": "new label accepted; old label rejected",
+    "productionBuilds": "backend and admin passed"
+  },
+  "ui": {
+    "errors": [],
+    "mobile": {
+      "width": 390,
+      "documentWidth": 390
+    },
+    "notesChecked": 283,
+    "authorLabel": "Promats Desk",
+    "actionLabel": "Promats Desk",
+    "detailActionLabel": "Promats Desk",
+    "launcherLabel": "Promats Desk",
+    "sampleNote": "933c13ca-fd2a-4039-851b-ab726ff67512",
+    "noNoteWritesFromBrowser": true
+  }
+}

@@ -1,0 +1,1185 @@
+[
+  {
+    "field": "created_by",
+    "index": "fk_crm_activities_created_by",
+    "table": "crm_activities",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "owner_user_id",
+    "index": "idx_crm_activities_owner_due",
+    "table": "crm_activities",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "done",
+    "index": "idx_crm_activities_owner_due",
+    "table": "crm_activities",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "due_at",
+    "index": "idx_crm_activities_owner_due",
+    "table": "crm_activities",
+    "unique": false,
+    "position": 3
+  },
+  {
+    "field": "ref_type",
+    "index": "idx_crm_activities_ref_timeline",
+    "table": "crm_activities",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "ref_id",
+    "index": "idx_crm_activities_ref_timeline",
+    "table": "crm_activities",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "created_at",
+    "index": "idx_crm_activities_ref_timeline",
+    "table": "crm_activities",
+    "unique": false,
+    "position": 3
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_activities",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "entity_type",
+    "index": "idx_crm_automation_events_entity",
+    "table": "crm_automation_events",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "entity_id",
+    "index": "idx_crm_automation_events_entity",
+    "table": "crm_automation_events",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "created_at",
+    "index": "idx_crm_automation_events_entity",
+    "table": "crm_automation_events",
+    "unique": false,
+    "position": 3
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_automation_events",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "event_key",
+    "index": "uq_crm_automation_event_key",
+    "table": "crm_automation_events",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "rule_id",
+    "index": "fk_crm_auto_exec_rule",
+    "table": "crm_automation_executions",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_automation_executions",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "event_id",
+    "index": "uq_crm_automation_execution",
+    "table": "crm_automation_executions",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "rule_id",
+    "index": "uq_crm_automation_execution",
+    "table": "crm_automation_executions",
+    "unique": true,
+    "position": 2
+  },
+  {
+    "field": "trigger_type",
+    "index": "idx_crm_automation_rules_trigger",
+    "table": "crm_automation_rules",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "is_active",
+    "index": "idx_crm_automation_rules_trigger",
+    "table": "crm_automation_rules",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "sort",
+    "index": "idx_crm_automation_rules_trigger",
+    "table": "crm_automation_rules",
+    "unique": false,
+    "position": 3
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_automation_rules",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "created_by",
+    "index": "fk_crm_comm_user",
+    "table": "crm_communications",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "customer_id",
+    "index": "idx_crm_comm_customer_time",
+    "table": "crm_communications",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "occurred_at",
+    "index": "idx_crm_comm_customer_time",
+    "table": "crm_communications",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "deal_id",
+    "index": "idx_crm_comm_deal_time",
+    "table": "crm_communications",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "occurred_at",
+    "index": "idx_crm_comm_deal_time",
+    "table": "crm_communications",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "offer_id",
+    "index": "idx_crm_comm_offer_time",
+    "table": "crm_communications",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "occurred_at",
+    "index": "idx_crm_comm_offer_time",
+    "table": "crm_communications",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_communications",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "customer_id",
+    "index": "idx_crm_contact_customer",
+    "table": "crm_company_contacts",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_company_contacts",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "customer_id",
+    "index": "uq_crm_contact_source",
+    "table": "crm_company_contacts",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "source_ref",
+    "index": "uq_crm_contact_source",
+    "table": "crm_company_contacts",
+    "unique": true,
+    "position": 2
+  },
+  {
+    "field": "customer_id",
+    "index": "idx_crm_field_customer",
+    "table": "crm_company_field_evidence",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "created_at",
+    "index": "idx_crm_field_customer",
+    "table": "crm_company_field_evidence",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "job_id",
+    "index": "idx_crm_field_job",
+    "table": "crm_company_field_evidence",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_company_field_evidence",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "country_code",
+    "index": "idx_crm_identity_country",
+    "table": "crm_company_identity",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "domain",
+    "index": "idx_crm_identity_domain",
+    "table": "crm_company_identity",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "customer_id",
+    "index": "PRIMARY",
+    "table": "crm_company_identity",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_company_product_interest",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "customer_id",
+    "index": "uq_crm_product_customer_group",
+    "table": "crm_company_product_interest",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "product_group",
+    "index": "uq_crm_product_customer_group",
+    "table": "crm_company_product_interest",
+    "unique": true,
+    "position": 2
+  },
+  {
+    "field": "customer_id",
+    "index": "PRIMARY",
+    "table": "crm_company_profiles",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "source_ref",
+    "index": "uq_crm_company_source_ref",
+    "table": "crm_company_profiles",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "customer_id",
+    "index": "idx_crm_research_customer",
+    "table": "crm_company_research",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "created_at",
+    "index": "idx_crm_research_customer",
+    "table": "crm_company_research",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_company_research",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "customer_id",
+    "index": "uq_crm_research_source",
+    "table": "crm_company_research",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "source_ref",
+    "index": "uq_crm_research_source",
+    "table": "crm_company_research",
+    "unique": true,
+    "position": 2
+  },
+  {
+    "field": "firsat_id",
+    "index": "PRIMARY",
+    "table": "crm_deal_ihtiyaclari",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "firsat_id",
+    "index": "PRIMARY",
+    "table": "crm_deal_teklifleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "teklif_id",
+    "index": "uq_crm_deal_teklif_teklif",
+    "table": "crm_deal_teklifleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "created_by",
+    "index": "fk_crm_deals_created_by",
+    "table": "crm_deals",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "stage_id",
+    "index": "fk_crm_deals_stage",
+    "table": "crm_deals",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "closed_at",
+    "index": "idx_crm_deals_closed_at",
+    "table": "crm_deals",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "lost_reason_id",
+    "index": "idx_crm_deals_loss_reason",
+    "table": "crm_deals",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "musteri_id",
+    "index": "idx_crm_deals_musteri",
+    "table": "crm_deals",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "owner_user_id",
+    "index": "idx_crm_deals_owner_status",
+    "table": "crm_deals",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "status",
+    "index": "idx_crm_deals_owner_status",
+    "table": "crm_deals",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "pipeline_id",
+    "index": "idx_crm_deals_pipeline_stage",
+    "table": "crm_deals",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "stage_id",
+    "index": "idx_crm_deals_pipeline_stage",
+    "table": "crm_deals",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_deals",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "talep_id",
+    "index": "uq_crm_deals_talep",
+    "table": "crm_deals",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_import_lock",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "is_active",
+    "index": "idx_crm_loss_reasons_active_sort",
+    "table": "crm_loss_reasons",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "sort",
+    "index": "idx_crm_loss_reasons_active_sort",
+    "table": "crm_loss_reasons",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_loss_reasons",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "code",
+    "index": "uq_crm_loss_reasons_code",
+    "table": "crm_loss_reasons",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "is_default",
+    "index": "idx_crm_pipelines_default_sort",
+    "table": "crm_pipelines",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "sort",
+    "index": "idx_crm_pipelines_default_sort",
+    "table": "crm_pipelines",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_pipelines",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "name",
+    "index": "uq_crm_pipelines_name",
+    "table": "crm_pipelines",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "status",
+    "index": "idx_crm_reminders_due",
+    "table": "crm_reminders",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "remind_at",
+    "index": "idx_crm_reminders_due",
+    "table": "crm_reminders",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "user_id",
+    "index": "idx_crm_reminders_user",
+    "table": "crm_reminders",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "status",
+    "index": "idx_crm_reminders_user",
+    "table": "crm_reminders",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "remind_at",
+    "index": "idx_crm_reminders_user",
+    "table": "crm_reminders",
+    "unique": false,
+    "position": 3
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_reminders",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "idempotency_key",
+    "index": "uq_crm_reminders_idempotency",
+    "table": "crm_reminders",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "actor_id",
+    "index": "idx_crm_jobs_actor",
+    "table": "crm_research_jobs",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "created_at",
+    "index": "idx_crm_jobs_actor",
+    "table": "crm_research_jobs",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "status",
+    "index": "idx_crm_jobs_worker",
+    "table": "crm_research_jobs",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "lease_until",
+    "index": "idx_crm_jobs_worker",
+    "table": "crm_research_jobs",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_research_jobs",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "user_id",
+    "index": "idx_crm_saved_view_owner",
+    "table": "crm_saved_views",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "view_type",
+    "index": "idx_crm_saved_view_owner",
+    "table": "crm_saved_views",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "is_default",
+    "index": "idx_crm_saved_view_owner",
+    "table": "crm_saved_views",
+    "unique": false,
+    "position": 3
+  },
+  {
+    "field": "updated_at",
+    "index": "idx_crm_saved_view_owner",
+    "table": "crm_saved_views",
+    "unique": false,
+    "position": 4
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_saved_views",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "user_id",
+    "index": "uq_crm_saved_view_name",
+    "table": "crm_saved_views",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "view_type",
+    "index": "uq_crm_saved_view_name",
+    "table": "crm_saved_views",
+    "unique": true,
+    "position": 2
+  },
+  {
+    "field": "name",
+    "index": "uq_crm_saved_view_name",
+    "table": "crm_saved_views",
+    "unique": true,
+    "position": 3
+  },
+  {
+    "field": "pipeline_id",
+    "index": "idx_crm_stages_pipeline_sort",
+    "table": "crm_stages",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "sort",
+    "index": "idx_crm_stages_pipeline_sort",
+    "table": "crm_stages",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "crm_stages",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "pipeline_id",
+    "index": "uq_crm_stages_pipeline_name",
+    "table": "crm_stages",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "name",
+    "index": "uq_crm_stages_pipeline_name",
+    "table": "crm_stages",
+    "unique": true,
+    "position": 2
+  },
+  {
+    "field": "owner_user_id",
+    "index": "idx_crm_talep_owner_priority",
+    "table": "crm_talep_detaylari",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "priority",
+    "index": "idx_crm_talep_owner_priority",
+    "table": "crm_talep_detaylari",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "talep_id",
+    "index": "PRIMARY",
+    "table": "crm_talep_detaylari",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "donusen_firsat_id",
+    "index": "uq_crm_talep_firsat",
+    "table": "crm_talep_detaylari",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "crm_musteri_id",
+    "index": "fk_firma_bulma_crm",
+    "table": "firma_bulma_adaylari",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "durum",
+    "index": "idx_firma_bulma_durum",
+    "table": "firma_bulma_adaylari",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "uygunluk_puani",
+    "index": "idx_firma_bulma_durum",
+    "table": "firma_bulma_adaylari",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "firma_bulma_adaylari",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "kimlik_anahtari",
+    "index": "uq_firma_bulma_kimlik",
+    "table": "firma_bulma_adaylari",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "firma_bulma_profili",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "urun_id",
+    "index": "fk_firsat_urunleri_urun",
+    "table": "firsat_urunleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "firsat_id",
+    "index": "idx_firsat_urunleri_firsat_sira",
+    "table": "firsat_urunleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "sira",
+    "index": "idx_firsat_urunleri_firsat_sira",
+    "table": "firsat_urunleri",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "firsat_urunleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "atanan_kullanici_id",
+    "index": "idx_gorevler_atanan_kullanici",
+    "table": "gorevler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "atanan_rol",
+    "index": "idx_gorevler_atanan_rol",
+    "table": "gorevler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "durum",
+    "index": "idx_gorevler_durum",
+    "table": "gorevler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "oncelik",
+    "index": "idx_gorevler_oncelik",
+    "table": "gorevler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "termin_tarihi",
+    "index": "idx_gorevler_termin",
+    "table": "gorevler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "gorevler",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "ad",
+    "index": "idx_musteriler_ad",
+    "table": "musteriler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "is_active",
+    "index": "idx_musteriler_is_active",
+    "table": "musteriler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "musteri_durumu",
+    "index": "idx_musteriler_musteri_durumu",
+    "table": "musteriler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "tur",
+    "index": "idx_musteriler_tur",
+    "table": "musteriler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "musteriler",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "kod",
+    "index": "uq_musteriler_kod",
+    "table": "musteriler",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "gtip_kodu",
+    "index": "idx_promats_urun_gtip_kodu",
+    "table": "promats_urun_gtip",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "urun_id",
+    "index": "PRIMARY",
+    "table": "promats_urun_gtip",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "durum",
+    "index": "idx_satis_siparisleri_durum",
+    "table": "satis_siparisleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "is_active",
+    "index": "idx_satis_siparisleri_is_active",
+    "table": "satis_siparisleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "musteri_id",
+    "index": "idx_satis_siparisleri_musteri_id",
+    "table": "satis_siparisleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "satis_siparisleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "siparis_no",
+    "index": "uq_satis_siparisleri_siparis_no",
+    "table": "satis_siparisleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "musteri_id",
+    "index": "idx_sevk_kalem_musteri",
+    "table": "sevkiyat_kalemleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "sevkiyat_id",
+    "index": "idx_sevk_kalem_sevkiyat",
+    "table": "sevkiyat_kalemleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "urun_id",
+    "index": "idx_sevk_kalem_urun",
+    "table": "sevkiyat_kalemleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "sevkiyat_kalemleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "sevk_tarihi",
+    "index": "idx_sevk_tarih",
+    "table": "sevkiyatlar",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "sevkiyatlar",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "sevk_no",
+    "index": "uq_sevkiyat_no",
+    "table": "sevkiyatlar",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "siparis_id",
+    "index": "idx_siparis_kalemleri_siparis_id",
+    "table": "siparis_kalemleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "sira",
+    "index": "idx_siparis_kalemleri_sira",
+    "table": "siparis_kalemleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "urun_id",
+    "index": "idx_siparis_kalemleri_urun_id",
+    "table": "siparis_kalemleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "siparis_kalemleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "teklif_id",
+    "index": "idx_teklif_gonderim",
+    "table": "teklif_gonderimleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "created_at",
+    "index": "idx_teklif_gonderim",
+    "table": "teklif_gonderimleri",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "teklif_gonderimleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "urun_id",
+    "index": "fk_teklif_kalem_urun",
+    "table": "teklif_kalemleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "teklif_id",
+    "index": "idx_teklif_kalem",
+    "table": "teklif_kalemleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "sira",
+    "index": "idx_teklif_kalem",
+    "table": "teklif_kalemleri",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "teklif_kalemleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "created_by",
+    "index": "fk_teklif_karar_user",
+    "table": "teklif_kararlari",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "teklif_id",
+    "index": "idx_teklif_karar",
+    "table": "teklif_kararlari",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "created_at",
+    "index": "idx_teklif_karar",
+    "table": "teklif_kararlari",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "teklif_kararlari",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "teklif_revizyonlari",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "teklif_id",
+    "index": "uq_teklif_revizyon",
+    "table": "teklif_revizyonlari",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "revizyon_no",
+    "index": "uq_teklif_revizyon",
+    "table": "teklif_revizyonlari",
+    "unique": true,
+    "position": 2
+  },
+  {
+    "field": "durum",
+    "index": "idx_teklif_talep_durum",
+    "table": "teklif_talepleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "musteri_id",
+    "index": "idx_teklif_talep_musteri",
+    "table": "teklif_talepleri",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "teklif_talepleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "idempotency_key",
+    "index": "uq_teklif_talep_idempotency",
+    "table": "teklif_talepleri",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "donusen_siparis_id",
+    "index": "fk_teklifler_siparis",
+    "table": "teklifler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "talep_id",
+    "index": "fk_teklifler_talep",
+    "table": "teklifler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "goruntuleme_token_expires_at",
+    "index": "idx_teklif_public_token_validity",
+    "table": "teklifler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "goruntuleme_token_revoked_at",
+    "index": "idx_teklif_public_token_validity",
+    "table": "teklifler",
+    "unique": false,
+    "position": 2
+  },
+  {
+    "field": "durum",
+    "index": "idx_teklifler_durum",
+    "table": "teklifler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "musteri_id",
+    "index": "idx_teklifler_musteri",
+    "table": "teklifler",
+    "unique": false,
+    "position": 1
+  },
+  {
+    "field": "id",
+    "index": "PRIMARY",
+    "table": "teklifler",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "goruntuleme_token",
+    "index": "uq_teklif_token",
+    "table": "teklifler",
+    "unique": true,
+    "position": 1
+  },
+  {
+    "field": "teklif_no",
+    "index": "uq_teklifler_teklif_no",
+    "table": "teklifler",
+    "unique": true,
+    "position": 1
+  }
+]

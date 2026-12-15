@@ -1,0 +1,203 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - navigation [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - link "TR" [ref=e6] [cursor=pointer]:
+            - /url: /tr
+          - link "EN" [ref=e7] [cursor=pointer]:
+            - /url: /en
+        - button "Close menu" [ref=e8] [cursor=pointer]:
+          - generic [ref=e9]: ×
+      - list [ref=e11]:
+        - listitem [ref=e12]:
+          - link "HOME" [ref=e13] [cursor=pointer]:
+            - /url: /en
+        - listitem [ref=e14]:
+          - link "PRODUCTS" [ref=e15] [cursor=pointer]:
+            - /url: /en/products
+          - button "Toggle products" [expanded] [ref=e16] [cursor=pointer]: 
+          - list [ref=e17]:
+            - listitem [ref=e18]:
+              - link "MAXIMUM SERIES" [ref=e19] [cursor=pointer]:
+                - /url: /en/products/maximum-series
+            - listitem [ref=e20]:
+              - link "STAR PLUS SERIES" [ref=e21] [cursor=pointer]:
+                - /url: /en/products/star-plus-series
+            - listitem [ref=e22]:
+              - link "ICON SERIES" [ref=e23] [cursor=pointer]:
+                - /url: /en/products/icon-series
+            - listitem [ref=e24]:
+              - link "PARS SERIES" [ref=e25] [cursor=pointer]:
+                - /url: /en/products/pars-series-4156973
+            - listitem [ref=e26]:
+              - link "ORBITAL SERIES" [ref=e27] [cursor=pointer]:
+                - /url: /en/products/orbital-series-4521350
+            - listitem [ref=e28]:
+              - link "BASAK PLUS SERIES" [ref=e29] [cursor=pointer]:
+                - /url: /en/products/basak-plus-series-1199545
+            - listitem [ref=e30]:
+              - link "PROFESSIONAL SERIES" [ref=e31] [cursor=pointer]:
+                - /url: /en/products/professional-series
+            - listitem [ref=e32]:
+              - link "TUNA SERIES" [ref=e33] [cursor=pointer]:
+                - /url: /en/products/tuna-series
+        - listitem [ref=e34]:
+          - link "PRODUCTION" [ref=e35] [cursor=pointer]:
+            - /url: /en/production
+        - listitem [ref=e36]:
+          - link "RESOURCES" [ref=e37] [cursor=pointer]:
+            - /url: /en/resources
+        - listitem [ref=e38]:
+          - link "OEM MANUFACTURING" [ref=e39] [cursor=pointer]:
+            - /url: /en/oem-manufacturing
+        - listitem [ref=e40]:
+          - link "CORPORATE" [ref=e41] [cursor=pointer]:
+            - /url: /en/about-us
+        - listitem [ref=e42]:
+          - link "CONTACT" [ref=e43] [cursor=pointer]:
+            - /url: /en/contact
+        - listitem [ref=e44]:
+          - link "BECOME A PARTNER" [ref=e45] [cursor=pointer]:
+            - /url: /en/become-a-partner
+    - navigation [ref=e47]:
+      - generic:
+        - generic:
+          - link:
+            - /url: /en
+        - list [ref=e49]:
+          - listitem [ref=e50]:
+            - button "Open search" [ref=e51] [cursor=pointer]
+          - listitem [ref=e52]:
+            - button "Open menu" [ref=e53] [cursor=pointer]
+    - main [ref=e54]:
+      - generic [ref=e56]:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - heading "P R E M I U M" [level=1]:
+                    - generic:
+                      - generic: P
+                      - generic: R
+                      - generic: E
+                      - generic: M
+                      - generic: I
+                      - generic: U
+                      - generic: M
+                  - heading "C A R F L O O R M A T S" [level=1]:
+                    - generic:
+                      - generic: C
+                      - generic: A
+                      - generic: R
+                    - generic:
+                      - generic: F
+                      - generic: L
+                      - generic: O
+                      - generic: O
+                      - generic: R
+                    - generic:
+                      - generic: M
+                      - generic: A
+                      - generic: T
+                      - generic: S
+                  - generic:
+                    - paragraph: Promats car floor mats enhance your vehicle’s interior with a stylish look, offering dozens of models and color options.
+                    - link "Explore" [ref=e58] [cursor=pointer]:
+                      - /url: /en/urunler
+      - generic [ref=e60]:
+        - generic [ref=e61]:
+          - img "MAXIMUM SERIES" [ref=e64]
+          - generic [ref=e66]:
+            - heading "PRODUCTS" [level=1] [ref=e67]
+            - group "MAXIMUM SERIES" [ref=e68]:
+              - generic [ref=e69]:
+                - text: MAXIMUM
+                - generic [ref=e70]: SERIES
+              - text: With specially molded PVC patterns, it visually stands out in your vehicle’s interior.
+              - generic [ref=e71]:
+                - generic [ref=e72]: With Footrest
+                - generic [ref=e74]: Premium PVC
+                - generic [ref=e76]: 4D Deep Pool
+              - link "Go to Product" [ref=e78] [cursor=pointer]:
+                - /url: /en/products/maximum-series
+        - generic [ref=e80]:
+          - link "STAR PLUS SERIES" [ref=e82] [cursor=pointer]:
+            - /url: /en/products/star-plus-series
+          - link "ICON SERIES" [ref=e85] [cursor=pointer]:
+            - /url: /en/products/icon-series
+          - link "PARS SERIES" [ref=e88] [cursor=pointer]:
+            - /url: /en/products/pars-series-4156973
+          - link "ORBITAL SERIES" [ref=e91] [cursor=pointer]:
+            - /url: /en/products/orbital-series-4521350
+          - link "BASAK PLUS SERIES" [ref=e94] [cursor=pointer]:
+            - /url: /en/products/basak-plus-series-1199545
+      - generic [ref=e96]:
+        - heading "WHY PROMATS" [level=1]
+        - generic [ref=e99]:
+          - generic [ref=e100]:
+            - heading "WHY PROMATS?" [level=2] [ref=e101]
+            - generic [ref=e102]: Founded in 2017, our company has quickly become one of the leading firms in the sector thanks to its advanced machinery park, modern production technology, strong know-how, and qualified workforce. Serving the entire Turkish market through wholesale dealers, Promats also exports directly and indirectly to 20 countries worldwide.
+          - generic [ref=e103]:
+            - generic [ref=e104]: Universal Mold
+            - generic [ref=e106]: Best Price Guarantee
+            - generic [ref=e108]: 5-Piece Complete Set
+      - generic [ref=e114]:
+        - heading "FEATURES" [level=1] [ref=e115]
+        - generic [ref=e118]:
+          - paragraph [ref=e119]:
+            - strong [ref=e120]: 3D, 4D & 5D DEEP POOL DESIGN
+          - paragraph [ref=e121]: With our 3D, 4D and 5D designed models, all dust, dirt, mud, and liquids accumulated inside the vehicle are trapped in deep channels, ensuring a clean and hygienic interior.
+        - generic [ref=e123]:
+          - generic [ref=e125]:
+            - heading "PREMIUM QUALITY PVC" [level=3] [ref=e126]
+            - generic [ref=e127]: Our products are manufactured from high-quality PVC material and are designed for long-lasting use.
+          - generic [ref=e129]:
+            - heading "CUT & FIT TO YOUR VEHICLE" [level=3] [ref=e130]
+            - generic [ref=e131]: Thanks to the cut-to-fit areas, it adapts perfectly to the interior of any vehicle.
+          - generic [ref=e133]:
+            - heading "WASHABLE" [level=3] [ref=e134]
+            - generic [ref=e135]: Thanks to its washable structure, dirt, dust, and liquids on the surface can be easily cleaned with water.
+      - generic [ref=e139]:
+        - heading "SUBSCRIBE TO OUR NEWSLETTER!" [level=4] [ref=e140]
+        - text: Be the first to hear about our latest news!
+        - generic [ref=e142]:
+          - generic [ref=e143]: E-Mail
+          - textbox "E-Mail" [ref=e144]
+          - button "Subscribe" [ref=e145] [cursor=pointer]:
+            - generic [ref=e146]: 
+      - generic [ref=e150]:
+        - paragraph [ref=e151]:
+          - strong [ref=e152]: EXPORTING TO MORE THAN 35 COUNTRIES
+        - paragraph [ref=e153]:
+          - strong [ref=e154]: Russia · Germany · USA · Iraq · Egypt · Belarus · Bolivia · Bulgaria
+    - contentinfo [ref=e155]:
+      - generic [ref=e156]:
+        - generic [ref=e157]:
+          - list [ref=e160]:
+            - listitem [ref=e161]:
+              - link "Products" [ref=e162] [cursor=pointer]:
+                - /url: /en/products
+            - listitem [ref=e163]:
+              - link "Oem Manufacturing" [ref=e164] [cursor=pointer]:
+                - /url: /en/oem-manufacturing
+            - listitem [ref=e165]:
+              - link "Production" [ref=e166] [cursor=pointer]:
+                - /url: /en/production
+            - listitem [ref=e167]:
+              - link "Resources" [ref=e168] [cursor=pointer]:
+                - /url: /en/resources
+            - listitem [ref=e169]:
+              - link "About" [ref=e170] [cursor=pointer]:
+                - /url: /en/about-us
+            - listitem [ref=e171]:
+              - link "Contact" [ref=e172] [cursor=pointer]:
+                - /url: /en/contact
+            - listitem [ref=e173]:
+              - link "Become A Partner" [ref=e174] [cursor=pointer]:
+                - /url: /en/become-a-partner
+          - generic [ref=e175]:
+            - list
+        - paragraph [ref=e178]: Promats – All Rights Reserved.
+  - region "Notifications alt+T"

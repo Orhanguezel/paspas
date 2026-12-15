@@ -1,0 +1,154 @@
+[
+  {
+    "count": 6,
+    "table": "crm_activities"
+  },
+  {
+    "count": 92,
+    "table": "crm_automation_events"
+  },
+  {
+    "count": 7,
+    "table": "crm_automation_executions"
+  },
+  {
+    "count": 2,
+    "table": "crm_automation_rules"
+  },
+  {
+    "count": 5,
+    "table": "crm_communications"
+  },
+  {
+    "count": 2,
+    "table": "crm_company_contacts"
+  },
+  {
+    "count": 157,
+    "table": "crm_company_field_evidence"
+  },
+  {
+    "count": 71,
+    "table": "crm_company_identity"
+  },
+  {
+    "count": 3,
+    "table": "crm_company_product_interest"
+  },
+  {
+    "count": 71,
+    "table": "crm_company_profiles"
+  },
+  {
+    "count": 228,
+    "table": "crm_company_research"
+  },
+  {
+    "count": 0,
+    "table": "crm_deal_ihtiyaclari"
+  },
+  {
+    "count": 0,
+    "table": "crm_deal_teklifleri"
+  },
+  {
+    "count": 1,
+    "table": "crm_deals"
+  },
+  {
+    "count": 1,
+    "table": "crm_import_lock"
+  },
+  {
+    "count": 6,
+    "table": "crm_loss_reasons"
+  },
+  {
+    "count": 1,
+    "table": "crm_pipelines"
+  },
+  {
+    "count": 8,
+    "table": "crm_reminders"
+  },
+  {
+    "count": 8,
+    "table": "crm_research_jobs"
+  },
+  {
+    "count": 0,
+    "table": "crm_saved_views"
+  },
+  {
+    "count": 11,
+    "table": "crm_stages"
+  },
+  {
+    "count": 4,
+    "table": "crm_talep_detaylari"
+  },
+  {
+    "count": 100,
+    "table": "firma_bulma_adaylari"
+  },
+  {
+    "count": 1,
+    "table": "firma_bulma_profili"
+  },
+  {
+    "count": 0,
+    "table": "firsat_urunleri"
+  },
+  {
+    "count": 420,
+    "table": "gorevler"
+  },
+  {
+    "count": 111,
+    "table": "musteriler"
+  },
+  {
+    "count": 11,
+    "table": "promats_urun_gtip"
+  },
+  {
+    "count": 47,
+    "table": "satis_siparisleri"
+  },
+  {
+    "count": 132,
+    "table": "sevkiyat_kalemleri"
+  },
+  {
+    "count": 132,
+    "table": "sevkiyatlar"
+  },
+  {
+    "count": 127,
+    "table": "siparis_kalemleri"
+  },
+  {
+    "count": 5,
+    "table": "teklif_gonderimleri"
+  },
+  {
+    "count": 6,
+    "table": "teklif_kalemleri"
+  },
+  {
+    "count": 1,
+    "table": "teklif_kararlari"
+  },
+  {
+    "count": 1,
+    "table": "teklif_revizyonlari"
+  },
+  {
+    "count": 4,
+    "table": "teklif_talepleri"
+  },
+  {
+    "count": 3,
+    "table": "teklifler"
+  }
+]

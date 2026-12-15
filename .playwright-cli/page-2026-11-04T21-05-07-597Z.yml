@@ -1,0 +1,252 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Genel
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - button:
+                          - generic: İş Ortakları
+                      - listitem:
+                        - link:
+                          - /url: /admin/urunler
+                          - generic: Ürünler
+                      - listitem:
+                        - button:
+                          - generic: Üretim Tanımları
+                      - listitem:
+                        - button:
+                          - generic: Çalışma Planları
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Üretim Süreçleri
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/satis-siparisleri
+                          - generic: Satış Siparişleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/uretim-emirleri
+                          - generic: Üretim Emirleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/is-yukler
+                          - generic: Makine İş Yükleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/operator
+                          - generic: Operatör
+                      - listitem:
+                        - link:
+                          - /url: /admin/gantt
+                          - generic: Gantt Planı
+                      - listitem:
+                        - link:
+                          - /url: /admin/vardiya-analizi
+                          - generic: Vardiya Analizi
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Lojistik & Stok
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/sevkiyat
+                          - generic: Sevkiyat
+                      - listitem:
+                        - link:
+                          - /url: /admin/stoklar
+                          - generic: Malzeme Stokları
+                      - listitem:
+                        - link:
+                          - /url: /admin/satin-alma
+                          - generic: Satın Alma
+                      - listitem:
+                        - link:
+                          - /url: /admin/mal-kabul
+                          - generic: Mal Kabul
+                      - listitem:
+                        - link:
+                          - /url: /admin/hareketler
+                          - generic: Hareketler
+            - generic:
+              - generic:
+                - button:
+                  - generic: Diğer Modüller
+            - button: Menüyü düzenle
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - heading [level=1]: Ürünler
+                - paragraph: Toplam 1 ürün
+              - generic:
+                - link:
+                  - /url: /admin/tanimlar?tab=kategoriler
+                  - text: Kategori Yönetimi
+                - button
+                - button: Yeni Ürün
+            - generic:
+              - button: Ürünler
+              - button: Yarımamuller
+              - button: Operasyonel YM
+              - button: Hammaddeler
+              - button: Tümü
+            - generic:
+              - generic:
+                - textbox:
+                  - /placeholder: Kod veya ada göre ara…
+                  - text: PASPAS-E2E-20261104-URUN
+              - combobox:
+                - generic: Ürün
+              - combobox:
+                - generic: Tüm Tedarik Tipleri
+              - combobox:
+                - generic: Tüm Ürün Grupları
+              - button: Filtreleri Sıfırla
+            - generic:
+              - generic:
+                - generic:
+                  - table:
+                    - rowgroup:
+                      - row:
+                        - columnheader
+                        - columnheader: Kod
+                        - columnheader: Görsel
+                        - columnheader: Ad
+                        - columnheader: Kategori
+                        - columnheader: Tedarik Tipi
+                        - columnheader: Birim
+                        - columnheader: Stok
+                        - columnheader: Kritik Stok
+                        - columnheader: Birim Fiyat
+                        - columnheader: Durum
+                        - columnheader
+                    - rowgroup:
+                      - row:
+                        - cell:
+                          - button
+                        - cell: PASPAS-E2E-20261104-URUN
+                        - cell: —
+                        - cell: TEST - E2E Uretim Urunu
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: adet
+                        - cell: "2"
+                        - cell: "0"
+                        - cell: —
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button [disabled]
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button:
+        - text: Yazilimci Notu
+        - generic: "1"
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f2e815]:
+    - heading "Ürünü Düzenle" [level=2] [ref=f2e817]
+    - generic [ref=f2e818]:
+      - generic [ref=f2e819]:
+        - tablist [ref=f2e820]:
+          - tab "Ürün Bilgileri" [ref=f2e821]
+          - tab "Operasyonlar" [ref=f2e822]
+          - tab "Reçete" [active] [selected] [ref=f2e823]
+          - tab "Medya" [ref=f2e824]
+        - tabpanel "Reçete" [ref=f2e896]:
+          - generic [ref=f2e897]:
+            - generic [ref=f2e898]:
+              - heading "Reçete (Malzeme Kırılımı)" [level=3] [ref=f2e899]
+              - generic [ref=f2e900]:
+                - button "Reçeteyi Sil" [ref=f2e901]
+                - button "Satır Ekle" [ref=f2e902]
+                - button "Reçeteyi Kaydet" [ref=f2e903]
+            - generic [ref=f2e904]:
+              - generic [ref=f2e905]: Reçete Açıklaması
+              - textbox "Bu ürüne ait genel reçete açıklaması" [ref=f2e906]
+            - generic [ref=f2e908]:
+              - generic [ref=f2e909]:
+                - generic [ref=f2e910]: Malzeme
+                - button "PASPAS-E2E-20261104-HM — TEST - E2E Hammadde" [ref=f2e911]
+              - generic [ref=f2e912]:
+                - generic [ref=f2e913]: Miktar (kg)
+                - spinbutton [ref=f2e914]: "2"
+              - generic [ref=f2e915]:
+                - generic [ref=f2e916]: Açıklama
+                - textbox "Satır açıklaması" [ref=f2e917]: TEST kalemi
+              - generic [ref=f2e918]:
+                - generic [ref=f2e919]: Son Alış ₺
+                - generic [ref=f2e920]: —
+              - generic [ref=f2e921]:
+                - generic [ref=f2e922]: Satır Maliyet
+                - generic [ref=f2e923]: ₺0,00
+              - button [ref=f2e925]
+            - paragraph [ref=f2e926]: "Toplam Maliyet: ₺0,00"
+      - generic [ref=f2e888]:
+        - button "İptal" [ref=f2e889]
+        - button "Kaydet" [ref=f2e890]
+    - button "Close" [ref=f2e891]

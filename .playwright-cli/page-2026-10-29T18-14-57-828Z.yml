@@ -1,0 +1,379 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Genel
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - button:
+                          - generic: İş Ortakları
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/urunler
+                          - generic: Ürünler
+                        - button
+                      - listitem:
+                        - button:
+                          - generic: Üretim Tanımları
+                        - button
+                      - listitem:
+                        - button:
+                          - generic: Çalışma Planları
+                        - button
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Üretim Süreçleri
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/satis-siparisleri
+                          - generic: Satış Siparişleri
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/uretim-emirleri
+                          - generic: Üretim Emirleri
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/is-yukler
+                          - generic: Makine İş Yükleri
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/operator
+                          - generic: Operatör
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/gantt
+                          - generic: Gantt Planı
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/vardiya-analizi
+                          - generic: Vardiya Analizi
+                        - button
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Lojistik & Stok
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/sevkiyat
+                          - generic: Sevkiyat
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/stoklar
+                          - generic: Malzeme Stokları
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/satin-alma
+                          - generic: Satın Alma
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/mal-kabul
+                          - generic: Mal Kabul
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/hareketler
+                          - generic: Hareketler
+                        - button
+            - generic:
+              - generic:
+                - button:
+                  - generic: Diğer Modüller
+            - button: Menüyü düzenle
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - heading [level=1]: Vardiya Analizi
+                - paragraph: Günlük vardiya performansı, üretim ve duruş özetleri
+                - paragraph: Son 3 gün • 2026-10-27 - 2026-10-29
+              - generic:
+                - combobox:
+                  - generic: Vardiya Bazlı
+                - combobox:
+                  - generic: 3 gün
+                - generic:
+                  - generic:
+                    - checkbox [checked]
+                    - text: Gündüz
+                  - generic:
+                    - checkbox [checked]
+                    - text: Gece
+                - button [expanded]: Makineler (1)
+                - button: Excel
+                - button: PDF
+                - button
+            - generic:
+              - generic:
+                - generic:
+                  - generic: Net Üretim / Fire
+                  - generic: 1.400 / 0
+              - generic:
+                - generic:
+                  - generic: Hesaplanan Çalışma
+                  - generic: 33sa
+              - generic:
+                - generic:
+                  - generic: Duruş Sayısı / Süresi
+                  - generic: 0 / 0dk
+              - generic:
+                - generic:
+                  - generic: OEE
+                  - generic: "%52"
+            - paragraph: Hesaplanan çalışma = vardiya kaydının başlangıç ve bitiş süresi eksi duruşlar. Gerçek vardiya kaydı olmayan üretimlerde tanımlı vardiya aralığı kullanılır; 12 saat bu aralıktan gelebilir. Verim. Vardiya, duruşları da içeren toplam vardiya süresini esas alır.
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Enjeksiyon 2 — Enjeksiyon 2 — 900 T (ARKA)
+                      - paragraph: 2 üretim kaydı • 3 vardiya
+                    - generic:
+                      - generic:
+                        - generic: Net / Fire
+                        - generic: 1.400 / 0
+                      - generic:
+                        - generic: Duruş / Süre
+                        - generic: 0 / 0dk
+                      - generic:
+                        - generic: Hesaplanan Çalışma
+                        - generic: 33sa
+                      - generic:
+                        - generic: Verim. Vardiya
+                        - generic: "%38"
+                      - generic:
+                        - generic: OEE
+                        - generic: "%38"
+                - generic:
+                  - generic:
+                    - generic:
+                      - heading [level=3]: Gündüz Vardiyası · 27.10.2026
+                      - generic:
+                        - generic:
+                          - generic: Net / Fire
+                          - generic: 700 / 0
+                        - generic:
+                          - generic: Duruş / Süre
+                          - generic: 0 / 0dk
+                        - generic:
+                          - generic: Hesaplanan Çalışma
+                          - generic: 12sa
+                        - generic:
+                          - generic: Verim. Vardiya
+                          - generic: "%52"
+                        - generic:
+                          - generic: OEE
+                          - generic: "%52"
+                    - generic:
+                      - generic:
+                        - table:
+                          - rowgroup:
+                            - row:
+                              - columnheader: Vardiya
+                              - columnheader: Tarih-Saat
+                              - columnheader: Ürün
+                              - columnheader: Operasyon
+                              - columnheader: Net
+                              - columnheader: Fire
+                              - columnheader: Operatör
+                              - columnheader: İşlem
+                          - rowgroup:
+                            - row:
+                              - cell: Gündüz Vardiyası · 27.10.2026
+                              - cell: 27.10.2026 20:30 - —
+                              - cell:
+                                - generic: 4 PARÇA OTO PASPAS - 00100358
+                                - generic: 1198 102
+                              - cell:
+                                - generic:
+                                  - generic: Başak Siyah Aramamul
+                                  - generic: Montaj
+                              - cell: "700"
+                              - cell: "0"
+                              - cell: Halil
+                              - cell:
+                                - button: Düzenle
+                  - generic:
+                    - generic:
+                      - heading [level=3]: Gündüz Vardiyası · 28.10.2026
+                      - generic:
+                        - generic:
+                          - generic: Net / Fire
+                          - generic: 700 / 0
+                        - generic:
+                          - generic: Duruş / Süre
+                          - generic: 0 / 0dk
+                        - generic:
+                          - generic: Hesaplanan Çalışma
+                          - generic: 12sa
+                        - generic:
+                          - generic: Verim. Vardiya
+                          - generic: "%52"
+                        - generic:
+                          - generic: OEE
+                          - generic: "%52"
+                    - generic:
+                      - generic:
+                        - table:
+                          - rowgroup:
+                            - row:
+                              - columnheader: Vardiya
+                              - columnheader: Tarih-Saat
+                              - columnheader: Ürün
+                              - columnheader: Operasyon
+                              - columnheader: Net
+                              - columnheader: Fire
+                              - columnheader: Operatör
+                              - columnheader: İşlem
+                          - rowgroup:
+                            - row:
+                              - cell: Gündüz Vardiyası · 28.10.2026
+                              - cell: 28.10.2026 20:30 - —
+                              - cell:
+                                - generic: 4 PARÇA OTO PASPAS - 00100358
+                                - generic: 1198 102
+                              - cell:
+                                - generic:
+                                  - generic: Başak Siyah Aramamul
+                                  - generic: Montaj
+                              - cell: "700"
+                              - cell: "0"
+                              - cell: Halil
+                              - cell:
+                                - button: Düzenle
+                  - generic:
+                    - generic:
+                      - heading [level=3]: Gündüz Vardiyası · 29.10.2026
+                      - generic:
+                        - generic:
+                          - generic: Net / Fire
+                          - generic: 0 / 0
+                        - generic:
+                          - generic: Duruş / Süre
+                          - generic: 0 / 0dk
+                        - generic:
+                          - generic: Hesaplanan Çalışma
+                          - generic: 9sa
+                        - generic:
+                          - generic: Verim. Vardiya
+                          - generic: —
+                        - generic:
+                          - generic: OEE
+                          - generic: —
+                    - generic:
+                      - generic:
+                        - table:
+                          - rowgroup:
+                            - row:
+                              - columnheader: Vardiya
+                              - columnheader: Tarih-Saat
+                              - columnheader: Ürün
+                              - columnheader: Operasyon
+                              - columnheader: Net
+                              - columnheader: Fire
+                              - columnheader: Operatör
+                              - columnheader: İşlem
+                          - rowgroup:
+                            - row:
+                              - cell: Bu vardiyada net üretimi olan kayıt bulunmuyor.
+              - generic:
+                - generic:
+                  - heading [level=2]: Duruşlar
+                  - generic:
+                    - generic:
+                      - table:
+                        - rowgroup:
+                          - row:
+                            - columnheader: Makine
+                            - columnheader: Başlangıç
+                            - columnheader: Bitiş
+                            - columnheader: Süre
+                            - columnheader: Duruş Nedeni
+                            - columnheader: Operatör
+                - generic:
+                  - heading [level=2]: Duruş Özeti
+                  - generic:
+                    - generic:
+                      - table:
+                        - rowgroup:
+                          - row:
+                            - columnheader: Duruş Nedeni
+                            - columnheader: Adet
+                            - columnheader: Toplam Süre
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button:
+        - text: Yazilimci Notu
+        - generic: "1"
+  - region "Notifications alt+T"
+  - alert
+  - menu "Makineler (1)" [ref=f8e496]:
+    - menuitemcheckbox "Ekstrüzyon Hattı 1 (PVC)" [ref=f8e493]
+    - menuitemcheckbox "900 T (ARKA)" [checked] [active] [ref=f8e494]
+    - menuitemcheckbox "900 T (ÖN)" [ref=f8e495]

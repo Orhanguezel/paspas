@@ -1,0 +1,26 @@
+{
+  "release": "20261116T232201Z-1f1b256c3a70",
+  "tests": {
+    "suitePassed": 47,
+    "suiteFailed": 0,
+    "additionalCaseChecksPassed": 3
+  },
+  "live": {
+    "route": "https://panel.avrasyaotomotiv.net/admin/sistem?tab=site-ayarlari",
+    "serperInputVisible": true,
+    "passwordField": true,
+    "draftEditable": true,
+    "savedLiveKey": false,
+    "mobileOverflow": false,
+    "errors": [],
+    "bad": []
+  },
+  "ports": {
+    "8078": 200,
+    "3000": 200,
+    "3010": 200,
+    "3012": 200
+  },
+  "publicKeyRead": 404,
+  "realSerperQueryTested": false
+}

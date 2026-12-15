@@ -1,0 +1,17 @@
+{
+  "id": "933c13ca-fd2a-4039-851b-ab726ff67512",
+  "status": "closed",
+  "updatedAt": "2026-11-13T18:16:42.000Z",
+  "nextAction": {
+    "party": "kimse",
+    "workPhase": null,
+    "expectedAction": "Uygulama ve canlı kabul kontrolleri tamamlandı. Kullanıcının talebiyle kapatıldı; beklenen ek işlem yok.",
+    "changedAt": "2026-11-13 18:16:42.464992"
+  },
+  "release": {
+    "state": "deployed",
+    "evidence": "c2f26ce / 20261113T181213Z-c2f26ce4ab53; 39 test, TypeScript/build; üç API eşleşmesi; masaüstü/mobil tarayıcı; 19 korunan tablo/alan kümesi aynı.",
+    "changedAt": "2026-11-13 18:16:42.374117"
+  },
+  "commentId": "58f23262-f5fc-4128-b70d-e2a88db5ed00"
+}

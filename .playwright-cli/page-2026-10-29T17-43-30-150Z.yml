@@ -1,0 +1,164 @@
+- generic [ref=f2e1]:
+  - generic [ref=f2e3]:
+    - generic [ref=f2e6]:
+      - link "Promats Promats Otomotiv paspas uretim ve planlama merkezi" [ref=f2e8] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - generic [ref=f2e9]:
+          - img "Promats" [ref=f2e11]
+          - generic [ref=f2e12]:
+            - generic [ref=f2e13]: Promats
+            - generic [ref=f2e14]: Otomotiv paspas uretim ve planlama merkezi
+      - generic [ref=f2e15]:
+        - generic [ref=f2e17]:
+          - button "Favorilerim bölümünü aç veya kapat" [expanded] [ref=f2e18]:
+            - generic [ref=f2e19]: Favorilerim
+          - list [ref=f2e24]:
+            - listitem [ref=f2e25]:
+              - link "Üretim Emirleri" [ref=f2e26] [cursor=pointer]:
+                - /url: /admin/uretim-emirleri
+              - 'button "Üretim Emirleri: favorilerimden çıkar" [ref=f2e30]'
+        - generic [ref=f2e34]:
+          - button "Genel bölümünü aç veya kapat" [expanded] [ref=f2e35]:
+            - generic [ref=f2e36]: Genel
+          - list [ref=f2e41]:
+            - listitem [ref=f2e42]:
+              - button "İş Ortakları" [ref=f2e43]
+              - 'button "İş Ortakları: favorilerime ekle" [ref=f2e52]'
+            - listitem [ref=f2e55]:
+              - link "Ürünler" [ref=f2e56] [cursor=pointer]:
+                - /url: /admin/urunler
+              - 'button "Ürünler: favorilerime ekle" [ref=f2e62]'
+            - listitem [ref=f2e65]:
+              - button "Üretim Tanımları" [ref=f2e66]
+              - 'button "Üretim Tanımları: favorilerime ekle" [ref=f2e73]'
+            - listitem [ref=f2e76]:
+              - button "Çalışma Planları" [ref=f2e77]
+              - 'button "Çalışma Planları: favorilerime ekle" [ref=f2e83]'
+        - generic [ref=f2e87]:
+          - button "Üretim Süreçleri bölümünü aç veya kapat" [expanded] [ref=f2e88]:
+            - generic [ref=f2e89]: Üretim Süreçleri
+          - list [ref=f2e94]:
+            - listitem [ref=f2e95]:
+              - link "Satış Siparişleri" [ref=f2e96] [cursor=pointer]:
+                - /url: /admin/satis-siparisleri
+              - 'button "Satış Siparişleri: favorilerime ekle" [ref=f2e102]'
+            - listitem [ref=f2e105]:
+              - link "Üretim Emirleri" [ref=f2e106] [cursor=pointer]:
+                - /url: /admin/uretim-emirleri
+              - 'button "Üretim Emirleri: favorilerimden çıkar" [ref=f2e110]'
+            - listitem [ref=f2e113]:
+              - link "Makine İş Yükleri" [ref=f2e114] [cursor=pointer]:
+                - /url: /admin/is-yukler
+              - 'button "Makine İş Yükleri: favorilerime ekle" [ref=f2e119]'
+            - listitem [ref=f2e122]:
+              - link "Operatör" [ref=f2e123] [cursor=pointer]:
+                - /url: /admin/operator
+              - 'button "Operatör: favorilerime ekle" [ref=f2e127]'
+            - listitem [ref=f2e130]:
+              - link "Gantt Planı" [ref=f2e131] [cursor=pointer]:
+                - /url: /admin/gantt
+              - 'button "Gantt Planı: favorilerime ekle" [ref=f2e135]'
+            - listitem [ref=f2e138]:
+              - link "Vardiya Analizi" [ref=f2e139] [cursor=pointer]:
+                - /url: /admin/vardiya-analizi
+              - 'button "Vardiya Analizi: favorilerime ekle" [ref=f2e144]'
+        - generic [ref=f2e148]:
+          - button "Lojistik & Stok bölümünü aç veya kapat" [expanded] [ref=f2e149]:
+            - generic [ref=f2e150]: Lojistik & Stok
+          - list [ref=f2e155]:
+            - listitem [ref=f2e156]:
+              - link "Sevkiyat" [ref=f2e157] [cursor=pointer]:
+                - /url: /admin/sevkiyat
+              - 'button "Sevkiyat: favorilerime ekle" [ref=f2e164]'
+            - listitem [ref=f2e167]:
+              - link "Malzeme Stokları" [ref=f2e168] [cursor=pointer]:
+                - /url: /admin/stoklar
+              - 'button "Malzeme Stokları: favorilerime ekle" [ref=f2e171]'
+            - listitem [ref=f2e174]:
+              - link "Satın Alma" [ref=f2e175] [cursor=pointer]:
+                - /url: /admin/satin-alma
+              - 'button "Satın Alma: favorilerime ekle" [ref=f2e182]'
+            - listitem [ref=f2e185]:
+              - link "Mal Kabul" [expanded] [active] [ref=f2e186] [cursor=pointer]:
+                - /url: /admin/mal-kabul
+              - 'button "Mal Kabul: favorilerime ekle" [ref=f2e192]'
+            - listitem [ref=f2e195]:
+              - link "Hareketler" [ref=f2e196] [cursor=pointer]:
+                - /url: /admin/hareketler
+              - 'button "Hareketler: favorilerime ekle" [ref=f2e200]'
+        - button "Diğer Modüller bölümünü aç veya kapat" [ref=f2e205]:
+          - generic [ref=f2e206]: Diğer Modüller
+        - button "Menüyü düzenle" [ref=f2e209]
+      - generic [ref=f2e213]:
+        - generic [ref=f2e214]:
+          - generic [ref=f2e215]: Promats
+          - generic [ref=f2e216]: Otomotiv paspas uretim ve planlama merkezi
+        - list [ref=f2e217]:
+          - listitem [ref=f2e218]:
+            - button "OG Orhan Güzel orhanguzell@gmail.com" [ref=f2e219]:
+              - generic [ref=f2e220]: OG
+              - generic [ref=f2e222]:
+                - generic [ref=f2e223]: Orhan Güzel
+                - generic [ref=f2e224]: orhanguzell@gmail.com
+    - main [ref=f2e229]:
+      - generic [ref=f2e231]:
+        - generic [ref=f2e232]:
+          - button "Toggle Sidebar" [ref=f2e233]
+          - heading "Promats Üretim ERP Admin Panel" [level=2] [ref=f2e235]
+        - generic [ref=f2e236]:
+          - link "Bildirimler (685)" [ref=f2e237] [cursor=pointer]:
+            - /url: /admin/notifications
+            - generic [ref=f2e238]: 99+
+          - button [ref=f2e239]
+          - button [ref=f2e240]
+      - generic [ref=f2e241]:
+        - generic [ref=f2e538]:
+          - generic [ref=f2e539]:
+            - generic [ref=f2e540]:
+              - heading "Mal Kabul" [level=1] [ref=f2e541]
+              - paragraph [ref=f2e542]: Toplam 0 kayıt
+            - generic [ref=f2e543]:
+              - button "Bekleyenler" [ref=f2e544]
+              - button [ref=f2e545]
+              - button "Yeni Mal Kabul" [ref=f2e546]
+          - generic [ref=f2e547]:
+            - textbox "Ürün kodu, adı veya parti no ara…" [ref=f2e552]
+            - combobox [ref=f2e553]:
+              - generic: Tüm Kaynaklar
+            - combobox [ref=f2e554]:
+              - generic: Onay Bekliyor
+            - textbox [ref=f2e555]:
+              - /placeholder: Başlangıç
+            - textbox [ref=f2e556]:
+              - /placeholder: Bitiş
+          - table [ref=f2e559]:
+            - rowgroup [ref=f2e560]:
+              - row [ref=f2e561]:
+                - columnheader "Kabul Tarihi" [ref=f2e562]
+                - columnheader "Ürün" [ref=f2e563]
+                - columnheader "Kaynak Tipi" [ref=f2e564]
+                - columnheader "Tedarikçi" [ref=f2e565]
+                - columnheader "Miktar" [ref=f2e566]
+                - columnheader "Notlar" [ref=f2e567]
+                - columnheader "Kalite" [ref=f2e568]
+                - columnheader "Operatör" [ref=f2e569]
+                - columnheader "İşlem" [ref=f2e570]
+            - rowgroup [ref=f2e571]:
+              - row [ref=f2e572]:
+                - cell "Mal kabul kaydı bulunamadı" [ref=f2e573]
+        - generic [ref=f2e520]:
+          - generic [ref=f2e521]:
+            - generic [ref=f2e522]: Promats Üretim ERP Admin Panel
+            - generic [ref=f2e523]: "|"
+            - generic [ref=f2e524]: v2.2.0
+          - generic [ref=f2e525]:
+            - generic [ref=f2e526]: Promats Universal Paspaslar
+            - generic [ref=f2e527]: "|"
+            - generic [ref=f2e528]: admin@promats.com
+            - generic [ref=f2e529]: "|"
+            - link "Design by GWD" [ref=f2e530] [cursor=pointer]:
+              - /url: https://guezelwebdesign.com/tr
+      - button "Yazilimci Notu" [ref=f2e574]
+  - region "Notifications alt+T"
+  - alert [ref=f2e2]
+  - generic [aria-hidden] [ref=f2e533]: "0"

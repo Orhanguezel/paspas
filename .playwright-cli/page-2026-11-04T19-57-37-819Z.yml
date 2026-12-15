@@ -1,0 +1,793 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Genel
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - button:
+                          - generic: İş Ortakları
+                      - listitem:
+                        - link:
+                          - /url: /admin/urunler
+                          - generic: Ürünler
+                      - listitem:
+                        - button:
+                          - generic: Üretim Tanımları
+                      - listitem:
+                        - button:
+                          - generic: Çalışma Planları
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Üretim Süreçleri
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/satis-siparisleri
+                          - generic: Satış Siparişleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/uretim-emirleri
+                          - generic: Üretim Emirleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/is-yukler
+                          - generic: Makine İş Yükleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/operator
+                          - generic: Operatör
+                      - listitem:
+                        - link:
+                          - /url: /admin/gantt
+                          - generic: Gantt Planı
+                      - listitem:
+                        - link:
+                          - /url: /admin/vardiya-analizi
+                          - generic: Vardiya Analizi
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Lojistik & Stok
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/sevkiyat
+                          - generic: Sevkiyat
+                      - listitem:
+                        - link:
+                          - /url: /admin/stoklar
+                          - generic: Malzeme Stokları
+                      - listitem:
+                        - link:
+                          - /url: /admin/satin-alma
+                          - generic: Satın Alma
+                      - listitem:
+                        - link:
+                          - /url: /admin/mal-kabul
+                          - generic: Mal Kabul
+                      - listitem:
+                        - link:
+                          - /url: /admin/hareketler
+                          - generic: Hareketler
+            - generic:
+              - generic:
+                - button:
+                  - generic: Diğer Modüller
+            - button: Menüyü düzenle
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - heading [level=1]: Ürünler
+                - paragraph: Toplam 273 ürün
+              - generic:
+                - link:
+                  - /url: /admin/tanimlar?tab=kategoriler
+                  - text: Kategori Yönetimi
+                - button
+                - button: Yeni Ürün
+            - generic:
+              - button: Ürünler
+              - button: Yarımamuller
+              - button: Operasyonel YM
+              - button: Hammaddeler
+              - button: Tümü
+            - generic:
+              - generic:
+                - textbox:
+                  - /placeholder: Kod veya ada göre ara…
+              - combobox:
+                - generic: Ürün
+              - combobox:
+                - generic: Tüm Tedarik Tipleri
+              - combobox:
+                - generic: Tüm Ürün Grupları
+              - button: Filtreleri Sıfırla
+            - generic:
+              - generic:
+                - generic:
+                  - table:
+                    - rowgroup:
+                      - row:
+                        - columnheader
+                        - columnheader: Kod
+                        - columnheader: Görsel
+                        - columnheader: Ad
+                        - columnheader: Kategori
+                        - columnheader: Tedarik Tipi
+                        - columnheader: Birim
+                        - columnheader: Stok
+                        - columnheader: Kritik Stok
+                        - columnheader: Birim Fiyat
+                        - columnheader: Durum
+                        - columnheader
+                    - rowgroup:
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 101
+                        - cell
+                        - cell: STAR SİYAH
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺510,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 102
+                        - cell
+                        - cell: STAR GRİ
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺600,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 103
+                        - cell
+                        - cell: STAR BEJ
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺700,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 104
+                        - cell
+                        - cell: STAR SİYAH -4 PARÇA-
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺510,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 201
+                        - cell
+                        - cell: STAR PLUS SİYAH
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺510,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button [disabled]
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 202
+                        - cell
+                        - cell: STAR PLUS GRİ
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺600,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 203
+                        - cell
+                        - cell: STAR PLUS BEJ
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺700,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 204
+                        - cell
+                        - cell: STAR PLUS SİYAH - İKİLİ ÖN-
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺385,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 206
+                        - cell
+                        - cell: STAR PLUS SİYAH - BSG 99-993-001
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺388,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 207
+                        - cell
+                        - cell: STAR PLUS GRİ - BSG 99-993-034
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺446,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 208
+                        - cell
+                        - cell: STAR PLUS BEJ - BSG 99-993-033
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺478,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 209
+                        - cell: —
+                        - cell: GOODYEAR SİYAH
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺515,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1101 210
+                        - cell
+                        - cell: STAR PLUS SİYAH - BSG İKİLİ ÖN
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺295,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 101
+                        - cell
+                        - cell: EKSTRA HAVUZLU SİYAH
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺520,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 102
+                        - cell
+                        - cell: EKSTRA HAVUZLU GRİ
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺600,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 103
+                        - cell
+                        - cell: EKSTRA HAVUZLU BEJ
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺700,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 104
+                        - cell
+                        - cell: EKSTRA HAVUZLU SİYAH -4 PARÇA -
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺520,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 105
+                        - cell
+                        - cell: EKSTRA HAVUZLU SİYAH --2 Lİ ÖN-
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺390,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 106
+                        - cell
+                        - cell: EKSTRA HAVUZLU GRİ -4 PARÇA-
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺600,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 107
+                        - cell
+                        - cell: EKSTRA HAVUZLU BEJ -4 PARÇA-
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺700,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 111
+                        - cell
+                        - cell: EKSTRA HAVUZLU KROM KARBON
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺575,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 112
+                        - cell
+                        - cell: EKSTRA HAVUZLU KROM KIRMIZI
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺575,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 113
+                        - cell
+                        - cell: EKSTRA HAVUZLU KROM MAVİ
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺575,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 114
+                        - cell
+                        - cell: EKSTRA HAVUZLU KROM SILVER
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺575,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1102 201
+                        - cell
+                        - cell: EKSTRA PLUS SİYAH
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺520,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+              - generic:
+                - paragraph: 1–25 / 273
+                - generic:
+                  - button [disabled]: Önceki
+                  - button: "1"
+                  - button: "2"
+                  - button: "3"
+                  - button: Sonraki
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button:
+        - text: Yazilimci Notu
+        - generic: "2"
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f4e795]:
+    - heading "Ürünü Düzenle" [level=2] [ref=f4e797]
+    - generic [ref=f4e798]:
+      - generic [ref=f4e799]:
+        - tablist [ref=f4e800]:
+          - tab "Ürün Bilgileri" [ref=f4e801]
+          - tab "Operasyonlar" [ref=f4e802]
+          - tab "Reçete" [ref=f4e803]
+          - tab "Medya" [active] [selected] [ref=f4e804]
+        - tabpanel "Medya" [ref=f4e887]:
+          - generic [ref=f4e888]:
+            - heading "Medya (Resim / Video / URL)" [level=3] [ref=f4e889]
+            - generic [ref=f4e890]:
+              - generic [ref=f4e893]:
+                - generic [ref=f4e894]: Medya (Resim / Video / URL)
+                - generic [ref=f4e895]: Birden fazla görsel yükleyebilir veya kütüphaneden seçebilirsiniz.
+              - generic [ref=f4e896]:
+                - generic [ref=f4e897]: Upload
+                - button "Görseller Yükle" [ref=f4e899]
+                - generic [ref=f4e900]:
+                  - generic [ref=f4e901]: Galeri
+                  - generic [ref=f4e902]:
+                    - generic [ref=f4e904]:
+                      - img "image-1" [ref=f4e910]
+                      - generic [ref=f4e911]:
+                        - generic [ref=f4e912]:
+                          - generic [ref=f4e913]:
+                            - generic "/uploads/malzemeler/1101_101_kpk.png" [ref=f4e914]: Kapak
+                            - generic [ref=f4e915]: Kapak
+                          - generic [ref=f4e916]:
+                            - button "Kapak" [ref=f4e917]
+                            - button "Sil" [ref=f4e918]
+                        - generic [ref=f4e919]:
+                          - generic "/uploads/malzemeler/1101_101_kpk.png" [ref=f4e921]
+                          - button "Kopyala" [ref=f4e922]
+                    - generic [ref=f4e924]:
+                      - img "image-2" [ref=f4e930]
+                      - generic [ref=f4e931]:
+                        - generic [ref=f4e932]:
+                          - generic "/uploads/malzemeler/1101_101_a.png" [ref=f4e934]: Görsel 2
+                          - generic [ref=f4e935]:
+                            - button "Kapak" [ref=f4e936]
+                            - button "Sil" [ref=f4e937]
+                        - generic [ref=f4e938]:
+                          - generic "/uploads/malzemeler/1101_101_a.png" [ref=f4e940]
+                          - button "Kopyala" [ref=f4e941]
+                    - generic [ref=f4e943]:
+                      - img "image-3" [ref=f4e949]
+                      - generic [ref=f4e950]:
+                        - generic [ref=f4e951]:
+                          - generic "/uploads/malzemeler/1101_101_b.jpg" [ref=f4e953]: Görsel 3
+                          - generic [ref=f4e954]:
+                            - button "Kapak" [ref=f4e955]
+                            - button "Sil" [ref=f4e956]
+                        - generic [ref=f4e957]:
+                          - generic "/uploads/malzemeler/1101_101_b.jpg" [ref=f4e959]
+                          - button "Kopyala" [ref=f4e960]
+                    - generic [ref=f4e962]:
+                      - img "image-4" [ref=f4e968]
+                      - generic [ref=f4e969]:
+                        - generic [ref=f4e970]:
+                          - generic "/uploads/malzemeler/1101_101_c.png" [ref=f4e972]: Görsel 4
+                          - generic [ref=f4e973]:
+                            - button "Kapak" [ref=f4e974]
+                            - button "Sil" [ref=f4e975]
+                        - generic [ref=f4e976]:
+                          - generic "/uploads/malzemeler/1101_101_c.png" [ref=f4e978]
+                          - button "Kopyala" [ref=f4e979]
+      - generic [ref=f4e879]:
+        - button "İptal" [ref=f4e880]
+        - button "Kaydet" [ref=f4e881]
+    - button "Close" [ref=f4e882]

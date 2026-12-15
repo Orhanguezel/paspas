@@ -1,0 +1,406 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic: Genel
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/yazilim-gorevleri
+                      - generic: Yazılım Görevleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/contacts
+                      - generic: İletişim Mesajları
+                  - listitem:
+                    - button:
+                      - generic: İş Ortakları
+                  - listitem:
+                    - link:
+                      - /url: /admin/urunler
+                      - generic: Ürünler
+                  - listitem:
+                    - button:
+                      - generic: Üretim Tanımları
+                  - listitem:
+                    - button:
+                      - generic: Çalışma Planları
+            - generic:
+              - generic: Üretim Süreçleri
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/satis-siparisleri
+                      - generic: Satış Siparişleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/uretim-emirleri
+                      - generic: Üretim Emirleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/is-yukler
+                      - generic: Makine İş Yükleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/operator
+                      - generic: Operatör
+                  - listitem:
+                    - link:
+                      - /url: /admin/gantt
+                      - generic: Gantt Planı
+                  - listitem:
+                    - link:
+                      - /url: /admin/vardiya-analizi
+                      - generic: Vardiya Analizi
+            - generic:
+              - generic: Lojistik & Stok
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/sevkiyat
+                      - generic: Sevkiyat
+                  - listitem:
+                    - link:
+                      - /url: /admin/stoklar
+                      - generic: Malzeme Stokları
+                  - listitem:
+                    - link:
+                      - /url: /admin/satin-alma
+                      - generic: Satın Alma
+                  - listitem:
+                    - link:
+                      - /url: /admin/mal-kabul
+                      - generic: Mal Kabul
+                  - listitem:
+                    - link:
+                      - /url: /admin/hareketler
+                      - generic: Hareketler
+            - generic:
+              - generic: Teklif Modülü
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/teklif-talepleri
+                      - generic: Teklif Talepleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/teklifler
+                      - generic: Teklifler
+            - generic:
+              - generic: Web Sitesi
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/web-sayfasi
+                      - generic: Promats İçerik Yönetimi
+            - generic:
+              - generic: Sistem & Ayarlar
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/sistem
+                      - generic: Site Ayarları
+                  - listitem:
+                    - link:
+                      - /url: /admin/test-merkezi
+                      - generic: Test Merkezi
+                  - listitem:
+                    - link:
+                      - /url: /admin/dokumantasyon
+                      - generic: Dokumantasyon
+                  - listitem:
+                    - link:
+                      - /url: /admin/proje-teklifi
+                      - generic: Proje Teklifleri
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - heading [level=1]: Ürünler
+                - paragraph: Toplam 1 ürün
+              - generic:
+                - link:
+                  - /url: /admin/tanimlar?tab=kategoriler
+                  - text: Kategori Yönetimi
+                - button
+                - button: Yeni Ürün
+            - generic:
+              - button: Ürünler
+              - button: Yarımamuller
+              - button: Operasyonel YM
+              - button: Hammaddeler
+              - button: Tümü
+            - generic:
+              - generic:
+                - textbox:
+                  - /placeholder: Kod veya ada göre ara…
+                  - text: 1103 201
+              - combobox:
+                - generic: Ürün
+              - combobox:
+                - generic: Tüm Tedarik Tipleri
+              - combobox:
+                - generic: Tüm Ürün Grupları
+              - button: Filtreleri Sıfırla
+            - generic:
+              - generic:
+                - generic:
+                  - table:
+                    - rowgroup:
+                      - row:
+                        - columnheader
+                        - columnheader: Kod
+                        - columnheader: Görsel
+                        - columnheader: Ad
+                        - columnheader: Kategori
+                        - columnheader: Tedarik Tipi
+                        - columnheader: Birim
+                        - columnheader: Stok
+                        - columnheader: Kritik Stok
+                        - columnheader: Birim Fiyat
+                        - columnheader: Durum
+                        - columnheader
+                    - rowgroup:
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1103 201
+                        - cell
+                        - cell: BAŞAK PLUS SİYAH
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺400,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button:
+        - text: Yazilimci Notu
+        - generic: "1"
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f8e428]:
+    - heading "Ürünü Kopyala" [level=2] [ref=f8e430]
+    - generic [ref=f8e431]:
+      - generic [ref=f8e432]:
+        - tablist [ref=f8e433]:
+          - tab "Ürün Bilgileri" [ref=f8e434]
+          - tab "Operasyonlar" [ref=f8e435]
+          - tab "Reçete" [ref=f8e436]
+          - tab "Medya" [active] [selected] [ref=f8e437]
+        - tabpanel "Medya" [ref=f8e520]:
+          - generic [ref=f8e521]:
+            - generic [ref=f8e522]:
+              - heading "Medya (Resim / Video / URL)" [level=3] [ref=f8e523]
+              - paragraph [ref=f8e524]: Ürün kaydedildiğinde kapak görseli ve galeri kayıtları birlikte oluşturulur.
+            - generic [ref=f8e525]:
+              - generic [ref=f8e528]:
+                - generic [ref=f8e529]: Medya (Resim / Video / URL)
+                - generic [ref=f8e530]: Birden fazla görsel yükleyebilir veya kütüphaneden seçebilirsiniz.
+              - generic [ref=f8e531]:
+                - generic [ref=f8e532]: Upload
+                - button "Görseller Yükle" [ref=f8e534]
+                - generic [ref=f8e535]:
+                  - generic [ref=f8e536]: Galeri
+                  - generic [ref=f8e537]:
+                    - generic [ref=f8e539]:
+                      - img "image-1" [ref=f8e545]
+                      - generic [ref=f8e546]:
+                        - generic [ref=f8e547]:
+                          - generic "/uploads/malzemeler/1103_201_kpk.png" [ref=f8e549]: Görsel 1
+                          - generic [ref=f8e550]:
+                            - button "Kapak" [ref=f8e551]
+                            - button "Sil" [ref=f8e552]
+                        - generic [ref=f8e553]:
+                          - generic "/uploads/malzemeler/1103_201_kpk.png" [ref=f8e555]
+                          - button "Kopyala" [ref=f8e556]
+                    - generic [ref=f8e558]:
+                      - img "image-2" [ref=f8e564]
+                      - generic [ref=f8e565]:
+                        - generic [ref=f8e566]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1774424844/product-media/Ba_ak_tekli.png" [ref=f8e568]: Görsel 2
+                          - generic [ref=f8e569]:
+                            - button "Kapak" [ref=f8e570]
+                            - button "Sil" [ref=f8e571]
+                        - generic [ref=f8e572]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1774424844/product-media/Ba_ak_tekli.png" [ref=f8e574]: res.cloudinary.com/…/Ba_ak_tekli.png
+                          - button "Kopyala" [ref=f8e575]
+                    - generic [ref=f8e577]:
+                      - img "image-3" [ref=f8e583]
+                      - generic [ref=f8e584]:
+                        - generic [ref=f8e585]:
+                          - generic "/uploads/malzemeler/1103_201_a.png" [ref=f8e587]: Görsel 3
+                          - generic [ref=f8e588]:
+                            - button "Kapak" [ref=f8e589]
+                            - button "Sil" [ref=f8e590]
+                        - generic [ref=f8e591]:
+                          - generic "/uploads/malzemeler/1103_201_a.png" [ref=f8e593]
+                          - button "Kopyala" [ref=f8e594]
+                    - generic [ref=f8e596]:
+                      - img "image-4" [ref=f8e602]
+                      - generic [ref=f8e603]:
+                        - generic [ref=f8e604]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1774424870/product-media/Ba_ak_real_ara_i_i.jpg" [ref=f8e606]: Görsel 4
+                          - generic [ref=f8e607]:
+                            - button "Kapak" [ref=f8e608]
+                            - button "Sil" [ref=f8e609]
+                        - generic [ref=f8e610]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1774424870/product-media/Ba_ak_real_ara_i_i.jpg" [ref=f8e612]: res.cloudinary.com/…/Ba_ak_real_ara_i_i.jpg
+                          - button "Kopyala" [ref=f8e613]
+                    - generic [ref=f8e615]:
+                      - img "image-5" [ref=f8e621]
+                      - generic [ref=f8e622]:
+                        - generic [ref=f8e623]:
+                          - generic "/uploads/malzemeler/1103_201_b.jpg" [ref=f8e625]: Görsel 5
+                          - generic [ref=f8e626]:
+                            - button "Kapak" [ref=f8e627]
+                            - button "Sil" [ref=f8e628]
+                        - generic [ref=f8e629]:
+                          - generic "/uploads/malzemeler/1103_201_b.jpg" [ref=f8e631]
+                          - button "Kopyala" [ref=f8e632]
+                    - generic [ref=f8e634]:
+                      - img "image-6" [ref=f8e640]
+                      - generic [ref=f8e641]:
+                        - generic [ref=f8e642]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1774424871/product-media/Ba_ak_Siyah.png" [ref=f8e644]: Görsel 6
+                          - generic [ref=f8e645]:
+                            - button "Kapak" [ref=f8e646]
+                            - button "Sil" [ref=f8e647]
+                        - generic [ref=f8e648]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1774424871/product-media/Ba_ak_Siyah.png" [ref=f8e650]: res.cloudinary.com/…/Ba_ak_Siyah.png
+                          - button "Kopyala" [ref=f8e651]
+                    - generic [ref=f8e653]:
+                      - img "image-7" [ref=f8e659]
+                      - generic [ref=f8e660]:
+                        - generic [ref=f8e661]:
+                          - generic "/uploads/malzemeler/1103_201_c.png" [ref=f8e663]: Görsel 7
+                          - generic [ref=f8e664]:
+                            - button "Kapak" [ref=f8e665]
+                            - button "Sil" [ref=f8e666]
+                        - generic [ref=f8e667]:
+                          - generic "/uploads/malzemeler/1103_201_c.png" [ref=f8e669]
+                          - button "Kopyala" [ref=f8e670]
+                    - generic [ref=f8e672]:
+                      - img "image-8" [ref=f8e678]
+                      - generic [ref=f8e679]:
+                        - generic [ref=f8e680]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1774424872/product-media/Ba_ak_tam_set.png" [ref=f8e682]: Görsel 8
+                          - generic [ref=f8e683]:
+                            - button "Kapak" [ref=f8e684]
+                            - button "Sil" [ref=f8e685]
+                        - generic [ref=f8e686]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1774424872/product-media/Ba_ak_tam_set.png" [ref=f8e688]: res.cloudinary.com/…/Ba_ak_tam_set.png
+                          - button "Kopyala" [ref=f8e689]
+                    - generic [ref=f8e691]:
+                      - img "image-9" [ref=f8e697]
+                      - generic [ref=f8e698]:
+                        - generic [ref=f8e699]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1774424878/product-media/Ba_ak_yak_n_g_r_n_m.png" [ref=f8e701]: Görsel 9
+                          - generic [ref=f8e702]:
+                            - button "Kapak" [ref=f8e703]
+                            - button "Sil" [ref=f8e704]
+                        - generic [ref=f8e705]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1774424878/product-media/Ba_ak_yak_n_g_r_n_m.png" [ref=f8e707]: res.cloudinary.com/…/Ba_ak_yak_n_g_r_n_m.png
+                          - button "Kopyala" [ref=f8e708]
+                    - generic [ref=f8e710]:
+                      - generic [ref=f8e711]: PDF
+                      - generic [ref=f8e720]:
+                        - generic [ref=f8e721]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1775743051/product-media/cari-ekstre.pdf" [ref=f8e723]: PDF
+                          - generic [ref=f8e724]:
+                            - button "Görüntüle" [ref=f8e725]
+                            - button "Sil" [ref=f8e726]
+                        - generic [ref=f8e727]:
+                          - generic "https://res.cloudinary.com/dbozv7wqd/image/upload/v1775743051/product-media/cari-ekstre.pdf" [ref=f8e729]: res.cloudinary.com/…/cari-ekstre.pdf
+                          - button "Kopyala" [ref=f8e730]
+                    - generic [ref=f8e732]:
+                      - img "image-11" [ref=f8e738]
+                      - generic [ref=f8e739]:
+                        - generic [ref=f8e740]:
+                          - generic "/uploads/product-media/Basak_tam_set.png" [ref=f8e742]: Görsel 11
+                          - generic [ref=f8e743]:
+                            - button "Kapak" [ref=f8e744]
+                            - button "Sil" [ref=f8e745]
+                        - generic [ref=f8e746]:
+                          - generic "/uploads/product-media/Basak_tam_set.png" [ref=f8e748]
+                          - button "Kopyala" [ref=f8e749]
+                    - generic [ref=f8e751]:
+                      - img "image-12" [ref=f8e757]
+                      - generic [ref=f8e758]:
+                        - generic [ref=f8e759]:
+                          - generic [ref=f8e760]:
+                            - generic "/uploads/product-media/basak_plus_sett.png" [ref=f8e761]: Kapak
+                            - generic [ref=f8e762]: Kapak
+                          - generic [ref=f8e763]:
+                            - button "Kapak" [ref=f8e764]
+                            - button "Sil" [disabled]
+                        - generic [ref=f8e765]:
+                          - generic "/uploads/product-media/basak_plus_sett.png" [ref=f8e767]
+                          - button "Kopyala" [ref=f8e768]
+      - generic [ref=f8e512]:
+        - button "İptal" [ref=f8e513]
+        - button "Kaydet" [ref=f8e514]
+    - button "Close" [ref=f8e515]

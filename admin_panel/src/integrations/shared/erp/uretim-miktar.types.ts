@@ -1,0 +1,1 @@
+export type MiktarHesabi={baskiCarpani:number;hedefTakim:number;uretilenTakim:number;kalanTakim:number;hedefBaski:number;uretilenBaski:number;kalanBaski:number;saniyeBaski:number;kalanSureSaniye:number;hesaplanabilir:boolean;kaynak:string};

@@ -1,0 +1,12 @@
+{
+  "fixtureOnly": true,
+  "productionWrites": 0,
+  "searches": 1,
+  "applies": 1,
+  "bulkPayloadCorrect": true,
+  "previewApprovalRequired": true,
+  "customerListRefreshed": true,
+  "samePage": true,
+  "mobileOverflow": false,
+  "errors": []
+}

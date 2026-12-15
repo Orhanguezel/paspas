@@ -1,0 +1,263 @@
+- generic [active] [ref=f2e1]:
+  - generic [ref=f2e2]:
+    - navigation [ref=f2e3]:
+      - generic [ref=f2e4]:
+        - generic [ref=f2e5]:
+          - link "TR" [ref=f2e6] [cursor=pointer]:
+            - /url: /tr
+          - link "EN" [ref=f2e7] [cursor=pointer]:
+            - /url: /en
+        - button "Menüyü kapat" [ref=f2e8] [cursor=pointer]:
+          - generic [aria-hidden] [ref=f2e9]: ×
+      - list [ref=f2e11]:
+        - listitem [ref=f2e12]:
+          - link "ANASAYFA" [ref=f2e13] [cursor=pointer]:
+            - /url: /tr
+        - listitem [ref=f2e14]:
+          - link "ÜRÜNLER" [ref=f2e15] [cursor=pointer]:
+            - /url: /tr/urunler
+          - button "Ürünleri aç/kapat" [expanded] [ref=f2e16] [cursor=pointer]: 
+          - list [ref=f2e17]:
+            - listitem [ref=f2e18]:
+              - link "ORBİTAL SERİSİ" [ref=f2e19] [cursor=pointer]:
+                - /url: /tr/urunler/orbital-serisi
+            - listitem [ref=f2e20]:
+              - link "MAXIMUM SERİSİ" [ref=f2e21] [cursor=pointer]:
+                - /url: /tr/urunler/maximum-serisi
+            - listitem [ref=f2e22]:
+              - link "STAR PLUS SERİSİ" [ref=f2e23] [cursor=pointer]:
+                - /url: /tr/urunler/star-plus-serisi
+            - listitem [ref=f2e24]:
+              - link "ICON SERİSİ" [ref=f2e25] [cursor=pointer]:
+                - /url: /tr/urunler/icon-serisi
+            - listitem [ref=f2e26]:
+              - link "PARS SERİSİ" [ref=f2e27] [cursor=pointer]:
+                - /url: /tr/urunler/pars-serisi
+            - listitem [ref=f2e28]:
+              - link "BAŞAK PLUS SERİSİ" [ref=f2e29] [cursor=pointer]:
+                - /url: /tr/urunler/basak-plus-serisi
+            - listitem [ref=f2e30]:
+              - link "PROFESYONEL SERİSİ" [ref=f2e31] [cursor=pointer]:
+                - /url: /tr/urunler/profesyonel-serisi
+            - listitem [ref=f2e32]:
+              - link "TUNA SERİSİ" [ref=f2e33] [cursor=pointer]:
+                - /url: /tr/urunler/tuna-serisi
+            - listitem [ref=f2e34]:
+              - button "Devamını Göster +12" [ref=f2e35] [cursor=pointer]:
+                - generic [ref=f2e36]: Devamını Göster
+                - generic [ref=f2e37]: "+12"
+        - listitem [ref=f2e38]:
+          - link "ÜRETİM" [ref=f2e39] [cursor=pointer]:
+            - /url: /tr/uretim
+        - listitem [ref=f2e40]:
+          - link "KAYNAKLAR" [ref=f2e41] [cursor=pointer]:
+            - /url: /tr/kaynaklar
+        - listitem [ref=f2e42]:
+          - link "KURUMSAL" [ref=f2e43] [cursor=pointer]:
+            - /url: /tr/hakkimizda
+        - listitem [ref=f2e44]:
+          - link "İLETİŞİM" [ref=f2e45] [cursor=pointer]:
+            - /url: /tr/iletisim
+      - generic [ref=f2e47]:
+        - generic [ref=f2e48]: Bizi Takip Edin
+        - list [ref=f2e49]:
+          - listitem [ref=f2e50]:
+            - link "Promats Facebook" [ref=f2e51] [cursor=pointer]:
+              - /url: https://www.facebook.com/promats.otopaspas.9
+              - generic [ref=f2e52]: 
+          - listitem [ref=f2e53]:
+            - link "Promats Instagram" [ref=f2e54] [cursor=pointer]:
+              - /url: https://www.instagram.com/promats_carmats/
+              - generic [ref=f2e55]: 
+          - listitem [ref=f2e56]:
+            - link "Promats WhatsApp" [ref=f2e57] [cursor=pointer]:
+              - /url: https://wa.me/902124857570
+              - generic [ref=f2e58]: 
+          - listitem [ref=f2e59]:
+            - link "Promats LinkedIn" [ref=f2e60] [cursor=pointer]:
+              - /url: https://www.linkedin.com/company/promats-car-mats/
+              - generic [ref=f2e61]: 
+    - navigation [ref=f2e62]:
+      - generic:
+        - link [ref=f2e64] [cursor=pointer]:
+          - /url: /tr
+          - img "Promats" [ref=f2e65]
+        - list [ref=f2e67]:
+          - listitem [ref=f2e68]:
+            - button "Aramayı aç" [ref=f2e69] [cursor=pointer]
+          - listitem [ref=f2e70]:
+            - button "Menüyü aç" [ref=f2e71] [cursor=pointer]
+    - main [ref=f2e72]:
+      - generic [ref=f2e74]:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - heading "P R E M I U M P V C" [level=1]:
+                    - generic:
+                      - generic: P
+                      - generic: R
+                      - generic: E
+                      - generic: M
+                      - generic: I
+                      - generic: U
+                      - generic: M
+                    - generic:
+                      - generic: P
+                      - generic: V
+                      - generic: C
+                  - heading "O T O P A S P A S L A R" [level=1]:
+                    - generic:
+                      - generic: O
+                      - generic: T
+                      - generic: O
+                    - generic:
+                      - generic: P
+                      - generic: A
+                      - generic: S
+                      - generic: P
+                      - generic: A
+                      - generic: S
+                      - generic: L
+                      - generic: A
+                      - generic: R
+                  - generic:
+                    - paragraph: Promats, kaliteli PVC oto paspas üretimi yapan bir Türk üreticisidir. Modern tasarımlar, dayanıklı malzeme ve farklı araç tiplerine uygun ürün seçenekleriyle yurt içi ve uluslararası pazarlara çözümler sunuyoruz.
+                    - link "Ürünleri Keşfet" [ref=f2e76] [cursor=pointer]:
+                      - /url: /tr/urunler
+      - generic [ref=f2e78]:
+        - generic [ref=f2e79]:
+          - img "ORBİTAL SERİSİ" [ref=f2e82]
+          - group "ORBİTAL SERİSİ" [ref=f2e85]:
+            - generic [ref=f2e86]:
+              - text: ORBİTAL
+              - generic [ref=f2e87]: SERİSİ
+            - text: Özel kalıplanmış pvc desenler ile aracınızın içinde görsel olarak öne çıkar.
+            - generic [ref=f2e88]:
+              - generic [ref=f2e89]: 3D Derin Havuzlu
+              - generic [ref=f2e91]: Sınıf PVC
+              - generic [ref=f2e93]: Ayak Dayamalı
+            - link "Ürüne Git" [ref=f2e95] [cursor=pointer]:
+              - /url: /tr/urunler/orbital-serisi
+        - generic [ref=f2e96]:
+          - button "Önceki ürün" [ref=f2e97] [cursor=pointer]
+          - button "Sonraki ürün" [ref=f2e98] [cursor=pointer]
+          - generic [ref=f2e100]:
+            - link "MAXIMUM SERİSİ" [ref=f2e103] [cursor=pointer]:
+              - /url: /tr/urunler/maximum-serisi
+            - link "STAR PLUS SERİSİ" [ref=f2e107] [cursor=pointer]:
+              - /url: /tr/urunler/star-plus-serisi
+            - link "ICON SERİSİ" [ref=f2e111] [cursor=pointer]:
+              - /url: /tr/urunler/icon-serisi
+            - link "PARS SERİSİ" [ref=f2e115] [cursor=pointer]:
+              - /url: /tr/urunler/pars-serisi
+            - link "BAŞAK PLUS SERİSİ" [ref=f2e119] [cursor=pointer]:
+              - /url: /tr/urunler/basak-plus-serisi
+            - link "PROFESYONEL SERİSİ" [ref=f2e123] [cursor=pointer]:
+              - /url: /tr/urunler/profesyonel-serisi
+            - link "TUNA SERİSİ" [ref=f2e127] [cursor=pointer]:
+              - /url: /tr/urunler/tuna-serisi
+            - link "ORBİTAL KROM SERİSİ" [ref=f2e131] [cursor=pointer]:
+              - /url: /tr/urunler/orbital-krom-serisi
+            - link "KAPİTONE SERİSİ" [ref=f2e135] [cursor=pointer]:
+              - /url: /tr/urunler/kapitone-serisi
+            - link "PREMIUM SERİSİ" [ref=f2e139] [cursor=pointer]:
+              - /url: /tr/urunler/premium-serisi
+            - link "EXTRA HAVUZLU SERİSİ" [ref=f2e143] [cursor=pointer]:
+              - /url: /tr/urunler/extra-havuzlu-serisi
+            - link "EXTRA PLUS SERİSİ" [ref=f2e147] [cursor=pointer]:
+              - /url: /tr/urunler/extra-plus-serisi
+            - link "EXTRA HAVUZLU KROM SERİSİ" [ref=f2e151] [cursor=pointer]:
+              - /url: /tr/urunler/extra-havuzlu-krom-serisi
+            - link "EXTRA PLUS KROM SERİSİ" [ref=f2e155] [cursor=pointer]:
+              - /url: /tr/urunler/extra-plus-krom-serisi
+            - link "STAR SERİSİ" [ref=f2e159] [cursor=pointer]:
+              - /url: /tr/urunler/star-serisi
+            - link "GLIPTONE SERİSİ" [ref=f2e163] [cursor=pointer]:
+              - /url: /tr/urunler/gliptone-serisi
+            - link "BADEM SERİSİ" [ref=f2e167] [cursor=pointer]:
+              - /url: /tr/urunler/badem-serisi
+            - link "YENİ NESİL SERİSİ" [ref=f2e171] [cursor=pointer]:
+              - /url: /tr/urunler/yeni-nesil-serisi
+            - link "YENİ NESİL KROM SERİSİ" [ref=f2e175] [cursor=pointer]:
+              - /url: /tr/urunler/yeni-nesil-krom-serisi
+      - generic [ref=f2e180]:
+        - generic [ref=f2e181]:
+          - heading "NEDEN PROMATS?" [level=2] [ref=f2e182]
+          - generic [ref=f2e183]: Promats, 2017 yılından bu yana PVC universal oto paspas üretimi yapan bir Türk üreticisidir. Modern üretim altyapımız, deneyimli ekibimiz ve kalite odaklı yaklaşımımız sayesinde hem yurt içi hem de uluslararası pazarlarda güvenilir bir iş ortağı olarak faaliyet gösteriyoruz.Promats ürünleri bugün Türkiye genelindeki satış ağının yanı sıra 35'ten fazla ülkeye ulaşıyor. Üretim süreçlerimizi sürdürülebilir kalite anlayışıyla yönetiyor, uzun vadeli iş ortaklıkları kurmayı hedefliyoruz.
+        - generic [ref=f2e184]:
+          - generic [ref=f2e185]: 2017'den Beri Üretim
+          - generic [ref=f2e187]: Modern Üretim Altyapısı
+          - generic [ref=f2e189]: 35+ Ülkeye İhracat
+      - generic [ref=f2e194]:
+        - heading "ÖZELLİKLER" [level=1] [ref=f2e195]
+        - generic [ref=f2e200]:
+          - emphasis [ref=f2e201]: 3D, 4D ve 5D
+          - heading "DERİN HAVUZLU" [level=2] [ref=f2e202]
+          - text: 3D, 4D ve 5D Tasarımlı modellerimiz ile araç içine biriken tüm toz, kir, çamur ve sıvıyı derin havuza hapseder, hijyenik bir görünüm sağlar.
+        - generic [ref=f2e204]:
+          - generic [ref=f2e206]:
+            - heading "1. SINIF KALİTE PVC" [level=3] [ref=f2e207]
+            - generic [ref=f2e208]: Ürünlerimiz yüksek kalite PVC malzemeden üretilmiştir.
+          - generic [ref=f2e210]:
+            - heading "KES VE ARACINA UYGULA" [level=3] [ref=f2e211]
+            - generic [ref=f2e212]: Kesim yerleri sayesinde her araç içine uyum sağlar.
+          - generic [ref=f2e214]:
+            - heading "YIKANABİLİR" [level=3] [ref=f2e215]
+            - generic [ref=f2e216]: Yıkanabilir yapısı ile üstündeki kir toz ve sıvılar kolaylıkla su ile birlikte temizlenebilir.
+      - generic [ref=f2e220]:
+        - heading "E-BÜLTENE KAYDOLUN" [level=4] [ref=f2e221]
+        - text: Yeniliklerden ilk önce sizin haberiniz olsun
+        - generic [ref=f2e223]:
+          - generic [ref=f2e224]: E-Posta
+          - textbox "E-Posta" [ref=f2e225]
+          - button "Abone ol" [ref=f2e226] [cursor=pointer]:
+            - generic [ref=f2e227]: 
+      - generic [ref=f2e231]:
+        - heading "35'TEN FAZLA ÜLKEYE İHRACAT" [level=4] [ref=f2e232]
+        - generic [ref=f2e233]:
+          - emphasis [ref=f2e234]: Rusya
+          - emphasis [ref=f2e235]: Almanya
+          - emphasis [ref=f2e236]: ABD
+          - emphasis [ref=f2e237]: Irak
+          - emphasis [ref=f2e238]: Mısır
+          - emphasis [ref=f2e239]: Belarus
+          - emphasis [ref=f2e240]: Bolivya
+          - emphasis [ref=f2e241]: Bulgaristan
+    - contentinfo [ref=f2e242]:
+      - generic [ref=f2e243]:
+        - generic [ref=f2e244]:
+          - img "Promats" [ref=f2e246]
+          - list [ref=f2e248]:
+            - listitem [ref=f2e249]:
+              - generic [ref=f2e250]: 
+              - text: "İkitelli OSB Mah. Mutsan Sanayi Sitesi M1 Blok No: 20/22/24 Başakşehir"
+            - listitem [ref=f2e251]:
+              - generic [ref=f2e252]: 
+              - text: +90 (212) 485 75 70
+            - listitem [ref=f2e253]:
+              - generic [ref=f2e254]: 
+              - link "info@promats.com.tr" [ref=f2e255] [cursor=pointer]:
+                - /url: mailto:info@promats.com.tr
+        - generic [ref=f2e257]:
+          - generic [ref=f2e258]: Bizi Takip Edin
+          - list [ref=f2e259]:
+            - listitem [ref=f2e260]:
+              - link "Promats Facebook" [ref=f2e261] [cursor=pointer]:
+                - /url: https://www.facebook.com/promats.otopaspas.9
+                - generic [ref=f2e262]: 
+            - listitem [ref=f2e263]:
+              - link "Promats Instagram" [ref=f2e264] [cursor=pointer]:
+                - /url: https://www.instagram.com/promats_carmats/
+                - generic [ref=f2e265]: 
+            - listitem [ref=f2e266]:
+              - link "Promats WhatsApp" [ref=f2e267] [cursor=pointer]:
+                - /url: https://wa.me/902124857570
+                - generic [ref=f2e268]: 
+            - listitem [ref=f2e269]:
+              - link "Promats LinkedIn" [ref=f2e270] [cursor=pointer]:
+                - /url: https://www.linkedin.com/company/promats-car-mats/
+                - generic [ref=f2e271]: 
+  - region "Notifications alt+T"
+  - alert [ref=f2e272]

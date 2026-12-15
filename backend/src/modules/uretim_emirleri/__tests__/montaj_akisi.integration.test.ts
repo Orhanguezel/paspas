@@ -30,6 +30,7 @@ import { urunler } from "@/modules/urunler/schema";
 import { getVardiyaAnalizi } from "@/modules/vardiya_analizi/service";
 
 import { uretimEmirleri, uretimEmriOperasyonlari, uretimEmriSiparisKalemleri } from "../schema";
+import { repoGetKalemUretilenMiktarlari, reconcileKalemUretimDurum } from '@/modules/satis_siparisleri/repository';
 import { tryMontajForUretimEmri } from "../service";
 
 const runIntegration = process.env.RUN_DB_INTEGRATION === "1";
@@ -257,6 +258,27 @@ describeIntegration("tryMontajForUretimEmri — montaj akışı", () => {
 
   afterEach(async () => {
     await cleanup();
+  });
+
+  it("624: compensated assembly is removed from order production totals", async () => {
+    await seedWithStocks({ sagStok: "10.0000", solStok: "20.0000" });
+    await tryMontajForUretimEmri(ids.uretimSol);
+    expect((await repoGetKalemUretilenMiktarlari(ids.siparis)).get(ids.siparisKalem)).toBe(10);
+    await db.insert(hareketler).values({ id:randomUUID(),urun_id:ids.asil,hareket_tipi:'cikis',referans_tipi:'operator_geri_al',referans_id:ids.uretimSol,miktar:'10' });
+    expect((await repoGetKalemUretilenMiktarlari(ids.siparis)).get(ids.siparisKalem)).toBe(0);
+    expect(await reconcileKalemUretimDurum(ids.siparisKalem)).not.toBe('uretim_tamamlandi');
+  });
+
+  it("624: montaj caller transaction rollback restores stock, movements and order", async () => {
+    await seedWithStocks({ sagStok: "10.0000", solStok: "20.0000" });
+    const before = await getStokAndDurum();
+    await expect(db.transaction(async tx => {
+      const result = await tryMontajForUretimEmri(ids.uretimSol, null, tx);
+      expect(result?.uretilenMiktar).toBe(10);
+      throw new Error('rollback-624');
+    })).rejects.toThrow('rollback-624');
+    expect(await getStokAndDurum()).toEqual(before);
+    expect(await db.select().from(hareketler).where(eq(hareketler.referans_id, ids.uretimSol))).toHaveLength(0);
   });
 
   it("yeterli stokla montaj: asıl ürün stoğu artar, OYM stokları düşer, hareketler yazılır, emir tamamlanır", async () => {

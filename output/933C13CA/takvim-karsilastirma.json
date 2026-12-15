@@ -1,0 +1,131 @@
+{
+  "note": "933C13CA",
+  "captured": {
+    "capturedAtUtc": "2026-11-13 01:29:32.077000"
+  },
+  "referenceUtc": "2026-11-13T04:30:00.000Z",
+  "off": {
+    "miktarHesabi": {
+      "baskiCarpani": 2,
+      "hedefTakim": 18000,
+      "uretilenTakim": 11945,
+      "kalanTakim": 6055,
+      "hedefBaski": 36000,
+      "uretilenBaski": 23890,
+      "kalanBaski": 12110,
+      "saniyeBaski": 32,
+      "kalanSureSaniye": 387520,
+      "hesaplanabilir": true,
+      "kaynak": "Sipariş bağlantısındaki takım hedefi ve birimli günlük üretim kayıtları"
+    },
+    "tahminiKalanBaslangic": "2026-11-13T04:30:00.000Z",
+    "tahminiBaslangic": "2026-10-26T13:30:39.000Z",
+    "tahminiBitis": "2026-11-19T16:08:40.000Z",
+    "sureAsildi": true,
+    "tahminAciklama": "Tahmin: kalan kayıtlı miktar, planlanan çevrim/süre ve makine çalışma takvimine göre; gerçek tamamlanma değildir."
+  },
+  "on": {
+    "miktarHesabi": {
+      "baskiCarpani": 2,
+      "hedefTakim": 18000,
+      "uretilenTakim": 11945,
+      "kalanTakim": 6055,
+      "hedefBaski": 36000,
+      "uretilenBaski": 23890,
+      "kalanBaski": 12110,
+      "saniyeBaski": 32,
+      "kalanSureSaniye": 387520,
+      "hesaplanabilir": true,
+      "kaynak": "Sipariş bağlantısındaki takım hedefi ve birimli günlük üretim kayıtları"
+    },
+    "tahminiKalanBaslangic": "2026-11-13T04:30:00.000Z",
+    "tahminiBaslangic": "2026-10-26T13:30:39.000Z",
+    "tahminiBitis": "2026-11-25T16:08:40.000Z",
+    "sureAsildi": false,
+    "tahminAciklama": "Tahmin: kalan kayıtlı miktar, planlanan çevrim/süre ve makine çalışma takvimine göre; gerçek tamamlanma değildir."
+  },
+  "rollback": {
+    "miktarHesabi": {
+      "baskiCarpani": 2,
+      "hedefTakim": 18000,
+      "uretilenTakim": 11945,
+      "kalanTakim": 6055,
+      "hedefBaski": 36000,
+      "uretilenBaski": 23890,
+      "kalanBaski": 12110,
+      "saniyeBaski": 32,
+      "kalanSureSaniye": 387520,
+      "hesaplanabilir": true,
+      "kaynak": "Sipariş bağlantısındaki takım hedefi ve birimli günlük üretim kayıtları"
+    },
+    "tahminiKalanBaslangic": "2026-11-13T04:30:00.000Z",
+    "tahminiBaslangic": "2026-10-26T13:30:39.000Z",
+    "tahminiBitis": "2026-11-19T16:08:40.000Z",
+    "sureAsildi": false,
+    "tahminAciklama": "Tahmin: kalan kayıtlı miktar, planlanan çevrim/süre ve makine çalışma takvimine göre; gerçek tamamlanma değildir."
+  },
+  "otherMachineUnchanged": true,
+  "otherRowsUnchanged": true,
+  "historyUnchanged": true,
+  "rollbackDatesIdentical": true,
+  "controls": [
+    [
+      "50c229b9-5d60-471f-a764-a602096b8577",
+      {
+        "tahminiKalanBaslangic": "2026-11-13T04:30:00.000Z",
+        "tahminiBaslangic": "2026-11-12T07:23:28.000Z",
+        "tahminiBitis": "2026-11-13T06:04:00.000Z",
+        "sureAsildi": true,
+        "tahminAciklama": "Tahmin: kalan kayıtlı miktar, planlanan çevrim/süre ve makine çalışma takvimine göre; gerçek tamamlanma değildir."
+      }
+    ],
+    [
+      "ba278b6b-8d9b-48ce-8be0-9f710c47edf8",
+      {
+        "tahminiKalanBaslangic": "2026-11-13T06:04:00.000Z",
+        "tahminiBaslangic": "2026-11-13T06:04:00.000Z",
+        "tahminiBitis": "2026-11-13T08:56:00.000Z",
+        "sureAsildi": false,
+        "tahminAciklama": "Tahmin: kalan kayıtlı miktar, planlanan çevrim/süre ve makine çalışma takvimine göre; gerçek tamamlanma değildir."
+      }
+    ],
+    [
+      "2375ed46-5763-431e-b7d2-df81e928dcd1",
+      {
+        "tahminiKalanBaslangic": "2026-11-13T08:56:00.000Z",
+        "tahminiBaslangic": "2026-11-13T08:56:00.000Z",
+        "tahminiBitis": "2026-11-13T13:57:00.000Z",
+        "sureAsildi": false,
+        "tahminAciklama": "Tahmin: kalan kayıtlı miktar, planlanan çevrim/süre ve makine çalışma takvimine göre; gerçek tamamlanma değildir."
+      }
+    ],
+    [
+      "769c2d8a-edbf-4446-946c-73ae5e7d4446",
+      {
+        "tahminiKalanBaslangic": "2026-11-13T13:57:00.000Z",
+        "tahminiBaslangic": "2026-11-13T13:57:00.000Z",
+        "tahminiBitis": "2026-11-13T16:49:00.000Z",
+        "sureAsildi": false,
+        "tahminAciklama": "Tahmin: kalan kayıtlı miktar, planlanan çevrim/süre ve makine çalışma takvimine göre; gerçek tamamlanma değildir."
+      }
+    ],
+    [
+      "087fd4c3-7b00-4ffc-a5b8-60148fa0ed40",
+      {
+        "tahminiKalanBaslangic": "2026-11-13T16:49:00.000Z",
+        "tahminiBaslangic": "2026-11-13T16:49:00.000Z",
+        "tahminiBitis": "2026-11-16T02:08:00.000Z",
+        "sureAsildi": false,
+        "tahminAciklama": "Tahmin: kalan kayıtlı miktar, planlanan çevrim/süre ve makine çalışma takvimine göre; gerçek tamamlanma değildir."
+      }
+    ]
+  ],
+  "sourceCommit": "04231221ee29",
+  "release": "20261113T014948Z-04231221ee29",
+  "tests": {
+    "passed": 67,
+    "failed": 0,
+    "assertions": 195
+  },
+  "liveCustomCalendarEnabled": false
+}

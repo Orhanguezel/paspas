@@ -1,0 +1,16 @@
+{
+  "id": "9312d678-266d-4cc1-9496-1dc65916940d",
+  "status": "closed",
+  "updatedAt": "2026-11-17T00:50:18.000Z",
+  "solutionCommentId": "6e9685e1-3aa9-4539-9e31-51ae67badd46",
+  "attachments": 4,
+  "inventory": {
+    "tables": 38,
+    "dbFields": 422,
+    "foreignKeys": 48,
+    "apiFields": 313,
+    "apiPaths": 120,
+    "note": "9312D678",
+    "readOnlyInventory": true
+  }
+}

@@ -1,0 +1,276 @@
+- generic:
+  - generic:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic: Genel
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/yazilim-gorevleri
+                      - generic: Yazılım Görevleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/contacts
+                      - generic: İletişim Mesajları
+                  - listitem:
+                    - button:
+                      - generic: İş Ortakları
+                  - listitem:
+                    - link:
+                      - /url: /admin/urunler
+                      - generic: Ürünler
+                  - listitem:
+                    - button:
+                      - generic: Üretim Tanımları
+                  - listitem:
+                    - button:
+                      - generic: Çalışma Planları
+            - generic:
+              - generic: Üretim Süreçleri
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/satis-siparisleri
+                      - generic: Satış Siparişleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/uretim-emirleri
+                      - generic: Üretim Emirleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/is-yukler
+                      - generic: Makine İş Yükleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/operator
+                      - generic: Operatör
+                  - listitem:
+                    - link:
+                      - /url: /admin/gantt
+                      - generic: Gantt Planı
+                  - listitem:
+                    - link:
+                      - /url: /admin/vardiya-analizi
+                      - generic: Vardiya Analizi
+            - generic:
+              - generic: Lojistik & Stok
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/sevkiyat
+                      - generic: Sevkiyat
+                  - listitem:
+                    - link:
+                      - /url: /admin/stoklar
+                      - generic: Malzeme Stokları
+                  - listitem:
+                    - link:
+                      - /url: /admin/satin-alma
+                      - generic: Satın Alma
+                  - listitem:
+                    - link:
+                      - /url: /admin/mal-kabul
+                      - generic: Mal Kabul
+                  - listitem:
+                    - link:
+                      - /url: /admin/hareketler
+                      - generic: Hareketler
+            - generic:
+              - generic: Teklif Modülü
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/teklif-talepleri
+                      - generic: Teklif Talepleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/teklifler
+                      - generic: Teklifler
+            - generic:
+              - generic: Fuar Teklif
+              - generic:
+                - list:
+                  - listitem:
+                    - button:
+                      - generic: Genel Bakış
+            - generic:
+              - generic: Web Sitesi
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/web-sayfasi
+                      - generic: Promats İçerik Yönetimi
+            - generic:
+              - generic: Sistem & Ayarlar
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/sistem
+                      - generic: Site Ayarları
+                  - listitem:
+                    - link:
+                      - /url: /admin/test-merkezi
+                      - generic: Test Merkezi
+                  - listitem:
+                    - link:
+                      - /url: /admin/dokumantasyon
+                      - generic: Dokumantasyon
+                  - listitem:
+                    - link:
+                      - /url: /admin/proje-teklifi
+                      - generic: Proje Teklifleri
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - link:
+                  - /url: /admin/teklifler
+                - generic:
+                  - heading [level=1]: TK-2026-0142
+                  - paragraph: Orhan Güzel
+                - generic: Gönderildi
+              - generic:
+                - button
+                - button: Önizle / Yazdır
+                - button: PDF Önizle
+                - button: PDF İndir
+            - generic:
+              - button: Görüntülendi Olarak İşaretle
+              - button: Revizyona Al
+              - button: Kabul Et
+              - button: Reddet
+              - button: Süresi Doldu Olarak İşaretle
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic: Ürünler ve Fiyatlandırma
+                    - paragraph: Miktarı kontrol edin, birim fiyatı girin ve teklif toplamını oluşturun.
+              - generic:
+                - generic:
+                  - strong: 1 ürünün birim fiyatı henüz girilmemiş.
+                - generic:
+                  - paragraph: Bu teklif gönderildi durumda. Eski kaydı koruyarak fiyat değiştirmek için yeni revizyon açın.
+                  - button: Yeni Revizyon Aç ve Fiyatlandır
+                - generic:
+                  - generic:
+                    - table:
+                      - rowgroup:
+                        - row:
+                          - columnheader: Ürün / Açıklama
+                          - columnheader: Miktar
+                          - columnheader: Birim Fiyat (USD)
+                          - columnheader: Satır Toplamı
+                          - columnheader
+                      - rowgroup:
+                        - row:
+                          - cell:
+                            - generic: BAŞAK PLUS SERİSİ
+                          - cell: 1 adet
+                          - cell:
+                            - spinbutton [disabled]: "0"
+                          - cell: $0,00
+                          - cell:
+                            - generic:
+                              - button [disabled]
+                              - button [disabled]
+                      - rowgroup:
+                        - row:
+                          - cell: Ara Toplam
+                          - cell: $0,00
+                        - row:
+                          - cell: Genel Toplam
+                          - cell: $3.000,00
+            - generic:
+              - generic: Gönder & Paylaş
+              - generic:
+                - generic:
+                  - generic:
+                    - generic: Alıcı e-posta
+                    - textbox:
+                      - /placeholder: musteri@ornek.com
+                  - button: E-posta ile Gönder (PDF)
+                  - button: WhatsApp linki
+                  - button: Linki yenile
+                  - button: Linki iptal et
+                - paragraph: "Public görüntüleme linki: /api/web/promats/teklif/a61981ac-e69b-48b2-b7e6-fccbbfde8c46 · 13.09.2026 21:56:32 tarihine kadar geçerli"
+                - generic:
+                  - generic:
+                    - generic: WhatsApp linki
+                    - generic: Başarılı · 14.08.2026 21:56:31
+                  - generic:
+                    - generic: E-posta · orhanguzell@gmail.com
+                    - generic: Hata · 14.08.2026 21:56:25
+                    - generic: getaddrinfo ENOTFOUND
+            - paragraph: Bu teklif taslak durumunda olmadığı için düzenlenemez.
+            - group:
+              - generic:
+                - generic: Teklif Koşulları ve Diğer Ayarlar
+                - generic: Göster
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button: Yazilimci Notu
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f2e408]:
+    - heading "Yeni Revizyon Oluştur" [level=2] [ref=f2e410]
+    - generic [ref=f2e411]:
+      - generic [ref=f2e412]: Revizyon nedeni
+      - textbox "Fiyat veya koşul değişikliğini açıklayın" [active] [ref=f2e413]: Fiyatlandırma güncellemesi
+    - generic [ref=f2e414]:
+      - button "İptal" [ref=f2e415]
+      - button "Revizyon Oluştur" [ref=f2e416]
+    - button "Close" [ref=f2e417]

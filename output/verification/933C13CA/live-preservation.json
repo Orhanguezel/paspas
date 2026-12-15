@@ -1,0 +1,25 @@
+{
+  "same": true,
+  "changed": [],
+  "counts": {
+    "sevkiyatlar": 127,
+    "sevkiyat_kalemleri": 127,
+    "sevkiyat_islemleri": 1,
+    "sevkiyat_ayarlari": 1,
+    "sevk_emirleri": 147,
+    "satis_siparisleri": 47,
+    "siparis_kalemleri": 127,
+    "urunler": 568,
+    "urun_birim_donusumleri": 60,
+    "hareketler": 2351,
+    "hammadde_rezervasyonlari": 1281,
+    "makine_kuyrugu": 234,
+    "uretim_emirleri": 164,
+    "uretim_emri_operasyonlari": 236,
+    "operator_gunluk_kayitlari": 762,
+    "vardiya_kayitlari": 297,
+    "vardiya_tarihceleri": 4,
+    "durus_kayitlari": 89,
+    "makineler": 3
+  }
+}

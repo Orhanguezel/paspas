@@ -33,6 +33,7 @@ export const makineKuyrugu = mysqlTable('makine_kuyrugu', {
   is_locked: tinyint('is_locked', { unsigned: true }).notNull().default(0),
   gercek_baslangic: datetime('gercek_baslangic'),
   gercek_bitis: datetime('gercek_bitis'),
+  islem_surumu: int('islem_surumu').notNull().default(0),
   durum: varchar('durum', { length: 32 }).notNull().default('bekliyor'),
   created_at: datetime('created_at').notNull().default(sql`CURRENT_TIMESTAMP`),
   updated_at: datetime('updated_at').notNull().default(sql`CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`),

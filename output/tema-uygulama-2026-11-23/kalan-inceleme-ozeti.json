@@ -1,0 +1,50 @@
+{
+  "admin_panel": {
+    "Adlandırılmış yardımcı sınıf veya yerleşim seçimi": {
+      "aday": 6330,
+      "dosya": 258
+    },
+    "CSS bildirimi": {
+      "aday": 1,
+      "dosya": 1
+    },
+    "JS, SVG veya bileşen özelliği": {
+      "aday": 93,
+      "dosya": 24
+    },
+    "Statik görsel veya kütüphane kaynağı": {
+      "aday": 11,
+      "dosya": 2
+    },
+    "Özel yardımcı sınıf, ölçü veya opaklık": {
+      "aday": 106,
+      "dosya": 65
+    },
+    "Üretilen HTML veya CMS": {
+      "aday": 5,
+      "dosya": 1
+    }
+  },
+  "frontend": {
+    "Adlandırılmış yardımcı sınıf veya yerleşim seçimi": {
+      "aday": 1410,
+      "dosya": 67
+    },
+    "CSS bildirimi": {
+      "aday": 20,
+      "dosya": 2
+    },
+    "JS, SVG veya bileşen özelliği": {
+      "aday": 50,
+      "dosya": 19
+    },
+    "Statik görsel veya kütüphane kaynağı": {
+      "aday": 12025,
+      "dosya": 117
+    },
+    "Özel yardımcı sınıf, ölçü veya opaklık": {
+      "aday": 34,
+      "dosya": 15
+    }
+  }
+}

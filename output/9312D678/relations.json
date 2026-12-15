@@ -1,0 +1,434 @@
+[
+  {
+    "field": "created_by",
+    "table": "crm_activities",
+    "target": "users",
+    "constraint": "fk_crm_activities_created_by",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "owner_user_id",
+    "table": "crm_activities",
+    "target": "users",
+    "constraint": "fk_crm_activities_owner",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "event_id",
+    "table": "crm_automation_executions",
+    "target": "crm_automation_events",
+    "constraint": "fk_crm_auto_exec_event",
+    "deleteRule": "CASCADE",
+    "updateRule": "NO ACTION",
+    "targetField": "id"
+  },
+  {
+    "field": "rule_id",
+    "table": "crm_automation_executions",
+    "target": "crm_automation_rules",
+    "constraint": "fk_crm_auto_exec_rule",
+    "deleteRule": "CASCADE",
+    "updateRule": "NO ACTION",
+    "targetField": "id"
+  },
+  {
+    "field": "customer_id",
+    "table": "crm_communications",
+    "target": "musteriler",
+    "constraint": "fk_crm_comm_customer",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "deal_id",
+    "table": "crm_communications",
+    "target": "crm_deals",
+    "constraint": "fk_crm_comm_deal",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "offer_id",
+    "table": "crm_communications",
+    "target": "teklifler",
+    "constraint": "fk_crm_comm_offer",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "created_by",
+    "table": "crm_communications",
+    "target": "users",
+    "constraint": "fk_crm_comm_user",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "customer_id",
+    "table": "crm_company_profiles",
+    "target": "musteriler",
+    "constraint": "fk_crm_company_profile_customer",
+    "deleteRule": "RESTRICT",
+    "updateRule": "NO ACTION",
+    "targetField": "id"
+  },
+  {
+    "field": "customer_id",
+    "table": "crm_company_contacts",
+    "target": "musteriler",
+    "constraint": "fk_crm_contact_customer",
+    "deleteRule": "RESTRICT",
+    "updateRule": "NO ACTION",
+    "targetField": "id"
+  },
+  {
+    "field": "created_by",
+    "table": "crm_deals",
+    "target": "users",
+    "constraint": "fk_crm_deals_created_by",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "lost_reason_id",
+    "table": "crm_deals",
+    "target": "crm_loss_reasons",
+    "constraint": "fk_crm_deals_loss_reason",
+    "deleteRule": "RESTRICT",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "musteri_id",
+    "table": "crm_deals",
+    "target": "musteriler",
+    "constraint": "fk_crm_deals_musteri",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "owner_user_id",
+    "table": "crm_deals",
+    "target": "users",
+    "constraint": "fk_crm_deals_owner",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "pipeline_id",
+    "table": "crm_deals",
+    "target": "crm_pipelines",
+    "constraint": "fk_crm_deals_pipeline",
+    "deleteRule": "RESTRICT",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "stage_id",
+    "table": "crm_deals",
+    "target": "crm_stages",
+    "constraint": "fk_crm_deals_stage",
+    "deleteRule": "RESTRICT",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "talep_id",
+    "table": "crm_deals",
+    "target": "teklif_talepleri",
+    "constraint": "fk_crm_deals_talep",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "firsat_id",
+    "table": "crm_deal_ihtiyaclari",
+    "target": "crm_deals",
+    "constraint": "fk_crm_deal_ihtiyac_firsat",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "firsat_id",
+    "table": "crm_deal_teklifleri",
+    "target": "crm_deals",
+    "constraint": "fk_crm_deal_teklif_firsat",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "teklif_id",
+    "table": "crm_deal_teklifleri",
+    "target": "teklifler",
+    "constraint": "fk_crm_deal_teklif_teklif",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "customer_id",
+    "table": "crm_company_product_interest",
+    "target": "musteriler",
+    "constraint": "fk_crm_product_customer",
+    "deleteRule": "RESTRICT",
+    "updateRule": "NO ACTION",
+    "targetField": "id"
+  },
+  {
+    "field": "user_id",
+    "table": "crm_reminders",
+    "target": "users",
+    "constraint": "fk_crm_reminders_user",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "customer_id",
+    "table": "crm_company_research",
+    "target": "musteriler",
+    "constraint": "fk_crm_research_customer",
+    "deleteRule": "RESTRICT",
+    "updateRule": "NO ACTION",
+    "targetField": "id"
+  },
+  {
+    "field": "user_id",
+    "table": "crm_saved_views",
+    "target": "users",
+    "constraint": "fk_crm_saved_view_user",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "pipeline_id",
+    "table": "crm_stages",
+    "target": "crm_pipelines",
+    "constraint": "fk_crm_stages_pipeline",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "donusen_firsat_id",
+    "table": "crm_talep_detaylari",
+    "target": "crm_deals",
+    "constraint": "fk_crm_talep_detay_firsat",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "owner_user_id",
+    "table": "crm_talep_detaylari",
+    "target": "users",
+    "constraint": "fk_crm_talep_detay_owner",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "talep_id",
+    "table": "crm_talep_detaylari",
+    "target": "teklif_talepleri",
+    "constraint": "fk_crm_talep_detay_talep",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "crm_musteri_id",
+    "table": "firma_bulma_adaylari",
+    "target": "musteriler",
+    "constraint": "fk_firma_bulma_crm",
+    "deleteRule": "SET NULL",
+    "updateRule": "NO ACTION",
+    "targetField": "id"
+  },
+  {
+    "field": "firsat_id",
+    "table": "firsat_urunleri",
+    "target": "crm_deals",
+    "constraint": "fk_firsat_urunleri_firsat",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "urun_id",
+    "table": "firsat_urunleri",
+    "target": "urunler",
+    "constraint": "fk_firsat_urunleri_urun",
+    "deleteRule": "RESTRICT",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "urun_id",
+    "table": "promats_urun_gtip",
+    "target": "urunler",
+    "constraint": "fk_promats_urun_gtip_urun",
+    "deleteRule": "CASCADE",
+    "updateRule": "NO ACTION",
+    "targetField": "id"
+  },
+  {
+    "field": "musteri_id",
+    "table": "satis_siparisleri",
+    "target": "musteriler",
+    "constraint": "fk_satis_siparisleri_musteri",
+    "deleteRule": "RESTRICT",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "musteri_id",
+    "table": "sevkiyat_kalemleri",
+    "target": "musteriler",
+    "constraint": "fk_sevk_kalem_musteri",
+    "deleteRule": "RESTRICT",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "sevkiyat_id",
+    "table": "sevkiyat_kalemleri",
+    "target": "sevkiyatlar",
+    "constraint": "fk_sevk_kalem_sevkiyat",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "urun_id",
+    "table": "sevkiyat_kalemleri",
+    "target": "urunler",
+    "constraint": "fk_sevk_kalem_urun",
+    "deleteRule": "RESTRICT",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "siparis_id",
+    "table": "siparis_kalemleri",
+    "target": "satis_siparisleri",
+    "constraint": "fk_siparis_kalemleri_siparis",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "urun_id",
+    "table": "siparis_kalemleri",
+    "target": "urunler",
+    "constraint": "fk_siparis_kalemleri_urun",
+    "deleteRule": "RESTRICT",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "musteri_id",
+    "table": "teklifler",
+    "target": "musteriler",
+    "constraint": "fk_teklifler_musteri",
+    "deleteRule": "RESTRICT",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "donusen_siparis_id",
+    "table": "teklifler",
+    "target": "satis_siparisleri",
+    "constraint": "fk_teklifler_siparis",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "talep_id",
+    "table": "teklifler",
+    "target": "teklif_talepleri",
+    "constraint": "fk_teklifler_talep",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "teklif_id",
+    "table": "teklif_gonderimleri",
+    "target": "teklifler",
+    "constraint": "fk_teklif_gonderim_teklif",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "teklif_id",
+    "table": "teklif_kalemleri",
+    "target": "teklifler",
+    "constraint": "fk_teklif_kalem_teklif",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "urun_id",
+    "table": "teklif_kalemleri",
+    "target": "urunler",
+    "constraint": "fk_teklif_kalem_urun",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "teklif_id",
+    "table": "teklif_kararlari",
+    "target": "teklifler",
+    "constraint": "fk_teklif_karar_teklif",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "created_by",
+    "table": "teklif_kararlari",
+    "target": "users",
+    "constraint": "fk_teklif_karar_user",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "teklif_id",
+    "table": "teklif_revizyonlari",
+    "target": "teklifler",
+    "constraint": "fk_teklif_revizyon_teklif",
+    "deleteRule": "CASCADE",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  },
+  {
+    "field": "musteri_id",
+    "table": "teklif_talepleri",
+    "target": "musteriler",
+    "constraint": "fk_teklif_talep_musteri",
+    "deleteRule": "SET NULL",
+    "updateRule": "CASCADE",
+    "targetField": "id"
+  }
+]

@@ -1,4 +1,5 @@
 'use client';
+import { QueueEstimate, ForecastEnd, QuantitySummary } from '@/components/queue-estimate';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -58,7 +59,7 @@ function fmtDate(value: string | null) {
   if (!value) return '—';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('tr-TR', {timeZone:'Europe/Istanbul',  day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
 function fmtOnlyDate(value: string | null) {
@@ -105,8 +106,8 @@ function ListRow({
 
   const terminRiski = Boolean(
     item.terminTarihi &&
-      item.planlananBitis &&
-      new Date(item.planlananBitis).getTime() > new Date(item.terminTarihi).getTime(),
+      (item.tahminAciklama ? item.tahminiBitis : item.planlananBitis) &&
+      new Date((item.tahminAciklama ? item.tahminiBitis : item.planlananBitis)!).getTime() > new Date(item.terminTarihi).getTime(),
   );
 
   const rowBorder = isDone
@@ -139,7 +140,7 @@ function ListRow({
       {/* Emir No */}
       <Link
         href={`/admin/uretim-emirleri/${item.uretimEmriId}`}
-        className="w-30 shrink-0 truncate font-mono font-semibold text-xs hover:underline"
+        className="w-36 shrink-0 whitespace-nowrap font-mono font-semibold text-sm hover:underline"
       >
         {item.emirNo}
       </Link>
@@ -150,7 +151,7 @@ function ListRow({
           {item.mamulKod && (
             <span className="hidden sm:inline shrink-0 font-mono text-xs text-muted-foreground">{item.mamulKod}</span>
           )}
-          <span className="min-w-0 truncate font-bold uppercase text-xs">
+          <span className="min-w-0 truncate font-bold text-base">
             {item.mamulAd ?? item.urunAd ?? '—'}
           </span>
           {item.montaj && (
@@ -167,31 +168,8 @@ function ListRow({
         )}
       </div>
 
-      {/* Miktar */}
-      <span className="w-24 shrink-0 text-right font-mono text-xs tabular-nums">{item.planlananMiktar?.toLocaleString('tr-TR')} Baskı</span>
-
-      {/* Müşteri — md ve üstünde göster */}
-      <span className="hidden md:block w-32 shrink-0 truncate text-xs text-muted-foreground">{item.musteriAd ?? '—'}</span>
-
-      {/* Süre */}
-      <span className="hidden sm:flex w-16 shrink-0 items-center justify-end gap-0.5 text-xs text-muted-foreground tabular-nums">
-        <Clock3 className="size-3" />
-        {fmtDuration(item.hazirlikSuresiDk + item.planlananSureDk)}
-      </span>
-
-      {/* Termin */}
-      <span className={`hidden sm:block w-14 shrink-0 text-right text-xs tabular-nums ${terminRiski ? 'font-medium text-destructive' : 'text-muted-foreground'}`}>
-        {fmtOnlyDate(item.terminTarihi)}
-        {terminRiski && <AlertTriangle className="ml-0.5 inline size-3" />}
-      </span>
-
-      {/* Planlanan başlangıç / bitiş — sadece lg üstünde */}
-      <span className="hidden lg:block w-28 shrink-0 text-right text-xs text-muted-foreground tabular-nums leading-tight">
-        <span>{fmtDate(item.planlananBaslangic)}</span>
-        <br />
-        <span>{fmtDate(item.planlananBitis)}</span>
-      </span>
-
+      <div className="hidden sm:block min-w-72 flex-1"><QuantitySummary item={item}/></div>
+      <div className="hidden lg:block min-w-40 flex-1"><ForecastEnd value={item.tahminiBitis}/><details className="mt-2 text-sm text-muted-foreground"><summary className="cursor-pointer">Kaydedilmiş plan ve ayrıntılar</summary><p>Plan başlangıcı: {fmtDate(item.planlananBaslangic)}</p><p>Plan bitişi: {fmtDate(item.planlananBitis)}</p><p>Net üretim süresi: {fmtDuration(item.hazirlikSuresiDk+item.planlananSureDk)}</p><QueueEstimate {...item}/></details></div>
       {/* Durum badge */}
       <div className="w-16 shrink-0 flex items-center justify-end">
         {item.durum !== 'bekliyor' && (
@@ -264,20 +242,10 @@ function GridRow({
       <div className="ml-6 space-y-0.5">
         <div className="flex items-center gap-1.5">
           <span className="font-mono text-muted-foreground text-[10px]">{item.urunKod}</span>
-          {item.operasyonAdi && <span className="font-bold uppercase text-xs">{item.operasyonAdi}</span>}
+          {item.operasyonAdi && <span className="font-bold text-base">{item.operasyonAdi}</span>}
         </div>
-        <div className="flex flex-wrap gap-x-3 text-muted-foreground text-[10px]">
-          <span>Miktar: <span className="font-mono text-foreground">{item.planlananMiktar?.toLocaleString('tr-TR')} Baskı</span></span>
-          <span><Clock3 className="inline size-2.5 mr-0.5" />{fmtDuration(item.hazirlikSuresiDk + item.planlananSureDk)}</span>
-          {item.terminTarihi && <span>Termin: <span className="font-mono text-foreground">{fmtOnlyDate(item.terminTarihi)}</span></span>}
-          {item.musteriAd && <span><User className="inline size-2.5 mr-0.5" />{item.musteriAd}</span>}
-        </div>
-        {(item.planlananBaslangic || item.planlananBitis) && (
-          <div className="flex gap-x-3 text-muted-foreground text-[10px]">
-            {item.planlananBaslangic && <span>Başlangıç: <span className="font-mono text-foreground">{fmtDate(item.planlananBaslangic)}</span></span>}
-            {item.planlananBitis && <span>Bitiş: <span className="font-mono text-foreground">{fmtDate(item.planlananBitis)}</span></span>}
-          </div>
-        )}
+        <div className="py-3"><QuantitySummary item={item}/></div><ForecastEnd value={item.tahminiBitis}/><QueueEstimate {...item}/>
+
       </div>
     </div>
   );
@@ -297,10 +265,12 @@ function MakineGrubuPanel({
   const { setNodeRef, isOver } = useDroppable({ id: `container:${group.makineId}` });
   const toplamSure = group.items.reduce((sum, item) => sum + item.hazirlikSuresiDk + item.planlananSureDk, 0);
   const calisanSayisi = group.items.filter((item) => item.durum === 'calisiyor').length;
+  const bitisBelirsiz = group.items.some(item => item.tahminAciklama && !item.tahminiBitis);
   const sonIsBitis = group.items.reduce((latest, item) => {
-    if (!item.planlananBitis) return latest;
-    if (!latest) return item.planlananBitis;
-    return new Date(item.planlananBitis) > new Date(latest) ? item.planlananBitis : latest;
+    const end = item.tahminAciklama ? item.tahminiBitis : item.planlananBitis;
+    if (!end) return latest;
+    if (!latest) return end;
+    return new Date(end) > new Date(latest) ? end : latest;
   }, null as string | null);
 
   const RowComp = viewMode === 'grid' ? GridRow : ListRow;
@@ -320,12 +290,12 @@ function MakineGrubuPanel({
             <div className="font-semibold tabular-nums text-emerald-600">{calisanSayisi}</div>
           </div>
           <div className="text-center">
-            <div className="text-muted-foreground">Süre</div>
-            <div className="font-semibold tabular-nums whitespace-nowrap">{fmtDuration(toplamSure)}</div>
+            <div className="text-muted-foreground">Net kalan süre</div>
+            <div className="font-semibold tabular-nums whitespace-nowrap">{group.items.reduce((sum,item)=>sum+(item.miktarHesabi?.hesaplanabilir?item.miktarHesabi.kalanSureSaniye/3600:Math.max(0,item.planlananMiktar-item.uretilenMiktar)/Math.max(1,item.planlananMiktar)*item.planlananSureDk/60),0).toLocaleString('tr-TR',{maximumFractionDigits:2})} saat</div>
           </div>
           <div className="text-center">
-            <div className="text-muted-foreground">Son Bitiş</div>
-            {sonIsBitis ? (
+            <div className="text-muted-foreground">Tahmini son bitiş</div>
+            {bitisBelirsiz ? <div className="text-amber-700">Bitiş belirsiz</div> : sonIsBitis ? (
               <div className="font-semibold tabular-nums">{fmtDate(sonIsBitis)}</div>
             ) : (
               <div className="text-muted-foreground">—</div>
@@ -365,6 +335,7 @@ export default function IsYukleriClient() {
 
   const { data, isLoading, isFetching, refetch } = useListIsYukleriAdminQuery(
     Object.keys(params).length > 0 ? params : undefined,
+    { pollingInterval: 30_000, refetchOnFocus: true },
   );
   const { data: makineler } = useListMakinelerAdminQuery({});
   const [updateIsYuku, updateState] = useUpdateIsYukuAdminMutation();

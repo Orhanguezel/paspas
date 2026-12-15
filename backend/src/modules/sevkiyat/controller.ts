@@ -1,3 +1,12 @@
+import { emitAutomationEvent } from '@/modules/crm/automation.repository';
+import { listShipmentOrders } from './orders';
+import { shipmentOrdersQuerySchema } from './validation';
+import { db } from '@/db/client';
+import { desc,eq,sql } from 'drizzle-orm';
+import { sevkiyatlar } from '@/modules/operator/schema';
+import { sevkiyatIslemleri } from './flow';
+import { getShipmentSettings, setShipmentSettings, performPhysicalShipment, ShipmentError } from './flow';
+import { shipmentSettingsSchema, directShipmentSchema } from './validation';
 import type { FastifyRequest, RouteHandler } from 'fastify';
 
 import { bekleyenlerQuerySchema, sevkEmriCreateSchema, sevkEmriListQuerySchema, sevkEmriPatchSchema, siparissizQuerySchema } from './validation';
@@ -78,9 +87,8 @@ export const createSevkEmri: RouteHandler = async (req, reply) => {
   if (!parsed.success) {
     return reply.code(400).send({ error: { message: 'invalid_body', issues: parsed.error.flatten() } });
   }
-  const userId = (req.user as { id?: string })?.id ?? null;
-  const row = await repoCreateSevkEmri(parsed.data, userId);
-  return reply.code(201).send(row);
+  const userId = (req.user as { id?: string })?.id ?? (req.user as {sub?:string})?.sub ?? null;
+  try { const row = await repoCreateSevkEmri(parsed.data, userId); return reply.code(201).send(row); } catch(e) { if(e instanceof ShipmentError)return reply.code(409).send({error:{message:e.code,details:e.details}}); throw e; }
 };
 
 /** PATCH /admin/sevkiyat/emirler/:id — durum güncelle, sevk_edildi ise stok düş */
@@ -103,13 +111,14 @@ export const patchSevkEmri: RouteHandler = async (req, reply) => {
       return reply.code(409).send({ error: { message: 'sevk_emri_onay_bekliyor' } });
     }
   }
-  const userId = (req.user as { id?: string })?.id ?? null;
+  const userId = (req.user as { id?: string })?.id ?? (req.user as {sub?:string})?.sub ?? null;
   try {
     const row = await repoPatchSevkEmri(id, parsed.data, userId);
     if (!row) return reply.code(404).send({ error: { message: 'not_found' } });
     return row;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+    if(error instanceof ShipmentError)return reply.code(409).send({error:{message:error.code,details:error.details}});
     if (message === 'stok_yetersiz') {
       const detail = error instanceof Error && 'detail' in error ? (error as Error & { detail?: string }).detail : undefined;
       return reply.code(409).send({ error: { message, detail: detail ?? 'Stok yetersiz. Yöneticinizle görüşün.' } });
@@ -119,4 +128,32 @@ export const patchSevkEmri: RouteHandler = async (req, reply) => {
     }
     throw error;
   }
+};
+
+export const shipmentSettings:RouteHandler=async(req,reply)=>getShipmentSettings();
+export const updateShipmentSettings:RouteHandler=async(req,reply)=>{
+ if(!isAdminRequest(req))return reply.code(403).send({error:{message:'forbidden'}});
+ const parsed=shipmentSettingsSchema.safeParse(req.body);if(!parsed.success)return reply.code(400).send({error:{message:'invalid_body'}});
+ try{return await setShipmentSettings(parsed.data.planlamaAktif);}catch(e){if(e instanceof ShipmentError)return reply.code(409).send({error:{message:e.code,details:e.details}});throw e;}
+};
+export const directPhysicalShipment:RouteHandler=async(req,reply)=>{
+ if(!canPhysicallyShip(req))return reply.code(403).send({error:{message:'forbidden'}});
+ const parsed=directShipmentSchema.safeParse(req.body);if(!parsed.success)return reply.code(400).send({error:{message:'invalid_body'}});
+ try{
+ const actor=(req.user as {sub?:string,id?:string})?.sub??(req.user as {id?:string})?.id??null;
+ const result=await performPhysicalShipment(parsed.data,actor);
+ for(const planId of parsed.data.planIds??[]) {
+   try{await emitAutomationEvent('shipment_completed','shipment',planId,actor,{orderId:parsed.data.siparisId},`shipment_completed:${planId}`)}
+   catch(error){req.log.error({error,planId},'shipment_automation_failed')}
+ }
+ return reply.code(result.replayed?200:201).send(result);
+}catch(e){if(e instanceof ShipmentError)return reply.code(409).send({error:{message:e.code,details:e.details}});throw e;}
+};
+
+export const shipmentHistory:RouteHandler=async()=>({items:await db.select({id:sevkiyatlar.id,sevkNo:sevkiyatlar.sevk_no,tarih:sevkiyatlar.sevk_tarihi,kaynak:sql<string>`coalesce(${sevkiyatIslemleri.kaynak},'gecmis')`,planId:sevkiyatIslemleri.sevkEmriId}).from(sevkiyatlar).leftJoin(sevkiyatIslemleri,eq(sevkiyatIslemleri.sevkiyatId,sevkiyatlar.id)).orderBy(desc(sevkiyatlar.sevk_tarihi)).limit(200)});
+
+export const shipmentOrders: RouteHandler = async (req,reply) => {
+  const parsed=shipmentOrdersQuerySchema.safeParse(req.query);
+  if(!parsed.success) return reply.code(400).send({error:{message:'invalid_query'}});
+  return listShipmentOrders(parsed.data);
 };

@@ -21,7 +21,7 @@ const BASE = '/admin/uretim-emirleri';
 
 export const uretimEmirleriAdminApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
-    listUretimEmirleriAdmin: b.query<UretimEmriListResponse, { q?: string; durum?: string; urunId?: string; page?: number; limit?: number; sort?: string; order?: string } | void>({
+    listUretimEmirleriAdmin: b.query<UretimEmriListResponse, { q?: string; durum?: string; urunId?: string; page?: number; limit?: number; tamamlananlariGoster?: boolean; sort?: string; order?: string } | void>({
       query: (params) => ({ url: BASE, params: params ?? undefined }),
       transformResponse: (res: unknown) => normalizeUretimEmriList(res),
       providesTags: (result) =>
@@ -69,6 +69,15 @@ export const uretimEmirleriAdminApi = baseApi.injectEndpoints({
         { type: 'MakineKuyrugu', id: 'KUYRUKLAR' },
         { type: 'SatisSiparisleri', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'ISLEMLER' },
+      ],
+    }),
+
+    closeUretimEmriAdmin: b.mutation<void, { id: string; mode: "dogrula" | "kalan_iptal"; reason?: string }>({
+      query: ({ id, ...body }) => ({ url: `${BASE}/${id}/kapat`, method: 'POST', body }),
+      invalidatesTags: (_result, error, { id }) => error ? [] : [
+        { type: 'UretimEmri', id },
+        { type: 'UretimEmirleri', id: 'LIST' },
+        { type: 'UretimEmirleri', id: 'ADAYLAR' },
       ],
     }),
 
@@ -179,6 +188,7 @@ export const {
   useListUretimEmirleriAdminQuery,
   useListUretimEmriAdaylariAdminQuery,
   useGetUretimEmriAdminQuery,
+  useCloseUretimEmriAdminMutation,
   useGetUretimEmriMamulGroupAdminQuery,
   useGetNextEmirNoAdminQuery,
   useCreateUretimEmriAdminMutation,

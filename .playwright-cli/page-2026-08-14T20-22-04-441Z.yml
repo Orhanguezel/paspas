@@ -1,0 +1,235 @@
+- generic [active] [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - navigation [ref=f1e3]:
+      - generic [ref=f1e4]:
+        - generic [ref=f1e5]:
+          - link "TR" [ref=f1e6] [cursor=pointer]:
+            - /url: /tr
+          - link "EN" [ref=f1e7] [cursor=pointer]:
+            - /url: /en
+        - button "Close menu" [ref=f1e8] [cursor=pointer]:
+          - generic [ref=f1e9]: ×
+      - list [ref=f1e11]:
+        - listitem [ref=f1e12]:
+          - link "HOME" [ref=f1e13] [cursor=pointer]:
+            - /url: /en
+        - listitem [ref=f1e14]:
+          - link "PRODUCTS" [ref=f1e15] [cursor=pointer]:
+            - /url: /en/products
+          - button "Toggle products" [expanded] [ref=f1e16] [cursor=pointer]: 
+          - list [ref=f1e17]:
+            - listitem [ref=f1e18]:
+              - link "MAXIMUM SERIES" [ref=f1e19] [cursor=pointer]:
+                - /url: /en/products/maximum-series
+            - listitem [ref=f1e20]:
+              - link "STAR PLUS SERIES" [ref=f1e21] [cursor=pointer]:
+                - /url: /en/products/star-plus-series
+            - listitem [ref=f1e22]:
+              - link "ICON SERIES" [ref=f1e23] [cursor=pointer]:
+                - /url: /en/products/icon-series
+            - listitem [ref=f1e24]:
+              - link "PARS SERIES" [ref=f1e25] [cursor=pointer]:
+                - /url: /en/products/pars-series-4156973
+            - listitem [ref=f1e26]:
+              - link "ORBITAL SERIES" [ref=f1e27] [cursor=pointer]:
+                - /url: /en/products/orbital-series-4521350
+            - listitem [ref=f1e28]:
+              - link "BASAK PLUS SERIES" [ref=f1e29] [cursor=pointer]:
+                - /url: /en/products/basak-plus-series-1199545
+            - listitem [ref=f1e30]:
+              - link "PROFESSIONAL SERIES" [ref=f1e31] [cursor=pointer]:
+                - /url: /en/products/professional-series
+            - listitem [ref=f1e32]:
+              - link "TUNA SERIES" [ref=f1e33] [cursor=pointer]:
+                - /url: /en/products/tuna-series
+        - listitem [ref=f1e34]:
+          - link "PRODUCTION" [ref=f1e35] [cursor=pointer]:
+            - /url: /en/production
+        - listitem [ref=f1e36]:
+          - link "RESOURCES" [ref=f1e37] [cursor=pointer]:
+            - /url: /en/resources
+        - listitem [ref=f1e38]:
+          - link "OEM MANUFACTURING" [ref=f1e39] [cursor=pointer]:
+            - /url: /en/oem-manufacturing
+        - listitem [ref=f1e40]:
+          - link "CORPORATE" [ref=f1e41] [cursor=pointer]:
+            - /url: /en/about-us
+        - listitem [ref=f1e42]:
+          - link "CONTACT" [ref=f1e43] [cursor=pointer]:
+            - /url: /en/contact
+        - listitem [ref=f1e44]:
+          - link "BECOME A PARTNER" [ref=f1e45] [cursor=pointer]:
+            - /url: /en/become-a-partner
+      - generic [ref=f1e47]:
+        - generic [ref=f1e48]: Follow Us
+        - list [ref=f1e49]:
+          - listitem [ref=f1e50]:
+            - link "Promats Facebook" [ref=f1e51] [cursor=pointer]:
+              - /url: https://www.facebook.com/promats.otopaspas.9
+              - generic [ref=f1e52]: 
+          - listitem [ref=f1e53]:
+            - link "Promats Instagram" [ref=f1e54] [cursor=pointer]:
+              - /url: https://www.instagram.com/promats_carmats/
+              - generic [ref=f1e55]: 
+          - listitem [ref=f1e56]:
+            - link "Promats WhatsApp" [ref=f1e57] [cursor=pointer]:
+              - /url: https://wa.me/902124857570
+              - generic [ref=f1e58]: 
+          - listitem [ref=f1e59]:
+            - link "Promats LinkedIn" [ref=f1e60] [cursor=pointer]:
+              - /url: https://www.linkedin.com/company/promats-car-mats/
+              - generic [ref=f1e61]: 
+    - navigation [ref=f1e62]:
+      - generic:
+        - link [ref=f1e64] [cursor=pointer]:
+          - /url: /en
+          - img "Promats" [ref=f1e65]
+        - list [ref=f1e67]:
+          - listitem [ref=f1e68]:
+            - button "Open search" [ref=f1e69] [cursor=pointer]
+          - listitem [ref=f1e70]:
+            - button "Open menu" [ref=f1e71] [cursor=pointer]
+    - main [ref=f1e72]:
+      - generic [ref=f1e77]:
+        - heading "ORBITAL SERIES" [level=2] [ref=f1e78]:
+          - text: ORBITAL
+          - generic [ref=f1e79]: SERIES
+        - generic [ref=f1e80]: Promats Orbital 3D car floor mats are specially designed for the driver and passenger areas, ensuring a perfect fit to your vehicle’s floor. The 3D design adds a stylish look that reflects your style while fully covering the vehicle floor to prevent liquid leakage from the edges.Made from durable PVC material, they are resistant to high temperatures, abrasion, and moisture. With their easy-to-clean structure, they are ideal for long-term use.
+        - generic [ref=f1e81]: Colors
+        - generic [ref=f1e82]:
+          - generic [ref=f1e84]:
+            - text: Beige
+            - emphasis [ref=f1e85]: 1116 203
+          - generic [ref=f1e87]:
+            - text: Grey
+            - emphasis [ref=f1e88]: 1116 202
+          - generic [ref=f1e90]:
+            - text: Black
+            - emphasis [ref=f1e91]: 1116 201
+      - generic [ref=f1e94]:
+        - img "ORBITAL SERIES" [ref=f1e96]
+        - generic [ref=f1e100]:
+          - emphasis [ref=f1e101]: 3D
+          - heading "CONCEPT DEEP POOL" [level=2] [ref=f1e102]:
+            - generic [ref=f1e103]: CONCEPT
+            - text: DEEP POOL
+          - text: With its 3D design, it traps dust, dirt, mud, and liquids accumulated inside the vehicle in its deep channels, ensuring a hygienic interior.
+      - generic [ref=f1e106]:
+        - generic [ref=f1e108]:
+          - heading "ADDS A STYLISH LOOK..." [level=2] [ref=f1e109]
+          - text: With specially molded PVC patterns, it visually stands out in your vehicle’s interior.
+          - generic [ref=f1e111]:
+            - generic [ref=f1e112]: FOOTREST
+            - generic [ref=f1e114]: FIRST CLASS PVC
+            - generic [ref=f1e116]: 3D DEEP POOL
+        - img "ORBITAL SERIES" [ref=f1e120]
+      - generic [ref=f1e123]:
+        - img "ORBITAL SERIES" [ref=f1e125]
+        - generic [ref=f1e126]:
+          - heading "5-PIECE COMPLETE SET" [level=2] [ref=f1e127]
+          - generic [ref=f1e128]: Rear Center Mat
+          - generic [ref=f1e129]: Compatible with Underfloor Pedals
+      - generic [ref=f1e137]:
+        - generic [ref=f1e139]:
+          - heading "PREMIUM QUALITY PVC" [level=3] [ref=f1e140]
+          - generic [ref=f1e141]: Our products are manufactured from high-quality PVC material and are designed for long-lasting use.
+        - generic [ref=f1e143]:
+          - heading "CUT & FIT TO YOUR VEHICLE" [level=3] [ref=f1e144]
+          - generic [ref=f1e145]: Thanks to the cut-to-fit areas, it adapts perfectly to the interior of any vehicle.
+        - generic [ref=f1e147]:
+          - heading "WASHABLE" [level=3] [ref=f1e148]
+          - generic [ref=f1e149]: Thanks to its washable structure, dirt, dust, and liquids on the surface can be easily cleaned with water.
+      - generic [ref=f1e151]:
+        - generic [ref=f1e152]:
+          - group [ref=f1e153]:
+            - generic "Product Description" [ref=f1e154] [cursor=pointer]
+            - generic [ref=f1e155]: Promats Orbital 3D car floor mats are specially designed for the driver and passenger areas, ensuring a perfect fit to your vehicle’s floor. The 3D design adds a stylish look that reflects your style while fully covering the vehicle floor to prevent liquid leakage from the edges.Made from durable PVC material, they are resistant to high temperatures, abrasion, and moisture. With their easy-to-clean structure, they are ideal for long-term use.
+          - group [ref=f1e156]:
+            - generic "Technical Specifications" [ref=f1e157] [cursor=pointer]
+          - group [ref=f1e158]:
+            - generic "Use Cases" [ref=f1e159] [cursor=pointer]
+          - group [ref=f1e160]:
+            - generic "Advantages" [ref=f1e161] [cursor=pointer]
+          - group [ref=f1e162]:
+            - generic "Material and Durability" [ref=f1e163] [cursor=pointer]
+          - group [ref=f1e164]:
+            - generic "Universal Design" [ref=f1e165] [cursor=pointer]
+        - generic [ref=f1e166]:
+          - generic [ref=f1e167]:
+            - strong [ref=f1e168]: Interested in this product?
+            - generic [ref=f1e169]: ORBITAL SERIES
+          - link "I am interested in this product" [ref=f1e170] [cursor=pointer]:
+            - /url: /en/iletisim?product=orbital-series-4521350&requestType=quote#iletisimform
+      - generic [ref=f1e172]:
+        - heading "OTHER PRODUCTS" [level=1] [ref=f1e173]
+        - generic [ref=f1e174]:
+          - button "Previous product" [ref=f1e175] [cursor=pointer]
+          - button "Next product" [ref=f1e176] [cursor=pointer]
+          - generic [ref=f1e178]:
+            - link "MAXIMUM SERIES" [ref=f1e181] [cursor=pointer]:
+              - /url: /en/products/maximum-series
+            - link "STAR PLUS SERIES" [ref=f1e185] [cursor=pointer]:
+              - /url: /en/products/star-plus-series
+            - link "ICON SERIES" [ref=f1e189] [cursor=pointer]:
+              - /url: /en/products/icon-series
+            - link "PARS SERIES" [ref=f1e193] [cursor=pointer]:
+              - /url: /en/products/pars-series-4156973
+            - link "BASAK PLUS SERIES" [ref=f1e197] [cursor=pointer]:
+              - /url: /en/products/basak-plus-series-1199545
+            - link "PROFESSIONAL SERIES" [ref=f1e201] [cursor=pointer]:
+              - /url: /en/products/professional-series
+            - link "TUNA SERIES" [ref=f1e205] [cursor=pointer]:
+              - /url: /en/products/tuna-series
+      - generic [ref=f1e208]:
+        - generic [ref=f1e210]:
+          - generic [ref=f1e211]:
+            - heading "DIMENSIONS" [level=3] [ref=f1e212]
+            - generic [ref=f1e213]: 50X74 CM
+            - generic [ref=f1e216]: 50X74 CM
+            - generic [ref=f1e219]: 50X46 CM
+          - generic [ref=f1e222]:
+            - heading "QUANTITY PER CARTON" [level=3] [ref=f1e223]
+            - generic [ref=f1e224]:
+              - heading "TAKIM AĞIRLIĞI Set Weight" [level=4] [ref=f1e226]:
+                - generic [ref=f1e227]: TAKIM AĞIRLIĞI
+                - text: Set Weight
+              - generic [ref=f1e228]: 5,7 KG
+        - generic [ref=f1e229]:
+          - heading "EXPORTING TO MORE THAN 35 COUNTRIES!" [level=4] [ref=f1e230]
+          - text: Secure shopping via air, rail, road, or sea freight
+    - contentinfo [ref=f1e236]:
+      - generic [ref=f1e237]:
+        - generic [ref=f1e238]:
+          - img "Promats" [ref=f1e240]
+          - list [ref=f1e242]:
+            - listitem [ref=f1e243]:
+              - generic [ref=f1e244]: 
+              - text: "İkitelli OSB Mah. Mutsan Sanayi Sitesi M1 Blok No: 20/22/24 Başakşehir"
+            - listitem [ref=f1e245]:
+              - generic [ref=f1e246]: 
+              - text: +90 (212) 485 75 70
+            - listitem [ref=f1e247]:
+              - generic [ref=f1e248]: 
+              - link "info@promats.com.tr" [ref=f1e249] [cursor=pointer]:
+                - /url: mailto:info@promats.com.tr
+        - generic [ref=f1e251]:
+          - generic [ref=f1e252]: Follow Us
+          - list [ref=f1e253]:
+            - listitem [ref=f1e254]:
+              - link "Promats Facebook" [ref=f1e255] [cursor=pointer]:
+                - /url: https://www.facebook.com/promats.otopaspas.9
+                - generic [ref=f1e256]: 
+            - listitem [ref=f1e257]:
+              - link "Promats Instagram" [ref=f1e258] [cursor=pointer]:
+                - /url: https://www.instagram.com/promats_carmats/
+                - generic [ref=f1e259]: 
+            - listitem [ref=f1e260]:
+              - link "Promats WhatsApp" [ref=f1e261] [cursor=pointer]:
+                - /url: https://wa.me/902124857570
+                - generic [ref=f1e262]: 
+            - listitem [ref=f1e263]:
+              - link "Promats LinkedIn" [ref=f1e264] [cursor=pointer]:
+                - /url: https://www.linkedin.com/company/promats-car-mats/
+                - generic [ref=f1e265]: 
+  - region "Notifications alt+T"
+  - alert [ref=f1e266]

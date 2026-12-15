@@ -1,0 +1,53 @@
+{
+  "/gantt?dateFrom=2026-10-01&dateTo=2026-12-31&limit=500": {
+    "miktarHesabi": {
+      "baskiCarpani": 2,
+      "hedefTakim": 18000,
+      "uretilenTakim": 11945,
+      "kalanTakim": 6055,
+      "hedefBaski": 36000,
+      "uretilenBaski": 23890,
+      "kalanBaski": 12110,
+      "saniyeBaski": 32,
+      "kalanSureSaniye": 387520,
+      "hesaplanabilir": true,
+      "kaynak": "Sipariş bağlantısındaki takım hedefi ve birimli günlük üretim kayıtları"
+    },
+    "tahminiKalanBaslangic": "2026-11-13T01:52:32.573Z",
+    "tahminiBitis": "2026-11-19T13:31:12.573Z"
+  },
+  "/is-yukler?limit=500": {
+    "miktarHesabi": {
+      "baskiCarpani": 2,
+      "hedefTakim": 18000,
+      "uretilenTakim": 11945,
+      "kalanTakim": 6055,
+      "hedefBaski": 36000,
+      "uretilenBaski": 23890,
+      "kalanBaski": 12110,
+      "saniyeBaski": 32,
+      "kalanSureSaniye": 387520,
+      "hesaplanabilir": true,
+      "kaynak": "Sipariş bağlantısındaki takım hedefi ve birimli günlük üretim kayıtları"
+    },
+    "tahminiKalanBaslangic": "2026-11-13T01:52:32.499Z",
+    "tahminiBitis": "2026-11-19T13:31:12.499Z"
+  },
+  "/operator/kuyruk?limit=500": {
+    "miktarHesabi": {
+      "baskiCarpani": 2,
+      "hedefTakim": 18000,
+      "uretilenTakim": 11945,
+      "kalanTakim": 6055,
+      "hedefBaski": 36000,
+      "uretilenBaski": 23890,
+      "kalanBaski": 12110,
+      "saniyeBaski": 32,
+      "kalanSureSaniye": 387520,
+      "hesaplanabilir": true,
+      "kaynak": "Sipariş bağlantısındaki takım hedefi ve birimli günlük üretim kayıtları"
+    },
+    "tahminiKalanBaslangic": "2026-11-13T01:52:32.599Z",
+    "tahminiBitis": "2026-11-19T13:31:12.599Z"
+  }
+}

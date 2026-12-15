@@ -1,0 +1,331 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Genel
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - button:
+                          - generic: İş Ortakları
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/urunler
+                          - generic: Ürünler
+                        - button
+                      - listitem:
+                        - button:
+                          - generic: Üretim Tanımları
+                        - button
+                      - listitem:
+                        - button:
+                          - generic: Çalışma Planları
+                        - button
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Üretim Süreçleri
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/satis-siparisleri
+                          - generic: Satış Siparişleri
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/uretim-emirleri
+                          - generic: Üretim Emirleri
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/is-yukler
+                          - generic: Makine İş Yükleri
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/operator
+                          - generic: Operatör
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/gantt
+                          - generic: Gantt Planı
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/vardiya-analizi
+                          - generic: Vardiya Analizi
+                        - button
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Lojistik & Stok
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/sevkiyat
+                          - generic: Sevkiyat
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/stoklar
+                          - generic: Malzeme Stokları
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/satin-alma
+                          - generic: Satın Alma
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/mal-kabul
+                          - generic: Mal Kabul
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/hareketler
+                          - generic: Hareketler
+                        - button
+            - generic:
+              - generic:
+                - button:
+                  - generic: Diğer Modüller
+            - button: Menüyü düzenle
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic: 19:15
+                  - generic: 29 Eki Per
+              - generic:
+                - generic:
+                  - generic: Aktif Makineler
+                  - generic: 1 / 2
+            - generic:
+              - generic:
+                - generic:
+                  - heading [level=3]: Vardiya Durumu
+                - paragraph: Vardiyalar sistem tarafından yönetilir, üretim takibi iş kartlarından yapılır
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Enjeksiyon 1
+                      - generic: 900 T (ÖN)
+                      - paragraph: Uygun vardiya saatinde ve çalışma takvimi açıksa sistem otomatik açar.
+                    - generic: Otomatik vardiya bekleniyor
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: Enjeksiyon 2
+                        - generic: Gündüz · 07:30
+                      - generic: 900 T (ARKA)
+                      - paragraph: Vardiya aktif. Üretim kaydını aşağıdaki iş kartlarından yönetin.
+                    - generic: Otomatik vardiya aktif
+            - generic:
+              - generic:
+                - generic:
+                  - generic: Enjeksiyon 1
+                  - generic: 900 T (ÖN)
+                - generic:
+                  - generic:
+                    - generic:
+                      - heading [level=3]: Şu an çalışan iş yok
+                      - paragraph: Makine şu an boşta. Kuyruktaki sıradaki işi başlatarak üretime geçebilirsiniz.
+                    - generic:
+                      - button: KALIP DEĞİŞTİR
+              - generic:
+                - generic:
+                  - generic: Enjeksiyon 2
+                  - generic: 900 T (ARKA)
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: ÜRETİMDE
+                          - generic: "# UE-2026-0190"
+                        - generic:
+                          - generic: 4 PARÇA OTO PASPAS - 00100358
+                          - generic: 1103 101-X · Başak Siyah Aramamul · Başak Siyah Aramamul
+                        - generic:
+                          - generic:
+                            - text: Planlanan
+                            - generic: "36.000"
+                            - generic: "Sipariş hedefi: 18.000 takım"
+                          - generic:
+                            - text: Üretilen
+                            - generic: "4425"
+                          - generic:
+                            - text: Fire
+                            - generic: "0"
+                        - generic:
+                          - generic:
+                            - generic: TAMAMLANMA
+                            - generic: 12%
+                          - progressbar
+                      - generic:
+                        - button: Reçete Detayı
+                        - button: BİTİR
+                        - button: GÜNLÜK ÜRETİM
+                        - button: DURAKLAT
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button:
+        - text: Yazilimci Notu
+        - generic: "1"
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f9e341]:
+    - heading [level=2] [ref=f9e344]
+    - generic [ref=f9e349]:
+      - generic [ref=f9e350]:
+        - button [disabled] [ref=f9e351]
+        - generic [ref=f9e356]:
+          - generic [ref=f9e357]:
+            - generic [ref=f9e358]: 1198 102
+            - heading "4 PARÇA OTO PASPAS - 00100358" [level=2] [ref=f9e359]
+          - generic [ref=f9e360]: 4 PARÇA OTO PASPAS - 00100358 Reçetesi
+      - generic [ref=f9e362]:
+        - generic [ref=f9e363]: Reçete Açıklaması
+        - paragraph [ref=f9e364]: Bu reçeteye henüz açıklama girilmemiş. Ürünler → Ürün Detayı → Reçete sekmesinden ekleyebilirsiniz.
+      - generic [ref=f9e365]:
+        - heading "Malzeme Listesi" [level=3] [ref=f9e372]
+        - table [ref=f9e377]:
+          - rowgroup [ref=f9e378]:
+            - row [ref=f9e379]:
+              - columnheader "#" [ref=f9e380]
+              - columnheader "Malzeme" [ref=f9e381]
+              - columnheader "Miktar" [ref=f9e382]
+              - columnheader "Birim" [ref=f9e383]
+              - columnheader "Açıklama" [ref=f9e384]
+          - rowgroup [ref=f9e385]:
+            - row [ref=f9e386]:
+              - cell "02" [ref=f9e387]
+              - cell "Promats Eko Kartela görselini büyüt Promats Eko Kartela 2901 003" [ref=f9e388]:
+                - generic [ref=f9e389]:
+                  - button "Promats Eko Kartela görselini büyüt" [ref=f9e390]:
+                    - img "Promats Eko Kartela" [ref=f9e391]
+                  - generic [ref=f9e396]:
+                    - generic [ref=f9e397]: Promats Eko Kartela
+                    - generic [ref=f9e398]: 2901 003
+              - cell "1,00" [ref=f9e399]
+              - cell "ADET" [ref=f9e400]
+              - cell "—" [ref=f9e402]
+            - row [ref=f9e403]:
+              - cell "03" [ref=f9e404]
+              - cell "Barkod Etiketi görselini büyüt Barkod Etiketi 2101 023" [ref=f9e405]:
+                - generic [ref=f9e406]:
+                  - button "Barkod Etiketi görselini büyüt" [ref=f9e407]:
+                    - img "Barkod Etiketi" [ref=f9e408]
+                  - generic [ref=f9e413]:
+                    - generic [ref=f9e414]: Barkod Etiketi
+                    - generic [ref=f9e415]: 2101 023
+              - cell "1,00" [ref=f9e416]
+              - cell "ADET" [ref=f9e417]
+              - cell "—" [ref=f9e419]
+            - row [ref=f9e420]:
+              - cell "04" [ref=f9e421]
+              - cell "Şok Paspas Kolisi 740x490x125 görselini büyüt Şok Paspas Kolisi 740x490x125 2801 044" [ref=f9e422]:
+                - generic [ref=f9e423]:
+                  - button "Şok Paspas Kolisi 740x490x125 görselini büyüt" [ref=f9e424]:
+                    - img "Şok Paspas Kolisi 740x490x125" [ref=f9e425]
+                  - generic [ref=f9e430]:
+                    - generic [ref=f9e431]: Şok Paspas Kolisi 740x490x125
+                    - generic [ref=f9e432]: 2801 044
+              - cell "0,166" [ref=f9e433]
+              - cell "ADET" [ref=f9e434]
+              - cell "—" [ref=f9e436]
+            - row [ref=f9e437]:
+              - cell "05" [ref=f9e438]
+              - cell "Paspas Askılık görselini büyüt Paspas Askılık 2101 006" [ref=f9e439]:
+                - generic [ref=f9e440]:
+                  - button "Paspas Askılık görselini büyüt" [ref=f9e441]:
+                    - img "Paspas Askılık" [ref=f9e442]
+                  - generic [ref=f9e447]:
+                    - generic [ref=f9e448]: Paspas Askılık
+                    - generic [ref=f9e449]: 2101 006
+              - cell "1,00" [ref=f9e450]
+              - cell "ADET" [ref=f9e451]
+              - cell "—" [ref=f9e453]
+            - row [ref=f9e454]:
+              - cell "06" [ref=f9e455]
+              - cell "Paspas Poşeti görselini büyüt Paspas Poşeti 2700 005" [ref=f9e456]:
+                - generic [ref=f9e457]:
+                  - button "Paspas Poşeti görselini büyüt" [ref=f9e458]:
+                    - img "Paspas Poşeti" [ref=f9e459]
+                  - generic [ref=f9e464]:
+                    - generic [ref=f9e465]: Paspas Poşeti
+                    - generic [ref=f9e466]: 2700 005
+              - cell "1,00" [ref=f9e467]
+              - cell "ADET" [ref=f9e468]
+              - cell "—" [ref=f9e470]
+            - row [ref=f9e471]:
+              - cell "07" [ref=f9e472]
+              - cell "PP Çember görselini büyüt PP Çember 2700 014" [ref=f9e473]:
+                - generic [ref=f9e474]:
+                  - button "PP Çember görselini büyüt" [ref=f9e475]:
+                    - img "PP Çember" [ref=f9e476]
+                  - generic [ref=f9e481]:
+                    - generic [ref=f9e482]: PP Çember
+                    - generic [ref=f9e483]: 2700 014
+              - cell "0,18" [ref=f9e484]
+              - cell "ADET" [ref=f9e485]
+              - cell "—" [ref=f9e487]
+    - button "Close" [active] [ref=f9e488]

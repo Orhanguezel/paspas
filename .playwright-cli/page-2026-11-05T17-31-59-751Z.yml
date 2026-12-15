@@ -1,0 +1,349 @@
+- generic [ref=f3e1]:
+  - generic [ref=f3e3]:
+    - generic [ref=f3e6]:
+      - link "Promats Promats Otomotiv paspas uretim ve planlama merkezi" [ref=f3e8] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - generic [ref=f3e9]:
+          - img "Promats" [ref=f3e11]
+          - generic [ref=f3e12]:
+            - generic [ref=f3e13]: Promats
+            - generic [ref=f3e14]: Otomotiv paspas uretim ve planlama merkezi
+      - generic [ref=f3e15]:
+        - generic [ref=f3e17]:
+          - button "Genel bölümünü aç veya kapat" [expanded] [ref=f3e18]:
+            - generic [ref=f3e19]: Genel
+          - list [ref=f3e24]:
+            - listitem [ref=f3e25]:
+              - button "İş Ortakları" [ref=f3e26]
+            - listitem [ref=f3e35]:
+              - link "Ürünler" [ref=f3e36] [cursor=pointer]:
+                - /url: /admin/urunler
+            - listitem [ref=f3e42]:
+              - button "Üretim Tanımları" [ref=f3e43]
+            - listitem [ref=f3e50]:
+              - button "Çalışma Planları" [ref=f3e51]
+        - generic [ref=f3e58]:
+          - button "Üretim Süreçleri bölümünü aç veya kapat" [expanded] [ref=f3e59]:
+            - generic [ref=f3e60]: Üretim Süreçleri
+          - list [ref=f3e65]:
+            - listitem [ref=f3e66]:
+              - link "Satış Siparişleri" [ref=f3e67] [cursor=pointer]:
+                - /url: /admin/satis-siparisleri
+            - listitem [ref=f3e73]:
+              - link "Üretim Emirleri" [ref=f3e74] [cursor=pointer]:
+                - /url: /admin/uretim-emirleri
+            - listitem [ref=f3e78]:
+              - link "Makine İş Yükleri" [ref=f3e79] [cursor=pointer]:
+                - /url: /admin/is-yukler
+            - listitem [ref=f3e84]:
+              - link "Operatör" [ref=f3e85] [cursor=pointer]:
+                - /url: /admin/operator
+            - listitem [ref=f3e89]:
+              - link "Gantt Planı" [ref=f3e90] [cursor=pointer]:
+                - /url: /admin/gantt
+            - listitem [ref=f3e94]:
+              - link "Vardiya Analizi" [ref=f3e95] [cursor=pointer]:
+                - /url: /admin/vardiya-analizi
+        - generic [ref=f3e101]:
+          - button "Lojistik & Stok bölümünü aç veya kapat" [expanded] [ref=f3e102]:
+            - generic [ref=f3e103]: Lojistik & Stok
+          - list [ref=f3e108]:
+            - listitem [ref=f3e109]:
+              - link "Sevkiyat" [ref=f3e110] [cursor=pointer]:
+                - /url: /admin/sevkiyat
+            - listitem [ref=f3e117]:
+              - link "Malzeme Stokları" [ref=f3e118] [cursor=pointer]:
+                - /url: /admin/stoklar
+            - listitem [ref=f3e121]:
+              - link "Satın Alma" [ref=f3e122] [cursor=pointer]:
+                - /url: /admin/satin-alma
+            - listitem [ref=f3e129]:
+              - link "Mal Kabul" [ref=f3e130] [cursor=pointer]:
+                - /url: /admin/mal-kabul
+            - listitem [ref=f3e136]:
+              - link "Hareketler" [ref=f3e137] [cursor=pointer]:
+                - /url: /admin/hareketler
+        - generic [ref=f3e142]:
+          - button "Satış ve CRM bölümünü aç veya kapat" [expanded] [ref=f3e143]:
+            - generic [ref=f3e144]: Satış ve CRM
+          - list [ref=f3e149]:
+            - listitem [ref=f3e150]:
+              - link "Firma Kurulumu" [ref=f3e151] [cursor=pointer]:
+                - /url: /admin/firma-kurulumu
+            - listitem [ref=f3e156]:
+              - link "Firma Bulma" [ref=f3e157] [cursor=pointer]:
+                - /url: /admin/firma-bulma
+            - listitem [ref=f3e166]:
+              - link "CRM" [ref=f3e167] [cursor=pointer]:
+                - /url: /admin/crm
+            - listitem [ref=f3e174]:
+              - link "Fırsat ve Pipeline" [ref=f3e175] [cursor=pointer]:
+                - /url: /admin/firsat
+            - listitem [ref=f3e181]:
+              - link "Teklifler" [ref=f3e182] [cursor=pointer]:
+                - /url: /admin/teklifler
+        - button "Diğer Modüller bölümünü aç veya kapat" [ref=f3e189]:
+          - generic [ref=f3e190]: Diğer Modüller
+        - button "Menüyü düzenle" [ref=f3e193]
+      - generic [ref=f3e197]:
+        - generic [ref=f3e198]:
+          - generic [ref=f3e199]: Promats
+          - generic [ref=f3e200]: Otomotiv paspas uretim ve planlama merkezi
+        - list [ref=f3e201]:
+          - listitem [ref=f3e202]:
+            - button "OG Orhan Güzel orhanguzell@gmail.com" [ref=f3e203]:
+              - generic [ref=f3e204]: OG
+              - generic [ref=f3e206]:
+                - generic [ref=f3e207]: Orhan Güzel
+                - generic [ref=f3e208]: orhanguzell@gmail.com
+    - main [ref=f3e213]:
+      - generic [ref=f3e215]:
+        - generic [ref=f3e216]:
+          - button "Toggle Sidebar" [ref=f3e217]
+          - heading "Promats Üretim ERP Admin Panel" [level=2] [ref=f3e219]
+        - generic [ref=f3e220]:
+          - link "Bildirimler (732)" [ref=f3e221] [cursor=pointer]:
+            - /url: /admin/notifications
+            - generic [ref=f3e222]: 99+
+          - button [ref=f3e223]
+          - button [ref=f3e224]
+      - generic [ref=f3e225]:
+        - generic [ref=f3e228]:
+          - tablist [ref=f3e229]:
+            - tab "Sipariş Girişleri" [ref=f3e230]
+            - tab "Sipariş İşlemleri" [active] [selected] [ref=f3e231]
+          - tabpanel "Sipariş İşlemleri" [ref=f3e360]:
+            - generic [ref=f3e361]:
+              - generic [ref=f3e364]:
+                - textbox "Sipariş, müşteri veya ürün ara..." [ref=f3e369]
+                - combobox [ref=f3e370]:
+                  - generic: Sipariş Bazlı
+                - combobox [ref=f3e371]:
+                  - generic: Tüm Durumlar
+                - generic [ref=f3e372]:
+                  - switch "Tamamlananları Gizle" [checked] [ref=f3e373]
+                  - generic [ref=f3e374]: Tamamlananları Gizle
+                - button [ref=f3e375]
+              - generic [ref=f3e376]:
+                - generic [ref=f3e378]:
+                  - generic [ref=f3e379]: AVR_STS202600093 — GÜLERYÜZ OTO
+                  - generic [ref=f3e381]:
+                    - generic [ref=f3e382]: "Bitiş (En Geç): 05 Kasım 2026 21:52"
+                    - button "AVR_STS202600093 siparişini kapat" [disabled]
+                - table [ref=f3e385]:
+                  - rowgroup [ref=f3e386]:
+                    - row [ref=f3e387]:
+                      - columnheader "Sipariş No" [ref=f3e388]
+                      - columnheader "Müşteri" [ref=f3e389]
+                      - columnheader "Ürün" [ref=f3e390]
+                      - columnheader "Stok" [ref=f3e391]
+                      - columnheader "Miktar" [ref=f3e392]
+                      - columnheader "Üretilen" [ref=f3e393]
+                      - columnheader "Sevk Edilen" [ref=f3e394]
+                      - columnheader "Bitiş Tarihi" [ref=f3e395]
+                  - rowgroup [ref=f3e396]:
+                    - row [ref=f3e397]:
+                      - cell "AVR_STS202600093" [ref=f3e398]
+                      - cell "GÜLERYÜZ OTO" [ref=f3e399]
+                      - cell "1118 104PARS SİYAH - GMAX - 2 Lİ ÖN - Pars Grubu" [ref=f3e400]:
+                        - generic [ref=f3e401]:
+                          - generic [ref=f3e402]: 1118 104PARS SİYAH - GMAX - 2 Lİ ÖN -
+                          - generic [ref=f3e403]: Pars Grubu
+                      - cell "0 takim" [ref=f3e404]
+                      - cell "500" [ref=f3e405]
+                      - cell "Üretiliyor" [ref=f3e406]
+                      - cell "Sevk yapılmadı" [ref=f3e407]
+                      - cell "05.11.2026 15:52 Planlanan bitiş" [ref=f3e409]:
+                        - generic [ref=f3e410]:
+                          - generic [ref=f3e411]: 05.11.2026 15:52
+                          - generic [ref=f3e412]: Planlanan bitiş
+                    - row [ref=f3e413]:
+                      - cell "AVR_STS202600093" [ref=f3e414]
+                      - cell "GÜLERYÜZ OTO" [ref=f3e415]
+                      - cell "1118 101PARS SİYAH - GMAX Pars Grubu" [ref=f3e416]:
+                        - generic [ref=f3e417]:
+                          - generic [ref=f3e418]: 1118 101PARS SİYAH - GMAX
+                          - generic [ref=f3e419]: Pars Grubu
+                      - cell "0 takim" [ref=f3e420]
+                      - cell "600" [ref=f3e421]
+                      - cell "Üretiliyor" [ref=f3e422]
+                      - cell "Sevk yapılmadı" [ref=f3e423]
+                      - cell "05.11.2026 21:52 Planlanan bitiş" [ref=f3e425]:
+                        - generic [ref=f3e426]:
+                          - generic [ref=f3e427]: 05.11.2026 21:52
+                          - generic [ref=f3e428]: Planlanan bitiş
+              - generic [ref=f3e429]:
+                - generic [ref=f3e431]:
+                  - generic [ref=f3e432]: AVR_STS202600094 — GÜLERYÜZ OTO
+                  - generic [ref=f3e434]:
+                    - generic [ref=f3e435]: "Bitiş (En Geç): 06 Kasım 2026 06:53"
+                    - button "AVR_STS202600094 siparişini kapat" [disabled]
+                - table [ref=f3e438]:
+                  - rowgroup [ref=f3e439]:
+                    - row [ref=f3e440]:
+                      - columnheader "Sipariş No" [ref=f3e441]
+                      - columnheader "Müşteri" [ref=f3e442]
+                      - columnheader "Ürün" [ref=f3e443]
+                      - columnheader "Stok" [ref=f3e444]
+                      - columnheader "Miktar" [ref=f3e445]
+                      - columnheader "Üretilen" [ref=f3e446]
+                      - columnheader "Sevk Edilen" [ref=f3e447]
+                      - columnheader "Bitiş Tarihi" [ref=f3e448]
+                  - rowgroup [ref=f3e449]:
+                    - row [ref=f3e450]:
+                      - cell "AVR_STS202600094" [ref=f3e451]
+                      - cell "GÜLERYÜZ OTO" [ref=f3e452]
+                      - cell "1118 101PARS SİYAH - GMAX Pars Grubu" [ref=f3e453]:
+                        - generic [ref=f3e454]:
+                          - generic [ref=f3e455]: 1118 101PARS SİYAH - GMAX
+                          - generic [ref=f3e456]: Pars Grubu
+                      - cell "0 takim" [ref=f3e457]
+                      - cell "900" [ref=f3e458]
+                      - cell "Üretiliyor" [ref=f3e459]
+                      - cell "Sevk yapılmadı" [ref=f3e460]
+                      - cell "06.11.2026 06:53 Planlanan bitiş" [ref=f3e462]:
+                        - generic [ref=f3e463]:
+                          - generic [ref=f3e464]: 06.11.2026 06:53
+                          - generic [ref=f3e465]: Planlanan bitiş
+              - generic [ref=f3e466]:
+                - generic [ref=f3e468]:
+                  - generic [ref=f3e469]: AVR_STS202600090 — BURAK OTOMOTİV
+                  - button "AVR_STS202600090 siparişini kapat" [ref=f3e472]
+                - table [ref=f3e475]:
+                  - rowgroup [ref=f3e476]:
+                    - row [ref=f3e477]:
+                      - columnheader "Sipariş No" [ref=f3e478]
+                      - columnheader "Müşteri" [ref=f3e479]
+                      - columnheader "Ürün" [ref=f3e480]
+                      - columnheader "Stok" [ref=f3e481]
+                      - columnheader "Miktar" [ref=f3e482]
+                      - columnheader "Üretilen" [ref=f3e483]
+                      - columnheader "Sevk Edilen" [ref=f3e484]
+                      - columnheader "Bitiş Tarihi" [ref=f3e485]
+                  - rowgroup [ref=f3e486]:
+                    - row [ref=f3e487]:
+                      - cell "AVR_STS202600090" [ref=f3e488]
+                      - cell "BURAK OTOMOTİV" [ref=f3e489]
+                      - cell "1115 213ULTIMATE STAR KROM MAVİ - CARUB Orbital Grubu" [ref=f3e490]:
+                        - generic [ref=f3e491]:
+                          - generic [ref=f3e492]: 1115 213ULTIMATE STAR KROM MAVİ - CARUB
+                          - generic [ref=f3e493]: Orbital Grubu
+                      - cell "0 takim" [ref=f3e494]
+                      - cell "240" [ref=f3e495]
+                      - cell "Üretim başlamadı" [ref=f3e496]
+                      - cell "Sevk yapılmadı" [ref=f3e498]
+                      - cell "—" [ref=f3e500]
+                    - row [ref=f3e501]:
+                      - cell "AVR_STS202600090" [ref=f3e502]
+                      - cell "BURAK OTOMOTİV" [ref=f3e503]
+                      - cell "1115 211ULTIMATE STAR KROM KARBON - CARUB Orbital Grubu" [ref=f3e504]:
+                        - generic [ref=f3e505]:
+                          - generic [ref=f3e506]: 1115 211ULTIMATE STAR KROM KARBON - CARUB
+                          - generic [ref=f3e507]: Orbital Grubu
+                      - cell "0 takim" [ref=f3e508]
+                      - cell "780" [ref=f3e509]
+                      - cell "Üretim başlamadı" [ref=f3e510]
+                      - cell "Sevk yapılmadı" [ref=f3e512]
+                      - cell "—" [ref=f3e514]
+                    - row [ref=f3e515]:
+                      - cell "AVR_STS202600090" [ref=f3e516]
+                      - cell "BURAK OTOMOTİV" [ref=f3e517]
+                      - cell "1115 212ULTIMATE STAR KROM KIRMIZI - CARUB Orbital Grubu" [ref=f3e518]:
+                        - generic [ref=f3e519]:
+                          - generic [ref=f3e520]: 1115 212ULTIMATE STAR KROM KIRMIZI - CARUB
+                          - generic [ref=f3e521]: Orbital Grubu
+                      - cell "0 takim" [ref=f3e522]
+                      - cell "240" [ref=f3e523]
+                      - cell "Üretim başlamadı" [ref=f3e524]
+                      - cell "Sevk yapılmadı" [ref=f3e526]
+                      - cell "—" [ref=f3e528]
+                    - row [ref=f3e529]:
+                      - cell "AVR_STS202600090" [ref=f3e530]
+                      - cell "BURAK OTOMOTİV" [ref=f3e531]
+                      - cell "1115 214ULTIMATE STAR KROM SILVER - CARUB Orbital Grubu" [ref=f3e532]:
+                        - generic [ref=f3e533]:
+                          - generic [ref=f3e534]: 1115 214ULTIMATE STAR KROM SILVER - CARUB
+                          - generic [ref=f3e535]: Orbital Grubu
+                      - cell "0 takim" [ref=f3e536]
+                      - cell "420" [ref=f3e537]
+                      - cell "Üretim başlamadı" [ref=f3e538]
+                      - cell "Sevk yapılmadı" [ref=f3e540]
+                      - cell "—" [ref=f3e542]
+              - generic [ref=f3e543]:
+                - generic [ref=f3e545]:
+                  - generic [ref=f3e546]: SS-2026-0067 — ŞOK MARKETLER A.Ş.
+                  - button "SS-2026-0067 siparişini kapat" [ref=f3e549]
+                - table [ref=f3e552]:
+                  - rowgroup [ref=f3e553]:
+                    - row [ref=f3e554]:
+                      - columnheader "Sipariş No" [ref=f3e555]
+                      - columnheader "Müşteri" [ref=f3e556]
+                      - columnheader "Ürün" [ref=f3e557]
+                      - columnheader "Stok" [ref=f3e558]
+                      - columnheader "Miktar" [ref=f3e559]
+                      - columnheader "Üretilen" [ref=f3e560]
+                      - columnheader "Sevk Edilen" [ref=f3e561]
+                      - columnheader "Bitiş Tarihi" [ref=f3e562]
+                  - rowgroup [ref=f3e563]:
+                    - row [ref=f3e564]:
+                      - cell "SS-2026-0067" [ref=f3e565]
+                      - cell "ŞOK MARKETLER A.Ş." [ref=f3e566]
+                      - cell "1198 105OTO PASPAS 3D PROFESYONEL 4 PARÇA Pro/Max Grubu" [ref=f3e567]:
+                        - generic [ref=f3e568]:
+                          - generic [ref=f3e569]: 1198 105OTO PASPAS 3D PROFESYONEL 4 PARÇA
+                          - generic [ref=f3e570]: Pro/Max Grubu
+                      - cell "0 takim" [ref=f3e571]
+                      - cell "18.000" [ref=f3e572]
+                      - cell "Üretim başlamadı" [ref=f3e573]
+                      - cell "Sevk yapılmadı" [ref=f3e575]
+                      - cell "—" [ref=f3e577]
+              - generic [ref=f3e578]:
+                - generic [ref=f3e580]:
+                  - generic [ref=f3e581]: SS-2026-0066 — ŞOK MARKETLER A.Ş.
+                  - generic [ref=f3e583]:
+                    - generic [ref=f3e584]: "Bitiş (En Geç): 09 Kasım 2026 00:34"
+                    - button "SS-2026-0066 siparişini kapat" [disabled]
+                - table [ref=f3e587]:
+                  - rowgroup [ref=f3e588]:
+                    - row [ref=f3e589]:
+                      - columnheader "Sipariş No" [ref=f3e590]
+                      - columnheader "Müşteri" [ref=f3e591]
+                      - columnheader "Ürün" [ref=f3e592]
+                      - columnheader "Stok" [ref=f3e593]
+                      - columnheader "Miktar" [ref=f3e594]
+                      - columnheader "Üretilen" [ref=f3e595]
+                      - columnheader "Sevk Edilen" [ref=f3e596]
+                      - columnheader "Bitiş Tarihi" [ref=f3e597]
+                  - rowgroup [ref=f3e598]:
+                    - row [ref=f3e599]:
+                      - cell "SS-2026-0066" [ref=f3e600]
+                      - cell "ŞOK MARKETLER A.Ş." [ref=f3e601]
+                      - cell "1198 1024 PARÇA OTO PASPAS - 00100358 Başak/Badem Grubu" [ref=f3e602]:
+                        - generic [ref=f3e603]:
+                          - generic [ref=f3e604]: 1198 1024 PARÇA OTO PASPAS - 00100358
+                          - generic [ref=f3e605]: Başak/Badem Grubu
+                      - cell "2.565 takim" [ref=f3e606]
+                      - cell "18.000" [ref=f3e607]
+                      - cell "8.505" [ref=f3e608]
+                      - cell "5.940" [ref=f3e609]
+                      - cell "09.11.2026 00:34 Planlanan bitiş" [ref=f3e610]:
+                        - generic [ref=f3e611]:
+                          - generic [ref=f3e612]: 09.11.2026 00:34
+                          - generic [ref=f3e613]: Planlanan bitiş
+              - paragraph [ref=f3e614]: Toplam 9 kalem
+        - generic [ref=f3e344]:
+          - generic [ref=f3e345]:
+            - generic [ref=f3e346]: Promats Üretim ERP Admin Panel
+            - generic [ref=f3e347]: "|"
+            - generic [ref=f3e348]: v2.2.0
+          - generic [ref=f3e349]:
+            - generic [ref=f3e350]: Promats Universal Paspaslar
+            - generic [ref=f3e351]: "|"
+            - generic [ref=f3e352]: info@promats.com.tr
+            - generic [ref=f3e353]: "|"
+            - link "Design by GWD" [ref=f3e354] [cursor=pointer]:
+              - /url: https://guezelwebdesign.com/tr
+      - button "Yazılımcı Notu" [ref=f3e355]:
+        - generic [ref=f3e359]: "1"
+  - region "Notifications alt+T"
+  - alert [ref=f3e2]

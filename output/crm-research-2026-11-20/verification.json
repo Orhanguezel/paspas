@@ -1,0 +1,151 @@
+{
+  "checkedAt": "2026-11-20T19:49:42.886708+00:00",
+  "release": "20261120T193113Z-916130f02f9d",
+  "commit": "916130f02f9d40f6c769043287641c4dcc067c51",
+  "actorId": "cbb8454c-c1be-4f69-8b01-8ae638c09958",
+  "actorName": "Promats Desk",
+  "sourceAndWebCompanyChecks": 109,
+  "fields": [
+    {
+      "field_name": "adres",
+      "count": 19,
+      "firms": 19
+    },
+    {
+      "field_name": "country_code",
+      "count": 37,
+      "firms": 37
+    },
+    {
+      "field_name": "domain",
+      "count": 11,
+      "firms": 11
+    },
+    {
+      "field_name": "email",
+      "count": 43,
+      "firms": 43
+    },
+    {
+      "field_name": "ilgili_kisi",
+      "count": 51,
+      "firms": 51
+    },
+    {
+      "field_name": "telefon",
+      "count": 44,
+      "firms": 44
+    },
+    {
+      "field_name": "website_url",
+      "count": 37,
+      "firms": 37
+    }
+  ],
+  "totals": {
+    "fields": 242,
+    "firms": 94,
+    "mainFields": "194",
+    "mainFirms": 65,
+    "overwrites": "0"
+  },
+  "sourceBreakdown": [
+    {
+      "kind": "contact_pool",
+      "count": 1,
+      "firms": 1
+    },
+    {
+      "kind": "erp",
+      "count": 124,
+      "firms": 81
+    },
+    {
+      "kind": "manual",
+      "count": 11,
+      "firms": 11
+    },
+    {
+      "kind": "web",
+      "count": 106,
+      "firms": 39
+    }
+  ],
+  "researchNotes": {
+    "notes": 109,
+    "firms": 109,
+    "auditedAsDesk": "109"
+  },
+  "companyTotals": {
+    "total": 148,
+    "prospects": "109"
+  },
+  "jobs": [
+    {
+      "id": "6f11569a-10cd-4d09-ad94-1affa22227a7",
+      "actor_id": "cbb8454c-c1be-4f69-8b01-8ae638c09958",
+      "status": "review",
+      "step": "review",
+      "attempts": 3,
+      "summary": {
+        "firms": 109,
+        "errors": 29,
+        "review": 43,
+        "matched": 2,
+        "notFound": 27,
+        "proposals": 174,
+        "webChecked": 109
+      }
+    },
+    {
+      "id": "f3a426e5-7ce8-469c-96b6-5a1c977dbd0d",
+      "actor_id": "cbb8454c-c1be-4f69-8b01-8ae638c09958",
+      "status": "applied",
+      "step": "applied",
+      "attempts": 1,
+      "summary": {
+        "firms": 109,
+        "errors": 0,
+        "review": 0,
+        "matched": 4,
+        "notFound": 26,
+        "proposals": 157,
+        "webChecked": 0
+      }
+    }
+  ],
+  "remainingEmptyMainFields": {
+    "email": 40,
+    "telefon": 39,
+    "website_url": 34,
+    "adres": 67,
+    "ilgili_kisi": 53
+  },
+  "webControlStatuses": {
+    "identity_unresolved": 24,
+    "official_page_read": 66,
+    "identity_conflict": 1,
+    "source_unavailable": 18
+  },
+  "validation": {
+    "latestTargetedTests": 18,
+    "targetedAssertions": 68,
+    "databaseTransactionTests": 13,
+    "build": "passed",
+    "desktopCrmAndCompanyDetail": "passed",
+    "mobileViewport": 390,
+    "mobileDocumentWidth": 390,
+    "freshCrmPageErrors": 0,
+    "freshCrmAdminHttpFailures": 0,
+    "deskNoteVisibleInCompanyDetail": true,
+    "newCompaniesCreated": 0,
+    "nonemptyMainFieldsChanged": 0
+  },
+  "limits": [
+    "Siteye erişilememesi bilgi yokluğu sayılmadı.",
+    "Eksik veya benzer şirket kimlikleri otomatik birleştirilmedi.",
+    "Mevcut ERP/ZIP iletişimleri taze web doğrulaması olarak etiketlenmedi.",
+    "Genel web arama sağlayıcısında kredi/anahtar engeli gözlendi; kaynaklı ChatGPT kontrolleri ayrıca işlendi.",
+    "SPARKLE ICT için yer tutucu olabilecek tekrar eden telefon ana karta aktarılmadı."
+  ]
+}

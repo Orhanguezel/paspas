@@ -1,0 +1,72 @@
+﻿kod,firma,listedeki_ulke,gtip_ad_eslesmesi,gorunen_aday_sayisi,daha_fazla_aday_var,tam_ad_kayitlari,havuz_web_var,havuz_eposta_sayisi,havuz_telefon_sayisi,karar
+PRM-C00001,3Lines S.A.,Yunanistan,Yalnız ilk dört karakter,1,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00002,May’s Zona Libre S.A.,Panama,Yalnız ilk dört karakter,1,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00003,TRIO S.r.l.,İtalya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00004,AutoDOC,Almanya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00005,FACO – Franz Amrhein & Co. S.A. / Honda Costa Rica,Kosta Rika,Yalnız ilk dört karakter,28,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00006,Amazon Australia,Avustralya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00007,Harmakon,Almanya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00008,Dimitri,Belarus,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00009,Pick-Up,Romanya,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00010,HeminCar,Erbil / Irak,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00011,OMAC,ABD,Ad başlangıcı,13,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00012,SAF - Jamal,Fas,Aday bulunamadı,0,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00013,Bottari S.p.A.,İtalya,Normalize tam ad,40,True,BOTTARI SPA | alici | ülke yok; BOTTARI SPA | tedarikci | CHINA,True,1,1,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00014,IMPAR,Romanya,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00015,Konstill d.o.o.,Slovenya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00016,AutoStatus Accessories,Yunanistan,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00017,PAOLO,Bulgaristan,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00018,Automarket 033,Sırbistan,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00019,SPARKLE ICT,Kosova,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00020,Merastar,Arnavutluk,Normalize tam ad,40,True,MERASTAR | alici | ülke yok,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00021,AutoIN,Bosna Hersek,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00023,Automerc Škoro,Bosna Hersek,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00024,IMPEX S.A.S.,Fransa,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00025,MACOS – Acessórios para Automóveis,Portekiz,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00026,PICOYA,İspanya,Yalnız ilk dört karakter,36,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00027,MAD Italia,İtalya,Yalnız ilk dört karakter,2,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00028,Mattenprofis,Almanya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00029,Passion Parts,İtalya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00030,MRQ GmbH,Almanya,Aday bulunamadı,0,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00031,EU Autoparts e.K.,Almanya,Normalize tam ad,7,False,EU AUTOPARTS EK | tedarikci | UNITED KINGDOM,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00032,G. Schönek GmbH & Co. KG,Almanya,Aday bulunamadı,0,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00033,HROMTECH GmbH,Almanya,Normalize tam ad,15,False,HROMTECH GMBH | alici | GERMANY; HROMTECH GMBH | tedarikci | NETHERLANDS,True,1,2,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00034,UNICAR,İtalya,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00035,Oscar Guditz,İsveç,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00036,Polcar,Polonya,Normalize tam ad,40,True,POLCAR | alici | ülke yok,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00037,Tolga Acar,Almanya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00038,BOHANDEL,Almanya,Ad başlangıcı,35,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00039,Jose Lopes,Portekiz,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00040,Stephan Suntken,Almanya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00041,AMIO,Polonya,Ad başlangıcı,10,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00042,DAC,İtalya,Aday bulunamadı,0,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00043,SL Parts,Portekiz,Aday bulunamadı,0,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00044,Kelsa,İngiltere,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00045,"Valkeris / VAGSA, UAB",Litvanya,Yalnız ilk dört karakter,27,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00046,Auto Virazas,Litvanya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00047,Accessories,Litvanya,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00048,CGSL,Malta,Aday bulunamadı,0,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00049,Matt’s Car Accessories,Malta,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00050,Autostyle,Malta,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00051,Salv Group Auto Ltd,Malta,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00052,Car Access,Katar,Ad başlangıcı,15,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00053,Future Colors Co. W.L.L.,Bahreyn,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00054,"ISUZU A&S (Thailand) Co., Ltd.",Tayland,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00055,JOHNS IMPORT COMPANY S.A.,Ekvador,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00056,Zona Automotriz,Şili,Yalnız ilk dört karakter,19,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00057,GERENTE Comercial – Nextparts,Arjantin,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00058,Industro,ABD,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00059,Advance Auto Parts / Carquest,ABD,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00060,MSV,ABD,Aday bulunamadı,0,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00061,Daasa,Kuveyt,Ad başlangıcı,8,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00062,RONIVERSAL,İsrail,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00063,FREZE - Sezai Karakaş,Türkiye,Yalnız ilk dört karakter,11,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00064,BİRGMA,Türkiye,Ad başlangıcı,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00065,FINORA Technologies Pvt. Ltd. / FINORA Car Care,Hindistan,Yalnız ilk dört karakter,28,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00066,ELMEDANY,Mısır,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00067,Afri-Mart Intelligence / Adsony Auto Co. Ltd.,Nijerya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00068,GermanStar,Kenya,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00069,MERSAMIR International,Fas,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00070,Nile Projects & Trading Co.,Mısır,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00071,Superman Engineering (WhatsApp kaydı: Still Soaring Superman),Gana,Yalnız ilk dört karakter,40,True,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi
+PRM-C00073,A&M Brothers,Fas,Aday bulunamadı,0,False,,False,0,0,Kimlik ve kaynak incelemesi; bu raporda CRM alanı değiştirilmedi

@@ -1,0 +1,432 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic: Genel
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/yazilim-gorevleri
+                      - generic: Yazılım Görevleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/contacts
+                      - generic: İletişim Mesajları
+                  - listitem:
+                    - button:
+                      - generic: İş Ortakları
+                  - listitem:
+                    - link:
+                      - /url: /admin/urunler
+                      - generic: Ürünler
+                  - listitem:
+                    - button:
+                      - generic: Üretim Tanımları
+                  - listitem:
+                    - button:
+                      - generic: Çalışma Planları
+            - generic:
+              - generic: Üretim Süreçleri
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/satis-siparisleri
+                      - generic: Satış Siparişleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/uretim-emirleri
+                      - generic: Üretim Emirleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/is-yukler
+                      - generic: Makine İş Yükleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/operator
+                      - generic: Operatör
+                  - listitem:
+                    - link:
+                      - /url: /admin/gantt
+                      - generic: Gantt Planı
+                  - listitem:
+                    - link:
+                      - /url: /admin/vardiya-analizi
+                      - generic: Vardiya Analizi
+            - generic:
+              - generic: Lojistik & Stok
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/sevkiyat
+                      - generic: Sevkiyat
+                  - listitem:
+                    - link:
+                      - /url: /admin/stoklar
+                      - generic: Malzeme Stokları
+                  - listitem:
+                    - link:
+                      - /url: /admin/satin-alma
+                      - generic: Satın Alma
+                  - listitem:
+                    - link:
+                      - /url: /admin/mal-kabul
+                      - generic: Mal Kabul
+                  - listitem:
+                    - link:
+                      - /url: /admin/hareketler
+                      - generic: Hareketler
+            - generic:
+              - generic: Teklif Modülü
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/teklif-talepleri
+                      - generic: Teklif Talepleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/teklifler
+                      - generic: Teklifler
+            - generic:
+              - generic: Web Sitesi
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/web-sayfasi
+                      - generic: Promats İçerik Yönetimi
+            - generic:
+              - generic: Sistem & Ayarlar
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/sistem
+                      - generic: Site Ayarları
+                  - listitem:
+                    - link:
+                      - /url: /admin/promats-mcp
+                      - generic: Promats Bağlantıları
+                  - listitem:
+                    - link:
+                      - /url: /admin/test-merkezi
+                      - generic: Test Merkezi
+                  - listitem:
+                    - link:
+                      - /url: /admin/dokumantasyon
+                      - generic: Dokumantasyon
+                  - listitem:
+                    - link:
+                      - /url: /admin/proje-teklifi
+                      - generic: Proje Teklifleri
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - heading [level=1]: Ürünler
+                - paragraph: Toplam 1 ürün
+              - generic:
+                - link:
+                  - /url: /admin/tanimlar?tab=kategoriler
+                  - text: Kategori Yönetimi
+                - button
+                - button: Yeni Ürün
+            - generic:
+              - button: Ürünler
+              - button: Yarımamuller
+              - button: Operasyonel YM
+              - button: Hammaddeler
+              - button: Tümü
+            - generic:
+              - generic:
+                - textbox:
+                  - /placeholder: Kod veya ada göre ara…
+                  - text: 1103 201
+              - combobox:
+                - generic: Ürün
+              - combobox:
+                - generic: Tüm Tedarik Tipleri
+              - combobox:
+                - generic: Tüm Ürün Grupları
+              - button: Filtreleri Sıfırla
+            - generic:
+              - generic:
+                - generic:
+                  - table:
+                    - rowgroup:
+                      - row:
+                        - columnheader
+                        - columnheader: Kod
+                        - columnheader: Görsel
+                        - columnheader: Ad
+                        - columnheader: Kategori
+                        - columnheader: Tedarik Tipi
+                        - columnheader: Birim
+                        - columnheader: Stok
+                        - columnheader: Kritik Stok
+                        - columnheader: Birim Fiyat
+                        - columnheader: Durum
+                        - columnheader
+                    - rowgroup:
+                      - row:
+                        - cell:
+                          - button
+                        - cell: 1103 201
+                        - cell
+                        - cell: BAŞAK PLUS SİYAH
+                        - cell:
+                          - generic: Ürün
+                        - cell:
+                          - generic: Üretim
+                        - cell: takim
+                        - cell: "0"
+                        - cell: "0"
+                        - cell: ₺400,00
+                        - cell:
+                          - generic: Aktif
+                        - cell:
+                          - generic:
+                            - button
+                            - button
+                            - button
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button:
+        - text: Yazilimci Notu
+        - generic: "1"
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f1e864]:
+    - heading "Ürünü Kopyala" [level=2] [ref=f1e866]
+    - generic [ref=f1e867]:
+      - generic [ref=f1e868]:
+        - tablist [ref=f1e869]:
+          - tab "Ürün Bilgileri" [ref=f1e870]
+          - tab "Operasyonlar" [ref=f1e871]
+          - tab "Reçete" [active] [selected] [ref=f1e872]
+          - tab "Medya" [ref=f1e873]
+        - tabpanel "Reçete" [ref=f1e956]:
+          - generic [ref=f1e957]:
+            - generic [ref=f1e958]:
+              - generic [ref=f1e959]:
+                - heading "Reçete (Malzeme Kırılımı)" [level=3] [ref=f1e960]
+                - paragraph [ref=f1e961]: Ürün kaydedildiğinde reçete satırları da aynı anda oluşturulur.
+              - button "Satır Ekle" [ref=f1e962]
+            - generic [ref=f1e963]:
+              - generic [ref=f1e964]: Reçete Açıklaması
+              - textbox "Bu ürüne ait genel reçete açıklaması" [ref=f1e965]
+            - generic [ref=f1e966]:
+              - generic [ref=f1e967]:
+                - generic [ref=f1e968]:
+                  - generic [ref=f1e969]: Malzeme
+                  - button "1103 101-X — Başak Siyah Aramamul" [ref=f1e970]
+                - generic [ref=f1e971]:
+                  - generic [ref=f1e972]: Miktar
+                  - spinbutton [ref=f1e973]: "1"
+                - button [ref=f1e975]
+              - generic [ref=f1e976]:
+                - generic [ref=f1e977]: Açıklama
+                - textbox "Reçete satırı açıklaması" [ref=f1e978]
+              - generic [ref=f1e979]:
+                - generic [ref=f1e980]: "Son Alış ₺: —"
+                - generic [ref=f1e981]: "Satır Maliyet: ₺0,00"
+                - generic [ref=f1e982]: "Birim: takim"
+            - generic [ref=f1e983]:
+              - generic [ref=f1e984]:
+                - generic [ref=f1e985]:
+                  - generic [ref=f1e986]: Malzeme
+                  - button "1103 201-L — Başak Plus Siyah Aramamul Sol" [ref=f1e987]
+                - generic [ref=f1e988]:
+                  - generic [ref=f1e989]: Miktar
+                  - spinbutton [ref=f1e990]: "1"
+                - button [ref=f1e992]
+              - generic [ref=f1e993]:
+                - generic [ref=f1e994]: Açıklama
+                - textbox "Reçete satırı açıklaması" [ref=f1e995]
+              - generic [ref=f1e996]:
+                - generic [ref=f1e997]: "Son Alış ₺: —"
+                - generic [ref=f1e998]: "Satır Maliyet: ₺0,00"
+                - generic [ref=f1e999]: "Birim: takim"
+            - generic [ref=f1e1000]:
+              - generic [ref=f1e1001]:
+                - generic [ref=f1e1002]:
+                  - generic [ref=f1e1003]: Malzeme
+                  - button "2901 003 — Promats Eko Kartela" [ref=f1e1004]
+                - generic [ref=f1e1005]:
+                  - generic [ref=f1e1006]: Miktar
+                  - spinbutton [ref=f1e1007]: "1"
+                - button [ref=f1e1009]
+              - generic [ref=f1e1010]:
+                - generic [ref=f1e1011]: Açıklama
+                - textbox "Reçete satırı açıklaması" [ref=f1e1012]
+              - generic [ref=f1e1013]:
+                - generic [ref=f1e1014]: "Son Alış ₺: —"
+                - generic [ref=f1e1015]: "Satır Maliyet: ₺0,00"
+                - generic [ref=f1e1016]: "Birim: takim"
+            - generic [ref=f1e1017]:
+              - generic [ref=f1e1018]:
+                - generic [ref=f1e1019]:
+                  - generic [ref=f1e1020]: Malzeme
+                  - button "2801 037 — Paspas Kolisi Large" [ref=f1e1021]
+                - generic [ref=f1e1022]:
+                  - generic [ref=f1e1023]: Miktar
+                  - spinbutton [ref=f1e1024]: "0.111"
+                - button [ref=f1e1026]
+              - generic [ref=f1e1027]:
+                - generic [ref=f1e1028]: Açıklama
+                - textbox "Reçete satırı açıklaması" [ref=f1e1029]
+              - generic [ref=f1e1030]:
+                - generic [ref=f1e1031]: "Son Alış ₺: —"
+                - generic [ref=f1e1032]: "Satır Maliyet: ₺0,00"
+                - generic [ref=f1e1033]: "Birim: takim"
+            - generic [ref=f1e1034]:
+              - generic [ref=f1e1035]:
+                - generic [ref=f1e1036]:
+                  - generic [ref=f1e1037]: Malzeme
+                  - button "2905 010 — Koli Etiketi - Yazıcı" [ref=f1e1038]
+                - generic [ref=f1e1039]:
+                  - generic [ref=f1e1040]: Miktar
+                  - spinbutton [ref=f1e1041]: "0.222"
+                - button [ref=f1e1043]
+              - generic [ref=f1e1044]:
+                - generic [ref=f1e1045]: Açıklama
+                - textbox "Reçete satırı açıklaması" [ref=f1e1046]
+              - generic [ref=f1e1047]:
+                - generic [ref=f1e1048]: "Son Alış ₺: ₺510,00"
+                - generic [ref=f1e1049]: "Satır Maliyet: ₺113,22"
+                - generic [ref=f1e1050]: "Birim: takim"
+            - generic [ref=f1e1051]:
+              - generic [ref=f1e1052]:
+                - generic [ref=f1e1053]:
+                  - generic [ref=f1e1054]: Malzeme
+                  - button "2101 006 — Paspas Askılık" [ref=f1e1055]
+                - generic [ref=f1e1056]:
+                  - generic [ref=f1e1057]: Miktar
+                  - spinbutton [ref=f1e1058]: "1"
+                - button [ref=f1e1060]
+              - generic [ref=f1e1061]:
+                - generic [ref=f1e1062]: Açıklama
+                - textbox "Reçete satırı açıklaması" [ref=f1e1063]
+              - generic [ref=f1e1064]:
+                - generic [ref=f1e1065]: "Son Alış ₺: —"
+                - generic [ref=f1e1066]: "Satır Maliyet: ₺0,00"
+                - generic [ref=f1e1067]: "Birim: takim"
+            - generic [ref=f1e1068]:
+              - generic [ref=f1e1069]:
+                - generic [ref=f1e1070]:
+                  - generic [ref=f1e1071]: Malzeme
+                  - button "2700 005 — Paspas Poşeti" [ref=f1e1072]
+                - generic [ref=f1e1073]:
+                  - generic [ref=f1e1074]: Miktar
+                  - spinbutton [ref=f1e1075]: "1"
+                - button [ref=f1e1077]
+              - generic [ref=f1e1078]:
+                - generic [ref=f1e1079]: Açıklama
+                - textbox "Reçete satırı açıklaması" [ref=f1e1080]
+              - generic [ref=f1e1081]:
+                - generic [ref=f1e1082]: "Son Alış ₺: —"
+                - generic [ref=f1e1083]: "Satır Maliyet: ₺0,00"
+                - generic [ref=f1e1084]: "Birim: takim"
+            - generic [ref=f1e1085]:
+              - generic [ref=f1e1086]:
+                - generic [ref=f1e1087]:
+                  - generic [ref=f1e1088]: Malzeme
+                  - button "2101 010 — Şaft Parça Siyah" [ref=f1e1089]
+                - generic [ref=f1e1090]:
+                  - generic [ref=f1e1091]: Miktar
+                  - spinbutton [ref=f1e1092]: "1"
+                - button [ref=f1e1094]
+              - generic [ref=f1e1095]:
+                - generic [ref=f1e1096]: Açıklama
+                - textbox "Reçete satırı açıklaması" [ref=f1e1097]
+              - generic [ref=f1e1098]:
+                - generic [ref=f1e1099]: "Son Alış ₺: —"
+                - generic [ref=f1e1100]: "Satır Maliyet: ₺0,00"
+                - generic [ref=f1e1101]: "Birim: takim"
+            - generic [ref=f1e1102]:
+              - generic [ref=f1e1103]:
+                - generic [ref=f1e1104]:
+                  - generic [ref=f1e1105]: Malzeme
+                  - button "2700 014 — PP Çember" [ref=f1e1106]
+                - generic [ref=f1e1107]:
+                  - generic [ref=f1e1108]: Miktar
+                  - spinbutton [ref=f1e1109]: "0.18"
+                - button [ref=f1e1111]
+              - generic [ref=f1e1112]:
+                - generic [ref=f1e1113]: Açıklama
+                - textbox "Reçete satırı açıklaması" [ref=f1e1114]
+              - generic [ref=f1e1115]:
+                - generic [ref=f1e1116]: "Son Alış ₺: —"
+                - generic [ref=f1e1117]: "Satır Maliyet: ₺0,00"
+                - generic [ref=f1e1118]: "Birim: takim"
+            - generic [ref=f1e1119]:
+              - generic [ref=f1e1120]:
+                - generic [ref=f1e1121]:
+                  - generic [ref=f1e1122]: Malzeme
+                  - button "2101 025 — Siyah PVC Granül 7X" [ref=f1e1123]
+                - generic [ref=f1e1124]:
+                  - generic [ref=f1e1125]: Miktar
+                  - spinbutton [ref=f1e1126]: "1"
+                - button [ref=f1e1128]
+              - generic [ref=f1e1129]:
+                - generic [ref=f1e1130]: Açıklama
+                - textbox "Reçete satırı açıklaması" [ref=f1e1131]
+              - generic [ref=f1e1132]:
+                - generic [ref=f1e1133]: "Son Alış ₺: —"
+                - generic [ref=f1e1134]: "Satır Maliyet: ₺0,00"
+                - generic [ref=f1e1135]: "Birim: takim"
+            - generic [ref=f1e1136]: "Toplam Maliyet: ₺113,22"
+      - generic [ref=f1e948]:
+        - button "İptal" [ref=f1e949]
+        - button "Kaydet" [ref=f1e950]
+    - button "Close" [ref=f1e951]

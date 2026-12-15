@@ -1,0 +1,309 @@
+{
+  "reference": "2026-11-13T18:15:27.043Z",
+  "matched": 3,
+  "m2": {
+    "id": "600e4c37-9d0d-4d60-b684-86811ef1ad16",
+    "emir": "UE-2026-0190",
+    "machine": "Enjeksiyon 2",
+    "status": "calisiyor",
+    "end": "2026-11-19T16:30:00.000Z",
+    "quantity": {
+      "baskiCarpani": 2,
+      "hedefTakim": 18000,
+      "uretilenTakim": 12600,
+      "kalanTakim": 5400,
+      "hedefBaski": 36000,
+      "uretilenBaski": 25200,
+      "kalanBaski": 10800,
+      "saniyeBaski": 32,
+      "kalanSureSaniye": 345600,
+      "hesaplanabilir": true,
+      "kaynak": "Sipariş bağlantısındaki takım hedefi ve birimli günlük üretim kayıtları"
+    },
+    "unit": "takım"
+  },
+  "patterns": [
+    {
+      "id": "3a4b1c52-df8c-11f1-8d40-525400a0bcd9",
+      "sira": 1,
+      "makine_id": "07861c56-b21a-4129-8024-779750d921f6",
+      "gecerli_baslangic": "2000-01-01 00:00:00.000",
+      "gecerli_bitis": null,
+      "haftalik": {
+        "legacy24": 1,
+        "legacyEnd": null,
+        "legacyStart": null
+      },
+      "kaynak": "aktarim",
+      "created_at": "2026-11-13 18:01:19.122"
+    },
+    {
+      "id": "3a4b1f7d-df8c-11f1-8d40-525400a0bcd9",
+      "sira": 2,
+      "makine_id": "08f106ba-2754-4ba5-a733-ab652803c044",
+      "gecerli_baslangic": "2000-01-01 00:00:00.000",
+      "gecerli_bitis": null,
+      "haftalik": {
+        "legacy24": 1,
+        "legacyEnd": null,
+        "legacyStart": null
+      },
+      "kaynak": "aktarim",
+      "created_at": "2026-11-13 18:01:19.122"
+    },
+    {
+      "id": "3a4b202b-df8c-11f1-8d40-525400a0bcd9",
+      "sira": 3,
+      "makine_id": "m0000001-0000-4000-8000-000000000001",
+      "gecerli_baslangic": "2000-01-01 00:00:00.000",
+      "gecerli_bitis": null,
+      "haftalik": {
+        "legacy24": 1,
+        "legacyEnd": null,
+        "legacyStart": null
+      },
+      "kaynak": "aktarim",
+      "created_at": "2026-11-13 18:01:19.122"
+    },
+    {
+      "id": "b2fc1abf-6ed1-49ee-a6c6-e178f7496b10",
+      "sira": 4,
+      "makine_id": "08f106ba-2754-4ba5-a733-ab652803c044",
+      "gecerli_baslangic": "2026-11-13 21:03:05.723",
+      "gecerli_bitis": null,
+      "haftalik": {
+        "days": [
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ]
+      },
+      "kaynak": "yonetici",
+      "created_at": "2026-11-13 18:03:05.775"
+    },
+    {
+      "id": "e0d5fcf6-11d5-4be4-ac85-ebe2ae268123",
+      "sira": 5,
+      "makine_id": "08f106ba-2754-4ba5-a733-ab652803c044",
+      "gecerli_baslangic": "2026-11-13 21:03:58.064",
+      "gecerli_bitis": null,
+      "haftalik": {
+        "days": [
+          [],
+          [
+            "d9b63ae1-4515-11f1-ac35-525400a0bcd9"
+          ],
+          [
+            "d9b63ae1-4515-11f1-ac35-525400a0bcd9"
+          ],
+          [
+            "d9b63ae1-4515-11f1-ac35-525400a0bcd9"
+          ],
+          [
+            "d9b63ae1-4515-11f1-ac35-525400a0bcd9"
+          ],
+          [
+            "d9b63ae1-4515-11f1-ac35-525400a0bcd9"
+          ],
+          []
+        ]
+      },
+      "kaynak": "yonetici",
+      "created_at": "2026-11-13 18:03:58.419"
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "3a51c109-df8c-11f1-8d40-525400a0bcd9",
+      "sira": 1,
+      "makine_id": "08f106ba-2754-4ba5-a733-ab652803c044",
+      "baslangic": "2026-11-14",
+      "bitis": "2026-11-14",
+      "vardiyalar": [],
+      "saatler": [
+        {
+          "end": "00:00",
+          "start": "00:00"
+        }
+      ],
+      "iptal_at": null,
+      "aciklama": "Önceki hafta sonu planından aktarıldı; saatleri kontrol edebilir veya istisnayı kaldırabilirsiniz.",
+      "created_at": "2026-11-13 18:01:19.177"
+    },
+    {
+      "id": "3a51c420-df8c-11f1-8d40-525400a0bcd9",
+      "sira": 2,
+      "makine_id": "07861c56-b21a-4129-8024-779750d921f6",
+      "baslangic": "2026-11-14",
+      "bitis": "2026-11-14",
+      "vardiyalar": [],
+      "saatler": [
+        {
+          "end": "00:00",
+          "start": "00:00"
+        }
+      ],
+      "iptal_at": null,
+      "aciklama": "Önceki hafta sonu planından aktarıldı; saatleri kontrol edebilir veya istisnayı kaldırabilirsiniz.",
+      "created_at": "2026-11-13 18:01:19.177"
+    },
+    {
+      "id": "3a51c4a5-df8c-11f1-8d40-525400a0bcd9",
+      "sira": 3,
+      "makine_id": "08f106ba-2754-4ba5-a733-ab652803c044",
+      "baslangic": "2026-11-15",
+      "bitis": "2026-11-15",
+      "vardiyalar": [],
+      "saatler": [
+        {
+          "end": "00:00",
+          "start": "00:00"
+        }
+      ],
+      "iptal_at": null,
+      "aciklama": "Önceki hafta sonu planından aktarıldı; saatleri kontrol edebilir veya istisnayı kaldırabilirsiniz.",
+      "created_at": "2026-11-13 18:01:19.177"
+    },
+    {
+      "id": "3a51c4df-df8c-11f1-8d40-525400a0bcd9",
+      "sira": 4,
+      "makine_id": "07861c56-b21a-4129-8024-779750d921f6",
+      "baslangic": "2026-11-15",
+      "bitis": "2026-11-15",
+      "vardiyalar": [],
+      "saatler": [
+        {
+          "end": "00:00",
+          "start": "00:00"
+        }
+      ],
+      "iptal_at": null,
+      "aciklama": "Önceki hafta sonu planından aktarıldı; saatleri kontrol edebilir veya istisnayı kaldırabilirsiniz.",
+      "created_at": "2026-11-13 18:01:19.177"
+    }
+  ],
+  "windows": {
+    "days": [
+      {
+        "date": "2026-11-13",
+        "intervals": [
+          {
+            "start": "2026-11-13 00:00",
+            "end": "2026-11-13 21:03"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-14",
+        "intervals": [
+          {
+            "start": "2026-11-14 00:00",
+            "end": "2026-11-15 00:00"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-15",
+        "intervals": [
+          {
+            "start": "2026-11-15 00:00",
+            "end": "2026-11-16 00:00"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-16",
+        "intervals": [
+          {
+            "start": "2026-11-16 07:30",
+            "end": "2026-11-16 19:30"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-17",
+        "intervals": [
+          {
+            "start": "2026-11-17 07:30",
+            "end": "2026-11-17 19:30"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-18",
+        "intervals": [
+          {
+            "start": "2026-11-18 07:30",
+            "end": "2026-11-18 19:30"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-19",
+        "intervals": [
+          {
+            "start": "2026-11-19 07:30",
+            "end": "2026-11-19 19:30"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-20",
+        "intervals": [
+          {
+            "start": "2026-11-20 07:30",
+            "end": "2026-11-20 19:30"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-21",
+        "intervals": []
+      },
+      {
+        "date": "2026-11-22",
+        "intervals": []
+      },
+      {
+        "date": "2026-11-23",
+        "intervals": [
+          {
+            "start": "2026-11-23 07:30",
+            "end": "2026-11-23 19:30"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-24",
+        "intervals": [
+          {
+            "start": "2026-11-24 07:30",
+            "end": "2026-11-24 19:30"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "intervals": [
+          {
+            "start": "2026-11-25 07:30",
+            "end": "2026-11-25 19:30"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-26",
+        "intervals": [
+          {
+            "start": "2026-11-26 07:30",
+            "end": "2026-11-26 19:30"
+          }
+        ]
+      }
+    ]
+  }
+}

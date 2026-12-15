@@ -1,0 +1,14 @@
+{
+  "source_url": "https://promats-lead-desk.almonddeer32.chatgpt.site/desk/",
+  "source_snapshot": "Kullanıcının eklediği Yapıştırılan metin.txt",
+  "source_sha256": "43c96444e8fe3c6a56b177bc05bb6ea8a827027eea0107acf2a9fc838e132d8f",
+  "source_rows": 73,
+  "created_candidate_companies": 71,
+  "created_profiles": 71,
+  "created_research_items": 71,
+  "excluded_unidentified_refs": ["PRM-C00022", "PRM-C00072"],
+  "source_ref_prefix": "promats-lead-desk:",
+  "verification_status": "unverified",
+  "identity_note": "PRM-C00001 (3Lines S.A.) mevcut 3LINES müşterisine otomatik bağlanmadı; aynı firma olduğu doğrulanmadı.",
+  "live_acceptance": "CRM Araştırmalar sekmesinde 71 kayıt görüldü; ilk ve son kayıt ile firma detayı açıldı; tarayıcı hatası yok."
+}

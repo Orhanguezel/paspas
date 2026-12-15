@@ -30,3 +30,6 @@ promats-ftp-yedek/
 
 # Katalog projesi (buyuk PDF, frontend build ile ilgisiz)
 catalog/promats/
+
+# GZL private project manifest
+project.portfolio.private.json

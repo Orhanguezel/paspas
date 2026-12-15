@@ -1,0 +1,4222 @@
+[
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "ref_type",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "ref_id",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "type",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "subject",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "body",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "result",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "next_action_at",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "duration_minutes",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "planned_start_at",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "due_at",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "done",
+    "table": "crm_activities",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "done_at",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "owner_user_id",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "created_by",
+    "table": "crm_activities",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_activities",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_activities",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_automation_events",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "varchar(190)",
+    "extra": "",
+    "field": "event_key",
+    "table": "crm_automation_events",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(40)",
+    "extra": "",
+    "field": "trigger_type",
+    "table": "crm_automation_events",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "entity_type",
+    "table": "crm_automation_events",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "entity_id",
+    "table": "crm_automation_events",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "actor_user_id",
+    "table": "crm_automation_events",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "payload",
+    "table": "crm_automation_events",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_automation_events",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_automation_executions",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "event_id",
+    "table": "crm_automation_executions",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "rule_id",
+    "table": "crm_automation_executions",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(24)",
+    "extra": "",
+    "field": "status",
+    "table": "crm_automation_executions",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "result_ref_id",
+    "table": "crm_automation_executions",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(1000)",
+    "extra": "",
+    "field": "error_message",
+    "table": "crm_automation_executions",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_automation_executions",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "completed_at",
+    "table": "crm_automation_executions",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_automation_rules",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(160)",
+    "extra": "",
+    "field": "name",
+    "table": "crm_automation_rules",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(40)",
+    "extra": "",
+    "field": "trigger_type",
+    "table": "crm_automation_rules",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "action_type",
+    "table": "crm_automation_rules",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "config",
+    "table": "crm_automation_rules",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "is_active",
+    "table": "crm_automation_rules",
+    "comment": "",
+    "default": "1",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "sort",
+    "table": "crm_automation_rules",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_automation_rules",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_automation_rules",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "customer_id",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "deal_id",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "offer_id",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(24)",
+    "extra": "",
+    "field": "channel",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(16)",
+    "extra": "",
+    "field": "direction",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "subject",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "body",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "recipient",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(24)",
+    "extra": "",
+    "field": "status",
+    "table": "crm_communications",
+    "comment": "",
+    "default": "logged",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "provider_message_id",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(1000)",
+    "extra": "",
+    "field": "error_message",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "occurred_at",
+    "table": "crm_communications",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "created_by",
+    "table": "crm_communications",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_communications",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_company_contacts",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "customer_id",
+    "table": "crm_company_contacts",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(190)",
+    "extra": "",
+    "field": "source_ref",
+    "table": "crm_company_contacts",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "name",
+    "table": "crm_company_contacts",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(160)",
+    "extra": "",
+    "field": "title",
+    "table": "crm_company_contacts",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "email",
+    "table": "crm_company_contacts",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(64)",
+    "extra": "",
+    "field": "phone",
+    "table": "crm_company_contacts",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "linkedin_url",
+    "table": "crm_company_contacts",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "note",
+    "table": "crm_company_contacts",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_company_contacts",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_company_field_evidence",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "customer_id",
+    "table": "crm_company_field_evidence",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "job_id",
+    "table": "crm_company_field_evidence",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(40)",
+    "extra": "",
+    "field": "field_name",
+    "table": "crm_company_field_evidence",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "before_value",
+    "table": "crm_company_field_evidence",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "after_value",
+    "table": "crm_company_field_evidence",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "source_json",
+    "table": "crm_company_field_evidence",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "actor_id",
+    "table": "crm_company_field_evidence",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime(3)",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_company_field_evidence",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP(3)",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "customer_id",
+    "table": "crm_company_identity",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "legal_name",
+    "table": "crm_company_identity",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(2)",
+    "extra": "",
+    "field": "country_code",
+    "table": "crm_company_identity",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(120)",
+    "extra": "",
+    "field": "country_label",
+    "table": "crm_company_identity",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "domain",
+    "table": "crm_company_identity",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "aliases",
+    "table": "crm_company_identity",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(24)",
+    "extra": "",
+    "field": "verification_status",
+    "table": "crm_company_identity",
+    "comment": "",
+    "default": "unverified",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime(3)",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+    "field": "updated_at",
+    "table": "crm_company_identity",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP(3)",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_company_product_interest",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "customer_id",
+    "table": "crm_company_product_interest",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "enum('PROMATS','MEFATECH','WOGEN')",
+    "extra": "",
+    "field": "product_group",
+    "table": "crm_company_product_interest",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "enum('unknown','possible','confirmed','not_interested')",
+    "extra": "",
+    "field": "interest_status",
+    "table": "crm_company_product_interest",
+    "comment": "",
+    "default": "unknown",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "current_supplier",
+    "table": "crm_company_product_interest",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "blocker",
+    "table": "crm_company_product_interest",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "purchase_timing",
+    "table": "crm_company_product_interest",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "evidence_note",
+    "table": "crm_company_product_interest",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_company_product_interest",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "customer_id",
+    "table": "crm_company_profiles",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "varchar(190)",
+    "extra": "",
+    "field": "source_ref",
+    "table": "crm_company_profiles",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(100)",
+    "extra": "",
+    "field": "buyer_type",
+    "table": "crm_company_profiles",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "company_note",
+    "table": "crm_company_profiles",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_company_profiles",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_company_profiles",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_company_research",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "customer_id",
+    "table": "crm_company_research",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(190)",
+    "extra": "",
+    "field": "source_ref",
+    "table": "crm_company_research",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "finding",
+    "table": "crm_company_research",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "enum('research','customer_statement')",
+    "extra": "",
+    "field": "information_type",
+    "table": "crm_company_research",
+    "comment": "",
+    "default": "research",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(1000)",
+    "extra": "",
+    "field": "source_url",
+    "table": "crm_company_research",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "source_label",
+    "table": "crm_company_research",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "date",
+    "extra": "",
+    "field": "observed_at",
+    "table": "crm_company_research",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "enum('unverified','verified','disputed')",
+    "extra": "",
+    "field": "verification_status",
+    "table": "crm_company_research",
+    "comment": "",
+    "default": "unverified",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_company_research",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "firsat_id",
+    "table": "crm_deal_ihtiyaclari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "ihtiyac_notu",
+    "table": "crm_deal_ihtiyaclari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "date",
+    "extra": "",
+    "field": "teslim_beklentisi",
+    "table": "crm_deal_ihtiyaclari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_deal_ihtiyaclari",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_deal_ihtiyaclari",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "firsat_id",
+    "table": "crm_deal_teklifleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "teklif_id",
+    "table": "crm_deal_teklifleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_deal_teklifleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "pipeline_id",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "stage_id",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "musteri_id",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "UNI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "talep_id",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "title",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "status",
+    "table": "crm_deals",
+    "comment": "",
+    "default": "open",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(14,2)",
+    "extra": "",
+    "field": "amount",
+    "table": "crm_deals",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(3)",
+    "extra": "",
+    "field": "currency",
+    "table": "crm_deals",
+    "comment": "",
+    "default": "TRY",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "probability",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "date",
+    "extra": "",
+    "field": "expected_close_date",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "next_action",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "date",
+    "extra": "",
+    "field": "next_action_date",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "owner_user_id",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "lost_reason",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "lost_reason_id",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "datetime",
+    "extra": "",
+    "field": "closed_at",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(64)",
+    "extra": "",
+    "field": "source",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "raw_data",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "created_by",
+    "table": "crm_deals",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_deals",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_deals",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "int",
+    "extra": "",
+    "field": "id",
+    "table": "crm_import_lock",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_loss_reasons",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "varchar(64)",
+    "extra": "",
+    "field": "code",
+    "table": "crm_loss_reasons",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(160)",
+    "extra": "",
+    "field": "name",
+    "table": "crm_loss_reasons",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "sort",
+    "table": "crm_loss_reasons",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "is_active",
+    "table": "crm_loss_reasons",
+    "comment": "",
+    "default": "1",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_loss_reasons",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_loss_reasons",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_pipelines",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "varchar(160)",
+    "extra": "",
+    "field": "name",
+    "table": "crm_pipelines",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "is_default",
+    "table": "crm_pipelines",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "sort",
+    "table": "crm_pipelines",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_pipelines",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_pipelines",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "user_id",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "source_type",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "source_id",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "remind_at",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(16)",
+    "extra": "",
+    "field": "channel",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": "app",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "title",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(1000)",
+    "extra": "",
+    "field": "message",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(24)",
+    "extra": "",
+    "field": "status",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": "pending",
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "varchar(190)",
+    "extra": "",
+    "field": "idempotency_key",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "sent_at",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(1000)",
+    "extra": "",
+    "field": "error_message",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_reminders",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "actor_id",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(24)",
+    "extra": "",
+    "field": "kind",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "label",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "status",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": "queued",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "step",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": "queued",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "input_json",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "result_json",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "error_message",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(64)",
+    "extra": "",
+    "field": "revision",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "int",
+    "extra": "",
+    "field": "attempts",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime(3)",
+    "extra": "",
+    "field": "lease_until",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime(3)",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP(3)",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime(3)",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP(3)",
+    "field": "updated_at",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP(3)",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime(3)",
+    "extra": "",
+    "field": "applied_at",
+    "table": "crm_research_jobs",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_saved_views",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "user_id",
+    "table": "crm_saved_views",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(24)",
+    "extra": "",
+    "field": "view_type",
+    "table": "crm_saved_views",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(160)",
+    "extra": "",
+    "field": "name",
+    "table": "crm_saved_views",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "filters",
+    "table": "crm_saved_views",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "is_default",
+    "table": "crm_saved_views",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_saved_views",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_saved_views",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "crm_stages",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "pipeline_id",
+    "table": "crm_stages",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(160)",
+    "extra": "",
+    "field": "name",
+    "table": "crm_stages",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "sort",
+    "table": "crm_stages",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "probability",
+    "table": "crm_stages",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "is_won",
+    "table": "crm_stages",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "is_lost",
+    "table": "crm_stages",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(16)",
+    "extra": "",
+    "field": "renk",
+    "table": "crm_stages",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "smallint unsigned",
+    "extra": "",
+    "field": "beklemede_uyari_gun",
+    "table": "crm_stages",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_stages",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_stages",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "talep_id",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(64)",
+    "extra": "",
+    "field": "source",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": "web",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "channel",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": "form",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "product_interest",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(160)",
+    "extra": "",
+    "field": "campaign",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "priority",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": "normal",
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "owner_user_id",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "UNI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "donusen_firsat_id",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "converted_at",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "crm_talep_detaylari",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "char(64)",
+    "extra": "",
+    "field": "kimlik_anahtari",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "firma_adi",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(100)",
+    "extra": "",
+    "field": "ulke",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "hs_kodlari_json",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "sevkiyat_sayisi",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "tedarikci_sayisi",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "date",
+    "extra": "",
+    "field": "son_sevkiyat",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "uygunluk_puani",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "uygunluk_nedenleri_json",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "kaynak_json",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "enum('aday','nitelikli','crm_aktarildi','elenmis')",
+    "extra": "",
+    "field": "durum",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": "aday",
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "crm_musteri_id",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "created_by",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "updated_by",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "firma_bulma_adaylari",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "id",
+    "table": "firma_bulma_profili",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "sektor",
+    "table": "firma_bulma_profili",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "hs_kodlari_json",
+    "table": "firma_bulma_profili",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "hedef_ulkeler_json",
+    "table": "firma_bulma_profili",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "ayna_adlari_json",
+    "table": "firma_bulma_profili",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "updated_by",
+    "table": "firma_bulma_profili",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "firma_bulma_profili",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "firsat_urunleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "firsat_id",
+    "table": "firsat_urunleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "urun_id",
+    "table": "firsat_urunleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(12,4)",
+    "extra": "",
+    "field": "miktar",
+    "table": "firsat_urunleri",
+    "comment": "",
+    "default": "1.0000",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(14,2)",
+    "extra": "",
+    "field": "birim_fiyat",
+    "table": "firsat_urunleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(3)",
+    "extra": "",
+    "field": "para_birimi",
+    "table": "firsat_urunleri",
+    "comment": "",
+    "default": "TRY",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "aciklama",
+    "table": "firsat_urunleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "sira",
+    "table": "firsat_urunleri",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "firsat_urunleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "firsat_urunleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "gorevler",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "baslik",
+    "table": "gorevler",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "aciklama",
+    "table": "gorevler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(50)",
+    "extra": "",
+    "field": "tip",
+    "table": "gorevler",
+    "comment": "",
+    "default": "manuel",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(64)",
+    "extra": "",
+    "field": "modul",
+    "table": "gorevler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "ilgili_kayit_id",
+    "table": "gorevler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "atanan_kullanici_id",
+    "table": "gorevler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "atanan_rol",
+    "table": "gorevler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "durum",
+    "table": "gorevler",
+    "comment": "",
+    "default": "acik",
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "oncelik",
+    "table": "gorevler",
+    "comment": "",
+    "default": "normal",
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "datetime",
+    "extra": "",
+    "field": "termin_tarihi",
+    "table": "gorevler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "tamamlandi_at",
+    "table": "gorevler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "olusturan_kullanici_id",
+    "table": "gorevler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "gorevler",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "gorevler",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "tur",
+    "table": "musteriler",
+    "comment": "",
+    "default": "musteri",
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "musteri_durumu",
+    "table": "musteriler",
+    "comment": "",
+    "default": "aktif",
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "kod",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "ad",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "ilgili_kisi",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "telefon",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "email",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "adres",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(64)",
+    "extra": "",
+    "field": "cari_kodu",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "sevkiyat_notu",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "website_url",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "google_maps_url",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "instagram_url",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "facebook_url",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "hepsiburada_url",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "trendyol_url",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "amazon_url",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "bayi_segment",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "decimal(12,2)",
+    "extra": "",
+    "field": "kredi_limit",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "decimal(12,2)",
+    "extra": "",
+    "field": "mevcut_bakiye",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "vade_gunu",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "portal_enabled",
+    "table": "musteriler",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "portal_status",
+    "table": "musteriler",
+    "comment": "",
+    "default": "not_invited",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "public_veri_izni",
+    "table": "musteriler",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(5,2)",
+    "extra": "",
+    "field": "iskonto",
+    "table": "musteriler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "is_active",
+    "table": "musteriler",
+    "comment": "",
+    "default": "1",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "musteriler",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "musteriler",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "urun_id",
+    "table": "promats_urun_gtip",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(12)",
+    "extra": "",
+    "field": "gtip_kodu",
+    "table": "promats_urun_gtip",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "kaynak",
+    "table": "promats_urun_gtip",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "updated_by",
+    "table": "promats_urun_gtip",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "promats_urun_gtip",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "varchar(64)",
+    "extra": "",
+    "field": "siparis_no",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "musteri_id",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "date",
+    "extra": "",
+    "field": "siparis_tarihi",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "date",
+    "extra": "",
+    "field": "termin_tarihi",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "durum",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": "taslak",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "aciklama",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "decimal(5,2)",
+    "extra": "",
+    "field": "ekstra_indirim_orani",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "is_active",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": "1",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "satis_siparisleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "sevkiyat_id",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "musteri_id",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "siparis_id",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "siparis_kalem_id",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "urun_id",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(12,4)",
+    "extra": "",
+    "field": "miktar",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(16)",
+    "extra": "",
+    "field": "birim",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": "adet",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "koli_sayisi",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "decimal(12,4)",
+    "extra": "",
+    "field": "takim_miktari",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "decimal(12,4)",
+    "extra": "",
+    "field": "koli_ici_miktar",
+    "table": "sevkiyat_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "sevkiyatlar",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "varchar(64)",
+    "extra": "",
+    "field": "sevk_no",
+    "table": "sevkiyatlar",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "operator_user_id",
+    "table": "sevkiyatlar",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "sevk_tarihi",
+    "table": "sevkiyatlar",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "notlar",
+    "table": "sevkiyatlar",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "sevkiyatlar",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "siparis_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "siparis_id",
+    "table": "siparis_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "urun_id",
+    "table": "siparis_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(12,4)",
+    "extra": "",
+    "field": "miktar",
+    "table": "siparis_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(12,2)",
+    "extra": "",
+    "field": "birim_fiyat",
+    "table": "siparis_kalemleri",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "sira",
+    "table": "siparis_kalemleri",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "uretim_durumu",
+    "table": "siparis_kalemleri",
+    "comment": "",
+    "default": "beklemede",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "siparis_kalemleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "siparis_kalemleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "teklif_gonderimleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "teklif_id",
+    "table": "teklif_gonderimleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(24)",
+    "extra": "",
+    "field": "kanal",
+    "table": "teklif_gonderimleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "alici_email",
+    "table": "teklif_gonderimleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(24)",
+    "extra": "",
+    "field": "durum",
+    "table": "teklif_gonderimleri",
+    "comment": "",
+    "default": "basarili",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(1000)",
+    "extra": "",
+    "field": "hata_mesaji",
+    "table": "teklif_gonderimleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "created_by",
+    "table": "teklif_gonderimleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "teklif_gonderimleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "teklif_id",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "urun_id",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(64)",
+    "extra": "",
+    "field": "urun_kod",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "urun_ad",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "aciklama",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(16)",
+    "extra": "",
+    "field": "birim",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": "adet",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(12,4)",
+    "extra": "",
+    "field": "miktar",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": "1.0000",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(14,2)",
+    "extra": "",
+    "field": "birim_fiyat",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(5,2)",
+    "extra": "",
+    "field": "iskonto_orani",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(14,2)",
+    "extra": "",
+    "field": "satir_toplam",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "sira",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "teklif_kalemleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "teklif_kararlari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "teklif_id",
+    "table": "teklif_kararlari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(16)",
+    "extra": "",
+    "field": "karar",
+    "table": "teklif_kararlari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "neden",
+    "table": "teklif_kararlari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "created_by",
+    "table": "teklif_kararlari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "teklif_kararlari",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "teklif_revizyonlari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "teklif_id",
+    "table": "teklif_revizyonlari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "int unsigned",
+    "extra": "",
+    "field": "revizyon_no",
+    "table": "teklif_revizyonlari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "snapshot",
+    "table": "teklif_revizyonlari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "neden",
+    "table": "teklif_revizyonlari",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "created_by",
+    "table": "teklif_revizyonlari",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "teklif_revizyonlari",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "kaynak_sayfa",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(1000)",
+    "extra": "",
+    "field": "referrer",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(8)",
+    "extra": "",
+    "field": "dil",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": "tr",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(160)",
+    "extra": "",
+    "field": "ad",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(200)",
+    "extra": "",
+    "field": "firma",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(255)",
+    "extra": "",
+    "field": "email",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(48)",
+    "extra": "",
+    "field": "telefon",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(200)",
+    "extra": "",
+    "field": "konu",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "text",
+    "extra": "",
+    "field": "mesaj",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "form_detaylari",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "secili_urunler",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "json",
+    "extra": "",
+    "field": "utm",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "kvkk_onay",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "durum",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": "yeni",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "atanan_user_id",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "musteri_id",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "teklif_id",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(64)",
+    "extra": "",
+    "field": "ip_hash",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "UNI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "idempotency_key",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "teklif_talepleri",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "PRI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "id",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "UNI",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "teklif_no",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "musteri_id",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "NO"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "talep_id",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "varchar(32)",
+    "extra": "",
+    "field": "durum",
+    "table": "teklifler",
+    "comment": "",
+    "default": "taslak",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "varchar(8)",
+    "extra": "",
+    "field": "dil",
+    "table": "teklifler",
+    "comment": "",
+    "default": "tr",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(3)",
+    "extra": "",
+    "field": "para_birimi",
+    "table": "teklifler",
+    "comment": "",
+    "default": "TRY",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(14,2)",
+    "extra": "",
+    "field": "ara_toplam",
+    "table": "teklifler",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(5,2)",
+    "extra": "",
+    "field": "iskonto_orani",
+    "table": "teklifler",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(14,2)",
+    "extra": "",
+    "field": "iskonto_tutari",
+    "table": "teklifler",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "iskonto_onaylandi",
+    "table": "teklifler",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "iskonto_onaylayan_user_id",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "iskonto_onay_at",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "decimal(5,2)",
+    "extra": "",
+    "field": "kdv_orani",
+    "table": "teklifler",
+    "comment": "",
+    "default": "20.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "kdv_dahil",
+    "table": "teklifler",
+    "comment": "",
+    "default": "0",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(14,2)",
+    "extra": "",
+    "field": "kdv_tutari",
+    "table": "teklifler",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(14,2)",
+    "extra": "",
+    "field": "nakliye",
+    "table": "teklifler",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "decimal(14,2)",
+    "extra": "",
+    "field": "genel_toplam",
+    "table": "teklifler",
+    "comment": "",
+    "default": "0.00",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "date",
+    "extra": "",
+    "field": "gecerlilik_tarihi",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "odeme_kosullari",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "teslim_kosullari",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(1000)",
+    "extra": "",
+    "field": "aciklama",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "varchar(500)",
+    "extra": "",
+    "field": "red_nedeni",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "char(36)",
+    "extra": "",
+    "field": "donusen_siparis_id",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "UNI",
+    "type": "char(36)",
+    "extra": "",
+    "field": "goruntuleme_token",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "MUL",
+    "type": "datetime",
+    "extra": "",
+    "field": "goruntuleme_token_expires_at",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "goruntuleme_token_revoked_at",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "gonderim_at",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "",
+    "field": "ilk_goruntuleme_at",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "char(36)",
+    "extra": "",
+    "field": "created_by",
+    "table": "teklifler",
+    "comment": "",
+    "default": null,
+    "nullable": "YES"
+  },
+  {
+    "key": "",
+    "type": "tinyint unsigned",
+    "extra": "",
+    "field": "is_active",
+    "table": "teklifler",
+    "comment": "",
+    "default": "1",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED",
+    "field": "created_at",
+    "table": "teklifler",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  },
+  {
+    "key": "",
+    "type": "datetime",
+    "extra": "DEFAULT_GENERATED on update CURRENT_TIMESTAMP",
+    "field": "updated_at",
+    "table": "teklifler",
+    "comment": "",
+    "default": "CURRENT_TIMESTAMP",
+    "nullable": "NO"
+  }
+]

@@ -1,0 +1,311 @@
+- generic [ref=f20e1]:
+  - generic [ref=f20e3]:
+    - generic [ref=f20e778]:
+      - link "CSP Admin CSP Admin CSP" [ref=f20e780] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - img "CSP Admin" [ref=f20e782]
+        - generic [ref=f20e783]:
+          - generic [ref=f20e784]: CSP Admin
+          - generic [ref=f20e785]: CSP
+      - generic [ref=f20e786]:
+        - generic [ref=f20e787]:
+          - generic [ref=f20e788]: Genel / Yönetim
+          - list [ref=f20e790]:
+            - listitem [ref=f20e791]:
+              - link "Özet" [ref=f20e792] [cursor=pointer]:
+                - /url: /admin/dashboard
+            - listitem [ref=f20e799]:
+              - link "Kullanıcılar" [ref=f20e800] [cursor=pointer]:
+                - /url: /admin/users
+        - generic [ref=f20e807]:
+          - generic [ref=f20e808]: Parça Yönetimi
+          - list [ref=f20e810]:
+            - listitem [ref=f20e811]:
+              - link "Parçalar" [ref=f20e812] [cursor=pointer]:
+                - /url: /admin/parts
+            - listitem [ref=f20e825]:
+              - link "Parça Kategorileri" [ref=f20e826] [cursor=pointer]:
+                - /url: /admin/part-categories
+            - listitem [ref=f20e838]:
+              - link "Ürün Tipleri" [ref=f20e839] [cursor=pointer]:
+                - /url: /admin/part-types
+            - listitem [ref=f20e845]:
+              - link "Markalar" [ref=f20e846] [cursor=pointer]:
+                - /url: /admin/part-brands
+            - listitem [ref=f20e852]:
+              - link "Silme Geçmişi" [ref=f20e853] [cursor=pointer]:
+                - /url: /admin/catalog-deletions
+            - listitem [ref=f20e859]:
+              - link "Fiyatlandırma" [ref=f20e860] [cursor=pointer]:
+                - /url: /admin/pricing
+            - listitem [ref=f20e865]:
+              - link "Teklif Talepleri" [ref=f20e866] [cursor=pointer]:
+                - /url: /admin/quote-requests
+        - generic [ref=f20e870]:
+          - generic [ref=f20e871]: İçerik Yönetimi
+          - list [ref=f20e873]:
+            - listitem [ref=f20e874]:
+              - link "Anasayfa Düzeni" [ref=f20e875] [cursor=pointer]:
+                - /url: /admin/home-layout
+            - listitem [ref=f20e882]:
+              - link "Sayfa Düzeni" [ref=f20e883] [cursor=pointer]:
+                - /url: /admin/page-layout
+            - listitem [ref=f20e890]:
+              - link "Menü & Footer" [ref=f20e891] [cursor=pointer]:
+                - /url: /admin/navigation
+            - listitem [ref=f20e894]:
+              - link "Yasal Sayfalar" [ref=f20e895] [cursor=pointer]:
+                - /url: /admin/custompage
+            - listitem [ref=f20e902]:
+              - link "S.S.S." [ref=f20e903] [cursor=pointer]:
+                - /url: /admin/faqs
+        - generic [ref=f20e910]:
+          - generic [ref=f20e911]: İletişim & CRM
+          - list [ref=f20e913]:
+            - listitem [ref=f20e914]:
+              - link "İletişim Mesajları" [ref=f20e915] [cursor=pointer]:
+                - /url: /admin/contacts
+            - listitem [ref=f20e919]:
+              - link "E-posta Şablonları" [ref=f20e920] [cursor=pointer]:
+                - /url: /admin/email-templates
+        - generic [ref=f20e925]:
+          - generic [ref=f20e926]: SEO & İzleme
+          - list [ref=f20e928]:
+            - listitem [ref=f20e929]:
+              - link "Search Console" [ref=f20e930] [cursor=pointer]:
+                - /url: /admin/search-console
+            - listitem [ref=f20e935]:
+              - link "Denetim Kayıtları" [ref=f20e936] [cursor=pointer]:
+                - /url: /admin/audit
+            - listitem [ref=f20e941]:
+              - link "Rakip İzleme" [ref=f20e942] [cursor=pointer]:
+                - /url: /admin/competitor-monitor
+            - listitem [ref=f20e947]:
+              - link "Veri Akışı Kayıtları" [ref=f20e948] [cursor=pointer]:
+                - /url: /admin/etl-logs
+        - generic [ref=f20e954]:
+          - generic [ref=f20e955]: Sistem & Ayarlar
+          - list [ref=f20e957]:
+            - listitem [ref=f20e958]:
+              - link "Ayarlar" [ref=f20e959] [cursor=pointer]:
+                - /url: /admin/site-settings
+            - listitem [ref=f20e964]:
+              - link "Dosya Yöneticisi" [ref=f20e965] [cursor=pointer]:
+                - /url: /admin/storage
+      - list [ref=f20e970]:
+        - listitem [ref=f20e971]:
+          - button "A Admin admin@csp-demo.test" [ref=f20e972]:
+            - generic [ref=f20e973]: A
+            - generic [ref=f20e975]:
+              - generic [ref=f20e976]: Admin
+              - generic [ref=f20e977]: admin@csp-demo.test
+    - main [ref=f20e210]:
+      - generic [ref=f20e212]:
+        - generic [ref=f20e213]:
+          - button "Toggle Sidebar" [ref=f20e214]
+          - generic [ref=f20e216]:
+            - heading "CSP Admin" [level=2] [ref=f20e217]
+            - generic [ref=f20e218]: CSP
+        - generic [ref=f20e219]:
+          - button [ref=f20e220]
+          - button [ref=f20e221]
+          - generic [ref=f20e222]: A
+      - generic [ref=f20e224]:
+        - generic [ref=f20e227]:
+          - generic [ref=f20e229]:
+            - generic [ref=f20e230]:
+              - generic [ref=f20e231]:
+                - heading "Search Console" [level=1] [ref=f20e232]
+                - generic [ref=f20e233]: Arama performansı, sorgular, sayfalar, site haritası ve indexleme durumu
+              - generic [ref=f20e234]:
+                - generic [ref=f20e235]: GSC mülkü kayıtlı
+                - generic [ref=f20e236]: Panel API erişimi hazır
+            - generic [ref=f20e237]:
+              - combobox [ref=f20e238]:
+                - generic: sc-domain:compressorserviceparts.com
+              - combobox [ref=f20e239]:
+                - generic: Son 28 gün
+              - combobox [ref=f20e240]:
+                - generic: Web
+          - generic [ref=f20e241]:
+            - tablist [ref=f20e242]:
+              - tab "Özet" [ref=f20e243]
+              - tab "Tüm katalog / Noindex" [ref=f20e244]
+              - tab "İndexleme" [ref=f20e245]
+              - tab "Sorgular/Sayfalar" [active] [selected] [ref=f20e246]
+              - tab "Site haritası" [ref=f20e247]
+              - tab "İçerik / Yönlendirme" [ref=f20e248]
+            - tabpanel "Sorgular/Sayfalar" [ref=f20e1146]:
+              - generic [ref=f20e1147]:
+                - generic [ref=f20e1148]: En Çok Tıklanan Sorgular
+                - generic [ref=f20e1151]:
+                  - generic [ref=f20e1152]:
+                    - textbox "Sonuçlarda ara" [ref=f20e1153]
+                    - button "Tıklamaya göre" [ref=f20e1154]
+                    - generic [ref=f20e1155]: 11 sonuç
+                  - paragraph [ref=f20e1156]: Sıra, seçili dönemin ortalamasıdır. Google performans verileri tüm indeksli sayfaları veya tüm sorguları kapsamayabilir; sonuçlar ilk 25 satırla sınırlı değildir (üst sınır 100.000).
+                  - table [ref=f20e1157]:
+                    - rowgroup [ref=f20e1158]:
+                      - row [ref=f20e1159]:
+                        - columnheader "Sorgu" [ref=f20e1160]
+                        - columnheader "Tıklama" [ref=f20e1161]
+                        - columnheader "Gösterim" [ref=f20e1162]
+                        - columnheader "CTR" [ref=f20e1163]
+                        - columnheader "Pozisyon" [ref=f20e1164]
+                    - rowgroup [ref=f20e1165]:
+                      - row [ref=f20e1166]:
+                        - cell "compressor genuine parts" [ref=f20e1167]
+                        - cell "0" [ref=f20e1168]
+                        - cell "2" [ref=f20e1169]
+                        - cell "%0" [ref=f20e1170]
+                        - cell "75" [ref=f20e1171]
+                      - row [ref=f20e1172]:
+                        - cell "compressor repair parts" [ref=f20e1173]
+                        - cell "0" [ref=f20e1174]
+                        - cell "1" [ref=f20e1175]
+                        - cell "%0" [ref=f20e1176]
+                        - cell "76" [ref=f20e1177]
+                      - row [ref=f20e1178]:
+                        - cell "compressor spare parts" [ref=f20e1179]
+                        - cell "0" [ref=f20e1180]
+                        - cell "6" [ref=f20e1181]
+                        - cell "%0" [ref=f20e1182]
+                        - cell "72,3" [ref=f20e1183]
+                      - row [ref=f20e1184]:
+                        - cell "compressor spare parts supplier and manufacturer" [ref=f20e1185]
+                        - cell "0" [ref=f20e1186]
+                        - cell "4" [ref=f20e1187]
+                        - cell "%0" [ref=f20e1188]
+                        - cell "81,3" [ref=f20e1189]
+                      - row [ref=f20e1190]:
+                        - cell "exporter of compressor spare parts" [ref=f20e1191]
+                        - cell "0" [ref=f20e1192]
+                        - cell "1" [ref=f20e1193]
+                        - cell "%0" [ref=f20e1194]
+                        - cell "95" [ref=f20e1195]
+                      - row [ref=f20e1196]:
+                        - cell "gas compressor spare parts" [ref=f20e1197]
+                        - cell "0" [ref=f20e1198]
+                        - cell "1" [ref=f20e1199]
+                        - cell "%0" [ref=f20e1200]
+                        - cell "76" [ref=f20e1201]
+                      - row [ref=f20e1202]:
+                        - cell "gebe kompressor deler" [ref=f20e1203]
+                        - cell "0" [ref=f20e1204]
+                        - cell "1" [ref=f20e1205]
+                        - cell "%0" [ref=f20e1206]
+                        - cell "48" [ref=f20e1207]
+                      - row [ref=f20e1208]:
+                        - cell "kompressorservice och delar" [ref=f20e1209]
+                        - cell "0" [ref=f20e1210]
+                        - cell "1" [ref=f20e1211]
+                        - cell "%0" [ref=f20e1212]
+                        - cell "80" [ref=f20e1213]
+                      - row [ref=f20e1214]:
+                        - cell "manufacturer of compressor spare parts" [ref=f20e1215]
+                        - cell "0" [ref=f20e1216]
+                        - cell "1" [ref=f20e1217]
+                        - cell "%0" [ref=f20e1218]
+                        - cell "98" [ref=f20e1219]
+                      - row [ref=f20e1220]:
+                        - cell "oem-grade compressor spare parts" [ref=f20e1221]
+                        - cell "0" [ref=f20e1222]
+                        - cell "2" [ref=f20e1223]
+                        - cell "%0" [ref=f20e1224]
+                        - cell "4,5" [ref=f20e1225]
+                      - row [ref=f20e1226]:
+                        - cell "reservdelar luftkompressor" [ref=f20e1227]
+                        - cell "0" [ref=f20e1228]
+                        - cell "1" [ref=f20e1229]
+                        - cell "%0" [ref=f20e1230]
+                        - cell "67" [ref=f20e1231]
+                  - generic [ref=f20e1232]:
+                    - button "Önceki" [disabled]
+                    - generic [ref=f20e1233]: 1 / 1
+                    - button "Sonraki" [disabled]
+              - generic [ref=f20e1234]:
+                - generic [ref=f20e1235]: En Çok Tıklanan Sayfalar
+                - generic [ref=f20e1238]:
+                  - generic [ref=f20e1239]:
+                    - textbox "Sonuçlarda ara" [ref=f20e1240]
+                    - button "Tıklamaya göre" [ref=f20e1241]
+                    - generic [ref=f20e1242]: 6 sonuç
+                  - paragraph [ref=f20e1243]: Sıra, seçili dönemin ortalamasıdır. Google performans verileri tüm indeksli sayfaları veya tüm sorguları kapsamayabilir; sonuçlar ilk 25 satırla sınırlı değildir (üst sınır 100.000).
+                  - table [ref=f20e1244]:
+                    - rowgroup [ref=f20e1245]:
+                      - row [ref=f20e1246]:
+                        - columnheader "Sayfa" [ref=f20e1247]
+                        - columnheader "Tıklama" [ref=f20e1248]
+                        - columnheader "Gösterim" [ref=f20e1249]
+                        - columnheader "CTR" [ref=f20e1250]
+                        - columnheader "Pozisyon" [ref=f20e1251]
+                    - rowgroup [ref=f20e1252]:
+                      - row [ref=f20e1253]:
+                        - cell [ref=f20e1254]:
+                          - button "https://compressorserviceparts.com/" [ref=f20e1255]
+                        - cell "0" [ref=f20e1256]
+                        - cell "6" [ref=f20e1257]
+                        - cell "%0" [ref=f20e1258]
+                        - cell "70" [ref=f20e1259]
+                      - row [ref=f20e1260]:
+                        - cell [ref=f20e1261]:
+                          - button "https://compressorserviceparts.com/contact" [ref=f20e1262]
+                        - cell "0" [ref=f20e1263]
+                        - cell "1" [ref=f20e1264]
+                        - cell "%0" [ref=f20e1265]
+                        - cell "8" [ref=f20e1266]
+                      - row [ref=f20e1267]:
+                        - cell [ref=f20e1268]:
+                          - button "https://compressorserviceparts.com/en" [ref=f20e1269]
+                        - cell "0" [ref=f20e1270]
+                        - cell "5" [ref=f20e1271]
+                        - cell "%0" [ref=f20e1272]
+                        - cell "1,6" [ref=f20e1273]
+                      - row [ref=f20e1274]:
+                        - cell [ref=f20e1275]:
+                          - button "https://compressorserviceparts.com/en/about" [ref=f20e1276]
+                        - cell "0" [ref=f20e1277]
+                        - cell "5" [ref=f20e1278]
+                        - cell "%0" [ref=f20e1279]
+                        - cell "3,6" [ref=f20e1280]
+                      - row [ref=f20e1281]:
+                        - cell [ref=f20e1282]:
+                          - button "https://compressorserviceparts.com/en/contact" [ref=f20e1283]
+                        - cell "0" [ref=f20e1284]
+                        - cell "1" [ref=f20e1285]
+                        - cell "%0" [ref=f20e1286]
+                        - cell "5" [ref=f20e1287]
+                      - row [ref=f20e1288]:
+                        - cell [ref=f20e1289]:
+                          - button "https://www.compressorserviceparts.com/" [ref=f20e1290]
+                        - cell "0" [ref=f20e1291]
+                        - cell "19" [ref=f20e1292]
+                        - cell "%0" [ref=f20e1293]
+                        - cell "60,6" [ref=f20e1294]
+                  - generic [ref=f20e1295]:
+                    - button "Önceki" [disabled]
+                    - generic [ref=f20e1296]: 1 / 1
+                    - button "Sonraki" [disabled]
+              - generic [ref=f20e1297]:
+                - generic [ref=f20e1298]:
+                  - generic [ref=f20e1299]: URL İnceleme / Indexleme
+                  - generic [ref=f20e1300]: Bir URL'nin Google'da indexli olup olmadığını kontrol et
+                - generic [ref=f20e1301]:
+                  - generic [ref=f20e1302]:
+                    - textbox "https://example.com/..." [ref=f20e1303]
+                    - button "Kontrol Et" [disabled]
+                    - link "GSC'de İndekslenmeyi İste" [ref=f20e1304] [cursor=pointer]:
+                      - /url: https://search.google.com/search-console/inspect?resource_id=sc-domain%3Acompressorserviceparts.com&id=
+                  - paragraph [ref=f20e1305]: "Not: Google indexleme isteğini API'den vermiyor. Bu buton URL'yi doğrudan Search Console'un URL Denetimi ekranında açar; oradaki \"İndekslenmeyi İste\" butonuna basman yeterli."
+        - generic [ref=f20e383]:
+          - generic [ref=f20e384]:
+            - generic [ref=f20e385]: CSP Admin
+            - generic [ref=f20e386]: "|"
+            - generic [ref=f20e387]: v1.4.2
+          - generic [ref=f20e388]:
+            - generic [ref=f20e389]: Designed & Developed by
+            - link "GWD" [ref=f20e390] [cursor=pointer]:
+              - /url: "#"
+  - region "Notifications alt+T"
+  - alert [ref=f20e2]
+  - generic [aria-hidden] [ref=f20e391]: aus

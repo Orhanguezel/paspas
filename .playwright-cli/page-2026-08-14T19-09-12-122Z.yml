@@ -1,0 +1,301 @@
+- generic [ref=f1e1]:
+  - generic [ref=f1e2]:
+    - navigation [ref=f1e3]:
+      - generic [ref=f1e4]:
+        - generic [ref=f1e5]:
+          - link "TR" [ref=f1e6] [cursor=pointer]:
+            - /url: /tr
+          - link "EN" [ref=f1e7] [cursor=pointer]:
+            - /url: /en
+        - button "Menüyü kapat" [ref=f1e8] [cursor=pointer]:
+          - generic [ref=f1e9]: ×
+      - list [ref=f1e11]:
+        - listitem [ref=f1e12]:
+          - link "ANASAYFA" [ref=f1e13] [cursor=pointer]:
+            - /url: /tr
+        - listitem [ref=f1e14]:
+          - link "ÜRÜNLER" [ref=f1e15] [cursor=pointer]:
+            - /url: /tr/urunler
+          - button "Ürünleri aç/kapat" [expanded] [ref=f1e16] [cursor=pointer]: 
+          - list [ref=f1e17]:
+            - listitem [ref=f1e18]:
+              - link "ORBİTAL SERİSİ" [ref=f1e19] [cursor=pointer]:
+                - /url: /tr/urunler/orbital-serisi
+            - listitem [ref=f1e20]:
+              - link "MAXIMUM SERİSİ" [ref=f1e21] [cursor=pointer]:
+                - /url: /tr/urunler/maximum-serisi
+            - listitem [ref=f1e22]:
+              - link "STAR PLUS SERİSİ" [ref=f1e23] [cursor=pointer]:
+                - /url: /tr/urunler/star-plus-serisi
+            - listitem [ref=f1e24]:
+              - link "ICON SERİSİ" [ref=f1e25] [cursor=pointer]:
+                - /url: /tr/urunler/icon-serisi
+            - listitem [ref=f1e26]:
+              - link "PARS SERİSİ" [ref=f1e27] [cursor=pointer]:
+                - /url: /tr/urunler/pars-serisi
+            - listitem [ref=f1e28]:
+              - link "BAŞAK PLUS SERİSİ" [ref=f1e29] [cursor=pointer]:
+                - /url: /tr/urunler/basak-plus-serisi
+            - listitem [ref=f1e30]:
+              - link "PROFESYONEL SERİSİ" [ref=f1e31] [cursor=pointer]:
+                - /url: /tr/urunler/profesyonel-serisi
+            - listitem [ref=f1e32]:
+              - link "TUNA SERİSİ" [ref=f1e33] [cursor=pointer]:
+                - /url: /tr/urunler/tuna-serisi
+            - listitem [ref=f1e311]:
+              - link "ORBİTAL KROM SERİSİ" [ref=f1e312] [cursor=pointer]:
+                - /url: /tr/urunler/orbital-krom-serisi
+            - listitem [ref=f1e313]:
+              - link "KAPİTONE SERİSİ" [ref=f1e314] [cursor=pointer]:
+                - /url: /tr/urunler/kapitone-serisi
+            - listitem [ref=f1e315]:
+              - link "PREMIUM SERİSİ" [ref=f1e316] [cursor=pointer]:
+                - /url: /tr/urunler/premium-serisi
+            - listitem [ref=f1e317]:
+              - link "EXTRA HAVUZLU SERİSİ" [ref=f1e318] [cursor=pointer]:
+                - /url: /tr/urunler/extra-havuzlu-serisi
+            - listitem [ref=f1e319]:
+              - link "EXTRA PLUS SERİSİ" [ref=f1e320] [cursor=pointer]:
+                - /url: /tr/urunler/extra-plus-serisi
+            - listitem [ref=f1e321]:
+              - link "EXTRA HAVUZLU KROM SERİSİ" [ref=f1e322] [cursor=pointer]:
+                - /url: /tr/urunler/extra-havuzlu-krom-serisi
+            - listitem [ref=f1e323]:
+              - link "EXTRA PLUS KROM SERİSİ" [ref=f1e324] [cursor=pointer]:
+                - /url: /tr/urunler/extra-plus-krom-serisi
+            - listitem [ref=f1e325]:
+              - link "STAR SERİSİ" [ref=f1e326] [cursor=pointer]:
+                - /url: /tr/urunler/star-serisi
+            - listitem [ref=f1e327]:
+              - link "GLIPTONE SERİSİ" [ref=f1e328] [cursor=pointer]:
+                - /url: /tr/urunler/gliptone-serisi
+            - listitem [ref=f1e329]:
+              - link "BADEM SERİSİ" [ref=f1e330] [cursor=pointer]:
+                - /url: /tr/urunler/badem-serisi
+            - listitem [ref=f1e331]:
+              - link "YENİ NESİL SERİSİ" [ref=f1e332] [cursor=pointer]:
+                - /url: /tr/urunler/yeni-nesil-serisi
+            - listitem [ref=f1e333]:
+              - link "YENİ NESİL KROM SERİSİ" [ref=f1e334] [cursor=pointer]:
+                - /url: /tr/urunler/yeni-nesil-krom-serisi
+            - listitem [ref=f1e34]:
+              - button "Daha Az Göster −" [expanded] [active] [ref=f1e335] [cursor=pointer]:
+                - generic [ref=f1e36]: Daha Az Göster
+                - generic [ref=f1e37]: −
+        - listitem [ref=f1e38]:
+          - link "ÜRETİM" [ref=f1e39] [cursor=pointer]:
+            - /url: /tr/uretim
+        - listitem [ref=f1e40]:
+          - link "KAYNAKLAR" [ref=f1e41] [cursor=pointer]:
+            - /url: /tr/kaynaklar
+        - listitem [ref=f1e42]:
+          - link "KURUMSAL" [ref=f1e43] [cursor=pointer]:
+            - /url: /tr/hakkimizda
+        - listitem [ref=f1e44]:
+          - link "İLETİŞİM" [ref=f1e45] [cursor=pointer]:
+            - /url: /tr/iletisim
+      - generic [ref=f1e47]:
+        - generic [ref=f1e48]: Bizi Takip Edin
+        - list [ref=f1e49]:
+          - listitem [ref=f1e50]:
+            - link "Promats Facebook" [ref=f1e51] [cursor=pointer]:
+              - /url: https://www.facebook.com/promats.otopaspas.9
+              - generic [ref=f1e52]: 
+          - listitem [ref=f1e53]:
+            - link "Promats Instagram" [ref=f1e54] [cursor=pointer]:
+              - /url: https://www.instagram.com/promats_carmats/
+              - generic [ref=f1e55]: 
+          - listitem [ref=f1e56]:
+            - link "Promats WhatsApp" [ref=f1e57] [cursor=pointer]:
+              - /url: https://wa.me/902124857570
+              - generic [ref=f1e58]: 
+          - listitem [ref=f1e59]:
+            - link "Promats LinkedIn" [ref=f1e60] [cursor=pointer]:
+              - /url: https://www.linkedin.com/company/promats-car-mats/
+              - generic [ref=f1e61]: 
+    - navigation [ref=f1e62]:
+      - generic:
+        - link [ref=f1e64] [cursor=pointer]:
+          - /url: /tr
+          - img "Promats" [ref=f1e65]
+        - list [ref=f1e67]:
+          - listitem [ref=f1e68]:
+            - button "Aramayı aç" [ref=f1e69] [cursor=pointer]
+          - listitem [ref=f1e70]:
+            - button "Menüyü aç" [ref=f1e71] [cursor=pointer]
+    - main [ref=f1e72]:
+      - generic [ref=f1e74]:
+        - generic [ref=f1e221]:
+          - generic [ref=f1e222] [cursor=pointer]
+          - generic [ref=f1e223] [cursor=pointer]
+          - generic [ref=f1e224] [cursor=pointer]
+          - generic [ref=f1e225] [cursor=pointer]
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - heading "P R E M I U M" [level=1]:
+                    - generic:
+                      - generic: P
+                      - generic: R
+                      - generic: E
+                      - generic: M
+                      - generic: I
+                      - generic: U
+                      - generic: M
+                  - heading "O T O P A S P A S L A R" [level=1]:
+                    - generic:
+                      - generic: O
+                      - generic: T
+                      - generic: O
+                    - generic:
+                      - generic: P
+                      - generic: A
+                      - generic: S
+                      - generic: P
+                      - generic: A
+                      - generic: S
+                      - generic: L
+                      - generic: A
+                      - generic: R
+                  - generic:
+                    - paragraph: Aracınıza şık bir görünüm katan onlarca model ve renk seçeneğiyle Promats oto paspaslar
+                    - link "incele" [ref=f1e338] [cursor=pointer]:
+                      - /url: /tr/urunler
+      - generic [ref=f1e78]:
+        - generic [ref=f1e79]:
+          - img "ORBİTAL SERİSİ" [ref=f1e82]
+          - group "ORBİTAL SERİSİ" [ref=f1e85]:
+            - generic [ref=f1e86]:
+              - text: ORBİTAL
+              - generic [ref=f1e87]: SERİSİ
+            - text: Özel kalıplanmış pvc desenler ile aracınızın içinde görsel olarak öne çıkar.
+            - generic [ref=f1e88]:
+              - generic [ref=f1e89]: 3D Derin Havuzlu
+              - generic [ref=f1e91]: Sınıf PVC
+              - generic [ref=f1e93]: Ayak Dayamalı
+            - link "Ürüne Git" [ref=f1e95] [cursor=pointer]:
+              - /url: /tr/urunler/orbital-serisi
+        - generic [ref=f1e96]:
+          - button "Önceki ürün" [ref=f1e227] [cursor=pointer]
+          - button "Sonraki ürün" [ref=f1e228] [cursor=pointer]
+          - generic [ref=f1e230]:
+            - link "MAXIMUM SERİSİ" [ref=f1e233] [cursor=pointer]:
+              - /url: /tr/urunler/maximum-serisi
+            - link "STAR PLUS SERİSİ" [ref=f1e237] [cursor=pointer]:
+              - /url: /tr/urunler/star-plus-serisi
+            - link "ICON SERİSİ" [ref=f1e241] [cursor=pointer]:
+              - /url: /tr/urunler/icon-serisi
+            - link "PARS SERİSİ" [ref=f1e245] [cursor=pointer]:
+              - /url: /tr/urunler/pars-serisi
+            - link "BAŞAK PLUS SERİSİ" [ref=f1e249] [cursor=pointer]:
+              - /url: /tr/urunler/basak-plus-serisi
+            - link "PROFESYONEL SERİSİ" [ref=f1e253] [cursor=pointer]:
+              - /url: /tr/urunler/profesyonel-serisi
+            - link "TUNA SERİSİ" [ref=f1e257] [cursor=pointer]:
+              - /url: /tr/urunler/tuna-serisi
+            - link "ORBİTAL KROM SERİSİ" [ref=f1e261] [cursor=pointer]:
+              - /url: /tr/urunler/orbital-krom-serisi
+            - link "KAPİTONE SERİSİ" [ref=f1e265] [cursor=pointer]:
+              - /url: /tr/urunler/kapitone-serisi
+            - link "PREMIUM SERİSİ" [ref=f1e269] [cursor=pointer]:
+              - /url: /tr/urunler/premium-serisi
+            - link "EXTRA HAVUZLU SERİSİ" [ref=f1e273] [cursor=pointer]:
+              - /url: /tr/urunler/extra-havuzlu-serisi
+            - link "EXTRA PLUS SERİSİ" [ref=f1e277] [cursor=pointer]:
+              - /url: /tr/urunler/extra-plus-serisi
+            - link "EXTRA HAVUZLU KROM SERİSİ" [ref=f1e281] [cursor=pointer]:
+              - /url: /tr/urunler/extra-havuzlu-krom-serisi
+            - link "EXTRA PLUS KROM SERİSİ" [ref=f1e285] [cursor=pointer]:
+              - /url: /tr/urunler/extra-plus-krom-serisi
+            - link "STAR SERİSİ" [ref=f1e289] [cursor=pointer]:
+              - /url: /tr/urunler/star-serisi
+            - link "GLIPTONE SERİSİ" [ref=f1e293] [cursor=pointer]:
+              - /url: /tr/urunler/gliptone-serisi
+            - link "BADEM SERİSİ" [ref=f1e297] [cursor=pointer]:
+              - /url: /tr/urunler/badem-serisi
+            - link "YENİ NESİL SERİSİ" [ref=f1e301] [cursor=pointer]:
+              - /url: /tr/urunler/yeni-nesil-serisi
+            - link "YENİ NESİL KROM SERİSİ" [ref=f1e305] [cursor=pointer]:
+              - /url: /tr/urunler/yeni-nesil-krom-serisi
+      - generic [ref=f1e116]:
+        - generic [ref=f1e117]:
+          - heading "NEDEN PROMATS?" [level=2] [ref=f1e118]
+          - generic [ref=f1e119]: Firmamız , 2017 yılında kurulmuş olup gerek makine parkuru gerek üretim teknolojisi gerekse de bilgi birikim ve nitelikli personeli ile kısa süre de sektörde lider firmalar arasına girmiştir.Yurt içinde toptan bayiler ile tüm Türkiye ye satış yapan firmamız kısa sürede de direk ya da dolaylı olarak 20 ülkeye ihracat yapmaktadır.
+        - generic [ref=f1e120]:
+          - generic [ref=f1e121]: Universal Kalıp
+          - generic [ref=f1e123]: İyi Fiyat Garantisi
+          - generic [ref=f1e125]: Parça Tam Set
+      - generic [ref=f1e130]:
+        - heading "ÖZELLİKLER" [level=1] [ref=f1e131]
+        - generic [ref=f1e136]:
+          - emphasis [ref=f1e137]: 3D, 4D ve 5D
+          - heading "DERİN HAVUZLU" [level=2] [ref=f1e138]
+          - text: 3D, 4D ve 5D Tasarımlı modellerimiz ile araç içine biriken tüm toz, kir, çamur ve sıvıyı derin havuza hapseder, hijyenik bir görünüm sağlar.
+        - generic [ref=f1e140]:
+          - generic [ref=f1e142]:
+            - heading "1. SINIF KALİTE PVC" [level=3] [ref=f1e143]
+            - generic [ref=f1e144]: Ürünlerimiz yüksek kalite PVC malzemeden üretilmiş olup uzun ömürlüdür.
+          - generic [ref=f1e146]:
+            - heading "KES VE ARACINA UYGULA" [level=3] [ref=f1e147]
+            - generic [ref=f1e148]: Kesim yerleri sayesinde her araç içine uyum sağlar.
+          - generic [ref=f1e150]:
+            - heading "YIKANABİLİR" [level=3] [ref=f1e151]
+            - generic [ref=f1e152]: Yıkanabilir yapısı ile üstündeki kir toz ve sıvılar kolaylıkla su ile birlikte temizlenebilir.
+      - generic [ref=f1e156]:
+        - heading "E-BÜLTENE KAYDOLUN" [level=4] [ref=f1e157]
+        - text: Yeniliklerden ilk önce sizin haberiniz olsun
+        - generic [ref=f1e159]:
+          - generic [ref=f1e160]: E-Posta
+          - textbox "E-Posta" [ref=f1e161]
+          - button "Abone ol" [ref=f1e162] [cursor=pointer]:
+            - generic [ref=f1e163]: 
+      - generic [ref=f1e167]:
+        - heading "35’TEN FAZLA ÜLKEYE iHRACAT" [level=4] [ref=f1e168]
+        - generic [ref=f1e169]:
+          - emphasis [ref=f1e170]: Rusya
+          - emphasis [ref=f1e171]: Almanya
+          - emphasis [ref=f1e172]: U.s.a
+          - emphasis [ref=f1e173]: Irak
+          - emphasis [ref=f1e174]: Mısır
+          - emphasis [ref=f1e175]: Belarus
+          - emphasis [ref=f1e176]: Bolivya
+          - emphasis [ref=f1e177]: Bulgaristan
+    - contentinfo [ref=f1e178]:
+      - generic [ref=f1e179]:
+        - generic [ref=f1e180]:
+          - img "Promats" [ref=f1e182]
+          - list [ref=f1e184]:
+            - listitem [ref=f1e185]:
+              - generic [ref=f1e186]: 
+              - text: "İkitelli OSB Mah. Mutsan Sanayi Sitesi M1 Blok No: 20/22/24 Başakşehir"
+            - listitem [ref=f1e187]:
+              - generic [ref=f1e188]: 
+              - text: +90 (212) 485 75 70
+            - listitem [ref=f1e189]:
+              - generic [ref=f1e190]: 
+              - link "info@promats.com.tr" [ref=f1e191] [cursor=pointer]:
+                - /url: mailto:info@promats.com.tr
+        - generic [ref=f1e193]:
+          - generic [ref=f1e194]: Bizi Takip Edin
+          - list [ref=f1e195]:
+            - listitem [ref=f1e196]:
+              - link "Promats Facebook" [ref=f1e197] [cursor=pointer]:
+                - /url: https://www.facebook.com/promats.otopaspas.9
+                - generic [ref=f1e198]: 
+            - listitem [ref=f1e199]:
+              - link "Promats Instagram" [ref=f1e200] [cursor=pointer]:
+                - /url: https://www.instagram.com/promats_carmats/
+                - generic [ref=f1e201]: 
+            - listitem [ref=f1e202]:
+              - link "Promats WhatsApp" [ref=f1e203] [cursor=pointer]:
+                - /url: https://wa.me/902124857570
+                - generic [ref=f1e204]: 
+            - listitem [ref=f1e205]:
+              - link "Promats LinkedIn" [ref=f1e206] [cursor=pointer]:
+                - /url: https://www.linkedin.com/company/promats-car-mats/
+                - generic [ref=f1e207]: 
+  - region "Notifications alt+T"
+  - button "Open Next.js Dev Tools" [ref=f1e213] [cursor=pointer]
+  - alert [ref=f1e307]

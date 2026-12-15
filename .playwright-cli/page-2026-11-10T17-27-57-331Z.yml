@@ -1,0 +1,50 @@
+- generic [ref=f1e1]:
+  - main [ref=f1e3]:
+    - generic [ref=f1e7]:
+      - generic [ref=f1e8]:
+        - generic [ref=f1e9]:
+          - heading "Mal Kabul" [level=1] [ref=f1e10]
+          - paragraph [ref=f1e16]: Açık sipariş teslimatları
+        - button "Listeyi yenile" [ref=f1e17]
+      - link "Alan değiştir" [ref=f1e18] [cursor=pointer]:
+        - /url: /admin/alan-sec
+      - generic [ref=f1e21]:
+        - generic [ref=f1e25]: Malzeme veya tedarikçi ara
+        - textbox "Malzeme veya tedarikçi ara" [ref=f1e26]
+      - generic [ref=f1e27]:
+        - 'button "CODEX Gecici Fazla Teslimat Urunu CODEX-MK-1794331652049 CODEX Gecici Mal Kabul Tedarikcisi Sipariş: SA-CODEX-1794331652049 Kalan: 3.000 adet" [active] [ref=f1e28]':
+          - generic [ref=f1e29]:
+            - strong [ref=f1e30]: CODEX Gecici Fazla Teslimat Urunu
+            - generic [ref=f1e31]: CODEX-MK-1794331652049
+            - generic [ref=f1e32]: CODEX Gecici Mal Kabul Tedarikcisi
+            - generic [ref=f1e33]: "Sipariş: SA-CODEX-1794331652049"
+            - generic [ref=f1e34]: "Kalan: 3.000 adet"
+        - 'button "Şok Profesyonel Kolisi 770x535x140 2801 064 KOLİSSAN Sipariş: SA-2026-006 Kalan: 3.000 adet" [ref=f1e37]':
+          - generic [ref=f1e38]:
+            - strong [ref=f1e39]: Şok Profesyonel Kolisi 770x535x140
+            - generic [ref=f1e40]: 2801 064
+            - generic [ref=f1e41]: KOLİSSAN
+            - generic [ref=f1e42]: "Sipariş: SA-2026-006"
+            - generic [ref=f1e43]: "Kalan: 3.000 adet"
+      - dialog "Teslim alma formu" [ref=f1e50]:
+        - generic [ref=f1e51]:
+          - button "Listeye dön" [ref=f1e52]
+          - heading "CODEX Gecici Fazla Teslimat Urunu" [level=2] [ref=f1e55]
+          - paragraph [ref=f1e56]: CODEX-MK-1794331652049
+          - generic [ref=f1e57]:
+            - paragraph [ref=f1e58]:
+              - text: "Tedarikçi:"
+              - strong [ref=f1e59]: CODEX Gecici Mal Kabul Tedarikcisi
+            - paragraph [ref=f1e60]:
+              - text: "Sipariş:"
+              - strong [ref=f1e61]: SA-CODEX-1794331652049
+            - paragraph [ref=f1e62]:
+              - text: "Kalan:"
+              - strong [ref=f1e63]: 3.000 adet
+          - generic [ref=f1e64]: Teslim alınan miktar (adet)
+          - textbox "Teslim alınan miktar (adet)" [ref=f1e65]:
+            - /placeholder: Miktar girin
+          - button "Teslimatı Onayla" [ref=f1e67]
+    - button "Yazılımcı Notu" [ref=f1e46]
+  - region "Notifications alt+T"
+  - alert [ref=f1e49]

@@ -1,0 +1,16 @@
+{
+  "actualSourceResearch": true,
+  "jobId": "f684de98-fd0d-4430-9d93-d7de00eab1d4",
+  "ids": [
+    "a4a4ccce-2554-496c-a969-2aacd7800e16",
+    "4ecdc56d-3224-46af-bfb8-bd283027d1a3"
+  ],
+  "web": false,
+  "actualFieldWrites": 0,
+  "customerListRoute": true,
+  "legacyRedirect": true,
+  "excelInline": true,
+  "mobileOverflow": false,
+  "errors": [],
+  "bad": []
+}

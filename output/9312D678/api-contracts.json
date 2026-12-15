@@ -1,0 +1,5497 @@
+[
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "refType",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": true,
+    "values": [
+      "musteri",
+      "talep",
+      "firsat",
+      "teklif",
+      "siparis"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "refId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "type",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "call",
+      "meeting",
+      "email",
+      "whatsapp",
+      "note",
+      "task"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "subject",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "body",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "max",
+        "value": 5000
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "result",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "nextActionAt",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "datetime",
+        "precision": null,
+        "offset": false,
+        "local": false
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "durationMinutes",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "plannedStartAt",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "datetime",
+        "precision": null,
+        "offset": false,
+        "local": false
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "dueAt",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "datetime",
+        "precision": null,
+        "offset": false,
+        "local": false
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityCreateSchema",
+    "field": "ownerUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityListSchema",
+    "field": "refType",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "musteri",
+      "talep",
+      "firsat",
+      "teklif",
+      "siparis"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityListSchema",
+    "field": "refId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityListSchema",
+    "field": "type",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "call",
+      "meeting",
+      "email",
+      "whatsapp",
+      "note",
+      "task"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityListSchema",
+    "field": "done",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityListSchema",
+    "field": "ownerUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityListSchema",
+    "field": "limit",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 500,
+        "inclusive": true
+      }
+    ],
+    "default": 100
+  },
+  {
+    "module": "crm",
+    "schema": "activityListSchema",
+    "field": "offset",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "refType",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": true,
+    "values": [
+      "musteri",
+      "talep",
+      "firsat",
+      "teklif",
+      "siparis"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "refId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "type",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "call",
+      "meeting",
+      "email",
+      "whatsapp",
+      "note",
+      "task"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "subject",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "body",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "max",
+        "value": 5000
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "result",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "nextActionAt",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "datetime",
+        "precision": null,
+        "offset": false,
+        "local": false
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "durationMinutes",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "plannedStartAt",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "datetime",
+        "precision": null,
+        "offset": false,
+        "local": false
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "dueAt",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "datetime",
+        "precision": null,
+        "offset": false,
+        "local": false
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "ownerUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "activityPatchSchema",
+    "field": "done",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "automationEmitSchema",
+    "field": "triggerType",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "lead_created",
+      "deal_created",
+      "stage_changed",
+      "offer_sent",
+      "offer_accepted",
+      "followup_overdue",
+      "order_created",
+      "shipment_completed"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "automationEmitSchema",
+    "field": "entityType",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "lead",
+      "deal",
+      "offer",
+      "order",
+      "shipment"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "automationEmitSchema",
+    "field": "entityId",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "automationEmitSchema",
+    "field": "eventKey",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 190
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "automationEmitSchema",
+    "field": "payload",
+    "type": "ZodRecord",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": {}
+  },
+  {
+    "module": "crm",
+    "schema": "automationRuleCreateSchema",
+    "field": "name",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 160
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "automationRuleCreateSchema",
+    "field": "triggerType",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "lead_created",
+      "deal_created",
+      "stage_changed",
+      "offer_sent",
+      "offer_accepted",
+      "followup_overdue",
+      "order_created",
+      "shipment_completed"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "automationRuleCreateSchema",
+    "field": "actionType",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "create_task",
+      "notify",
+      "assign_owner"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "automationRuleCreateSchema",
+    "field": "config",
+    "type": "ZodRecord",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": {}
+  },
+  {
+    "module": "crm",
+    "schema": "automationRuleCreateSchema",
+    "field": "isActive",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": true
+  },
+  {
+    "module": "crm",
+    "schema": "automationRuleCreateSchema",
+    "field": "sort",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "crm",
+    "schema": "communicationCreateSchema",
+    "field": "customerId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationCreateSchema",
+    "field": "dealId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationCreateSchema",
+    "field": "offerId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationCreateSchema",
+    "field": "channel",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "email",
+      "whatsapp",
+      "phone",
+      "manual"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationCreateSchema",
+    "field": "direction",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "incoming",
+      "outgoing"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationCreateSchema",
+    "field": "subject",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationCreateSchema",
+    "field": "body",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "max",
+        "value": 10000
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationCreateSchema",
+    "field": "recipient",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationCreateSchema",
+    "field": "occurredAt",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "datetime",
+        "precision": null,
+        "offset": false,
+        "local": false
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationListSchema",
+    "field": "customerId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationListSchema",
+    "field": "dealId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationListSchema",
+    "field": "offerId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationListSchema",
+    "field": "channel",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "email",
+      "whatsapp",
+      "phone",
+      "manual"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "communicationListSchema",
+    "field": "limit",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 500,
+        "inclusive": true
+      }
+    ],
+    "default": 100
+  },
+  {
+    "module": "crm",
+    "schema": "communicationListSchema",
+    "field": "offset",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "crm",
+    "schema": "dashboardQuerySchema",
+    "field": "ownerUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dashboardQuerySchema",
+    "field": "pipelineId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dashboardQuerySchema",
+    "field": "dateFrom",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dashboardQuerySchema",
+    "field": "dateTo",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "pipelineId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "stageId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "musteriId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "talepId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "title",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "amount",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "currency",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "TRY",
+      "USD",
+      "EUR",
+      "GBP"
+    ],
+    "checks": null,
+    "default": "TRY"
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "probability",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 100,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "expectedCloseDate",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "ownerUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "source",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "max",
+        "value": 64
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "nextAction",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealCreateSchema",
+    "field": "nextActionDate",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealListSchema",
+    "field": "q",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealListSchema",
+    "field": "pipelineId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealListSchema",
+    "field": "stageId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealListSchema",
+    "field": "musteriId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealListSchema",
+    "field": "ownerUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealListSchema",
+    "field": "status",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "open",
+      "won",
+      "lost",
+      "on_hold",
+      "cancelled"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealListSchema",
+    "field": "limit",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 500,
+        "inclusive": true
+      }
+    ],
+    "default": 100
+  },
+  {
+    "module": "crm",
+    "schema": "dealListSchema",
+    "field": "offset",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "crm",
+    "schema": "dealMoveSchema",
+    "field": "stageId",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealMoveSchema",
+    "field": "lostReasonId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealMoveSchema",
+    "field": "nextActionDate",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealNeedSchema",
+    "field": "ihtiyacNotu",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 5000
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealNeedSchema",
+    "field": "teslimBeklentisi",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealPatchSchema",
+    "field": "musteriId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealPatchSchema",
+    "field": "title",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealPatchSchema",
+    "field": "amount",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealPatchSchema",
+    "field": "currency",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "TRY",
+      "USD",
+      "EUR",
+      "GBP"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealPatchSchema",
+    "field": "probability",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 100,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealPatchSchema",
+    "field": "expectedCloseDate",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealPatchSchema",
+    "field": "ownerUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealPatchSchema",
+    "field": "source",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "max",
+        "value": 64
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealPatchSchema",
+    "field": "nextAction",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealPatchSchema",
+    "field": "nextActionDate",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductPatchSchema",
+    "field": "urunId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductPatchSchema",
+    "field": "miktar",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": false
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductPatchSchema",
+    "field": "birimFiyat",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductPatchSchema",
+    "field": "paraBirimi",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "TRY",
+      "USD",
+      "EUR",
+      "GBP"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductPatchSchema",
+    "field": "aciklama",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductPatchSchema",
+    "field": "sira",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductSchema",
+    "field": "urunId",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductSchema",
+    "field": "miktar",
+    "type": "ZodNumber",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": false
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductSchema",
+    "field": "birimFiyat",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductSchema",
+    "field": "paraBirimi",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "TRY",
+      "USD",
+      "EUR",
+      "GBP"
+    ],
+    "checks": null,
+    "default": "TRY"
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductSchema",
+    "field": "aciklama",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "dealProductSchema",
+    "field": "sira",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "crm",
+    "schema": "dealToOfferSchema",
+    "field": "dil",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "tr",
+      "en",
+      "de"
+    ],
+    "checks": null,
+    "default": "tr"
+  },
+  {
+    "module": "crm",
+    "schema": "dealToOfferSchema",
+    "field": "kdvOrani",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 100,
+        "inclusive": true
+      }
+    ],
+    "default": 20
+  },
+  {
+    "module": "crm",
+    "schema": "lossReasonCreateSchema",
+    "field": "code",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "regex",
+        "regex": {}
+      },
+      {
+        "kind": "max",
+        "value": 64
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "lossReasonCreateSchema",
+    "field": "name",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 160
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "lossReasonCreateSchema",
+    "field": "sort",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "crm",
+    "schema": "lossReasonCreateSchema",
+    "field": "isActive",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": true
+  },
+  {
+    "module": "crm",
+    "schema": "lossReasonPatchSchema",
+    "field": "code",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "regex",
+        "regex": {}
+      },
+      {
+        "kind": "max",
+        "value": 64
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "lossReasonPatchSchema",
+    "field": "name",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 160
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "lossReasonPatchSchema",
+    "field": "sort",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "lossReasonPatchSchema",
+    "field": "isActive",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "reminderCreateSchema",
+    "field": "sourceType",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "activity",
+      "deal",
+      "offer",
+      "order"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "reminderCreateSchema",
+    "field": "sourceId",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "reminderCreateSchema",
+    "field": "remindAt",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "datetime",
+        "precision": null,
+        "offset": false,
+        "local": false
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "reminderCreateSchema",
+    "field": "channel",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "app",
+      "email"
+    ],
+    "checks": null,
+    "default": "app"
+  },
+  {
+    "module": "crm",
+    "schema": "reminderCreateSchema",
+    "field": "title",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "reminderCreateSchema",
+    "field": "message",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 1000
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "reminderListSchema",
+    "field": "status",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "pending",
+      "processing",
+      "sent",
+      "failed",
+      "cancelled"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "reminderListSchema",
+    "field": "overdue",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "reminderListSchema",
+    "field": "limit",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 500,
+        "inclusive": true
+      }
+    ],
+    "default": 100
+  },
+  {
+    "module": "crm",
+    "schema": "reminderListSchema",
+    "field": "offset",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "crm",
+    "schema": "savedViewCreateSchema",
+    "field": "viewType",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "deals",
+      "activities"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "savedViewCreateSchema",
+    "field": "name",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 160
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "savedViewCreateSchema",
+    "field": "filters",
+    "type": "ZodRecord",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": {}
+  },
+  {
+    "module": "crm",
+    "schema": "savedViewCreateSchema",
+    "field": "isDefault",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": false
+  },
+  {
+    "module": "crm",
+    "schema": "savedViewListSchema",
+    "field": "viewType",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "deals",
+      "activities"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "savedViewPatchSchema",
+    "field": "name",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 160
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "savedViewPatchSchema",
+    "field": "filters",
+    "type": "ZodRecord",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "savedViewPatchSchema",
+    "field": "isDefault",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "talepToDealSchema",
+    "field": "musteriId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "talepToDealSchema",
+    "field": "yeniMusteri",
+    "type": "ZodObject",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "talepToDealSchema",
+    "field": "title",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "talepToDealSchema",
+    "field": "ownerUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "crm",
+    "schema": "talepToDealSchema",
+    "field": "amount",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "crm",
+    "schema": "talepToDealSchema",
+    "field": "currency",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "TRY",
+      "USD",
+      "EUR",
+      "GBP"
+    ],
+    "checks": null,
+    "default": "TRY"
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "tur",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "musteri",
+      "tedarikci"
+    ],
+    "checks": null,
+    "default": "musteri"
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "musteriDurumu",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "aday",
+      "aktif",
+      "pasif"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "kod",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 32
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "ad",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "ilgiliKisi",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "telefon",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 32
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "email",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "email"
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "adres",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "cariKodu",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 64
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "sevkiyatNotu",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "websiteUrl",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "url"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "googleMapsUrl",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "url"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "instagramUrl",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "url"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "facebookUrl",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "url"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "bayiSegment",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "toptanci",
+      "otomotiv",
+      "kucuk_bayi",
+      "ihracat",
+      "kurumsal",
+      "diger"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "krediLimit",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 9999999999.99,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "mevcutBakiye",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": -9999999999.99,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 9999999999.99,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "vadeGunu",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 365,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "portalEnabled",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "portalStatus",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "not_invited",
+      "invited",
+      "active",
+      "suspended"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "publicVeriIzni",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "iskonto",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 100,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "createSchema",
+    "field": "isActive",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "listQuerySchema",
+    "field": "q",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "listQuerySchema",
+    "field": "tur",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "musteri",
+      "tedarikci"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "listQuerySchema",
+    "field": "musteriDurumu",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "aday",
+      "aktif",
+      "pasif"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "listQuerySchema",
+    "field": "gorunum",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "musteriler",
+      "adaylar",
+      "arastirmalar"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "listQuerySchema",
+    "field": "isActive",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "listQuerySchema",
+    "field": "limit",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 500,
+        "inclusive": true
+      }
+    ],
+    "default": 100
+  },
+  {
+    "module": "customer",
+    "schema": "listQuerySchema",
+    "field": "offset",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "customer",
+    "schema": "listQuerySchema",
+    "field": "sort",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "ad",
+      "created_at"
+    ],
+    "checks": null,
+    "default": "created_at"
+  },
+  {
+    "module": "customer",
+    "schema": "listQuerySchema",
+    "field": "order",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "asc",
+      "desc"
+    ],
+    "checks": null,
+    "default": "desc"
+  },
+  {
+    "module": "customer",
+    "schema": "nextKodQuerySchema",
+    "field": "tur",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "musteri",
+      "tedarikci"
+    ],
+    "checks": null,
+    "default": "musteri"
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "tur",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "musteri",
+      "tedarikci"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "musteriDurumu",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "aday",
+      "aktif",
+      "pasif"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "kod",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 32
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "ad",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "ilgiliKisi",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "telefon",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 32
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "email",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "email"
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "adres",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "cariKodu",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 64
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "sevkiyatNotu",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "websiteUrl",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "url"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "googleMapsUrl",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "url"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "instagramUrl",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "url"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "facebookUrl",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "url"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "bayiSegment",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "toptanci",
+      "otomotiv",
+      "kucuk_bayi",
+      "ihracat",
+      "kurumsal",
+      "diger"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "krediLimit",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 9999999999.99,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "mevcutBakiye",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": -9999999999.99,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 9999999999.99,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "vadeGunu",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 365,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "portalEnabled",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "portalStatus",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "not_invited",
+      "invited",
+      "active",
+      "suspended"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "publicVeriIzni",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "iskonto",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 100,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "customer",
+    "schema": "patchSchema",
+    "field": "isActive",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "createSchema",
+    "field": "baslik",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "createSchema",
+    "field": "aciklama",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 4000
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "createSchema",
+    "field": "tip",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "manuel",
+      "kritik_stok",
+      "satin_alma",
+      "uretim",
+      "sevkiyat",
+      "audit",
+      "genel"
+    ],
+    "checks": null,
+    "default": "manuel"
+  },
+  {
+    "module": "tasks",
+    "schema": "createSchema",
+    "field": "modul",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 64
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "createSchema",
+    "field": "ilgiliKayitId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 36
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "createSchema",
+    "field": "atananKullaniciId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 36
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "createSchema",
+    "field": "atananRol",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "admin",
+      "operator",
+      "sevkiyatci",
+      "satin_almaci"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "createSchema",
+    "field": "durum",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "acik",
+      "devam_ediyor",
+      "beklemede",
+      "tamamlandi",
+      "iptal"
+    ],
+    "checks": null,
+    "default": "acik"
+  },
+  {
+    "module": "tasks",
+    "schema": "createSchema",
+    "field": "oncelik",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "dusuk",
+      "normal",
+      "yuksek",
+      "kritik"
+    ],
+    "checks": null,
+    "default": "normal"
+  },
+  {
+    "module": "tasks",
+    "schema": "createSchema",
+    "field": "terminTarihi",
+    "type": "ZodDate",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "q",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "durum",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "acik",
+      "devam_ediyor",
+      "beklemede",
+      "tamamlandi",
+      "iptal"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "oncelik",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "dusuk",
+      "normal",
+      "yuksek",
+      "kritik"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "modul",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 64
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "atananKullaniciId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 36
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "atananRol",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "admin",
+      "operator",
+      "sevkiyatci",
+      "satin_almaci"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "sadeceBenim",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "gecikenOnly",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "limit",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 500,
+        "inclusive": true
+      }
+    ],
+    "default": 100
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "offset",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "sort",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "created_at",
+      "termin_tarihi",
+      "oncelik",
+      "durum"
+    ],
+    "checks": null,
+    "default": "termin_tarihi"
+  },
+  {
+    "module": "tasks",
+    "schema": "listQuerySchema",
+    "field": "order",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "asc",
+      "desc"
+    ],
+    "checks": null,
+    "default": "asc"
+  },
+  {
+    "module": "tasks",
+    "schema": "updateSchema",
+    "field": "baslik",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "updateSchema",
+    "field": "aciklama",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 4000
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "updateSchema",
+    "field": "tip",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "manuel",
+      "kritik_stok",
+      "satin_alma",
+      "uretim",
+      "sevkiyat",
+      "audit",
+      "genel"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "updateSchema",
+    "field": "modul",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 64
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "updateSchema",
+    "field": "ilgiliKayitId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 36
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "updateSchema",
+    "field": "atananKullaniciId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1
+      },
+      {
+        "kind": "max",
+        "value": 36
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "updateSchema",
+    "field": "atananRol",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "admin",
+      "operator",
+      "sevkiyatci",
+      "satin_almaci"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "updateSchema",
+    "field": "durum",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "acik",
+      "devam_ediyor",
+      "beklemede",
+      "tamamlandi",
+      "iptal"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "updateSchema",
+    "field": "oncelik",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "dusuk",
+      "normal",
+      "yuksek",
+      "kritik"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "tasks",
+    "schema": "updateSchema",
+    "field": "terminTarihi",
+    "type": "ZodDate",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "gonderSchema",
+    "field": "kanal",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "email",
+      "whatsapp_link",
+      "manuel"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "gonderSchema",
+    "field": "aliciEmail",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "email"
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "kalemCreateSchema",
+    "field": "urunId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "kalemCreateSchema",
+    "field": "aciklama",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "message": "Açıklama zorunlu"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "kalemCreateSchema",
+    "field": "birim",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 16
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "kalemCreateSchema",
+    "field": "miktar",
+    "type": "ZodNumber",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": false,
+        "message": "Pozitif olmalı"
+      },
+      {
+        "kind": "max",
+        "value": 99999999.9999,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "kalemCreateSchema",
+    "field": "birimFiyat",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 999999999999.99,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "offer",
+    "schema": "kalemCreateSchema",
+    "field": "iskontoOrani",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 100,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "offer",
+    "schema": "kalemPatchSchema",
+    "field": "urunId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "kalemPatchSchema",
+    "field": "aciklama",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "message": "Açıklama zorunlu"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "kalemPatchSchema",
+    "field": "birim",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 16
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "kalemPatchSchema",
+    "field": "miktar",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": false,
+        "message": "Pozitif olmalı"
+      },
+      {
+        "kind": "max",
+        "value": 99999999.9999,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "kalemPatchSchema",
+    "field": "birimFiyat",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 999999999999.99,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "kalemPatchSchema",
+    "field": "iskontoOrani",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 100,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "onayReddetSchema",
+    "field": "neden",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "message": "Red nedeni zorunlu"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "revizyonSchema",
+    "field": "neden",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "message": "Revizyon nedeni zorunlu"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "sipariseDonusturSchema",
+    "field": "kalemIds",
+    "type": "ZodArray",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepDonusturSchema",
+    "field": "musteriId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepDonusturSchema",
+    "field": "yeniMusteri",
+    "type": "ZodObject",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepDonusturSchema",
+    "field": "paraBirimi",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "TRY",
+      "USD",
+      "EUR"
+    ],
+    "checks": null,
+    "default": "TRY"
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "q",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "musteriId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "durum",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "yeni",
+      "inceleniyor",
+      "musteriye_donustu",
+      "teklife_donustu",
+      "istenmeyen",
+      "kapandi"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "durumGrubu",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "yeni",
+      "inceleniyor",
+      "donusturuldu",
+      "spam"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "dil",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 2
+      },
+      {
+        "kind": "max",
+        "value": 8
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "konu",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 200
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "dateFrom",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "dateTo",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "ownerUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "limit",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 500,
+        "inclusive": true
+      }
+    ],
+    "default": 100
+  },
+  {
+    "module": "offer",
+    "schema": "talepListQuerySchema",
+    "field": "offset",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "offer",
+    "schema": "talepPatchSchema",
+    "field": "durum",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "yeni",
+      "inceleniyor",
+      "musteriye_donustu",
+      "teklife_donustu",
+      "istenmeyen",
+      "kapandi"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPatchSchema",
+    "field": "atananUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "kaynakSayfa",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "referrer",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 1000
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "dil",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "tr",
+      "en",
+      "de"
+    ],
+    "checks": null,
+    "default": "tr"
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "ad",
+    "type": "ZodString",
+    "required": true,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "message": "Ad zorunlu"
+      },
+      {
+        "kind": "max",
+        "value": 160
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "firma",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 200
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "email",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "email",
+        "message": "Geçerli e-posta giriniz"
+      },
+      {
+        "kind": "max",
+        "value": 255
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "telefon",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 48
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "konu",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 200
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "mesaj",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 4000
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "formDetaylari",
+    "type": "ZodObject",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "seciliUrunler",
+    "type": "ZodArray",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "utm",
+    "type": "ZodRecord",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "kvkkOnay",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": false
+  },
+  {
+    "module": "offer",
+    "schema": "talepPublicSchema",
+    "field": "website",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifCreateSchema",
+    "field": "musteriId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid",
+        "message": "Geçerli bir müşteri seçiniz"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifCreateSchema",
+    "field": "yeniMusteri",
+    "type": "ZodObject",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifCreateSchema",
+    "field": "paraBirimi",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "TRY",
+      "USD",
+      "EUR"
+    ],
+    "checks": null,
+    "default": "TRY"
+  },
+  {
+    "module": "offer",
+    "schema": "teklifCreateSchema",
+    "field": "dil",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "tr",
+      "en",
+      "de"
+    ],
+    "checks": null,
+    "default": "tr"
+  },
+  {
+    "module": "offer",
+    "schema": "teklifCreateSchema",
+    "field": "kdvOrani",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 100,
+        "inclusive": true
+      }
+    ],
+    "default": 20
+  },
+  {
+    "module": "offer",
+    "schema": "teklifCreateSchema",
+    "field": "kdvDahil",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": false
+  },
+  {
+    "module": "offer",
+    "schema": "teklifCreateSchema",
+    "field": "gecerlilikTarihi",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifCreateSchema",
+    "field": "talepId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifDurumSchema",
+    "field": "durum",
+    "type": "ZodEnum",
+    "required": true,
+    "nullable": false,
+    "values": [
+      "taslak",
+      "onay_bekliyor",
+      "gonderildi",
+      "goruntulendi",
+      "revizyon",
+      "kabul",
+      "red",
+      "suresi_doldu"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifDurumSchema",
+    "field": "redNedeni",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifDurumSchema",
+    "field": "kararNedeni",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "q",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "durum",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "taslak",
+      "onay_bekliyor",
+      "gonderildi",
+      "goruntulendi",
+      "revizyon",
+      "kabul",
+      "red",
+      "suresi_doldu"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "musteriId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "ownerUserId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "paraBirimi",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "TRY",
+      "USD",
+      "EUR"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "dil",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "tr",
+      "en",
+      "de"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "dateFrom",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "dateTo",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "gecerlilikFrom",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "gecerlilikTo",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "date"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "sort",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "created_at",
+      "updated_at",
+      "gecerlilik_tarihi",
+      "genel_toplam",
+      "teklif_no"
+    ],
+    "checks": null,
+    "default": "updated_at"
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "order",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "asc",
+      "desc"
+    ],
+    "checks": null,
+    "default": "desc"
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "limit",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 1,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 500,
+        "inclusive": true
+      }
+    ],
+    "default": 100
+  },
+  {
+    "module": "offer",
+    "schema": "teklifListQuerySchema",
+    "field": "offset",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "int"
+      },
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": 0
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "musteriId",
+    "type": "ZodString",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": [
+      {
+        "kind": "uuid"
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "paraBirimi",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "TRY",
+      "USD",
+      "EUR"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "dil",
+    "type": "ZodEnum",
+    "required": false,
+    "nullable": false,
+    "values": [
+      "tr",
+      "en",
+      "de"
+    ],
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "kdvOrani",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 100,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "kdvDahil",
+    "type": "ZodBoolean",
+    "required": false,
+    "nullable": false,
+    "values": null,
+    "checks": null,
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "iskontoOrani",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      },
+      {
+        "kind": "max",
+        "value": 100,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "nakliye",
+    "type": "ZodNumber",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "min",
+        "value": 0,
+        "inclusive": true
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "gecerlilikTarihi",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "odemeKosullari",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "teslimKosullari",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 500
+      }
+    ],
+    "default": null
+  },
+  {
+    "module": "offer",
+    "schema": "teklifPatchSchema",
+    "field": "aciklama",
+    "type": "ZodString",
+    "required": false,
+    "nullable": true,
+    "values": null,
+    "checks": [
+      {
+        "kind": "trim"
+      },
+      {
+        "kind": "max",
+        "value": 1000
+      }
+    ],
+    "default": null
+  }
+]

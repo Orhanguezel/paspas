@@ -1,0 +1,6 @@
+- generic [active] [ref=e1]:
+  - region "Notifications alt+T":
+    - list:
+      - listitem [ref=e31]:
+        - generic [ref=e36]: Başarıyla giriş yapıldı.
+  - alert [ref=e30]

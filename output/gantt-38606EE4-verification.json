@@ -1,0 +1,252 @@
+{
+  "noteId": "38606ee4-efca-4463-8a7d-cfb95c158d7f",
+  "release": "20261113T002852Z-a0d2dc32ef8e",
+  "commits": [
+    "8855e89",
+    "a0d2dc3"
+  ],
+  "tests": {
+    "targetedPassed": 35,
+    "targetedFailed": 0,
+    "typeChecks": "backend and admin passed",
+    "databaseIntegration": "Not executed successfully: local test DB user access denied"
+  },
+  "packaging": {
+    "admin": "fresh frozen-lockfile production build",
+    "backendAndFrontend": "Reused verified 8855e89 artifact; git diff confirms unchanged source"
+  },
+  "businessData": {
+    "unchanged": true,
+    "sha256": "a86db73370fe0a48e60a0bcbea748404e881e6753cad3ad3430943c7089b1255",
+    "fields": "Queue plan/actual times and statuses; operation target/production/scrap quantities; all product stock balances"
+  },
+  "api": {
+    "checkedAt": "2026-11-13T00:32:03.016Z",
+    "scales": [
+      {
+        "days": 1,
+        "machines": [
+          {
+            "machine": "Enjeksiyon 1",
+            "orders": [
+              {
+                "order": "UE-2026-0201",
+                "status": "calisiyor",
+                "estimate": "2026-11-13T02:06:03.621Z",
+                "overdue": true
+              },
+              {
+                "order": "UE-2026-0204",
+                "status": "bekliyor",
+                "estimate": "2026-11-13T04:58:03.621Z",
+                "overdue": false
+              },
+              {
+                "order": "UE-2026-0206",
+                "status": "bekliyor",
+                "estimate": "2026-11-13T09:59:03.621Z",
+                "overdue": false
+              },
+              {
+                "order": "UE-2026-0200",
+                "status": "bekliyor",
+                "estimate": "2026-11-13T12:51:03.621Z",
+                "overdue": false
+              },
+              {
+                "order": "UE-2026-0202",
+                "status": "bekliyor",
+                "estimate": "2026-11-15T22:11:00.000Z",
+                "overdue": false
+              }
+            ]
+          },
+          {
+            "machine": "Enjeksiyon 2",
+            "orders": [
+              {
+                "order": "UE-2026-0190",
+                "status": "calisiyor",
+                "estimate": "2026-11-25T22:23:00.000Z",
+                "overdue": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "days": 3,
+        "machines": [
+          {
+            "machine": "Enjeksiyon 1",
+            "orders": [
+              {
+                "order": "UE-2026-0201",
+                "status": "calisiyor",
+                "estimate": "2026-11-13T02:06:04.323Z",
+                "overdue": true
+              },
+              {
+                "order": "UE-2026-0204",
+                "status": "bekliyor",
+                "estimate": "2026-11-13T04:58:04.323Z",
+                "overdue": false
+              },
+              {
+                "order": "UE-2026-0206",
+                "status": "bekliyor",
+                "estimate": "2026-11-13T09:59:04.323Z",
+                "overdue": false
+              },
+              {
+                "order": "UE-2026-0200",
+                "status": "bekliyor",
+                "estimate": "2026-11-13T12:51:04.323Z",
+                "overdue": false
+              },
+              {
+                "order": "UE-2026-0202",
+                "status": "bekliyor",
+                "estimate": "2026-11-15T22:11:00.000Z",
+                "overdue": false
+              }
+            ]
+          },
+          {
+            "machine": "Enjeksiyon 2",
+            "orders": [
+              {
+                "order": "UE-2026-0190",
+                "status": "calisiyor",
+                "estimate": "2026-11-25T22:23:00.000Z",
+                "overdue": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "days": 7,
+        "machines": [
+          {
+            "machine": "Enjeksiyon 1",
+            "orders": [
+              {
+                "order": "UE-2026-0201",
+                "status": "calisiyor",
+                "estimate": "2026-11-13T02:06:04.641Z",
+                "overdue": true
+              },
+              {
+                "order": "UE-2026-0204",
+                "status": "bekliyor",
+                "estimate": "2026-11-13T04:58:04.641Z",
+                "overdue": false
+              },
+              {
+                "order": "UE-2026-0206",
+                "status": "bekliyor",
+                "estimate": "2026-11-13T09:59:04.641Z",
+                "overdue": false
+              },
+              {
+                "order": "UE-2026-0200",
+                "status": "bekliyor",
+                "estimate": "2026-11-13T12:51:04.641Z",
+                "overdue": false
+              },
+              {
+                "order": "UE-2026-0202",
+                "status": "bekliyor",
+                "estimate": "2026-11-15T22:11:00.000Z",
+                "overdue": false
+              }
+            ]
+          },
+          {
+            "machine": "Enjeksiyon 2",
+            "orders": [
+              {
+                "order": "UE-2026-0190",
+                "status": "calisiyor",
+                "estimate": "2026-11-25T22:23:00.000Z",
+                "overdue": true
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "parity": [
+      {
+        "order": "UE-2026-0201",
+        "status": "calisiyor",
+        "sequence": 1,
+        "estimate": "2026-11-13T02:06:05.150Z"
+      },
+      {
+        "order": "UE-2026-0204",
+        "status": "bekliyor",
+        "sequence": 2,
+        "estimate": "2026-11-13T04:58:05.150Z"
+      },
+      {
+        "order": "UE-2026-0206",
+        "status": "bekliyor",
+        "sequence": 3,
+        "estimate": "2026-11-13T09:59:05.150Z"
+      },
+      {
+        "order": "UE-2026-0200",
+        "status": "bekliyor",
+        "sequence": 4,
+        "estimate": "2026-11-13T12:51:05.150Z"
+      },
+      {
+        "order": "UE-2026-0202",
+        "status": "bekliyor",
+        "sequence": 5,
+        "estimate": "2026-11-15T22:11:00.000Z"
+      },
+      {
+        "order": "UE-2026-0190",
+        "status": "calisiyor",
+        "sequence": 115,
+        "estimate": "2026-11-25T22:23:00.000Z"
+      }
+    ],
+    "history": {
+      "order": "UE-2026-0199",
+      "status": "tamamlandi",
+      "end": "2026-11-12T07:23:23.000Z"
+    }
+  },
+  "ui": {
+    "errors": [],
+    "mobile": {
+      "width": 390,
+      "documentWidth": 390
+    },
+    "summary": [
+      "Tahmini son bitiş25/11 23:23",
+      "Tahmini son bitiş15/11 23:11"
+    ],
+    "scales": [
+      "1 gün",
+      "3 gün",
+      "1 hafta"
+    ],
+    "selectedOrder": "UE-2026-0190",
+    "routes": [
+      "/admin/gantt",
+      "/admin/operator",
+      "/admin/is-yukler"
+    ]
+  },
+  "closure": {
+    "id": "38606ee4-efca-4463-8a7d-cfb95c158d7f",
+    "status": "closed",
+    "updatedAt": "2026-11-13T00:32:35.000Z",
+    "comments": 3
+  }
+}

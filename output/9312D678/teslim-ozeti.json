@@ -1,0 +1,9 @@
+{
+  "tables": 38,
+  "dbFields": 422,
+  "foreignKeys": 48,
+  "apiFields": 313,
+  "apiPaths": 120,
+  "note": "9312D678",
+  "readOnlyInventory": true
+}

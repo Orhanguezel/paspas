@@ -1,0 +1,83 @@
+bun test v1.4.2 (744846f84)
+
+src/modules/_shared/__tests__/kuyruk-tahmin.test.ts:
+(pass) live quantity-based queue estimates > keeps overdue active job and starts waiting job after its remaining quantity [0.61ms]
+(pass) live quantity-based queue estimates > updates after production entry without consuming wall time or mutating original plans [0.06ms]
+(pass) live quantity-based queue estimates > propagates pause/unknown duration and never presents completion at now [0.07ms]
+(pass) live quantity-based queue estimates > resumes and removes completed predecessor from the projection [0.05ms]
+(pass) live quantity-based queue estimates > respects work hours and weekends, plus explicit weekend opening [0.23ms]
+(pass) live quantity-based queue estimates > honors partial closures and custom working hours [0.23ms]
+(pass) live quantity-based queue estimates > does not let an old manual start overlap the active predecessor [0.03ms]
+
+src/modules/_shared/__tests__/planlama.test.ts:
+(pass) toDateKey > formats date as YYYY-MM-DD [0.02ms]
+(pass) toDateKey > pads single digit month and day [0.01ms]
+(pass) isWorkingDay > Pazartesi-Cuma calisma gunu [0.06ms]
+(pass) isWorkingDay > Cumartesi/Pazar varsayilan calisma yok [0.03ms]
+(pass) isWorkingDay > tatil gunleri calisma yok [0.02ms]
+(pass) isWorkingDay > tatil olmayan gun etkilenmez [0.01ms]
+(pass) isWorkingDay > hafta sonu plani olan Cumartesi calisma gunu [0.02ms]
+(pass) isWorkingDay > hafta sonu plani farkli makine icin — bu makine calisma yok [0.01ms]
+(pass) isWorkingDay > hafta sonu plani + tatil cakisirsa tatil oncelikli [0.02ms]
+(pass) skipToNextWorkingDay > calisma gununde ve saatinde aynen doner [0.02ms]
+(pass) skipToNextWorkingDay > Cumartesi → Pazartesi 08:00 [0.03ms]
+(pass) skipToNextWorkingDay > Pazar → Pazartesi 08:00 [0.03ms]
+(pass) skipToNextWorkingDay > is gunu bitmis (saat 17+) → ertesi gun 08:00 [0.03ms]
+(pass) skipToNextWorkingDay > is gunu baslamadan (saat 6) → ayni gun 08:00 [0.02ms]
+(pass) skipToNextWorkingDay > tatil gununu atlar [0.02ms]
+(pass) skipToNextWorkingDay > ardisik tatiller atlanir [0.02ms]
+(pass) skipToNextWorkingDay > Cuma saat 17 sonrasi + hafta sonu → Pazartesi [0.02ms]
+(pass) skipToNextWorkingDay > 24h makine hafta sonunu atlar ama saati degistirmez [0.02ms]
+(pass) skipToNextWorkingDay > hafta sonu plani olan Cumartesi icin atlamaz [0.02ms]
+(pass) addWorkingMinutes — 8h modu > 0 dakika → ayni tarih [0.02ms]
+(pass) addWorkingMinutes — 8h modu > 60 dakika, gun icinde kalir [0.02ms]
+(pass) addWorkingMinutes — 8h modu > 540 dakika (tam gun) → ayni gun saat 17:00 [0.01ms]
+(pass) addWorkingMinutes — 8h modu > gun sonuna yakin baslarsa ertesi gune sarkar [0.02ms]
+(pass) addWorkingMinutes — 8h modu > Cuma gun sonu → hafta sonunu atlar, Pazartesiye sarkar [0.02ms]
+(pass) addWorkingMinutes — 8h modu > cok gunluk is dogru hesaplanir [0.02ms]
+(pass) addWorkingMinutes — 8h modu > tatil gununu atlar [0.02ms]
+(pass) addWorkingMinutes — 8h modu > hafta sonu + tatil birlikte dogru atlanir [0.02ms]
+(pass) Enjeksiyon 2 ozel takvim — 07:30-19:30 > Cuma 18:30daki 3 saatlik isi Pazartesi 09:30da bitirir [0.05ms]
+(pass) Enjeksiyon 2 ozel takvim — 07:30-19:30 > sonraki isi onceki bitisten baslatir [0.02ms]
+(pass) Enjeksiyon 2 ozel takvim — 07:30-19:30 > kural kapaliyken 24 saatlik mevcut sonucu korur [0.02ms]
+(pass) addWorkingMinutes — 24h modu > 60 dakika, gun icinde kalir [0.02ms]
+(pass) addWorkingMinutes — 24h modu > 24 saat = 1440 dk → ertesi gun ayni saat [0.02ms]
+(pass) addWorkingMinutes — 24h modu > hafta sonunu atlar [0.02ms]
+(pass) addWorkingMinutes — 24h modu > hafta sonu plani olan gun atlanmaz [0.04ms]
+(pass) siralama degisince son isin bitis tarihi > iki isin sirasi degisince toplam sure ayni kalir [0.05ms]
+(pass) siralama degisince son isin bitis tarihi > uc isin herhangi bir permutasyonunda son bitis ayni [0.28ms]
+
+src/modules/_shared/__tests__/planlama.segments.test.ts:
+(pass) splitIntoWorkingSegments > Cuma 14:00 → Pazartesi 10:00 araliginda hafta sonunu atlar [0.23ms]
+(pass) splitIntoWorkingSegments > ortadaki tatil gununu segment uretmeden atlar [0.06ms]
+(pass) splitIntoWorkingSegments > hafta sonu override plani olan makinede Cumartesi segmenti uretir [0.07ms]
+(pass) splitIntoWorkingSegments > 24 saat makinede gun ici saat kisiti uygulamaz ama calisma disi gunleri atlar [0.06ms]
+(pass) splitIntoWorkingSegments > bitis baslangictan once veya esitse bos dizi doner [0.02ms]
+
+src/modules/_shared/__tests__/uretim-miktar-hesabi.test.ts:
+(pass) press/set production quantities > converts the confirmed historical 10545 sets once and gets 132h32m [0.14ms]
+(pass) press/set production quantities > uses the current 11945 net sets, not the gross 11995 nor the print target as a set target [0.03ms]
+(pass) press/set production quantities > does not multiply a canonical print total a second time [0.03ms]
+(pass) press/set production quantities > converts mixed entry units separately and accepts an already normalized operation total [0.05ms]
+(pass) press/set production quantities > keeps ordinary same-unit production unchanged [0.02ms]
+(pass) press/set production quantities > marks a mismatched journal as unknown rather than rewriting historical production [0.02ms]
+(pass) fixed remaining-work calendar reference > places Friday 18:30 remaining three hours into Monday 09:30; next job starts there [0.06ms]
+(pass) fixed remaining-work calendar reference > retains the original 24-hour result with the same quantities and reference [0.03ms]
+(pass) fixed remaining-work calendar reference > honors a partial Monday closure [0.05ms]
+(pass) fixed remaining-work calendar reference > honors an inclusive whole-day machine closure [0.04ms]
+(pass) fixed remaining-work calendar reference > does not invent a resume time for a paused job [0.02ms]
+(pass) unit-aware second precision > keeps the 40-second remainder for the current set/press quantity [0.07ms]
+(pass) unit-aware second precision > does not lose fractional availability when crossing midnight [0.04ms]
+
+src/modules/_shared/__tests__/takvim-933.integration.test.ts:
+(pass) 933C13CA real DB custom calendar and unit conversion > loads journal units and converts sets to prints exactly once [2194.88ms]
+(pass) 933C13CA real DB custom calendar and unit conversion > toggles only the target, returns to the same fixed-input result and preserves other-machine rows [1222.10ms]
+(pass) 933C13CA real DB custom calendar and unit conversion > keeps Gantt, workload and operator estimate dates identical in the custom window [1081.59ms]
+(pass) 933C13CA real DB custom calendar and unit conversion > honors only the assigned machine holiday and inclusive closure dates [1191.48ms]
+(pass) 933C13CA real DB custom calendar and unit conversion > preserves raw production and stock units through pause/resume and new production before rollback [1279.10ms]
+(pass) 933C13CA real DB custom calendar and unit conversion > starts a waiting job without rewriting original production totals [1199.28ms]
+
+ 67 pass
+ 0 fail
+ 195 expect() calls
+Ran 67 tests across 5 files. [8.29s]

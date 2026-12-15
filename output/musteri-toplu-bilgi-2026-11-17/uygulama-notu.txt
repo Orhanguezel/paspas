@@ -1,0 +1,13 @@
+Müşteri listesinde toplu bilgi tamamlama — 17.11.2026
+
+Müşteriler, Adaylar ve Araştırmalar sekmelerinde satır seçimi ve listedeki müşteri firmalarını toplu seçme eklendi. Eksik bilgileri doldur işlemi aynı liste içinde açılır; seçim yapılmamışsa mevcut görünümdeki firmalar seçilir. Arama önce firma veritabanı, sonra e-posta/iletişim havuzu, seçiliyse internet sırasını kullanır. Bulunan bilgiler aynı sayfada kaynaklarıyla görünür ve kaydedilir; kaydetme sonrası firma listesi güncellenir.
+
+Ayrı firma seçim ekranı kaldırıldı. /admin/musteriler/arastirma adresi, iş ve firma parametrelerini koruyarak /admin/musteriler sayfasına yönlenir. Excel ikincil işlem olarak aynı sayfada açılır. Geçmiş aramalar katlanabilir bölümdedir. Bilgi bulunmayan firmalar uzun bir ikinci liste oluşturmaz; kaynak durumları açılarak görülebilir.
+
+MCP/API/araştırma kaynakları, mevcut alanları koruma, revizyon ve açık uygulama onayı aynı altyapıyı kullanır. Backend/veritabanı şeması ve yetkiler değiştirilmedi.
+
+Doğrulama: üretim derlemesi geçti. Tarayıcı fixture testinde 2 firma toplu seçimi, doğru arama isteği, önizleme onayı, kaydetme ve listenin yenilenmesi doğrulandı; üretime sahte kayıt veya alan yazılmadı. Canlıda 2 gerçek firmada veritabanı/e-posta havuzu araması başlatılıp aynı sayfada sonuçlandı; bu aramada yeni bilgi bulunmadı, ana firma alanları değiştirilmedi. Eski adres yönlendirmesi, Excel paneli ve 390px mobil/koyu tema kontrollerinde sayfa/API hatası ve yatay taşma yok.
+
+Canlı gerçek arama kimliği: f684de98-fd0d-4430-9d93-d7de00eab1d4. Bu iş yalnız iki firmanın kaynak kontrolünü kanıtlar; bütün firmaların verilerinin tamamlandığı anlamına gelmez. İnternet sağlayıcısının hesap/kota durumu bu UI değişikliğinden ayrıdır.
+
+Son canlı sürüm: 20261117T021643Z-ff5f77667513. Son sürümde önizleme/onay/kaydet/liste yenileme fixture testi tekrar geçti. Boş sonuçta kaydetme alanı gösterilmiyor; firma kartından aynı listeye geçiş ve eski adres yönlendirmesi de doğrulandı. Dört servis HTTP 200. Serper anahtarı halen tanımlı değil; gerçek internet sorgusu bu doğrulamada çalıştırılmadı.

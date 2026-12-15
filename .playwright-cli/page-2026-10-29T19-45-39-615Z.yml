@@ -1,0 +1,286 @@
+- generic [ref=f20e1]:
+  - generic [ref=f20e3]:
+    - generic [ref=f20e778]:
+      - link "CSP Admin CSP Admin CSP" [ref=f20e780] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - img "CSP Admin" [ref=f20e782]
+        - generic [ref=f20e783]:
+          - generic [ref=f20e784]: CSP Admin
+          - generic [ref=f20e785]: CSP
+      - generic [ref=f20e786]:
+        - generic [ref=f20e787]:
+          - generic [ref=f20e788]: Genel / Yönetim
+          - list [ref=f20e790]:
+            - listitem [ref=f20e791]:
+              - link "Özet" [ref=f20e792] [cursor=pointer]:
+                - /url: /admin/dashboard
+            - listitem [ref=f20e799]:
+              - link "Kullanıcılar" [ref=f20e800] [cursor=pointer]:
+                - /url: /admin/users
+        - generic [ref=f20e807]:
+          - generic [ref=f20e808]: Parça Yönetimi
+          - list [ref=f20e810]:
+            - listitem [ref=f20e811]:
+              - link "Parçalar" [ref=f20e812] [cursor=pointer]:
+                - /url: /admin/parts
+            - listitem [ref=f20e825]:
+              - link "Parça Kategorileri" [ref=f20e826] [cursor=pointer]:
+                - /url: /admin/part-categories
+            - listitem [ref=f20e838]:
+              - link "Ürün Tipleri" [ref=f20e839] [cursor=pointer]:
+                - /url: /admin/part-types
+            - listitem [ref=f20e845]:
+              - link "Markalar" [ref=f20e846] [cursor=pointer]:
+                - /url: /admin/part-brands
+            - listitem [ref=f20e852]:
+              - link "Silme Geçmişi" [ref=f20e853] [cursor=pointer]:
+                - /url: /admin/catalog-deletions
+            - listitem [ref=f20e859]:
+              - link "Fiyatlandırma" [ref=f20e860] [cursor=pointer]:
+                - /url: /admin/pricing
+            - listitem [ref=f20e865]:
+              - link "Teklif Talepleri" [ref=f20e866] [cursor=pointer]:
+                - /url: /admin/quote-requests
+        - generic [ref=f20e870]:
+          - generic [ref=f20e871]: İçerik Yönetimi
+          - list [ref=f20e873]:
+            - listitem [ref=f20e874]:
+              - link "Anasayfa Düzeni" [ref=f20e875] [cursor=pointer]:
+                - /url: /admin/home-layout
+            - listitem [ref=f20e882]:
+              - link "Sayfa Düzeni" [ref=f20e883] [cursor=pointer]:
+                - /url: /admin/page-layout
+            - listitem [ref=f20e890]:
+              - link "Menü & Footer" [ref=f20e891] [cursor=pointer]:
+                - /url: /admin/navigation
+            - listitem [ref=f20e894]:
+              - link "Yasal Sayfalar" [ref=f20e895] [cursor=pointer]:
+                - /url: /admin/custompage
+            - listitem [ref=f20e902]:
+              - link "S.S.S." [ref=f20e903] [cursor=pointer]:
+                - /url: /admin/faqs
+        - generic [ref=f20e910]:
+          - generic [ref=f20e911]: İletişim & CRM
+          - list [ref=f20e913]:
+            - listitem [ref=f20e914]:
+              - link "İletişim Mesajları" [ref=f20e915] [cursor=pointer]:
+                - /url: /admin/contacts
+            - listitem [ref=f20e919]:
+              - link "E-posta Şablonları" [ref=f20e920] [cursor=pointer]:
+                - /url: /admin/email-templates
+        - generic [ref=f20e925]:
+          - generic [ref=f20e926]: SEO & İzleme
+          - list [ref=f20e928]:
+            - listitem [ref=f20e929]:
+              - link "Search Console" [ref=f20e930] [cursor=pointer]:
+                - /url: /admin/search-console
+            - listitem [ref=f20e935]:
+              - link "Denetim Kayıtları" [ref=f20e936] [cursor=pointer]:
+                - /url: /admin/audit
+            - listitem [ref=f20e941]:
+              - link "Rakip İzleme" [ref=f20e942] [cursor=pointer]:
+                - /url: /admin/competitor-monitor
+            - listitem [ref=f20e947]:
+              - link "Veri Akışı Kayıtları" [ref=f20e948] [cursor=pointer]:
+                - /url: /admin/etl-logs
+        - generic [ref=f20e954]:
+          - generic [ref=f20e955]: Sistem & Ayarlar
+          - list [ref=f20e957]:
+            - listitem [ref=f20e958]:
+              - link "Ayarlar" [ref=f20e959] [cursor=pointer]:
+                - /url: /admin/site-settings
+            - listitem [ref=f20e964]:
+              - link "Dosya Yöneticisi" [ref=f20e965] [cursor=pointer]:
+                - /url: /admin/storage
+      - list [ref=f20e970]:
+        - listitem [ref=f20e971]:
+          - button "A Admin admin@csp-demo.test" [ref=f20e972]:
+            - generic [ref=f20e973]: A
+            - generic [ref=f20e975]:
+              - generic [ref=f20e976]: Admin
+              - generic [ref=f20e977]: admin@csp-demo.test
+    - main [ref=f20e210]:
+      - generic [ref=f20e212]:
+        - generic [ref=f20e213]:
+          - button "Toggle Sidebar" [ref=f20e214]
+          - generic [ref=f20e216]:
+            - heading "CSP Admin" [level=2] [ref=f20e217]
+            - generic [ref=f20e218]: CSP
+        - generic [ref=f20e219]:
+          - button [ref=f20e220]
+          - button [ref=f20e221]
+          - generic [ref=f20e222]: A
+      - generic [ref=f20e224]:
+        - generic [ref=f20e227]:
+          - generic [ref=f20e229]:
+            - generic [ref=f20e230]:
+              - generic [ref=f20e231]:
+                - heading "Search Console" [level=1] [ref=f20e232]
+                - generic [ref=f20e233]: Arama performansı, sorgular, sayfalar, site haritası ve indexleme durumu
+              - generic [ref=f20e234]:
+                - generic [ref=f20e235]: GSC mülkü kayıtlı
+                - generic [ref=f20e236]: Panel API erişimi hazır
+            - generic [ref=f20e237]:
+              - combobox [ref=f20e238]:
+                - generic: sc-domain:compressorserviceparts.com
+              - combobox [ref=f20e239]:
+                - generic: Son 28 gün
+              - combobox [ref=f20e240]:
+                - generic: Web
+          - generic [ref=f20e241]:
+            - tablist [ref=f20e242]:
+              - tab "Özet" [ref=f20e243]
+              - tab "Tüm katalog / Noindex" [ref=f20e244]
+              - tab "İndexleme" [active] [selected] [ref=f20e245]
+              - tab "Sorgular/Sayfalar" [ref=f20e246]
+              - tab "Site haritası" [ref=f20e247]
+              - tab "İçerik / Yönlendirme" [ref=f20e248]
+            - tabpanel "İndexleme" [ref=f20e982]:
+              - generic [ref=f20e983]:
+                - generic [ref=f20e984]:
+                  - button "Henüz denetlenmedi 0 Google sonucu yok; indeks durumu bilinmiyor" [ref=f20e985]:
+                    - generic [ref=f20e986]: Henüz denetlenmedi
+                    - generic [ref=f20e987]: "0"
+                    - generic [ref=f20e988]: Google sonucu yok; indeks durumu bilinmiyor
+                  - button "Google'da indexli 4 Google aramada gösterebilir" [ref=f20e989]:
+                    - generic [ref=f20e990]: Google'da indexli
+                    - generic [ref=f20e991]: "4"
+                    - generic [ref=f20e992]: Google aramada gösterebilir
+                  - button "Google sırasında 0 Site haritasında; Google henüz taramadı" [ref=f20e993]:
+                    - generic [ref=f20e994]: Google sırasında
+                    - generic [ref=f20e995]: "0"
+                    - generic [ref=f20e996]: Site haritasında; Google henüz taramadı
+                  - button "Taranmış, indexlenmemiş 0 Google taradı, indekslememe nedeni kesin değil" [ref=f20e997]:
+                    - generic [ref=f20e998]: Taranmış, indexlenmemiş
+                    - generic [ref=f20e999]: "0"
+                    - generic [ref=f20e1000]: Google taradı, indekslememe nedeni kesin değil
+                  - button "Sorunlu 0 Site haritasında ama hata/noindex/yönlendirme" [ref=f20e1001]:
+                    - generic [ref=f20e1002]: Sorunlu
+                    - generic [ref=f20e1003]: "0"
+                    - generic [ref=f20e1004]: Site haritasında ama hata/noindex/yönlendirme
+                  - button "Site haritası dışında 1 Haritada yok; tek başına noindex kanıtı değil" [ref=f20e1005]:
+                    - generic [ref=f20e1006]: Site haritası dışında
+                    - generic [ref=f20e1007]: "1"
+                    - generic [ref=f20e1008]: Haritada yok; tek başına noindex kanıtı değil
+                - paragraph [ref=f20e1009]: Bilinen 5 adres · site haritasında 3 adres · son denetim 29.10.2026 20:38:58
+                - generic [ref=f20e1010]:
+                  - generic [ref=f20e1011]: Sayfa türüne göre
+                  - table [ref=f20e1014]:
+                    - rowgroup [ref=f20e1015]:
+                      - row [ref=f20e1016]:
+                        - columnheader "Tür" [ref=f20e1017]
+                        - columnheader "Henüz denetlenmedi" [ref=f20e1018]
+                        - columnheader "Google'da indexli" [ref=f20e1019]
+                        - columnheader "Google sırasında" [ref=f20e1020]
+                        - columnheader "Taranmış, indexlenmemiş" [ref=f20e1021]
+                        - columnheader "Sorunlu" [ref=f20e1022]
+                        - columnheader "Site haritası dışında" [ref=f20e1023]
+                    - rowgroup [ref=f20e1024]:
+                      - row [ref=f20e1025] [cursor=pointer]:
+                        - cell "Ana sayfa" [ref=f20e1026]
+                        - cell "—" [ref=f20e1027]
+                        - cell "1" [ref=f20e1028]
+                        - cell "—" [ref=f20e1029]
+                        - cell "—" [ref=f20e1030]
+                        - cell "—" [ref=f20e1031]
+                        - cell "1" [ref=f20e1032]
+                      - row [ref=f20e1033] [cursor=pointer]:
+                        - cell "Kurumsal" [ref=f20e1034]
+                        - cell "—" [ref=f20e1035]
+                        - cell "3" [ref=f20e1036]
+                        - cell "—" [ref=f20e1037]
+                        - cell "—" [ref=f20e1038]
+                        - cell "—" [ref=f20e1039]
+                        - cell "—" [ref=f20e1040]
+                - generic [ref=f20e1041]:
+                  - generic [ref=f20e1042]:
+                    - generic [ref=f20e1043]: Tüm adresler · 5
+                    - generic [ref=f20e1044]:
+                      - textbox "Adreste ara" [ref=f20e1049]
+                      - button "100 adresi denetle" [ref=f20e1050]
+                  - generic [ref=f20e1051]:
+                    - table [ref=f20e1053]:
+                      - rowgroup [ref=f20e1054]:
+                        - row [ref=f20e1055]:
+                          - columnheader "Adres" [ref=f20e1056]
+                          - columnheader "Tür" [ref=f20e1057]
+                          - columnheader "Google durumu" [ref=f20e1058]
+                          - columnheader "Son tarama" [ref=f20e1059]
+                          - columnheader "Ne yapmalı" [ref=f20e1060]
+                          - columnheader [ref=f20e1061]
+                      - rowgroup [ref=f20e1062]:
+                        - row [ref=f20e1063]:
+                          - cell [ref=f20e1064]:
+                            - link "/en/about" [ref=f20e1065] [cursor=pointer]:
+                              - /url: https://compressorserviceparts.com/en/about
+                          - cell "Kurumsal" [ref=f20e1071]
+                          - cell "İndexli" [ref=f20e1072]
+                          - cell "26.10.2026 denetim 29.10.2026" [ref=f20e1074]:
+                            - text: 26.10.2026
+                            - generic [ref=f20e1075]: denetim 29.10.2026
+                          - cell "Sorun yok. İçeriği güncel tutun; sıralama için Sorgular/Sayfalar sekmesine bakın." [ref=f20e1076]
+                          - cell [ref=f20e1077]:
+                            - button "Yeniden denetle" [ref=f20e1078]
+                        - row [ref=f20e1079]:
+                          - cell "/contact site haritasında değil" [ref=f20e1080]:
+                            - link "/contact" [ref=f20e1081] [cursor=pointer]:
+                              - /url: https://compressorserviceparts.com/contact
+                            - generic [ref=f20e1087]: site haritasında değil
+                          - cell "Kurumsal" [ref=f20e1088]
+                          - cell "İndexli" [ref=f20e1089]
+                          - cell "24.10.2026 denetim 29.10.2026" [ref=f20e1091]:
+                            - text: 24.10.2026
+                            - generic [ref=f20e1092]: denetim 29.10.2026
+                          - cell "Sorun yok. İçeriği güncel tutun; sıralama için Sorgular/Sayfalar sekmesine bakın." [ref=f20e1093]
+                          - cell [ref=f20e1094]:
+                            - button "Yeniden denetle" [ref=f20e1095]
+                        - row [ref=f20e1096]:
+                          - cell [ref=f20e1097]:
+                            - link "/en/contact" [ref=f20e1098] [cursor=pointer]:
+                              - /url: https://compressorserviceparts.com/en/contact
+                          - cell "Kurumsal" [ref=f20e1104]
+                          - cell "İndexli" [ref=f20e1105]
+                          - cell "23.10.2026 denetim 29.10.2026" [ref=f20e1107]:
+                            - text: 23.10.2026
+                            - generic [ref=f20e1108]: denetim 29.10.2026
+                          - cell "Sorun yok. İçeriği güncel tutun; sıralama için Sorgular/Sayfalar sekmesine bakın." [ref=f20e1109]
+                          - cell [ref=f20e1110]:
+                            - button "Yeniden denetle" [ref=f20e1111]
+                        - row [ref=f20e1112]:
+                          - cell [ref=f20e1113]:
+                            - link "/en" [ref=f20e1114] [cursor=pointer]:
+                              - /url: https://compressorserviceparts.com/en
+                          - cell "Ana sayfa" [ref=f20e1120]
+                          - cell "İndexli" [ref=f20e1121]
+                          - cell "23.10.2026 denetim 29.10.2026" [ref=f20e1123]:
+                            - text: 23.10.2026
+                            - generic [ref=f20e1124]: denetim 29.10.2026
+                          - cell "Sorun yok. İçeriği güncel tutun; sıralama için Sorgular/Sayfalar sekmesine bakın." [ref=f20e1125]
+                          - cell [ref=f20e1126]:
+                            - button "Yeniden denetle" [ref=f20e1127]
+                        - row [ref=f20e1128]:
+                          - cell "/ site haritasında değil" [ref=f20e1129]:
+                            - link "/" [ref=f20e1130] [cursor=pointer]:
+                              - /url: https://compressorserviceparts.com/
+                            - generic [ref=f20e1136]: site haritasında değil
+                          - cell "Ana sayfa" [ref=f20e1137]
+                          - cell "Yönlendirmeli sayfa" [ref=f20e1138]
+                          - cell "23.10.2026 denetim 29.10.2026" [ref=f20e1140]:
+                            - text: 23.10.2026
+                            - generic [ref=f20e1141]: denetim 29.10.2026
+                          - cell "Site haritasında yok. Bu tek başına noindex kanıtı değildir; sayfanın robots ve canonical ayarlarını inceleyin." [ref=f20e1142]
+                          - cell [ref=f20e1143]:
+                            - button "Yeniden denetle" [ref=f20e1144]
+                    - generic [ref=f20e1145]: Google durumu, Search Console URL Denetimi'nin son sonucudur (günde en fazla 2.000 denetim). "Yeniden denetle" tek adresi hemen sorar; Google'dan dizine eklenmesini istemek için adresi Search Console'da açıp "Dizine eklenmesini iste" deyin. Site haritasında bulunmamak noindex kanıtı değildir. Bu liste sitemap, performans verisi ve denetlenmiş adreslerin birleşimidir; Google tüm indeks envanterini API üzerinden sağlamaz.
+        - generic [ref=f20e383]:
+          - generic [ref=f20e384]:
+            - generic [ref=f20e385]: CSP Admin
+            - generic [ref=f20e386]: "|"
+            - generic [ref=f20e387]: v1.4.2
+          - generic [ref=f20e388]:
+            - generic [ref=f20e389]: Designed & Developed by
+            - link "GWD" [ref=f20e390] [cursor=pointer]:
+              - /url: "#"
+  - region "Notifications alt+T"
+  - alert [ref=f20e2]
+  - generic [aria-hidden] [ref=f20e391]: aus

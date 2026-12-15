@@ -1,0 +1,97 @@
+{
+  "noteId": "00873bea-3dc7-43fc-b532-e6867bfdb5d2",
+  "commit": "d88dff099e7c",
+  "release": "20261113T005123Z-d88dff099e7c",
+  "migration": "265_sevkiyat_optional_planning.sql",
+  "tests": {
+    "passed": 19,
+    "failed": 0,
+    "assertions": 70,
+    "realDatabaseIntegration": true,
+    "database": "isolated MySQL on port 33079; production schema only, no production rows",
+    "covers": [
+      "partial and complete shipment",
+      "stock and remaining quantity checks",
+      "combined product stock for multiple lines",
+      "atomic rollback",
+      "same request concurrent replay",
+      "different concurrent requests",
+      "mode switch vs plan creation race",
+      "approval required",
+      "disable blocked by open plans",
+      "explicit cancellation and re-enable",
+      "combined planned/direct totals",
+      "HTTP roles",
+      "legacy endpoint cannot bypass planned mode"
+    ]
+  },
+  "typeChecks": {
+    "backend": "passed",
+    "admin": "passed"
+  },
+  "localBrowser": {
+    "shippingRoleDirectShipment": {
+      "boxes": 1,
+      "boxMultiplier": 5,
+      "additionalUnits": 2,
+      "total": 7,
+      "stockBefore": 100,
+      "stockAfter": 93,
+      "remainingBefore": 16,
+      "remainingAfter": 9
+    },
+    "adminBlockWithOpenPlan": true,
+    "plannedShipmentUsingSameDialog": {
+      "quantity": 3,
+      "stockAfter": 90,
+      "totalShippedAcrossModes": 10
+    },
+    "disabledAfterPlanCompletion": true
+  },
+  "productionBusinessData": {
+    "unchanged": true,
+    "sha256": "a007b7ba77764d53c9000a343f4c62271cf132a257708d98c17c0d15f8825ed6",
+    "compared": "All sevk_emirleri, sevkiyatlar, sevkiyat_kalemleri; product stock/reservations; order statuses",
+    "productionShipmentSubmitted": false
+  },
+  "api": {
+    "checkedAt": "2026-11-13T00:55:21.410Z",
+    "release": "20261113T005123Z-d88dff099e7c",
+    "planningActive": false,
+    "openPlans": 0,
+    "stalePlanRequestStatus": 409,
+    "stalePlanError": "sevkiyat_planlama_kapali",
+    "priorPlans": 147,
+    "physicalHistory": 126,
+    "pendingLines": 15,
+    "selectedOrder": {
+      "orderId": "5525ecb0-7578-4fbf-a33f-84e1e6b502f7",
+      "lines": 4
+    },
+    "productionShipmentCreated": false
+  },
+  "ui": {
+    "errors": [],
+    "mobile": {
+      "width": 390,
+      "documentWidth": 390
+    },
+    "planningActive": false,
+    "dialogOpenedAndCancelled": true,
+    "dialogText": "Fiziksel Sevk Et\n\nAVR_STS202600090\n\n1115 213 · ULTIMATE STAR KROM MAVİ - CARUB\n\nSevk bekleyen: 240 · Stok: 0\n\nSevk miktarı (takim)\n\n1115 211 · ULTIMATE STAR KROM KARBON - CARUB\n\nSevk bekleyen: 780 · Stok: 0\n\nSevk miktarı (takim)\n\n1115 212 · ULTIMATE STAR KROM KIRMIZI - CARUB\n\nSevk bekleyen: 240 · Stok: 0\n\nSevk miktarı (takim)\n\n1115 214 · ULTIMATE STAR KROM SILVER - CARUB\n\nSevk bekleyen: 420 · Stok: 0\n\nSevk miktarı (takim)\nİptal\nFiziksel Sevk Et\nClose",
+    "productionShipmentSubmitted": false,
+    "mobileDialog": {
+      "left": 16,
+      "right": 374,
+      "width": 358,
+      "viewport": 390,
+      "checkedAfterAnimation": true
+    }
+  },
+  "closure": {
+    "id": "00873bea-3dc7-43fc-b532-e6867bfdb5d2",
+    "status": "closed",
+    "updatedAt": "2026-11-13T00:58:04.000Z",
+    "comments": 2
+  }
+}

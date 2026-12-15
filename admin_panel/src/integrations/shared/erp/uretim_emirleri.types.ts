@@ -60,6 +60,11 @@ export function grupUretilen(emirler: UretimEmriDto[]): { miktar: number | null;
   // üretim yapılmış izlenimi verirdi.
   const bos = (deger: number): number | null => (deger > 0 ? deger : null);
 
+  const stockAssembly = emirler.filter((emir) => emir.montajMiktarlari);
+  if (stockAssembly.length > 0) {
+    return { miktar: stockAssembly.reduce((sum, emir) => sum + (emir.montajMiktarlari?.takim ?? 0), 0), birim: "Takım" };
+  }
+
   const montajOp = emirler.flatMap((emir) => emir.operasyonlar ?? []).find((op) => op.montaj);
   if (montajOp) return { miktar: bos(montajOp.uretilenMiktar), birim: "Takım" };
   if (emirler.length > 1) {
@@ -69,6 +74,7 @@ export function grupUretilen(emirler: UretimEmriDto[]): { miktar: number | null;
 }
 
 export interface UretimEmriDto {
+  montajMiktarlari?: { takim: number; parcaPerTakim: number } | null;
   id: string;
   emirNo: string;
   partiNo: string | null;
@@ -233,8 +239,10 @@ function toStrArray(v: unknown): string[] {
 
 export function normalizeUretimEmri(raw: unknown): UretimEmriDto {
   const r = isRecord(raw) ? raw : {};
+  const assembly = isRecord(r.montajMiktarlari) ? r.montajMiktarlari : null;
   return {
     id: toStr(r.id),
+    montajMiktarlari: assembly ? { takim: toNum(assembly.takim), parcaPerTakim: toNum(assembly.parcaPerTakim) } : null,
     emirNo: toStr(r.emirNo),
     partiNo: r.partiNo != null ? toStr(r.partiNo) : null,
     operasyonlar: Array.isArray(r.operasyonlar)

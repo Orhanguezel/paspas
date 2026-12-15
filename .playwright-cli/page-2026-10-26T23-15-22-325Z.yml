@@ -1,0 +1,105 @@
+- generic:
+  - generic [aria-hidden]:
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - paragraph: Sistem > Promats MCP
+                  - heading [level=1]: Promats Bağlantıları
+                  - paragraph: Claude Code ve Codex CLI için kişisel MCP bağlantıları. Görev değişiklikleri önce önizlenir, açık onayla uygulanır.
+              - generic:
+                - button: Yeni jeton
+                - button: Yenile
+            - generic:
+              - generic:
+                - heading [level=2]: Bağlantı bilgileri
+              - paragraph: Jetonunuzu oluşturunca Claude Code ve Codex CLI komutları gösterilir. Jeton daha sonra tekrar görüntülenemez.
+              - generic:
+                - generic: MCP sunucu adresi
+                - code: https://panel.avrasyaotomotiv.net/api/mcp
+                - button
+              - paragraph: "Kapsamlar: ürün, sipariş, stok, üretim emri ve yazılım görevlerini okuma; görev açma, yorum ve durum değişikliği için önizleme/onay. ERP yazma işlemleri bu bağlantıya kapalıdır."
+            - generic:
+              - heading [level=2]: Claude.ai veya ChatGPT (web ve mobil) ile bağlan
+              - paragraph: Asistanın bağlantı ayarlarında özel MCP sunucusu ekleyin. Bağlantı isteği açıldığında bu panelde kapsamları ve süreyi onaylayın.
+              - generic:
+                - generic: Sunucu adresi
+                - code: https://panel.avrasyaotomotiv.net/api/mcp
+                - button
+              - generic:
+                - generic: OAuth Client ID
+                - code: promats-claude-7db7d0decc80e0422b47c1f95a7a848c
+                - button
+              - paragraph: ChatGPT istemcisi dinamik kayıt kullanabilir. Claude için yukarıdaki Client ID alanını girin.
+            - generic:
+              - generic:
+                - button: Jetonlarım
+                - button: Tüm jetonlar
+              - generic:
+                - checkbox
+                - text: İptal edilenleri göster
+            - generic:
+              - paragraph: Gösterilecek jeton yok.
+            - generic:
+              - heading [level=2]: İşlem geçmişi
+              - paragraph: Henüz işlem yok.
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button: Yazilimci Notu
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f1e289]:
+    - generic [ref=f1e290]:
+      - heading "Yeni MCP jetonu" [level=2] [ref=f1e291]
+      - paragraph [ref=f1e292]: Kişisel, süreli ve iptal edilebilir bir bağlantı oluşturun.
+    - generic [ref=f1e293]:
+      - generic [ref=f1e294]:
+        - text: Jeton adı
+        - textbox "Jeton adı" [active] [ref=f1e295]:
+          - /placeholder: Örn. Orhan · Codex
+      - group "Kapsamlar" [ref=f1e296]:
+        - generic [ref=f1e298]:
+          - checkbox "ERP ve görev okuma Ürün, sipariş, stok, üretim emri ve görevler." [checked] [ref=f1e299]
+          - generic [ref=f1e300]:
+            - strong [ref=f1e301]: ERP ve görev okuma
+            - generic [ref=f1e302]: Ürün, sipariş, stok, üretim emri ve görevler.
+        - generic [ref=f1e303]:
+          - checkbox "Yazılım görevi (onaylı) Görev açma, yorum ve durum için önizleme ve açık onay." [ref=f1e304]
+          - generic [ref=f1e305]:
+            - strong [ref=f1e306]: Yazılım görevi (onaylı)
+            - generic [ref=f1e307]: Görev açma, yorum ve durum için önizleme ve açık onay.
+      - generic [ref=f1e308]:
+        - text: Geçerlilik süresi
+        - combobox "Geçerlilik süresi" [ref=f1e309]:
+          - option "30 gün"
+          - option "90 gün" [selected]
+          - option "180 gün"
+          - option "365 gün"
+      - button "Jeton oluştur" [ref=f1e310]
+    - button "Close" [ref=f1e311]

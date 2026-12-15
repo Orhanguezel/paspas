@@ -1,0 +1,91 @@
+[
+  {
+    "active": 34,
+    "customers": 106,
+    "suppliers": 5,
+    "candidates": 72
+  },
+  {
+    "leadDeskProfiles": 71
+  },
+  {
+    "count": 144,
+    "sourceLabels": "Mevcut firma/kişi kaydı",
+    "verification": "unverified"
+  },
+  {
+    "count": 71,
+    "sourceLabels": "Promats Lead Desk · Automechanika 2026",
+    "verification": "unverified"
+  },
+  {
+    "count": 13,
+    "sourceLabels": "ChatGPT tarafından sunulan kaynak; sayfa kontrol edildi",
+    "verification": "unverified"
+  },
+  {
+    "default": 1,
+    "pipeline": "Promats Satış Pipeline"
+  },
+  {
+    "won": 0,
+    "lost": 0,
+    "stage": "Yeni Talep"
+  },
+  {
+    "won": 0,
+    "lost": 0,
+    "stage": "İlk Görüşme"
+  },
+  {
+    "won": 0,
+    "lost": 0,
+    "stage": "İhtiyaç Belirlendi"
+  },
+  {
+    "won": 0,
+    "lost": 0,
+    "stage": "Ürünler Belirlendi"
+  },
+  {
+    "won": 0,
+    "lost": 0,
+    "stage": "Teklif Hazırlanıyor"
+  },
+  {
+    "won": 0,
+    "lost": 0,
+    "stage": "Teklif Gönderildi"
+  },
+  {
+    "won": 0,
+    "lost": 0,
+    "stage": "Pazarlık"
+  },
+  {
+    "won": 0,
+    "lost": 0,
+    "stage": "Sipariş Bekleniyor"
+  },
+  {
+    "won": 1,
+    "lost": 0,
+    "stage": "Kazanıldı"
+  },
+  {
+    "won": 0,
+    "lost": 1,
+    "stage": "Kaybedildi"
+  },
+  {
+    "won": 0,
+    "lost": 0,
+    "stage": "Ertelendi"
+  },
+  {
+    "hidayetScopes": [
+      "okuma",
+      "not"
+    ]
+  }
+]

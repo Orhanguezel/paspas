@@ -1,3 +1,4 @@
+import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
 import { and, asc, desc, eq, inArray, isNull, like, ne, or, sql } from 'drizzle-orm';
@@ -135,6 +136,7 @@ export async function repoCreate(data: CreateBody): Promise<MakineRow> {
 export async function repoUpdate(id: string, patch: PatchBody): Promise<MakineRow | null> {
   const payload = mapPatchInput(patch);
   await db.transaction(async (tx) => {
+    const [before]=await tx.select().from(makineler).where(eq(makineler.id,id)).for("update");
     if (Object.keys(payload).length > 0) {
       await tx.update(makineler).set(payload).where(eq(makineler.id, id));
     }
@@ -150,11 +152,17 @@ export async function repoUpdate(id: string, patch: PatchBody): Promise<MakineRo
         );
       }
     }
+    if (patch.calisir24Saat !== undefined || patch.ozelTakvimAktif !== undefined ||
+        patch.ozelTakvimBaslangic !== undefined || patch.ozelTakvimBitis !== undefined) {
+      const [after]=await tx.select().from(makineler).where(eq(makineler.id,id));
+      if(before&&after&&["calisir_24_saat","ozel_takvim_aktif","ozel_takvim_baslangic","ozel_takvim_bitis"].some(k=>(before as any)[k] !== (after as any)[k])){
+        const clock=new Date(Date.now()+180*60000).toISOString().slice(0,23).replace('T',' ');
+        const legacy={legacy24:after.ozel_takvim_aktif===0&&after.calisir_24_saat===1,legacyStart:after.ozel_takvim_aktif?after.ozel_takvim_baslangic:null,legacyEnd:after.ozel_takvim_aktif?after.ozel_takvim_bitis:null};
+        await tx.execute(sql`insert into makine_takvimleri(id,makine_id,gecerli_baslangic,haftalik,kaynak) values (${randomUUID()},${id},${clock},${JSON.stringify(legacy)},'eski_ayar')`);
+      }
+      await recalcMakineKuyrukTarihleri(id, tx);
+    }
   });
-  if (patch.calisir24Saat !== undefined || patch.ozelTakvimAktif !== undefined ||
-      patch.ozelTakvimBaslangic !== undefined || patch.ozelTakvimBitis !== undefined) {
-    await recalcMakineKuyrukTarihleri(id);
-  }
   return repoGetById(id);
 }
 
@@ -357,6 +365,7 @@ export async function repoListKuyruklar(): Promise<KuyrukGrubuDto[]> {
     .orderBy(asc(makineler.gosterim_sira), asc(makineler.kod));
   const makineMap = new Map(makineRows.map((m) => [m.id, m]));
 
+  const estimates = await loadQueueEstimates();
   // Grupla
   const grouped = new Map<string, KuyrukItemDto[]>();
   for (const r of rows) {
@@ -367,6 +376,7 @@ export async function repoListKuyruklar(): Promise<KuyrukGrubuDto[]> {
       return String(v);
     };
     items.push({
+      ...estimates.get(r.id),
       id: r.id,
       makineId: r.makineId,
       uretimEmriId: r.uretimEmriId,
@@ -699,14 +709,11 @@ export async function repoCalculateCapacity(
   const makine = await repoGetById(makineId);
   if (!makine) return null;
 
-  const parseClock = (value: string | null, fallback: number) => {
-    if (!value) return fallback;
-    const [hour, minute] = value.split(':').map(Number);
-    return hour + minute / 60;
-  };
-  const gunlukSaat = makine.ozel_takvim_aktif === 1
-    ? Math.max(0, parseClock(makine.ozel_takvim_bitis, 19.5) - parseClock(makine.ozel_takvim_baslangic, 7.5))
-    : makine.calisir_24_saat === 1 ? 24 : 8;
+  const {loadCalendars,loadCalendarClosures,calendarEngine} = await import('../_shared/makine-takvim');
+  const {loadWeekendPlans}=await import('../_shared/planlama');
+  const [calendars,weekends,closures]=await Promise.all([loadCalendars(),loadWeekendPlans(),loadCalendarClosures(makineId)]);
+  const engine=calendarEngine(makineId,calendars,weekends,closures);
+  let totalHours=0;
   const gunler: KapasiteHesabiDto['gunler'] = [];
 
   // Duruş kayıtlarını tarih aralığı için toplu çek
@@ -754,20 +761,11 @@ export async function repoCalculateCapacity(
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
     const dateStr = current.toISOString().slice(0, 10);
 
-    // Tatil kontrolü
-    const [tatil] = await db
-      .select({ id: tatiller.id })
-      .from(tatiller)
-      .where(sql`${tatiller.tarih} = ${dateStr}`)
-      .limit(1);
-    const isTatil = !!tatil;
-
-    // Çalışılabilir gün kontrolü
-    let calisiyor = false;
-    if (!isTatil) {
-      calisiyor = await isMakineWorkingDay(makineId, current);
-    }
-
+    const windows=engine.intervals(current);
+    const dayHours=windows.reduce((sum,w)=>sum+(+w.end-+w.start)/3600000,0);
+    totalHours+=dayHours;
+    const calisiyor=dayHours>0;
+    const isTatil=closures.some(c=>c.start<new Date(+current+86400000)&&c.end>current);
     const durusSaati = calisiyor ? calcDurusHoursForDate(dateStr) : 0;
     totalDurusHours += durusSaati;
 
@@ -788,7 +786,8 @@ export async function repoCalculateCapacity(
     current = new Date(current.getTime() + 24 * 60 * 60 * 1000);
   }
 
-  const toplamCalismaSaati = totalWorkingDays * gunlukSaat;
+  const toplamCalismaSaati = Math.round(totalHours*100)/100;
+  const gunlukSaat=totalWorkingDays?Math.round(totalHours/totalWorkingDays*100)/100:0;
   const toplamDurusSaati = Math.round(totalDurusHours * 100) / 100;
 
   return {

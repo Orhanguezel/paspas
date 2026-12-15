@@ -1,0 +1,546 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Genel
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - button:
+                          - generic: İş Ortakları
+                      - listitem:
+                        - link:
+                          - /url: /admin/urunler
+                          - generic: Ürünler
+                      - listitem:
+                        - button:
+                          - generic: Üretim Tanımları
+                      - listitem:
+                        - button:
+                          - generic: Çalışma Planları
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Üretim Süreçleri
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/satis-siparisleri
+                          - generic: Satış Siparişleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/uretim-emirleri
+                          - generic: Üretim Emirleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/is-yukler
+                          - generic: Makine İş Yükleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/operator
+                          - generic: Operatör
+                      - listitem:
+                        - link:
+                          - /url: /admin/gantt
+                          - generic: Gantt Planı
+                      - listitem:
+                        - link:
+                          - /url: /admin/vardiya-analizi
+                          - generic: Vardiya Analizi
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Lojistik & Stok
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/sevkiyat
+                          - generic: Sevkiyat
+                      - listitem:
+                        - link:
+                          - /url: /admin/stoklar
+                          - generic: Malzeme Stokları
+                      - listitem:
+                        - link:
+                          - /url: /admin/satin-alma
+                          - generic: Satın Alma
+                      - listitem:
+                        - link:
+                          - /url: /admin/mal-kabul
+                          - generic: Mal Kabul
+                      - listitem:
+                        - link:
+                          - /url: /admin/hareketler
+                          - generic: Hareketler
+            - generic:
+              - generic:
+                - button:
+                  - generic: Diğer Modüller
+            - button: Menüyü düzenle
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - heading [level=1]: Vardiya Analizi
+                - paragraph: Günlük vardiya performansı, üretim ve duruş özetleri
+                - paragraph: Son 3 gün • 2026-11-02 - 2026-11-04
+              - generic:
+                - combobox:
+                  - generic: Vardiya Bazlı
+                - combobox:
+                  - generic: 3 gün
+                - generic:
+                  - generic:
+                    - checkbox [checked]
+                    - text: Gündüz
+                  - generic:
+                    - checkbox [checked]
+                    - text: Gece
+                - button: Makineler (Tümü)
+                - button: Excel
+                - button: PDF
+                - button
+            - generic:
+              - generic:
+                - generic:
+                  - generic: Net Üretim / Fire
+                  - generic: 2.132 / 31
+              - generic:
+                - generic:
+                  - generic: Hesaplanan Çalışma
+                  - generic: 60sa
+              - generic:
+                - generic:
+                  - generic: Duruş Sayısı / Süresi
+                  - generic: 0 / 0dk
+              - generic:
+                - generic:
+                  - generic: OEE
+                  - generic: "%53"
+            - paragraph: Hesaplanan çalışma = vardiya kaydının başlangıç ve bitiş süresi eksi duruşlar. Gerçek vardiya kaydı olmayan üretimlerde tanımlı vardiya aralığı kullanılır; 12 saat bu aralıktan gelebilir. Verim. Vardiya, duruşları da içeren toplam vardiya süresini esas alır.
+            - generic:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Enjeksiyon 1 — Enjeksiyon 1 — 900 T (ÖN)
+                      - paragraph: 1 üretim kaydı • 1 vardiya
+                    - generic:
+                      - generic:
+                        - generic: Net / Fire
+                        - generic: 730 / 30
+                      - generic:
+                        - generic: Duruş / Süre
+                        - generic: 0 / 0dk
+                      - generic:
+                        - generic: Hesaplanan Çalışma
+                        - generic: 12sa
+                      - generic:
+                        - generic: Verim. Vardiya
+                        - generic: "%61"
+                      - generic:
+                        - generic: OEE
+                        - generic: "%58"
+                - generic:
+                  - generic:
+                    - generic:
+                      - heading [level=3]: Gündüz Vardiyası · 04.11.2026
+                      - generic:
+                        - generic:
+                          - generic: Net / Fire
+                          - generic: 730 / 30
+                        - generic:
+                          - generic: Duruş / Süre
+                          - generic: 0 / 0dk
+                        - generic:
+                          - generic: Hesaplanan Çalışma
+                          - generic: 12sa
+                        - generic:
+                          - generic: Verim. Vardiya
+                          - generic: "%61"
+                        - generic:
+                          - generic: OEE
+                          - generic: "%58"
+                    - generic:
+                      - generic:
+                        - table:
+                          - rowgroup:
+                            - row:
+                              - columnheader: Vardiya
+                              - columnheader: Tarih-Saat
+                              - columnheader: Ürün
+                              - columnheader: Operasyon
+                              - columnheader: Net
+                              - columnheader: Fire
+                              - columnheader: Operatör
+                              - columnheader: İşlem
+                          - rowgroup:
+                            - row:
+                              - cell: Gündüz Vardiyası · 04.11.2026
+                              - cell: 04.11.2026 19:09 - —
+                              - cell:
+                                - generic: PARS SİYAH - GMAX
+                                - generic: 1118 101
+                              - cell:
+                                - generic: Pars Siyah Aramamul Sağ
+                              - cell: "730"
+                              - cell: "30"
+                              - cell: Halil
+                              - cell:
+                                - button: Düzenle
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Enjeksiyon 2 — Enjeksiyon 2 — 900 T (ARKA)
+                      - paragraph: 2 üretim kaydı • 2 vardiya
+                    - generic:
+                      - generic:
+                        - generic: Net / Fire
+                        - generic: 1.400 / 0
+                      - generic:
+                        - generic: Duruş / Süre
+                        - generic: 0 / 0dk
+                      - generic:
+                        - generic: Hesaplanan Çalışma
+                        - generic: 24sa
+                      - generic:
+                        - generic: Verim. Vardiya
+                        - generic: "%52"
+                      - generic:
+                        - generic: OEE
+                        - generic: "%52"
+                - generic:
+                  - generic:
+                    - generic:
+                      - heading [level=3]: Gündüz Vardiyası · 02.11.2026
+                      - generic:
+                        - generic:
+                          - generic: Net / Fire
+                          - generic: 1.400 / 0
+                        - generic:
+                          - generic: Duruş / Süre
+                          - generic: 0 / 0dk
+                        - generic:
+                          - generic: Hesaplanan Çalışma
+                          - generic: 12sa
+                        - generic:
+                          - generic: Verim. Vardiya
+                          - generic: "%104"
+                        - generic:
+                          - generic: OEE
+                          - generic: "%100"
+                    - generic:
+                      - generic:
+                        - table:
+                          - rowgroup:
+                            - row:
+                              - columnheader: Vardiya
+                              - columnheader: Tarih-Saat
+                              - columnheader: Ürün
+                              - columnheader: Operasyon
+                              - columnheader: Net
+                              - columnheader: Fire
+                              - columnheader: Operatör
+                              - columnheader: İşlem
+                          - rowgroup:
+                            - row:
+                              - cell: Gündüz Vardiyası · 02.11.2026
+                              - cell: 02.11.2026 20:30 - —
+                              - cell:
+                                - generic: 4 PARÇA OTO PASPAS - 00100358
+                                - generic: 1198 102
+                              - cell:
+                                - generic:
+                                  - generic: Başak Siyah Aramamul
+                                  - generic: Montaj
+                              - cell: "700"
+                              - cell: "0"
+                              - cell: Halil
+                              - cell:
+                                - button: Düzenle
+                            - row:
+                              - cell: Gündüz Vardiyası · 02.11.2026
+                              - cell: 02.11.2026 20:30 - —
+                              - cell:
+                                - generic: 4 PARÇA OTO PASPAS - 00100358
+                                - generic: 1198 102
+                              - cell:
+                                - generic:
+                                  - generic: Başak Siyah Aramamul
+                                  - generic: Montaj
+                              - cell: "700"
+                              - cell: "0"
+                              - cell: Halil
+                              - cell:
+                                - button: Düzenle
+                  - generic:
+                    - generic:
+                      - heading [level=3]: Gündüz Vardiyası · 04.11.2026
+                      - generic:
+                        - generic:
+                          - generic: Net / Fire
+                          - generic: 0 / 0
+                        - generic:
+                          - generic: Duruş / Süre
+                          - generic: 0 / 0dk
+                        - generic:
+                          - generic: Hesaplanan Çalışma
+                          - generic: 12sa
+                        - generic:
+                          - generic: Verim. Vardiya
+                          - generic: —
+                        - generic:
+                          - generic: OEE
+                          - generic: —
+                    - generic:
+                      - generic:
+                        - table:
+                          - rowgroup:
+                            - row:
+                              - columnheader: Vardiya
+                              - columnheader: Tarih-Saat
+                              - columnheader: Ürün
+                              - columnheader: Operasyon
+                              - columnheader: Net
+                              - columnheader: Fire
+                              - columnheader: Operatör
+                              - columnheader: İşlem
+                          - rowgroup:
+                            - row:
+                              - cell: Bu vardiyada net üretimi olan kayıt bulunmuyor.
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: PASPAS-E2E-20261104-MAK — PASPAS-E2E-20261104-MAK — TEST - E2E Makine
+                      - paragraph: 1 üretim kaydı • 2 vardiya
+                    - generic:
+                      - generic:
+                        - generic: Net / Fire
+                        - generic: 2 / 1
+                      - generic:
+                        - generic: Duruş / Süre
+                        - generic: 0 / 0dk
+                      - generic:
+                        - generic: Hesaplanan Çalışma
+                        - generic: 24sa
+                      - generic:
+                        - generic: Verim. Vardiya
+                        - generic: "%0"
+                      - generic:
+                        - generic: OEE
+                        - generic: "%0"
+                - generic:
+                  - generic:
+                    - generic:
+                      - heading [level=3]: Gündüz Vardiyası · 02.11.2026
+                      - generic:
+                        - generic:
+                          - generic: Net / Fire
+                          - generic: 2 / 1
+                        - generic:
+                          - generic: Duruş / Süre
+                          - generic: 0 / 0dk
+                        - generic:
+                          - generic: Hesaplanan Çalışma
+                          - generic: 12sa
+                        - generic:
+                          - generic: Verim. Vardiya
+                          - generic: "%0"
+                        - generic:
+                          - generic: OEE
+                          - generic: "%0"
+                    - generic:
+                      - generic:
+                        - table:
+                          - rowgroup:
+                            - row:
+                              - columnheader: Vardiya
+                              - columnheader: Tarih-Saat
+                              - columnheader: Ürün
+                              - columnheader: Operasyon
+                              - columnheader: Net
+                              - columnheader: Fire
+                              - columnheader: Operatör
+                              - columnheader: İşlem
+                          - rowgroup:
+                            - row:
+                              - cell: Gündüz Vardiyası · 02.11.2026
+                              - cell: 02.11.2026 15:00 - —
+                              - cell:
+                                - generic: TEST - E2E Uretim Urunu
+                                - generic: PASPAS-E2E-20261104-URUN
+                              - cell:
+                                - generic: TEST Baskı
+                              - cell: "2"
+                              - cell: "1"
+                              - cell: Orhan Güzel
+                              - cell:
+                                - button: Düzenle
+                  - generic:
+                    - generic:
+                      - heading [level=3]: Gündüz Vardiyası · 03.11.2026
+                      - generic:
+                        - generic:
+                          - generic: Net / Fire
+                          - generic: 0 / 0
+                        - generic:
+                          - generic: Duruş / Süre
+                          - generic: 0 / 0dk
+                        - generic:
+                          - generic: Hesaplanan Çalışma
+                          - generic: 12sa
+                        - generic:
+                          - generic: Verim. Vardiya
+                          - generic: —
+                        - generic:
+                          - generic: OEE
+                          - generic: —
+                    - generic:
+                      - generic:
+                        - table:
+                          - rowgroup:
+                            - row:
+                              - columnheader: Vardiya
+                              - columnheader: Tarih-Saat
+                              - columnheader: Ürün
+                              - columnheader: Operasyon
+                              - columnheader: Net
+                              - columnheader: Fire
+                              - columnheader: Operatör
+                              - columnheader: İşlem
+                          - rowgroup:
+                            - row:
+                              - cell: Bu vardiyada net üretimi olan kayıt bulunmuyor.
+              - generic:
+                - generic:
+                  - heading [level=2]: Duruşlar
+                  - generic:
+                    - generic:
+                      - table:
+                        - rowgroup:
+                          - row:
+                            - columnheader: Makine
+                            - columnheader: Başlangıç
+                            - columnheader: Bitiş
+                            - columnheader: Süre
+                            - columnheader: Duruş Nedeni
+                            - columnheader: Operatör
+                        - rowgroup:
+                          - row:
+                            - cell: 900 T (ÖN)
+                            - cell: 04.11.2026 06:26
+                            - cell: 06:26
+                            - cell: 0dk
+                            - cell: Kalıp değişimi
+                            - cell: Halil
+                          - row:
+                            - cell: 900 T (ÖN)
+                            - cell: 04.11.2026 06:26
+                            - cell: 06:26
+                            - cell: 0dk
+                            - cell: Kalıp değişimi
+                            - cell: Halil
+                - generic:
+                  - heading [level=2]: Duruş Özeti
+                  - generic:
+                    - generic:
+                      - table:
+                        - rowgroup:
+                          - row:
+                            - columnheader: Duruş Nedeni
+                            - columnheader: Adet
+                            - columnheader: Toplam Süre
+                        - rowgroup:
+                          - row:
+                            - cell: Kalıp değişimi
+                            - cell: "2"
+                            - cell: 0dk
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button:
+        - text: Yazilimci Notu
+        - generic: "2"
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f1e610]:
+    - heading "Üretim Kaydı Düzenle" [level=2] [ref=f1e612]
+    - generic [ref=f1e613]:
+      - generic [ref=f1e614]:
+        - generic [ref=f1e615]: Kayıt tarihi ve saati
+        - textbox "Kayıt tarihi ve saati" [active] [ref=f1e616]: 2026-11-02T15:00
+      - generic [ref=f1e617]:
+        - generic [ref=f1e618]: TEST - E2E Uretim Urunu
+        - generic [ref=f1e619]: PASPAS-E2E-20261104-MAK — TEST - E2E Makine • Gündüz Vardiyası • 02.11.2026 15:00
+      - generic [ref=f1e620]:
+        - generic [ref=f1e621]:
+          - generic [ref=f1e622]: Üretim
+          - spinbutton "Üretim" [ref=f1e623]: "3"
+        - generic [ref=f1e624]:
+          - generic [ref=f1e625]: Fire
+          - spinbutton "Fire" [ref=f1e626]: "1"
+        - generic [ref=f1e627]:
+          - generic [ref=f1e628]: Net
+          - spinbutton "Net" [ref=f1e629]: "2"
+      - generic [ref=f1e630]:
+        - generic [ref=f1e631]: Notlar
+        - textbox "Notlar" [ref=f1e632]: PASPAS-E2E-20261104 test kaydı
+      - generic [ref=f1e633]:
+        - button "Vazgeç" [ref=f1e634]
+        - button "Kaydet" [ref=f1e635]
+    - button "Close" [ref=f1e636]

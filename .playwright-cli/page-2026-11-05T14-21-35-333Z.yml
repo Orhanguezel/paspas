@@ -1,0 +1,14 @@
+- main [ref=e2]:
+  - link [ref=e3] [cursor=pointer]:
+    - /url: https://chatgpt.com/
+    - img "ChatGPT" [ref=e4]
+  - generic [ref=e5]:
+    - heading "Log in to access" [level=1] [ref=e7]
+    - generic [ref=e8]:
+      - link "Continue with ChatGPT" [ref=e9] [cursor=pointer]:
+        - /url: https://promats-lead-desk.almonddeer32.chatgpt.site/signin-with-chatgpt?return_to=%2Fdesk%2F&sites_gate_view_id=a5ec3cbe-97ed-446b-9587-ec9615fce430
+      - generic [ref=e11]:
+        - text: This site uses ChatGPT to securely log you in. You can review OpenAI’s
+        - link "Privacy Policy" [ref=e12] [cursor=pointer]:
+          - /url: https://openai.com/policies/privacy-policy
+        - text: .

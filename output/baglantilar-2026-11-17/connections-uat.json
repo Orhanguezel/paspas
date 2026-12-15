@@ -1,0 +1,9 @@
+{
+  "centralApi": "https://panel.avrasyaotomotiv.net/admin/sistem?tab=site-ayarlari&ayar=api&kaynak=crm",
+  "centralMcp": "https://panel.avrasyaotomotiv.net/admin/sistem?tab=site-ayarlari&ayar=mcp&kaynak=crm",
+  "moduleLinkWorks": true,
+  "deepLinksSurviveReload": true,
+  "mobileOverflow": false,
+  "errors": [],
+  "bad": []
+}

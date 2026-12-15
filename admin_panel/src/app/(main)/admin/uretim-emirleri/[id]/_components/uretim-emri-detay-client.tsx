@@ -16,6 +16,10 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { getApiErrorMessage } from "@/integrations/api-error";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
@@ -23,7 +27,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useListIsYukleriAdminQuery } from "@/integrations/endpoints/admin/erp/is_yukler_admin.endpoints";
 import { useCheckYeterlilikAdminQuery } from "@/integrations/endpoints/admin/erp/stoklar_admin.endpoints";
-import { useGetUretimEmriAdminQuery, useLazyGetUretimKarsilastirmaAdminQuery, useGetKalanYarimamullerAdminQuery, useSifirlaKalanYarimamullerAdminMutation } from "@/integrations/endpoints/admin/erp/uretim_emirleri_admin.endpoints";
+import { useCloseUretimEmriAdminMutation, useGetUretimEmriAdminQuery, useLazyGetUretimKarsilastirmaAdminQuery, useGetKalanYarimamullerAdminQuery, useSifirlaKalanYarimamullerAdminMutation } from "@/integrations/endpoints/admin/erp/uretim_emirleri_admin.endpoints";
 import type { UretimKarsilastirma } from "@/integrations/shared/erp/uretim_emirleri.types";
 import { IS_YUKU_DURUM_BADGE, IS_YUKU_DURUM_LABELS } from "@/integrations/shared/erp/is_yukler.types";
 import { EMIR_DURUM_BADGE, EMIR_DURUM_LABELS } from "@/integrations/shared/erp/uretim_emirleri.types";
@@ -35,6 +39,9 @@ interface Props {
 }
 
 export default function UretimEmriDetayClient({ id }: Props) {
+  const [closeMode, setCloseMode] = useState<"dogrula" | "kalan_iptal" | null>(null);
+  const [closeReason, setCloseReason] = useState("");
+  const [closeOrder, { isLoading: closing }] = useCloseUretimEmriAdminMutation();
   const [formOpen, setFormOpen] = useState(false);
   const [karsilastirma, setKarsilastirma] = useState<UretimKarsilastirma | null>(null);
 
@@ -122,6 +129,24 @@ export default function UretimEmriDetayClient({ id }: Props) {
     );
   }
 
+  const assembly = emri.montajMiktarlari;
+  const quantityUnit = assembly ? "yarı mamul adedi" : "adet";
+  const activeOperation = emri.operasyonlar.find((op) =>
+    op.durum === "uretimde" || (op.gercekBaslangic && !op.gercekBitis),
+  );
+
+  async function submitClosure() {
+    if (!closeMode) return;
+    try {
+      await closeOrder({ id, mode: closeMode, reason: closeReason.trim() }).unwrap();
+      toast.success("Üretim emri kapatıldı.");
+      setCloseMode(null);
+      setCloseReason("");
+    } catch (error) {
+      toast.error(getApiErrorMessage(error) ?? "Üretim emri kapatılamadı.");
+    }
+  }
+
   const ilerleme = pct(emri.uretilenMiktar, emri.planlananMiktar);
   const displayUrunAd = emri.siparisUrunAd ?? emri.urunAd ?? emri.urunId;
   const displayUrunKod = emri.siparisUrunKod ?? emri.urunKod ?? emri.urunId;
@@ -193,7 +218,7 @@ export default function UretimEmriDetayClient({ id }: Props) {
             </div>
             <Progress value={ilerleme} className="h-3" />
             <p className="text-muted-foreground text-xs">
-              {emri.uretilenMiktar} / {emri.planlananMiktar} adet tamamlandı
+              {emri.uretilenMiktar} / {emri.planlananMiktar} {quantityUnit} tamamlandı
             </p>
           </CardContent>
         </Card>
@@ -208,15 +233,47 @@ export default function UretimEmriDetayClient({ id }: Props) {
               <div className="space-y-1 text-sm">
                 <p className="font-semibold text-amber-900 dark:text-amber-200">Montaj bekliyor</p>
                 <p className="text-amber-800 dark:text-amber-300/80">
-                  Yarı mamul üretimi tamamlandı ancak montaj için gerekli karşı yarı mamul veya ambalaj
-                  malzemesi yetersiz. Diğer yarı mamul üretimi bitince montaj otomatik olarak tetiklenecek
-                  ve asıl ürün stoğu artacaktır.
+                  Emir montaj bekliyor durumunda. Kayıtlı mamul girişleri üzerinden tamamlanmayı doğrulayabilir
+                  veya yapılmayacak kalan montajı gerekçe girerek kapatabilirsiniz.
                 </p>
+                {activeOperation ? (
+                  <p role="status">{activeOperation.operasyonAdi} açık. Önce Operatör ekranından işi sonlandırın.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    <Button size="sm" onClick={() => setCloseMode("dogrula")}>Montajı doğrula ve kapat</Button>
+                    <Button size="sm" variant="outline" onClick={() => setCloseMode("kalan_iptal")}>
+                      Kalan işi iptal et ve üretimi kapat
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
           </CardContent>
         </Card>
       )}
+
+      <Dialog open={closeMode !== null} onOpenChange={(open) => {
+        if (!open && !closing) setCloseMode(null);
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{closeMode === "dogrula" ? "Montajı doğrula ve kapat" : "Kalan işi iptal et ve üretimi kapat"}</DialogTitle>
+            <DialogDescription>İşlem mevcut üretim kayıtlarını koruyarak emri aktif listeden çıkarır.</DialogDescription>
+          </DialogHeader>
+          {closeMode === "kalan_iptal" && (
+            <div className="space-y-2">
+              <Label htmlFor="close-reason">Kapatma gerekçesi</Label>
+              <Textarea id="close-reason" value={closeReason} maxLength={1000} onChange={(event) => setCloseReason(event.target.value)} />
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" disabled={closing} onClick={() => setCloseMode(null)}>Vazgeç</Button>
+            <Button disabled={closing || (closeMode === "kalan_iptal" && !closeReason.trim())} onClick={submitClosure}>
+              {closing ? "Kapatılıyor…" : "Üretimi kapat"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Detay bilgileri */}
       <Card>
@@ -229,6 +286,18 @@ export default function UretimEmriDetayClient({ id }: Props) {
               <span className="text-muted-foreground">Müşteri</span>
               <span className="font-medium">{emri.musteriAd ?? (emri.musteriOzetTipi === "manuel" ? "Manuel üretim" : "—")}</span>
             </div>
+            {assembly && (
+              <div>
+                <span className="text-muted-foreground">Kayıtlı montaj </span>
+                <span className="font-medium">{assembly.takim.toLocaleString("tr-TR")} takım</span>
+                {assembly.parcaPerTakim > 0 && (
+                  <div className="text-xs text-muted-foreground">Reçete oranı {assembly.parcaPerTakim.toLocaleString("tr-TR")} yarı mamul / takım</div>
+                )}
+                {emri.siparisPlanlananMiktar != null && (
+                  <div className="text-xs text-muted-foreground">Sipariş tahsisi {emri.siparisPlanlananMiktar.toLocaleString("tr-TR")} takım</div>
+                )}
+              </div>
+            )}
             {emri.siparisNo && (
               <div className="flex justify-between sm:flex-col sm:gap-0.5">
                 <span className="text-muted-foreground">Sipariş</span>
@@ -237,11 +306,11 @@ export default function UretimEmriDetayClient({ id }: Props) {
             )}
             <div className="flex justify-between sm:flex-col sm:gap-0.5">
               <span className="text-muted-foreground">Planlanan Miktar</span>
-              <span className="font-semibold tabular-nums">{emri.planlananMiktar}</span>
+              <span className="font-semibold tabular-nums">{emri.planlananMiktar} {quantityUnit}</span>
             </div>
             <div className="flex justify-between sm:flex-col sm:gap-0.5">
               <span className="text-muted-foreground">Üretilen Miktar</span>
-              <span className="font-semibold tabular-nums text-emerald-600">{emri.uretilenMiktar}</span>
+              <span className="font-semibold tabular-nums text-emerald-600">{emri.uretilenMiktar} {quantityUnit}</span>
             </div>
             <div className="flex justify-between sm:flex-col sm:gap-0.5">
               <span className="text-muted-foreground">Başlangıç</span>

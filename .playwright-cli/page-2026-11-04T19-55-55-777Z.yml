@@ -1,0 +1,329 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Genel
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - button:
+                          - generic: İş Ortakları
+                      - listitem:
+                        - link:
+                          - /url: /admin/urunler
+                          - generic: Ürünler
+                      - listitem:
+                        - button:
+                          - generic: Üretim Tanımları
+                      - listitem:
+                        - button:
+                          - generic: Çalışma Planları
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Üretim Süreçleri
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/satis-siparisleri
+                          - generic: Satış Siparişleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/uretim-emirleri
+                          - generic: Üretim Emirleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/is-yukler
+                          - generic: Makine İş Yükleri
+                      - listitem:
+                        - link:
+                          - /url: /admin/operator
+                          - generic: Operatör
+                      - listitem:
+                        - link:
+                          - /url: /admin/gantt
+                          - generic: Gantt Planı
+                      - listitem:
+                        - link:
+                          - /url: /admin/vardiya-analizi
+                          - generic: Vardiya Analizi
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Lojistik & Stok
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/sevkiyat
+                          - generic: Sevkiyat
+                      - listitem:
+                        - link:
+                          - /url: /admin/stoklar
+                          - generic: Malzeme Stokları
+                      - listitem:
+                        - link:
+                          - /url: /admin/satin-alma
+                          - generic: Satın Alma
+                      - listitem:
+                        - link:
+                          - /url: /admin/mal-kabul
+                          - generic: Mal Kabul
+                      - listitem:
+                        - link:
+                          - /url: /admin/hareketler
+                          - generic: Hareketler
+            - generic:
+              - generic:
+                - button:
+                  - generic: Diğer Modüller
+            - button: Menüyü düzenle
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic: 20:55
+                  - generic: 4 Kas Çar
+              - generic:
+                - generic:
+                  - generic: Aktif Makineler
+                  - generic: 0 / 2
+            - generic:
+              - generic:
+                - generic:
+                  - heading [level=3]: Vardiya Durumu
+                - paragraph: Vardiyalar sistem tarafından yönetilir, üretim takibi iş kartlarından yapılır
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Enjeksiyon 1
+                      - generic: 900 T (ÖN)
+                      - paragraph: Uygun vardiya saatinde ve çalışma takvimi açıksa sistem otomatik açar.
+                    - generic: Otomatik vardiya bekleniyor
+                  - generic:
+                    - generic:
+                      - generic: Enjeksiyon 2
+                      - generic: 900 T (ARKA)
+                      - paragraph: Uygun vardiya saatinde ve çalışma takvimi açıksa sistem otomatik açar.
+                    - generic: Otomatik vardiya bekleniyor
+            - generic:
+              - generic:
+                - generic:
+                  - generic: Enjeksiyon 1
+                  - generic: 900 T (ÖN)
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: ÜRETİMDE
+                          - generic: "# UE-2026-0195"
+                        - generic:
+                          - generic: PARS SİYAH - GMAX
+                          - generic: 1118 101-R · Pars Siyah Aramamul Sağ · Pars Siyah Aramamul Sağ
+                        - generic:
+                          - generic:
+                            - text: Planlanan
+                            - generic: "900"
+                          - generic:
+                            - text: Üretilen
+                            - generic: "730"
+                          - generic:
+                            - text: Fire
+                            - generic: "30"
+                        - generic:
+                          - generic:
+                            - generic: TAMAMLANMA
+                            - generic: 81%
+                          - progressbar
+                      - generic:
+                        - button: Reçete Detayı
+                        - button: BİTİR
+                        - button: GÜNLÜK ÜRETİM
+                        - button: DURAKLAT
+                  - generic:
+                    - generic:
+                      - heading [level=4]: Sıradaki İşler (5)
+                      - button: YENİLE
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic:
+                            - generic: "# UE-2026-0193"
+                            - generic: 600 Adet
+                          - generic: PARS SİYAH - GMAX
+                        - generic:
+                          - paragraph: 1118 101-R · Pars Siyah Aramamul Sağ · Pars Siyah Aramamul Sağ
+                          - button [disabled]: SIRADA
+                          - button: Reçete Detayı
+                      - generic:
+                        - generic:
+                          - generic:
+                            - generic: "# UE-2026-0191"
+                            - generic: 500 Adet
+                          - generic: PARS SİYAH - GMAX - 2 Lİ ÖN -
+                        - generic:
+                          - paragraph: 1118 104-R · Pars Siyah 2 li Aramamul Sağ · Pars Siyah 2 li Aramamul Sağ
+                          - button [disabled]: SIRADA
+                          - button: Reçete Detayı
+                      - generic:
+                        - generic:
+                          - generic:
+                            - generic: "# UE-2026-0192"
+                            - generic: 500 Adet
+                          - generic: PARS SİYAH - GMAX - 2 Lİ ÖN -
+                        - generic:
+                          - paragraph: 1118 104-L · Pars Siyah 2 li Aramamul Sol · Pars Siyah 2 li Aramamul Sol
+                          - button [disabled]: SIRADA
+                          - button: Reçete Detayı
+                      - generic:
+                        - generic:
+                          - generic:
+                            - generic: "# UE-2026-0194"
+                            - generic: 600 Adet
+                          - generic: PARS SİYAH - GMAX
+                        - generic:
+                          - paragraph: 1118 101-L · Pars Siyah Aramamul Sol · Pars Siyah Aramamul Sol
+                          - button [disabled]: SIRADA
+                          - button: Reçete Detayı
+                      - generic:
+                        - generic:
+                          - generic:
+                            - generic: "# UE-2026-0196"
+                            - generic: 900 Adet
+                          - generic: PARS SİYAH - GMAX
+                        - generic:
+                          - paragraph: 1118 101-L · Pars Siyah Aramamul Sol · Pars Siyah Aramamul Sol
+                          - button [disabled]: SIRADA
+                          - button: Reçete Detayı
+              - generic:
+                - generic:
+                  - generic: Enjeksiyon 2
+                  - generic: 900 T (ARKA)
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: ÜRETİMDE
+                          - generic: "# UE-2026-0190"
+                        - generic:
+                          - generic: 4 PARÇA OTO PASPAS - 00100358
+                          - generic: 1103 101-X · Başak Siyah Aramamul · Başak Siyah Aramamul
+                        - generic:
+                          - generic:
+                            - text: Planlanan
+                            - generic: 18.000 takım
+                            - generic: "Operasyon planı: 36.000"
+                          - generic:
+                            - text: Üretilen
+                            - generic: 7155 takım
+                          - generic:
+                            - text: Fire
+                            - generic: "0"
+                        - generic:
+                          - generic:
+                            - generic: TAMAMLANMA
+                            - generic: 40%
+                          - progressbar
+                      - generic:
+                        - button: Reçete Detayı
+                        - button: BİTİR
+                        - button: GÜNLÜK ÜRETİM
+                        - button: DURAKLAT
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button:
+        - text: Yazilimci Notu
+        - generic: "1"
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f2e357]:
+    - heading "Günlük Üretim Girişi" [level=2] [ref=f2e359]
+    - generic [ref=f2e360]:
+      - paragraph [ref=f2e361]:
+        - strong [ref=f2e362]: UE-2026-0195
+        - text: — PARS SİYAH - GMAX
+      - generic [ref=f2e363]:
+        - generic [ref=f2e364]: Şu ana kadar
+        - generic [ref=f2e365]:
+          - generic [ref=f2e366]:
+            - generic [ref=f2e367]: Üretim
+            - generic [ref=f2e368]: "760"
+          - generic [ref=f2e369]:
+            - generic [ref=f2e370]: Fire
+            - generic [ref=f2e371]: "30"
+      - generic [ref=f2e372]:
+        - generic [ref=f2e373]: Bu üretim hangi vardiyaya ait?
+        - combobox [ref=f2e374]:
+          - generic: Gündüz Vardiyası · 04.11.2026
+      - generic [ref=f2e375]: Bu alana toplam iş miktarını değil, yalnız bu vardiyada üretilen ek miktarı girin.
+      - generic [ref=f2e378]:
+        - generic [ref=f2e379]:
+          - generic [ref=f2e380]: Vardiyada Üretilen Adet
+          - spinbutton [active] [ref=f2e381]
+        - generic [ref=f2e382]:
+          - generic [ref=f2e383]: Vardiya Fire Miktarı
+          - spinbutton [ref=f2e384]: "0"
+      - generic [ref=f2e385]:
+        - generic [ref=f2e386]: Notlar
+        - textbox [ref=f2e387]
+    - generic [ref=f2e388]:
+      - button "İptal" [ref=f2e389]
+      - button "Günlük Üretimi Kaydet" [ref=f2e390]
+    - button "Close" [ref=f2e391]

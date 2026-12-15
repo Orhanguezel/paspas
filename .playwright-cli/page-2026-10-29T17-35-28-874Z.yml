@@ -1,0 +1,190 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e31]:
+    - generic [ref=e34]:
+      - link "Promats Universal Paspaslar Promats Universal Paspaslar Uretim Yonetim Sistemi" [ref=e36] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - generic [ref=e37]:
+          - img "Promats Universal Paspaslar" [ref=e39]
+          - generic [ref=e40]:
+            - generic [ref=e41]: Promats Universal Paspaslar
+            - generic [ref=e42]: Uretim Yonetim Sistemi
+      - generic [ref=e43]:
+        - generic [ref=e44]:
+          - generic [ref=e45]: Genel
+          - list [ref=e47]:
+            - listitem [ref=e48]:
+              - link "Yazılım Görevleri" [ref=e49] [cursor=pointer]:
+                - /url: /admin/yazilim-gorevleri
+            - listitem [ref=e54]:
+              - link "İletişim Mesajları" [ref=e55] [cursor=pointer]:
+                - /url: /admin/contacts
+            - listitem [ref=e60]:
+              - button "İş Ortakları" [ref=e61]
+            - listitem [ref=e70]:
+              - link "Ürünler" [ref=e71] [cursor=pointer]:
+                - /url: /admin/urunler
+            - listitem [ref=e77]:
+              - button "Üretim Tanımları" [ref=e78]
+            - listitem [ref=e85]:
+              - button "Çalışma Planları" [ref=e86]
+        - generic [ref=e92]:
+          - generic [ref=e93]: Üretim Süreçleri
+          - list [ref=e95]:
+            - listitem [ref=e96]:
+              - link "Satış Siparişleri" [ref=e97] [cursor=pointer]:
+                - /url: /admin/satis-siparisleri
+            - listitem [ref=e103]:
+              - link "Üretim Emirleri" [ref=e104] [cursor=pointer]:
+                - /url: /admin/uretim-emirleri
+            - listitem [ref=e108]:
+              - link "Makine İş Yükleri" [ref=e109] [cursor=pointer]:
+                - /url: /admin/is-yukler
+            - listitem [ref=e114]:
+              - link "Operatör" [ref=e115] [cursor=pointer]:
+                - /url: /admin/operator
+            - listitem [ref=e119]:
+              - link "Gantt Planı" [ref=e120] [cursor=pointer]:
+                - /url: /admin/gantt
+            - listitem [ref=e124]:
+              - link "Vardiya Analizi" [ref=e125] [cursor=pointer]:
+                - /url: /admin/vardiya-analizi
+        - generic [ref=e130]:
+          - generic [ref=e131]: Lojistik & Stok
+          - list [ref=e133]:
+            - listitem [ref=e134]:
+              - link "Sevkiyat" [ref=e135] [cursor=pointer]:
+                - /url: /admin/sevkiyat
+            - listitem [ref=e142]:
+              - link "Malzeme Stokları" [ref=e143] [cursor=pointer]:
+                - /url: /admin/stoklar
+            - listitem [ref=e146]:
+              - link "Satın Alma" [ref=e147] [cursor=pointer]:
+                - /url: /admin/satin-alma
+            - listitem [ref=e154]:
+              - link "Mal Kabul" [ref=e155] [cursor=pointer]:
+                - /url: /admin/mal-kabul
+            - listitem [ref=e161]:
+              - link "Hareketler" [ref=e162] [cursor=pointer]:
+                - /url: /admin/hareketler
+        - generic [ref=e166]:
+          - generic [ref=e167]: Teklif Modülü
+          - list [ref=e169]:
+            - listitem [ref=e170]:
+              - link "Teklif Talepleri" [ref=e171] [cursor=pointer]:
+                - /url: /admin/teklif-talepleri
+            - listitem [ref=e176]:
+              - link "Teklifler" [ref=e177] [cursor=pointer]:
+                - /url: /admin/teklifler
+        - generic [ref=e182]:
+          - generic [ref=e183]: Web Sitesi
+          - list [ref=e185]:
+            - listitem [ref=e186]:
+              - link "Promats İçerik Yönetimi" [ref=e187] [cursor=pointer]:
+                - /url: /admin/web-sayfasi
+        - generic [ref=e191]:
+          - generic [ref=e192]: Sistem & Ayarlar
+          - list [ref=e194]:
+            - listitem [ref=e195]:
+              - link "Site Ayarları" [ref=e196] [cursor=pointer]:
+                - /url: /admin/sistem
+            - listitem [ref=e201]:
+              - link "Promats Bağlantıları" [ref=e202] [cursor=pointer]:
+                - /url: /admin/promats-mcp
+            - listitem [ref=e207]:
+              - link "Test Merkezi" [ref=e208] [cursor=pointer]:
+                - /url: /admin/test-merkezi
+            - listitem [ref=e215]:
+              - link "Dokumantasyon" [ref=e216] [cursor=pointer]:
+                - /url: /admin/dokumantasyon
+            - listitem [ref=e220]:
+              - link "Proje Teklifleri" [ref=e221] [cursor=pointer]:
+                - /url: /admin/proje-teklifi
+      - generic [ref=e226]:
+        - generic [ref=e227]:
+          - generic [ref=e228]: Promats Universal Paspaslar
+          - generic [ref=e229]: Uretim Yonetim Sistemi
+        - list [ref=e230]:
+          - listitem [ref=e231]:
+            - button "O orhanguzell orhanguzell@gmail.com" [ref=e232]:
+              - generic [ref=e233]: O
+              - generic [ref=e235]:
+                - generic [ref=e236]: orhanguzell
+                - generic [ref=e237]: orhanguzell@gmail.com
+    - main [ref=e242]:
+      - generic [ref=e244]:
+        - generic [ref=e245]:
+          - button "Toggle Sidebar" [ref=e246]
+          - heading "Promats Üretim ERP Admin Panel" [level=2] [ref=e248]
+        - generic [ref=e249]:
+          - link "Bildirimler" [ref=e250] [cursor=pointer]:
+            - /url: /admin/notifications
+          - button [ref=e251]
+          - button [ref=e252]
+      - generic [ref=e253]:
+        - generic [ref=e255]:
+          - generic [ref=e256]:
+            - heading "Dashboard" [level=1] [ref=e257]
+            - paragraph [ref=e258]: Günlük üretim, sevkiyat ve stok özeti
+          - generic [ref=e259]:
+            - generic [ref=e262]:
+              - generic [ref=e263]: Gerçekleşen Üretim
+              - generic [ref=e264]:
+                - generic [ref=e265]:
+                  - button "Dün" [ref=e266]
+                  - button "Bugün" [ref=e267]
+                  - button "Hafta" [ref=e268]
+                  - button "Ay" [ref=e269]
+                  - button "Tümü" [ref=e270]
+                - generic [ref=e271]:
+                  - button "Tümü" [ref=e272]
+                  - button "Gündüz" [ref=e273]
+                  - button "Gece" [ref=e274]
+            - generic [ref=e283]:
+              - generic [ref=e284]: Sevkiyat
+              - generic [ref=e285]:
+                - button "Dün" [ref=e286]
+                - button "Bugün" [ref=e287]
+                - button "Hafta" [ref=e288]
+                - button "Ay" [ref=e289]
+                - button "Tümü" [ref=e290]
+            - generic [ref=e299]:
+              - generic [ref=e300]: Mal Kabul
+              - generic [ref=e301]:
+                - button "Dün" [ref=e302]
+                - button "Bugün" [ref=e303]
+                - button "Hafta" [ref=e304]
+                - button "Ay" [ref=e305]
+                - button "Tümü" [ref=e306]
+            - generic [ref=e313]: Depo Stok
+          - generic [ref=e322]:
+            - generic [ref=e324]:
+              - generic [ref=e325]: Üretim vs Sevkiyat
+              - generic [ref=e326]:
+                - button "Haftalık" [ref=e327]
+                - button "Aylık" [ref=e328]
+                - button "Tümü" [ref=e329]
+            - generic [ref=e336]:
+              - generic [ref=e337]: Üretim
+              - generic [ref=e339]: Sevkiyat
+          - generic [ref=e341]:
+            - generic [ref=e344]:
+              - generic [ref=e345]: Bugünkü Vardiya Özeti
+              - link "Detay" [ref=e349] [cursor=pointer]:
+                - /url: /admin/vardiya-analizi
+            - generic [ref=e352]: Makine Durumları
+        - generic [ref=e362]:
+          - generic [ref=e363]:
+            - generic [ref=e364]: Promats Üretim ERP Admin Panel
+            - generic [ref=e365]: "|"
+            - generic [ref=e366]: v2.2.0
+          - generic [ref=e367]:
+            - generic [ref=e368]: Promats Universal Paspaslar
+            - generic [ref=e369]: "|"
+            - link "Design by GWD" [ref=e370] [cursor=pointer]:
+              - /url: https://guezelwebdesign.com/tr
+      - button "Yazilimci Notu" [ref=e371]
+  - region "Notifications alt+T":
+    - list:
+      - listitem [ref=e372]:
+        - generic [ref=e377]: Başarıyla giriş yapıldı.
+  - alert [ref=e2]

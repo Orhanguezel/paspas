@@ -1,0 +1,570 @@
+- generic [ref=f20e1]:
+  - generic [ref=f20e3]:
+    - generic [ref=f20e6]:
+      - link "CSP Admin CSP Admin CSP" [ref=f20e8] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - img "CSP Admin" [ref=f20e10]
+        - generic [ref=f20e11]:
+          - generic [ref=f20e12]: CSP Admin
+          - generic [ref=f20e13]: CSP
+      - generic [ref=f20e14]:
+        - generic [ref=f20e15]:
+          - generic [ref=f20e16]: Genel / Yönetim
+          - list [ref=f20e18]:
+            - listitem [ref=f20e19]:
+              - link "Özet" [ref=f20e20] [cursor=pointer]:
+                - /url: /admin/dashboard
+            - listitem [ref=f20e27]:
+              - link "Kullanıcılar" [ref=f20e28] [cursor=pointer]:
+                - /url: /admin/users
+        - generic [ref=f20e35]:
+          - generic [ref=f20e36]: Parça Yönetimi
+          - list [ref=f20e38]:
+            - listitem [ref=f20e39]:
+              - link "Parçalar" [ref=f20e40] [cursor=pointer]:
+                - /url: /admin/parts
+            - listitem [ref=f20e53]:
+              - link "Parça Kategorileri" [ref=f20e54] [cursor=pointer]:
+                - /url: /admin/part-categories
+            - listitem [ref=f20e66]:
+              - link "Ürün Tipleri" [ref=f20e67] [cursor=pointer]:
+                - /url: /admin/part-types
+            - listitem [ref=f20e73]:
+              - link "Markalar" [ref=f20e74] [cursor=pointer]:
+                - /url: /admin/part-brands
+            - listitem [ref=f20e80]:
+              - link "Silme Geçmişi" [ref=f20e81] [cursor=pointer]:
+                - /url: /admin/catalog-deletions
+            - listitem [ref=f20e87]:
+              - link "Fiyatlandırma" [ref=f20e88] [cursor=pointer]:
+                - /url: /admin/pricing
+            - listitem [ref=f20e93]:
+              - link "Teklif Talepleri" [ref=f20e94] [cursor=pointer]:
+                - /url: /admin/quote-requests
+        - generic [ref=f20e98]:
+          - generic [ref=f20e99]: İçerik Yönetimi
+          - list [ref=f20e101]:
+            - listitem [ref=f20e102]:
+              - link "Anasayfa Düzeni" [ref=f20e103] [cursor=pointer]:
+                - /url: /admin/home-layout
+            - listitem [ref=f20e110]:
+              - link "Sayfa Düzeni" [ref=f20e111] [cursor=pointer]:
+                - /url: /admin/page-layout
+            - listitem [ref=f20e118]:
+              - link "Menü & Footer" [ref=f20e119] [cursor=pointer]:
+                - /url: /admin/navigation
+            - listitem [ref=f20e122]:
+              - link "Yasal Sayfalar" [ref=f20e123] [cursor=pointer]:
+                - /url: /admin/custompage
+            - listitem [ref=f20e130]:
+              - link "S.S.S." [ref=f20e131] [cursor=pointer]:
+                - /url: /admin/faqs
+        - generic [ref=f20e138]:
+          - generic [ref=f20e139]: İletişim & CRM
+          - list [ref=f20e141]:
+            - listitem [ref=f20e142]:
+              - link "İletişim Mesajları" [ref=f20e143] [cursor=pointer]:
+                - /url: /admin/contacts
+            - listitem [ref=f20e147]:
+              - link "E-posta Şablonları" [ref=f20e148] [cursor=pointer]:
+                - /url: /admin/email-templates
+        - generic [ref=f20e153]:
+          - generic [ref=f20e154]: SEO & İzleme
+          - list [ref=f20e156]:
+            - listitem [ref=f20e157]:
+              - link "Search Console" [ref=f20e158] [cursor=pointer]:
+                - /url: /admin/search-console
+            - listitem [ref=f20e163]:
+              - link "Denetim Kayıtları" [ref=f20e164] [cursor=pointer]:
+                - /url: /admin/audit
+            - listitem [ref=f20e169]:
+              - link "Rakip İzleme" [ref=f20e170] [cursor=pointer]:
+                - /url: /admin/competitor-monitor
+            - listitem [ref=f20e175]:
+              - link "Veri Akışı Kayıtları" [ref=f20e176] [cursor=pointer]:
+                - /url: /admin/etl-logs
+        - generic [ref=f20e182]:
+          - generic [ref=f20e183]: Sistem & Ayarlar
+          - list [ref=f20e185]:
+            - listitem [ref=f20e186]:
+              - link "Ayarlar" [ref=f20e187] [cursor=pointer]:
+                - /url: /admin/site-settings
+            - listitem [ref=f20e192]:
+              - link "Dosya Yöneticisi" [ref=f20e193] [cursor=pointer]:
+                - /url: /admin/storage
+      - list [ref=f20e198]:
+        - listitem [ref=f20e199]:
+          - button "A Admin admin@csp-demo.test" [ref=f20e200]:
+            - generic [ref=f20e201]: A
+            - generic [ref=f20e203]:
+              - generic [ref=f20e204]: Admin
+              - generic [ref=f20e205]: admin@csp-demo.test
+    - main [ref=f20e210]:
+      - generic [ref=f20e212]:
+        - generic [ref=f20e213]:
+          - button "Toggle Sidebar" [ref=f20e214]
+          - generic [ref=f20e216]:
+            - heading "CSP Admin" [level=2] [ref=f20e217]
+            - generic [ref=f20e218]: CSP
+        - generic [ref=f20e219]:
+          - button [ref=f20e220]
+          - button [ref=f20e221]
+          - generic [ref=f20e222]: A
+      - generic [ref=f20e224]:
+        - generic [ref=f20e227]:
+          - generic [ref=f20e229]:
+            - generic [ref=f20e230]:
+              - generic [ref=f20e231]:
+                - heading "Search Console" [level=1] [ref=f20e232]
+                - generic [ref=f20e233]: Arama performansı, sorgular, sayfalar, site haritası ve indexleme durumu
+              - generic [ref=f20e234]:
+                - generic [ref=f20e235]: GSC mülkü kayıtlı
+                - generic [ref=f20e236]: Panel API erişimi hazır
+            - generic [ref=f20e237]:
+              - combobox [ref=f20e238]:
+                - generic: sc-domain:compressorserviceparts.com
+              - combobox [ref=f20e239]:
+                - generic: Son 28 gün
+              - combobox [ref=f20e240]:
+                - generic: Web
+          - generic [ref=f20e241]:
+            - tablist [ref=f20e242]:
+              - tab "Özet" [ref=f20e243]
+              - tab "Tüm katalog / Noindex" [active] [selected] [ref=f20e244]
+              - tab "İndexleme" [ref=f20e245]
+              - tab "Sorgular/Sayfalar" [ref=f20e246]
+              - tab "Site haritası" [ref=f20e247]
+              - tab "İçerik / Yönlendirme" [ref=f20e248]
+            - tabpanel "Tüm katalog / Noindex" [ref=f20e392]:
+              - generic [ref=f20e393]:
+                - paragraph [ref=f20e394]: Toplam 1.201.120 parça · İndeks izni açık 0 · İndeks izni kapalı 1.201.120
+                - paragraph [ref=f20e395]: İndeks izni sitenin yayın kararıdır. Google'daki güncel durum yalnız URL Denetimi ile bilinir; denetlenmemiş parçalar indekslenmemiş sayılmaz.
+                - generic [ref=f20e396]:
+                  - button "Tüm parçalar" [ref=f20e397]
+                  - button "İndeks izni kapalı" [ref=f20e398]
+                  - button "İndeks izni açık" [ref=f20e399]
+                  - button "Google'da indeksli" [ref=f20e400]
+                  - button "Henüz denetlenmedi" [ref=f20e401]
+                  - button "Google sırasında" [ref=f20e402]
+                  - button "Google sorunu" [ref=f20e403]
+                - generic [ref=f20e404]:
+                  - textbox "Parça numarası veya adı" [ref=f20e405]
+                  - button "Ara" [ref=f20e406]
+                - paragraph [ref=f20e407]: 1.201.120 sonuç
+                - generic [ref=f20e408]:
+                  - generic [ref=f20e409]:
+                    - generic [ref=f20e410]:
+                      - link "Replacement Seal / O-Ring Compatible with CompAir - 0" [ref=f20e411] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-com-0-r
+                      - paragraph [ref=f20e412]: 0 · Replacement
+                    - generic [ref=f20e413]:
+                      - paragraph [ref=f20e414]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e415]: "Son denetim: —"
+                  - generic [ref=f20e416]:
+                    - generic [ref=f20e417]:
+                      - link "CompAir Original Seal / O-Ring - 0" [ref=f20e418] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-com-0-o
+                      - paragraph [ref=f20e419]: 0 · Original
+                    - generic [ref=f20e420]:
+                      - paragraph [ref=f20e421]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e422]: "Son denetim: —"
+                  - generic [ref=f20e423]:
+                    - generic [ref=f20e424]:
+                      - link "Parker Original Compressor Part - 0000 00 14TR" [ref=f20e425] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-par-00000014tr-o
+                      - paragraph [ref=f20e426]: 0000 00 14TR · Original
+                    - generic [ref=f20e427]:
+                      - paragraph [ref=f20e428]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e429]: "Son denetim: —"
+                  - generic [ref=f20e430]:
+                    - generic [ref=f20e431]:
+                      - link "Replacement Compressor Part Compatible with Parker - 0000 00 14TR" [ref=f20e432] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-par-00000014tr-r
+                      - paragraph [ref=f20e433]: 0000 00 14TR · Replacement
+                    - generic [ref=f20e434]:
+                      - paragraph [ref=f20e435]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e436]: "Son denetim: —"
+                  - generic [ref=f20e437]:
+                    - generic [ref=f20e438]:
+                      - link "Ingersoll Rand Original Compressor Part - 0,000004" [ref=f20e439] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-ir-0000004-o
+                      - paragraph [ref=f20e440]: 0,000004 · Original
+                    - generic [ref=f20e441]:
+                      - paragraph [ref=f20e442]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e443]: "Son denetim: —"
+                  - generic [ref=f20e444]:
+                    - generic [ref=f20e445]:
+                      - link "Replacement Compressor Part Compatible with Ingersoll Rand - 0,000004" [ref=f20e446] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-ir-0000004-r
+                      - paragraph [ref=f20e447]: 0,000004 · Replacement
+                    - generic [ref=f20e448]:
+                      - paragraph [ref=f20e449]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e450]: "Son denetim: —"
+                  - generic [ref=f20e451]:
+                    - generic [ref=f20e452]:
+                      - link "Ceccato Original Air/Oil Separator - 0000005008" [ref=f20e453] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005008-o
+                      - paragraph [ref=f20e454]: 0000005008 · Original
+                    - generic [ref=f20e455]:
+                      - paragraph [ref=f20e456]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e457]: "Son denetim: —"
+                  - generic [ref=f20e458]:
+                    - generic [ref=f20e459]:
+                      - link "Replacement Air/Oil Separator Compatible with Ceccato - 0000005008" [ref=f20e460] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005008-r
+                      - paragraph [ref=f20e461]: 0000005008 · Replacement
+                    - generic [ref=f20e462]:
+                      - paragraph [ref=f20e463]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e464]: "Son denetim: —"
+                  - generic [ref=f20e465]:
+                    - generic [ref=f20e466]:
+                      - link "Ceccato Original Electrical Part - 0000005013" [ref=f20e467] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005013-o
+                      - paragraph [ref=f20e468]: 0000005013 · Original
+                    - generic [ref=f20e469]:
+                      - paragraph [ref=f20e470]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e471]: "Son denetim: —"
+                  - generic [ref=f20e472]:
+                    - generic [ref=f20e473]:
+                      - link "Replacement Electrical Part Compatible with Ceccato - 0000005013" [ref=f20e474] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005013-r
+                      - paragraph [ref=f20e475]: 0000005013 · Replacement
+                    - generic [ref=f20e476]:
+                      - paragraph [ref=f20e477]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e478]: "Son denetim: —"
+                  - generic [ref=f20e479]:
+                    - generic [ref=f20e480]:
+                      - link "Ceccato Original Compressor Part - 0000005024" [ref=f20e481] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005024-o
+                      - paragraph [ref=f20e482]: 0000005024 · Original
+                    - generic [ref=f20e483]:
+                      - paragraph [ref=f20e484]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e485]: "Son denetim: —"
+                  - generic [ref=f20e486]:
+                    - generic [ref=f20e487]:
+                      - link "Replacement Compressor Part Compatible with Ceccato - 0000005024" [ref=f20e488] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005024-r
+                      - paragraph [ref=f20e489]: 0000005024 · Replacement
+                    - generic [ref=f20e490]:
+                      - paragraph [ref=f20e491]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e492]: "Son denetim: —"
+                  - generic [ref=f20e493]:
+                    - generic [ref=f20e494]:
+                      - link "Ceccato Original Compressor Oil - 0000005045" [ref=f20e495] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005045-o
+                      - paragraph [ref=f20e496]: 0000005045 · Original
+                    - generic [ref=f20e497]:
+                      - paragraph [ref=f20e498]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e499]: "Son denetim: —"
+                  - generic [ref=f20e500]:
+                    - generic [ref=f20e501]:
+                      - link "Replacement Compressor Oil Compatible with Ceccato - 0000005045" [ref=f20e502] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005045-r
+                      - paragraph [ref=f20e503]: 0000005045 · Replacement
+                    - generic [ref=f20e504]:
+                      - paragraph [ref=f20e505]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e506]: "Son denetim: —"
+                  - generic [ref=f20e507]:
+                    - generic [ref=f20e508]:
+                      - link "Ceccato Original Compressor Part - 0000005102" [ref=f20e509] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005102-o
+                      - paragraph [ref=f20e510]: 0000005102 · Original
+                    - generic [ref=f20e511]:
+                      - paragraph [ref=f20e512]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e513]: "Son denetim: —"
+                  - generic [ref=f20e514]:
+                    - generic [ref=f20e515]:
+                      - link "Replacement Compressor Part Compatible with Ceccato - 0000005102" [ref=f20e516] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005102-r
+                      - paragraph [ref=f20e517]: 0000005102 · Replacement
+                    - generic [ref=f20e518]:
+                      - paragraph [ref=f20e519]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e520]: "Son denetim: —"
+                  - generic [ref=f20e521]:
+                    - generic [ref=f20e522]:
+                      - link "Replacement Air/Oil Separator Compatible with Ceccato - 0000005108" [ref=f20e523] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005108-r
+                      - paragraph [ref=f20e524]: 0000005108 · Replacement
+                    - generic [ref=f20e525]:
+                      - paragraph [ref=f20e526]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e527]: "Son denetim: —"
+                  - generic [ref=f20e528]:
+                    - generic [ref=f20e529]:
+                      - link "Ceccato Original Air/Oil Separator - 0000005108" [ref=f20e530] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005108-o
+                      - paragraph [ref=f20e531]: 0000005108 · Original
+                    - generic [ref=f20e532]:
+                      - paragraph [ref=f20e533]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e534]: "Son denetim: —"
+                  - generic [ref=f20e535]:
+                    - generic [ref=f20e536]:
+                      - link "Replacement Electrical Part Compatible with Ceccato - 0000005113" [ref=f20e537] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005113-r
+                      - paragraph [ref=f20e538]: 0000005113 · Replacement
+                    - generic [ref=f20e539]:
+                      - paragraph [ref=f20e540]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e541]: "Son denetim: —"
+                  - generic [ref=f20e542]:
+                    - generic [ref=f20e543]:
+                      - link "Ceccato Original Electrical Part - 0000005113" [ref=f20e544] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005113-o
+                      - paragraph [ref=f20e545]: 0000005113 · Original
+                    - generic [ref=f20e546]:
+                      - paragraph [ref=f20e547]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e548]: "Son denetim: —"
+                  - generic [ref=f20e549]:
+                    - generic [ref=f20e550]:
+                      - link "Replacement Compressor Part Compatible with Ceccato - 0000005124" [ref=f20e551] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005124-r
+                      - paragraph [ref=f20e552]: 0000005124 · Replacement
+                    - generic [ref=f20e553]:
+                      - paragraph [ref=f20e554]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e555]: "Son denetim: —"
+                  - generic [ref=f20e556]:
+                    - generic [ref=f20e557]:
+                      - link "Ceccato Original Compressor Part - 0000005124" [ref=f20e558] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005124-o
+                      - paragraph [ref=f20e559]: 0000005124 · Original
+                    - generic [ref=f20e560]:
+                      - paragraph [ref=f20e561]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e562]: "Son denetim: —"
+                  - generic [ref=f20e563]:
+                    - generic [ref=f20e564]:
+                      - link "Ceccato Original Compressor Oil - 0000005145" [ref=f20e565] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005145-o
+                      - paragraph [ref=f20e566]: 0000005145 · Original
+                    - generic [ref=f20e567]:
+                      - paragraph [ref=f20e568]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e569]: "Son denetim: —"
+                  - generic [ref=f20e570]:
+                    - generic [ref=f20e571]:
+                      - link "Replacement Compressor Oil Compatible with Ceccato - 0000005145" [ref=f20e572] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000005145-r
+                      - paragraph [ref=f20e573]: 0000005145 · Replacement
+                    - generic [ref=f20e574]:
+                      - paragraph [ref=f20e575]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e576]: "Son denetim: —"
+                  - generic [ref=f20e577]:
+                    - generic [ref=f20e578]:
+                      - link "Ceccato Original Switch - 0000007809" [ref=f20e579] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007809-o
+                      - paragraph [ref=f20e580]: 0000007809 · Original
+                    - generic [ref=f20e581]:
+                      - paragraph [ref=f20e582]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e583]: "Son denetim: —"
+                  - generic [ref=f20e584]:
+                    - generic [ref=f20e585]:
+                      - link "Replacement Switch Compatible with Ceccato - 0000007809" [ref=f20e586] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007809-r
+                      - paragraph [ref=f20e587]: 0000007809 · Replacement
+                    - generic [ref=f20e588]:
+                      - paragraph [ref=f20e589]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e590]: "Son denetim: —"
+                  - generic [ref=f20e591]:
+                    - generic [ref=f20e592]:
+                      - link "Replacement Valve Compatible with Ceccato - 0000007837" [ref=f20e593] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007837-r
+                      - paragraph [ref=f20e594]: 0000007837 · Replacement
+                    - generic [ref=f20e595]:
+                      - paragraph [ref=f20e596]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e597]: "Son denetim: —"
+                  - generic [ref=f20e598]:
+                    - generic [ref=f20e599]:
+                      - link "Ceccato Original Valve - 0000007837" [ref=f20e600] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007837-o
+                      - paragraph [ref=f20e601]: 0000007837 · Original
+                    - generic [ref=f20e602]:
+                      - paragraph [ref=f20e603]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e604]: "Son denetim: —"
+                  - generic [ref=f20e605]:
+                    - generic [ref=f20e606]:
+                      - link "Replacement Compressor Part Compatible with Ceccato - 0000007842" [ref=f20e607] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007842-r
+                      - paragraph [ref=f20e608]: 0000007842 · Replacement
+                    - generic [ref=f20e609]:
+                      - paragraph [ref=f20e610]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e611]: "Son denetim: —"
+                  - generic [ref=f20e612]:
+                    - generic [ref=f20e613]:
+                      - link "Ceccato Original Compressor Part - 0000007842" [ref=f20e614] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007842-o
+                      - paragraph [ref=f20e615]: 0000007842 · Original
+                    - generic [ref=f20e616]:
+                      - paragraph [ref=f20e617]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e618]: "Son denetim: —"
+                  - generic [ref=f20e619]:
+                    - generic [ref=f20e620]:
+                      - link "Replacement Mechanical Drive Part Compatible with Ceccato - 0000007878" [ref=f20e621] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007878-r
+                      - paragraph [ref=f20e622]: 0000007878 · Replacement
+                    - generic [ref=f20e623]:
+                      - paragraph [ref=f20e624]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e625]: "Son denetim: —"
+                  - generic [ref=f20e626]:
+                    - generic [ref=f20e627]:
+                      - link "Ceccato Original Mechanical Drive Part - 0000007878" [ref=f20e628] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007878-o
+                      - paragraph [ref=f20e629]: 0000007878 · Original
+                    - generic [ref=f20e630]:
+                      - paragraph [ref=f20e631]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e632]: "Son denetim: —"
+                  - generic [ref=f20e633]:
+                    - generic [ref=f20e634]:
+                      - link "Replacement Compressor Part Compatible with Ceccato - 0000007879" [ref=f20e635] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007879-r
+                      - paragraph [ref=f20e636]: 0000007879 · Replacement
+                    - generic [ref=f20e637]:
+                      - paragraph [ref=f20e638]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e639]: "Son denetim: —"
+                  - generic [ref=f20e640]:
+                    - generic [ref=f20e641]:
+                      - link "Ceccato Original Compressor Part - 0000007879" [ref=f20e642] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007879-o
+                      - paragraph [ref=f20e643]: 0000007879 · Original
+                    - generic [ref=f20e644]:
+                      - paragraph [ref=f20e645]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e646]: "Son denetim: —"
+                  - generic [ref=f20e647]:
+                    - generic [ref=f20e648]:
+                      - link "Replacement Switch Compatible with Ceccato - 0000007909" [ref=f20e649] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007909-r
+                      - paragraph [ref=f20e650]: 0000007909 · Replacement
+                    - generic [ref=f20e651]:
+                      - paragraph [ref=f20e652]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e653]: "Son denetim: —"
+                  - generic [ref=f20e654]:
+                    - generic [ref=f20e655]:
+                      - link "Ceccato Original Switch - 0000007909" [ref=f20e656] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007909-o
+                      - paragraph [ref=f20e657]: 0000007909 · Original
+                    - generic [ref=f20e658]:
+                      - paragraph [ref=f20e659]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e660]: "Son denetim: —"
+                  - generic [ref=f20e661]:
+                    - generic [ref=f20e662]:
+                      - link "Replacement Valve Compatible with Ceccato - 0000007937" [ref=f20e663] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007937-r
+                      - paragraph [ref=f20e664]: 0000007937 · Replacement
+                    - generic [ref=f20e665]:
+                      - paragraph [ref=f20e666]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e667]: "Son denetim: —"
+                  - generic [ref=f20e668]:
+                    - generic [ref=f20e669]:
+                      - link "Ceccato Original Valve - 0000007937" [ref=f20e670] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007937-o
+                      - paragraph [ref=f20e671]: 0000007937 · Original
+                    - generic [ref=f20e672]:
+                      - paragraph [ref=f20e673]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e674]: "Son denetim: —"
+                  - generic [ref=f20e675]:
+                    - generic [ref=f20e676]:
+                      - link "Ceccato Original Compressor Part - 0000007941" [ref=f20e677] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007941-o
+                      - paragraph [ref=f20e678]: 0000007941 · Original
+                    - generic [ref=f20e679]:
+                      - paragraph [ref=f20e680]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e681]: "Son denetim: —"
+                  - generic [ref=f20e682]:
+                    - generic [ref=f20e683]:
+                      - link "Replacement Compressor Part Compatible with Ceccato - 0000007941" [ref=f20e684] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007941-r
+                      - paragraph [ref=f20e685]: 0000007941 · Replacement
+                    - generic [ref=f20e686]:
+                      - paragraph [ref=f20e687]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e688]: "Son denetim: —"
+                  - generic [ref=f20e689]:
+                    - generic [ref=f20e690]:
+                      - link "Replacement Compressor Part Compatible with Ceccato - 0000007942" [ref=f20e691] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007942-r
+                      - paragraph [ref=f20e692]: 0000007942 · Replacement
+                    - generic [ref=f20e693]:
+                      - paragraph [ref=f20e694]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e695]: "Son denetim: —"
+                  - generic [ref=f20e696]:
+                    - generic [ref=f20e697]:
+                      - link "Ceccato Original Compressor Part - 0000007942" [ref=f20e698] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007942-o
+                      - paragraph [ref=f20e699]: 0000007942 · Original
+                    - generic [ref=f20e700]:
+                      - paragraph [ref=f20e701]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e702]: "Son denetim: —"
+                  - generic [ref=f20e703]:
+                    - generic [ref=f20e704]:
+                      - link "Replacement Compressor Part Compatible with Ceccato - 0000007955" [ref=f20e705] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007955-r
+                      - paragraph [ref=f20e706]: 0000007955 · Replacement
+                    - generic [ref=f20e707]:
+                      - paragraph [ref=f20e708]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e709]: "Son denetim: —"
+                  - generic [ref=f20e710]:
+                    - generic [ref=f20e711]:
+                      - link "Ceccato Original Compressor Part - 0000007955" [ref=f20e712] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007955-o
+                      - paragraph [ref=f20e713]: 0000007955 · Original
+                    - generic [ref=f20e714]:
+                      - paragraph [ref=f20e715]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e716]: "Son denetim: —"
+                  - generic [ref=f20e717]:
+                    - generic [ref=f20e718]:
+                      - link "Replacement Mechanical Drive Part Compatible with Ceccato - 0000007978" [ref=f20e719] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007978-r
+                      - paragraph [ref=f20e720]: 0000007978 · Replacement
+                    - generic [ref=f20e721]:
+                      - paragraph [ref=f20e722]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e723]: "Son denetim: —"
+                  - generic [ref=f20e724]:
+                    - generic [ref=f20e725]:
+                      - link "Ceccato Original Mechanical Drive Part - 0000007978" [ref=f20e726] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007978-o
+                      - paragraph [ref=f20e727]: 0000007978 · Original
+                    - generic [ref=f20e728]:
+                      - paragraph [ref=f20e729]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e730]: "Son denetim: —"
+                  - generic [ref=f20e731]:
+                    - generic [ref=f20e732]:
+                      - link "Replacement Compressor Part Compatible with Ceccato - 0000007979" [ref=f20e733] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007979-r
+                      - paragraph [ref=f20e734]: 0000007979 · Replacement
+                    - generic [ref=f20e735]:
+                      - paragraph [ref=f20e736]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e737]: "Son denetim: —"
+                  - generic [ref=f20e738]:
+                    - generic [ref=f20e739]:
+                      - link "Ceccato Original Compressor Part - 0000007979" [ref=f20e740] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007979-o
+                      - paragraph [ref=f20e741]: 0000007979 · Original
+                    - generic [ref=f20e742]:
+                      - paragraph [ref=f20e743]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e744]: "Son denetim: —"
+                  - generic [ref=f20e745]:
+                    - generic [ref=f20e746]:
+                      - link "Replacement Compressor Part Compatible with Ceccato - 0000007980" [ref=f20e747] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007980-r
+                      - paragraph [ref=f20e748]: 0000007980 · Replacement
+                    - generic [ref=f20e749]:
+                      - paragraph [ref=f20e750]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e751]: "Son denetim: —"
+                  - generic [ref=f20e752]:
+                    - generic [ref=f20e753]:
+                      - link "Ceccato Original Compressor Part - 0000007980" [ref=f20e754] [cursor=pointer]:
+                        - /url: https://compressorserviceparts.com/en/parts/csp-cec-0000007980-o
+                      - paragraph [ref=f20e755]: 0000007980 · Original
+                    - generic [ref=f20e756]:
+                      - paragraph [ref=f20e757]: Henüz Google'da denetlenmedi
+                      - paragraph [ref=f20e758]: "Son denetim: —"
+                - generic [ref=f20e759]:
+                  - button "Önceki" [disabled]
+                  - generic [ref=f20e760]: 1 / 24023
+                  - button "Sonraki" [ref=f20e761]
+        - generic [ref=f20e383]:
+          - generic [ref=f20e384]:
+            - generic [ref=f20e385]: CSP Admin
+            - generic [ref=f20e386]: "|"
+            - generic [ref=f20e387]: v1.4.2
+          - generic [ref=f20e388]:
+            - generic [ref=f20e389]: Designed & Developed by
+            - link "GWD" [ref=f20e390] [cursor=pointer]:
+              - /url: "#"
+  - region "Notifications alt+T"
+  - alert [ref=f20e2]
+  - generic [aria-hidden] [ref=f20e391]: aus

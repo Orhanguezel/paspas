@@ -1,3 +1,4 @@
+import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
@@ -218,8 +219,9 @@ export async function repoList(query: ListQuery): Promise<IsYukuDto[]> {
     .where(and(...emptyConditions))
     .orderBy(asc(makineler.gosterim_sira), asc(makineler.kod));
 
+  const estimates = await loadQueueEstimates();
   return [
-    ...rows.map((row) => toDto(row as QueueJoinRow)),
+    ...rows.map((row) => ({ ...toDto(row as QueueJoinRow), ...estimates.get(row.kuyrukId) })),
     ...emptyMachines.map((machine): IsYukuDto => ({
       bosMakine: true,
       kuyrukId: `bos:${machine.id}`,

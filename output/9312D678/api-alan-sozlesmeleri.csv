@@ -1,0 +1,314 @@
+﻿Modül,Şema,API alanı,Tip,İstemci zorunlu,NULL,Varsayılan,Seçenekler,Sınırlar
+crm,activityCreateSchema,refType,ZodEnum,False,True,null,"[""musteri"", ""talep"", ""firsat"", ""teklif"", ""siparis""]",null
+crm,activityCreateSchema,refId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,activityCreateSchema,type,ZodEnum,True,False,null,"[""call"", ""meeting"", ""email"", ""whatsapp"", ""note"", ""task""]",null
+crm,activityCreateSchema,subject,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 255}]"
+crm,activityCreateSchema,body,ZodString,False,True,null,null,"[{""kind"": ""max"", ""value"": 5000}]"
+crm,activityCreateSchema,result,ZodString,False,True,null,null,"[{""kind"": ""max"", ""value"": 500}]"
+crm,activityCreateSchema,nextActionAt,ZodString,False,True,null,null,"[{""kind"": ""datetime"", ""precision"": null, ""offset"": false, ""local"": false}]"
+crm,activityCreateSchema,durationMinutes,ZodNumber,False,True,null,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,activityCreateSchema,plannedStartAt,ZodString,False,True,null,null,"[{""kind"": ""datetime"", ""precision"": null, ""offset"": false, ""local"": false}]"
+crm,activityCreateSchema,dueAt,ZodString,False,True,null,null,"[{""kind"": ""datetime"", ""precision"": null, ""offset"": false, ""local"": false}]"
+crm,activityCreateSchema,ownerUserId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,activityListSchema,refType,ZodEnum,False,False,null,"[""musteri"", ""talep"", ""firsat"", ""teklif"", ""siparis""]",null
+crm,activityListSchema,refId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,activityListSchema,type,ZodEnum,False,False,null,"[""call"", ""meeting"", ""email"", ""whatsapp"", ""note"", ""task""]",null
+crm,activityListSchema,done,ZodBoolean,False,False,null,null,null
+crm,activityListSchema,ownerUserId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,activityListSchema,limit,ZodNumber,False,False,100,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 1, ""inclusive"": true}, {""kind"": ""max"", ""value"": 500, ""inclusive"": true}]"
+crm,activityListSchema,offset,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,activityPatchSchema,refType,ZodEnum,False,True,null,"[""musteri"", ""talep"", ""firsat"", ""teklif"", ""siparis""]",null
+crm,activityPatchSchema,refId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,activityPatchSchema,type,ZodEnum,False,False,null,"[""call"", ""meeting"", ""email"", ""whatsapp"", ""note"", ""task""]",null
+crm,activityPatchSchema,subject,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 255}]"
+crm,activityPatchSchema,body,ZodString,False,True,null,null,"[{""kind"": ""max"", ""value"": 5000}]"
+crm,activityPatchSchema,result,ZodString,False,True,null,null,"[{""kind"": ""max"", ""value"": 500}]"
+crm,activityPatchSchema,nextActionAt,ZodString,False,True,null,null,"[{""kind"": ""datetime"", ""precision"": null, ""offset"": false, ""local"": false}]"
+crm,activityPatchSchema,durationMinutes,ZodNumber,False,True,null,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,activityPatchSchema,plannedStartAt,ZodString,False,True,null,null,"[{""kind"": ""datetime"", ""precision"": null, ""offset"": false, ""local"": false}]"
+crm,activityPatchSchema,dueAt,ZodString,False,True,null,null,"[{""kind"": ""datetime"", ""precision"": null, ""offset"": false, ""local"": false}]"
+crm,activityPatchSchema,ownerUserId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,activityPatchSchema,done,ZodBoolean,False,False,null,null,null
+crm,automationEmitSchema,triggerType,ZodEnum,True,False,null,"[""lead_created"", ""deal_created"", ""stage_changed"", ""offer_sent"", ""offer_accepted"", ""followup_overdue"", ""order_created"", ""shipment_completed""]",null
+crm,automationEmitSchema,entityType,ZodEnum,True,False,null,"[""lead"", ""deal"", ""offer"", ""order"", ""shipment""]",null
+crm,automationEmitSchema,entityId,ZodString,True,False,null,null,"[{""kind"": ""uuid""}]"
+crm,automationEmitSchema,eventKey,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 190}]"
+crm,automationEmitSchema,payload,ZodRecord,False,False,{},null,null
+crm,automationRuleCreateSchema,name,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 160}]"
+crm,automationRuleCreateSchema,triggerType,ZodEnum,True,False,null,"[""lead_created"", ""deal_created"", ""stage_changed"", ""offer_sent"", ""offer_accepted"", ""followup_overdue"", ""order_created"", ""shipment_completed""]",null
+crm,automationRuleCreateSchema,actionType,ZodEnum,True,False,null,"[""create_task"", ""notify"", ""assign_owner""]",null
+crm,automationRuleCreateSchema,config,ZodRecord,False,False,{},null,null
+crm,automationRuleCreateSchema,isActive,ZodBoolean,False,False,true,null,null
+crm,automationRuleCreateSchema,sort,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,communicationCreateSchema,customerId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,communicationCreateSchema,dealId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,communicationCreateSchema,offerId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,communicationCreateSchema,channel,ZodEnum,True,False,null,"[""email"", ""whatsapp"", ""phone"", ""manual""]",null
+crm,communicationCreateSchema,direction,ZodEnum,True,False,null,"[""incoming"", ""outgoing""]",null
+crm,communicationCreateSchema,subject,ZodString,False,True,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 255}]"
+crm,communicationCreateSchema,body,ZodString,False,True,null,null,"[{""kind"": ""max"", ""value"": 10000}]"
+crm,communicationCreateSchema,recipient,ZodString,False,True,null,null,"[{""kind"": ""max"", ""value"": 255}]"
+crm,communicationCreateSchema,occurredAt,ZodString,False,True,null,null,"[{""kind"": ""datetime"", ""precision"": null, ""offset"": false, ""local"": false}]"
+crm,communicationListSchema,customerId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,communicationListSchema,dealId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,communicationListSchema,offerId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,communicationListSchema,channel,ZodEnum,False,False,null,"[""email"", ""whatsapp"", ""phone"", ""manual""]",null
+crm,communicationListSchema,limit,ZodNumber,False,False,100,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 1, ""inclusive"": true}, {""kind"": ""max"", ""value"": 500, ""inclusive"": true}]"
+crm,communicationListSchema,offset,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,dashboardQuerySchema,ownerUserId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dashboardQuerySchema,pipelineId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dashboardQuerySchema,dateFrom,ZodString,False,False,null,null,"[{""kind"": ""date""}]"
+crm,dashboardQuerySchema,dateTo,ZodString,False,False,null,null,"[{""kind"": ""date""}]"
+crm,dealCreateSchema,pipelineId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dealCreateSchema,stageId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dealCreateSchema,musteriId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,dealCreateSchema,talepId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,dealCreateSchema,title,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 255}]"
+crm,dealCreateSchema,amount,ZodNumber,False,True,0,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,dealCreateSchema,currency,ZodEnum,False,False,"""TRY""","[""TRY"", ""USD"", ""EUR"", ""GBP""]",null
+crm,dealCreateSchema,probability,ZodNumber,False,True,null,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 100, ""inclusive"": true}]"
+crm,dealCreateSchema,expectedCloseDate,ZodString,False,True,null,null,"[{""kind"": ""date""}]"
+crm,dealCreateSchema,ownerUserId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,dealCreateSchema,source,ZodString,False,True,null,null,"[{""kind"": ""max"", ""value"": 64}]"
+crm,dealCreateSchema,nextAction,ZodString,False,True,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+crm,dealCreateSchema,nextActionDate,ZodString,False,True,null,null,"[{""kind"": ""date""}]"
+crm,dealListSchema,q,ZodString,False,False,null,null,"[{""kind"": ""trim""}]"
+crm,dealListSchema,pipelineId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dealListSchema,stageId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dealListSchema,musteriId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dealListSchema,ownerUserId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dealListSchema,status,ZodEnum,False,False,null,"[""open"", ""won"", ""lost"", ""on_hold"", ""cancelled""]",null
+crm,dealListSchema,limit,ZodNumber,False,False,100,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 1, ""inclusive"": true}, {""kind"": ""max"", ""value"": 500, ""inclusive"": true}]"
+crm,dealListSchema,offset,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,dealMoveSchema,stageId,ZodString,True,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dealMoveSchema,lostReasonId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dealMoveSchema,nextActionDate,ZodString,False,False,null,null,"[{""kind"": ""date""}]"
+crm,dealNeedSchema,ihtiyacNotu,ZodString,False,True,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 5000}]"
+crm,dealNeedSchema,teslimBeklentisi,ZodString,False,True,null,null,"[{""kind"": ""date""}]"
+crm,dealPatchSchema,musteriId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,dealPatchSchema,title,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 255}]"
+crm,dealPatchSchema,amount,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,dealPatchSchema,currency,ZodEnum,False,False,null,"[""TRY"", ""USD"", ""EUR"", ""GBP""]",null
+crm,dealPatchSchema,probability,ZodNumber,False,True,null,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 100, ""inclusive"": true}]"
+crm,dealPatchSchema,expectedCloseDate,ZodString,False,True,null,null,"[{""kind"": ""date""}]"
+crm,dealPatchSchema,ownerUserId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+crm,dealPatchSchema,source,ZodString,False,True,null,null,"[{""kind"": ""max"", ""value"": 64}]"
+crm,dealPatchSchema,nextAction,ZodString,False,True,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+crm,dealPatchSchema,nextActionDate,ZodString,False,True,null,null,"[{""kind"": ""date""}]"
+crm,dealProductPatchSchema,urunId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dealProductPatchSchema,miktar,ZodNumber,False,False,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": false}]"
+crm,dealProductPatchSchema,birimFiyat,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,dealProductPatchSchema,paraBirimi,ZodEnum,False,False,null,"[""TRY"", ""USD"", ""EUR"", ""GBP""]",null
+crm,dealProductPatchSchema,aciklama,ZodString,False,True,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+crm,dealProductPatchSchema,sira,ZodNumber,False,True,null,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,dealProductSchema,urunId,ZodString,True,False,null,null,"[{""kind"": ""uuid""}]"
+crm,dealProductSchema,miktar,ZodNumber,True,False,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": false}]"
+crm,dealProductSchema,birimFiyat,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,dealProductSchema,paraBirimi,ZodEnum,False,False,"""TRY""","[""TRY"", ""USD"", ""EUR"", ""GBP""]",null
+crm,dealProductSchema,aciklama,ZodString,False,True,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+crm,dealProductSchema,sira,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,dealToOfferSchema,dil,ZodEnum,False,False,"""tr""","[""tr"", ""en"", ""de""]",null
+crm,dealToOfferSchema,kdvOrani,ZodNumber,False,True,20,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 100, ""inclusive"": true}]"
+crm,lossReasonCreateSchema,code,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""regex"", ""regex"": {}}, {""kind"": ""max"", ""value"": 64}]"
+crm,lossReasonCreateSchema,name,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 160}]"
+crm,lossReasonCreateSchema,sort,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,lossReasonCreateSchema,isActive,ZodBoolean,False,False,true,null,null
+crm,lossReasonPatchSchema,code,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""regex"", ""regex"": {}}, {""kind"": ""max"", ""value"": 64}]"
+crm,lossReasonPatchSchema,name,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 160}]"
+crm,lossReasonPatchSchema,sort,ZodNumber,False,True,null,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,lossReasonPatchSchema,isActive,ZodBoolean,False,False,null,null,null
+crm,reminderCreateSchema,sourceType,ZodEnum,True,False,null,"[""activity"", ""deal"", ""offer"", ""order""]",null
+crm,reminderCreateSchema,sourceId,ZodString,True,False,null,null,"[{""kind"": ""uuid""}]"
+crm,reminderCreateSchema,remindAt,ZodString,True,False,null,null,"[{""kind"": ""datetime"", ""precision"": null, ""offset"": false, ""local"": false}]"
+crm,reminderCreateSchema,channel,ZodEnum,False,False,"""app""","[""app"", ""email""]",null
+crm,reminderCreateSchema,title,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 255}]"
+crm,reminderCreateSchema,message,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 1000}]"
+crm,reminderListSchema,status,ZodEnum,False,False,null,"[""pending"", ""processing"", ""sent"", ""failed"", ""cancelled""]",null
+crm,reminderListSchema,overdue,ZodBoolean,False,False,null,null,null
+crm,reminderListSchema,limit,ZodNumber,False,False,100,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 1, ""inclusive"": true}, {""kind"": ""max"", ""value"": 500, ""inclusive"": true}]"
+crm,reminderListSchema,offset,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,savedViewCreateSchema,viewType,ZodEnum,True,False,null,"[""deals"", ""activities""]",null
+crm,savedViewCreateSchema,name,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 160}]"
+crm,savedViewCreateSchema,filters,ZodRecord,False,False,{},null,null
+crm,savedViewCreateSchema,isDefault,ZodBoolean,False,False,false,null,null
+crm,savedViewListSchema,viewType,ZodEnum,False,False,null,"[""deals"", ""activities""]",null
+crm,savedViewPatchSchema,name,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 160}]"
+crm,savedViewPatchSchema,filters,ZodRecord,False,False,null,null,null
+crm,savedViewPatchSchema,isDefault,ZodBoolean,False,False,null,null,null
+crm,talepToDealSchema,musteriId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,talepToDealSchema,yeniMusteri,ZodObject,False,False,null,null,null
+crm,talepToDealSchema,title,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 255}]"
+crm,talepToDealSchema,ownerUserId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+crm,talepToDealSchema,amount,ZodNumber,False,True,0,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+crm,talepToDealSchema,currency,ZodEnum,False,False,"""TRY""","[""TRY"", ""USD"", ""EUR"", ""GBP""]",null
+customer,createSchema,tur,ZodEnum,False,False,"""musteri""","[""musteri"", ""tedarikci""]",null
+customer,createSchema,musteriDurumu,ZodEnum,False,False,null,"[""aday"", ""aktif"", ""pasif""]",null
+customer,createSchema,kod,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 32}]"
+customer,createSchema,ad,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 255}]"
+customer,createSchema,ilgiliKisi,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 255}]"
+customer,createSchema,telefon,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 32}]"
+customer,createSchema,email,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""email""}, {""kind"": ""max"", ""value"": 255}]"
+customer,createSchema,adres,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+customer,createSchema,cariKodu,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 64}]"
+customer,createSchema,sevkiyatNotu,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+customer,createSchema,websiteUrl,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""url""}, {""kind"": ""max"", ""value"": 500}]"
+customer,createSchema,googleMapsUrl,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""url""}, {""kind"": ""max"", ""value"": 500}]"
+customer,createSchema,instagramUrl,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""url""}, {""kind"": ""max"", ""value"": 500}]"
+customer,createSchema,facebookUrl,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""url""}, {""kind"": ""max"", ""value"": 500}]"
+customer,createSchema,bayiSegment,ZodEnum,False,False,null,"[""toptanci"", ""otomotiv"", ""kucuk_bayi"", ""ihracat"", ""kurumsal"", ""diger""]",null
+customer,createSchema,krediLimit,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 9999999999.99, ""inclusive"": true}]"
+customer,createSchema,mevcutBakiye,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": -9999999999.99, ""inclusive"": true}, {""kind"": ""max"", ""value"": 9999999999.99, ""inclusive"": true}]"
+customer,createSchema,vadeGunu,ZodNumber,False,True,null,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 365, ""inclusive"": true}]"
+customer,createSchema,portalEnabled,ZodBoolean,False,False,null,null,null
+customer,createSchema,portalStatus,ZodEnum,False,False,null,"[""not_invited"", ""invited"", ""active"", ""suspended""]",null
+customer,createSchema,publicVeriIzni,ZodBoolean,False,False,null,null,null
+customer,createSchema,iskonto,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 100, ""inclusive"": true}]"
+customer,createSchema,isActive,ZodBoolean,False,False,null,null,null
+customer,listQuerySchema,q,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}]"
+customer,listQuerySchema,tur,ZodEnum,False,False,null,"[""musteri"", ""tedarikci""]",null
+customer,listQuerySchema,musteriDurumu,ZodEnum,False,False,null,"[""aday"", ""aktif"", ""pasif""]",null
+customer,listQuerySchema,gorunum,ZodEnum,False,False,null,"[""musteriler"", ""adaylar"", ""arastirmalar""]",null
+customer,listQuerySchema,isActive,ZodBoolean,False,False,null,null,null
+customer,listQuerySchema,limit,ZodNumber,False,False,100,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 1, ""inclusive"": true}, {""kind"": ""max"", ""value"": 500, ""inclusive"": true}]"
+customer,listQuerySchema,offset,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+customer,listQuerySchema,sort,ZodEnum,False,False,"""created_at""","[""ad"", ""created_at""]",null
+customer,listQuerySchema,order,ZodEnum,False,False,"""desc""","[""asc"", ""desc""]",null
+customer,nextKodQuerySchema,tur,ZodEnum,False,False,"""musteri""","[""musteri"", ""tedarikci""]",null
+customer,patchSchema,tur,ZodEnum,False,False,null,"[""musteri"", ""tedarikci""]",null
+customer,patchSchema,musteriDurumu,ZodEnum,False,False,null,"[""aday"", ""aktif"", ""pasif""]",null
+customer,patchSchema,kod,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 32}]"
+customer,patchSchema,ad,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 255}]"
+customer,patchSchema,ilgiliKisi,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 255}]"
+customer,patchSchema,telefon,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 32}]"
+customer,patchSchema,email,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""email""}, {""kind"": ""max"", ""value"": 255}]"
+customer,patchSchema,adres,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+customer,patchSchema,cariKodu,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 64}]"
+customer,patchSchema,sevkiyatNotu,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+customer,patchSchema,websiteUrl,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""url""}, {""kind"": ""max"", ""value"": 500}]"
+customer,patchSchema,googleMapsUrl,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""url""}, {""kind"": ""max"", ""value"": 500}]"
+customer,patchSchema,instagramUrl,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""url""}, {""kind"": ""max"", ""value"": 500}]"
+customer,patchSchema,facebookUrl,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""url""}, {""kind"": ""max"", ""value"": 500}]"
+customer,patchSchema,bayiSegment,ZodEnum,False,False,null,"[""toptanci"", ""otomotiv"", ""kucuk_bayi"", ""ihracat"", ""kurumsal"", ""diger""]",null
+customer,patchSchema,krediLimit,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 9999999999.99, ""inclusive"": true}]"
+customer,patchSchema,mevcutBakiye,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": -9999999999.99, ""inclusive"": true}, {""kind"": ""max"", ""value"": 9999999999.99, ""inclusive"": true}]"
+customer,patchSchema,vadeGunu,ZodNumber,False,True,null,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 365, ""inclusive"": true}]"
+customer,patchSchema,portalEnabled,ZodBoolean,False,False,null,null,null
+customer,patchSchema,portalStatus,ZodEnum,False,False,null,"[""not_invited"", ""invited"", ""active"", ""suspended""]",null
+customer,patchSchema,publicVeriIzni,ZodBoolean,False,False,null,null,null
+customer,patchSchema,iskonto,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 100, ""inclusive"": true}]"
+customer,patchSchema,isActive,ZodBoolean,False,False,null,null,null
+tasks,createSchema,baslik,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 255}]"
+tasks,createSchema,aciklama,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 4000}]"
+tasks,createSchema,tip,ZodEnum,False,False,"""manuel""","[""manuel"", ""kritik_stok"", ""satin_alma"", ""uretim"", ""sevkiyat"", ""audit"", ""genel""]",null
+tasks,createSchema,modul,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 64}]"
+tasks,createSchema,ilgiliKayitId,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 36}]"
+tasks,createSchema,atananKullaniciId,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 36}]"
+tasks,createSchema,atananRol,ZodEnum,False,False,null,"[""admin"", ""operator"", ""sevkiyatci"", ""satin_almaci""]",null
+tasks,createSchema,durum,ZodEnum,False,False,"""acik""","[""acik"", ""devam_ediyor"", ""beklemede"", ""tamamlandi"", ""iptal""]",null
+tasks,createSchema,oncelik,ZodEnum,False,False,"""normal""","[""dusuk"", ""normal"", ""yuksek"", ""kritik""]",null
+tasks,createSchema,terminTarihi,ZodDate,False,True,null,null,[]
+tasks,listQuerySchema,q,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}]"
+tasks,listQuerySchema,durum,ZodEnum,False,False,null,"[""acik"", ""devam_ediyor"", ""beklemede"", ""tamamlandi"", ""iptal""]",null
+tasks,listQuerySchema,oncelik,ZodEnum,False,False,null,"[""dusuk"", ""normal"", ""yuksek"", ""kritik""]",null
+tasks,listQuerySchema,modul,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 64}]"
+tasks,listQuerySchema,atananKullaniciId,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 36}]"
+tasks,listQuerySchema,atananRol,ZodEnum,False,False,null,"[""admin"", ""operator"", ""sevkiyatci"", ""satin_almaci""]",null
+tasks,listQuerySchema,sadeceBenim,ZodBoolean,False,False,null,null,null
+tasks,listQuerySchema,gecikenOnly,ZodBoolean,False,False,null,null,null
+tasks,listQuerySchema,limit,ZodNumber,False,False,100,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 1, ""inclusive"": true}, {""kind"": ""max"", ""value"": 500, ""inclusive"": true}]"
+tasks,listQuerySchema,offset,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+tasks,listQuerySchema,sort,ZodEnum,False,False,"""termin_tarihi""","[""created_at"", ""termin_tarihi"", ""oncelik"", ""durum""]",null
+tasks,listQuerySchema,order,ZodEnum,False,False,"""asc""","[""asc"", ""desc""]",null
+tasks,updateSchema,baslik,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 255}]"
+tasks,updateSchema,aciklama,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 4000}]"
+tasks,updateSchema,tip,ZodEnum,False,False,null,"[""manuel"", ""kritik_stok"", ""satin_alma"", ""uretim"", ""sevkiyat"", ""audit"", ""genel""]",null
+tasks,updateSchema,modul,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 64}]"
+tasks,updateSchema,ilgiliKayitId,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 36}]"
+tasks,updateSchema,atananKullaniciId,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1}, {""kind"": ""max"", ""value"": 36}]"
+tasks,updateSchema,atananRol,ZodEnum,False,False,null,"[""admin"", ""operator"", ""sevkiyatci"", ""satin_almaci""]",null
+tasks,updateSchema,durum,ZodEnum,False,False,null,"[""acik"", ""devam_ediyor"", ""beklemede"", ""tamamlandi"", ""iptal""]",null
+tasks,updateSchema,oncelik,ZodEnum,False,False,null,"[""dusuk"", ""normal"", ""yuksek"", ""kritik""]",null
+tasks,updateSchema,terminTarihi,ZodDate,False,True,null,null,[]
+offer,gonderSchema,kanal,ZodEnum,True,False,null,"[""email"", ""whatsapp_link"", ""manuel""]",null
+offer,gonderSchema,aliciEmail,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""email""}, {""kind"": ""max"", ""value"": 255}]"
+offer,kalemCreateSchema,urunId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+offer,kalemCreateSchema,aciklama,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1, ""message"": ""Açıklama zorunlu""}, {""kind"": ""max"", ""value"": 500}]"
+offer,kalemCreateSchema,birim,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 16}]"
+offer,kalemCreateSchema,miktar,ZodNumber,True,False,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": false, ""message"": ""Pozitif olmalı""}, {""kind"": ""max"", ""value"": 99999999.9999, ""inclusive"": true}]"
+offer,kalemCreateSchema,birimFiyat,ZodNumber,False,True,0,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 999999999999.99, ""inclusive"": true}]"
+offer,kalemCreateSchema,iskontoOrani,ZodNumber,False,True,0,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 100, ""inclusive"": true}]"
+offer,kalemPatchSchema,urunId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+offer,kalemPatchSchema,aciklama,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1, ""message"": ""Açıklama zorunlu""}, {""kind"": ""max"", ""value"": 500}]"
+offer,kalemPatchSchema,birim,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 16}]"
+offer,kalemPatchSchema,miktar,ZodNumber,False,False,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": false, ""message"": ""Pozitif olmalı""}, {""kind"": ""max"", ""value"": 99999999.9999, ""inclusive"": true}]"
+offer,kalemPatchSchema,birimFiyat,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 999999999999.99, ""inclusive"": true}]"
+offer,kalemPatchSchema,iskontoOrani,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 100, ""inclusive"": true}]"
+offer,onayReddetSchema,neden,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1, ""message"": ""Red nedeni zorunlu""}, {""kind"": ""max"", ""value"": 500}]"
+offer,revizyonSchema,neden,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1, ""message"": ""Revizyon nedeni zorunlu""}, {""kind"": ""max"", ""value"": 500}]"
+offer,sipariseDonusturSchema,kalemIds,ZodArray,False,False,null,null,null
+offer,talepDonusturSchema,musteriId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+offer,talepDonusturSchema,yeniMusteri,ZodObject,False,False,null,null,null
+offer,talepDonusturSchema,paraBirimi,ZodEnum,False,False,"""TRY""","[""TRY"", ""USD"", ""EUR""]",null
+offer,talepListQuerySchema,q,ZodString,False,False,null,null,"[{""kind"": ""trim""}]"
+offer,talepListQuerySchema,musteriId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+offer,talepListQuerySchema,durum,ZodEnum,False,False,null,"[""yeni"", ""inceleniyor"", ""musteriye_donustu"", ""teklife_donustu"", ""istenmeyen"", ""kapandi""]",null
+offer,talepListQuerySchema,durumGrubu,ZodEnum,False,False,null,"[""yeni"", ""inceleniyor"", ""donusturuldu"", ""spam""]",null
+offer,talepListQuerySchema,dil,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 2}, {""kind"": ""max"", ""value"": 8}]"
+offer,talepListQuerySchema,konu,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 200}]"
+offer,talepListQuerySchema,dateFrom,ZodString,False,False,null,null,"[{""kind"": ""date""}]"
+offer,talepListQuerySchema,dateTo,ZodString,False,False,null,null,"[{""kind"": ""date""}]"
+offer,talepListQuerySchema,ownerUserId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+offer,talepListQuerySchema,limit,ZodNumber,False,False,100,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 1, ""inclusive"": true}, {""kind"": ""max"", ""value"": 500, ""inclusive"": true}]"
+offer,talepListQuerySchema,offset,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+offer,talepPatchSchema,durum,ZodEnum,False,False,null,"[""yeni"", ""inceleniyor"", ""musteriye_donustu"", ""teklife_donustu"", ""istenmeyen"", ""kapandi""]",null
+offer,talepPatchSchema,atananUserId,ZodString,False,True,null,null,"[{""kind"": ""uuid""}]"
+offer,talepPublicSchema,kaynakSayfa,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 255}]"
+offer,talepPublicSchema,referrer,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 1000}]"
+offer,talepPublicSchema,dil,ZodEnum,False,False,"""tr""","[""tr"", ""en"", ""de""]",null
+offer,talepPublicSchema,ad,ZodString,True,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""min"", ""value"": 1, ""message"": ""Ad zorunlu""}, {""kind"": ""max"", ""value"": 160}]"
+offer,talepPublicSchema,firma,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 200}]"
+offer,talepPublicSchema,email,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""email"", ""message"": ""Geçerli e-posta giriniz""}, {""kind"": ""max"", ""value"": 255}]"
+offer,talepPublicSchema,telefon,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 48}]"
+offer,talepPublicSchema,konu,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 200}]"
+offer,talepPublicSchema,mesaj,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 4000}]"
+offer,talepPublicSchema,formDetaylari,ZodObject,False,False,null,null,null
+offer,talepPublicSchema,seciliUrunler,ZodArray,False,False,null,null,null
+offer,talepPublicSchema,utm,ZodRecord,False,False,null,null,null
+offer,talepPublicSchema,kvkkOnay,ZodBoolean,False,False,false,null,null
+offer,talepPublicSchema,website,ZodString,False,False,null,null,"[{""kind"": ""max"", ""value"": 500}]"
+offer,teklifCreateSchema,musteriId,ZodString,False,False,null,null,"[{""kind"": ""uuid"", ""message"": ""Geçerli bir müşteri seçiniz""}]"
+offer,teklifCreateSchema,yeniMusteri,ZodObject,False,False,null,null,null
+offer,teklifCreateSchema,paraBirimi,ZodEnum,False,False,"""TRY""","[""TRY"", ""USD"", ""EUR""]",null
+offer,teklifCreateSchema,dil,ZodEnum,False,False,"""tr""","[""tr"", ""en"", ""de""]",null
+offer,teklifCreateSchema,kdvOrani,ZodNumber,False,True,20,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 100, ""inclusive"": true}]"
+offer,teklifCreateSchema,kdvDahil,ZodBoolean,False,False,false,null,null
+offer,teklifCreateSchema,gecerlilikTarihi,ZodString,False,False,null,null,[]
+offer,teklifCreateSchema,talepId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+offer,teklifDurumSchema,durum,ZodEnum,True,False,null,"[""taslak"", ""onay_bekliyor"", ""gonderildi"", ""goruntulendi"", ""revizyon"", ""kabul"", ""red"", ""suresi_doldu""]",null
+offer,teklifDurumSchema,redNedeni,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+offer,teklifDurumSchema,kararNedeni,ZodString,False,False,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+offer,teklifListQuerySchema,q,ZodString,False,False,null,null,"[{""kind"": ""trim""}]"
+offer,teklifListQuerySchema,durum,ZodEnum,False,False,null,"[""taslak"", ""onay_bekliyor"", ""gonderildi"", ""goruntulendi"", ""revizyon"", ""kabul"", ""red"", ""suresi_doldu""]",null
+offer,teklifListQuerySchema,musteriId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+offer,teklifListQuerySchema,ownerUserId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+offer,teklifListQuerySchema,paraBirimi,ZodEnum,False,False,null,"[""TRY"", ""USD"", ""EUR""]",null
+offer,teklifListQuerySchema,dil,ZodEnum,False,False,null,"[""tr"", ""en"", ""de""]",null
+offer,teklifListQuerySchema,dateFrom,ZodString,False,False,null,null,"[{""kind"": ""date""}]"
+offer,teklifListQuerySchema,dateTo,ZodString,False,False,null,null,"[{""kind"": ""date""}]"
+offer,teklifListQuerySchema,gecerlilikFrom,ZodString,False,False,null,null,"[{""kind"": ""date""}]"
+offer,teklifListQuerySchema,gecerlilikTo,ZodString,False,False,null,null,"[{""kind"": ""date""}]"
+offer,teklifListQuerySchema,sort,ZodEnum,False,False,"""updated_at""","[""created_at"", ""updated_at"", ""gecerlilik_tarihi"", ""genel_toplam"", ""teklif_no""]",null
+offer,teklifListQuerySchema,order,ZodEnum,False,False,"""desc""","[""asc"", ""desc""]",null
+offer,teklifListQuerySchema,limit,ZodNumber,False,False,100,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 1, ""inclusive"": true}, {""kind"": ""max"", ""value"": 500, ""inclusive"": true}]"
+offer,teklifListQuerySchema,offset,ZodNumber,False,True,0,null,"[{""kind"": ""int""}, {""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+offer,teklifPatchSchema,musteriId,ZodString,False,False,null,null,"[{""kind"": ""uuid""}]"
+offer,teklifPatchSchema,paraBirimi,ZodEnum,False,False,null,"[""TRY"", ""USD"", ""EUR""]",null
+offer,teklifPatchSchema,dil,ZodEnum,False,False,null,"[""tr"", ""en"", ""de""]",null
+offer,teklifPatchSchema,kdvOrani,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 100, ""inclusive"": true}]"
+offer,teklifPatchSchema,kdvDahil,ZodBoolean,False,False,null,null,null
+offer,teklifPatchSchema,iskontoOrani,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}, {""kind"": ""max"", ""value"": 100, ""inclusive"": true}]"
+offer,teklifPatchSchema,nakliye,ZodNumber,False,True,null,null,"[{""kind"": ""min"", ""value"": 0, ""inclusive"": true}]"
+offer,teklifPatchSchema,gecerlilikTarihi,ZodString,False,True,null,null,[]
+offer,teklifPatchSchema,odemeKosullari,ZodString,False,True,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+offer,teklifPatchSchema,teslimKosullari,ZodString,False,True,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 500}]"
+offer,teklifPatchSchema,aciklama,ZodString,False,True,null,null,"[{""kind"": ""trim""}, {""kind"": ""max"", ""value"": 1000}]"

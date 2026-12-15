@@ -1,0 +1,218 @@
+- generic [ref=f1e1]:
+  - generic [ref=f1e3]:
+    - generic [ref=f1e6]:
+      - link "Promats Promats Otomotiv paspas uretim ve planlama merkezi" [ref=f1e8] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - generic [ref=f1e9]:
+          - img "Promats" [ref=f1e11]
+          - generic [ref=f1e12]:
+            - generic [ref=f1e13]: Promats
+            - generic [ref=f1e14]: Otomotiv paspas uretim ve planlama merkezi
+      - generic [ref=f1e15]:
+        - generic [ref=f1e16]:
+          - generic [ref=f1e17]: Genel
+          - list [ref=f1e19]:
+            - listitem [ref=f1e20]:
+              - link "Yazılım Görevleri" [ref=f1e21] [cursor=pointer]:
+                - /url: /admin/yazilim-gorevleri
+            - listitem [ref=f1e26]:
+              - link "İletişim Mesajları" [ref=f1e27] [cursor=pointer]:
+                - /url: /admin/contacts
+            - listitem [ref=f1e32]:
+              - button "İş Ortakları" [ref=f1e33]
+            - listitem [ref=f1e42]:
+              - link "Ürünler" [ref=f1e43] [cursor=pointer]:
+                - /url: /admin/urunler
+            - listitem [ref=f1e49]:
+              - button "Üretim Tanımları" [ref=f1e50]
+            - listitem [ref=f1e57]:
+              - button "Çalışma Planları" [ref=f1e58]
+        - generic [ref=f1e64]:
+          - generic [ref=f1e65]: Üretim Süreçleri
+          - list [ref=f1e67]:
+            - listitem [ref=f1e68]:
+              - link "Satış Siparişleri" [ref=f1e69] [cursor=pointer]:
+                - /url: /admin/satis-siparisleri
+            - listitem [ref=f1e75]:
+              - link "Üretim Emirleri" [ref=f1e76] [cursor=pointer]:
+                - /url: /admin/uretim-emirleri
+            - listitem [ref=f1e80]:
+              - link "Makine İş Yükleri" [ref=f1e81] [cursor=pointer]:
+                - /url: /admin/is-yukler
+            - listitem [ref=f1e86]:
+              - link "Operatör" [ref=f1e87] [cursor=pointer]:
+                - /url: /admin/operator
+            - listitem [ref=f1e91]:
+              - link "Gantt Planı" [ref=f1e92] [cursor=pointer]:
+                - /url: /admin/gantt
+            - listitem [ref=f1e96]:
+              - link "Vardiya Analizi" [ref=f1e97] [cursor=pointer]:
+                - /url: /admin/vardiya-analizi
+        - generic [ref=f1e102]:
+          - generic [ref=f1e103]: Lojistik & Stok
+          - list [ref=f1e105]:
+            - listitem [ref=f1e106]:
+              - link "Sevkiyat" [ref=f1e107] [cursor=pointer]:
+                - /url: /admin/sevkiyat
+            - listitem [ref=f1e114]:
+              - link "Malzeme Stokları" [ref=f1e115] [cursor=pointer]:
+                - /url: /admin/stoklar
+            - listitem [ref=f1e118]:
+              - link "Satın Alma" [ref=f1e119] [cursor=pointer]:
+                - /url: /admin/satin-alma
+            - listitem [ref=f1e126]:
+              - link "Mal Kabul" [ref=f1e127] [cursor=pointer]:
+                - /url: /admin/mal-kabul
+            - listitem [ref=f1e133]:
+              - link "Hareketler" [ref=f1e134] [cursor=pointer]:
+                - /url: /admin/hareketler
+        - generic [ref=f1e138]:
+          - generic [ref=f1e139]: Teklif Modülü
+          - list [ref=f1e141]:
+            - listitem [ref=f1e142]:
+              - link "Teklif Talepleri" [ref=f1e143] [cursor=pointer]:
+                - /url: /admin/teklif-talepleri
+            - listitem [ref=f1e148]:
+              - link "Teklifler" [ref=f1e149] [cursor=pointer]:
+                - /url: /admin/teklifler
+        - generic [ref=f1e154]:
+          - generic [ref=f1e155]: Web Sitesi
+          - list [ref=f1e157]:
+            - listitem [ref=f1e158]:
+              - link "Promats İçerik Yönetimi" [ref=f1e159] [cursor=pointer]:
+                - /url: /admin/web-sayfasi
+        - generic [ref=f1e163]:
+          - generic [ref=f1e164]: Sistem & Ayarlar
+          - list [ref=f1e166]:
+            - listitem [ref=f1e167]:
+              - link "Site Ayarları" [ref=f1e168] [cursor=pointer]:
+                - /url: /admin/sistem
+            - listitem [ref=f1e173]:
+              - link "Test Merkezi" [ref=f1e174] [cursor=pointer]:
+                - /url: /admin/test-merkezi
+            - listitem [ref=f1e181]:
+              - link "Dokumantasyon" [ref=f1e182] [cursor=pointer]:
+                - /url: /admin/dokumantasyon
+            - listitem [ref=f1e186]:
+              - link "Proje Teklifleri" [ref=f1e187] [cursor=pointer]:
+                - /url: /admin/proje-teklifi
+      - generic [ref=f1e192]:
+        - generic [ref=f1e193]:
+          - generic [ref=f1e194]: Promats
+          - generic [ref=f1e195]: Otomotiv paspas uretim ve planlama merkezi
+        - list [ref=f1e196]:
+          - listitem [ref=f1e197]:
+            - button "OG Orhan Güzel orhanguzell@gmail.com" [ref=f1e198]:
+              - generic [ref=f1e199]: OG
+              - generic [ref=f1e201]:
+                - generic [ref=f1e202]: Orhan Güzel
+                - generic [ref=f1e203]: orhanguzell@gmail.com
+    - main [ref=f1e208]:
+      - generic [ref=f1e210]:
+        - generic [ref=f1e211]:
+          - button "Toggle Sidebar" [ref=f1e212]
+          - heading "Promats Üretim ERP Admin Panel" [level=2] [ref=f1e214]
+        - generic [ref=f1e215]:
+          - link "Bildirimler (668)" [ref=f1e216] [cursor=pointer]:
+            - /url: /admin/notifications
+            - generic [ref=f1e217]: 99+
+          - button [ref=f1e218]
+          - button [ref=f1e219]
+      - generic [ref=f1e220]:
+        - generic [ref=f1e223]:
+          - tablist [ref=f1e224]:
+            - tab "Sipariş Girişleri" [ref=f1e225]
+            - tab "Sipariş İşlemleri" [active] [selected] [ref=f1e226]
+          - tabpanel "Sipariş İşlemleri" [ref=f1e347]:
+            - generic [ref=f1e348]:
+              - generic [ref=f1e351]:
+                - textbox "Sipariş, müşteri veya ürün ara..." [ref=f1e356]
+                - combobox [ref=f1e357]:
+                  - generic: Sipariş Bazlı
+                - combobox [ref=f1e358]:
+                  - generic: Tüm Durumlar
+                - generic [ref=f1e359]:
+                  - switch "Tamamlananları Gizle" [checked] [ref=f1e360]
+                  - generic [ref=f1e361]: Tamamlananları Gizle
+                - button [ref=f1e362]
+              - generic [ref=f1e363]:
+                - generic [ref=f1e365]:
+                  - generic [ref=f1e366]: SS-2026-0067 — ŞOK MARKETLER A.Ş.
+                  - generic [ref=f1e368]:
+                    - button "Üretime Aktar" [ref=f1e369]
+                    - button "SS-2026-0067 siparişini kapat" [ref=f1e370]
+                - table [ref=f1e373]:
+                  - rowgroup [ref=f1e374]:
+                    - row [ref=f1e375]:
+                      - columnheader "Sipariş No" [ref=f1e376]
+                      - columnheader "Müşteri" [ref=f1e377]
+                      - columnheader "Ürün" [ref=f1e378]
+                      - columnheader "Stok" [ref=f1e379]
+                      - columnheader "Miktar" [ref=f1e380]
+                      - columnheader "Üretilen" [ref=f1e381]
+                      - columnheader "Sevk Edilen" [ref=f1e382]
+                      - columnheader "Bitiş Tarihi" [ref=f1e383]
+                  - rowgroup [ref=f1e384]:
+                    - row [ref=f1e385]:
+                      - cell "SS-2026-0067" [ref=f1e386]
+                      - cell "ŞOK MARKETLER A.Ş." [ref=f1e387]
+                      - cell "1198 105OTO PASPAS 3D PROFESYONEL 4 PARÇA Pro/Max Grubu" [ref=f1e388]:
+                        - generic [ref=f1e389]:
+                          - generic [ref=f1e390]: 1198 105OTO PASPAS 3D PROFESYONEL 4 PARÇA
+                          - generic [ref=f1e391]: Pro/Max Grubu
+                      - cell "0 takim" [ref=f1e392]
+                      - cell "18.000" [ref=f1e393]
+                      - cell "Üretim başlamadı" [ref=f1e394]
+                      - cell "Sevk yapılmadı" [ref=f1e396]
+                      - cell "—" [ref=f1e398]
+              - generic [ref=f1e399]:
+                - generic [ref=f1e401]:
+                  - generic [ref=f1e402]: SS-2026-0066 — ŞOK MARKETLER A.Ş.
+                  - generic [ref=f1e404]:
+                    - generic [ref=f1e405]: "Bitiş (En Geç): 12 Kasım 2026 22:07"
+                    - button "SS-2026-0066 siparişini kapat" [disabled]
+                - table [ref=f1e408]:
+                  - rowgroup [ref=f1e409]:
+                    - row [ref=f1e410]:
+                      - columnheader "Sipariş No" [ref=f1e411]
+                      - columnheader "Müşteri" [ref=f1e412]
+                      - columnheader "Ürün" [ref=f1e413]
+                      - columnheader "Stok" [ref=f1e414]
+                      - columnheader "Miktar" [ref=f1e415]
+                      - columnheader "Üretilen" [ref=f1e416]
+                      - columnheader "Sevk Edilen" [ref=f1e417]
+                      - columnheader "Bitiş Tarihi" [ref=f1e418]
+                  - rowgroup [ref=f1e419]:
+                    - row [ref=f1e420]:
+                      - cell "SS-2026-0066" [ref=f1e421]
+                      - cell "ŞOK MARKETLER A.Ş." [ref=f1e422]
+                      - cell "1198 1024 PARÇA OTO PASPAS - 00100358 Başak/Badem Grubu" [ref=f1e423]:
+                        - generic [ref=f1e424]:
+                          - generic [ref=f1e425]: 1198 1024 PARÇA OTO PASPAS - 00100358
+                          - generic [ref=f1e426]: Başak/Badem Grubu
+                      - cell "0 takim" [ref=f1e427]
+                      - cell "18.000" [ref=f1e428]
+                      - cell "Üretiliyor" [ref=f1e429]
+                      - cell "Sevk yapılmadı" [ref=f1e430]
+                      - cell "12.11.2026 22:07 Planlanan bitiş" [ref=f1e432]:
+                        - generic [ref=f1e433]:
+                          - generic [ref=f1e434]: 12.11.2026 22:07
+                          - generic [ref=f1e435]: Planlanan bitiş
+              - paragraph [ref=f1e436]: Toplam 2 kalem
+        - generic [ref=f1e334]:
+          - generic [ref=f1e335]:
+            - generic [ref=f1e336]: Promats Üretim ERP Admin Panel
+            - generic [ref=f1e337]: "|"
+            - generic [ref=f1e338]: v2.2.0
+          - generic [ref=f1e339]:
+            - generic [ref=f1e340]: Promats Universal Paspaslar
+            - generic [ref=f1e341]: "|"
+            - generic [ref=f1e342]: admin@promats.com
+            - generic [ref=f1e343]: "|"
+            - link "Design by GWD" [ref=f1e344] [cursor=pointer]:
+              - /url: https://guezelwebdesign.com/tr
+      - button "Yazilimci Notu 1" [ref=f1e345]:
+        - text: Yazilimci Notu
+        - generic [ref=f1e346]: "1"
+  - region "Notifications alt+T"
+  - alert [ref=f1e2]

@@ -1,0 +1,290 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic: Genel
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/yazilim-gorevleri
+                      - generic: Yazılım Görevleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/contacts
+                      - generic: İletişim Mesajları
+                  - listitem:
+                    - button:
+                      - generic: İş Ortakları
+                  - listitem:
+                    - link:
+                      - /url: /admin/urunler
+                      - generic: Ürünler
+                  - listitem:
+                    - button:
+                      - generic: Üretim Tanımları
+                  - listitem:
+                    - button:
+                      - generic: Çalışma Planları
+            - generic:
+              - generic: Üretim Süreçleri
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/satis-siparisleri
+                      - generic: Satış Siparişleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/uretim-emirleri
+                      - generic: Üretim Emirleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/is-yukler
+                      - generic: Makine İş Yükleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/operator
+                      - generic: Operatör
+                  - listitem:
+                    - link:
+                      - /url: /admin/gantt
+                      - generic: Gantt Planı
+                  - listitem:
+                    - link:
+                      - /url: /admin/vardiya-analizi
+                      - generic: Vardiya Analizi
+            - generic:
+              - generic: Lojistik & Stok
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/sevkiyat
+                      - generic: Sevkiyat
+                  - listitem:
+                    - link:
+                      - /url: /admin/stoklar
+                      - generic: Malzeme Stokları
+                  - listitem:
+                    - link:
+                      - /url: /admin/satin-alma
+                      - generic: Satın Alma
+                  - listitem:
+                    - link:
+                      - /url: /admin/mal-kabul
+                      - generic: Mal Kabul
+                  - listitem:
+                    - link:
+                      - /url: /admin/hareketler
+                      - generic: Hareketler
+            - generic:
+              - generic: Teklif Modülü
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/teklif-talepleri
+                      - generic: Teklif Talepleri
+                  - listitem:
+                    - link:
+                      - /url: /admin/teklifler
+                      - generic: Teklifler
+            - generic:
+              - generic: Web Sitesi
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/web-sayfasi
+                      - generic: Promats İçerik Yönetimi
+            - generic:
+              - generic: Sistem & Ayarlar
+              - generic:
+                - list:
+                  - listitem:
+                    - link:
+                      - /url: /admin/sistem
+                      - generic: Site Ayarları
+                  - listitem:
+                    - link:
+                      - /url: /admin/promats-mcp
+                      - generic: Promats Bağlantıları
+                  - listitem:
+                    - link:
+                      - /url: /admin/test-merkezi
+                      - generic: Test Merkezi
+                  - listitem:
+                    - link:
+                      - /url: /admin/dokumantasyon
+                      - generic: Dokumantasyon
+                  - listitem:
+                    - link:
+                      - /url: /admin/proje-teklifi
+                      - generic: Proje Teklifleri
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - generic: 09:50
+                  - generic: 28 Eki Çar
+              - generic:
+                - generic:
+                  - generic: Aktif Makineler
+                  - generic: 1 / 2
+            - generic:
+              - generic:
+                - generic:
+                  - heading [level=3]: Vardiya Durumu
+                - paragraph: Vardiyalar sistem tarafından yönetilir, üretim takibi iş kartlarından yapılır
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: Enjeksiyon 1
+                      - generic: 900 T (ÖN)
+                      - paragraph: Uygun vardiya saatinde ve çalışma takvimi açıksa sistem otomatik açar.
+                    - generic: Otomatik vardiya bekleniyor
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: Enjeksiyon 2
+                        - generic: Gündüz · 07:30
+                      - generic: 900 T (ARKA)
+                      - paragraph: Vardiya aktif. Üretim kaydını aşağıdaki iş kartlarından yönetin.
+                    - generic: Otomatik vardiya aktif
+            - generic:
+              - generic:
+                - generic:
+                  - generic: Enjeksiyon 1
+                  - generic: 900 T (ÖN)
+                - generic:
+                  - generic:
+                    - generic:
+                      - heading [level=3]: Şu an çalışan iş yok
+                      - paragraph: Makine şu an boşta. Kuyruktaki sıradaki işi başlatarak üretime geçebilirsiniz.
+                    - generic:
+                      - button: KALIP DEĞİŞTİR
+              - generic:
+                - generic:
+                  - generic: Enjeksiyon 2
+                  - generic: 900 T (ARKA)
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: ÜRETİMDE
+                          - generic: "# UE-2026-0190"
+                        - generic:
+                          - generic: 4 PARÇA OTO PASPAS - 00100358
+                          - generic: 1103 101-X · Başak Siyah Aramamul · Başak Siyah Aramamul
+                        - generic:
+                          - generic:
+                            - text: Planlanan
+                            - generic: "36000"
+                          - generic:
+                            - text: Üretilen
+                            - generic: "3025"
+                          - generic:
+                            - text: Fire
+                            - generic: "0"
+                        - generic:
+                          - generic:
+                            - generic: TAMAMLANMA
+                            - generic: 8%
+                          - progressbar
+                      - generic:
+                        - button: Reçete Detayı
+                        - button: BİTİR
+                        - button: GÜNLÜK ÜRETİM
+                        - button: DURAKLAT
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button:
+        - text: Yazilimci Notu
+        - generic: "2"
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f1e334]:
+    - heading "Günlük Üretim Girişi" [level=2] [ref=f1e336]
+    - generic [ref=f1e337]:
+      - paragraph [ref=f1e338]:
+        - strong [ref=f1e339]: UE-2026-0190
+        - text: — 4 PARÇA OTO PASPAS - 00100358
+      - generic [ref=f1e340]:
+        - generic [ref=f1e341]: Şu ana kadar
+        - generic [ref=f1e342]:
+          - generic [ref=f1e343]:
+            - generic [ref=f1e344]: Üretim
+            - generic [ref=f1e345]: "3.025"
+          - generic [ref=f1e346]:
+            - generic [ref=f1e347]: Fire
+            - generic [ref=f1e348]: "0"
+      - generic [ref=f1e349]:
+        - generic [ref=f1e350]: Bu üretim hangi vardiyaya ait?
+        - combobox [ref=f1e351]:
+          - generic: Gündüz Vardiyası · 28.10.2026
+      - generic [ref=f1e352]: Bu alana toplam iş miktarını değil, yalnız bu vardiyada üretilen ek miktarı girin.
+      - generic [ref=f1e355]:
+        - generic [ref=f1e356]:
+          - generic [ref=f1e357]: Vardiyada Üretilen Takım
+          - spinbutton [active] [ref=f1e358]
+        - generic [ref=f1e359]:
+          - generic [ref=f1e360]: Vardiya Fire Miktarı
+          - spinbutton [ref=f1e361]: "0"
+      - generic [ref=f1e362]:
+        - generic [ref=f1e363]: Notlar
+        - textbox [ref=f1e364]
+    - generic [ref=f1e365]:
+      - button "İptal" [ref=f1e366]
+      - button "Günlük Üretimi Kaydet" [ref=f1e367]
+    - button "Close" [ref=f1e368]

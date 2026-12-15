@@ -1,3 +1,4 @@
+import type { MiktarHesabi } from './uretim-miktar.types';
 // =============================================================
 // FILE: src/integrations/shared/erp/is_yukler.types.ts
 // Paspas ERP — İş Yükleri DTO & normalizers
@@ -26,6 +27,13 @@ export interface IsYukuDto {
   fireMiktar: number;
   montaj: boolean;
   terminTarihi: string | null;
+  birim?: string;
+  miktarHesabi?:MiktarHesabi;
+  tahminiKalanBaslangic?:string|null;
+  tahminiBaslangic?: string | null;
+  tahminiBitis?: string | null;
+  tahminAciklama?: string;
+  sureAsildi?: boolean;
   planlananBaslangic: string | null;
   planlananBitis: string | null;
   durum: string;
@@ -94,6 +102,13 @@ export function normalizeIsYuku(raw: unknown): IsYukuDto {
     fireMiktar: toNum(r.fireMiktar),
     montaj: typeof r.montaj === "boolean" ? r.montaj : r.montaj === 1 || r.montaj === "1",
     terminTarihi: r.terminTarihi != null ? toStr(r.terminTarihi) : null,
+    birim: typeof r.birim === "string" ? r.birim : undefined,
+    miktarHesabi: isRecord(r.miktarHesabi) ? r.miktarHesabi as unknown as MiktarHesabi : undefined,
+    tahminiKalanBaslangic:r.tahminiKalanBaslangic != null ? toStr(r.tahminiKalanBaslangic) : null,
+    tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,
+    tahminiBitis: r.tahminiBitis != null ? toStr(r.tahminiBitis) : null,
+    tahminAciklama: r.tahminAciklama != null ? toStr(r.tahminAciklama) : undefined,
+    sureAsildi: r.sureAsildi === true,
     planlananBaslangic: r.planlananBaslangic != null ? toStr(r.planlananBaslangic) : null,
     planlananBitis: r.planlananBitis != null ? toStr(r.planlananBitis) : null,
     durum: toStr(r.durum, "bekliyor"),

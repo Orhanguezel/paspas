@@ -231,7 +231,7 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   vardiyalar: "Vardiyalar",
   durus_nedenleri: "Duruş Nedenleri",
   birimler: "Birimler",
-  hafta_sonu_planlari: "Hafta Sonu Planları",
+  hafta_sonu_planlari: "Takvim İstisnaları",
   makine_kapama: "Makine Kapama",
   calisma_planlari: "Çalışma Planları",
   uretim_tanimlari: "Üretim Tanımları",

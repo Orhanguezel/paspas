@@ -25,6 +25,7 @@ import {
   type UretimEmriAdayDto,
   type UretimEmriRow,
 } from './schema';
+import { readAssemblyQuantities } from './closure';
 import { iptalRezervasyon, rezerveHammaddeler, type HammaddeUyari } from './hammadde_service';
 import type { CreateBody, ListQuery, PatchBody } from './validation';
 
@@ -50,6 +51,7 @@ export type OperasyonOzetRow = {
 };
 
 type EnrichedUretimEmriRow = UretimEmriRow & {
+  montajMiktarlari: { takim: number; parcaPerTakim: number } | null;
   siparisKalemIds: string[];
   siparisNo: string | null;
   siparisPlanlananMiktar: number | null;
@@ -354,7 +356,10 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
 
   const emirIds = rows.map((row) => row.id);
 
-  const [queueRows, operasyonRows, operatorRows, junctionRows] = await Promise.all([
+  const assemblyIds = rows.filter((row) => row.urun_id !== row.mamul_urun_id &&
+    row.stok_hedef_urun_id !== row.mamul_urun_id).map((row) => row.id);
+  const [assemblyRows, queueRows, operasyonRows, operatorRows, junctionRows] = await Promise.all([
+    readAssemblyQuantities(assemblyIds),
     db
       .select({
         uretimEmriId: makineKuyrugu.uretim_emri_id,
@@ -453,6 +458,7 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
     operasyonMap.set(key, items);
   }
 
+  const assemblyById = new Map(assemblyRows.map((item) => [item.id, item]));
   const operatorMap = new Map(
     operatorRows.map((row) => [row.uretimEmriId, Number(row.kayitSayisi ?? 0)]),
   );
@@ -492,10 +498,14 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
     );
     const deleteState = getDeleteState(row, operasyonlar, q?.makineAtamaSayisi ?? 0, operatorMap.get(row.id) ?? 0);
 
+    const assembly = assemblyById.get(row.id);
     const hasSiparis = (j?.siparisKalemIds.length ?? 0) > 0;
 
     return {
       ...row,
+      montajMiktarlari: assembly && (assembly.parcaPerTakim > 0 || assembly.takim > 0 || row.durum === 'montaj_bekliyor')
+        ? assembly
+        : null,
       siparisKalemIds: j?.siparisKalemIds ?? [],
       siparisNo: j?.siparisNo ?? null,
       siparisPlanlananMiktar: j?.siparisPlanlananMiktar ?? null,

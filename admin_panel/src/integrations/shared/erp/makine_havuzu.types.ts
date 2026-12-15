@@ -1,3 +1,4 @@
+import type { MiktarHesabi } from './uretim-miktar.types';
 // =============================================================
 // FILE: src/integrations/shared/erp/makine_havuzu.types.ts
 // Paspas ERP — Makine Havuzu DTO & normalizers
@@ -171,6 +172,12 @@ export interface KuyrukItemDto {
   montaj: boolean;
   terminTarihi: string | null;
   musteriOzet: string | null;
+  miktarHesabi?:MiktarHesabi;
+  tahminiKalanBaslangic?:string|null;
+  tahminiBaslangic?: string | null;
+  tahminiBitis?: string | null;
+  tahminAciklama?: string;
+  sureAsildi?: boolean;
   planlananBaslangic: string | null;
   planlananBitis: string | null;
   gercekBaslangic: string | null;
@@ -270,6 +277,12 @@ function normalizeKuyrukItem(raw: unknown): KuyrukItemDto {
     montaj: toBool(r.montaj, false),
     terminTarihi: r.terminTarihi != null ? toStr(r.terminTarihi) : null,
     musteriOzet: r.musteriOzet != null ? toStr(r.musteriOzet) : null,
+    miktarHesabi: isRecord(r.miktarHesabi) ? r.miktarHesabi as unknown as MiktarHesabi : undefined,
+    tahminiKalanBaslangic:r.tahminiKalanBaslangic != null ? toStr(r.tahminiKalanBaslangic) : null,
+    tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,
+    tahminiBitis: r.tahminiBitis != null ? toStr(r.tahminiBitis) : null,
+    tahminAciklama: r.tahminAciklama != null ? toStr(r.tahminAciklama) : undefined,
+    sureAsildi: r.sureAsildi === true,
     planlananBaslangic: r.planlananBaslangic != null ? toStr(r.planlananBaslangic) : null,
     planlananBitis: r.planlananBitis != null ? toStr(r.planlananBitis) : null,
     gercekBaslangic: r.gercekBaslangic != null ? toStr(r.gercekBaslangic) : null,

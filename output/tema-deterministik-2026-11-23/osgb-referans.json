@@ -1,0 +1,71 @@
+{
+  "repo": "/home/orhan/Documents/Projeler/osgb-yazilim",
+  "head": "a15935513c05d9497150b17c5e2cbe82314dd1dd",
+  "files": [
+    {
+      "file": "packages/shared-types/admin-theme.ts",
+      "sha256": "464f632c54e674b608233addf70441f3759efa566ad717f8f7302bb7d4e8f7a2",
+      "gitStatus": "?? packages/shared-types/admin-theme.ts"
+    },
+    {
+      "file": "packages/shared-types/admin-theme-design.ts",
+      "sha256": "3a488e4494e2a096065ec91bbf57f36251037e601b32224133b3dfebbdc50d3f",
+      "gitStatus": "?? packages/shared-types/admin-theme-design.ts"
+    },
+    {
+      "file": "packages/shared-types/admin-theme-design-tokens.json",
+      "sha256": "642d0ee3736261aa8def979007d7bf70e925a454a2ceb2ed774e2186bd2c7439",
+      "gitStatus": "?? packages/shared-types/admin-theme-design-tokens.json"
+    },
+    {
+      "file": "packages/shared-types/admin-theme-source-palettes.json",
+      "sha256": "4f1aa8af23687755be8e76f68ad17920ae5ef2908b8ac77c8acd3f028c3000b9",
+      "gitStatus": "?? packages/shared-types/admin-theme-source-palettes.json"
+    },
+    {
+      "file": "admin_panel/src/lib/admin-theme/provider.tsx",
+      "sha256": "c72ded44716e060a78fa74939b3b8ad054c19df13c20b24f43da1e6c2ac2c41f",
+      "gitStatus": "?? admin_panel/src/lib/admin-theme/provider.tsx"
+    },
+    {
+      "file": "admin_panel/src/lib/admin-theme/motion.ts",
+      "sha256": "f0d06d231774d9f022303e09842fcb5e1ccc7bfaf3a7dc4d6f08137c2676a997",
+      "gitStatus": "?? admin_panel/src/lib/admin-theme/motion.ts"
+    },
+    {
+      "file": "admin_panel/src/components/admin/panel-theme/editor.tsx",
+      "sha256": "84ec5ec6509ec6fce868681d0bc7323d142651d42bcc64e42c96c8bf6a3303a9",
+      "gitStatus": "?? admin_panel/src/components/admin/panel-theme/editor.tsx"
+    },
+    {
+      "file": "backend/src/modules/adminTheme/routes.ts",
+      "sha256": "10609d8b899186ca978b5f61648014232e31eea448e76a35c8a807602f8fa83b",
+      "gitStatus": "?? backend/src/modules/adminTheme/routes.ts"
+    },
+    {
+      "file": "backend/src/modules/adminTheme/repository.ts",
+      "sha256": "01cdec7af5267e05b879f33df99f6b3e933e9036fb535b35a2d94c836e8a8b8c",
+      "gitStatus": "?? backend/src/modules/adminTheme/repository.ts"
+    },
+    {
+      "file": "backend/src/db/seed/sql/336_admin_panel_theme.sql",
+      "sha256": "5162d39dea6b5b146ab25927e41656d5c09ad7be62189227495bd440c43419d1",
+      "gitStatus": "?? backend/src/db/seed/sql/336_admin_panel_theme.sql"
+    },
+    {
+      "file": "scripts/panel-design-quality.mjs",
+      "sha256": "c255db723a971ee86b8749df700d6f74a0e578ee26876d408e8401a3cea9ec2f",
+      "gitStatus": "?? scripts/panel-design-quality.mjs"
+    },
+    {
+      "file": "scripts/panel-theme-literals.mjs",
+      "sha256": "b4ebcb72cc4a5e53c88efc825f518cc95aeffca294abbeb8f766e4e74a59dea4",
+      "gitStatus": "?? scripts/panel-theme-literals.mjs"
+    },
+    {
+      "file": "docs/operasyon/PANEL-TEMA-TAM-KAPSAM-UYGULAMA-2026-11-19.md",
+      "sha256": "c7c238ee58a5ad7d5b197e0a111b8c19b45e08754ac3cb9fc09064eb52218a84",
+      "gitStatus": "clean"
+    }
+  ]
+}

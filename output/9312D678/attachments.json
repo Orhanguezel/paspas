@@ -1,0 +1,30 @@
+[
+  {
+    "assetId": "7bcf8f11-09b7-414c-a604-633616481794",
+    "url": "https://panel.avrasyaotomotiv.net/uploads/9312D678/9312D678-crm-envanteri",
+    "name": "9312D678-crm-envanteri.pdf",
+    "mime": "application/pdf",
+    "size": 99646
+  },
+  {
+    "assetId": "95f9b606-0eb4-4533-9b7f-91debc949062",
+    "url": "https://panel.avrasyaotomotiv.net/uploads/9312D678/9312D678-alan-sozlugu",
+    "name": "9312D678-alan-sozlugu.csv",
+    "mime": "text/csv",
+    "size": 92345
+  },
+  {
+    "assetId": "344a6701-2413-4ee2-a104-2bdb97c324a7",
+    "url": "https://panel.avrasyaotomotiv.net/uploads/9312D678/9312D678-api-alan-sozlesmeleri",
+    "name": "9312D678-api-alan-sozlesmeleri.csv",
+    "mime": "text/csv",
+    "size": 39116
+  },
+  {
+    "assetId": "744525d9-cbba-4ae0-98d6-0147955defda",
+    "url": "https://panel.avrasyaotomotiv.net/uploads/9312D678/9312D678-api-envanteri",
+    "name": "9312D678-api-envanteri.csv",
+    "mime": "text/csv",
+    "size": 16584
+  }
+]

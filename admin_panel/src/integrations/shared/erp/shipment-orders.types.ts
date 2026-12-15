@@ -1,0 +1,67 @@
+export type ShipmentPackage = { koli: number; takim: number; beklenenKoliCarpan: number | null };
+export type ShipmentOrderLine = {
+  id: string;
+  urunId: string;
+  urunKod: string;
+  urunAd: string;
+  urunBirim: string;
+  siparisMiktar: number;
+  sevkEdilenMiktar: number;
+  kalanMiktar: number;
+  stokMiktar: number;
+  rezerveStok: number;
+  kullanilabilirStok: number;
+  koliCarpan: number | null;
+};
+export type ShipmentMovement = {
+  id: string;
+  sevkiyatId: string;
+  siparisKalemId: string | null;
+  sevkNo: string;
+  tarih: string | null;
+  urunKod: string;
+  urunAd: string;
+  miktar: number;
+  birim: string;
+  koli: number | null;
+  takim: number | null;
+  koliCarpan: number | null;
+};
+export type ShipmentPlan = {
+  id: string;
+  urunId: string;
+  rezerveStok: number;
+  siparisKalemId: string | null;
+  sevkEmriNo: string;
+  durum: string;
+  tarih: string | null;
+  urunKod: string;
+  urunAd: string;
+  urunBirim: string;
+  miktar: number;
+  stokMiktar: number;
+  kullanilabilirStok: number;
+  koliCarpan: number | null;
+};
+export type ShipmentOrder = {
+  id: string;
+  siparisId: string | null;
+  siparisNo: string;
+  musteriAd: string;
+  durum: string;
+  sevkAcik: boolean;
+  kalemler: ShipmentOrderLine[];
+  sevkiyatlar: ShipmentMovement[];
+  planlar: ShipmentPlan[];
+};
+export type ShipmentOrdersParams = {
+  q?: string;
+  kapsam?: "bekleyen" | "tumu" | "gecmis";
+  siparisId?: string;
+  planDurum?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  limit?: number;
+  offset?: number;
+};
+export type ShipmentOrdersResponse = { items: ShipmentOrder[]; total: number };

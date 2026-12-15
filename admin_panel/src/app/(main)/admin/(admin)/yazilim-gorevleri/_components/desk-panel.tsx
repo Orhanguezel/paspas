@@ -21,7 +21,7 @@ import { resolveMediaUrl } from '@/lib/media-url';
 
 const statusLabels: Record<PageFeedbackStatus, string> = { open: 'Açık', needs_info: 'Bilgi Bekliyor', in_review: 'İncelemede', planned: 'Planlandı', resolved: 'Çözüldü', closed: 'Kapandı' };
 const priorityLabels = { low: 'Düşük', normal: 'Normal', high: 'Yüksek', critical: 'Kritik' };
-const partyLabels: Record<string, string> = { biz: 'Aktif360', talep_sahibi: 'Talep sahibi', baska: 'Başka sorumlu', kimse: 'Kimse' };
+const partyLabels: Record<string, string> = { biz: 'Promats Desk', talep_sahibi: 'Talep sahibi', baska: 'Başka sorumlu', kimse: 'Kimse' };
 const fieldClass = 'h-9 min-w-0 rounded-lg border border-blue-200 bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400';
 
 function relatedUrl(thread: PageFeedbackThread) {
@@ -114,12 +114,12 @@ export function DeskPanel({ thread, onStatus }: { thread: PageFeedbackThread; on
       <p className="text-xs text-muted-foreground">Durum ve son mesaj yazarı tek başına aksiyon sahibi sayılmaz. Belirlenmemiş notlar ayrıca incelenir.</p>
       <p className="text-sm">{thread.nextAction ? `${partyLabels[thread.nextAction.party]}${thread.nextAction.expectedAction ? ` · ${thread.nextAction.expectedAction}` : ''}` : 'Belirlenmedi'}</p>
       <div className="flex flex-wrap gap-2">
-        <select aria-label="Sıradaki aksiyon sahibi" className={fieldClass} value={party} onChange={(event) => setParty(event.target.value)}><option value="">Belirlenmedi — açıkça seçin</option><option value="biz">Aktif360</option><option value="talep_sahibi">Talep sahibi</option><option value="baska">Başka sorumlu</option><option value="kimse">Kimse</option></select>
+        <select aria-label="Sıradaki aksiyon sahibi" className={fieldClass} value={party} onChange={(event) => setParty(event.target.value)}><option value="">Belirlenmedi — açıkça seçin</option><option value="biz">Promats Desk</option><option value="talep_sahibi">Talep sahibi</option><option value="baska">Başka sorumlu</option><option value="kimse">Kimse</option></select>
         <select aria-label="İş aşaması" className={fieldClass} value={phase} onChange={(event) => setPhase(event.target.value)}><option value="">Aşama belirlenmedi</option><option value="ongoing">Çalışma sürüyor</option><option value="approval">Test/onay bekleniyor</option></select>
       </div>
       <Input aria-label="Beklenen cevap veya aksiyon" maxLength={1000} className={fieldClass + ' w-full'} placeholder="Beklenen cevap veya aksiyon" value={expected} onChange={(event) => setExpected(event.target.value)} />
       <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700" disabled={!party || actionState.isLoading} onClick={() => void saveAction()}>Aksiyonu kaydet</Button>
-      <details><summary className="cursor-pointer text-xs text-muted-foreground">Değişiklik geçmişi</summary><ol className="mt-2 space-y-1 text-xs text-muted-foreground">{(actions.data?.items ?? []).map((item) => <li key={item.id}>{date(item.changedAt)} · {item.changedByName || 'Aktif360'} · {partyLabels[item.party] || item.party}{item.expectedAction ? ` · ${item.expectedAction}` : ''}</li>)}</ol></details>
+      <details><summary className="cursor-pointer text-xs text-muted-foreground">Değişiklik geçmişi</summary><ol className="mt-2 space-y-1 text-xs text-muted-foreground">{(actions.data?.items ?? []).map((item) => <li key={item.id}>{date(item.changedAt)} · {item.changedByName || 'Promats Desk'} · {partyLabels[item.party] || item.party}{item.expectedAction ? ` · ${item.expectedAction}` : ''}</li>)}</ol></details>
     </section>
     <section className="space-y-2 rounded-2xl border border-blue-200 bg-blue-50/30 p-3">
       <h3 className="text-sm font-semibold">Yayın kanıtı</h3>
@@ -128,7 +128,7 @@ export function DeskPanel({ thread, onStatus }: { thread: PageFeedbackThread; on
       <select aria-label="Yayın durumu" className={fieldClass} value={release} onChange={(event) => setReleaseChoice(event.target.value)}><option value="">Durum seçin</option><option value="deployed">Yayın doğrulandı</option><option value="not_deployed">Yayınlanmadı</option><option value="withdrawn">Yayından kaldırıldı</option></select>
       <Input aria-label="Yayın kanıtı" maxLength={1000} className={fieldClass + ' w-full'} placeholder="Canlı kaynak/rota ve kabul kanıtını yazın" value={evidence} onChange={(event) => setEvidence(event.target.value)} />
       <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700" disabled={!release || evidence.trim().length < 10 || releaseState.isLoading} onClick={() => void saveRelease()}>Yayın kanıtını kaydet</Button>
-      <details><summary className="cursor-pointer text-xs text-muted-foreground">Yayın geçmişi</summary><ol className="mt-2 space-y-1 text-xs text-muted-foreground">{(releases.data?.items ?? []).map((item) => <li key={item.id}>{date(item.changedAt)} · {item.changedByName || 'Aktif360'} · {item.state} · {item.evidence}</li>)}</ol></details>
+      <details><summary className="cursor-pointer text-xs text-muted-foreground">Yayın geçmişi</summary><ol className="mt-2 space-y-1 text-xs text-muted-foreground">{(releases.data?.items ?? []).map((item) => <li key={item.id}>{date(item.changedAt)} · {item.changedByName || 'Promats Desk'} · {item.state} · {item.evidence}</li>)}</ol></details>
     </section>
     <section className="rounded-2xl border border-blue-200 bg-blue-50/30 p-3">
       <h3 className="text-sm font-semibold">Bilgi kişileri</h3>

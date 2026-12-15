@@ -1,0 +1,7 @@
+Bağlantılar menüsü — 17.11.2026
+İş Ortakları, Firma Bulma, CRM, Promats İçerik Yönetimi ve Sistem & Ayarlar menülerinin altında Bağlantılar alt bağlantısı eklendi. Mevcut modül ekranları aynı alt menülerde korundu.
+Bağlantılar /admin/sistem?tab=site-ayarlari&ayar=api adresini açar; kaynak modül parametresi menüde yalnız ilgili bağlantının seçili görünmesini sağlar.
+ChatGPT/MCP ekranı Site Ayarları içindeki ChatGPT / MCP Bağlantıları bölümünden açılır. Promats Bağlantıları menüsü buraya yönlendirilir; eski /admin/promats-mcp adresi çalışmaya devam eder. Anahtar, kapsam veya mevcut bağlantı değiştirilmedi.
+API ve MCP bölümlerinin doğrudan bağlantıları yenilemeden sonra da aynı bölümü açar.
+Panel üretim derlemesi ve dört rol için menü kontrolleri geçti. Canlı tarayıcıda CRM menüsü > Bağlantılar > API, kategori değiştirme > MCP, her iki bölümde yenileme, 390px mobil kontrolü geçti. Yatay taşma, sayfa hatası veya ilgili API hatası yok. Dört canlı servis HTTP 200.
+Sürüm: 20261117T002745Z-ea2e143bd738; commit ea2e143bd738. Backend ve veritabanı değiştirilmedi.

@@ -1,0 +1,18 @@
+{
+  "makineler": true,
+  "makine_kuyrugu": true,
+  "uretim_emirleri": true,
+  "uretim_emri_operasyonlari": true,
+  "urunler": true,
+  "uretim_emri_siparis_kalemleri": true,
+  "siparis_kalemleri": true,
+  "operator_gunluk_kayitlari": true,
+  "hareketler": true,
+  "vardiya_kayitlari": true,
+  "durus_kayitlari": true,
+  "vardiyalar": true,
+  "tatiller": true,
+  "tatil_makineler": true,
+  "hafta_sonu_planlari": true,
+  "makine_kapali_araliklar": true
+}

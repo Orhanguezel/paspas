@@ -1,0 +1,324 @@
+- generic [ref=f2e1]:
+  - generic [ref=f2e3]:
+    - generic [ref=f2e6]:
+      - link "Promats Promats Otomotiv paspas uretim ve planlama merkezi" [ref=f2e8] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - generic [ref=f2e9]:
+          - img "Promats" [ref=f2e11]
+          - generic [ref=f2e12]:
+            - generic [ref=f2e13]: Promats
+            - generic [ref=f2e14]: Otomotiv paspas uretim ve planlama merkezi
+      - generic [ref=f2e15]:
+        - generic [ref=f2e17]:
+          - button "Genel bölümünü aç veya kapat" [expanded] [ref=f2e18]:
+            - generic [ref=f2e19]: Genel
+          - list [ref=f2e24]:
+            - listitem [ref=f2e25]:
+              - button "İş Ortakları" [ref=f2e26]
+            - listitem [ref=f2e35]:
+              - link "Ürünler" [ref=f2e36] [cursor=pointer]:
+                - /url: /admin/urunler
+            - listitem [ref=f2e42]:
+              - button "Üretim Tanımları" [ref=f2e43]
+            - listitem [ref=f2e50]:
+              - button "Çalışma Planları" [ref=f2e51]
+        - generic [ref=f2e58]:
+          - button "Üretim Süreçleri bölümünü aç veya kapat" [expanded] [ref=f2e59]:
+            - generic [ref=f2e60]: Üretim Süreçleri
+          - list [ref=f2e65]:
+            - listitem [ref=f2e66]:
+              - link "Satış Siparişleri" [ref=f2e67] [cursor=pointer]:
+                - /url: /admin/satis-siparisleri
+            - listitem [ref=f2e73]:
+              - link "Üretim Emirleri" [ref=f2e74] [cursor=pointer]:
+                - /url: /admin/uretim-emirleri
+            - listitem [ref=f2e78]:
+              - link "Makine İş Yükleri" [ref=f2e79] [cursor=pointer]:
+                - /url: /admin/is-yukler
+            - listitem [ref=f2e84]:
+              - link "Operatör" [ref=f2e85] [cursor=pointer]:
+                - /url: /admin/operator
+            - listitem [ref=f2e89]:
+              - link "Gantt Planı" [ref=f2e90] [cursor=pointer]:
+                - /url: /admin/gantt
+            - listitem [ref=f2e94]:
+              - link "Vardiya Analizi" [ref=f2e95] [cursor=pointer]:
+                - /url: /admin/vardiya-analizi
+        - generic [ref=f2e101]:
+          - button "Lojistik & Stok bölümünü aç veya kapat" [expanded] [ref=f2e102]:
+            - generic [ref=f2e103]: Lojistik & Stok
+          - list [ref=f2e108]:
+            - listitem [ref=f2e109]:
+              - link "Sevkiyat" [ref=f2e110] [cursor=pointer]:
+                - /url: /admin/sevkiyat
+            - listitem [ref=f2e117]:
+              - link "Malzeme Stokları" [ref=f2e118] [cursor=pointer]:
+                - /url: /admin/stoklar
+            - listitem [ref=f2e121]:
+              - link "Satın Alma" [ref=f2e122] [cursor=pointer]:
+                - /url: /admin/satin-alma
+            - listitem [ref=f2e129]:
+              - link "Mal Kabul" [ref=f2e130] [cursor=pointer]:
+                - /url: /admin/mal-kabul
+            - listitem [ref=f2e136]:
+              - link "Hareketler" [ref=f2e137] [cursor=pointer]:
+                - /url: /admin/hareketler
+        - generic [ref=f2e142]:
+          - button "Satış ve CRM bölümünü aç veya kapat" [expanded] [ref=f2e143]:
+            - generic [ref=f2e144]: Satış ve CRM
+          - list [ref=f2e149]:
+            - listitem [ref=f2e150]:
+              - link "Firma Kurulumu" [ref=f2e151] [cursor=pointer]:
+                - /url: /admin/firma-kurulumu
+            - listitem [ref=f2e156]:
+              - link "Firma Bulma" [ref=f2e157] [cursor=pointer]:
+                - /url: /admin/firma-bulma
+            - listitem [ref=f2e166]:
+              - link "CRM" [ref=f2e167] [cursor=pointer]:
+                - /url: /admin/crm
+            - listitem [ref=f2e174]:
+              - link "Fırsat ve Pipeline" [ref=f2e175] [cursor=pointer]:
+                - /url: /admin/firsat
+            - listitem [ref=f2e181]:
+              - link "Teklifler" [ref=f2e182] [cursor=pointer]:
+                - /url: /admin/teklifler
+        - button "Diğer Modüller bölümünü aç veya kapat" [ref=f2e189]:
+          - generic [ref=f2e190]: Diğer Modüller
+        - button "Menüyü düzenle" [ref=f2e193]
+      - generic [ref=f2e197]:
+        - generic [ref=f2e198]:
+          - generic [ref=f2e199]: Promats
+          - generic [ref=f2e200]: Otomotiv paspas uretim ve planlama merkezi
+        - list [ref=f2e201]:
+          - listitem [ref=f2e202]:
+            - button "OG Orhan Güzel orhanguzell@gmail.com" [ref=f2e203]:
+              - generic [ref=f2e204]: OG
+              - generic [ref=f2e206]:
+                - generic [ref=f2e207]: Orhan Güzel
+                - generic [ref=f2e208]: orhanguzell@gmail.com
+    - main [ref=f2e213]:
+      - generic [ref=f2e215]:
+        - generic [ref=f2e216]:
+          - button "Toggle Sidebar" [ref=f2e217]
+          - heading "Promats Üretim ERP Admin Panel" [level=2] [ref=f2e219]
+        - generic [ref=f2e220]:
+          - link "Bildirimler (732)" [ref=f2e221] [cursor=pointer]:
+            - /url: /admin/notifications
+            - generic [ref=f2e222]: 99+
+          - button [ref=f2e223]
+          - button [ref=f2e224]
+      - generic [ref=f2e225]:
+        - generic [ref=f2e227]:
+          - generic [ref=f2e228]:
+            - generic [ref=f2e229]:
+              - heading "Üretim Emirleri" [level=1] [ref=f2e230]
+              - paragraph [ref=f2e231]: Toplam 4 üretim emri
+            - button [ref=f2e233]
+          - tablist [ref=f2e235]:
+            - tab "Üretimleri Görüntüle" [selected] [ref=f2e236]
+            - tab "Üretim Planla" [ref=f2e237]
+          - generic [ref=f2e238]:
+            - generic [ref=f2e240]:
+              - paragraph [ref=f2e241]: Toplam Emir
+              - paragraph [ref=f2e242]: "4"
+            - generic [ref=f2e244]:
+              - paragraph [ref=f2e245]: Aktif Üretim
+              - paragraph [ref=f2e246]: "4"
+            - generic [ref=f2e248]:
+              - paragraph [ref=f2e249]: Termin Riski
+              - paragraph [ref=f2e250]: "0"
+            - generic [ref=f2e252]:
+              - paragraph [ref=f2e253]: Tamamlanan
+              - paragraph [ref=f2e254]: "0"
+          - generic [ref=f2e255]:
+            - textbox "Emir no ara…" [ref=f2e260]
+            - combobox [ref=f2e261]:
+              - generic: Tümü
+            - combobox [ref=f2e262]:
+              - generic: Planlanan Bitiş
+            - button "Filtreleri Sıfırla" [ref=f2e263]
+            - button "Tamamlananları Göster" [ref=f2e264]
+          - generic [ref=f2e265]:
+            - generic [ref=f2e267]:
+              - generic [ref=f2e268]: UP-2026-0047
+              - table [ref=f2e272]:
+                - rowgroup [ref=f2e273]:
+                  - row [ref=f2e274]:
+                    - columnheader [ref=f2e275]
+                    - columnheader "Emir No" [ref=f2e276]
+                    - columnheader "Ürün" [ref=f2e277]
+                    - columnheader "Müşteri" [ref=f2e278]
+                    - columnheader "Planlanan Bitiş" [ref=f2e279]
+                    - columnheader "Planlanan" [ref=f2e280]
+                    - columnheader "Üretilen" [ref=f2e281]
+                    - columnheader "İlerleme" [ref=f2e282]
+                    - columnheader "Malzeme" [ref=f2e283]
+                - rowgroup [ref=f2e284]:
+                  - row [ref=f2e285]:
+                    - cell [ref=f2e286]:
+                      - button "Detayı aç" [ref=f2e287]
+                    - cell "UE-2026-0190 Üretiliyor" [ref=f2e288]:
+                      - generic [ref=f2e289]: UE-2026-0190
+                      - generic [ref=f2e290]: Üretiliyor
+                    - cell "4 PARÇA OTO PASPAS - 00100358 1198 102" [ref=f2e291]:
+                      - generic [ref=f2e292]:
+                        - generic [ref=f2e293]: 4 PARÇA OTO PASPAS - 00100358
+                        - generic [ref=f2e294]: 1198 102
+                    - cell "ŞOK MARKETLER A.Ş." [ref=f2e295]:
+                      - 'generic "ŞOK MARKETLER A.Ş.: 18000.0000" [ref=f2e296]': ŞOK MARKETLER A.Ş.
+                    - cell "08.11.2026" [ref=f2e297]
+                    - cell "18.000 Takım" [ref=f2e299]:
+                      - text: "18.000"
+                      - generic [ref=f2e300]: Takım
+                    - cell "8.505 Takım" [ref=f2e301]
+                    - cell "47%" [ref=f2e303]:
+                      - generic [ref=f2e304]:
+                        - progressbar [ref=f2e305]
+                        - generic [ref=f2e307]: 47%
+                    - cell "—" [ref=f2e308]
+            - generic [ref=f2e310]:
+              - generic [ref=f2e312]:
+                - generic [ref=f2e313]: UP-2026-0048
+                - generic [ref=f2e314]: PARS Grubu
+              - table [ref=f2e316]:
+                - rowgroup [ref=f2e317]:
+                  - row [ref=f2e318]:
+                    - columnheader [ref=f2e319]
+                    - columnheader "Emir No" [ref=f2e320]
+                    - columnheader "Ürün" [ref=f2e321]
+                    - columnheader "Müşteri" [ref=f2e322]
+                    - columnheader "Planlanan Bitiş" [ref=f2e323]
+                    - columnheader "Planlanan" [ref=f2e324]
+                    - columnheader "Üretilen" [ref=f2e325]
+                    - columnheader "İlerleme" [ref=f2e326]
+                    - columnheader "Malzeme" [ref=f2e327]
+                - rowgroup [ref=f2e328]:
+                  - row [ref=f2e329]:
+                    - cell [ref=f2e330]:
+                      - button "Detayı aç" [ref=f2e331]
+                    - cell "UE-2026-0192 Üretiliyor" [ref=f2e332]:
+                      - generic [ref=f2e333]: UE-2026-0192
+                      - generic [ref=f2e334]: Üretiliyor
+                    - cell "PARS SİYAH - GMAX - 2 Lİ ÖN - 1118 104" [ref=f2e335]:
+                      - generic [ref=f2e336]:
+                        - generic [ref=f2e337]: PARS SİYAH - GMAX - 2 Lİ ÖN -
+                        - generic [ref=f2e338]: 1118 104
+                    - cell "GÜLERYÜZ OTO" [ref=f2e339]:
+                      - 'generic "GÜLERYÜZ OTO: 500.0000" [ref=f2e340]': GÜLERYÜZ OTO
+                    - cell "05.11.2026" [ref=f2e341]
+                    - cell "500 Takım" [ref=f2e343]:
+                      - text: "500"
+                      - generic [ref=f2e344]: Takım
+                    - cell "468 Takım" [ref=f2e345]
+                    - cell "94%" [ref=f2e347]:
+                      - generic [ref=f2e348]:
+                        - progressbar [ref=f2e349]
+                        - generic [ref=f2e351]: 94%
+                    - cell "—" [ref=f2e352]
+                  - row [ref=f2e436]:
+                    - cell [ref=f2e437]:
+                      - button "Detayı kapat" [expanded] [active] [ref=f2e438]
+                    - cell "UE-2026-0194 Planlandı" [ref=f2e356]:
+                      - generic [ref=f2e357]: UE-2026-0194
+                      - generic [ref=f2e358]: Planlandı
+                    - cell "PARS SİYAH - GMAX 1118 101" [ref=f2e359]:
+                      - generic [ref=f2e360]:
+                        - generic [ref=f2e361]: PARS SİYAH - GMAX
+                        - generic [ref=f2e362]: 1118 101
+                    - cell "GÜLERYÜZ OTO" [ref=f2e363]:
+                      - 'generic "GÜLERYÜZ OTO: 600.0000" [ref=f2e364]': GÜLERYÜZ OTO
+                    - cell "05.11.2026" [ref=f2e365]
+                    - cell "600 Takım" [ref=f2e367]:
+                      - text: "600"
+                      - generic [ref=f2e368]: Takım
+                    - cell "—" [ref=f2e369]
+                    - cell "0%" [ref=f2e370]:
+                      - generic [ref=f2e371]:
+                        - progressbar [ref=f2e372]
+                        - generic [ref=f2e374]: 0%
+                    - cell "—" [ref=f2e375]
+                  - row [ref=f2e439]:
+                    - 'cell "Pars Siyah Aramamul Sağ 1118 101-R · UE-2026-0193 · Sağ · PARS SİYAH - GMAX 900 T (ÖN) Tamamlandı 450 Adet hedef 600 Adet · kalan 150 Adet Başlangıç: 05.11.2026 10:17 Gerçek bitiş: 05.11.2026 10:18 Planlanan: 05/11 Perşembe 16:17 Pars Siyah Aramamul Sol Montaj 1118 101-L · UE-2026-0194 · Sol · PARS SİYAH - GMAX 900 T (ÖN) Makineye atandı — hedef 600 Takım · kalan 600 Takım Gerçek bitiş kaydı yok Planlanan: 05/11 Perşembe 21:52" [ref=f2e440]':
+                      - generic [ref=f2e441]:
+                        - generic [ref=f2e442]:
+                          - generic [ref=f2e443]:
+                            - generic [ref=f2e444]: Pars Siyah Aramamul Sağ
+                            - generic [ref=f2e446]: 1118 101-R · UE-2026-0193 · Sağ · PARS SİYAH - GMAX
+                          - generic [ref=f2e447]: 900 T (ÖN)
+                          - generic [ref=f2e451]: Tamamlandı
+                          - generic [ref=f2e452]:
+                            - generic [ref=f2e453]: 450 Adet
+                            - generic [ref=f2e454]: hedef 600 Adet · kalan 150 Adet
+                          - generic [ref=f2e455]:
+                            - generic [ref=f2e456]: "Başlangıç: 05.11.2026 10:17"
+                            - generic [ref=f2e457]: "Gerçek bitiş: 05.11.2026 10:18"
+                            - generic [ref=f2e458]: "Planlanan: 05/11 Perşembe 16:17"
+                        - generic [ref=f2e459]:
+                          - generic [ref=f2e460]:
+                            - generic [ref=f2e461]:
+                              - generic [ref=f2e462]: Pars Siyah Aramamul Sol
+                              - generic [ref=f2e463]: Montaj
+                            - generic [ref=f2e464]: 1118 101-L · UE-2026-0194 · Sol · PARS SİYAH - GMAX
+                          - generic [ref=f2e465]: 900 T (ÖN)
+                          - generic [ref=f2e469]: Makineye atandı
+                          - generic [ref=f2e470]:
+                            - text: —
+                            - generic [ref=f2e471]: hedef 600 Takım · kalan 600 Takım
+                          - generic [ref=f2e472]:
+                            - generic [ref=f2e473]: Gerçek bitiş kaydı yok
+                            - generic [ref=f2e474]: "Planlanan: 05/11 Perşembe 21:52"
+            - generic [ref=f2e377]:
+              - generic [ref=f2e379]:
+                - generic [ref=f2e380]: UP-2026-0049
+                - generic [ref=f2e381]: PARS Grubu
+              - table [ref=f2e383]:
+                - rowgroup [ref=f2e384]:
+                  - row [ref=f2e385]:
+                    - columnheader [ref=f2e386]
+                    - columnheader "Emir No" [ref=f2e387]
+                    - columnheader "Ürün" [ref=f2e388]
+                    - columnheader "Müşteri" [ref=f2e389]
+                    - columnheader "Planlanan Bitiş" [ref=f2e390]
+                    - columnheader "Planlanan" [ref=f2e391]
+                    - columnheader "Üretilen" [ref=f2e392]
+                    - columnheader "İlerleme" [ref=f2e393]
+                    - columnheader "Malzeme" [ref=f2e394]
+                - rowgroup [ref=f2e395]:
+                  - row [ref=f2e396]:
+                    - cell [ref=f2e397]:
+                      - button "Detayı aç" [ref=f2e398]
+                    - cell "UE-2026-0196 Planlandı" [ref=f2e399]:
+                      - generic [ref=f2e400]: UE-2026-0196
+                      - generic [ref=f2e401]: Planlandı
+                    - cell "PARS SİYAH - GMAX 1118 101" [ref=f2e402]:
+                      - generic [ref=f2e403]:
+                        - generic [ref=f2e404]: PARS SİYAH - GMAX
+                        - generic [ref=f2e405]: 1118 101
+                    - cell "GÜLERYÜZ OTO" [ref=f2e406]:
+                      - 'generic "GÜLERYÜZ OTO: 900.0000" [ref=f2e407]': GÜLERYÜZ OTO
+                    - cell "06.11.2026" [ref=f2e408]
+                    - cell "900 Takım" [ref=f2e410]:
+                      - text: "900"
+                      - generic [ref=f2e411]: Takım
+                    - cell "—" [ref=f2e412]
+                    - cell "0%" [ref=f2e413]:
+                      - generic [ref=f2e414]:
+                        - progressbar [ref=f2e415]
+                        - generic [ref=f2e417]: 0%
+                    - cell "—" [ref=f2e418]
+        - generic [ref=f2e420]:
+          - generic [ref=f2e421]:
+            - generic [ref=f2e422]: Promats Üretim ERP Admin Panel
+            - generic [ref=f2e423]: "|"
+            - generic [ref=f2e424]: v2.2.0
+          - generic [ref=f2e425]:
+            - generic [ref=f2e426]: Promats Universal Paspaslar
+            - generic [ref=f2e427]: "|"
+            - generic [ref=f2e428]: info@promats.com.tr
+            - generic [ref=f2e429]: "|"
+            - link "Design by GWD" [ref=f2e430] [cursor=pointer]:
+              - /url: https://guezelwebdesign.com/tr
+      - button "Yazılımcı Notu" [ref=f2e431]:
+        - generic [ref=f2e435]: "1"
+  - region "Notifications alt+T"
+  - alert [ref=f2e2]

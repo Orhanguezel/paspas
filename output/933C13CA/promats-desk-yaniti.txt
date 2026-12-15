@@ -1,0 +1,30 @@
+11 Kasım yanıtındaki takım/baskı düzeltmesine göre hesap yenilendi ve test edildi.
+
+Kaynak doğrulaması (13.11.2026 04:29:32 Türkiye saatindeki tutarlı canlı veri kopyası): UE-2026-0190 hedefi 18.000 takım = 36.000 baskı. Günlük kayıtlar brüt 11.995, fire 50, net 11.945 TAKIM; emir ve operasyon toplamları da 11.945. Hesapta üretilen 23.890 baskı, kalan 6.055 takım = 12.110 baskı. Mamul üretim girişleri net 11.945 takım ile uyumlu. Eski yarı mamul 3.025 giriş/3.025 çıkış net sıfır; ikinci kez üretime eklenmedi. Stok bakiyesi 6.005 takım ayrı bir değerdir.
+
+Çevrim 32 saniye/BASKI = 64 saniye/takım. Kalan teorik süre 107 saat 38 dakika 40 saniye. Önceki 10.545 takım örneği de doğrulandı: kalan 7.455 takım / 14.910 baskı = 132 saat 32 dakika.
+
+AYNI VERİ VE SABİT REFERANSLA KARŞILAŞTIRMA
+Referans: 13.11.2026 07:30:00 Türkiye. Aynı güncel miktarlar ve aynı kuyruk, izole veritabanı kopyasında:
+- Özel takvim kapalı, mevcut hafta içi 24 saat: 19.11.2026 19:08:40 Türkiye.
+- Yalnız Enjeksiyon 2 özel takvim açık, hafta içi 07:30–19:30: 25.11.2026 19:08:40 Türkiye.
+- Tekrar kapalıya dönüş: 19.11.2026 19:08:40 Türkiye; saklı plan başlangıcı ve bitişi kapalı senaryonun aynısına döndü.
+- Enjeksiyon 1'in beş kuyruk tahmini ve saklı kuyruk satırları aç/kapat sırasında aynı kaldı. Kontrol aktif işi 130 adet × 43 sn; mevcut dakika yuvarlamasıyla 94 dk, aynı referansta 13.11.2026 09:04:00 Türkiye.
+
+SAHA HIZI AYRI KARŞILAŞTIRMA
+07:30–19:30 penceresinde gün içine eşit yayıldığı varsayılan 680 takım/gün → 25.11.2026 18:21:10; 700 takım/gün → 25.11.2026 15:18:00 Türkiye. Bunlar kullanıcının yaklaşık saha değerlerine dayalı karşılaştırmadır. Planlayıcı 32 sn/baskı teorik çevrimini kullanır (675 takım/12 saat). 26 Ekim toplu 3.025 kaydı tek günlük hız sayılmadı; geçmiş günlük üretim dağılımı üretilmedi.
+
+Hazırlık 0 dk; ek mola/duruş/verimlilik indirimi uygulanmadı. Geçmiş duruşlar ikinci kez düşülmedi. Kayıtlı takvimde ilgili Kasım aralığında tatil/kapama yok; makineye bağlı kısmi tatil ve tam gün kapama ayrıca test edildi.
+
+DÜZELTME VE KABUL
+- Takım günlükleri, baskı hedefiyle aynı birime yalnız hesapta çevriliyor. Tarihsel üretim, stok ve vardiya kayıtlarına çarpan yazılmıyor. Zaten baskıya çevrilmiş toplam ikinci kez çarpılmıyor; birim/toplam uyuşmazlığı belirsiz olarak gösteriliyor.
+- Kalan iş güncel referanstan hesaplanıyor; gerçek başlangıç geçmişteki haliyle korunuyor. Duraklatılmış işte devam zamanı bilinmiyorsa kesin bitiş üretilmiyor.
+- Gantt, iş yükleri ve operatör aynı miktar ve takvim hesabını kullanıyor; kalan takım/baskı ve çevrim ekranda belirtiliyor.
+- Cuma 18:30 + 3 saat → Pazartesi 09:30; sonraki işin başlangıcı aynı.
+- +5 takım gerçek kayıt fonksiyonuyla test edildi: ham üretim 11.950 takım, mamul stok yalnız +5 takım; hesap 23.900 baskı/kalan 6.050 takım. Geri alma yeni üretimi koruyor.
+- Başlatma/devam etme geçmiş üretimi değiştirmiyor. Takvim aç/kapat testlerinde üretim, hareketler, stok, vardiya ve duruş kayıtları aynı kaldı.
+- 67 test / 195 doğrulama, backend ve panel TypeScript kontrolleri ve üretim derlemeleri geçti.
+
+Önceki saklı bitiş 12.11.2026 02:19:33 Türkiye idi: eski başlangıçtan tam süre planı ve takım/baskı karışıklığı bugünkü kalan işi göstermiyordu. Daha önceki 9 Kasım görüntüsünün tarihsel veri anı olmadığı için o ekran birebir yeniden üretildi denmiyor.
+
+Canlı hesap/ekran düzeltmesi yayınlandı. Masaüstü ve mobil kabulü, Gantt/operatör/iş yükleri API karşılaştırması yapıldı. Canlı Enjeksiyon 2 özel takvim anahtarı HALEN KAPALI; Enjeksiyon 1 ayarı değişmedi. Son yanıttaki “Sonuç kullanıcı tarafından değerlendirildikten sonra yalnız Enjeksiyon 2’de etkinleştirme kararı verilecek” koşulu nedeniyle kayıt incelemede bırakıldı. Bu sonuçların değerlendirilmesi ve yalnız Enjeksiyon 2 için etkinleştirme kararı bekleniyor.

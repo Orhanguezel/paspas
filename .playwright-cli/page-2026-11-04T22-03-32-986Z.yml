@@ -1,0 +1,405 @@
+- generic [ref=f6e1]:
+  - generic [ref=f6e3]:
+    - generic [ref=f6e6]:
+      - link "Promats Promats Otomotiv paspas uretim ve planlama merkezi" [ref=f6e8] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - generic [ref=f6e9]:
+          - img "Promats" [ref=f6e11]
+          - generic [ref=f6e12]:
+            - generic [ref=f6e13]: Promats
+            - generic [ref=f6e14]: Otomotiv paspas uretim ve planlama merkezi
+      - generic [ref=f6e15]:
+        - generic [ref=f6e17]:
+          - button "Genel bölümünü aç veya kapat" [expanded] [ref=f6e18]:
+            - generic [ref=f6e19]: Genel
+          - list [ref=f6e24]:
+            - listitem [ref=f6e25]:
+              - button "İş Ortakları" [ref=f6e26]
+            - listitem [ref=f6e35]:
+              - link "Ürünler" [ref=f6e36] [cursor=pointer]:
+                - /url: /admin/urunler
+            - listitem [ref=f6e42]:
+              - button "Üretim Tanımları" [ref=f6e43]
+            - listitem [ref=f6e50]:
+              - button "Çalışma Planları" [ref=f6e51]
+        - generic [ref=f6e58]:
+          - button "Üretim Süreçleri bölümünü aç veya kapat" [expanded] [ref=f6e59]:
+            - generic [ref=f6e60]: Üretim Süreçleri
+          - list [ref=f6e65]:
+            - listitem [ref=f6e66]:
+              - link "Satış Siparişleri" [ref=f6e67] [cursor=pointer]:
+                - /url: /admin/satis-siparisleri
+            - listitem [ref=f6e73]:
+              - link "Üretim Emirleri" [ref=f6e74] [cursor=pointer]:
+                - /url: /admin/uretim-emirleri
+            - listitem [ref=f6e78]:
+              - link "Makine İş Yükleri" [ref=f6e79] [cursor=pointer]:
+                - /url: /admin/is-yukler
+            - listitem [ref=f6e84]:
+              - link "Operatör" [ref=f6e85] [cursor=pointer]:
+                - /url: /admin/operator
+            - listitem [ref=f6e89]:
+              - link "Gantt Planı" [ref=f6e90] [cursor=pointer]:
+                - /url: /admin/gantt
+            - listitem [ref=f6e94]:
+              - link "Vardiya Analizi" [ref=f6e95] [cursor=pointer]:
+                - /url: /admin/vardiya-analizi
+        - generic [ref=f6e101]:
+          - button "Lojistik & Stok bölümünü aç veya kapat" [expanded] [ref=f6e102]:
+            - generic [ref=f6e103]: Lojistik & Stok
+          - list [ref=f6e108]:
+            - listitem [ref=f6e109]:
+              - link "Sevkiyat" [ref=f6e110] [cursor=pointer]:
+                - /url: /admin/sevkiyat
+            - listitem [ref=f6e117]:
+              - link "Malzeme Stokları" [ref=f6e118] [cursor=pointer]:
+                - /url: /admin/stoklar
+            - listitem [ref=f6e121]:
+              - link "Satın Alma" [ref=f6e122] [cursor=pointer]:
+                - /url: /admin/satin-alma
+            - listitem [ref=f6e129]:
+              - link "Mal Kabul" [ref=f6e130] [cursor=pointer]:
+                - /url: /admin/mal-kabul
+            - listitem [ref=f6e136]:
+              - link "Hareketler" [ref=f6e137] [cursor=pointer]:
+                - /url: /admin/hareketler
+        - generic [ref=f6e142]:
+          - button "Diğer Modüller bölümünü aç veya kapat" [expanded] [ref=f6e143]:
+            - generic [ref=f6e144]: Diğer Modüller
+          - list [ref=f6e149]:
+            - listitem [ref=f6e150]:
+              - link "Yazılım Görevleri" [ref=f6e151] [cursor=pointer]:
+                - /url: /admin/yazilim-gorevleri
+            - listitem [ref=f6e156]:
+              - link "İletişim Mesajları" [ref=f6e157] [cursor=pointer]:
+                - /url: /admin/contacts
+            - listitem [ref=f6e162]:
+              - link "Teklif Talepleri" [ref=f6e163] [cursor=pointer]:
+                - /url: /admin/teklif-talepleri
+            - listitem [ref=f6e168]:
+              - link "Teklifler" [ref=f6e169] [cursor=pointer]:
+                - /url: /admin/teklifler
+            - listitem [ref=f6e174]:
+              - link "Promats İçerik Yönetimi" [ref=f6e175] [cursor=pointer]:
+                - /url: /admin/web-sayfasi
+            - listitem [ref=f6e179]:
+              - link "Site Ayarları" [ref=f6e180] [cursor=pointer]:
+                - /url: /admin/sistem
+            - listitem [ref=f6e185]:
+              - link "Promats Bağlantıları" [ref=f6e186] [cursor=pointer]:
+                - /url: /admin/promats-mcp
+            - listitem [ref=f6e191]:
+              - link "Test Merkezi" [ref=f6e192] [cursor=pointer]:
+                - /url: /admin/test-merkezi
+            - listitem [ref=f6e199]:
+              - link "Dokumantasyon" [ref=f6e200] [cursor=pointer]:
+                - /url: /admin/dokumantasyon
+        - button "Menüyü düzenle" [ref=f6e204]
+      - generic [ref=f6e208]:
+        - generic [ref=f6e209]:
+          - generic [ref=f6e210]: Promats
+          - generic [ref=f6e211]: Otomotiv paspas uretim ve planlama merkezi
+        - list [ref=f6e212]:
+          - listitem [ref=f6e213]:
+            - button "OG Orhan Güzel orhanguzell@gmail.com" [ref=f6e214]:
+              - generic [ref=f6e215]: OG
+              - generic [ref=f6e217]:
+                - generic [ref=f6e218]: Orhan Güzel
+                - generic [ref=f6e219]: orhanguzell@gmail.com
+    - main [ref=f6e224]:
+      - generic [ref=f6e226]:
+        - generic [ref=f6e227]:
+          - button "Toggle Sidebar" [ref=f6e228]
+          - heading "Promats Üretim ERP Admin Panel" [level=2] [ref=f6e230]
+        - generic [ref=f6e231]:
+          - link "Bildirimler (723)" [ref=f6e232] [cursor=pointer]:
+            - /url: /admin/notifications
+            - generic [ref=f6e233]: 99+
+          - button [ref=f6e234]
+          - button [ref=f6e235]
+      - generic [ref=f6e236]:
+        - generic [ref=f6e238]:
+          - generic [ref=f6e239]:
+            - generic [ref=f6e243]:
+              - paragraph [ref=f6e244]: Çalışma Alanı > Aktif360 Desk
+              - heading "Aktif360 Desk" [level=1] [ref=f6e245]
+              - paragraph [ref=f6e246]: Paspas ERP ve Promats Web sayfalarından gelen fikirleri ve sorunları takip edin; yorumları ve çözümü aynı konuşmada görün.
+            - tablist "Aktif360 Desk bölümleri" [ref=f6e247]:
+              - tab "Sohbet" [active] [selected] [ref=f6e248]
+              - tab "Görevler" [ref=f6e249]
+              - tab "Sürüm notları" [ref=f6e250]
+              - generic [ref=f6e251]:
+                - button "Şablon" [ref=f6e252]
+                - button "Excel’den al" [ref=f6e253]
+                - button "Excel’e aktar" [ref=f6e327]
+                - button "Yenile" [ref=f6e328]
+                - button "Yeni görev" [ref=f6e254]
+          - generic [ref=f6e1991]:
+            - heading "Son konuşmalar" [level=2] [ref=f6e1992]
+            - 'button "PASPAS-DESK-E2E-20261104 geçici test notu 04.11.2026 22:50:17 Aktif360: Aktif360 kimliğiyle geçici test yanıtı." [ref=f6e1993]':
+              - generic [ref=f6e1994]:
+                - generic [ref=f6e1995]: PASPAS-DESK-E2E-20261104 geçici test notu
+                - generic [ref=f6e1996]: 04.11.2026 22:50:17
+              - generic [ref=f6e1997]: "Aktif360: Aktif360 kimliğiyle geçici test yanıtı."
+            - 'button "Ürün kartı-Reçete ekranı 04.11.2026 22:09:04 Aktif360: 04.11.2026 canlı kabul: Ürün kartı Reçete penceresi genişletildi; malzeme, miktar, daraltılmış açıklama, son alış, satır maliyeti ve silme aynı hizadaki tek satırda. Satır dış çerçevesi kaldırıldı. Canlı yönetici ekranı test reçetesiyle masaüstü ve 390 px mobil genişlikte görsel olarak kontrol edildi; yatay taşma yok. Geçici ürün/reçete silindi." [ref=f6e1998]':
+              - generic [ref=f6e1999]:
+                - generic [ref=f6e2000]: Ürün kartı-Reçete ekranı
+                - generic [ref=f6e2001]: 04.11.2026 22:09:04
+              - generic [ref=f6e2002]: "Aktif360: 04.11.2026 canlı kabul: Ürün kartı Reçete penceresi genişletildi; malzeme, miktar, daraltılmış açıklama, son alış, satır maliyeti ve silme aynı hizadaki tek satırda. Satır dış çerçevesi kaldırıldı. Canlı yönetici ekranı test reçetesiyle masaüstü ve 390 px mobil genişlikte görsel olarak kontrol edildi; yatay taşma yok. Geçici ürün/reçete silindi."
+            - 'button "Kullanıcı yetkileri 04.11.2026 22:09:03 Aktif360: 04.11.2026 canlı kabul: aynı geçici kullanıcıya operatör ve satın alma rolleri birlikte verildi. Kullanıcı detayında, giriş belirtecinde ve auth/status yanıtında iki rol doğrulandı. Kullanıcı iki modüle erişti; yönetici kullanıcı listesi 403 kaldı. Masaüstü menüde ilgili erişimler göründü. Geçici kullanıcı silindi." [ref=f6e2003]':
+              - generic [ref=f6e2004]:
+                - generic [ref=f6e2005]: Kullanıcı yetkileri
+                - generic [ref=f6e2006]: 04.11.2026 22:09:03
+              - generic [ref=f6e2007]: "Aktif360: 04.11.2026 canlı kabul: aynı geçici kullanıcıya operatör ve satın alma rolleri birlikte verildi. Kullanıcı detayında, giriş belirtecinde ve auth/status yanıtında iki rol doğrulandı. Kullanıcı iki modüle erişti; yönetici kullanıcı listesi 403 kaldı. Masaüstü menüde ilgili erişimler göründü. Geçici kullanıcı silindi."
+            - 'button "Mobil satın alma ekranı 04.11.2026 22:09:03 Aktif360: 04.11.2026 canlı kabul: 390 px mobil Mal Kabul ekranında açık sipariş kalemi ürün, tedarikçi, sipariş/kabul/kalan miktarlarıyla gösterildi. Geçici siparişten 3 kg ve ardından 2 kg doğrudan kabul edildi; stok 96→99→101, sipariş kısmen teslim→tamamlandı. Kalanı aşan 3 kg denemesi 409 ile reddedildi, stok değişmedi. Ara admin onayı gerekmedi. Geçici sipariş, stok hareketleri ve ürün silindi." [ref=f6e2008]':
+              - generic [ref=f6e2009]:
+                - generic [ref=f6e2010]: Mobil satın alma ekranı
+                - generic [ref=f6e2011]: 04.11.2026 22:09:03
+              - generic [ref=f6e2012]: "Aktif360: 04.11.2026 canlı kabul: 390 px mobil Mal Kabul ekranında açık sipariş kalemi ürün, tedarikçi, sipariş/kabul/kalan miktarlarıyla gösterildi. Geçici siparişten 3 kg ve ardından 2 kg doğrudan kabul edildi; stok 96→99→101, sipariş kısmen teslim→tamamlandı. Kalanı aşan 3 kg denemesi 409 ile reddedildi, stok değişmedi. Ara admin onayı gerekmedi. Geçici sipariş, stok hareketleri ve ürün silindi."
+            - 'button "Vardiya Analizi 04.11.2026 22:09:02 Aktif360: 04.11.2026 canlı kabul: Vardiya Analizi vardiyaları ayrı kartlar ve gündüz/gece için ayırt edici renkli başlıklarla gösteriyor. Canlı yönetici ekranı masaüstü ve 390 px mobil genişlikte görsel olarak kontrol edildi; yatay taşma yok." [ref=f6e2013]':
+              - generic [ref=f6e2014]:
+                - generic [ref=f6e2015]: Vardiya Analizi
+                - generic [ref=f6e2016]: 04.11.2026 22:09:02
+              - generic [ref=f6e2017]: "Aktif360: 04.11.2026 canlı kabul: Vardiya Analizi vardiyaları ayrı kartlar ve gündüz/gece için ayırt edici renkli başlıklarla gösteriyor. Canlı yönetici ekranı masaüstü ve 390 px mobil genişlikte görsel olarak kontrol edildi; yatay taşma yok."
+            - 'button "Düzenle 04.11.2026 22:09:01 Aktif360: 04.11.2026 canlı kabul: Vardiya Analizi Düzenle penceresine yalnız admin için tarih/saat alanı eklendi. Test üretim kaydı 03.11 tarihinden 02.11 tarihine API ile taşındı; vardiya ilişkisi ve analiz sonucu okundu. Ardından gerçek tarayıcıdaki Düzenle penceresinden 03.11 tarihine geri alındı ve API ile doğrulandı. Geçici kayıt silindi." [ref=f6e2018]':
+              - generic [ref=f6e2019]:
+                - generic [ref=f6e2020]: Düzenle
+                - generic [ref=f6e2021]: 04.11.2026 22:09:01
+              - generic [ref=f6e2022]: "Aktif360: 04.11.2026 canlı kabul: Vardiya Analizi Düzenle penceresine yalnız admin için tarih/saat alanı eklendi. Test üretim kaydı 03.11 tarihinden 02.11 tarihine API ile taşındı; vardiya ilişkisi ve analiz sonucu okundu. Ardından gerçek tarayıcıdaki Düzenle penceresinden 03.11 tarihine geri alındı ve API ile doğrulandı. Geçici kayıt silindi."
+            - 'button "Üretim veri girişi 04.11.2026 22:09:00 Aktif360: 04.11.2026 canlı kabul: test üretim emrinde 03.11 geçmiş vardiyasına Günlük Üretim ekranının kullandığı API ile 3 sağlam + 1 fire kaydı yazıldı; Vardiya Analizi doğru tarih ve net 2 adet gösterdi. Günlük Üretim, Duraklat ve Bitir tarih seçicilerinde 02/03/04.11 tarihleri tarayıcıda doğrulandı. Geçici test verisi silindi." [ref=f6e2023]':
+              - generic [ref=f6e2024]:
+                - generic [ref=f6e2025]: Üretim veri girişi
+                - generic [ref=f6e2026]: 04.11.2026 22:09:00
+              - generic [ref=f6e2027]: "Aktif360: 04.11.2026 canlı kabul: test üretim emrinde 03.11 geçmiş vardiyasına Günlük Üretim ekranının kullandığı API ile 3 sağlam + 1 fire kaydı yazıldı; Vardiya Analizi doğru tarih ve net 2 adet gösterdi. Günlük Üretim, Duraklat ve Bitir tarih seçicilerinde 02/03/04.11 tarihleri tarayıcıda doğrulandı. Geçici test verisi silindi."
+            - 'button "Menu 04.11.2026 21:02:37 Orhan Güzel: Ana menüdeki yıldız düğmeleri kaldırıldı. Canlı panelde yıldızlar görünmüyor; Menüyü düzenle denetimi duruyor. Canlı sürüm: 20261104T194835Z-0ec8aea8efde." [ref=f6e2028]':
+              - generic [ref=f6e2029]:
+                - generic [ref=f6e2030]: Menu
+                - generic [ref=f6e2031]: 04.11.2026 21:02:37
+              - generic [ref=f6e2032]: "Orhan Güzel: Ana menüdeki yıldız düğmeleri kaldırıldı. Canlı panelde yıldızlar görünmüyor; Menüyü düzenle denetimi duruyor. Canlı sürüm: 20261104T194835Z-0ec8aea8efde."
+            - 'button "Sipariş satırlarının formatı/görüntüsü 04.11.2026 21:02:37 Orhan Güzel: Satın Alma > Yeni Sipariş açılışında ilk malzeme satırı ve Ara Toplam, KDV, Genel Toplam hazır geliyor. Canlı masaüstü formunda malzeme alanı geniş ve sil düğmesi aynı satırda doğrulandı. Canlı sürüm: 20261104T194835Z-0ec8aea8efde." [ref=f6e2033]':
+              - generic [ref=f6e2034]:
+                - generic [ref=f6e2035]: Sipariş satırlarının formatı/görüntüsü
+                - generic [ref=f6e2036]: 04.11.2026 21:02:37
+              - generic [ref=f6e2037]: "Orhan Güzel: Satın Alma > Yeni Sipariş açılışında ilk malzeme satırı ve Ara Toplam, KDV, Genel Toplam hazır geliyor. Canlı masaüstü formunda malzeme alanı geniş ve sil düğmesi aynı satırda doğrulandı. Canlı sürüm: 20261104T194835Z-0ec8aea8efde."
+            - 'button "Sipariş işlemleri 04.11.2026 21:02:36 Orhan Güzel: Sipariş İşlemleri ekranında üretilen ve sevk edilen miktarlar hedef miktar eklenmeden gösteriliyor. Canlı SS-2026-0066 satırında 7.155 ve 5.940 değerleri tek başına görünüyor. Canlı sürüm: 20261104T194835Z-0ec8aea8efde." [ref=f6e2038]':
+              - generic [ref=f6e2039]:
+                - generic [ref=f6e2040]: Sipariş işlemleri
+                - generic [ref=f6e2041]: 04.11.2026 21:02:36
+              - generic [ref=f6e2042]: "Orhan Güzel: Sipariş İşlemleri ekranında üretilen ve sevk edilen miktarlar hedef miktar eklenmeden gösteriliyor. Canlı SS-2026-0066 satırında 7.155 ve 5.940 değerleri tek başına görünüyor. Canlı sürüm: 20261104T194835Z-0ec8aea8efde."
+            - 'button "Kapak resmi 04.11.2026 21:02:36 Orhan Güzel: Ürün kartında kapak görselinin Sil düğmesi etkinleştirildi. Canlı 1101 101 kartında kapak görseli kaldırma akışı denendi; ardından görsel geri eklendi. Son API okumasında dört görselin ve özgün kapak seçiminin yerinde olduğu doğrulandı. Canlı sürüm: 20261104T194835Z-0ec8aea8efde." [ref=f6e2043]':
+              - generic [ref=f6e2044]:
+                - generic [ref=f6e2045]: Kapak resmi
+                - generic [ref=f6e2046]: 04.11.2026 21:02:36
+              - generic [ref=f6e2047]: "Orhan Güzel: Ürün kartında kapak görselinin Sil düğmesi etkinleştirildi. Canlı 1101 101 kartında kapak görseli kaldırma akışı denendi; ardından görsel geri eklendi. Son API okumasında dört görselin ve özgün kapak seçiminin yerinde olduğu doğrulandı. Canlı sürüm: 20261104T194835Z-0ec8aea8efde."
+            - 'button "Ürünleri Listeleme 04.11.2026 21:02:34 Orhan Güzel: Malzeme Stokları kod artan sırada listeleniyor; canlı Tümü görünümü 1101 101-X ile başlıyor. Ürünler ekranının da kod sıralı olduğu ve 1101 101 ile başladığı doğrulandı. Canlı sürüm: 20261104T194835Z-0ec8aea8efde." [ref=f6e2048]':
+              - generic [ref=f6e2049]:
+                - generic [ref=f6e2050]: Ürünleri Listeleme
+                - generic [ref=f6e2051]: 04.11.2026 21:02:34
+              - generic [ref=f6e2052]: "Orhan Güzel: Malzeme Stokları kod artan sırada listeleniyor; canlı Tümü görünümü 1101 101-X ile başlıyor. Ürünler ekranının da kod sıralı olduğu ve 1101 101 ile başladığı doğrulandı. Canlı sürüm: 20261104T194835Z-0ec8aea8efde."
+            - 'button "Üretime aktar butonu 04.11.2026 21:02:34 Orhan Güzel: Satış Siparişleri > Sipariş İşlemleri ekranındaki Üretime Aktar düğmeleri ve seçim akışı kaldırıldı. Canlı ekranda düğmenin bulunmadığı doğrulandı. Canlı sürüm: 20261104T194835Z-0ec8aea8efde." [ref=f6e2053]':
+              - generic [ref=f6e2054]:
+                - generic [ref=f6e2055]: Üretime aktar butonu
+                - generic [ref=f6e2056]: 04.11.2026 21:02:34
+              - generic [ref=f6e2057]: "Orhan Güzel: Satış Siparişleri > Sipariş İşlemleri ekranındaki Üretime Aktar düğmeleri ve seçim akışı kaldırıldı. Canlı ekranda düğmenin bulunmadığı doğrulandı. Canlı sürüm: 20261104T194835Z-0ec8aea8efde."
+            - 'button "İlerleme oranı % 29.10.2026 19:24:32 Orhan Güzel: Canlı c2ad0e6 sürümünde ilerleme aynı birim üzerinden hesaplanıyor. Montaj takım üretimi, 36.000 operasyon miktarı yerine 18.000 takım sipariş hedefine bölünüyor. UE-2026-0190 için Operatör ve Üretim Emirleri ekranlarında 18.000 takım hedef, 4.425 takım üretilen ve %25 ilerleme tarayıcıda karşılaştırılarak doğrulandı." [ref=f6e2058]':
+              - generic [ref=f6e2059]:
+                - generic [ref=f6e2060]: İlerleme oranı %
+                - generic [ref=f6e2061]: 29.10.2026 19:24:32
+              - generic [ref=f6e2062]: "Orhan Güzel: Canlı c2ad0e6 sürümünde ilerleme aynı birim üzerinden hesaplanıyor. Montaj takım üretimi, 36.000 operasyon miktarı yerine 18.000 takım sipariş hedefine bölünüyor. UE-2026-0190 için Operatör ve Üretim Emirleri ekranlarında 18.000 takım hedef, 4.425 takım üretilen ve %25 ilerleme tarayıcıda karşılaştırılarak doğrulandı."
+            - 'button "Reçete görüntüleme 29.10.2026 19:24:32 Orhan Güzel: Canlı c2ad0e6 sürümünde Operatör reçete düğmesi asıl ürünün kimliğini kullanıyor. UE-2026-0190 iş kartındaki 4 PARÇA OTO PASPAS - 00100358 için Reçete Detayı tıklanarak aynı ürünün reçete başlığı ve malzeme listesi tarayıcıda doğrulandı; Başak Siyah Aramamul reçetesi açılmıyor." [ref=f6e2063]':
+              - generic [ref=f6e2064]:
+                - generic [ref=f6e2065]: Reçete görüntüleme
+                - generic [ref=f6e2066]: 29.10.2026 19:24:32
+              - generic [ref=f6e2067]: "Orhan Güzel: Canlı c2ad0e6 sürümünde Operatör reçete düğmesi asıl ürünün kimliğini kullanıyor. UE-2026-0190 iş kartındaki 4 PARÇA OTO PASPAS - 00100358 için Reçete Detayı tıklanarak aynı ürünün reçete başlığı ve malzeme listesi tarayıcıda doğrulandı; Başak Siyah Aramamul reçetesi açılmıyor."
+            - 'button "Vardiya analizi ekranı 29.10.2026 19:24:31 Orhan Güzel: Canlı c2ad0e6 sürümünde Vardiya Analizi sadeleştirildi: görünüm ve tarih seçimleri açılır liste, varsayılan Dün; Vardiya Çifti kaldırıldı; makine seçimi açılır çoklu filtre oldu. Üstte net/fire ve duruş sayısı/süresi birleşti. Makine ile vardiya satırları aynı 5 metriği aynı sırayla gösteriyor; verimlilikte vardiya süresi esas alındı. Çalışma süresi hesabının kaynağı ekranda açıklandı. 27.10.2026 canlı vardiya kaydı 07.30-19.30 gündüz (720 dk); 12 saat buradan geliyor. Canlı /admin/vardiya-analizi tarayıcı kontrolünde varsayılan Dün, filtreler, metrikler ve 390 px mobil genişlik doğrulandı; konsol hatası yok." [ref=f6e2068]':
+              - generic [ref=f6e2069]:
+                - generic [ref=f6e2070]: Vardiya analizi ekranı
+                - generic [ref=f6e2071]: 29.10.2026 19:24:31
+              - generic [ref=f6e2072]: "Orhan Güzel: Canlı c2ad0e6 sürümünde Vardiya Analizi sadeleştirildi: görünüm ve tarih seçimleri açılır liste, varsayılan Dün; Vardiya Çifti kaldırıldı; makine seçimi açılır çoklu filtre oldu. Üstte net/fire ve duruş sayısı/süresi birleşti. Makine ile vardiya satırları aynı 5 metriği aynı sırayla gösteriyor; verimlilikte vardiya süresi esas alındı. Çalışma süresi hesabının kaynağı ekranda açıklandı. 27.10.2026 canlı vardiya kaydı 07.30-19.30 gündüz (720 dk); 12 saat buradan geliyor. Canlı /admin/vardiya-analizi tarayıcı kontrolünde varsayılan Dün, filtreler, metrikler ve 390 px mobil genişlik doğrulandı; konsol hatası yok."
+            - 'button "Menu Düzenlemesi 29.10.2026 18:45:32 Orhan Güzel: Menü, nottaki görsele göre düzenlendi: Genel, Üretim Süreçleri ve Lojistik & Stok belirgin açılır bölümler; sağdaki tüm seyrek kullanılan sayfalar Diğer Modüller altında. OSGB örneğindeki gibi favori, görünürlük, bölüm/sayfa sırası ve sıfırlama eklendi. Tercihler kullanıcı hesabına kaydediliyor. Canlı release e380c9a5d414; masaüstü ve 390 px mobil tarayıcıda menü, favori ve sıralama yenileme sonrası doğrulandı. Panel/API/web sağlık kontrolleri 200, tarayıcı konsolu temiz." [ref=f6e2073]':
+              - generic [ref=f6e2074]:
+                - generic [ref=f6e2075]: Menu Düzenlemesi
+                - generic [ref=f6e2076]: 29.10.2026 18:45:32
+              - generic [ref=f6e2077]: "Orhan Güzel: Menü, nottaki görsele göre düzenlendi: Genel, Üretim Süreçleri ve Lojistik & Stok belirgin açılır bölümler; sağdaki tüm seyrek kullanılan sayfalar Diğer Modüller altında. OSGB örneğindeki gibi favori, görünürlük, bölüm/sayfa sırası ve sıfırlama eklendi. Tercihler kullanıcı hesabına kaydediliyor. Canlı release e380c9a5d414; masaüstü ve 390 px mobil tarayıcıda menü, favori ve sıralama yenileme sonrası doğrulandı. Panel/API/web sağlık kontrolleri 200, tarayıcı konsolu temiz."
+            - 'button "Operatör ekranı planlanan ve üretilen miktarlar 28.10.2026 10:09:51 Orhan Güzel: 2026-10-28 canlı kabul: 4cdf7c7 / 20261028T090315Z-4cdf7c7bf6e5 sürümü. UE-2026-0190 iş emrindeki 36.000 baskı planı veri kaynağında korunuyor; bağlı SS-2026-0066 siparişinin 18.000 takım hedefi operatör kartına ayrı alan olarak taşındı. Canlı API planlananMiktar=36000, planlananTakimMiktar=18000, uretilenMiktar=3025 döndürüyor. Yetkili canlı tarayıcıda masaüstü ve 390px genişlikte kart Planlanan 18.000 takım, Üretilen 3025, Tamamlanma %16 gösteriyor. Bitir formunda önceki 3.025 ayrı, bu vardiyanın ek takım alanı boş açılıyor; üretim kaydı yapılmadı." [ref=f6e2078]':
+              - generic [ref=f6e2079]:
+                - generic [ref=f6e2080]: Operatör ekranı planlanan ve üretilen miktarlar
+                - generic [ref=f6e2081]: 28.10.2026 10:09:51
+              - generic [ref=f6e2082]: "Orhan Güzel: 2026-10-28 canlı kabul: 4cdf7c7 / 20261028T090315Z-4cdf7c7bf6e5 sürümü. UE-2026-0190 iş emrindeki 36.000 baskı planı veri kaynağında korunuyor; bağlı SS-2026-0066 siparişinin 18.000 takım hedefi operatör kartına ayrı alan olarak taşındı. Canlı API planlananMiktar=36000, planlananTakimMiktar=18000, uretilenMiktar=3025 döndürüyor. Yetkili canlı tarayıcıda masaüstü ve 390px genişlikte kart Planlanan 18.000 takım, Üretilen 3025, Tamamlanma %16 gösteriyor. Bitir formunda önceki 3.025 ayrı, bu vardiyanın ek takım alanı boş açılıyor; üretim kaydı yapılmadı."
+            - 'button "Sipariş işlemleri 28.10.2026 09:59:53 Orhan Güzel: 2026-10-28 tamamlandı: Bu nottaki birim sorusu 2da4ed48-af44-4602-99cc-ffeb358dce0e kaydında kullanıcı tarafından 2.325 TAMAMLANMIŞ TAKIM olarak yanıtlandı; daha sonraki 700 girişle canlı toplam 3.025. Stok/üretilen veri akışı 7008922 sürümü ve denetimli aktarım ile düzeltildi. Canlı SS-2026-0066 Sipariş İşlemleri görünümünde Stok 3.025 takım, Miktar 18.000, Üretilen 3.025 / 18.000; Malzeme Stokları 1198 102 için 3.025 takım. Sütun hizası önceki sürümde doğrulanmıştı. API ve tarayıcı sonucu eşleşiyor." [ref=f6e2083]':
+              - generic [ref=f6e2084]:
+                - generic [ref=f6e2085]: Sipariş işlemleri
+                - generic [ref=f6e2086]: 28.10.2026 09:59:53
+              - generic [ref=f6e2087]: "Orhan Güzel: 2026-10-28 tamamlandı: Bu nottaki birim sorusu 2da4ed48-af44-4602-99cc-ffeb358dce0e kaydında kullanıcı tarafından 2.325 TAMAMLANMIŞ TAKIM olarak yanıtlandı; daha sonraki 700 girişle canlı toplam 3.025. Stok/üretilen veri akışı 7008922 sürümü ve denetimli aktarım ile düzeltildi. Canlı SS-2026-0066 Sipariş İşlemleri görünümünde Stok 3.025 takım, Miktar 18.000, Üretilen 3.025 / 18.000; Malzeme Stokları 1198 102 için 3.025 takım. Sütun hizası önceki sürümde doğrulanmıştı. API ve tarayıcı sonucu eşleşiyor."
+            - 'button "Üretilen ve stok sayısı 28.10.2026 09:59:52 Orhan Güzel: 2026-10-28 canlı kabul: 2.325 girişinin tamamlanmış takım olduğu kullanıcı tarafından doğrulandı; güncel operatör toplamı 3.025 takım. 7008922 / 20261028T085214Z-7008922ea5bc sürümünde UE-2026-0190 stok hedefi 1198 102 bitmiş ürüne yönlendirildi ve ikinci otomatik montaj önlendi. Önceki 3.025 giriş, denetim çıkış/giriş hareketleriyle 1103 101-X ara üründen 1198 102 ürüne aktarıldı. Canlı API SS-2026-0066 için stok=3025, üretilen=3025; canlı Sipariş İşlemleri 3.025 takım ve 3.025 / 18.000, Malzeme Stokları 3.025 takım gösteriyor. Ara üründe diğer hareketlerden kalan 280 adet korundu." [ref=f6e2088]':
+              - generic [ref=f6e2089]:
+                - generic [ref=f6e2090]: Üretilen ve stok sayısı
+                - generic [ref=f6e2091]: 28.10.2026 09:59:52
+              - generic [ref=f6e2092]: "Orhan Güzel: 2026-10-28 canlı kabul: 2.325 girişinin tamamlanmış takım olduğu kullanıcı tarafından doğrulandı; güncel operatör toplamı 3.025 takım. 7008922 / 20261028T085214Z-7008922ea5bc sürümünde UE-2026-0190 stok hedefi 1198 102 bitmiş ürüne yönlendirildi ve ikinci otomatik montaj önlendi. Önceki 3.025 giriş, denetim çıkış/giriş hareketleriyle 1103 101-X ara üründen 1198 102 ürüne aktarıldı. Canlı API SS-2026-0066 için stok=3025, üretilen=3025; canlı Sipariş İşlemleri 3.025 takım ve 3.025 / 18.000, Malzeme Stokları 3.025 takım gösteriyor. Ara üründe diğer hareketlerden kalan 280 adet korundu."
+            - 'button "Vardiya üretim girişi 28.10.2026 09:51:50 Orhan Güzel: 2026-10-28 canlı kabul: Enjeksiyon 2 üzerinde 07:30 başlayan aktif gündüz vardiyası mevcut. Yetkili canlı tarayıcıda UE-2026-0190 için Günlük Üretim, Bitir ve Duraklat formlarının üçünde de 28.10.2026 gündüz vardiyası varsayılan seçili görüldü. Günlük Üretim seçicisinde güncel vardiyayı 27.10 ve 26.10 geçmiş vardiyaları izliyor. Formlar kaydedilmeden kontrol edildi; önceki makine bazlı seçim düzeltmesi böylece aktif vardiyada doğrulandı." [ref=f6e2093]':
+              - generic [ref=f6e2094]:
+                - generic [ref=f6e2095]: Vardiya üretim girişi
+                - generic [ref=f6e2096]: 28.10.2026 09:51:50
+              - generic [ref=f6e2097]: "Orhan Güzel: 2026-10-28 canlı kabul: Enjeksiyon 2 üzerinde 07:30 başlayan aktif gündüz vardiyası mevcut. Yetkili canlı tarayıcıda UE-2026-0190 için Günlük Üretim, Bitir ve Duraklat formlarının üçünde de 28.10.2026 gündüz vardiyası varsayılan seçili görüldü. Günlük Üretim seçicisinde güncel vardiyayı 27.10 ve 26.10 geçmiş vardiyaları izliyor. Formlar kaydedilmeden kontrol edildi; önceki makine bazlı seçim düzeltmesi böylece aktif vardiyada doğrulandı."
+            - 'button "Ürün kopyalama 27.10.2026 01:34:58 Orhan Güzel: 2026-10-27 canlı kabulü, sürüm 20261027T002833Z-8dd3169b61a2: 1103 201 ürünü panelde Kopyala ile 1103 202 koduna açıldı. Adı düzenlenip Kaydet ile yeni ürün oluşturuldu. API karşılaştırmasında ürün alanları (alt grup, operasyon tipi, görsel ve alt metin dahil), 2 operasyonun ayarları, 10 reçete satırının sırası/miktarı ve 12 medya kaydının URL/tip/başlık/kapak/sırası kaynakla eşleşti. Yeni stok 0. Geçici QA ürünü 204 ile silindi; üretim kartı ve stok hareketi bırakılmadı. Panel TypeScript ve canlı tarayıcı kaydetme akışı geçti. Görev kapatıldı." [ref=f6e2098]':
+              - generic [ref=f6e2099]:
+                - generic [ref=f6e2100]: Ürün kopyalama
+                - generic [ref=f6e2101]: 27.10.2026 01:34:58
+              - generic [ref=f6e2102]: "Orhan Güzel: 2026-10-27 canlı kabulü, sürüm 20261027T002833Z-8dd3169b61a2: 1103 201 ürünü panelde Kopyala ile 1103 202 koduna açıldı. Adı düzenlenip Kaydet ile yeni ürün oluşturuldu. API karşılaştırmasında ürün alanları (alt grup, operasyon tipi, görsel ve alt metin dahil), 2 operasyonun ayarları, 10 reçete satırının sırası/miktarı ve 12 medya kaydının URL/tip/başlık/kapak/sırası kaynakla eşleşti. Yeni stok 0. Geçici QA ürünü 204 ile silindi; üretim kartı ve stok hareketi bırakılmadı. Panel TypeScript ve canlı tarayıcı kaydetme akışı geçti. Görev kapatıldı."
+            - 'button "Makine iş yükleri ekran düzenlemesi 26.10.2026 22:55:55 Orhan Güzel: 2026-10-26 canlı doğrulama: Makine İş Yükleri ekranındaki UE-2026-0190 satırı 36.000 Baskı gösteriyor. 320 saatlik süre 13 gün 8 saat olarak yazılıyor; iş/aktif/süre/son bitiş alanları genişletildi. Atomik sürüm 20261026T214433Z-f72ebd232f83." [ref=f6e2103]':
+              - generic [ref=f6e2104]:
+                - generic [ref=f6e2105]: Makine iş yükleri ekran düzenlemesi
+                - generic [ref=f6e2106]: 26.10.2026 22:55:55
+              - generic [ref=f6e2107]: "Orhan Güzel: 2026-10-26 canlı doğrulama: Makine İş Yükleri ekranındaki UE-2026-0190 satırı 36.000 Baskı gösteriyor. 320 saatlik süre 13 gün 8 saat olarak yazılıyor; iş/aktif/süre/son bitiş alanları genişletildi. Atomik sürüm 20261026T214433Z-f72ebd232f83."
+            - 'button "Baskı sayısı vs Takım sayısı 26.10.2026 22:55:55 Orhan Güzel: 2026-10-26 canlı doğrulama: UE-2026-0190 ana satırındaki planlanan miktar sipariş tahsisinden 18.000 Takım, açılan operasyon detayındaki hedef 36.000 Baskı olarak gösteriliyor. Veriler canlı sipariş ve üretim emriyle eşleşti. Atomik sürüm 20261026T214433Z-f72ebd232f83." [ref=f6e2108]':
+              - generic [ref=f6e2109]:
+                - generic [ref=f6e2110]: Baskı sayısı vs Takım sayısı
+                - generic [ref=f6e2111]: 26.10.2026 22:55:55
+              - generic [ref=f6e2112]: "Orhan Güzel: 2026-10-26 canlı doğrulama: UE-2026-0190 ana satırındaki planlanan miktar sipariş tahsisinden 18.000 Takım, açılan operasyon detayındaki hedef 36.000 Baskı olarak gösteriliyor. Veriler canlı sipariş ve üretim emriyle eşleşti. Atomik sürüm 20261026T214433Z-f72ebd232f83."
+            - 'button "Miktarı negatif olanlar 26.10.2026 22:55:55 Orhan Güzel: 2026-10-26 canlı doğrulama: Miktarı Negatif Olanlar filtresi açılınca stokta olanlar filtresi kapanıyor, kategori Tüm Kategoriler oluyor ve 19 negatif kayıt listeleniyor. Kayıtlarda negatif miktarlar görüldü. İstenen listeleme davranışı çalışıyor." [ref=f6e2113]':
+              - generic [ref=f6e2114]:
+                - generic [ref=f6e2115]: Miktarı negatif olanlar
+                - generic [ref=f6e2116]: 26.10.2026 22:55:55
+              - generic [ref=f6e2117]: "Orhan Güzel: 2026-10-26 canlı doğrulama: Miktarı Negatif Olanlar filtresi açılınca stokta olanlar filtresi kapanıyor, kategori Tüm Kategoriler oluyor ve 19 negatif kayıt listeleniyor. Kayıtlarda negatif miktarlar görüldü. İstenen listeleme davranışı çalışıyor."
+            - 'button "Malzeme stokları 26.10.2026 22:55:55 Orhan Güzel: 2026-10-26 canlı doğrulama: Malzeme Stokları ilk açılışta kategori Ürün ve Sadece Stokta Olanlar açık geliyor. İstenen varsayılan davranış çalışıyor. Negatif kayıtlar ayrı filtreyle erişilebilir; ek görünürlük tercihi yeni istek olarak ele alınabilir." [ref=f6e2118]':
+              - generic [ref=f6e2119]:
+                - generic [ref=f6e2120]: Malzeme stokları
+                - generic [ref=f6e2121]: 26.10.2026 22:55:55
+              - generic [ref=f6e2122]: "Orhan Güzel: 2026-10-26 canlı doğrulama: Malzeme Stokları ilk açılışta kategori Ürün ve Sadece Stokta Olanlar açık geliyor. İstenen varsayılan davranış çalışıyor. Negatif kayıtlar ayrı filtreyle erişilebilir; ek görünürlük tercihi yeni istek olarak ele alınabilir."
+            - button [ref=f6e2123]:
+              - generic [ref=f6e2124]:
+                - generic [ref=f6e2125]: Üretim emirleri satırı sipariş numarası
+                - generic [ref=f6e2126]: 19.08.2026 00:02:33
+              - generic [ref=f6e2127]: "Yazılım Ekibi: İstediğiniz düzenlemeler yapıldı ve canlıya alındı. SATIRDAN KALDIRILANLAR - Sipariş numarası - \"Çift taraflı\" yazısı - \"+1 taraf daha\" yazısı - İlerleme sütunundaki \"0 / 4.100\" biçimindeki sayı (ilerleme çubuğu duruyor) Kazanılan yer kadar satır yüksekliği azaldı; ekrana daha çok satır sığıyor. YENİ \"ÜRETİLEN\" SÜTUNU Operatör montaj tarafı için veri girmediyse sütun boş kalıyor. Veri girildiyse üretilen miktar ve yanında birimi görünüyor. Burada bir noktayı sizinle paylaşmak istiyoruz. Notunuzda \"girilen miktarların toplamı\" yazıyordu; ancak toplama yapmak yanlış sonuç veriyordu. Sebebi şu: enjeksiyon tarafı parça sayar, montaj tarafı takım sayar. İkisini toplayınca farklı birimler toplanmış oluyor. Örnek (kendi verinizden): UE-2026-0155 emrinde enjeksiyon 90, montaj 2.176 girmiş. Toplasaydık 2.266 çıkacaktı; doğrusu 2.176 takım. Sisteminizde bu şekilde yanlış çıkacak çok sayıda emir vardı. Bu yüzden takım adedini montaj tarafından okuyoruz: - Montaj yapılan üretimlerde: montaj tarafının girdiği miktar, sonunda \"Takım\" - Montaj olmayan çift taraflı üretimlerde: iki taraftan küçük olanı (tam takım sayısı), sonunda \"Takım\" - Tek taraflı üretimlerde: kendi miktarı, sonunda \"Adet\" DİĞER DÜZENLEMELER - Grup başlığındaki üretim emri numarası satırdaki ile aynı biçimde ve daha belirgin; yanında ürün grubu yazıyor (örnek: \"UP-2026-0036 PARS Grubu\") - Durum yazısı \"Üretimde\" yerine \"Üretiliyor\" oldu Ekranı tarayıcıda kontrol ettik, hepsi çalışıyor."
+            - button [ref=f6e2128]:
+              - generic [ref=f6e2129]:
+                - generic [ref=f6e2130]: Üretim emirleri
+                - generic [ref=f6e2131]: 19.08.2026 00:02:33
+              - generic [ref=f6e2132]: "Yazılım Ekibi: İstediğiniz açılır detay ekranı yapıldı ve canlıya alındı. NE DEĞİŞTİ - Görsel1'de işaretlediğiniz makine listesi satırdan kaldırıldı; bilgi artık açılan panelde - Her üretim emri satırının başında \">\" işareti var; tıkladığınızda satırın altında panel açılıyor PANELDE NELER VAR O emir numarasına bağlı üretimler listeleniyor. Çift taraflı bir üretimde iki satır görüyorsunuz. Her satırda: - Operasyonel yarımamul adı (kalın), altında üretim emri numarası ve ürün adı - Montaj yapılan üretimde \"Montaj\" etiketi - Hangi makinede üretildiği - Üretim durumu: Makineye atandı / Üretiliyor / Duraklatıldı / Tamamlandı - Üretilen miktar; montajlı üretimde \"Takım\", montajsızda \"Adet\". Altında hedef miktar - Bitiş tarihi: üretim tamamlanmadıysa planlanan bitiş \"18/08 Salı\" biçiminde ve altında saat; tamamlandıysa gerçekleşen tarih \"18.08.2026\" biçiminde ve yeşil renkte. Planlanan ile gerçekleşen böylece renkten ayırt ediliyor BİR EKSİK Duraklatılan üretimlerde duraklama nedenini henüz göstermiyoruz; durum \"Duraklatıldı\" olarak görünüyor ancak nedeni yazmıyor. Bu bilgi sistemde ayrı bir yerde tutulduğu için ek çalışma gerekiyor. Notunuzda bunu \"olabilir\" diye belirtmiştiniz, o yüzden şimdilik bekletiyoruz. İhtiyaç duyarsanız ekleyebiliriz."
+            - 'button "Sevk bekleyenler 18.08.2026 21:07:01 Yazılım Ekibi: İstediğiniz düzenleme yapıldı ve canlıya alındı. Sevk bekleyen siparişler ekranı ilk açıldığında artık gruplar kapalı geliyor: - Müşteri bazında gruplamada yalnızca firma isimleri listeleniyor; bir firmanın sipariş satırlarını görmek için başlığına tıklamanız yeterli. - Ürün bazında gruplamada da yalnızca malzeme adları listeleniyor; altındaki firma isimleri kapalı geliyor, istediğinizde açabiliyorsunuz. Her grup başlığının sağında o grupta kaç kayıt olduğu görünmeye devam ediyor, böylece açmadan da miktarı görebilirsiniz." [ref=f6e2133]':
+              - generic [ref=f6e2134]:
+                - generic [ref=f6e2135]: Sevk bekleyenler
+                - generic [ref=f6e2136]: 18.08.2026 21:07:01
+              - generic [ref=f6e2137]: "Yazılım Ekibi: İstediğiniz düzenleme yapıldı ve canlıya alındı. Sevk bekleyen siparişler ekranı ilk açıldığında artık gruplar kapalı geliyor: - Müşteri bazında gruplamada yalnızca firma isimleri listeleniyor; bir firmanın sipariş satırlarını görmek için başlığına tıklamanız yeterli. - Ürün bazında gruplamada da yalnızca malzeme adları listeleniyor; altındaki firma isimleri kapalı geliyor, istediğinizde açabiliyorsunuz. Her grup başlığının sağında o grupta kaç kayıt olduğu görünmeye devam ediyor, böylece açmadan da miktarı görebilirsiniz."
+            - 'button "Yeterlilik Kontrolü 18.08.2026 21:07:01 Yazılım Ekibi: İstediğiniz düzenleme yapıldı ve canlıya alındı. Güzel geri bildiriminiz için teşekkür ederiz. Yeterlilik kontrolü ekranından \"Fire %\" ve \"Gerekli (Fireli)\" sütunları kaldırıldı. Ekranda artık şu sütunlar var: Malzeme, Gerekli, Mevcut, Fark ve Durum. Küçük bir teknik not: Fark ve Durum değerleri fire payı dahil edilmiş miktara göre hesaplanıyor. Bu yüzden \"Gerekli\" sütununda da fire dahil miktarı gösteriyoruz; böylece Gerekli, Mevcut ve Fark sütunları her zaman birbiriyle tutarlı kalıyor. Şu anda reçetelerinizin tamamında fire oranı sıfır olduğu için gördüğünüz sayılar değişmiyor." [ref=f6e2138]':
+              - generic [ref=f6e2139]:
+                - generic [ref=f6e2140]: Yeterlilik Kontrolü
+                - generic [ref=f6e2141]: 18.08.2026 21:07:01
+              - generic [ref=f6e2142]: "Yazılım Ekibi: İstediğiniz düzenleme yapıldı ve canlıya alındı. Güzel geri bildiriminiz için teşekkür ederiz. Yeterlilik kontrolü ekranından \"Fire %\" ve \"Gerekli (Fireli)\" sütunları kaldırıldı. Ekranda artık şu sütunlar var: Malzeme, Gerekli, Mevcut, Fark ve Durum. Küçük bir teknik not: Fark ve Durum değerleri fire payı dahil edilmiş miktara göre hesaplanıyor. Bu yüzden \"Gerekli\" sütununda da fire dahil miktarı gösteriyoruz; böylece Gerekli, Mevcut ve Fark sütunları her zaman birbiriyle tutarlı kalıyor. Şu anda reçetelerinizin tamamında fire oranı sıfır olduğu için gördüğünüz sayılar değişmiyor."
+            - 'button "ürün ve firma arasındaki boşluk 18.08.2026 21:07:01 Yazılım Ekibi: Bu düzenleme yapıldı ve canlıya alındı. Üretim emirleri ekranındaki sütun genişlikleri yeniden dengelendi. Önceden Ürün sütunu kalan tüm alanı kaplıyor, bu yüzden ürün ile müşteri arasında büyük bir boşluk oluşuyor ve diğer sütunlar sıkışıyordu. Artık her sütunun payı oransal olarak belirleniyor: Ürün sütunu gereğinden fazla yer kaplamıyor, Müşteri sütunu genişledi ve firma adları kısaltılmadan görünüyor. Uzun bir firma adı yine de sığmazsa, üzerine geldiğinizde tam hâli görünür." [ref=f6e2143]':
+              - generic [ref=f6e2144]:
+                - generic [ref=f6e2145]: ürün ve firma arasındaki boşluk
+                - generic [ref=f6e2146]: 18.08.2026 21:07:01
+              - generic [ref=f6e2147]: "Yazılım Ekibi: Bu düzenleme yapıldı ve canlıya alındı. Üretim emirleri ekranındaki sütun genişlikleri yeniden dengelendi. Önceden Ürün sütunu kalan tüm alanı kaplıyor, bu yüzden ürün ile müşteri arasında büyük bir boşluk oluşuyor ve diğer sütunlar sıkışıyordu. Artık her sütunun payı oransal olarak belirleniyor: Ürün sütunu gereğinden fazla yer kaplamıyor, Müşteri sütunu genişledi ve firma adları kısaltılmadan görünüyor. Uzun bir firma adı yine de sığmazsa, üzerine geldiğinizde tam hâli görünür."
+            - button [ref=f6e2148]:
+              - generic [ref=f6e2149]:
+                - generic [ref=f6e2150]: Application Error
+                - generic [ref=f6e2151]: 18.08.2026 20:49:26
+              - generic [ref=f6e2152]: "Yazılım Ekibi: Bu sorun giderildi ve canlıya alındı. Ne oluyordu: \"Tamamlananları Göster\" seçeneğini açtığınızda ekran boş sayfaya düşüyordu. Sebebi, parti numarası olmayan eski üretim emirlerinin birbirleriyle ilgisiz oldukları hâlde aynı satırda birleştirilmeye çalışılmasıydı. Bu emirlerin planlanan miktarları farklı olduğu için ekran kendini kapatıyordu. Ne yaptık: Parti numarası olmayan emirler artık birleştirilmiyor, her biri kendi satırında görünüyor. Ayrıca bir satırda beklenmeyen bir durum çıksa bile artık tüm ekran kapanmıyor; yalnız o bölüm için bilgilendirme gösteriliyor. Taraflarının planlanan miktarı farklı olan üretimlerde satırda \"Taraflar farklı planlı\" uyarısı çıkıyor, sağ/sol eşi başka sayfada kalmışsa \"Eşi diğer sayfada\" bilgisi veriliyor. Doğrulama: Canlı verinizle test ettik. Bu ekranın ilk sayfasında, eski davranışta ekranı kapatacak 3 kayıt grubu vardı; yeni sürümde bu sayı sıfır. \"Tamamlananları Göster\" artık sorunsuz açılıyor. Ek olarak, tamamlanmış üretim emirlerinde gereksiz yere yapılan malzeme yeterlilik sorgusunu kaldırdık; bu ekranın açılışı biraz daha hızlandı."
+            - 'button "Sipariş İşlemleri 14.08.2026 18:47:00 Orhan Güzel: Sipariş İşlemleri akışı düzenlendi ve canlıda doğrulandı: sipariş bazlı varsayılan görünüm, sipariş başına tek üretime aktar/kapat aksiyonu, güvenli kapatma koruması, doğru üretim-sevk gösterimi, gerçek/planlanan bitiş ayrımı, tamamlanan kayıt filtresi ve gecikmeli arama devrede. Canlı API/panel smoke testleri ile tarayıcı kontrolü başarılı." [ref=f6e2153]':
+              - generic [ref=f6e2154]:
+                - generic [ref=f6e2155]: Sipariş İşlemleri
+                - generic [ref=f6e2156]: 14.08.2026 18:47:00
+              - generic [ref=f6e2157]: "Orhan Güzel: Sipariş İşlemleri akışı düzenlendi ve canlıda doğrulandı: sipariş bazlı varsayılan görünüm, sipariş başına tek üretime aktar/kapat aksiyonu, güvenli kapatma koruması, doğru üretim-sevk gösterimi, gerçek/planlanan bitiş ayrımı, tamamlanan kayıt filtresi ve gecikmeli arama devrede. Canlı API/panel smoke testleri ile tarayıcı kontrolü başarılı."
+            - button [ref=f6e2158]:
+              - generic [ref=f6e2159]:
+                - generic [ref=f6e2160]: Çözülmemiş görünüyor
+                - generic [ref=f6e2161]: 14.08.2026 10:37:08
+              - generic [ref=f6e2162]: "Hidayet Taşdöven: Satış siparişleri ekranı - sipariş işlemleri sekmesi açıldığında default olarak sipariş bazlı filtresi aktif olarak gelsin. Yukarıdak gruplama alanında Sipariş numarasının hemen yanına Müşteri adı da gelsin. Her sipariş satırının başındaki check işaretini kaldıralım. Üretim Durumu Sütununu kaldıralım. Kapat butonu satır bazında değil sipariş bazında gelsin. Ayrıca şuanda \"Kapat\" özelliği çalışmıyor. Kapat tuşuna basıldığında üretim devam etmiyorsa tüm siparişi kapatsın ve ekranda gözükmesin (Tamamlananları gizle filtresi aktifse) Bu ekranda arama kutusu sağlıklı çalışmıyor. Üretilen Sütunu ile ilgili olarak: - Hiç üretime aktarılmamışsa burası boş görünsün -Makineye atandı fakat iki taraftan en az biri üretilmeye başlamadıysa \"Makineye atandı\" gözüksün -Üretimin montaj tarafı operatör tarafından bitirildi ise \"Tamamlandı\" gözüksün (yeşil renk) -Üretim makinede başladı (iki taraflı ürünlerde herhangi biri başladı ise) fakat operatör tarafından henüz üretilen miktar girişi yapılmadıysa \"Üretiliyor\" gözüksün. -Operatör tarafından üretim miktarı girildi fakat henüz \"Bitir\" butonuna basılmadıysa (halen üretiliyorsa-hedef sayıyı geçse bile) şu anki formatta (örnek 350/1500) gözüksün. Sevk Edilen Sütunu ile ilgili olarak: -Sevk edilen miktar sıfırsa burası tamamen boş gelsin. -Bir miktar sevk edildi ise şu anki formatta (örnek 150/350) gelsin -Sevk edilen miktar sipariş miktarına eşit veya daha büyükse \"Tamamlandı\" gözüksün (yeşil renk) Hem üretilen sütunu hem de sevk edilen sütunu \"Tamamlandı\" durumunda ise tamamlananları gizle filtresi açıkken ekranda gözükmesin. Üretim Tamamlanmışsa planlanan bitiş tarihi artık gerçekleşen bitiş tarihi olsun. Bu alana üretimin gerçekte bittiği tarih gelsin."
+            - 'button "[Web] Tüm public URL segmentlerini dile göre yerelleştir 10.08.2026 00:08:17 Codex: Çözüldü ve canlıya alındı (commit 4c565a9, release 20260809T220122Z-4c565a941a57). Merkezi TR/EN route eşlemesi eklendi. Canlı kabul: yeni İngilizce statik ve dinamik hedefler HTTP 200; eski /en/urunler ve /en/iletisim HTTP 301. Sitemap eski karışık EN segmenti 0, yeni İngilizce segmentli kayıt 22. Canonical, hreflang, OG ve uygulama içi linkler aynı eşlemeyi kullanıyor." [ref=f6e2163]':
+              - generic [ref=f6e2164]:
+                - generic [ref=f6e2165]: "[Web] Tüm public URL segmentlerini dile göre yerelleştir"
+                - generic [ref=f6e2166]: 10.08.2026 00:08:17
+              - generic [ref=f6e2167]: "Codex: Çözüldü ve canlıya alındı (commit 4c565a9, release 20260809T220122Z-4c565a941a57). Merkezi TR/EN route eşlemesi eklendi. Canlı kabul: yeni İngilizce statik ve dinamik hedefler HTTP 200; eski /en/urunler ve /en/iletisim HTTP 301. Sitemap eski karışık EN segmenti 0, yeni İngilizce segmentli kayıt 22. Canonical, hreflang, OG ve uygulama içi linkler aynı eşlemeyi kullanıyor."
+            - 'button "[Web] Genel İletişim Mesajları gelen kutusu 10.08.2026 00:08:17 Codex: Çözüldü ve canlıya alındı (commit 7b7e896, release 20260809T220122Z-4c565a941a57). contact_messages kalıcı tablosu, referans, idempotency, rate limit, honeypot, KVKK zamanı ve kaynak bilgileri eklendi. Admin /admin/contacts gelen kutusunda arama, filtre, detay, yönetici notu ve kapatma akışı eklendi. Canlı kabul: ilk kayıt HTTP 201, aynı idempotency anahtarı aynı ID ile HTTP 200; test kaydı doğrulama sonrası temizlendi." [ref=f6e2168]':
+              - generic [ref=f6e2169]:
+                - generic [ref=f6e2170]: "[Web] Genel İletişim Mesajları gelen kutusu"
+                - generic [ref=f6e2171]: 10.08.2026 00:08:17
+              - generic [ref=f6e2172]: "Codex: Çözüldü ve canlıya alındı (commit 7b7e896, release 20260809T220122Z-4c565a941a57). contact_messages kalıcı tablosu, referans, idempotency, rate limit, honeypot, KVKK zamanı ve kaynak bilgileri eklendi. Admin /admin/contacts gelen kutusunda arama, filtre, detay, yönetici notu ve kapatma akışı eklendi. Canlı kabul: ilk kayıt HTTP 201, aynı idempotency anahtarı aynı ID ile HTTP 200; test kaydı doğrulama sonrası temizlendi."
+            - 'button "Geçersiz istek gövdesi 10.08.2026 00:08:17 Codex: Çözüldü ve canlıya alındı (commit 7b7e896, release 20260809T220122Z-4c565a941a57). Canlı audit kök nedeni yalnız manuel emir eklenirken planlananMiktar alanının 0 gönderilmesiydi. Akış artık sipariş kalemi seçilmemişse mevcut mamul planlanan miktarını koruyor; manuel emir ayrı satır olarak aynı partiye ekleniyor. Backend TypeScript, admin production build ve üretim emirleri testleri 10/10 geçti." [ref=f6e2173]':
+              - generic [ref=f6e2174]:
+                - generic [ref=f6e2175]: Geçersiz istek gövdesi
+                - generic [ref=f6e2176]: 10.08.2026 00:08:17
+              - generic [ref=f6e2177]: "Codex: Çözüldü ve canlıya alındı (commit 7b7e896, release 20260809T220122Z-4c565a941a57). Canlı audit kök nedeni yalnız manuel emir eklenirken planlananMiktar alanının 0 gönderilmesiydi. Akış artık sipariş kalemi seçilmemişse mevcut mamul planlanan miktarını koruyor; manuel emir ayrı satır olarak aynı partiye ekleniyor. Backend TypeScript, admin production build ve üretim emirleri testleri 10/10 geçti."
+            - 'button "[Teklif] Audit, bildirim ve süre sonu işleri 05.08.2026 01:35:26 Codex: Tamamlandı. Teklif oluşturma/değişiklik, iskonto onayı, gönderim, ilk public görüntüleme, revizyon, kabul/red, sipariş dönüşümü ve otomatik süre sonu audit olayları eklendi. Yeni web talebi ve iskonto onayı admin kullanıcılarına uygulama bildirimi üretir. 5 dakikalık scheduler gönderilmiş/görüntülenmiş ve geçerlilik tarihi geçmiş teklifleri suresi_doldu yapıp sistem auditine yazar. Commitler: a72de18, fef7b35, 6a72361. Yerelde 12/12 test ve build geçti. Canlı UAT lifecycle audit, admin bildirimi ve expiry scheduler dahil tüm zinciri doğruladı; UAT artığı 0, API/panel 200." [ref=f6e2178]':
+              - generic [ref=f6e2179]:
+                - generic [ref=f6e2180]: "[Teklif] Audit, bildirim ve süre sonu işleri"
+                - generic [ref=f6e2181]: 05.08.2026 01:35:26
+              - generic [ref=f6e2182]: "Codex: Tamamlandı. Teklif oluşturma/değişiklik, iskonto onayı, gönderim, ilk public görüntüleme, revizyon, kabul/red, sipariş dönüşümü ve otomatik süre sonu audit olayları eklendi. Yeni web talebi ve iskonto onayı admin kullanıcılarına uygulama bildirimi üretir. 5 dakikalık scheduler gönderilmiş/görüntülenmiş ve geçerlilik tarihi geçmiş teklifleri suresi_doldu yapıp sistem auditine yazar. Commitler: a72de18, fef7b35, 6a72361. Yerelde 12/12 test ve build geçti. Canlı UAT lifecycle audit, admin bildirimi ve expiry scheduler dahil tüm zinciri doğruladı; UAT artığı 0, API/panel 200."
+            - 'button "[Teklif] Kabul, red ve siparişe dönüştürme 05.08.2026 01:31:02 Codex: Tamamlandı. Kabul/red kararları neden, kullanıcı ve zamanla teklif_kararlari değişmez geçmişinde saklanıyor. Sipariş dönüşümü opsiyonel seçili kalemleri aktarır, transaction satır kilidiyle ikinci dönüşümü engeller; tekliften siparişe ve siparişten kaynak teklife bağlantı vardır. Commitler: 2d08efc, 1c4d209, 02e2edc. Migration 243 canlıya uygulandı. Yerelde 12/12 test ve backend build geçti. Canlı UAT karar geçmişi, seçili tek kalem, çift yönlü bağ, mükerrer dönüşüm engeli ve tam lifecycle akışını doğruladı; API/panel 200, UAT artığı 0." [ref=f6e2183]':
+              - generic [ref=f6e2184]:
+                - generic [ref=f6e2185]: "[Teklif] Kabul, red ve siparişe dönüştürme"
+                - generic [ref=f6e2186]: 05.08.2026 01:31:02
+              - generic [ref=f6e2187]: "Codex: Tamamlandı. Kabul/red kararları neden, kullanıcı ve zamanla teklif_kararlari değişmez geçmişinde saklanıyor. Sipariş dönüşümü opsiyonel seçili kalemleri aktarır, transaction satır kilidiyle ikinci dönüşümü engeller; tekliften siparişe ve siparişten kaynak teklife bağlantı vardır. Commitler: 2d08efc, 1c4d209, 02e2edc. Migration 243 canlıya uygulandı. Yerelde 12/12 test ve backend build geçti. Canlı UAT karar geçmişi, seçili tek kalem, çift yönlü bağ, mükerrer dönüşüm engeli ve tam lifecycle akışını doğruladı; API/panel 200, UAT artığı 0."
+            - 'button "[Teklif] Gönderim ve public görüntülenme takibi 05.08.2026 01:26:20 Codex: Tamamlandı. Gönderim denemeleri kanal, alıcı, başarı/hata ve hata mesajıyla tutuluyor; başarısız e-posta teklifi gönderilmiş yapmıyor. Public bağlantılar 1-90 gün süreli, yenilenince token rotate oluyor ve anında iptal edilebiliyor. Admin panelde yenile/iptal kontrolleri ve geçerlilik bilgisi eklendi. Commitler: 82271b9, e8c3ce8. Migration 242 canlıya uygulandı. Yerelde 12/12 test, backend build, admin typecheck/build geçti. Canlı UAT ilk görüntüleme, iptal, yenileme, süre sonu ve gerçek PDF akışını doğruladı; API/panel 200." [ref=f6e2188]':
+              - generic [ref=f6e2189]:
+                - generic [ref=f6e2190]: "[Teklif] Gönderim ve public görüntülenme takibi"
+                - generic [ref=f6e2191]: 05.08.2026 01:26:20
+              - generic [ref=f6e2192]: "Codex: Tamamlandı. Gönderim denemeleri kanal, alıcı, başarı/hata ve hata mesajıyla tutuluyor; başarısız e-posta teklifi gönderilmiş yapmıyor. Public bağlantılar 1-90 gün süreli, yenilenince token rotate oluyor ve anında iptal edilebiliyor. Admin panelde yenile/iptal kontrolleri ve geçerlilik bilgisi eklendi. Commitler: 82271b9, e8c3ce8. Migration 242 canlıya uygulandı. Yerelde 12/12 test, backend build, admin typecheck/build geçti. Canlı UAT ilk görüntüleme, iptal, yenileme, süre sonu ve gerçek PDF akışını doğruladı; API/panel 200."
+            - 'button "[Teklif] Promats markalı teklif PDF’i 05.08.2026 01:05:28 Codex: Tamamlandı. Promats markalı A4 PDF; firma, müşteri, ürünler, backend toplamları, koşullar, geçerlilik ve R0/R1 revizyon bilgisini basıyor. Teklif diline göre TR/EN/DE metinleri ile yerel tarih/para biçimleri uygulanıyor. Commitler: 4148972, 356bc9c, aa4ffe7. Yerelde 12/12 test ve TypeScript build geçti. Canlı Puppeteer/Chrome UAT gerçek %PDF- imzalı 104854 bayt belge üretti; teklif lifecycle ve health 200." [ref=f6e2193]':
+              - generic [ref=f6e2194]:
+                - generic [ref=f6e2195]: "[Teklif] Promats markalı teklif PDF’i"
+                - generic [ref=f6e2196]: 05.08.2026 01:05:28
+              - generic [ref=f6e2197]: "Codex: Tamamlandı. Promats markalı A4 PDF; firma, müşteri, ürünler, backend toplamları, koşullar, geçerlilik ve R0/R1 revizyon bilgisini basıyor. Teklif diline göre TR/EN/DE metinleri ile yerel tarih/para biçimleri uygulanıyor. Commitler: 4148972, 356bc9c, aa4ffe7. Yerelde 12/12 test ve TypeScript build geçti. Canlı Puppeteer/Chrome UAT gerçek %PDF- imzalı 104854 bayt belge üretti; teklif lifecycle ve health 200."
+            - 'button "[Teklif] İskonto onay ve teklif izinleri 05.08.2026 01:00:54 Codex: Tamamlandı. Rol bazlı iskonto limitleri ve admin.teklif_onay izni doğrulandı; limit üstü gönderim kapısı, onay/red audit kayıtları ve oran değişince onay sıfırlama eklendi. Commitler: 69c5d39, 15d29c0. Yerel build ve 11/11 test başarılı. Canlı lifecycle UAT onay/red/audit ve tüm teklif zincirini geçti; health 200." [ref=f6e2198]':
+              - generic [ref=f6e2199]:
+                - generic [ref=f6e2200]: "[Teklif] İskonto onay ve teklif izinleri"
+                - generic [ref=f6e2201]: 05.08.2026 01:00:54
+              - generic [ref=f6e2202]: "Codex: Tamamlandı. Rol bazlı iskonto limitleri ve admin.teklif_onay izni doğrulandı; limit üstü gönderim kapısı, onay/red audit kayıtları ve oran değişince onay sıfırlama eklendi. Commitler: 69c5d39, 15d29c0. Yerel build ve 11/11 test başarılı. Canlı lifecycle UAT onay/red/audit ve tüm teklif zincirini geçti; health 200."
+            - 'button "[Teklif] R0/R1/R2 revizyon snapshotı 05.08.2026 00:53:03 Codex: Canlida tamamlandi 2026-08-05, commit 36eb366. Revizyon numarasi ilk gonderilmis hal icin R0dan baslayacak sekilde duzeltildi; sonraki snapshot R1 olarak dogrulandi. Degismez JSON artik teklif ve kalemlerin yaninda musteri kod ad ilgili kisi telefon eposta adresi ile varsayilan PDF sablon kaydini kapsiyor. Ayrik revizyon detay ve PDF endpointleri eklendi. Canli lifecycle UAT R0-R1, hash degismezligi, snapshot kapsami, R0 detay goruntuleme ve yeniden PDF uretimini dogruladi; health 200." [ref=f6e2203]':
+              - generic [ref=f6e2204]:
+                - generic [ref=f6e2205]: "[Teklif] R0/R1/R2 revizyon snapshotı"
+                - generic [ref=f6e2206]: 05.08.2026 00:53:03
+              - generic [ref=f6e2207]: "Codex: Canlida tamamlandi 2026-08-05, commit 36eb366. Revizyon numarasi ilk gonderilmis hal icin R0dan baslayacak sekilde duzeltildi; sonraki snapshot R1 olarak dogrulandi. Degismez JSON artik teklif ve kalemlerin yaninda musteri kod ad ilgili kisi telefon eposta adresi ile varsayilan PDF sablon kaydini kapsiyor. Ayrik revizyon detay ve PDF endpointleri eklendi. Canli lifecycle UAT R0-R1, hash degismezligi, snapshot kapsami, R0 detay goruntuleme ve yeniden PDF uretimini dogruladi; health 200."
+            - 'button "[Teklif] Teklif numaralandırması 05.08.2026 00:49:30 Codex: Canlida tamamlandi 2026-08-05, commit b11824f. Yillik teklif sayaci transaction icinde atomik LAST_INSERT_ID artisi ve tekil teklif_no indeksiyle calisiyor. Lifecycle UAT eszamanli 8 olusturmanin benzersiz, ardisik bir blok ve TK-2026-NNNN formatinda oldugunu dogruladi. Canli mevcut format disi teklif sayisi 0, health 200. Silinen UAT numaralari tekrar kullanilmayarak audit guvenligi korunur." [ref=f6e2208]':
+              - generic [ref=f6e2209]:
+                - generic [ref=f6e2210]: "[Teklif] Teklif numaralandırması"
+                - generic [ref=f6e2211]: 05.08.2026 00:49:30
+              - generic [ref=f6e2212]: "Codex: Canlida tamamlandi 2026-08-05, commit b11824f. Yillik teklif sayaci transaction icinde atomik LAST_INSERT_ID artisi ve tekil teklif_no indeksiyle calisiyor. Lifecycle UAT eszamanli 8 olusturmanin benzersiz, ardisik bir blok ve TK-2026-NNNN formatinda oldugunu dogruladi. Canli mevcut format disi teklif sayisi 0, health 200. Silinen UAT numaralari tekrar kullanilmayarak audit guvenligi korunur."
+            - 'button "[Teklif] Merkezi toplam hesaplama motoru 05.08.2026 00:41:24 Codex: Canlida tamamlandi 2026-08-05, commit b297feb. Merkezi motor miktar-fiyat, satir indirimi, genel indirim, nakliye, KDV dahil-haric ve iki ondalik yuvarlamayi tek backend fonksiyonunda uyguluyor. Admin DTO toplamlarini dogrudan gosteriyor; PDF ayni saklanan alanlari yeniden hesaplamadan kullaniyor. PDF HTML eslesme testi eklendi. Canlida 11/11 unit test ve lifecycle toplam UAT basarili; health 200." [ref=f6e2213]':
+              - generic [ref=f6e2214]:
+                - generic [ref=f6e2215]: "[Teklif] Merkezi toplam hesaplama motoru"
+                - generic [ref=f6e2216]: 05.08.2026 00:41:24
+              - generic [ref=f6e2217]: "Codex: Canlida tamamlandi 2026-08-05, commit b297feb. Merkezi motor miktar-fiyat, satir indirimi, genel indirim, nakliye, KDV dahil-haric ve iki ondalik yuvarlamayi tek backend fonksiyonunda uyguluyor. Admin DTO toplamlarini dogrudan gosteriyor; PDF ayni saklanan alanlari yeniden hesaplamadan kullaniyor. PDF HTML eslesme testi eklendi. Canlida 11/11 unit test ve lifecycle toplam UAT basarili; health 200."
+            - 'button "[Teklif] Teklif kalemleri ve ürün snapshotı 05.08.2026 00:39:31 Codex: Canlida tamamlandi 2026-08-05, commits a2589ea, f25674b, fb08fa7. Gercek API UAT ERP urun kod ad birim fiyat snapshotini, manuel kalemi, gonderilmis teklifin urun karti degisikliginden etkilenmedigini ve gonderim sonrasi kalem eklemenin 409 ile engellendigini dogruladi. UAT sirasinda urun biriminin Zod default nedeniyle adet kaydedildigi hata bulundu ve duzeltildi; artik ERP takim birimi korunuyor. Urun karti geri yuklendi, teklif ve aday musteri temizlendi, kalan UAT kaydi 0, health 200." [ref=f6e2218]':
+              - generic [ref=f6e2219]:
+                - generic [ref=f6e2220]: "[Teklif] Teklif kalemleri ve ürün snapshotı"
+                - generic [ref=f6e2221]: 05.08.2026 00:39:31
+              - generic [ref=f6e2222]: "Codex: Canlida tamamlandi 2026-08-05, commits a2589ea, f25674b, fb08fa7. Gercek API UAT ERP urun kod ad birim fiyat snapshotini, manuel kalemi, gonderilmis teklifin urun karti degisikliginden etkilenmedigini ve gonderim sonrasi kalem eklemenin 409 ile engellendigini dogruladi. UAT sirasinda urun biriminin Zod default nedeniyle adet kaydedildigi hata bulundu ve duzeltildi; artik ERP takim birimi korunuyor. Urun karti geri yuklendi, teklif ve aday musteri temizlendi, kalan UAT kaydi 0, health 200."
+            - 'button "[Teklif] Teklif CRUD ve filtreleme API’leri 05.08.2026 00:35:47 Codex: Canlida tamamlandi 2026-08-05, commit 83a8134. Kendini temizleyen gercek HTTP CRUD UAT eklendi. Canli sonuc: yetkisiz liste 401, yeni aday musteri ile teklif create 201, detay basarili, teklif no ve musteri aramasi ile musteri durum tarih sorumlu para birimi dil ve gecerlilik filtrelerini kapsayan 6 sorgu basarili, taslak patch basarili, taslak disi patch ve delete 409, tekrar taslak delete 204. Gecici teklif ve musteri temizlendi; health 200." [ref=f6e2223]':
+              - generic [ref=f6e2224]:
+                - generic [ref=f6e2225]: "[Teklif] Teklif CRUD ve filtreleme API’leri"
+                - generic [ref=f6e2226]: 05.08.2026 00:35:47
+              - generic [ref=f6e2227]: "Codex: Canlida tamamlandi 2026-08-05, commit 83a8134. Kendini temizleyen gercek HTTP CRUD UAT eklendi. Canli sonuc: yetkisiz liste 401, yeni aday musteri ile teklif create 201, detay basarili, teklif no ve musteri aramasi ile musteri durum tarih sorumlu para birimi dil ve gecerlilik filtrelerini kapsayan 6 sorgu basarili, taslak patch basarili, taslak disi patch ve delete 409, tekrar taslak delete 204. Gecici teklif ve musteri temizlendi; health 200."
+            - 'button "[Web] İletişim ve teklif talebi ayrımı 05.08.2026 00:33:08 Codex: Canlida tamamlandi 2026-08-05, checklist commit ee51513. Konu eslemesi yeniden dogrulandi: genel urun bilgisi iletisim contact rotasinda; Teklif Talebi ve OEM Private Label yeni teklif-talebi rotasinda. Canli Chrome Playwright testi auth kurulumu dahil 4/4 gecti; gercek teklif kayitlari olustu ve afterAll temizligi basarili oldu." [ref=f6e2228]':
+              - generic [ref=f6e2229]:
+                - generic [ref=f6e2230]: "[Web] İletişim ve teklif talebi ayrımı"
+                - generic [ref=f6e2231]: 05.08.2026 00:33:08
+              - generic [ref=f6e2232]: "Codex: Canlida tamamlandi 2026-08-05, checklist commit ee51513. Konu eslemesi yeniden dogrulandi: genel urun bilgisi iletisim contact rotasinda; Teklif Talebi ve OEM Private Label yeni teklif-talebi rotasinda. Canli Chrome Playwright testi auth kurulumu dahil 4/4 gecti; gercek teklif kayitlari olustu ve afterAll temizligi basarili oldu."
+            - 'button "[Web] Public teklif talebi endpointi 04.08.2026 23:47:47 Codex: Canlida tamamlandi 2026-08-04, commits 06e95e4 ve c3c0c3f. Public teklif endpointine 32 KiB body limiti ve DB unique X-Idempotency-Key destegi eklendi; Promats ve OEM formlari ayni ag tekrarinda anahtari koruyor, OEM cift tiklama kilidi eklendi. Canli UAT: ilk istek 201, ayni anahtarli tekrar ayni UUID ile 200 duplicate true, DBde tek kayit; gecersiz govde 400, honeypot 202 ve kayitsiz, buyuk govde 413. UAT kaydi temizlendi; API ve web 200." [ref=f6e2233]':
+              - generic [ref=f6e2234]:
+                - generic [ref=f6e2235]: "[Web] Public teklif talebi endpointi"
+                - generic [ref=f6e2236]: 04.08.2026 23:47:47
+              - generic [ref=f6e2237]: "Codex: Canlida tamamlandi 2026-08-04, commits 06e95e4 ve c3c0c3f. Public teklif endpointine 32 KiB body limiti ve DB unique X-Idempotency-Key destegi eklendi; Promats ve OEM formlari ayni ag tekrarinda anahtari koruyor, OEM cift tiklama kilidi eklendi. Canli UAT: ilk istek 201, ayni anahtarli tekrar ayni UUID ile 200 duplicate true, DBde tek kayit; gecersiz govde 400, honeypot 202 ve kayitsiz, buyuk govde 413. UAT kaydi temizlendi; API ve web 200."
+            - 'button "[Web] Web teklif talepleri veri modeli 04.08.2026 23:41:10 Codex: Canlida tamamlandi 2026-08-04, commit a02a22f. Web teklif talep modeline eksik referrer izi idempotent 240 migrationi ile eklendi; backend kontrati ve Promats ile OEM formlari baglandi. Production backend ve frontend typecheck-build-restart basarili. Iki canli UAT gonderimi HTTP 201 ve farkli UUID uretti; kaynak, dil, referrer, UTM, yeni durumu, IP hash ve CRM detay baglari DBde dogrulandi. Gecici kayitlar silindi; API ve web 200." [ref=f6e2238]':
+              - generic [ref=f6e2239]:
+                - generic [ref=f6e2240]: "[Web] Web teklif talepleri veri modeli"
+                - generic [ref=f6e2241]: 04.08.2026 23:41:10
+              - generic [ref=f6e2242]: "Codex: Canlida tamamlandi 2026-08-04, commit a02a22f. Web teklif talep modeline eksik referrer izi idempotent 240 migrationi ile eklendi; backend kontrati ve Promats ile OEM formlari baglandi. Production backend ve frontend typecheck-build-restart basarili. Iki canli UAT gonderimi HTTP 201 ve farkli UUID uretti; kaynak, dil, referrer, UTM, yeni durumu, IP hash ve CRM detay baglari DBde dogrulandi. Gecici kayitlar silindi; API ve web 200."
+        - generic [ref=f6e314]:
+          - generic [ref=f6e315]:
+            - generic [ref=f6e316]: Promats Üretim ERP Admin Panel
+            - generic [ref=f6e317]: "|"
+            - generic [ref=f6e318]: v2.2.0
+          - generic [ref=f6e319]:
+            - generic [ref=f6e320]: Promats Universal Paspaslar
+            - generic [ref=f6e321]: "|"
+            - generic [ref=f6e322]: admin@promats.com
+            - generic [ref=f6e323]: "|"
+            - link "Design by GWD" [ref=f6e324] [cursor=pointer]:
+              - /url: https://guezelwebdesign.com/tr
+      - button "Yazilimci Notu 1" [ref=f6e325]:
+        - text: Yazilimci Notu
+        - generic [ref=f6e326]: "1"
+  - region "Notifications alt+T"
+  - alert [ref=f6e2]

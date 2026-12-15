@@ -1,0 +1,18 @@
+{
+  "id": "933c13ca-fd2a-4039-851b-ab726ff67512",
+  "status": "in_review",
+  "updatedAt": "2026-11-13T01:52:59.000Z",
+  "commentId": "83e78462-6ead-4df6-a509-8d9376ab6916",
+  "commentAuthor": "Promats Desk",
+  "nextAction": {
+    "party": "talep_sahibi",
+    "workPhase": "approval",
+    "expectedAction": "Güncel takım/baskı hesabı ve sabit referanslı test sonucunu değerlendirin; yalnız Enjeksiyon 2’de hafta içi 07:30–19:30 özel takviminin etkinleştirilmesi için karar verin. Canlı özel takvim kapalı.",
+    "changedAt": "2026-11-13 01:52:59.523310"
+  },
+  "release": {
+    "state": "deployed",
+    "evidence": "0423122 / 20261113T014948Z-04231221ee29: takım-baskı kalan iş hesabı ve ekran düzeltmesi canlı. 67 test; Gantt/operatör/iş yükleri API ve masaüstü/mobil kabulü geçti. Canlı özel takvim kapalı, etkinleştirme kullanıcı değerlendirmesini bekliyor.",
+    "changedAt": "2026-11-13 01:52:59.636812"
+  }
+}

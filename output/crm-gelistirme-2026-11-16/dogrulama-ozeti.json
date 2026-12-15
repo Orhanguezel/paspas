@@ -1,0 +1,32 @@
+{
+  "release": "20261116T224308Z-4f16eb91e321",
+  "firmsChecked": 71,
+  "countriesStructuredFromExistingNotes": 71,
+  "mainContactFieldsFilled": 15,
+  "firmsWithFilledMainFields": 4,
+  "lastBulkWebErrors": 66,
+  "testsPassed": 44,
+  "assertions": 164,
+  "nativeChatGptAcceptance": "Hidayet oturumunda kapsam yenileme ve gerçek sohbet dosyası ile kabul testi bekliyor",
+  "providerStatus": "Araştırma API kredisi tükenmiş; yedek arama HTTP 429",
+  "livePorts": {
+    "8078/health": 200,
+    "3000/auth/login": 200,
+    "3010/promats/tr": 200,
+    "3012/tr": 200
+  },
+  "publicWorkspaceHttp": 200,
+  "liveBrowser": {
+    "workspaceLive": true,
+    "identityFormLive": true,
+    "mobileOverflow": false,
+    "docsLive": true,
+    "errors": [],
+    "bad": []
+  },
+  "hidayetExistingScopes": [
+    "okuma",
+    "not"
+  ],
+  "providerLimitVisibleInLiveUi": true
+}

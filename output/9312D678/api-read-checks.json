@@ -1,0 +1,56 @@
+[
+  {
+    "path": "/musteriler?limit=1",
+    "status": 200,
+    "kind": "list",
+    "returnedRows": 1
+  },
+  {
+    "path": "/crm/pipelines",
+    "status": 200,
+    "kind": "list",
+    "returnedRows": 1
+  },
+  {
+    "path": "/crm/firsatlar?limit=1",
+    "status": 200,
+    "kind": "list",
+    "returnedRows": 1
+  },
+  {
+    "path": "/crm/aktiviteler?limit=1",
+    "status": 200,
+    "kind": "list",
+    "returnedRows": 1
+  },
+  {
+    "path": "/crm/iletisimler?limit=1",
+    "status": 200,
+    "kind": "list",
+    "returnedRows": 1
+  },
+  {
+    "path": "/gorevler?limit=1",
+    "status": 200,
+    "total": 420,
+    "kind": "dict"
+  },
+  {
+    "path": "/teklifler?limit=1",
+    "status": 200,
+    "kind": "list",
+    "returnedRows": 1
+  },
+  {
+    "path": "/teklif-talepleri?limit=1",
+    "status": 200,
+    "kind": "list",
+    "returnedRows": 1
+  },
+  {
+    "path": "/crm/hatirlatmalar?limit=1",
+    "status": 200,
+    "kind": "list",
+    "returnedRows": 1
+  }
+]

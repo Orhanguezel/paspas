@@ -1,0 +1,30 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e5]:
+      - img "Promats Üretim ERP" [ref=e7]
+      - generic [ref=e8]:
+        - heading "Tekrar hoş geldiniz" [level=1] [ref=e9]
+        - paragraph [ref=e10]: Devam etmek için giriş yapın
+    - generic [ref=e12]:
+      - generic [ref=e13]:
+        - generic [ref=e14]: Giriş Yap
+        - generic [ref=e15]: Promats Üretim ERP paneline erişmek için e-posta adresinizi ve şifrenizi girin.
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - generic [ref=e18]:
+            - generic [ref=e19]: E-posta Adresi
+            - textbox "ornek@ornek.com" [ref=e20]
+          - generic [ref=e21]:
+            - generic [ref=e22]: Şifre
+            - textbox "••••••••" [ref=e23]
+          - generic [ref=e24]:
+            - checkbox "30 gün boyunca beni hatırla" [ref=e25]
+            - checkbox [aria-hidden]
+            - generic [ref=e26]: 30 gün boyunca beni hatırla
+          - button "Giriş Yap" [ref=e27]
+        - paragraph [ref=e28]:
+          - text: Erişiminiz yok mu?
+          - link "Yönetici ile iletişime geçin" [ref=e29] [cursor=pointer]:
+            - /url: /auth/login
+  - region "Notifications alt+T"
+  - alert [ref=e30]

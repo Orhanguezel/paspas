@@ -1,0 +1,255 @@
+- generic [active] [ref=f2e1]:
+  - generic [ref=f2e3]:
+    - generic [ref=f2e6]:
+      - link "Promats Promats Otomotiv paspas uretim ve planlama merkezi" [ref=f2e8] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - generic [ref=f2e9]:
+          - img "Promats" [ref=f2e11]
+          - generic [ref=f2e12]:
+            - generic [ref=f2e13]: Promats
+            - generic [ref=f2e14]: Otomotiv paspas uretim ve planlama merkezi
+      - generic [ref=f2e15]:
+        - generic [ref=f2e17]:
+          - button "Genel bölümünü aç veya kapat" [expanded] [ref=f2e18]:
+            - generic [ref=f2e19]: Genel
+          - list [ref=f2e24]:
+            - listitem [ref=f2e25]:
+              - button "İş Ortakları" [ref=f2e26]
+            - listitem [ref=f2e35]:
+              - link "Ürünler" [ref=f2e36] [cursor=pointer]:
+                - /url: /admin/urunler
+            - listitem [ref=f2e42]:
+              - button "Üretim Tanımları" [ref=f2e43]
+            - listitem [ref=f2e50]:
+              - button "Çalışma Planları" [ref=f2e51]
+        - generic [ref=f2e58]:
+          - button "Üretim Süreçleri bölümünü aç veya kapat" [expanded] [ref=f2e59]:
+            - generic [ref=f2e60]: Üretim Süreçleri
+          - list [ref=f2e65]:
+            - listitem [ref=f2e66]:
+              - link "Satış Siparişleri" [ref=f2e67] [cursor=pointer]:
+                - /url: /admin/satis-siparisleri
+            - listitem [ref=f2e73]:
+              - link "Üretim Emirleri" [ref=f2e74] [cursor=pointer]:
+                - /url: /admin/uretim-emirleri
+            - listitem [ref=f2e78]:
+              - link "Makine İş Yükleri" [ref=f2e79] [cursor=pointer]:
+                - /url: /admin/is-yukler
+            - listitem [ref=f2e84]:
+              - link "Operatör" [ref=f2e85] [cursor=pointer]:
+                - /url: /admin/operator
+            - listitem [ref=f2e89]:
+              - link "Gantt Planı" [ref=f2e90] [cursor=pointer]:
+                - /url: /admin/gantt
+            - listitem [ref=f2e94]:
+              - link "Vardiya Analizi" [ref=f2e95] [cursor=pointer]:
+                - /url: /admin/vardiya-analizi
+        - generic [ref=f2e101]:
+          - button "Lojistik & Stok bölümünü aç veya kapat" [expanded] [ref=f2e102]:
+            - generic [ref=f2e103]: Lojistik & Stok
+          - list [ref=f2e108]:
+            - listitem [ref=f2e109]:
+              - link "Sevkiyat" [ref=f2e110] [cursor=pointer]:
+                - /url: /admin/sevkiyat
+            - listitem [ref=f2e117]:
+              - link "Malzeme Stokları" [ref=f2e118] [cursor=pointer]:
+                - /url: /admin/stoklar
+            - listitem [ref=f2e121]:
+              - link "Satın Alma" [ref=f2e122] [cursor=pointer]:
+                - /url: /admin/satin-alma
+            - listitem [ref=f2e129]:
+              - link "Mal Kabul" [ref=f2e130] [cursor=pointer]:
+                - /url: /admin/mal-kabul
+            - listitem [ref=f2e136]:
+              - link "Hareketler" [ref=f2e137] [cursor=pointer]:
+                - /url: /admin/hareketler
+        - button "Diğer Modüller bölümünü aç veya kapat" [ref=f2e143]:
+          - generic [ref=f2e144]: Diğer Modüller
+        - button "Menüyü düzenle" [ref=f2e147]
+      - generic [ref=f2e151]:
+        - generic [ref=f2e152]:
+          - generic [ref=f2e153]: Promats
+          - generic [ref=f2e154]: Otomotiv paspas uretim ve planlama merkezi
+        - list [ref=f2e155]:
+          - listitem [ref=f2e156]:
+            - button "OG Orhan Güzel orhanguzell@gmail.com" [ref=f2e157]:
+              - generic [ref=f2e158]: OG
+              - generic [ref=f2e160]:
+                - generic [ref=f2e161]: Orhan Güzel
+                - generic [ref=f2e162]: orhanguzell@gmail.com
+    - main [ref=f2e167]:
+      - generic [ref=f2e169]:
+        - generic [ref=f2e170]:
+          - button "Toggle Sidebar" [ref=f2e171]
+          - heading "Promats Üretim ERP Admin Panel" [level=2] [ref=f2e173]
+        - generic [ref=f2e174]:
+          - link "Bildirimler (709)" [ref=f2e175] [cursor=pointer]:
+            - /url: /admin/notifications
+            - generic [ref=f2e176]: 99+
+          - button [ref=f2e177]
+          - button [ref=f2e178]
+      - generic [ref=f2e179]:
+        - generic [ref=f2e181]:
+          - generic [ref=f2e182]:
+            - generic [ref=f2e188]:
+              - generic [ref=f2e189]: 20:56
+              - generic [ref=f2e190]: 4 Kas Çar
+            - generic [ref=f2e192]:
+              - generic [ref=f2e193]: Aktif Makineler
+              - generic [ref=f2e194]: 0 / 2
+          - generic [ref=f2e197]:
+            - generic [ref=f2e198]:
+              - heading "Vardiya Durumu" [level=3] [ref=f2e201]
+              - paragraph [ref=f2e202]: Vardiyalar sistem tarafından yönetilir, üretim takibi iş kartlarından yapılır
+            - generic [ref=f2e204]:
+              - generic [ref=f2e205]:
+                - generic [ref=f2e206]:
+                  - generic [ref=f2e207]: Enjeksiyon 1
+                  - generic [ref=f2e209]: 900 T (ÖN)
+                  - paragraph [ref=f2e210]: Uygun vardiya saatinde ve çalışma takvimi açıksa sistem otomatik açar.
+                - generic [ref=f2e211]: Otomatik vardiya bekleniyor
+              - generic [ref=f2e212]:
+                - generic [ref=f2e213]:
+                  - generic [ref=f2e214]: Enjeksiyon 2
+                  - generic [ref=f2e216]: 900 T (ARKA)
+                  - paragraph [ref=f2e217]: Uygun vardiya saatinde ve çalışma takvimi açıksa sistem otomatik açar.
+                - generic [ref=f2e218]: Otomatik vardiya bekleniyor
+          - generic [ref=f2e219]:
+            - generic [ref=f2e220]:
+              - generic [ref=f2e221]:
+                - generic [ref=f2e222]: Enjeksiyon 1
+                - generic [ref=f2e223]: 900 T (ÖN)
+              - generic [ref=f2e225]:
+                - generic [ref=f2e227]:
+                  - generic [ref=f2e228]:
+                    - generic [ref=f2e229]:
+                      - generic [ref=f2e230]: ÜRETİMDE
+                      - generic [ref=f2e231]: "# UE-2026-0195"
+                    - generic [ref=f2e232]:
+                      - generic [ref=f2e233]: PARS SİYAH - GMAX
+                      - generic [ref=f2e234]: 1118 101-R · Pars Siyah Aramamul Sağ · Pars Siyah Aramamul Sağ
+                    - generic [ref=f2e235]:
+                      - generic [ref=f2e236]:
+                        - text: Planlanan
+                        - generic [ref=f2e237]: "900"
+                      - generic [ref=f2e238]:
+                        - text: Üretilen
+                        - generic [ref=f2e239]: "730"
+                      - generic [ref=f2e240]:
+                        - text: Fire
+                        - generic [ref=f2e241]: "30"
+                    - generic [ref=f2e242]:
+                      - generic [ref=f2e243]:
+                        - generic [ref=f2e244]: TAMAMLANMA
+                        - generic [ref=f2e245]: 81%
+                      - progressbar [ref=f2e246]
+                  - generic [ref=f2e248]:
+                    - button "Reçete Detayı" [ref=f2e249]
+                    - button "BİTİR" [ref=f2e250]
+                    - button "GÜNLÜK ÜRETİM" [ref=f2e251]
+                    - button "DURAKLAT" [ref=f2e252]
+                - generic [ref=f2e253]:
+                  - generic [ref=f2e254]:
+                    - heading "Sıradaki İşler (5)" [level=4] [ref=f2e255]
+                    - button "YENİLE" [ref=f2e256]
+                  - generic [ref=f2e257]:
+                    - generic [ref=f2e258]:
+                      - generic [ref=f2e259]:
+                        - generic [ref=f2e260]:
+                          - generic [ref=f2e261]: "# UE-2026-0193"
+                          - generic [ref=f2e262]: 600 Adet
+                        - generic [ref=f2e264]: PARS SİYAH - GMAX
+                      - generic [ref=f2e265]:
+                        - paragraph [ref=f2e266]: 1118 101-R · Pars Siyah Aramamul Sağ · Pars Siyah Aramamul Sağ
+                        - button "SIRADA" [disabled]
+                        - button "Reçete Detayı" [ref=f2e267]
+                    - generic [ref=f2e268]:
+                      - generic [ref=f2e269]:
+                        - generic [ref=f2e270]:
+                          - generic [ref=f2e271]: "# UE-2026-0191"
+                          - generic [ref=f2e272]: 500 Adet
+                        - generic [ref=f2e274]: PARS SİYAH - GMAX - 2 Lİ ÖN -
+                      - generic [ref=f2e275]:
+                        - paragraph [ref=f2e276]: 1118 104-R · Pars Siyah 2 li Aramamul Sağ · Pars Siyah 2 li Aramamul Sağ
+                        - button "SIRADA" [disabled]
+                        - button "Reçete Detayı" [ref=f2e277]
+                    - generic [ref=f2e278]:
+                      - generic [ref=f2e279]:
+                        - generic [ref=f2e280]:
+                          - generic [ref=f2e281]: "# UE-2026-0192"
+                          - generic [ref=f2e282]: 500 Adet
+                        - generic [ref=f2e284]: PARS SİYAH - GMAX - 2 Lİ ÖN -
+                      - generic [ref=f2e285]:
+                        - paragraph [ref=f2e286]: 1118 104-L · Pars Siyah 2 li Aramamul Sol · Pars Siyah 2 li Aramamul Sol
+                        - button "SIRADA" [disabled]
+                        - button "Reçete Detayı" [ref=f2e287]
+                    - generic [ref=f2e288]:
+                      - generic [ref=f2e289]:
+                        - generic [ref=f2e290]:
+                          - generic [ref=f2e291]: "# UE-2026-0194"
+                          - generic [ref=f2e292]: 600 Adet
+                        - generic [ref=f2e294]: PARS SİYAH - GMAX
+                      - generic [ref=f2e295]:
+                        - paragraph [ref=f2e296]: 1118 101-L · Pars Siyah Aramamul Sol · Pars Siyah Aramamul Sol
+                        - button "SIRADA" [disabled]
+                        - button "Reçete Detayı" [ref=f2e297]
+                    - generic [ref=f2e298]:
+                      - generic [ref=f2e299]:
+                        - generic [ref=f2e300]:
+                          - generic [ref=f2e301]: "# UE-2026-0196"
+                          - generic [ref=f2e302]: 900 Adet
+                        - generic [ref=f2e304]: PARS SİYAH - GMAX
+                      - generic [ref=f2e305]:
+                        - paragraph [ref=f2e306]: 1118 101-L · Pars Siyah Aramamul Sol · Pars Siyah Aramamul Sol
+                        - button "SIRADA" [disabled]
+                        - button "Reçete Detayı" [ref=f2e307]
+            - generic [ref=f2e308]:
+              - generic [ref=f2e309]:
+                - generic [ref=f2e310]: Enjeksiyon 2
+                - generic [ref=f2e311]: 900 T (ARKA)
+              - generic [ref=f2e315]:
+                - generic [ref=f2e316]:
+                  - generic [ref=f2e317]:
+                    - generic [ref=f2e318]: ÜRETİMDE
+                    - generic [ref=f2e319]: "# UE-2026-0190"
+                  - generic [ref=f2e320]:
+                    - generic [ref=f2e321]: 4 PARÇA OTO PASPAS - 00100358
+                    - generic [ref=f2e322]: 1103 101-X · Başak Siyah Aramamul · Başak Siyah Aramamul
+                  - generic [ref=f2e323]:
+                    - generic [ref=f2e324]:
+                      - text: Planlanan
+                      - generic [ref=f2e325]: 18.000 takım
+                      - generic [ref=f2e326]: "Operasyon planı: 36.000"
+                    - generic [ref=f2e327]:
+                      - text: Üretilen
+                      - generic [ref=f2e328]: 7155 takım
+                    - generic [ref=f2e329]:
+                      - text: Fire
+                      - generic [ref=f2e330]: "0"
+                  - generic [ref=f2e331]:
+                    - generic [ref=f2e332]:
+                      - generic [ref=f2e333]: TAMAMLANMA
+                      - generic [ref=f2e334]: 40%
+                    - progressbar [ref=f2e335]
+                - generic [ref=f2e337]:
+                  - button "Reçete Detayı" [ref=f2e338]
+                  - button "BİTİR" [ref=f2e339]
+                  - button "GÜNLÜK ÜRETİM" [ref=f2e340]
+                  - button "DURAKLAT" [ref=f2e341]
+        - generic [ref=f2e343]:
+          - generic [ref=f2e344]:
+            - generic [ref=f2e345]: Promats Üretim ERP Admin Panel
+            - generic [ref=f2e346]: "|"
+            - generic [ref=f2e347]: v2.2.0
+          - generic [ref=f2e348]:
+            - generic [ref=f2e349]: Promats Universal Paspaslar
+            - generic [ref=f2e350]: "|"
+            - generic [ref=f2e351]: admin@promats.com
+            - generic [ref=f2e352]: "|"
+            - link "Design by GWD" [ref=f2e353] [cursor=pointer]:
+              - /url: https://guezelwebdesign.com/tr
+      - button "Yazilimci Notu 1" [ref=f2e354]:
+        - text: Yazilimci Notu
+        - generic [ref=f2e355]: "1"
+  - region "Notifications alt+T"
+  - alert [ref=f2e2]

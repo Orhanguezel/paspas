@@ -1,0 +1,329 @@
+- generic [ref=f8e1]:
+  - generic [ref=f8e3]:
+    - generic [ref=f8e6]:
+      - link "Promats Promats Otomotiv paspas uretim ve planlama merkezi" [ref=f8e8] [cursor=pointer]:
+        - /url: /admin/dashboard
+        - generic [ref=f8e9]:
+          - img "Promats" [ref=f8e11]
+          - generic [ref=f8e12]:
+            - generic [ref=f8e13]: Promats
+            - generic [ref=f8e14]: Otomotiv paspas uretim ve planlama merkezi
+      - generic [ref=f8e15]:
+        - generic [ref=f8e17]:
+          - button "Genel bölümünü aç veya kapat" [expanded] [ref=f8e18]:
+            - generic [ref=f8e19]: Genel
+          - list [ref=f8e24]:
+            - listitem [ref=f8e25]:
+              - button "İş Ortakları" [ref=f8e26]
+              - 'button "İş Ortakları: favorilerime ekle" [ref=f8e35]'
+            - listitem [ref=f8e38]:
+              - link "Ürünler" [ref=f8e39] [cursor=pointer]:
+                - /url: /admin/urunler
+              - 'button "Ürünler: favorilerime ekle" [ref=f8e45]'
+            - listitem [ref=f8e48]:
+              - button "Üretim Tanımları" [ref=f8e49]
+              - 'button "Üretim Tanımları: favorilerime ekle" [ref=f8e56]'
+            - listitem [ref=f8e59]:
+              - button "Çalışma Planları" [ref=f8e60]
+              - 'button "Çalışma Planları: favorilerime ekle" [ref=f8e66]'
+        - generic [ref=f8e70]:
+          - button "Üretim Süreçleri bölümünü aç veya kapat" [expanded] [ref=f8e71]:
+            - generic [ref=f8e72]: Üretim Süreçleri
+          - list [ref=f8e77]:
+            - listitem [ref=f8e78]:
+              - link "Satış Siparişleri" [ref=f8e79] [cursor=pointer]:
+                - /url: /admin/satis-siparisleri
+              - 'button "Satış Siparişleri: favorilerime ekle" [ref=f8e85]'
+            - listitem [ref=f8e88]:
+              - link "Üretim Emirleri" [ref=f8e89] [cursor=pointer]:
+                - /url: /admin/uretim-emirleri
+              - 'button "Üretim Emirleri: favorilerime ekle" [ref=f8e93]'
+            - listitem [ref=f8e96]:
+              - link "Makine İş Yükleri" [ref=f8e97] [cursor=pointer]:
+                - /url: /admin/is-yukler
+              - 'button "Makine İş Yükleri: favorilerime ekle" [ref=f8e102]'
+            - listitem [ref=f8e105]:
+              - link "Operatör" [ref=f8e106] [cursor=pointer]:
+                - /url: /admin/operator
+              - 'button "Operatör: favorilerime ekle" [ref=f8e110]'
+            - listitem [ref=f8e113]:
+              - link "Gantt Planı" [ref=f8e114] [cursor=pointer]:
+                - /url: /admin/gantt
+              - 'button "Gantt Planı: favorilerime ekle" [ref=f8e118]'
+            - listitem [ref=f8e121]:
+              - link "Vardiya Analizi" [ref=f8e122] [cursor=pointer]:
+                - /url: /admin/vardiya-analizi
+              - 'button "Vardiya Analizi: favorilerime ekle" [ref=f8e127]'
+        - generic [ref=f8e131]:
+          - button "Lojistik & Stok bölümünü aç veya kapat" [expanded] [ref=f8e132]:
+            - generic [ref=f8e133]: Lojistik & Stok
+          - list [ref=f8e138]:
+            - listitem [ref=f8e139]:
+              - link "Sevkiyat" [ref=f8e140] [cursor=pointer]:
+                - /url: /admin/sevkiyat
+              - 'button "Sevkiyat: favorilerime ekle" [ref=f8e147]'
+            - listitem [ref=f8e150]:
+              - link "Malzeme Stokları" [ref=f8e151] [cursor=pointer]:
+                - /url: /admin/stoklar
+              - 'button "Malzeme Stokları: favorilerime ekle" [ref=f8e154]'
+            - listitem [ref=f8e157]:
+              - link "Satın Alma" [ref=f8e158] [cursor=pointer]:
+                - /url: /admin/satin-alma
+              - 'button "Satın Alma: favorilerime ekle" [ref=f8e165]'
+            - listitem [ref=f8e168]:
+              - link "Mal Kabul" [ref=f8e169] [cursor=pointer]:
+                - /url: /admin/mal-kabul
+              - 'button "Mal Kabul: favorilerime ekle" [ref=f8e175]'
+            - listitem [ref=f8e178]:
+              - link "Hareketler" [ref=f8e179] [cursor=pointer]:
+                - /url: /admin/hareketler
+              - 'button "Hareketler: favorilerime ekle" [ref=f8e183]'
+        - button "Diğer Modüller bölümünü aç veya kapat" [ref=f8e188]:
+          - generic [ref=f8e189]: Diğer Modüller
+        - button "Menüyü düzenle" [ref=f8e192]
+      - generic [ref=f8e196]:
+        - generic [ref=f8e197]:
+          - generic [ref=f8e198]: Promats
+          - generic [ref=f8e199]: Otomotiv paspas uretim ve planlama merkezi
+        - list [ref=f8e200]:
+          - listitem [ref=f8e201]:
+            - button "OG Orhan Güzel orhanguzell@gmail.com" [ref=f8e202]:
+              - generic [ref=f8e203]: OG
+              - generic [ref=f8e205]:
+                - generic [ref=f8e206]: Orhan Güzel
+                - generic [ref=f8e207]: orhanguzell@gmail.com
+    - main [ref=f8e212]:
+      - generic [ref=f8e214]:
+        - generic [ref=f8e215]:
+          - button "Toggle Sidebar" [ref=f8e216]
+          - heading "Promats Üretim ERP Admin Panel" [level=2] [ref=f8e218]
+        - generic [ref=f8e219]:
+          - link "Bildirimler (688)" [ref=f8e220] [cursor=pointer]:
+            - /url: /admin/notifications
+            - generic [ref=f8e221]: 99+
+          - button [ref=f8e222]
+          - button [ref=f8e223]
+      - generic [ref=f8e224]:
+        - generic [ref=f8e226]:
+          - generic [ref=f8e227]:
+            - generic [ref=f8e228]:
+              - heading "Vardiya Analizi" [level=1] [ref=f8e229]
+              - paragraph [ref=f8e230]: Günlük vardiya performansı, üretim ve duruş özetleri
+              - paragraph [ref=f8e231]: Son 3 gün • 2026-10-27 - 2026-10-29
+            - generic [ref=f8e232]:
+              - combobox "Görünüm" [ref=f8e233]:
+                - generic: Vardiya Bazlı
+              - combobox "Tarih aralığı" [active] [ref=f8e234]:
+                - generic: 3 gün
+              - generic [ref=f8e235]:
+                - generic [ref=f8e236]:
+                  - checkbox "Gündüz" [checked] [ref=f8e237]
+                  - text: Gündüz
+                - generic [ref=f8e238]:
+                  - checkbox "Gece" [checked] [ref=f8e239]
+                  - text: Gece
+              - button "Makineler (Tümü)" [ref=f8e240]
+              - button "Excel" [ref=f8e241]
+              - button "PDF" [ref=f8e242]
+              - button [ref=f8e243]
+          - generic [ref=f8e244]:
+            - generic [ref=f8e246]:
+              - generic [ref=f8e247]: Net Üretim / Fire
+              - generic [ref=f8e253]: 1.400 / 0
+            - generic [ref=f8e255]:
+              - generic [ref=f8e256]: Hesaplanan Çalışma
+              - generic [ref=f8e261]: 33sa
+            - generic [ref=f8e263]:
+              - generic [ref=f8e264]: Duruş Sayısı / Süresi
+              - generic [ref=f8e268]: 0 / 0dk
+            - generic [ref=f8e270]:
+              - generic [ref=f8e271]: OEE
+              - generic [ref=f8e275]: "%52"
+          - paragraph [ref=f8e276]: Hesaplanan çalışma = vardiya kaydının başlangıç ve bitiş süresi eksi duruşlar. Gerçek vardiya kaydı olmayan üretimlerde tanımlı vardiya aralığı kullanılır; 12 saat bu aralıktan gelebilir. Verim. Vardiya, duruşları da içeren toplam vardiya süresini esas alır.
+          - generic [ref=f8e277]:
+            - generic [ref=f8e278]:
+              - generic [ref=f8e280]:
+                - generic [ref=f8e281]:
+                  - generic [ref=f8e282]: Enjeksiyon 2 — Enjeksiyon 2 — 900 T (ARKA)
+                  - paragraph [ref=f8e283]: 2 üretim kaydı • 3 vardiya
+                - generic [ref=f8e284]:
+                  - generic [ref=f8e285]:
+                    - generic [ref=f8e286]: Net / Fire
+                    - generic [ref=f8e287]: 1.400 / 0
+                  - generic [ref=f8e288]:
+                    - generic [ref=f8e289]: Duruş / Süre
+                    - generic [ref=f8e290]: 0 / 0dk
+                  - generic [ref=f8e291]:
+                    - generic [ref=f8e292]: Hesaplanan Çalışma
+                    - generic [ref=f8e293]: 33sa
+                  - generic [ref=f8e294]:
+                    - generic [ref=f8e295]: Verim. Vardiya
+                    - generic [ref=f8e296]: "%38"
+                  - generic [ref=f8e297]:
+                    - generic [ref=f8e298]: OEE
+                    - generic [ref=f8e299]: "%38"
+              - generic [ref=f8e300]:
+                - generic [ref=f8e409]:
+                  - generic [ref=f8e410]:
+                    - heading "Gündüz Vardiyası · 27.10.2026" [level=3] [ref=f8e411]
+                    - generic [ref=f8e412]:
+                      - generic [ref=f8e413]:
+                        - generic [ref=f8e414]: Net / Fire
+                        - generic [ref=f8e415]: 700 / 0
+                      - generic [ref=f8e416]:
+                        - generic [ref=f8e417]: Duruş / Süre
+                        - generic [ref=f8e418]: 0 / 0dk
+                      - generic [ref=f8e419]:
+                        - generic [ref=f8e420]: Hesaplanan Çalışma
+                        - generic [ref=f8e421]: 12sa
+                      - generic [ref=f8e422]:
+                        - generic [ref=f8e423]: Verim. Vardiya
+                        - generic [ref=f8e424]: "%52"
+                      - generic [ref=f8e425]:
+                        - generic [ref=f8e426]: OEE
+                        - generic [ref=f8e427]: "%52"
+                  - table [ref=f8e430]:
+                    - rowgroup [ref=f8e431]:
+                      - row [ref=f8e432]:
+                        - columnheader "Vardiya" [ref=f8e433]
+                        - columnheader "Tarih-Saat" [ref=f8e434]
+                        - columnheader "Ürün" [ref=f8e435]
+                        - columnheader "Operasyon" [ref=f8e436]
+                        - columnheader "Net" [ref=f8e437]
+                        - columnheader "Fire" [ref=f8e438]
+                        - columnheader "Operatör" [ref=f8e439]
+                        - columnheader "İşlem" [ref=f8e440]
+                    - rowgroup [ref=f8e441]:
+                      - row [ref=f8e442]:
+                        - cell "Gündüz Vardiyası · 27.10.2026" [ref=f8e443]
+                        - cell "27.10.2026 20:30 - —" [ref=f8e444]
+                        - cell "4 PARÇA OTO PASPAS - 00100358 1198 102" [ref=f8e445]:
+                          - generic [ref=f8e446]: 4 PARÇA OTO PASPAS - 00100358
+                          - generic [ref=f8e447]: 1198 102
+                        - cell "Başak Siyah Aramamul Montaj" [ref=f8e448]:
+                          - generic [ref=f8e449]:
+                            - generic [ref=f8e450]: Başak Siyah Aramamul
+                            - generic [ref=f8e451]: Montaj
+                        - cell "700" [ref=f8e452]
+                        - cell "0" [ref=f8e453]
+                        - cell "Halil" [ref=f8e454]
+                        - cell [ref=f8e455]:
+                          - button "Düzenle" [ref=f8e456]
+                - generic [ref=f8e301]:
+                  - generic [ref=f8e302]:
+                    - heading "Gündüz Vardiyası · 28.10.2026" [level=3] [ref=f8e303]
+                    - generic [ref=f8e304]:
+                      - generic [ref=f8e305]:
+                        - generic [ref=f8e306]: Net / Fire
+                        - generic [ref=f8e307]: 700 / 0
+                      - generic [ref=f8e308]:
+                        - generic [ref=f8e309]: Duruş / Süre
+                        - generic [ref=f8e310]: 0 / 0dk
+                      - generic [ref=f8e311]:
+                        - generic [ref=f8e312]: Hesaplanan Çalışma
+                        - generic [ref=f8e313]: 12sa
+                      - generic [ref=f8e314]:
+                        - generic [ref=f8e315]: Verim. Vardiya
+                        - generic [ref=f8e316]: "%52"
+                      - generic [ref=f8e317]:
+                        - generic [ref=f8e318]: OEE
+                        - generic [ref=f8e319]: "%52"
+                  - table [ref=f8e322]:
+                    - rowgroup [ref=f8e323]:
+                      - row [ref=f8e324]:
+                        - columnheader "Vardiya" [ref=f8e325]
+                        - columnheader "Tarih-Saat" [ref=f8e326]
+                        - columnheader "Ürün" [ref=f8e327]
+                        - columnheader "Operasyon" [ref=f8e328]
+                        - columnheader "Net" [ref=f8e329]
+                        - columnheader "Fire" [ref=f8e330]
+                        - columnheader "Operatör" [ref=f8e331]
+                        - columnheader "İşlem" [ref=f8e332]
+                    - rowgroup [ref=f8e333]:
+                      - row [ref=f8e334]:
+                        - cell "Gündüz Vardiyası · 28.10.2026" [ref=f8e335]
+                        - cell "28.10.2026 20:30 - —" [ref=f8e336]
+                        - cell "4 PARÇA OTO PASPAS - 00100358 1198 102" [ref=f8e337]:
+                          - generic [ref=f8e338]: 4 PARÇA OTO PASPAS - 00100358
+                          - generic [ref=f8e339]: 1198 102
+                        - cell "Başak Siyah Aramamul Montaj" [ref=f8e340]:
+                          - generic [ref=f8e341]:
+                            - generic [ref=f8e342]: Başak Siyah Aramamul
+                            - generic [ref=f8e343]: Montaj
+                        - cell "700" [ref=f8e344]
+                        - cell "0" [ref=f8e345]
+                        - cell "Halil" [ref=f8e346]
+                        - cell [ref=f8e347]:
+                          - button "Düzenle" [ref=f8e348]
+                - generic [ref=f8e457]:
+                  - generic [ref=f8e458]:
+                    - heading "Gündüz Vardiyası · 29.10.2026" [level=3] [ref=f8e459]
+                    - generic [ref=f8e460]:
+                      - generic [ref=f8e461]:
+                        - generic [ref=f8e462]: Net / Fire
+                        - generic [ref=f8e463]: 0 / 0
+                      - generic [ref=f8e464]:
+                        - generic [ref=f8e465]: Duruş / Süre
+                        - generic [ref=f8e466]: 0 / 0dk
+                      - generic [ref=f8e467]:
+                        - generic [ref=f8e468]: Hesaplanan Çalışma
+                        - generic [ref=f8e469]: 9sa
+                      - generic [ref=f8e470]:
+                        - generic [ref=f8e471]: Verim. Vardiya
+                        - generic [ref=f8e472]: —
+                      - generic [ref=f8e473]:
+                        - generic [ref=f8e474]: OEE
+                        - generic [ref=f8e475]: —
+                  - table [ref=f8e478]:
+                    - rowgroup [ref=f8e479]:
+                      - row [ref=f8e480]:
+                        - columnheader "Vardiya" [ref=f8e481]
+                        - columnheader "Tarih-Saat" [ref=f8e482]
+                        - columnheader "Ürün" [ref=f8e483]
+                        - columnheader "Operasyon" [ref=f8e484]
+                        - columnheader "Net" [ref=f8e485]
+                        - columnheader "Fire" [ref=f8e486]
+                        - columnheader "Operatör" [ref=f8e487]
+                        - columnheader "İşlem" [ref=f8e488]
+                    - rowgroup [ref=f8e489]:
+                      - row [ref=f8e490]:
+                        - cell "Bu vardiyada net üretimi olan kayıt bulunmuyor." [ref=f8e491]
+            - generic [ref=f8e349]:
+              - generic [ref=f8e350]:
+                - heading "Duruşlar" [level=2] [ref=f8e351]
+                - table [ref=f8e354]:
+                  - rowgroup [ref=f8e355]:
+                    - row [ref=f8e356]:
+                      - columnheader "Makine" [ref=f8e357]
+                      - columnheader "Başlangıç" [ref=f8e358]
+                      - columnheader "Bitiş" [ref=f8e359]
+                      - columnheader "Süre" [ref=f8e360]
+                      - columnheader "Duruş Nedeni" [ref=f8e361]
+                      - columnheader "Operatör" [ref=f8e362]
+                  - rowgroup
+              - generic [ref=f8e363]:
+                - heading "Duruş Özeti" [level=2] [ref=f8e364]
+                - table [ref=f8e367]:
+                  - rowgroup [ref=f8e368]:
+                    - row [ref=f8e369]:
+                      - columnheader "Duruş Nedeni" [ref=f8e370]
+                      - columnheader "Adet" [ref=f8e371]
+                      - columnheader "Toplam Süre" [ref=f8e372]
+                  - rowgroup
+        - generic [ref=f8e374]:
+          - generic [ref=f8e375]:
+            - generic [ref=f8e376]: Promats Üretim ERP Admin Panel
+            - generic [ref=f8e377]: "|"
+            - generic [ref=f8e378]: v2.2.0
+          - generic [ref=f8e379]:
+            - generic [ref=f8e380]: Promats Universal Paspaslar
+            - generic [ref=f8e381]: "|"
+            - generic [ref=f8e382]: admin@promats.com
+            - generic [ref=f8e383]: "|"
+            - link "Design by GWD" [ref=f8e384] [cursor=pointer]:
+              - /url: https://guezelwebdesign.com/tr
+      - button "Yazilimci Notu 1" [ref=f8e385]:
+        - text: Yazilimci Notu
+        - generic [ref=f8e386]: "1"
+  - region "Notifications alt+T"
+  - alert [ref=f8e2]

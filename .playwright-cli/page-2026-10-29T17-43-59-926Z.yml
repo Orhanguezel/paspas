@@ -1,0 +1,381 @@
+- generic:
+  - generic [aria-hidden]:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - link:
+              - /url: /admin/dashboard
+              - generic:
+                - generic:
+                  - generic: Promats
+                  - generic: Otomotiv paspas uretim ve planlama merkezi
+          - generic:
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Genel
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - button:
+                          - generic: İş Ortakları
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/urunler
+                          - generic: Ürünler
+                        - button
+                      - listitem:
+                        - button:
+                          - generic: Üretim Tanımları
+                        - button
+                      - listitem:
+                        - button:
+                          - generic: Çalışma Planları
+                        - button
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Üretim Süreçleri
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/satis-siparisleri
+                          - generic: Satış Siparişleri
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/uretim-emirleri
+                          - generic: Üretim Emirleri
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/is-yukler
+                          - generic: Makine İş Yükleri
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/operator
+                          - generic: Operatör
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/gantt
+                          - generic: Gantt Planı
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/vardiya-analizi
+                          - generic: Vardiya Analizi
+                        - button
+            - generic:
+              - generic:
+                - button [expanded]:
+                  - generic: Lojistik & Stok
+                - generic:
+                  - generic:
+                    - list:
+                      - listitem:
+                        - link:
+                          - /url: /admin/sevkiyat
+                          - generic: Sevkiyat
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/stoklar
+                          - generic: Malzeme Stokları
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/satin-alma
+                          - generic: Satın Alma
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/mal-kabul
+                          - generic: Mal Kabul
+                        - button
+                      - listitem:
+                        - link:
+                          - /url: /admin/hareketler
+                          - generic: Hareketler
+                        - button
+            - generic:
+              - generic:
+                - button:
+                  - generic: Diğer Modüller
+            - button: Menüyü düzenle
+          - generic:
+            - generic:
+              - generic: Promats
+              - generic: Otomotiv paspas uretim ve planlama merkezi
+            - list:
+              - listitem:
+                - button:
+                  - generic: OG
+                  - generic:
+                    - generic: Orhan Güzel
+                    - generic: orhanguzell@gmail.com
+    - main:
+      - generic:
+        - generic:
+          - generic:
+            - button:
+              - generic: Toggle Sidebar
+            - heading [level=2]: Promats Üretim ERP Admin Panel
+          - generic:
+            - link:
+              - /url: /admin/notifications
+              - generic: 99+
+            - button
+            - button
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - heading [level=1]: Mal Kabul
+                - paragraph: Toplam 0 kayıt
+              - generic:
+                - button: Bekleyenler
+                - button
+                - button: Yeni Mal Kabul
+            - generic:
+              - generic:
+                - textbox:
+                  - /placeholder: Ürün kodu, adı veya parti no ara…
+              - combobox:
+                - generic: Tüm Kaynaklar
+              - combobox:
+                - generic: Onay Bekliyor
+              - textbox:
+                - /placeholder: Başlangıç
+              - textbox:
+                - /placeholder: Bitiş
+            - generic:
+              - generic:
+                - table:
+                  - rowgroup:
+                    - row:
+                      - columnheader: Kabul Tarihi
+                      - columnheader: Ürün
+                      - columnheader: Kaynak Tipi
+                      - columnheader: Tedarikçi
+                      - columnheader: Miktar
+                      - columnheader: Notlar
+                      - columnheader: Kalite
+                      - columnheader: Operatör
+                      - columnheader: İşlem
+                  - rowgroup:
+                    - row:
+                      - cell: Mal kabul kaydı bulunamadı
+        - generic:
+          - generic:
+            - generic:
+              - generic: Promats Üretim ERP Admin Panel
+              - generic: "|"
+              - generic: v2.2.0
+            - generic:
+              - generic: Promats Universal Paspaslar
+              - generic: "|"
+              - generic: admin@promats.com
+              - generic: "|"
+              - link:
+                - /url: https://guezelwebdesign.com/tr
+                - text: Design by GWD
+      - button: Yazilimci Notu
+  - region "Notifications alt+T"
+  - alert
+  - dialog [ref=f3e293]:
+    - generic [ref=f3e294]:
+      - heading "Kişisel menüm" [level=2] [ref=f3e295]
+      - paragraph [ref=f3e296]: Favorilerinizi, bölüm ve sayfa sırasını düzenleyin. Gizleme erişim yetkinizi değiştirmez.
+    - generic [ref=f3e297]:
+      - generic [ref=f3e298]:
+        - heading "Bölüm sırası" [level=3] [ref=f3e299]
+        - button "Varsayılana sıfırla" [active] [ref=f3e300]
+      - generic [ref=f3e301]:
+        - generic [ref=f3e305]:
+          - generic [ref=f3e306]: Genel
+          - button "Genel yukarı taşı" [disabled]
+          - button "Genel aşağı taşı" [ref=f3e308]
+        - generic [ref=f3e302]:
+          - generic [ref=f3e303]: Üretim Süreçleri
+          - button "Üretim Süreçleri yukarı taşı" [ref=f3e476]
+          - button "Üretim Süreçleri aşağı taşı" [ref=f3e304]
+        - generic [ref=f3e309]:
+          - generic [ref=f3e310]: Lojistik & Stok
+          - button "Lojistik & Stok yukarı taşı" [ref=f3e311]
+          - button "Lojistik & Stok aşağı taşı" [ref=f3e312]
+        - generic [ref=f3e313]:
+          - generic [ref=f3e314]: Diğer Modüller
+          - button "Diğer Modüller yukarı taşı" [ref=f3e315]
+          - button "Diğer Modüller aşağı taşı" [disabled]
+      - generic [ref=f3e353]:
+        - heading "Genel" [level=3] [ref=f3e354]
+        - generic [ref=f3e355]:
+          - generic [ref=f3e356]:
+            - generic [ref=f3e357]: İş Ortakları
+            - 'button "İş Ortakları: favorilere ekle" [ref=f3e358]'
+            - 'button "İş Ortakları: gizle" [ref=f3e359]'
+            - button "İş Ortakları yukarı taşı" [disabled]
+            - button "İş Ortakları aşağı taşı" [ref=f3e360]
+          - generic [ref=f3e361]:
+            - generic [ref=f3e362]: Ürünler
+            - 'button "Ürünler: favorilere ekle" [ref=f3e363]'
+            - 'button "Ürünler: gizle" [ref=f3e364]'
+            - button "Ürünler yukarı taşı" [ref=f3e365]
+            - button "Ürünler aşağı taşı" [ref=f3e366]
+          - generic [ref=f3e367]:
+            - generic [ref=f3e368]: Üretim Tanımları
+            - 'button "Üretim Tanımları: favorilere ekle" [ref=f3e369]'
+            - 'button "Üretim Tanımları: gizle" [ref=f3e370]'
+            - button "Üretim Tanımları yukarı taşı" [ref=f3e371]
+            - button "Üretim Tanımları aşağı taşı" [ref=f3e372]
+          - generic [ref=f3e373]:
+            - generic [ref=f3e374]: Çalışma Planları
+            - 'button "Çalışma Planları: favorilere ekle" [ref=f3e375]'
+            - 'button "Çalışma Planları: gizle" [ref=f3e376]'
+            - button "Çalışma Planları yukarı taşı" [ref=f3e377]
+            - button "Çalışma Planları aşağı taşı" [disabled]
+      - generic [ref=f3e316]:
+        - heading "Üretim Süreçleri" [level=3] [ref=f3e317]
+        - generic [ref=f3e318]:
+          - generic [ref=f3e319]:
+            - generic [ref=f3e320]: Satış Siparişleri
+            - 'button "Satış Siparişleri: favorilere ekle" [ref=f3e321]'
+            - 'button "Satış Siparişleri: gizle" [ref=f3e322]'
+            - button "Satış Siparişleri yukarı taşı" [disabled]
+            - button "Satış Siparişleri aşağı taşı" [ref=f3e323]
+          - generic [ref=f3e324]:
+            - generic [ref=f3e325]: Üretim Emirleri
+            - 'button "Üretim Emirleri: favorilere ekle" [ref=f3e477]'
+            - 'button "Üretim Emirleri: gizle" [ref=f3e327]'
+            - button "Üretim Emirleri yukarı taşı" [ref=f3e328]
+            - button "Üretim Emirleri aşağı taşı" [ref=f3e329]
+          - generic [ref=f3e330]:
+            - generic [ref=f3e331]: Makine İş Yükleri
+            - 'button "Makine İş Yükleri: favorilere ekle" [ref=f3e332]'
+            - 'button "Makine İş Yükleri: gizle" [ref=f3e333]'
+            - button "Makine İş Yükleri yukarı taşı" [ref=f3e334]
+            - button "Makine İş Yükleri aşağı taşı" [ref=f3e335]
+          - generic [ref=f3e336]:
+            - generic [ref=f3e337]: Operatör
+            - 'button "Operatör: favorilere ekle" [ref=f3e338]'
+            - 'button "Operatör: gizle" [ref=f3e339]'
+            - button "Operatör yukarı taşı" [ref=f3e340]
+            - button "Operatör aşağı taşı" [ref=f3e341]
+          - generic [ref=f3e342]:
+            - generic [ref=f3e343]: Gantt Planı
+            - 'button "Gantt Planı: favorilere ekle" [ref=f3e344]'
+            - 'button "Gantt Planı: gizle" [ref=f3e345]'
+            - button "Gantt Planı yukarı taşı" [ref=f3e346]
+            - button "Gantt Planı aşağı taşı" [ref=f3e347]
+          - generic [ref=f3e348]:
+            - generic [ref=f3e349]: Vardiya Analizi
+            - 'button "Vardiya Analizi: favorilere ekle" [ref=f3e350]'
+            - 'button "Vardiya Analizi: gizle" [ref=f3e351]'
+            - button "Vardiya Analizi yukarı taşı" [ref=f3e352]
+            - button "Vardiya Analizi aşağı taşı" [disabled]
+      - generic [ref=f3e378]:
+        - heading "Lojistik & Stok" [level=3] [ref=f3e379]
+        - generic [ref=f3e380]:
+          - generic [ref=f3e381]:
+            - generic [ref=f3e382]: Sevkiyat
+            - 'button "Sevkiyat: favorilere ekle" [ref=f3e383]'
+            - 'button "Sevkiyat: gizle" [ref=f3e384]'
+            - button "Sevkiyat yukarı taşı" [disabled]
+            - button "Sevkiyat aşağı taşı" [ref=f3e385]
+          - generic [ref=f3e386]:
+            - generic [ref=f3e387]: Malzeme Stokları
+            - 'button "Malzeme Stokları: favorilere ekle" [ref=f3e388]'
+            - 'button "Malzeme Stokları: gizle" [ref=f3e389]'
+            - button "Malzeme Stokları yukarı taşı" [ref=f3e390]
+            - button "Malzeme Stokları aşağı taşı" [ref=f3e391]
+          - generic [ref=f3e392]:
+            - generic [ref=f3e393]: Satın Alma
+            - 'button "Satın Alma: favorilere ekle" [ref=f3e394]'
+            - 'button "Satın Alma: gizle" [ref=f3e395]'
+            - button "Satın Alma yukarı taşı" [ref=f3e396]
+            - button "Satın Alma aşağı taşı" [ref=f3e397]
+          - generic [ref=f3e398]:
+            - generic [ref=f3e399]: Mal Kabul
+            - 'button "Mal Kabul: favorilere ekle" [ref=f3e400]'
+            - 'button "Mal Kabul: gizle" [ref=f3e401]'
+            - button "Mal Kabul yukarı taşı" [ref=f3e402]
+            - button "Mal Kabul aşağı taşı" [ref=f3e403]
+          - generic [ref=f3e404]:
+            - generic [ref=f3e405]: Hareketler
+            - 'button "Hareketler: favorilere ekle" [ref=f3e406]'
+            - 'button "Hareketler: gizle" [ref=f3e407]'
+            - button "Hareketler yukarı taşı" [ref=f3e408]
+            - button "Hareketler aşağı taşı" [disabled]
+      - generic [ref=f3e409]:
+        - heading "Diğer Modüller" [level=3] [ref=f3e410]
+        - generic [ref=f3e411]:
+          - generic [ref=f3e412]:
+            - generic [ref=f3e413]: Yazılım Görevleri
+            - 'button "Yazılım Görevleri: favorilere ekle" [ref=f3e414]'
+            - 'button "Yazılım Görevleri: gizle" [ref=f3e415]'
+            - button "Yazılım Görevleri yukarı taşı" [disabled]
+            - button "Yazılım Görevleri aşağı taşı" [ref=f3e416]
+          - generic [ref=f3e417]:
+            - generic [ref=f3e418]: İletişim Mesajları
+            - 'button "İletişim Mesajları: favorilere ekle" [ref=f3e419]'
+            - 'button "İletişim Mesajları: gizle" [ref=f3e420]'
+            - button "İletişim Mesajları yukarı taşı" [ref=f3e421]
+            - button "İletişim Mesajları aşağı taşı" [ref=f3e422]
+          - generic [ref=f3e423]:
+            - generic [ref=f3e424]: Teklif Talepleri
+            - 'button "Teklif Talepleri: favorilere ekle" [ref=f3e425]'
+            - 'button "Teklif Talepleri: gizle" [ref=f3e426]'
+            - button "Teklif Talepleri yukarı taşı" [ref=f3e427]
+            - button "Teklif Talepleri aşağı taşı" [ref=f3e428]
+          - generic [ref=f3e429]:
+            - generic [ref=f3e430]: Teklifler
+            - 'button "Teklifler: favorilere ekle" [ref=f3e431]'
+            - 'button "Teklifler: gizle" [ref=f3e432]'
+            - button "Teklifler yukarı taşı" [ref=f3e433]
+            - button "Teklifler aşağı taşı" [ref=f3e434]
+          - generic [ref=f3e435]:
+            - generic [ref=f3e436]: Promats İçerik Yönetimi
+            - 'button "Promats İçerik Yönetimi: favorilere ekle" [ref=f3e437]'
+            - 'button "Promats İçerik Yönetimi: gizle" [ref=f3e438]'
+            - button "Promats İçerik Yönetimi yukarı taşı" [ref=f3e439]
+            - button "Promats İçerik Yönetimi aşağı taşı" [ref=f3e440]
+          - generic [ref=f3e441]:
+            - generic [ref=f3e442]: Site Ayarları
+            - 'button "Site Ayarları: favorilere ekle" [ref=f3e443]'
+            - 'button "Site Ayarları: gizle" [ref=f3e444]'
+            - button "Site Ayarları yukarı taşı" [ref=f3e445]
+            - button "Site Ayarları aşağı taşı" [ref=f3e446]
+          - generic [ref=f3e447]:
+            - generic [ref=f3e448]: Promats Bağlantıları
+            - 'button "Promats Bağlantıları: favorilere ekle" [ref=f3e449]'
+            - 'button "Promats Bağlantıları: gizle" [ref=f3e450]'
+            - button "Promats Bağlantıları yukarı taşı" [ref=f3e451]
+            - button "Promats Bağlantıları aşağı taşı" [ref=f3e452]
+          - generic [ref=f3e453]:
+            - generic [ref=f3e454]: Test Merkezi
+            - 'button "Test Merkezi: favorilere ekle" [ref=f3e455]'
+            - 'button "Test Merkezi: gizle" [ref=f3e456]'
+            - button "Test Merkezi yukarı taşı" [ref=f3e457]
+            - button "Test Merkezi aşağı taşı" [ref=f3e458]
+          - generic [ref=f3e459]:
+            - generic [ref=f3e460]: Dokumantasyon
+            - 'button "Dokumantasyon: favorilere ekle" [ref=f3e461]'
+            - 'button "Dokumantasyon: gizle" [ref=f3e462]'
+            - button "Dokumantasyon yukarı taşı" [ref=f3e463]
+            - button "Dokumantasyon aşağı taşı" [ref=f3e464]
+          - generic [ref=f3e465]:
+            - generic [ref=f3e466]: Proje Teklifleri
+            - 'button "Proje Teklifleri: favorilere ekle" [ref=f3e467]'
+            - 'button "Proje Teklifleri: gizle" [ref=f3e468]'
+            - button "Proje Teklifleri yukarı taşı" [ref=f3e469]
+            - button "Proje Teklifleri aşağı taşı" [disabled]
+      - paragraph [ref=f3e470]: Değişiklikler hesabınıza otomatik kaydedilir.
+    - button "Close" [ref=f3e471]
