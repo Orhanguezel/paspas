@@ -40,3 +40,4 @@ project.portfolio.private.json
 *.tsbuildinfo
 .playwright-cli/
 /output/
+__pycache__/

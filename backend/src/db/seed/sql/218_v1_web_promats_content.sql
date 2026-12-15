@@ -11,6 +11,12 @@ CREATE TABLE IF NOT EXISTS `web_promats_languages` (
   UNIQUE KEY `ux_web_promats_languages_locale` (`locale`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Icerik seed'leri (237 vb.) language_id=1 (tr) satirina FK ile baglanir;
+-- sifirdan kurulumda diller burada olusur. Degerler canli tabloyla aynidir.
+INSERT IGNORE INTO `web_promats_languages` (`id`, `sort_order`, `name`, `image`, `culture_code`, `locale`, `status`, `created_at`) VALUES
+  (1, 0, 'Türkçe', NULL, 'tr-TR', 'tr', 0, '2024-07-22 10:48:51'),
+  (2, 5, 'İngilizce', NULL, 'en-EN', 'en', 0, '2024-08-17 17:12:39');
+
 CREATE TABLE IF NOT EXISTS `web_promats_menu_items` (
   `id` int NOT NULL,
   `language_id` int NOT NULL,

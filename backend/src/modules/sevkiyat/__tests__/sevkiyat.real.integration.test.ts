@@ -227,8 +227,8 @@ describeIntegration("gerçek veri sevkiyat", () => {
       referansTipi: row.referansTipi,
       miktar: Number(row.miktar),
     })).sort((a, b) => a.miktar - b.miktar)).toEqual([
-      { hareketTipi: "cikis", referansTipi: "sevkiyat", miktar: -6 },
-      { hareketTipi: "cikis", referansTipi: "sevkiyat", miktar: -4 },
+      { hareketTipi: "cikis", referansTipi: "sevkiyat", miktar: 4 },
+      { hareketTipi: "cikis", referansTipi: "sevkiyat", miktar: 6 },
     ]);
     expect(hareketRows.map((row) => row.referansId).sort()).toEqual([...sevkiyatIds].sort());
 

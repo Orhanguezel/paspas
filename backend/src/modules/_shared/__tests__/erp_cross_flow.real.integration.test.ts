@@ -358,7 +358,7 @@ describeIntegration("gerçek veri çapraz ERP akışı", () => {
     //     → referans_tipi='uretim', miktar pozitif (hareket_tipi='cikis' yönü belirtir)
     //   - Makineye atamada stok hareketi oluşmaz
     //   - Operatör üretim girişi (asıl ürün stoğu artar) → referans_tipi='uretim' miktar pozitif
-    //   - Sevkiyat → referans_tipi='sevkiyat' miktar negatif
+    //   - Sevkiyat → referans_tipi='sevkiyat' miktar pozitif (V20/R4: yön hareket_tipi'nde)
     expect(hareketTotals.map((row) => ({
       urunId: row.urunId,
       hareketTipi: row.hareketTipi,
@@ -367,7 +367,7 @@ describeIntegration("gerçek veri çapraz ERP akışı", () => {
     })).sort((a, b) => `${a.urunId}-${a.referansTipi}`.localeCompare(`${b.urunId}-${b.referansTipi}`))).toEqual([
       { urunId: ids.hammadde, hareketTipi: "cikis", referansTipi: "uretim", toplam: 20 },
       { urunId: ids.urun, hareketTipi: "giris", referansTipi: "uretim", toplam: 10 },
-      { urunId: ids.urun, hareketTipi: "cikis", referansTipi: "sevkiyat", toplam: -10 },
+      { urunId: ids.urun, hareketTipi: "cikis", referansTipi: "sevkiyat", toplam: 10 },
     ].sort((a, b) => `${a.urunId}-${a.referansTipi}`.localeCompare(`${b.urunId}-${b.referansTipi}`)));
   });
 });
