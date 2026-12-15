@@ -1,14 +1,30 @@
 {
-  "title": "Paspas ERP",
-  "slug": "paspas-erp",
-  "summary": "Production planning and operations ERP workspace with Bun backend and Next.js admin panel.",
-  "category": "ERP",
+  "schemaVersion": 2,
+  "project": {
+    "key": "paspas-erp",
+    "title": "Paspas ERP",
+    "summary": "Production planning and operations ERP workspace with Bun backend and Next.js admin panel.",
+    "description": "Production planning and operations ERP workspace with Bun backend and Next.js admin panel.",
+    "category": "custom-software",
+    "status": "live",
+    "ownership": "own",
+    "owner": {
+      "id": "orhan-guzel",
+      "name": "Orhan Güzel",
+      "kind": "person"
+    },
+    "group": {
+      "id": "independent",
+      "name": "Bağımsız Projeler"
+    },
+    "productType": "owned-product"
+  },
   "services": [
     "Backend Development",
     "Admin Panel",
     "Architecture & Optimization"
   ],
-  "techs": [
+  "technologies": [
     "Bun",
     "TypeScript",
     "Fastify",
@@ -26,24 +42,46 @@
     "ERP workflows",
     "Reporting"
   ],
-  "designHighlights": [
-    "Operational data flows",
-    "Machine planning focus",
-    "Admin-first workflow design"
+  "timeline": {
+    "startedAt": "2026-01-01",
+    "targetEndAt": null,
+    "completedAt": null,
+    "progressPercent": null
+  },
+  "links": {
+    "website": null,
+    "demo": null,
+    "repository": null
+  },
+  "media": [
+    {
+      "id": "cover",
+      "role": "cover",
+      "src": "docs/portfolio/crm-concept-paspas-erp.svg",
+      "alt": "Paspas ERP panel konsept gorseli (musteri verisi icermez)",
+      "caption": "Kaynak: kendi uretimimiz. Kullanim hakki onaylandi (2026-08-16); Dis yayin izni acildi (2026-08-16).",
+      "displayPermission": true,
+      "rightsConfirmed": true
+    }
   ],
-  "featured": true,
-  "displayOrder": 4,
-  "clientName": "Own Project",
-  "status": "active",
-  "startDate": "2026-01-01",
-  "completeDate": null,
-  "completionTimeLabel": "Ongoing",
-  "repoUrl": null,
-  "websiteUrl": null,
-  "demoUrl": null,
-  "featuredImage": "/assets/imgs/work/img-3.png",
-  "featuredImageAlt": "Paspas ERP cover image",
-  "resumeTitle": "Paspas ERP",
-  "resumeSubtitle": "Production Planning ERP",
-  "excludeFromPortfolio": false
+  "channels": {
+    "website": {
+      "enabled": false,
+      "disabledReason": "CRM v2 geçişinde web yayın içeriği ve izinleri kullanıcı onayı bekliyor"
+    },
+    "bionluk": {
+      "enabled": false,
+      "disabledReason": "CRM v2 geçişinde Bionluk içeriği ve ticari uygunluk kullanıcı onayı bekliyor"
+    }
+  },
+  "publication": {
+    "privacy": "public",
+    "displayPermission": true
+  },
+  "management": {
+    "priority": "normal",
+    "controlPlane": "gzl-gelir-crm",
+    "lastChangedBy": "orhan"
+  },
+  "updatedAt": "2026-08-16T13:35:32.396Z"
 }
