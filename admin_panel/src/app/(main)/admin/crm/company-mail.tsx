@@ -95,6 +95,8 @@ function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: P
   const [suggest, suggesting] = mail.useCrmMailSuggestMutation();
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [nextAction, setNextAction] = useState(preview.draft?.content.nextAction ?? '');
+  const [includeNextAction, setIncludeNextAction] = useState(false);
+  const [showNextAction, setShowNextAction] = useState(Boolean(preview.draft?.content.nextAction));
   const [nextDate, setNextDate] = useState('');
   const [nextTime, setNextTime] = useState('');
   const [taskSaved, setTaskSaved] = useState(false);
@@ -142,7 +144,9 @@ function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: P
     try {
       setProblem(false);
       setMessage('');
-      setSuggestion(await suggest(scope).unwrap());
+      const proposed = await suggest(scope).unwrap();
+      setIncludeNextAction(Boolean(proposed.nextAction && !nextAction.trim()));
+      setSuggestion(proposed);
     } catch (error) {
       setProblem(true);
       setMessage(errorMessage(error, 'Yapay zekâ önerisi şu anda alınamadı.'));
@@ -206,6 +210,14 @@ function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: P
       <h4 className="font-medium">Taslak önerisi</h4>
       <p className="break-words font-medium">{suggestion.subject}</p>
       <p className="whitespace-pre-wrap break-words">{suggestion.text}</p>
+      {suggestion.nextAction && <div className="space-y-1">
+        <p className="font-medium">Önerilen sonraki adım</p>
+        <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{suggestion.nextAction}</p>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={includeNextAction} onChange={event => setIncludeNextAction(event.target.checked)} />
+          Sonraki adımı da öneriden al
+        </label>
+      </div>}
       {suggestion.missing.length > 0 && <ul className="list-disc space-y-1 pl-4">
         {suggestion.missing.map((item, index) => <li key={index}>{item}</li>)}
       </ul>}
@@ -213,7 +225,10 @@ function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: P
         <Button type="button" size="sm" onClick={() => {
           setSubject(suggestion.subject);
           setBody(suggestion.text);
-          setNextAction(suggestion.nextAction ?? '');
+          if (includeNextAction && suggestion.nextAction) {
+            setNextAction(suggestion.nextAction);
+            setShowNextAction(true);
+          }
           setSuggestion(null);
         }}>{subject || body ? 'Konu ve metni öneriyle değiştir' : 'Öneriyi kullan'}</Button>
         <Button type="button" size="sm" variant="ghost" onClick={() => setSuggestion(null)}>Vazgeç</Button>
@@ -247,6 +262,15 @@ function MailForm({ scope, preview, email, onClose }: { scope: Scope; preview: P
           onClick={() => setAttachments(current => current.filter((_, n) => n !== index))}>Kaldır</Button>}
       </li>)}
     </ul>}
+    {editable && showNextAction && <div className="space-y-1">
+      <label className="block text-sm">Sonraki adım
+        <Input value={nextAction} maxLength={255} onChange={event => setNextAction(event.target.value)} disabled={busy} />
+      </label>
+      <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => {
+        setNextAction('');
+        setShowNextAction(false);
+      }}>Sonraki adımı kaldır</Button>
+    </div>}
     {message && <p role={problem ? 'alert' : 'status'} className="break-words text-sm">{message}</p>}
     {draft?.state === 'sent' && <p className="text-sm font-medium">Gönderildi</p>}
     {preview.followup && <p className="text-sm">
