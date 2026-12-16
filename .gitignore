@@ -41,3 +41,6 @@ project.portfolio.private.json
 .playwright-cli/
 /output/
 __pycache__/
+
+# Veri yedekleri repoda tutulmaz; sunucuda /var/backups/paspas altında durur.
+.yedek/
