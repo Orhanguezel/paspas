@@ -46,12 +46,19 @@ export function formatDailyShiftWindow(shift: VardiyaOption) {
 }
 
 export function resolveDailyShift(options: VardiyaOption[], selected: VardiyaOption | null) {
-  if (!selected) return undefined;
-  const exact = options.find((option) => option.id === selected.id);
+  const hasValidId = (shift: VardiyaOption | null | undefined): shift is VardiyaOption =>
+    typeof shift?.id === "string" && shift.id.length > 0 && shift.id === shift.id.trim();
+
+  if (!Array.isArray(options) || !hasValidId(selected)) return undefined;
+  const exact = options.find((option) => option?.id === selected.id);
   if (exact || !selected.id.startsWith("virtual:")) return exact;
-  return options.find((option) => !option.id.startsWith("virtual:")
+  if (typeof selected.vardiyaTipi !== "string" || !selected.vardiyaTipi.trim() || selected.baslangic == null) return undefined;
+  const start = +new Date(selected.baslangic);
+  if (!Number.isFinite(start)) return undefined;
+  return options.find((option) => hasValidId(option)
+    && !option.id.startsWith("virtual:")
     && option.vardiyaTipi === selected.vardiyaTipi
-    && +new Date(option.baslangic) === +new Date(selected.baslangic));
+    && option.baslangic != null && +new Date(option.baslangic) === start);
 }
 
 export function VardiyaSecici({ value, onChange, options, disabled = false, explicit = false }: Props) {
