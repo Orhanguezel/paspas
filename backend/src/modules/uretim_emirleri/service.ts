@@ -15,7 +15,8 @@ import { urunler } from '@/modules/urunler/schema';
 
 import { uretimEmirleri, uretimEmriOperasyonlari, uretimEmriSiparisKalemleri } from './schema';
 import { iptalRezervasyon, rezerveHammaddeler } from './hammadde_service';
-import { repoCreate, repoGetNextEmirNo, type CreateResult } from './repository';
+import { montajTaraflari } from './montaj-taraf';
+import { repoCreate, repoGetNextPartiNo, repoGetNextEmirNo, type CreateResult } from './repository';
 
 type Opts = {
   baslangicTarihi?: string;
@@ -210,7 +211,7 @@ export async function createUretimEmirleriFromSiparisKalemi(
     .select()
     .from(receteler)
     .where(and(eq(receteler.urun_id, urun.id), eq(receteler.is_active, 1)))
-    .limit(1);
+    .limit(2);
   const asilRecete = asilReceteRows[0];
   if (!asilRecete) throw new SiparisUretimEmirHatasi('asil_urun_recetesi_yok');
 
@@ -242,6 +243,9 @@ export async function createUretimEmirleriFromSiparisKalemi(
   const kalemMiktar = opts.miktarOverride && opts.miktarOverride > 0 ? opts.miktarOverride : Number(kalem.miktar);
   const results: CreateResult[] = [];
 
+  const partiNo = opts.partiNo ?? await repoGetNextPartiNo();
+  const taraflar = asilReceteRows.length === 1 ? montajTaraflari(yariMamulKalemler) : null;
+  if (!taraflar && yariMamulKalemler.length > 1) console.warn('montaj_tarafi_belirsiz');
   for (const [index, k] of yariMamulKalemler.entries()) {
     const planlananMiktar = yariMamulKalemler.length > 1
       ? kalemMiktar
@@ -250,10 +254,10 @@ export async function createUretimEmirleriFromSiparisKalemi(
     const created = await repoCreate(
       {
         emirNo,
-        partiNo: opts.partiNo,
+        partiNo,
         urunId: k.urun_id,
         mamulUrunId: urun.id,
-        taraf: yariMamulKalemler.length === 1 ? 'parca' : index === 0 ? 'sag' : 'sol',
+        taraf: yariMamulKalemler.length === 1 ? 'parca' : taraflar?.get(k.urun_id) ?? null,
         planlananMiktar,
         uretilenMiktar: 0,
         siparisKalemIds: [kalem.id],

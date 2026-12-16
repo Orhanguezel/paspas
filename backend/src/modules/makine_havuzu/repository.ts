@@ -3,13 +3,15 @@ import { resequenceMakine } from '@/modules/is_yukler/repository';
 import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, desc, eq, inArray, isNull, like, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, like, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/mysql-core';
 
 import { db } from '@/db/client';
 import { assertKalipMakineUyumlu } from '@/modules/_shared/kalip-makine';
 import { kalipUyumluMakineler, kaliplar, tatiller } from '@/modules/tanimlar/schema';
+import { karsiOperasyon } from '@/modules/uretim_emirleri/montaj-taraf';
+import { readMontajKalemleri } from '@/modules/uretim_emirleri/repository';
 import { uretimEmirleri, uretimEmriOperasyonlari } from '@/modules/uretim_emirleri/schema';
 import { urunler } from '@/modules/urunler/schema';
 import { recalcMakineKuyrukTarihleri, isMakineWorkingDay } from '@/modules/_shared/planlama';
@@ -427,11 +429,46 @@ export async function repoListKuyruklar(): Promise<KuyrukGrubuDto[]> {
 
 type QueueTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
+// Hedef operasyonu tek başına kilitlemeden önce iki yönde de aynı grubu kilitle.
+// İlk okuma yalnız kapsamı bulur. Kararı kilitli satırlardan ver.
+async function lockMontajGroup(tx: QueueTransaction, id: string) {
+  const e = uretimEmirleri;
+  const o = uretimEmriOperasyonlari;
+  const [scope] = await tx.select({ parti: e.parti_no, mamul: e.mamul_urun_id, emir: e.id, urun: e.urun_id })
+    .from(o).innerJoin(e, eq(e.id, o.uretim_emri_id)).where(eq(o.id, id)).limit(1);
+  if (!scope?.parti?.trim() || !scope.mamul) return null;
+  const items = await readMontajKalemleri(tx, scope.mamul);
+  if (items.length !== 2) return null;
+  const orders = await tx.select({ id: e.id, parti_no: e.parti_no, mamul_urun_id: e.mamul_urun_id, urun_id: e.urun_id })
+    .from(e).where(and(eq(e.parti_no, scope.parti), eq(e.mamul_urun_id, scope.mamul),
+      scope.urun === scope.mamul ? eq(e.id, scope.emir) : inArray(e.urun_id, items.map(item => item.urun_id)),
+      eq(e.is_active, 1), sql`${e.durum} NOT IN ('tamamlandi', 'iptal', 'montaj_bekliyor')`))
+    .orderBy(asc(e.id)).for('update');
+  if (!orders.some(order => order.id === scope.emir)) return null;
+  const ops = await tx.select({ id: o.id, uretim_emri_id: o.uretim_emri_id, uretilen_urun_id: o.uretilen_urun_id,
+    durum: o.durum, gercek_baslangic: o.gercek_baslangic, montaj: o.montaj })
+    .from(o).where(inArray(o.uretim_emri_id, orders.map(order => order.id)))
+    .orderBy(asc(o.id)).for('update');
+  const rows = orders.flatMap(order => ops.filter(op => op.uretim_emri_id === order.id)
+    .map(op => ({ ...order, ...op })));
+  const otherId = karsiOperasyon(items, rows, id);
+  const other = ops.find(op => op.id === otherId);
+  if (!other) {
+    console.warn('montaj_tarafi_belirsiz');
+    return null;
+  }
+  if (other.montaj && (other.durum !== 'bekliyor' || other.gercek_baslangic)) {
+    throw Error('operasyon_atamaya_uygun_degil');
+  }
+  return other.montaj ? other : null;
+}
+
 export async function assignOperationInTransaction(tx: QueueTransaction, data: AtaBody): Promise<string> {
   const { emirOperasyonId, makineId, montajMakineId, montaj: montajSecim, planlananBaslangic } = data;
   const [machine] = await tx.select().from(makineler).where(eq(makineler.id, makineId)).for('update');
   if (!machine || !machine.is_active || machine.durum !== 'aktif') throw Error('makine_bulunamadi');
 
+  const karsi = montajSecim ? await lockMontajGroup(tx, emirOperasyonId) : null;
   // Emir operasyonunu bul
   const [opRow] = await tx
     .select()
@@ -498,14 +535,14 @@ export async function assignOperationInTransaction(tx: QueueTransaction, data: A
     makine_id: makineId,
   };
   if (montajSecim !== undefined) {
-    if (montajSecim) {
+    if (karsi) {
       await tx
         .update(uretimEmriOperasyonlari)
         .set({ montaj: 0, montaj_makine_id: null })
         .where(
           and(
-            eq(uretimEmriOperasyonlari.uretim_emri_id, opRow.uretim_emri_id),
-            ne(uretimEmriOperasyonlari.id, emirOperasyonId),
+            eq(uretimEmriOperasyonlari.uretim_emri_id, karsi.uretim_emri_id),
+            eq(uretimEmriOperasyonlari.id, karsi.id),
           ),
         );
     }
