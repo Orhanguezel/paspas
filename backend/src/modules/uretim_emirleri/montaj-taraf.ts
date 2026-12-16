@@ -10,8 +10,8 @@ type Taraf = 'sag' | 'sol' | 'parca';
 function parcaTarafi(kalem: Kalem) {
   const tokens = (kalem.kod ?? '').concat(' ', kalem.ad ?? '')
     .normalize('NFC').toLocaleUpperCase('tr').split(/[^\p{L}\p{N}]+/u);
-  const sol = tokens.includes('SOL');
-  const sag = tokens.includes('SAĞ') || tokens.includes('SAG');
+  const sol = tokens.includes('SOL') || /-L$/i.test(kalem.kod?.trim() ?? '');
+  const sag = /-R$/i.test(kalem.kod?.trim() ?? '') || tokens.includes('SAĞ') || tokens.includes('SAG');
   return sol === sag ? null : sol ? 'sol' : 'sag';
 }
 
@@ -20,8 +20,15 @@ export function montajTaraflari(kalemler: Kalem[]): Map<string, Taraf> | null {
   if (kalemler.length === 1 && a && Number(a.miktar) === 2) return new Map([[a.urun_id, 'parca']]);
   if (kalemler.length !== 2 || !a || !b || a.urun_id === b.urun_id ||
       Number(a.miktar) !== 1 || Number(b.miktar) !== 1) return null;
-  const first = parcaTarafi(a);
-  const second = parcaTarafi(b);
+  // X taraf değildir. Yalnız aynı ürün ailesinin 1+1 reçetesinde açık L eşini tamamlar.
+  const ortakSag = (part: Kalem, other: Kalem): Taraf | null => {
+    const x = /^(\d+)\s+\d+-X$/i.exec(part.kod?.trim() ?? '');
+    const l = /^(\d+)\s+\d+-L$/i.exec(other.kod?.trim() ?? '');
+    return x && l && x[1] === l[1] && parcaTarafi(other) === 'sol' &&
+      !/(?:^|\s)(?:sağ|sag|sol)(?:\s|$)/iu.test(part.ad ?? '') ? 'sag' : null;
+  };
+  const first = parcaTarafi(a) ?? ortakSag(a, b);
+  const second = parcaTarafi(b) ?? ortakSag(b, a);
   if (!first || !second || first === second) return null;
   return new Map([[a.urun_id, first], [b.urun_id, second]]);
 }

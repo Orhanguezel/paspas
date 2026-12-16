@@ -107,3 +107,16 @@ test('repoAtaOperasyon karşı montajı ve makinesini hedefle aynı işlemde gü
     ]);
   }
 });
+
+test('ortak X tek başına iki parça, L ile aynı ailedeki çiftte sağdır', () => {
+  for (const prefix of ['1101','1102','1103']) {
+    const x = { ...left, urun_id:'x', kod:prefix+' 101-X' };
+    const l = { ...left, kod:prefix+' 201-L', ad:'Aramamul Sol' };
+    for (const parts of [[l,x],[x,l]]) {
+      assert.equal(logic.montajTaraflari(parts).get('x'),'sag');
+      assert.equal(logic.montajTaraflari(parts).get('l'),'sol');
+    }
+    assert.equal(logic.montajTaraflari([x,{...l,kod:'9999 201-L'}]),null);
+    assert.equal(logic.montajTaraflari([{...x,miktar:2}]).get('x'),'parca');
+  }
+});

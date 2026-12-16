@@ -1,3 +1,4 @@
+import { contactPreview, contactMode, previewContacts } from "./contact-jobs";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { JetonBaglami } from "@/modules/promats_mcp/jeton";
@@ -63,6 +64,7 @@ export function jobPage(job: any, offset = 0, limit = 10) {
     error: job.error_message,
     createdAt: job.created_at,
     summary: r?.summary ?? null,
+    ...(r?.review?.length ? { review:r.review } : {}),
     applied: r?.applied ?? null,
     ...(r?.items
       ? {
@@ -234,6 +236,12 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
     );
   }
   if (read && research) {
+    server.registerTool("crm_yetkilileri_onizle", {
+      title: "Firma yetkililerini ekleme ve güncelleme önizlemesi",
+      description: "Mevcut firmalar için contacts dizisinde customerId ve kişi bilgilerini ver. Güncellemede contactId kullan. review içindeki dolu alanların eski ve yeni değerlerini kullanıcıya göster. Yalnız açıkça onaylanan confirmation nesnelerini approvals olarak ekleyerek yeniden önizle. Son açık onaydan sonra crm_onizlemeyi_uygula aracına contactProposals kimliklerini proposalIds olarak ver. Dolu alan değişiminde overwrite=true gerekir.",
+      inputSchema: contactPreview.shape,
+      annotations:{readOnlyHint:false,destructiveHint:false}
+    }, async args=>safe(async()=>jobPage(await previewContacts(ctx.userId,contactPreview.parse(args)))));
     server.registerTool("crm_firma_alanlari_onizle", {
       title: "Mevcut ERP firma alanlarını güncelleme önizlemesi",
       description: "Mevcut ERP kaydına değişiklik önizlemesi hazırlar. Kayıt kodunu, önceki ve önerilen değerleri kullanıcıya göster. Açık onaydan sonra crm_onizlemeyi_uygula aracına companyFields kimliklerini proposalIds olarak ver.",
@@ -381,7 +389,7 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
       async ({ jobId, ...body }) =>
         safe(async () => {
           const job = await getJob(jobId, ctx.userId);
-          const companyFindings = job.kind === "finding" && [companyFindingsMode, structuredCompanyMode].includes(job.input.mode);
+          const companyFindings = job.kind === "finding" && [companyFindingsMode, structuredCompanyMode, contactMode].includes(job.input.mode);
           const customsTransfer = job.kind === "import" && job.input.mode === customsTransferMode;
           if (customsTransfer && !ctx.kapsamlar.includes("crm_gumruk_oku")) throw Error("Gümrük sorgulama kapsamı eksik.");
           if ((job.input.origin === "assistant" && !companyFindings && !customsTransfer) || job.kind === "reconciliation")

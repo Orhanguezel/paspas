@@ -4,7 +4,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import test from 'node:test';
 
 const source = readFileSync(new URL('./machine-display-order.ts', import.meta.url), 'utf8');
-const { orderMachineGroups } = await import(
+const { orderMachineGroups, machineSortName } = await import(
   'data:text/javascript,' + encodeURIComponent(stripTypeScriptTypes(source))
 );
 
@@ -27,4 +27,10 @@ test('10 ve 20 normal makineler arasında giriş sırasını korur', () => {
   const labels = ['Zımba', 'Enjeksiyon 10', 'Enjeksiyon-20', 'Enjeksiyon 2', 'Enjeksiyon 1', 'A'];
   assert.deepEqual(orderMachineGroups(labels, label => label),
     [labels[4], labels[3], labels[0], labels[1], labels[2], labels[5]]);
+});
+
+test('makine adı teknik tanımsa kodu kullanır', () => {
+  const groups = [['Ekstrüzyon','Hat 1'],['ZNC','Hat 2'],['Enjeksiyon 2','900 T (ARKA)'],['Enjeksiyon 1','900 T (ÖN)']];
+  assert.deepEqual(orderMachineGroups(groups, ([code, name]) => machineSortName(code, name)).map(([code])=>code),
+    ['Enjeksiyon 1','Enjeksiyon 2','ZNC','Ekstrüzyon']);
 });

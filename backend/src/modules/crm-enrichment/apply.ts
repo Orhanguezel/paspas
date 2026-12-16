@@ -1,3 +1,4 @@
+import { applyContacts, contactMode } from "./contact-jobs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { pool } from "@/db/client";
@@ -144,7 +145,10 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
       existing: 0,
       skipped: 0,
     };
-    if (job.kind === "finding" && job.input.mode === companyFindingsMode) {
+    if (job.kind === "finding" && job.input.mode === contactMode) {
+      if (input.rows.length || input.contactRows?.length) throw Error("Yetkili önizlemesi için öneri kimliği gereklidir.");
+      Object.assign(stats, await applyContacts(c, result, input.proposalIds, input.overwrite));
+    } else if (job.kind === "finding" && job.input.mode === companyFindingsMode) {
       if (input.rows.length || input.contactRows?.length) throw Error("Bu önizleme Excel satırı içermez.");
       const results = await applyCompanyFindings(c, result.items ?? [], input.proposalIds, input.overwrite);
       stats.companyResults = results;
@@ -388,7 +392,7 @@ export async function applyJob(id: string, actor: string, input: ApplyInput) {
       JSON.stringify({ ...stats, sourceNote: job.input.sourceNote ?? null }),
       ],
     );
-    if (job.input.origin === "assistant" && (stats.changed || stats.created) && stats.customerIds.length) {
+    if (job.input.mode !== contactMode && job.input.origin === "assistant" && (stats.changed || stats.created) && stats.customerIds.length) {
       for (let offset = 0; offset < stats.customerIds.length; offset += 10) {
         await createJob(actor, "customs_company_search", "Firma gümrük sorgusu",
           { ids: stats.customerIds.slice(offset, offset + 10) }, null, c);

@@ -18,3 +18,7 @@ export function orderMachineGroups<T>(groups: readonly T[], displayName: (group:
     .sort((a, b) => a.priority - b.priority)
     .map(({ group }) => group);
 }
+
+export function machineSortName(code?: string | null, name?: string | null): string {
+  return code && machinePriority(code) !== 2 ? code : name || code || '';
+}

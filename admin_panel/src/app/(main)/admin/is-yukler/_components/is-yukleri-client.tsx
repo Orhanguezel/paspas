@@ -1,5 +1,5 @@
 'use client';
-import { orderMachineGroups } from '@/integrations/shared/erp/machine-display-order';
+import { machineSortName, orderMachineGroups } from '@/integrations/shared/erp/machine-display-order';
 import { machineLabel } from '@/lib/erp/machine-label';
 import { ForecastEnd, QuantitySummary } from '@/components/queue-estimate';
 
@@ -171,7 +171,7 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
   const { data: makineler, isLoading: makinelerLoading, refetch: refetchMakineler } = useListMakinelerAdminQuery({}, { refetchOnMountOrArgChange: true });
   const visibleMachines = useMemo(() => (makineler?.items ?? [])
     .filter((machine) => machine.isActive && machine.durum === 'aktif' && machine.isYuklerindeGoster)
-    .map((machine) => ({ id: machine.id, kod: machine.kod, sortName: machine.ad || machine.kod || '', ad: machineLabel(machine.kod, machine.ad) })), [makineler?.items]);
+    .map((machine) => ({ id: machine.id, kod: machine.kod, sortName: machineSortName(machine.kod, machine.ad), ad: machineLabel(machine.kod, machine.ad) })), [makineler?.items]);
   const selectedMachine = visibleMachines.some((machine) => machine.id === makineId) ? makineId : 'hepsi';
   const params = {
     ...(selectedMachine !== 'hepsi' ? { makineId: selectedMachine } : {}),

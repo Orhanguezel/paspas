@@ -34,6 +34,7 @@ export type ResearchGroup = typeof researchGroups[number];
 export const defaultResearchGroups: ResearchGroup[] = ['contact', 'people', 'profile'];
 
 export type CompanyItem = {
+  contactProposals?: import("./contacts-preview").ContactProposal[];
   customerId: string;
   code: string;
   name: string;
@@ -93,6 +94,7 @@ export type ImportRow = {
   contactReview?: { people: ImportContact[]; unresolved: string[] };
 };
 export type JobResult = {
+  review?: {row:number;reason:string}[];
   items?: CompanyItem[];
   rows?: ImportRow[];
   headers?: string[];

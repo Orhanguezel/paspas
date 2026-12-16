@@ -8,7 +8,7 @@ import { createUretimEmirleriFromSiparisKalemi, SiparisUretimEmirHatasi, updateM
 import { createSchema, listQuerySchema, patchSchema } from './validation';
 import { z } from 'zod';
 import { getSiparisIdsByUretimEmriId, refreshSiparisDurum } from '@/modules/satis_siparisleri/repository';
-import { repoKuyrukCikar } from '@/modules/makine_havuzu/repository';
+import { lockMontajGroup, repoKuyrukCikar } from '@/modules/makine_havuzu/repository';
 import { db } from '@/db/client';
 import { and, eq, sql } from 'drizzle-orm';
 import { makineKuyrugu } from '@/modules/makine_havuzu/schema';
@@ -246,16 +246,37 @@ export const updateOperasyonPlanlari: RouteHandler = async (req, reply) => {
     const emir = await repoGetById(id);
     if (!emir) return reply.code(404).send({ error: { message: 'uretim_emri_bulunamadi' } });
 
-    for (const operasyon of parsed.data.operasyonlar) {
-      const patch: Partial<typeof uretimEmriOperasyonlari.$inferInsert> = {};
-      if (operasyon.makineId !== undefined) patch.makine_id = operasyon.makineId || null;
-      if (operasyon.montaj !== undefined) patch.montaj = operasyon.montaj ? 1 : 0;
-      if (Object.keys(patch).length === 0) continue;
-      await db
-        .update(uretimEmriOperasyonlari)
-        .set(patch)
-        .where(eq(uretimEmriOperasyonlari.id, operasyon.id));
-    }
+    const updates = parsed.data.operasyonlar;
+    const target = updates.find(op => op.montaj);
+    const valid = await db.transaction(async tx => {
+      const o = uretimEmriOperasyonlari;
+      const e = uretimEmirleri;
+      const other = target ? await lockMontajGroup(tx, target.id) : null;
+      if (updates.filter(op => op.montaj).length > 1 || new Set(updates.map(op => op.id)).size !== updates.length) return false;
+      const changes = [...updates];
+      if (other && !updates.some(op => op.id === other.id) && other.montaj) changes.push({id:other.id,montaj:false});
+      for (const op of changes) {
+        const [row] = await tx.select({ emir:o.uretim_emri_id, durum:o.durum, started:o.gercek_baslangic,
+          makine:o.makine_id, aktif:e.is_active, emirDurum:e.durum })
+          .from(o).innerJoin(e,eq(o.uretim_emri_id,e.id)).where(eq(o.id,op.id)).for('update');
+        if (!row?.aktif || row.started || row.durum !== 'bekliyor' ||
+          ['tamamlandi','iptal','montaj_bekliyor'].includes(row.emirDurum)) return false;
+        if (row.emir !== id && !(other?.id === op.id && op.montaj === false && op.makineId === undefined)) return false;
+        if (op === target && row.emir !== id) return false;
+        if (op.montaj && op.makineId === undefined && row.makine) op.makineId = row.makine;
+      }
+      for (const op of changes) {
+        const patch: Partial<typeof uretimEmriOperasyonlari.$inferInsert> = {};
+        if (op.makineId !== undefined) patch.makine_id = op.makineId || null;
+        if (op.montaj !== undefined) {
+          patch.montaj = op.montaj ? 1 : 0;
+          patch.montaj_makine_id = op.montaj ? op.makineId || null : null;
+        }
+        if (Object.keys(patch).length) await tx.update(o).set(patch).where(eq(o.id,op.id));
+      }
+      return true;
+    });
+    if (!valid) return reply.code(409).send({error:{message:'Operasyonlar aynı güncel mamul ve partiye ait olmalıdır.'}});
 
     const items = await repoGetOperasyonlar(id);
     return reply.send({ items });

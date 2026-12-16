@@ -431,7 +431,7 @@ type QueueTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // Hedef operasyonu tek başına kilitlemeden önce iki yönde de aynı grubu kilitle.
 // İlk okuma yalnız kapsamı bulur. Kararı kilitli satırlardan ver.
-async function lockMontajGroup(tx: QueueTransaction, id: string) {
+export async function lockMontajGroup(tx: QueueTransaction, id: string) {
   const e = uretimEmirleri;
   const o = uretimEmriOperasyonlari;
   const [scope] = await tx.select({ parti: e.parti_no, mamul: e.mamul_urun_id, emir: e.id, urun: e.urun_id })
@@ -460,7 +460,7 @@ async function lockMontajGroup(tx: QueueTransaction, id: string) {
   if (other.montaj && (other.durum !== 'bekliyor' || other.gercek_baslangic)) {
     throw Error('operasyon_atamaya_uygun_degil');
   }
-  return other.montaj ? other : null;
+  return other;
 }
 
 export async function assignOperationInTransaction(tx: QueueTransaction, data: AtaBody): Promise<string> {
@@ -535,7 +535,7 @@ export async function assignOperationInTransaction(tx: QueueTransaction, data: A
     makine_id: makineId,
   };
   if (montajSecim !== undefined) {
-    if (karsi) {
+    if (karsi?.montaj) {
       await tx
         .update(uretimEmriOperasyonlari)
         .set({ montaj: 0, montaj_makine_id: null })

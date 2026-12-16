@@ -32,7 +32,7 @@ export type CompanyItem = {
   country: string | null;
   proposals: Proposal[];
   sourceHighlights?: { id: string; label: string; value: string; sourceRef: string }[];
-  contacts?: {name: string; title?: string | null; source: Evidence}[];
+  contacts?: {name: string; title?: string | null; email?: string | null; phone?: string | null; source: Evidence}[];
   steps: { name: string; status: string; detail: string; warning?: { message: string; settingsPath: string } }[];
   candidates: {
     name: string;
@@ -104,9 +104,23 @@ export type Candidate = {
   research_count: number;
   musteri_durumu: string;
 };
+export type ScopeBody = {
+  selected: {id:string;code:string}[]; mode:"company"|"people"; strategy:"reuse"|"missing"|"refresh";
+  fields:string[]; web:boolean; revision?:string;
+};
+export type ResearchPlan = {
+  preview:{customerId:string;fields:string[]}[]; reused:string[]; busy:string[]; revision:string; jobId?:string;
+};
 const BASE = "/admin/crm/veri-tamamlama";
 const api = baseApi.injectEndpoints({
   endpoints: (b) => ({
+    researchList: b.query<{items:Pick<Candidate,"id"|"ad"|"kod"|"country_label"|"research_count">[]},void>({
+      query:()=>BASE+"/arastirma-listesi"
+    }),
+    researchPlan: b.mutation<ResearchPlan,ScopeBody>({
+      query:body=>({url:BASE+"/arastirma-kapsami",method:"POST",body}),
+      invalidatesTags:(_r,_e,body)=>body.revision?[{type:"Musteriler",id:"JOBS"}]:[]
+    }),
     crmEnrichmentCandidates: b.query<{ items: Candidate[] }, void>({
       query: () => BASE + "/adaylar",
       providesTags: [{ type: "Musteriler", id: "ENRICHMENT" }],
@@ -215,6 +229,7 @@ const api = baseApi.injectEndpoints({
   }),
 });
 export const {
+  useResearchListQuery, useResearchPlanMutation,
   useCrmEnrichmentCandidatesQuery,
   useCrmEnrichmentFirmQuery,
   useCrmEnrichmentJobsQuery,

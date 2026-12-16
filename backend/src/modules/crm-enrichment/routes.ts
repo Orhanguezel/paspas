@@ -1,3 +1,4 @@
+import { scopeInput, selectedJob } from "./selected-jobs";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { defaultResearchGroups, researchGroups } from "./types";
@@ -68,6 +69,14 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
               : (e as Error).message,
         },
       });
+  app.get(BASE + "/arastirma-listesi", { preHandler:guard }, async () => ({
+    items:(await companies("",false,undefined,true)).map(({id,kod,ad,country_label,research_count})=>
+      ({id,kod,ad,country_label,research_count:Number(research_count)}))
+  }));
+  app.post(BASE + "/arastirma-kapsami", { preHandler:guard }, async (req,reply) => {
+    try { return await selectedJob(actor(req),scopeInput.parse(req.body)); }
+    catch(e) { return error(reply,e); }
+  });
   app.get(BASE + "/adaylar", { preHandler: guard }, async (req, reply) => {
     try {
       const q = z

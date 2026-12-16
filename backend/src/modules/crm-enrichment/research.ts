@@ -83,11 +83,17 @@ export async function inspectCompany(
     web: webResearch,
   },
   groups: readonly ResearchGroup[] = defaultResearchGroups,
-  options: { fullScan?: boolean; focus?: string } = {},
+  options: { fullScan?: boolean; focus?: string; fields?: Field[] } = {},
 ): Promise<CompanyItem> {
   const s = await snapshot(id);
   const country = s.identity.country_code;
   const enabled = selectedFields(groups);
+  const peopleOnly = groups.length===1 && groups[0]==="people";
+  if (options.fields) {
+    for (const field of enabled) if (!options.fields.includes(field)) enabled.delete(field);
+    // Person-specific details must never turn into company email/phone proposals.
+    if (peopleOnly) enabled.add("ilgili_kisi");
+  }
   const item: CompanyItem = {
     customerId: id,
     code: s.company.kod,
@@ -116,6 +122,7 @@ export async function inspectCompany(
     }));
   }
   for (const alternative of linked.alternatives.filter(row => row.field !== "ilgili_kisi")) {
+    if (!enabled.has(alternative.field)) continue;
     addProposal(item, alternative.field, alternative.value, alternative.before, {
       kind: "erp", label: "Aktarılan CRM kaynak kaydı", observedAt, record: alternative.sourceRef,
       note: "Kaynağın kayıt tarihi ve bilginin güncelliği ayrıca değerlendirilmelidir.",
@@ -307,15 +314,41 @@ export async function processNextResearch(
     const items = job.result?.items ?? [];
     const ids = job.input.ids as string[];
     const groups = (job.input.groups ?? defaultResearchGroups) as ResearchGroup[];
-    const options = { fullScan: job.input.fullScan === true, focus: typeof job.input.focus === "string" ? job.input.focus : undefined };
+    const selections = job.input.selection as {customerId:string; fields:Field[]}[] | undefined;
+    const options = (id:string) => ({
+      fullScan: job.input.fullScan === true || job.input.strategy==="refresh",
+      focus: typeof job.input.focus === "string" ? job.input.focus : undefined,
+      fields: selections?.find(s=>s.customerId===id)?.fields
+    });
+    const inspect:typeof inspector = async (id,web,tick,sources,selected) => {
+      const opts=options(id);
+      if (selections && !opts.fields?.length) throw Error("Firma kapsamı eksik.");
+      try {
+        const result=await inspector(id,web,tick,sources,selected,opts);
+        if (opts.fields) {
+          const fields=opts.fields;
+          result.proposals=result.proposals.filter(p=>fields.includes(p.field));
+          if (job.input.mode==="people") result.contacts=result.contacts?.map(p=>({...p,
+            email:fields.includes("email")?p.email:undefined,phone:fields.includes("telefon")?p.phone:undefined}));
+        }
+        return result;
+      } catch(error) {
+        if (!selections) throw error;
+        const prior=items.find(i=>i.customerId===id);
+        const item:CompanyItem=prior ?? {customerId:id,code:"",name:"",country:null,revision:"",identityStatus:"unresolved",proposals:[],steps:[],candidates:[]};
+        item.steps.push({name:web?"web":"kaynak",status:"error",detail:"Bu firma araştırılamadı. Yeniden deneyebilirsiniz."});
+        item.webChecked=true;
+        return item;
+      }
+    };
     for (const id of ids) {
       if (items.some((i) => i.customerId === id)) continue;
-      const item = await inspector(id, false, async (step) =>
+      const item = await inspect(id, false, async (step) =>
         jobStep(job.id, step, {
           items,
           summary: { ...summarize(items), total: ids.length },
         }),
-        undefined, groups, options,
+        undefined, groups,
       );
       items.push(item);
       await jobStep(job.id, "next", {
@@ -328,7 +361,7 @@ export async function processNextResearch(
       for (let index = 0; index < items.length; index++) {
         if (items[index].webChecked) continue;
         items[index] = {
-          ...(await inspector(items[index].customerId, true, async (step) =>
+          ...(await inspect(items[index].customerId, true, async (step) =>
             jobStep(job.id, step, {
               items,
               summary: {
@@ -337,7 +370,7 @@ export async function processNextResearch(
                 webChecked: items.filter((i) => i.webChecked).length,
               },
             }),
-            undefined, groups, options,
+            undefined, groups,
           )),
           webChecked: true,
         };

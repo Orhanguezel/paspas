@@ -18,10 +18,10 @@ export type ContactSnapshot = {
 };
 type Change = { field: Field; before: string | null; value: string };
 export type ContactApproval = Change & { customerId: string; contactId: string; revision: string };
-type Proposal = {
+export type ContactProposal = {
   id: string; contactId: string | null; action: "create" | "update"; changes: Change[];
 };
-type Review = { row: number; reason: string; field?: Field };
+type Review = { row: number; reason: string; field?: Field; confirmation?: ContactApproval };
 type Entry = { row: number; values: Values; matches: Set<Person>; target?: string; invalidTarget: boolean };
 
 function validId(id: unknown): id is string {
@@ -139,7 +139,7 @@ function planCompany(state: ContactSnapshot, rows: { row: number; input: Contact
     entries.push({ row, values, matches, target, invalidTarget: !!target && explicit.length !== 1 });
   }
 
-  const contactProposals: Proposal[] = [];
+  const contactProposals: ContactProposal[] = [];
   for (const group of groups(entries)) {
     const people = new Set(group.flatMap(e => [...e.matches]));
     const [person] = people;
@@ -171,7 +171,8 @@ function planCompany(state: ContactSnapshot, rows: { row: number; input: Contact
       if (before?.trim() && !approvals.some(a => a?.customerId === customerId &&
           a.contactId === person?.id && a.revision === revision && a.field === field &&
           a.before === before && a.value === value)) {
-        flag("approval_required", field);
+        for (const {row} of group) review.push({row,reason:"approval_required",field,
+          confirmation:{customerId,contactId:person!.id,revision,field,before,value}});
         if (identities.some(key => key === field) &&
             group.some(entry => entry.values[field] && !entry.target)) unresolved = true;
         continue;
@@ -227,3 +228,5 @@ export function requireFreshContacts(plan: ReturnType<typeof planContactsPreview
       throw Error("Firma veya yetkililer değişti. Önizlemeyi yeniden inceleyin.");
   }
 }
+
+export { columns as contactColumns };

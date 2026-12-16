@@ -1,5 +1,5 @@
 'use client';
-import { orderMachineGroups } from '@/integrations/shared/erp/machine-display-order';
+import { machineSortName, orderMachineGroups } from '@/integrations/shared/erp/machine-display-order';
 import { machineLabel } from '@/lib/erp/machine-label';
 import { QueueEstimate, ForecastEnd, QuantitySummary } from '@/components/queue-estimate';
 
@@ -43,7 +43,7 @@ export default function GanttClient() {
   const { data, isLoading, isFetching, refetch } = useListGanttAdminQuery({ baslangic: iso(anchor), bitis: iso(addDays(rangeEnd, -1)) }, { pollingInterval: 30_000, refetchOnFocus: true });
   const groups = orderMachineGroups(
     (data?.items ?? []).filter(group => group.items.length > 0),
-    group => group.makineAd || group.makineKod || '',
+    group => machineSortName(group.makineKod, group.makineAd),
   );
   const allItems = groups.flatMap((group) => group.items);
   const selected = pinned ?? hovered;
@@ -84,7 +84,7 @@ export default function GanttClient() {
           <button className={`sticky left-0 z-20 border-r p-3 text-left font-normal text-black hover:bg-slate-100 focus:outline-none focus:ring-[length:var(--panel-appearance-ring-747614001)] focus:ring-inset focus:ring-primary ${detail?.kuyrukId === item.kuyrukId ? 'bg-blue-50' : 'bg-white'}`} onMouseEnter={() => !pinned && setHovered(item)} onFocus={() => !pinned && setHovered(item)} onClick={() => setPinned((current) => current?.kuyrukId === item.kuyrukId ? null : item)}><span className="block truncate">{item.urunAd ?? item.operasyonAdi ?? 'Üretim işi'}</span><span className="block text-xs">{item.emirNo} · {(item.miktarHesabi?.hesaplanabilir?item.miktarHesabi.hedefTakim:item.planlananMiktar).toLocaleString('tr-TR')} {item.birim??'adet'}</span>{item.sureAsildi && <span className="block text-xs border-l-2 border-amber-500 pl-1">Planlanan süre aşıldı</span>}{item.tahminAciklama && !item.tahminiBitis && <span className="block text-xs border-l-2 border-amber-500 pl-1">Bitiş belirsiz</span>}</button>
           <div className="relative h-[var(--panel-appearance-h-6def4995e)] overflow-hidden bg-background">{ticks.map((tick) => <span key={tick.at.toISOString()} className="absolute inset-y-0 border-l border-slate-100" style={{ left: `${pct(tick.at, anchor, rangeEnd)}%` }} />)}
             {group.blocks.map((block) => { const blockStart = asDate(block.baslangicTarihi); const blockEnd = asDate(block.bitisTarihi); const blockRect = blockStart && blockEnd ? clipped(blockStart, blockEnd, anchor, rangeEnd) : null; return blockRect ? <span key={block.id} aria-label={block.etiket} className={`absolute inset-y-0 ${blockClass(block)}`} style={{ left: `${blockRect.left}%`, width: `${blockRect.width}%` }} /> : null; })}
-            {rect && <button aria-label={`${item.emirNo} ${style.label}`} className={`absolute top-4 h-9 overflow-hidden rounded-md border px-2 text-left text-xs font-normal shadow-sm focus:outline-none focus:ring-[length:var(--panel-appearance-ring-747614001)] focus:ring-primary ${style.className} ${detail?.kuyrukId === item.kuyrukId ? 'ring-[length:var(--panel-appearance-ring-747614001)] ring-primary' : ''}`} style={{ left: `${rect.left}%`, width: `${rect.width}%`, minWidth: 8 }} onMouseEnter={() => !pinned && setHovered(item)} onFocus={() => !pinned && setHovered(item)} onClick={() => setPinned((current) => current?.kuyrukId === item.kuyrukId ? null : item)}><span className="block truncate text-black">{rect.before ? '◀ ' : ''}{style.label} · {item.emirNo}{rect.after ? ' ▶' : ''}</span></button>}
+            {rect && <button aria-label={`${item.emirNo} ${style.label}`} className={`absolute top-4 h-9 overflow-hidden rounded-md border px-2 text-left text-xs font-normal text-black! shadow-sm focus:outline-none focus:ring-[length:var(--panel-appearance-ring-747614001)] focus:ring-primary ${style.className} ${detail?.kuyrukId === item.kuyrukId ? 'ring-[length:var(--panel-appearance-ring-747614001)] ring-primary' : ''}`} style={{ left: `${rect.left}%`, width: `${rect.width}%`, minWidth: 8 }} onMouseEnter={() => !pinned && setHovered(item)} onFocus={() => !pinned && setHovered(item)} onClick={() => setPinned((current) => current?.kuyrukId === item.kuyrukId ? null : item)}><span className="block truncate text-black">{rect.before ? '◀ ' : ''}{style.label} · {item.emirNo}{rect.after ? ' ▶' : ''}</span></button>}
             {nowVisible && <span className="absolute inset-y-0 z-10 w-px bg-[var(--panel-danger-ink)]" style={{ left: `${pct(now, anchor, rangeEnd)}%` }}><span className="absolute left-1 top-0 whitespace-nowrap text-[length:var(--panel-appearance-text-38cb6b4a2)] rounded-sm bg-background px-1 font-medium text-[color:var(--panel-danger-ink)]">Şimdi: {now.toLocaleTimeString('tr-TR', {timeZone:'Europe/Istanbul',  hour: '2-digit', minute: '2-digit' })}</span></span>}
           </div></div>; })}
       </div>)}</div></div></CardContent></Card>

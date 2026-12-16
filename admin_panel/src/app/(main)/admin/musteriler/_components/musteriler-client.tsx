@@ -5,6 +5,7 @@
 // Paspas ERP — Müşteriler liste sayfası
 // =============================================================
 
+import { ResearchSelection } from './research-selection';
 import CrmAdayArastirma from './crm-aday-arastirma';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -357,7 +358,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
   const selectVisible = () => setSelectedCompanies(allSelected ? [] : eligible.map(m => m.id));
   const changeView = (view: FirmaGorunumu) => {
     setCrmView(view);
-    setSelectedCompanies([]);
+    if (view !== 'arastirmalar') setSelectedCompanies([]);
     setSelectMode(false);
     if (!crmMode) setCrmFilters({ country: '', source: '', profile: '', contactStatus: '' });
     setEnrichmentMode(null);
@@ -435,6 +436,7 @@ export default function MusterilerClient({ crmMode = false }: { crmMode?: boolea
         </div>}
         {canEnrich && enrichmentMode && <EnrichmentPanel ids={[]} mode="import"
           onClose={() => setEnrichmentMode(null)} onApplied={() => setSelectedCompanies([])} />}
+        {canEnrich && <ResearchSelection initial={selectedCompanies} onOpen={openCompany} />}
         <CrmArastirmaCalismaAlani canImport={canEnrich} onOpen={openCompany} />
       </div> : <>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Firma görünümleri">
