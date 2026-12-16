@@ -55,6 +55,67 @@ suite("Real MCP CRM scope and file contract", () => {
     });
     return { status: r.status, body: (await r.json()) as any };
   };
+  it("requires explicit contact and field approval and rejects stale company state", async () => {
+    const customerId=randomUUID(), other=randomUUID();
+    await pool.execute("INSERT INTO musteriler(id,tur,kod,ad,email) VALUES (?,'musteri','TEST-C1','Example One','info@example.invalid'),(?,'musteri','TEST-C2','Example Two',NULL)",[customerId,other]);
+    const call=async(scope:string,name:string,args:object)=>{
+      const r=await rpc(scope,"tools/call",{name,arguments:args});
+      const result=r.body.result;
+      if (!result || result.isError) return null;
+      return JSON.parse(result.content[0].text);
+    };
+    const prepare=(contacts:object[],approvals:object[]=[])=>call("research","crm_yetkilileri_onizle",{contacts,approvals});
+    const apply=(job:any,overwrite=false,scope="research")=>call(scope,"crm_onizlemeyi_uygula",{
+      jobId:job.id,revision:job.revision,confirm:true,overwrite,
+      proposalIds:job.items.flatMap((i:any)=>i.contactProposals.map((p:any)=>p.id))
+    });
+    try {
+      const row={customerId,name:"Test Yetkili",title:"Satış",email:"test.one@example.invalid",whatsapp:"+905551111111",linkedin:"https://www.linkedin.com/in/example-one/"};
+      const preview=await prepare([row,row,{...row,customerId:other},{customerId,name:"Test İki",phone:"1234567890"}]);
+      expect(preview?.summary.contacts).toBe(3);
+      expect(await apply(preview,false,"import")).toBeNull();
+      expect((await apply(preview))?.created).toBe(3);
+      expect((await apply(preview))?.alreadyApplied).toBe(true);
+      const [[person]]=await pool.execute<any[]>("SELECT id,title,whatsapp_enabled FROM crm_company_contacts WHERE customer_id=? AND name=?",[customerId,row.name]);
+      expect(person.whatsapp_enabled).toBe(1);
+      const change={customerId,contactId:person.id,title:"Satın alma"};
+      const held=await prepare([change]);
+      expect(held.summary.contacts).toBe(0);
+      const approved=await prepare([change],[held.review[0].confirmation]);
+      expect(await apply(approved)).toBeNull();
+      expect((await apply(approved,true)).fields).toBe(1);
+      const stale=await prepare([{customerId,contactId:person.id,note:"Test verisi"}]);
+      await pool.execute("UPDATE crm_company_contacts SET title='Güncel' WHERE id=?",[person.id]);
+      expect(await apply(stale)).toBeNull();
+      const [[unchanged]]=await pool.execute<any[]>("SELECT m.email,c.note,c.title FROM musteriler m JOIN crm_company_contacts c ON c.customer_id=m.id WHERE c.id=?",[person.id]);
+      expect(unchanged).toMatchObject({email:"info@example.invalid",title:"Güncel",note:null});
+    } finally {
+      await pool.execute("DELETE FROM crm_company_contacts WHERE customer_id IN (?,?)",[customerId,other]);
+      await pool.execute("DELETE FROM musteriler WHERE id IN (?,?)",[customerId,other]);
+    }
+  });
+  it("previews a 20-company selection, preserves the selected scope and blocks duplicate research",async()=>{
+    const {selectedJob}=await import("../selected-jobs");
+    const selected=Array.from({length:20},(_,i)=>({id:randomUUID(),code:"STAGE1-"+i}));
+    let jobId:string|undefined;
+    try {
+      await pool.query("INSERT INTO musteriler(id,tur,kod,ad,email) VALUES ?",[selected.map((r,i)=>[r.id,"musteri",r.code,"Sample "+i,i===0?"known@example.invalid":null])]);
+      const request={selected,mode:"company" as const,fields:["email" as const],strategy:"missing" as const,web:false};
+      const plan=await selectedJob(user,request);
+      expect(plan.preview.length).toBe(19);
+      expect(plan.preview.some(p=>p.customerId===selected[0].id)).toBe(false);
+      const start=await selectedJob(user,{...request,revision:plan.revision});
+      expect("jobId" in start).toBe(true);
+      jobId="jobId" in start ? start.jobId:undefined;
+      const second=await selectedJob(user,request);
+      expect(second.preview.length).toBe(0);
+      expect(second.busy.length).toBe(19);
+      await expect(selectedJob(user,{...request,revision:plan.revision})).rejects.toThrow();
+    } finally {
+      if(jobId) await pool.execute("DELETE FROM crm_research_jobs WHERE id=? AND actor_id=?",[jobId,user]);
+      await pool.query("DELETE FROM musteriler WHERE id IN (?)",[selected.map(row=>row.id)]);
+    }
+  });
   it("existing scopes expose no new CRM tool; read access exposes no CRM writer", async () => {
     const old = await rpc("old", "tools/list");
     expect(old.status).toBe(200);
