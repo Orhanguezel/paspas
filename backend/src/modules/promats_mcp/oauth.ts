@@ -359,7 +359,7 @@ export async function registerPromatsOAuthOnay(
     const s = await oku<Istek>(q.istek, 'istek');
     if (!s || s.kullanildi) throw hata('baglanti_istegi_suresi_doldu', 410);
     tarayiciKontrol(req, s.payload.tarayici);
-    return { gecerli: true, istemci: kaynakCoz(s.payload.redirectUri).ad, kapsamSecenekleri: KAPSAMLAR, sureler: SURELER };
+    return { gecerli: true, istemci: kaynakCoz(s.payload.redirectUri).ad, kapsamSecenekleri: KAPSAMLAR.filter(s => !s.kod.startsWith('ofis_')), sureler: SURELER };
   });
 
   app.post('/promats/oauth/onay', async (req) => {
@@ -381,6 +381,7 @@ export async function registerPromatsOAuthOnay(
     if (b.kapsamlar.includes('teklif_kurali_yaz') && !b.kapsamlar.includes('teklif_kurali_oku')) throw hata('teklif_kurali_oku_gerekli');
     if (b.kapsamlar.includes('tema_yaz') && !b.kapsamlar.includes('tema_oku')) throw hata('tema_oku_gerekli');
     if(b.kapsamlar.some(s=>s==='crm_arastirma'||s==='crm_aktarim'||s==='crm_gumruk_oku')&&!b.kapsamlar.includes('crm_okuma'))throw hata('crm_okuma_gerekli');
+    if (b.kapsamlar.some(s=>s.startsWith('ofis_'))) throw hata('ofis_baglantisi_gecersiz');
     if (!b.kapsamlar.length) throw hata('en_az_bir_kapsam_secin');
 
     const kapsamlar = [...new Set(b.kapsamlar)] as Kapsam[];

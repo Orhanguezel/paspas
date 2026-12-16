@@ -141,6 +141,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
     icon: LifeBuoy,
     items: [
       { key: "buyume", url: "/admin/buyume", icon: BookOpen, roles: ["admin"] },
+      { key: "ajan_ofisi", url: "/admin/ajan-ofisi", icon: Users, roles: ["admin"] },
       { key: "yazilim_gorevleri", url: "/admin/yazilim-gorevleri", icon: ClipboardList, roles: ["admin"] },
     ],
   },
@@ -208,6 +209,7 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   ozel_sayfalar: "Özel ERP Sayfaları",
   web_sayfasi: "Promats İçerik Yönetimi",
   buyume: "Büyüme Günlüğü",
+  ajan_ofisi: "Ajan Ofisi",
   yazilim_gorevleri: "Yazılımcı Notları",
   promats_mcp: "Promats Bağlantıları",
   teklif_talepleri: "Teklif Talepleri",

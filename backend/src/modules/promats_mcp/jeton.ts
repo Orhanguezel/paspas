@@ -3,6 +3,8 @@ import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import { pool } from '@/db/client';
 
 export const KAPSAMLAR = [
+  { kod: 'ofis_oku', ad: 'Ajan Ofisi okuma', aciklama: 'Seçili bağlantı ile projeleri, ajanları, görev ve bildirimleri okur.' },
+  { kod: 'ofis_yaz', ad: 'Ajan Ofisi yazma (onaylı)', aciklama: 'Görev, yorum ve koordinatör talimatını önizler. Açık onay ve ofis okuma kapsamı gerekir.' },
   { kod: 'okuma', ad: 'ERP ve görev okuma', aciklama: 'Ürün, sipariş, stok, üretim emri ve yazılım görevlerini okur.' },
   {kod:'crm_okuma',ad:'CRM firma ve iletişim okuma',aciklama:'Aday firmaları, iletişimleri ve araştırma kaynaklarını okur.'},
   {kod:'crm_gumruk_oku',ad:'CRM gümrük sorgulama',aciklama:'Gümrük kaynağında ürün ve firma sorgular. CRM gümrük aktarım yetkisi vermez.'},

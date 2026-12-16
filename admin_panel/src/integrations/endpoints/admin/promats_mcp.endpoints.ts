@@ -1,4 +1,4 @@
-export type PromatsScope='okuma'|'not'|'crm_okuma'|'crm_gumruk_oku'|'crm_arastirma'|'crm_aktarim'|'tema_oku'|'tema_yaz'|'panel_sayfa'|'teklif_kurali_oku'|'teklif_kurali_yaz';
+export type PromatsScope='ofis_oku'|'ofis_yaz'|'okuma'|'not'|'crm_okuma'|'crm_gumruk_oku'|'crm_arastirma'|'crm_aktarim'|'tema_oku'|'tema_yaz'|'panel_sayfa'|'teklif_kurali_oku'|'teklif_kurali_yaz';
 import { baseApi } from '@/integrations/baseApi';
 
 export type PromatsMcpJeton = {
@@ -8,6 +8,7 @@ export type PromatsMcpJeton = {
   kullanici: { id: string; ad: string; email: string };
 };
 export type PromatsMcpListe = {
+  ofisBaglantisi?: string | null;
   items: PromatsMcpJeton[]; mcpUrl: string; yonetici: boolean;
   oauth: { url: string; clientId: string } | null;
   kapsamSecenekleri: { kod: PromatsScope; ad: string; aciklama: string }[];
@@ -37,6 +38,9 @@ export type PromatsMcpHistory = { items: PromatsMcpHistoryItem[] };
 export type PromatsOAuthRequest = { gecerli: boolean; istemci: string; kapsamSecenekleri: PromatsMcpListe['kapsamSecenekleri']; sureler: number[] };
 
 export const promatsMcpApi = baseApi.injectEndpoints({ endpoints: (builder) => ({
+  startOffice: builder.mutation<{ready:boolean},void>({
+    query: () => ({ url: '/admin/ajan-ofisi/session', method: 'POST', body: {}, cache: 'no-store' }),
+  }),
   listPromatsMcpJetonlar: builder.query<PromatsMcpListe, { hepsi?: boolean; iptalDahil?: boolean }>({
     query: (params) => ({ url: '/admin/promats-mcp/jetonlar', params: { hepsi: params.hepsi ? '1' : '0', iptalDahil: params.iptalDahil ? '1' : '0' } }),
   }),

@@ -11,6 +11,7 @@ const prerequisites: Partial<Record<PromatsScope, PromatsScope>> = {
   crm_arastirma: 'crm_okuma',
   crm_aktarim: 'crm_okuma',
   crm_gumruk_oku: 'crm_okuma',
+  ofis_yaz: 'ofis_oku',
   tema_yaz: 'tema_oku',
   teklif_kurali_yaz: 'teklif_kurali_oku',
 };

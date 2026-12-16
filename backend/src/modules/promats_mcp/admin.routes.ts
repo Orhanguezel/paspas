@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
+import { registerOffice } from './office';
 import { z } from 'zod';
 import { requireAuth, requireAdmin } from '@/common/middleware/auth';
 import { getDefaultPermissionKeysForRole } from '@/common/middleware/permissions';
@@ -24,7 +25,9 @@ const scopeUpdate = z.object({
   oncekiKapsamlar: scopeList,
 }).strict();
 
-function scopeError(scopes: Kapsam[]) {
+function scopeError(scopes: Kapsam[], id?:string) {
+  if (scopes.includes('ofis_yaz') && !scopes.includes('ofis_oku')) return 'ofis_oku_gerekli';
+  if (scopes.includes('ofis_oku') && (!id || id !== process.env.PASPAS_OFFICE_CONNECTION)) return 'ofis_baglantisi_gecersiz';
   if (scopes.includes('teklif_kurali_yaz') && !scopes.includes('teklif_kurali_oku')) return 'teklif_kurali_oku_gerekli';
   if (scopes.includes('tema_yaz') && !scopes.includes('tema_oku')) return 'tema_oku_gerekli';
   if (scopes.some((scope) => scope === 'crm_arastirma' || scope === 'crm_aktarim' || scope === 'crm_gumruk_oku') && !scopes.includes('crm_okuma')) return 'crm_okuma_gerekli';
@@ -39,10 +42,11 @@ function samePanelOrigin(req: FastifyRequest) {
 }
 
 export async function registerPromatsMcpAdmin(app: FastifyInstance) {
+  registerOffice(app);
   app.get('/promats-mcp/jetonlar', protectedRoute, async (req) => {
     const query = z.object({ hepsi: z.enum(['0', '1']).optional(), iptalDahil: z.enum(['0', '1']).optional() }).parse(req.query);
     return { items: await jetonListele(userId(req), query.hepsi === '1', query.iptalDahil === '1'),
-      kapsamSecenekleri: KAPSAMLAR, mcpUrl: process.env.PROMATS_MCP_URL || 'https://panel.avrasyaotomotiv.net/api/mcp',
+      ofisBaglantisi: process.env.PASPAS_OFFICE_CONNECTION || null, kapsamSecenekleri: KAPSAMLAR, mcpUrl: process.env.PROMATS_MCP_URL || 'https://panel.avrasyaotomotiv.net/api/mcp',
       oauth: oauthAyar() ? { url: oauthAyar()!.resource, clientId: oauthAyar()!.clientId } : null, yonetici: true };
   });
   app.get<{ Params: { id: string } }>('/promats-mcp/jetonlar/:id/test', protectedRoute, async (req, reply) => {
@@ -84,7 +88,7 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
     const parsed = scopeUpdate.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: 'gecersiz_kapsamlar' });
     const { kapsamlar, oncekiKapsamlar } = parsed.data;
-    const error = scopeError(kapsamlar);
+    const error = scopeError(kapsamlar, req.params.id);
     if (error) return reply.code(400).send({ error });
     const result = await jetonKapsamlariniGuncelle(req.params.id, userId(req), kapsamlar, oncekiKapsamlar);
     if ('error' in result && result.error) return reply.code(result.status).send({ error: result.error });

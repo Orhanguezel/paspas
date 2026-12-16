@@ -1,0 +1,107 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
+import type { RowDataPacket } from 'mysql2';
+import { z } from 'zod';
+import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js';
+import { requireAdmin, requireAuth } from '@/common/middleware/auth';
+import { pool } from '@/db/client';
+import type { JetonBaglami } from './jeton';
+
+const panel = 'https://panel.avrasyaotomotiv.net';
+const path = '/paspas-lola';
+const service = 'https://sunplex.tech' + path + '/api/';
+const cookie = 'lola_platform_session';
+const token = z.string().regex(/^[0-9a-f]{64}$/);
+
+async function owner(req: FastifyRequest) {
+  const sub = (req.user as {sub?:string}).sub;
+  if (!sub || sub !== process.env.PASPAS_OFFICE_OWNER) return;
+  const [rows] = await pool.execute<RowDataPacket[]>(
+    "SELECT 1 FROM users u JOIN user_roles r ON r.user_id=u.id WHERE u.is_active=1 AND r.role='admin' AND u.id=? LIMIT 1", [sub]);
+  return rows.length ? sub : undefined;
+}
+
+function binding(secret:string, user:string, session:string) {
+  return createHmac('sha256', secret).update(JSON.stringify([user,session])).digest('hex');
+}
+
+export function registerOffice(app: FastifyInstance) {
+  const guard = {preHandler:[requireAuth, requireAdmin]};
+  app.get('/ajan-ofisi/access', guard, async (req,reply) => {
+    reply.header('Cache-Control','private, no-store');
+    const user = await owner(req), secret = process.env.PASPAS_OFFICE_SECRET;
+    const session = req.cookies[cookie], proof = req.cookies.paspas_office;
+    if (!user || !secret || !session || !proof || !token.safeParse(proof).success ||
+        !timingSafeEqual(Buffer.from(proof),Buffer.from(binding(secret,user,session)))) {
+      return reply.code(403).send();
+    }
+    return reply.code(204).send();
+  });
+  app.post('/ajan-ofisi/session', guard, async (req,reply) => {
+    reply.header('Cache-Control','private, no-store');
+    const user = await owner(req), secret = process.env.PASPAS_OFFICE_SECRET;
+    if (!user || !secret || req.headers.origin !== panel || req.headers.host !== new URL(panel).host)
+      return reply.code(403).send({error:'ofis_yetkisi_yok'});
+    try {
+      const res = await fetch(service+'platform/grants', {
+        method:'POST', redirect:'error', signal:AbortSignal.timeout(8000),
+        headers:{authorization:'Bearer '+secret,'content-type':'application/json'},
+        body: JSON.stringify({platform:'paspas',tenant:'paspas',user,role:'owner',origin:panel}),
+      });
+      if (res.status !== 201) throw Error();
+      const {grant} = z.object({grant:token}).parse(await res.json());
+      const login = await fetch(service+'platform/enter', {
+        method:'POST', redirect:'manual', signal:AbortSignal.timeout(8000), headers:{origin:panel}, body:new URLSearchParams({grant}),
+      });
+      const session = /^lola_platform_session=([0-9a-f]{64});/.exec(login.headers.get('set-cookie') || '')?.[1];
+      if (login.status !== 303 || !session) throw Error();
+      const opts = {httpOnly:true,secure:true,sameSite:'lax' as const,path,maxAge:900};
+      reply.setCookie(cookie,session,opts).setCookie('paspas_office',binding(secret,user,session),opts);
+      return {ready:true};
+    } catch {
+      return reply.code(502).send({error:'ofis_baglantisi_kurulamadi'});
+    }
+  });
+}
+
+export function mayUseOffice(ctx: JetonBaglami) {
+  return !!ctx.userId && ctx.userId === process.env.PASPAS_OFFICE_OWNER &&
+    !!ctx.jetonId && ctx.jetonId === process.env.PASPAS_OFFICE_CONNECTION &&
+    ctx.kapsamlar.includes('ofis_oku');
+}
+
+export function registerOfficeTools(server:McpServer,ctx:JetonBaglami) {
+  if (!mayUseOffice(ctx) || !process.env.PASPAS_OFFICE_MCP) return;
+  function tool(name:string,description:string,inputSchema:z.ZodRawShape,write=false) {
+    if (write && !ctx.kapsamlar.includes('ofis_yaz')) return;
+    server.registerTool('lola_'+name,{description, inputSchema, annotations:{readOnlyHint:!write}},
+      async (args:unknown) => {
+        try {
+          // Stateless Streamable HTTP. Never forward the incoming ERP bearer or headers.
+          const response = await fetch(service+'mcp',{
+            method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
+            headers:{'content-type':'application/json',accept:'application/json, text/event-stream',
+              authorization:'Bearer '+process.env.PASPAS_OFFICE_MCP},
+            body: JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}}),
+          });
+          if (!response.ok) throw Error();
+          return z.object({result:CallToolResultSchema}).parse(await response.json()).result;
+        } catch {
+          return {isError:true,content:[{type:'text' as const,text:'Paspas Ajan Ofisi işlemi doğrulanamadı. Tekrarlamadan önce kaydı kontrol edin.'}]};
+        }
+      });
+  }
+  const id=z.string().uuid(), sayfa=z.number().int().positive().max(100000).optional(), metin=z.string().trim().min(1).max(2400);
+  tool('ofis_durumu','Paspas Ajan Ofisi görev sayılarını oku',{});
+  tool('projeleri_listele','Açık ofis projelerini listele',{});
+  tool('ajanlari_listele','Paspas ofis ajanlarını listele',{});
+  tool('gorevleri_listele','Ofis görevlerini süz',{proje:id.optional(),arama:z.string().max(240).optional(),sayfa,
+    durum:z.enum(['queued','review','waiting','done','active','open']).optional()});
+  tool('gorev_oku','Ofis görevini ve son yorumlarını oku',{gorev:id});
+  tool('bildirimleri_listele','Açık ofis bildirimlerini oku',{sayfa});
+  tool('gorev_olustur','Yeni ofis görevi önizlemesi hazırla',{proje:id,ajan:id,baslik:z.string().trim().min(1).max(240),aciklama:metin.optional()},true);
+  tool('gorev_yorum_ekle','Ofis görevi için yorum önizlemesi hazırla',{gorev:id,metin},true);
+  tool('ceo_talimat_ver','Genel Koordinatör için talimat önizlemesi hazırla',{proje:id,metin},true);
+  tool('islemi_onayla','Yalnız kullanıcının açık onayıyla önizlenen ofis işlemini bir kez uygula',{onay_kodu:z.string().length(32)},true);
+}

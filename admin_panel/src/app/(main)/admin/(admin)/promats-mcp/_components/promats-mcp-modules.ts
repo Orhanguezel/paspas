@@ -62,6 +62,10 @@ const crmResearch: ToolGroup = {
 const crmFile: ToolGroup = { action: 'file', scopes: ['crm_okuma', 'crm_aktarim'], names: ['crm_excel_onizle'] };
 
 const moduleTools: Record<string, ToolGroup[]> = {
+  ajan_ofisi: [
+    { action:'read', scopes:['ofis_oku'], names:['lola_ofis_durumu','lola_projeleri_listele','lola_ajanlari_listele','lola_gorevleri_listele','lola_gorev_oku','lola_bildirimleri_listele'] },
+    { action:'write', scopes:['ofis_oku','ofis_yaz'], names:['lola_gorev_olustur','lola_gorev_yorum_ekle','lola_ceo_talimat_ver','lola_islemi_onayla'] },
+  ],
   urunler: [erpRead],
   satis_siparisleri: [erpRead],
   stoklar: [erpRead],

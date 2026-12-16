@@ -30,6 +30,7 @@ export default function PromatsMcpClient({ embedded = false }: { embedded?: bool
   const [revokeTarget, setRevokeTarget] = useState<PromatsMcpJeton | null>(null);
   const list = useListPromatsMcpJetonlarQuery({ hepsi: all, iptalDahil: includeRevoked });
   const scopeOptions = list.data?.kapsamSecenekleri ?? [];
+  const commonOptions = scopeOptions.filter(scope => !scope.kod.startsWith('ofis_'));
   const connections = list.currentData?.items ?? [];
   const owners = [...new Map(connections.map(({ kullanici }) => [kullanici.id, kullanici])).values()]
     .sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
@@ -134,13 +135,13 @@ export default function PromatsMcpClient({ embedded = false }: { embedded?: bool
         <Button onClick={close}>Tamam</Button></SheetBody>
       : <SheetBody asChild><form className="space-y-5" onSubmit={(event) => { event.preventDefault(); void createToken(); }}>
         <div className="space-y-2"><label htmlFor="mcp-name" className="text-sm font-medium">Jeton adı</label><Input id="mcp-name" minLength={3} maxLength={80} required value={name} onChange={(event) => setName(event.target.value)} placeholder="Örn. Orhan · Codex" /></div>
-        <McpScopeChecklist options={scopeOptions} scopes={scopes} onChange={setScopes} disabled={creating.isLoading} />
+        <McpScopeChecklist options={commonOptions} scopes={scopes} onChange={setScopes} disabled={creating.isLoading} />
         <div className="space-y-2"><label htmlFor="mcp-days" className="text-sm font-medium">Geçerlilik süresi</label><select id="mcp-days" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={days} onChange={(event) => setDays(Number(event.target.value))}>{[30, 90, 180, 365].map((value) => <option key={value} value={value}>{value} gün</option>)}</select></div>
         <Button type="submit" disabled={creating.isLoading || scopeOptions.length === 0 || scopes.length === 0}>{creating.isLoading ? 'Oluşturuluyor…' : 'Jeton oluştur'}</Button>
       </form></SheetBody>}
     </SheetContent></Sheet>
 
-    {editTarget && <EditMcpScopes item={editTarget} options={scopeOptions}
+    {editTarget && <EditMcpScopes item={editTarget} options={editTarget.id === list.data?.ofisBaglantisi ? scopeOptions : commonOptions}
       onClose={() => setEditTarget(null)} onSaved={() => { setEditTarget(null); void list.refetch(); }} />}
     {note && <PromatsMcpNote note={note} onClose={() => setNote(null)} />}
 
