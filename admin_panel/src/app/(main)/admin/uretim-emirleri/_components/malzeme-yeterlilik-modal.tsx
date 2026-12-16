@@ -1,162 +1,74 @@
 "use client";
-import { AlertCircle, CheckCircle2, Package, XCircle } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { useLocaleContext } from "@/i18n/LocaleProvider";
-import { useGetHammaddeYeterlilikAdminQuery } from "@/integrations/endpoints/admin/erp/uretim_emirleri_admin.endpoints";
+import { useState } from "react";
+import { PackageCheck } from "lucide-react";
 
-interface Props {
-  emirId: string | null;
-  onOpenChange: (open: boolean) => void;
-}
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useCheckYeterlilikAdminQuery } from "@/integrations/endpoints/admin/erp/stoklar_admin.endpoints";
+import { operasyonelYmKalemi, receteGrubunaGoreSirala } from "@/lib/recete-grup-sirasi";
 
-export function MalzemeYeterlilikModal({ emirId, onOpenChange }: Props) {
-  const { t } = useLocaleContext();
-  const { data, isLoading } = useGetHammaddeYeterlilikAdminQuery(emirId ?? "", {
-    skip: !emirId,
-  });
+const fmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 4 });
 
-  const items = data?.items ?? [];
-  const titleText = t("admin.erp.uretimEmirleri.malzemeYeterlilik.title");
-  const emptyText = t("admin.erp.uretimEmirleri.malzemeYeterlilik.empty");
-  const resolvedTitle =
-    titleText === "admin.erp.uretimEmirleri.malzemeYeterlilik.title"
-      ? "Malzeme Yeterlilik Analizi"
-      : titleText;
-  const resolvedEmptyText =
-    emptyText === "admin.erp.uretimEmirleri.malzemeYeterlilik.empty"
-      ? "Bu üretim emri için hammadde gereksinimi bulunamadı."
-      : emptyText;
+export function MalzemeYeterlilikButton({ urunId, miktar, receteId }: { urunId: string; miktar: number; receteId: string | null }) {
+  const [open, setOpen] = useState(false);
+  const { currentData, isLoading, isError } = useCheckYeterlilikAdminQuery(
+    { urunId, miktar, receteId: receteId ?? undefined },
+    { skip: !receteId || miktar <= 0 },
+  );
+  const groups = new Map<string, { ad: string; kod: string; birim: string; urunGrubu: string | null; ihtiyac: number; stok: number; aciklamalar: Set<string> }>();
+  for (const kalem of currentData?.kalemler ?? []) {
+    if (operasyonelYmKalemi(kalem)) continue;
 
+    const group = groups.get(kalem.malzemeId) ?? {
+      ad: kalem.malzemeAd, kod: kalem.malzemeKod, birim: kalem.birim,
+      urunGrubu: kalem.malzemeUrunGrubu ?? null, ihtiyac: 0, stok: kalem.mevcutStok, aciklamalar: new Set<string>(),
+    };
+    group.ihtiyac += kalem.gerekliMiktar;
+    if (kalem.aciklama) group.aciklamalar.add(kalem.aciklama);
+    groups.set(kalem.malzemeId, group);
+  }
+  const rows = Array.from(groups, ([id, group]) => ({ id, ...group, eksik: Math.max(0, group.ihtiyac - group.stok) }));
+  rows.sort((a, b) => Number(b.eksik > 0) - Number(a.eksik > 0));
+  const displayedRows = receteGrubunaGoreSirala(rows, (row) => row.urunGrubu);
+  const eksik = rows.filter((row) => row.eksik > 0).length;
+  const label = `Malzeme Yeterliliği${currentData ? `, ${eksik} eksik kalem` : ""}`;
   return (
-    <Dialog open={!!emirId} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] w-[min(96vw,1100px)] max-w-[min(96vw,1100px)] overflow-y-auto p-4 sm:p-6">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Package className="size-5" />
-            {resolvedTitle}
-          </DialogTitle>
-        </DialogHeader>
-
-        <div className="space-y-4 py-4">
-          {isLoading ? (
-            <div className="space-y-2">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-20 w-full" />
-              <Skeleton className="h-20 w-full" />
-            </div>
-          ) : items.length === 0 ? (
-            <div className="rounded-md border p-8 text-center text-muted-foreground">
-              {resolvedEmptyText}
-            </div>
-          ) : (
-            <>
-              <div className={`flex items-center gap-3 p-4 rounded-lg border ${data?.yeterli ? "bg-emerald-50 border-emerald-100" : "bg-destructive/5 border-destructive/10"}`}>
-                {data?.yeterli ? (
-                  <>
-                    <CheckCircle2 className="size-6 text-emerald-600" />
-                    <div>
-                      <div className="font-bold text-emerald-900">Tüm Malzemeler Yeterli</div>
-                      <div className="text-sm text-emerald-700">Kuyruktaki öncelikli işler sonrası serbest stok bu emri karşılamaya yetiyor.</div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="size-6 text-destructive" />
-                    <div>
-                      <div className="font-bold text-destructive">Eksik Malzeme Tespit Edildi</div>
-                      <div className="text-sm text-destructive/80">Bazı kalemler kuyruk sıralamasına göre serbest stoktan karşılanamıyor.</div>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <div className="rounded-md border">
-                <div className="overflow-x-auto">
-                  <Table className="min-w-[760px]">
-                    <TableHeader className="bg-muted/50">
-                      <TableRow>
-                        <TableHead className="w-16">Görsel</TableHead>
-                        <TableHead>Malzeme</TableHead>
-                        <TableHead className="text-right">Gerekli</TableHead>
-                        <TableHead className="text-right">Toplam Stok</TableHead>
-                        <TableHead className="text-right">Öncelikli Rezerve</TableHead>
-                        <TableHead className="text-right">Serbest Stok</TableHead>
-                        <TableHead className="text-right">Durum</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {items.map((m) => (
-                        <TableRow key={m.urunId} className={m.eksikMiktar > 0 ? "bg-destructive/5" : undefined}>
-                          <TableCell>
-                            <div className="size-10 rounded border bg-slate-50 flex items-center justify-center overflow-hidden">
-                              {m.urunGorsel ? (
-                                <img src={m.urunGorsel} alt={m.urunAd || ""} className="size-full object-contain p-0.5" />
-                              ) : (
-                                <Package className="size-5 text-slate-300" />
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-semibold text-sm leading-tight">{m.urunAd}</div>
-                            <div className="text-[10px] text-muted-foreground font-mono mt-0.5">{m.urunKod}</div>
-                          </TableCell>
-                          <TableCell className="text-right font-bold text-sm tabular-nums">
-                            {m.gerekliMiktar.toLocaleString("tr-TR")}
-                          </TableCell>
-                          <TableCell className="text-right text-sm tabular-nums text-slate-600">
-                            {m.toplamStok.toLocaleString("tr-TR")}
-                          </TableCell>
-                          <TableCell className="text-right text-sm tabular-nums text-amber-600 italic">
-                            -{m.rezerveKuyruk.toLocaleString("tr-TR")}
-                          </TableCell>
-                          <TableCell className={`text-right font-bold text-sm tabular-nums ${m.kalanSerbest < m.gerekliMiktar ? "text-destructive" : "text-emerald-600"}`}>
-                            {m.kalanSerbest.toLocaleString("tr-TR")}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {m.eksikMiktar > 0 ? (
-                              <Badge variant="destructive" className="whitespace-nowrap">
-                                Eksik: {m.eksikMiktar.toLocaleString("tr-TR")}
-                              </Badge>
-                            ) : (
-                              <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">
-                                Yeterli
-                              </Badge>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              </div>
-              
-              <div className="flex items-start gap-2 text-[11px] text-muted-foreground bg-slate-50 p-3 rounded border border-slate-100">
-                <AlertCircle className="size-3.5 mt-0.5 shrink-0" />
-                <p className="leading-relaxed">
-                  <b>Analiz Mantığı:</b> Bu tablo, mevcut üretim emrinin <b>Planlanan Bitiş</b> tarihine göre kuyruktaki sırasını baz alır. 
-                  Sizden önce bitmesi planlanan diğer iş emirlerinin rezerve ettiği miktarlar toplam stoktan düşülerek "Serbest Stok" hesaplanır.
-                </p>
-              </div>
-            </>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+    <>
+      <Button variant="ghost" size="sm" className={`ml-1 h-7 gap-1 px-1.5 ${eksik ? "text-destructive" : "text-muted-foreground"}`}
+        aria-label={label} title={label} onClick={() => setOpen(true)}>
+        <PackageCheck className="size-4" />{eksik > 0 && <span>{eksik}</span>}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[85dvh] w-[calc(100vw-2rem)] overflow-auto p-4 sm:max-w-4xl sm:p-5">
+          <DialogHeader>
+            <DialogTitle>Malzeme Yeterliliği</DialogTitle>
+            <DialogDescription>Stok sütunu rezerve miktar düşüldükten sonra kullanılabilir stoku gösterir.</DialogDescription>
+          </DialogHeader>
+          {isLoading ? <p role="status" className="text-sm">Malzeme bilgisi yükleniyor…</p>
+            : isError ? <p role="alert" className="text-sm text-destructive">Malzeme bilgisi alınamadı.</p>
+            : !rows.length ? <p className="text-sm text-muted-foreground">Bu pencerede gösterilecek malzeme bulunamadı.</p>
+            : <div className="rounded-lg border bg-card">
+              <Table className="min-w-[34rem] text-xs [&_td]:px-2 [&_td]:py-1.5 [&_th]:h-8 [&_th]:px-2 [&_th]:whitespace-normal">
+                <TableHeader className="bg-muted"><TableRow>
+                  <TableHead>Malzeme</TableHead><TableHead className="text-right">Toplam İhtiyaç</TableHead>
+                  <TableHead>Birim</TableHead><TableHead className="text-right">Stok</TableHead>
+                  <TableHead className="text-right">Eksik Miktar</TableHead><TableHead>Açıklama</TableHead>
+                </TableRow></TableHeader>
+                <TableBody>
+                  {displayedRows.map((row) => <TableRow key={row.id} className={row.eksik > 0 ? "bg-destructive/5" : undefined}>
+                    <TableCell className="min-w-36 whitespace-normal"><strong>{row.ad || row.kod || "—"}</strong>{row.ad && row.kod && <p className="text-muted-foreground">{row.kod}</p>}</TableCell>
+                    <TableCell className="text-right tabular-nums">{fmt.format(row.ihtiyac)}</TableCell><TableCell>{row.birim}</TableCell>
+                    <TableCell className="text-right tabular-nums">{fmt.format(row.stok)}</TableCell>
+                    <TableCell className={`text-right tabular-nums ${row.eksik > 0 ? "font-semibold text-destructive" : ""}`}>{fmt.format(row.eksik)}</TableCell>
+                    <TableCell className="whitespace-normal">{Array.from(row.aciklamalar).join(" · ") || "—"}</TableCell>
+                  </TableRow>)}
+                </TableBody>
+              </Table>
+            </div>}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

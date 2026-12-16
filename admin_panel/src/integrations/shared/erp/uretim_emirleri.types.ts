@@ -27,6 +27,10 @@ export function grupAsimetrik(emirler: UretimEmriDto[]): boolean {
 
 export interface UretimEmriOperasyonOzet {
   operasyonAdi: string;
+  tahminiBitis?: string | null;
+  operasyonUrunAd?: string | null;
+  operasyonUrunKod?: string | null;
+  operasyonBirim?: string | null;
   makineAd: string | null;
   montaj: boolean;
   planlananMiktar: number;
@@ -60,6 +64,11 @@ export function grupUretilen(emirler: UretimEmriDto[]): { miktar: number | null;
   // üretim yapılmış izlenimi verirdi.
   const bos = (deger: number): number | null => (deger > 0 ? deger : null);
 
+  const stockAssembly = emirler.filter((emir) => emir.montajMiktarlari);
+  if (stockAssembly.length > 0) {
+    return { miktar: stockAssembly.reduce((sum, emir) => sum + (emir.montajMiktarlari?.takim ?? 0), 0), birim: "Takım" };
+  }
+
   const montajOp = emirler.flatMap((emir) => emir.operasyonlar ?? []).find((op) => op.montaj);
   if (montajOp) return { miktar: bos(montajOp.uretilenMiktar), birim: "Takım" };
   if (emirler.length > 1) {
@@ -69,6 +78,7 @@ export function grupUretilen(emirler: UretimEmriDto[]): { miktar: number | null;
 }
 
 export interface UretimEmriDto {
+  montajMiktarlari?: { takim: number; parcaPerTakim: number } | null;
   id: string;
   emirNo: string;
   partiNo: string | null;
@@ -95,6 +105,7 @@ export interface UretimEmriDto {
   bitisTarihi: string | null;
   terminTarihi: string | null;
   planlananBitisTarihi: string | null;
+  tahminiBitisTarihi?: string | null;
   musteriAd: string | null;
   musteriDetay: string | null;
   musteriOzetTipi: "manuel" | "tekil" | "toplam";
@@ -233,8 +244,10 @@ function toStrArray(v: unknown): string[] {
 
 export function normalizeUretimEmri(raw: unknown): UretimEmriDto {
   const r = isRecord(raw) ? raw : {};
+  const assembly = isRecord(r.montajMiktarlari) ? r.montajMiktarlari : null;
   return {
     id: toStr(r.id),
+    montajMiktarlari: assembly ? { takim: toNum(assembly.takim), parcaPerTakim: toNum(assembly.parcaPerTakim) } : null,
     emirNo: toStr(r.emirNo),
     partiNo: r.partiNo != null ? toStr(r.partiNo) : null,
     operasyonlar: Array.isArray(r.operasyonlar)
@@ -242,6 +255,10 @@ export function normalizeUretimEmri(raw: unknown): UretimEmriDto {
           const op = isRecord(o) ? o : {};
           return {
             operasyonAdi: toStr(op.operasyonAdi),
+            tahminiBitis: op.tahminiBitis != null ? toStr(op.tahminiBitis) : null,
+            operasyonUrunAd: op.operasyonUrunAd != null ? toStr(op.operasyonUrunAd) : null,
+            operasyonUrunKod: op.operasyonUrunKod != null ? toStr(op.operasyonUrunKod) : null,
+            operasyonBirim: op.operasyonBirim != null ? toStr(op.operasyonBirim) : null,
             makineAd: op.makineAd != null ? toStr(op.makineAd) : null,
             montaj: toBool(op.montaj, false),
             planlananMiktar: toNum(op.planlananMiktar),
@@ -274,6 +291,7 @@ export function normalizeUretimEmri(raw: unknown): UretimEmriDto {
     baslangicTarihi: r.baslangicTarihi != null ? toStr(r.baslangicTarihi) : null,
     bitisTarihi: r.bitisTarihi != null ? toStr(r.bitisTarihi) : null,
     terminTarihi: r.terminTarihi != null ? toStr(r.terminTarihi) : null,
+    tahminiBitisTarihi: r.tahminiBitisTarihi != null ? toStr(r.tahminiBitisTarihi) : null,
     planlananBitisTarihi: r.planlananBitisTarihi != null ? toStr(r.planlananBitisTarihi) : null,
     musteriAd: r.musteriAd != null ? toStr(r.musteriAd) : null,
     musteriDetay: r.musteriDetay != null ? toStr(r.musteriDetay) : null,

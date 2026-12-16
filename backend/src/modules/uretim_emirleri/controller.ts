@@ -1,5 +1,6 @@
 import type { FastifyReply, RouteHandler } from 'fastify';
 
+import { closeWaitingProduction } from './closure';
 import { rowToDto } from './schema';
 import { repoCreate, repoDelete, repoGetById, repoGetMamulGroup, repoGetHammaddeYeterlilik, repoGetNextEmirNo, repoGetOperasyonlar, repoGetUretimKarsilastirma, repoList, repoListAdaylar, repoUpdate } from './repository';
 import { checkHammaddeYeterlilik } from './hammadde_service';
@@ -7,7 +8,7 @@ import { createUretimEmirleriFromSiparisKalemi, SiparisUretimEmirHatasi, updateM
 import { createSchema, listQuerySchema, patchSchema } from './validation';
 import { z } from 'zod';
 import { getSiparisIdsByUretimEmriId, refreshSiparisDurum } from '@/modules/satis_siparisleri/repository';
-import { repoKuyrukCikar } from '@/modules/makine_havuzu/repository';
+import { lockMontajGroup, repoKuyrukCikar } from '@/modules/makine_havuzu/repository';
 import { db } from '@/db/client';
 import { and, eq, sql } from 'drizzle-orm';
 import { makineKuyrugu } from '@/modules/makine_havuzu/schema';
@@ -245,16 +246,37 @@ export const updateOperasyonPlanlari: RouteHandler = async (req, reply) => {
     const emir = await repoGetById(id);
     if (!emir) return reply.code(404).send({ error: { message: 'uretim_emri_bulunamadi' } });
 
-    for (const operasyon of parsed.data.operasyonlar) {
-      const patch: Partial<typeof uretimEmriOperasyonlari.$inferInsert> = {};
-      if (operasyon.makineId !== undefined) patch.makine_id = operasyon.makineId || null;
-      if (operasyon.montaj !== undefined) patch.montaj = operasyon.montaj ? 1 : 0;
-      if (Object.keys(patch).length === 0) continue;
-      await db
-        .update(uretimEmriOperasyonlari)
-        .set(patch)
-        .where(eq(uretimEmriOperasyonlari.id, operasyon.id));
-    }
+    const updates = parsed.data.operasyonlar;
+    const target = updates.find(op => op.montaj);
+    const valid = await db.transaction(async tx => {
+      const o = uretimEmriOperasyonlari;
+      const e = uretimEmirleri;
+      const other = target ? await lockMontajGroup(tx, target.id) : null;
+      if (updates.filter(op => op.montaj).length > 1 || new Set(updates.map(op => op.id)).size !== updates.length) return false;
+      const changes = [...updates];
+      if (other && !updates.some(op => op.id === other.id) && other.montaj) changes.push({id:other.id,montaj:false});
+      for (const op of changes) {
+        const [row] = await tx.select({ emir:o.uretim_emri_id, durum:o.durum, started:o.gercek_baslangic,
+          makine:o.makine_id, aktif:e.is_active, emirDurum:e.durum })
+          .from(o).innerJoin(e,eq(o.uretim_emri_id,e.id)).where(eq(o.id,op.id)).for('update');
+        if (!row?.aktif || row.started || row.durum !== 'bekliyor' ||
+          ['tamamlandi','iptal','montaj_bekliyor'].includes(row.emirDurum)) return false;
+        if (row.emir !== id && !(other?.id === op.id && op.montaj === false && op.makineId === undefined)) return false;
+        if (op === target && row.emir !== id) return false;
+        if (op.montaj && op.makineId === undefined && row.makine) op.makineId = row.makine;
+      }
+      for (const op of changes) {
+        const patch: Partial<typeof uretimEmriOperasyonlari.$inferInsert> = {};
+        if (op.makineId !== undefined) patch.makine_id = op.makineId || null;
+        if (op.montaj !== undefined) {
+          patch.montaj = op.montaj ? 1 : 0;
+          patch.montaj_makine_id = op.montaj ? op.makineId || null : null;
+        }
+        if (Object.keys(patch).length) await tx.update(o).set(patch).where(eq(o.id,op.id));
+      }
+      return true;
+    });
+    if (!valid) return reply.code(409).send({error:{message:'Operasyonlar aynı güncel mamul ve partiye ait olmalıdır.'}});
 
     const items = await repoGetOperasyonlar(id);
     return reply.send({ items });
@@ -436,6 +458,32 @@ export const sifirlaKalanYarimamuller: RouteHandler = async (req, reply) => {
     return reply.send(sonuc);
   } catch (error: unknown) {
     req.log.error({ error }, 'sifirla_kalan_yarimamuller_failed');
+    return sendInternalError(reply);
+  }
+};
+
+const closeBody = z.discriminatedUnion('mode', [
+  z.object({ mode: z.literal('dogrula') }),
+  z.object({ mode: z.literal('kalan_iptal'), reason: z.string().trim().min(1).max(1000) }),
+]);
+
+export const closeUretimEmri: RouteHandler = async (req, reply) => {
+  const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+  const body = closeBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    return reply.code(400).send({ error: { message: 'Geçerli bir kapatma işlemi ve iptal için gerekçe girin.' } });
+  }
+  const user = req.user as { sub?: string; id?: string } | undefined;
+  const actorId = user?.sub ?? user?.id;
+  if (!actorId) return reply.code(401).send();
+  try {
+    const { mode } = body.data;
+    const result = await closeWaitingProduction(params.data.id, mode, mode === 'kalan_iptal' ? body.data.reason : undefined, actorId);
+    return result.status === 200
+      ? reply.send({ message: result.message })
+      : reply.code(result.status).send({ error: { message: result.message } });
+  } catch (error) {
+    req.log.error({ error }, 'close_uretim_emri_failed');
     return sendInternalError(reply);
   }
 };

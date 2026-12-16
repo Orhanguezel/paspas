@@ -1,3 +1,4 @@
+import type { MiktarHesabi } from './uretim-miktar.types';
 // =============================================================
 // FILE: src/integrations/shared/erp/is_yukler.types.ts
 // Paspas ERP — İş Yükleri DTO & normalizers
@@ -24,15 +25,26 @@ export interface IsYukuDto {
   planlananMiktar: number;
   uretilenMiktar: number;
   fireMiktar: number;
+  revision?: number;
   montaj: boolean;
   terminTarihi: string | null;
+  birim?: string;
+  miktarHesabi?:MiktarHesabi;
+  tahminiKalanBaslangic?:string|null;
+  tahminiBaslangic?: string | null;
+  tahminiBitis?: string | null;
+  tahminAciklama?: string;
+  sureAsildi?: boolean;
   planlananBaslangic: string | null;
+  gercekBaslangic?: string | null;
+  operasyonBirim?: string | null;
   planlananBitis: string | null;
   durum: string;
   isMultiOp: boolean;
 }
 
 export interface IsYukuPatchPayload {
+  version?: string;
   makineId?: string;
   sira?: number;
   planlananSureDk?: number;
@@ -92,8 +104,18 @@ export function normalizeIsYuku(raw: unknown): IsYukuDto {
     planlananMiktar: toNum(r.planlananMiktar),
     uretilenMiktar: toNum(r.uretilenMiktar),
     fireMiktar: toNum(r.fireMiktar),
+    revision: r.revision == null ? undefined : toNum(r.revision),
     montaj: typeof r.montaj === "boolean" ? r.montaj : r.montaj === 1 || r.montaj === "1",
     terminTarihi: r.terminTarihi != null ? toStr(r.terminTarihi) : null,
+    birim: typeof r.birim === "string" ? r.birim : undefined,
+    miktarHesabi: isRecord(r.miktarHesabi) ? r.miktarHesabi as unknown as MiktarHesabi : undefined,
+    tahminiKalanBaslangic:r.tahminiKalanBaslangic != null ? toStr(r.tahminiKalanBaslangic) : null,
+    tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,
+    tahminiBitis: r.tahminiBitis != null ? toStr(r.tahminiBitis) : null,
+    tahminAciklama: r.tahminAciklama != null ? toStr(r.tahminAciklama) : undefined,
+    sureAsildi: r.sureAsildi === true,
+    gercekBaslangic: r.gercekBaslangic != null ? toStr(r.gercekBaslangic) : null,
+    operasyonBirim: r.operasyonBirim != null ? toStr(r.operasyonBirim) : null,
     planlananBaslangic: r.planlananBaslangic != null ? toStr(r.planlananBaslangic) : null,
     planlananBitis: r.planlananBitis != null ? toStr(r.planlananBitis) : null,
     durum: toStr(r.durum, "bekliyor"),

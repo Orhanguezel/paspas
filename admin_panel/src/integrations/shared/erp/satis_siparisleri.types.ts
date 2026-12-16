@@ -51,6 +51,23 @@ export interface SiparisIslemSatiri {
   terminTarihi: string | null;
 }
 
+export interface TerminRiskiDetayDto {
+  terminTarihi: string | null;
+  kalemler: Array<{
+    id: string;
+    sira: number;
+    urunKod: string | null;
+    urunAd: string | null;
+    emirler: Array<{
+      id: string;
+      emirNo: string;
+      tamamlandi: boolean;
+      tahminiBitis: string | null;
+      gecikmeGun: number | null;
+    }>;
+  }>;
+}
+
 export interface SatisSiparisDto {
   id: string;
   siparisNo: string;
@@ -60,6 +77,7 @@ export interface SatisSiparisDto {
   ekstraIndirimOrani: number;
   siparisTarihi: string;
   terminTarihi: string | null;
+  terminRiskli?: boolean;
   durum: SiparisDurum;
   uretimDurumu: UretimDurumu;
   sevkDurumu: SevkDurumu;
@@ -223,6 +241,7 @@ export function normalizeSatisSiparis(raw: unknown): SatisSiparisDto {
     musteriIskonto: toNum(r.musteriIskonto),
     siparisTarihi: toStr(r.siparisTarihi),
     terminTarihi:  r.terminTarihi != null ? toStr(r.terminTarihi) : null,
+    terminRiskli:  r.terminRiskli === true,
     durum:         (toStr(r.durum, 'taslak')) as SiparisDurum,
     uretimDurumu:  (toStr(r.uretimDurumu, 'beklemede')) as UretimDurumu,
     sevkDurumu:    (toStr(r.sevkDurumu, 'sevk_edilmedi')) as SevkDurumu,

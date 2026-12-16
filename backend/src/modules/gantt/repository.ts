@@ -1,3 +1,6 @@
+import {loadCalendars,loadCalendarClosures,calendarEngine,subtractWindows} from '@/modules/_shared/makine-takvim';
+import {loadWeekendPlans} from '@/modules/_shared/planlama';
+import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { and, asc, eq, gt, gte, inArray, like, lt, lte, ne, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/mysql-core';
@@ -54,14 +57,14 @@ type QueryRow = {
 };
 
 function buildWhere(query: ListQuery): SQL | undefined {
-  const conditions: SQL[] = [];
+  const conditions: SQL[] = [eq(makineler.is_yuklerinde_goster, 1)];
   if (query.dateFrom) {
     const from = new Date(`${query.dateFrom}T00:00:00`);
-    conditions.push(sql`coalesce(${makineKuyrugu.gercek_bitis}, ${makineKuyrugu.planlanan_bitis}) >= ${from}`);
+    conditions.push(sql`((${makineKuyrugu.durum} in ('bekliyor','calisiyor','duraklatildi') and ${makineKuyrugu.gercek_bitis} is null) or coalesce(${makineKuyrugu.gercek_bitis}, ${makineKuyrugu.planlanan_bitis}) >= ${from})`);
   }
   if (query.dateTo) {
     const to = new Date(`${query.dateTo}T23:59:59`);
-    conditions.push(sql`coalesce(${makineKuyrugu.gercek_baslangic}, ${makineKuyrugu.planlanan_baslangic}) <= ${to}`);
+    conditions.push(sql`((${makineKuyrugu.durum} in ('bekliyor','calisiyor','duraklatildi') and ${makineKuyrugu.gercek_bitis} is null) or coalesce(${makineKuyrugu.gercek_baslangic}, ${makineKuyrugu.planlanan_baslangic}) <= ${to})`);
   }
   if (query.durum) conditions.push(eq(makineKuyrugu.durum, query.durum));
   if (query.q) {
@@ -109,7 +112,7 @@ export async function repoList(query: ListQuery): Promise<{ items: GanttMachineD
   defaultRangeEnd.setDate(defaultRangeEnd.getDate() + 30);
   const rangeStart = new Date(`${query.dateFrom ?? defaultRangeStart.toISOString().slice(0, 10)}T00:00:00`);
   const rangeEnd = new Date(`${query.dateTo ?? defaultRangeEnd.toISOString().slice(0, 10)}T23:59:59`);
-  const [rows, countResult, machineRows] = await Promise.all([
+  const [rows, machineRows] = await Promise.all([
     db
       .select({
         kuyrukId: makineKuyrugu.id,
@@ -153,8 +156,6 @@ export async function repoList(query: ListQuery): Promise<{ items: GanttMachineD
       .leftJoin(durusKayitlari, eq(durusKayitlari.makine_kuyruk_id, makineKuyrugu.id))
       .where(where)
       .orderBy(asc(makineler.gosterim_sira), asc(makineler.kod), asc(makineKuyrugu.sira), asc(makineKuyrugu.planlanan_baslangic))
-      .limit(query.limit)
-      .offset(query.offset)
       .groupBy(
         makineKuyrugu.id,
         makineler.id,
@@ -167,18 +168,6 @@ export async function repoList(query: ListQuery): Promise<{ items: GanttMachineD
         uretimEmriOperasyonlari.id,
       ),
     db
-      .select({ count: sql<number>`count(distinct ${makineKuyrugu.id})` })
-      .from(makineKuyrugu)
-      .innerJoin(makineler, eq(makineKuyrugu.makine_id, makineler.id))
-      .innerJoin(uretimEmirleri, eq(makineKuyrugu.uretim_emri_id, uretimEmirleri.id))
-      .innerJoin(urunler, eq(uretimEmirleri.urun_id, urunler.id))
-      .leftJoin(uretimEmriOperasyonlari, eq(makineKuyrugu.emir_operasyon_id, uretimEmriOperasyonlari.id))
-      .leftJoin(uretimEmriSiparisKalemleri, eq(uretimEmirleri.id, uretimEmriSiparisKalemleri.uretim_emri_id))
-      .leftJoin(siparisKalemleri, eq(uretimEmriSiparisKalemleri.siparis_kalem_id, siparisKalemleri.id))
-      .leftJoin(satisSiparisleri, eq(siparisKalemleri.siparis_id, satisSiparisleri.id))
-      .leftJoin(musteriler, eq(satisSiparisleri.musteri_id, musteriler.id))
-      .where(where),
-    db
       .select({
         id: makineler.id,
         kod: makineler.kod,
@@ -187,17 +176,28 @@ export async function repoList(query: ListQuery): Promise<{ items: GanttMachineD
         saatlikKapasite: makineler.saatlik_kapasite,
       })
       .from(makineler)
-      .where(
-        query.makineId
-          ? and(eq(makineler.id, query.makineId), eq(makineler.is_active, 1))
-          : eq(makineler.is_active, 1),
-      )
+      .where(and(
+        eq(makineler.is_active, 1),
+        eq(makineler.durum, 'aktif'),
+        eq(makineler.is_yuklerinde_goster, 1),
+        query.makineId ? eq(makineler.id, query.makineId) : undefined,
+      ))
       .orderBy(asc(makineler.gosterim_sira), asc(makineler.kod)),
   ]);
 
   const machineIds = machineRows.map((machine) => machine.id);
   const calendarData = await loadMachineBlocks(machineIds, rangeStart, rangeEnd);
   const machineConfigs = new Map(machineRows.map((machine) => [machine.id, workConfigForMachine(machine)]));
+  const [calendars,weekends]=await Promise.all([loadCalendars(),loadWeekendPlans()]);
+  await Promise.all(machineIds.map(async id=>{
+    const closures=await loadCalendarClosures(id);const engine=calendarEngine(id,calendars,weekends,closures);
+    const open=[];for(let day=new Date(rangeStart);day<=rangeEnd;day=new Date(+day+86400000))open.push(...engine.intervals(day));
+    const closed=subtractWindows([{start:rangeStart,end:rangeEnd}],open);
+    const instant=(d:Date)=>new Date(+d-(180+d.getTimezoneOffset())*60000).toISOString();
+    const downtime=(calendarData.blocksByMachine.get(id)??[]).filter(b=>b.tip==='durus');
+    calendarData.blocksByMachine.set(id,[...downtime,...closed.map((w,i)=>({id:`calendar-${id}-${i}`,tip:'hafta_sonu' as const,baslangicTarihi:instant(w.start),bitisTarihi:instant(w.end),etiket:'Çalışma takvimine göre kapalı'}))]);
+  }));
+
 
   const grouped = new Map<string, GanttMachineDto>();
   for (const machine of machineRows) {
@@ -213,15 +213,31 @@ export async function repoList(query: ListQuery): Promise<{ items: GanttMachineD
     });
   }
 
+  const estimates = await loadQueueEstimates();
+  let visibleTotal = 0;
   for (const row of rows) {
     const group = grouped.get(row.makineId);
     if (!group) continue;
-    group.items.push(rowToDto(row, machineConfigs.get(row.makineId), calendarData.holidaysByMachine.get(row.makineId), calendarData.weekendPlans));
+    const dto = rowToDto(row, machineConfigs.get(row.makineId), calendarData.holidaysByMachine.get(row.makineId), calendarData.weekendPlans);
+    const estimate = estimates.get(row.kuyrukId);
+    if (estimate) {
+      Object.assign(dto, estimate);
+      dto.baslangicTarihi = estimate.tahminiBaslangic;
+      dto.bitisTarihi = estimate.tahminiBitis ?? (dto.acikDurus ? new Date().toISOString() : null);
+      dto.segmentler = []; // Original-plan segments must not masquerade as the current estimate.
+    }
+    const start = dto.baslangicTarihi ? new Date(dto.baslangicTarihi) : null;
+    const end = dto.bitisTarihi ? new Date(dto.bitisTarihi) : null;
+    if (query.dateFrom && end && end < rangeStart) continue;
+    if (query.dateTo && start && start > rangeEnd) continue;
+    if (!start && !end && rangeEnd < new Date()) continue;
+    const index = visibleTotal++;
+    if (index >= query.offset && index < query.offset + query.limit) group.items.push(dto);
   }
 
   return {
     items: Array.from(grouped.values()),
-    total: Number(countResult[0]?.count ?? 0),
+    total: visibleTotal,
   };
 }
 
@@ -436,6 +452,7 @@ function rowToDto(
     : [];
 
   return {
+    gercekBaslangic: toDateTimeString(row.gercek_baslangic),
     kuyrukId: row.kuyrukId,
     makineId: row.makineId,
     uretimEmriId: row.uretimEmriId,

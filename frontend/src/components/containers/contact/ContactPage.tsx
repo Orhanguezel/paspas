@@ -133,7 +133,7 @@ export default function ContactPage() {
           {/* Sol: Bilgi + Harita */}
           <div className="lg:col-span-5">
             <div className="mb-8">
-              <div className="text-sm font-normal uppercase tracking-[0.2em] text-brand-primary mb-3">
+              <div className="text-sm font-normal uppercase tracking-[var(--web-appearance-tracking-c1ecbe74d)] text-brand-primary mb-3">
                 <span>{t.subprefix}</span>{' '}
                 <span className="text-text-muted">{t.sublabel}</span>
               </div>

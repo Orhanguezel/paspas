@@ -213,7 +213,7 @@ export const BrandingSettingsTab: React.FC<BrandingSettingsTabProps> = ({ locale
             
             {/* Show a hint if we are on a locale but seeing global values */}
             {locale !== '*' && configRow?.locale === '*' && (
-              <Badge variant="outline" className="text-[10px] border-amber-200 bg-amber-50 text-amber-700">
+              <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)] border-amber-200 bg-amber-50 text-amber-700">
                 {t('admin.siteSettings.messages.usingGlobalFallback')}
               </Badge>
             )}

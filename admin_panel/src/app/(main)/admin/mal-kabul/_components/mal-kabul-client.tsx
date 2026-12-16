@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
@@ -284,14 +284,14 @@ export default function MalKabulClient() {
 
       {/* Teslim Al Sheet */}
       <Sheet open={!!teslimAlRow} onOpenChange={(v) => !v && setTeslimAlRow(null)}>
-        <SheetContent side="right" className="w-full p-0 sm:max-w-sm">
-          <SheetHeader className="border-b px-4 py-4">
+        <SheetContent>
+          <SheetHeader>
             <SheetTitle className="flex items-center gap-2">
               <PackageCheck className="size-5 text-emerald-600" />
               Teslim Al
             </SheetTitle>
           </SheetHeader>
-          <div className="space-y-4 px-4 py-4">
+          <SheetBody className="space-y-4">
             {teslimAlRow && (
               <p className="text-sm text-muted-foreground">
                 <span className="font-medium text-foreground">{teslimAlRow.urunAd ?? teslimAlRow.urunId}</span>
@@ -312,8 +312,8 @@ export default function MalKabulClient() {
               <Label>Notlar <span className="text-muted-foreground">(opsiyonel)</span></Label>
               <Textarea rows={2} value={teslimNotlar} onChange={(e) => setTeslimNotlar(e.target.value)} />
             </div>
-          </div>
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end">
+          </SheetBody>
+          <SheetFooter>
             <Button variant="outline" onClick={() => setTeslimAlRow(null)}>İptal</Button>
             <Button
               className="bg-emerald-600 hover:bg-emerald-700 text-white"

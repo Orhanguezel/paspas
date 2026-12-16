@@ -188,7 +188,10 @@ export type YeterlilikKalemResult = {
   malzemeId: string;
   malzemeKod: string;
   malzemeAd: string;
+  malzemeKategori: string | null;
+  malzemeUrunGrubu: string | null;
   malzemeGorselUrl: string | null;
+  aciklama: string | null;
   birim: string;
   gerekliMiktar: number;
   fireOrani: number;
@@ -217,7 +220,10 @@ export async function repoCheckYeterlilik(query: YeterlilikQuery): Promise<Yeter
   const receteRows = await db
     .select()
     .from(receteler)
-    .where(and(eq(receteler.urun_id, query.urunId), eq(receteler.is_active, 1)))
+    .where(and(
+      eq(receteler.urun_id, query.urunId),
+      query.receteId ? eq(receteler.id, query.receteId) : eq(receteler.is_active, 1),
+    ))
     .limit(1);
   const recete = receteRows[0];
   if (!recete) return null;
@@ -265,7 +271,10 @@ export async function repoCheckYeterlilik(query: YeterlilikQuery): Promise<Yeter
       malzemeId: kalem.urun_id,
       malzemeKod: malzeme?.kod ?? '',
       malzemeAd: malzeme?.ad ?? '',
+      malzemeKategori: malzeme?.kategori ?? null,
+      malzemeUrunGrubu: malzeme?.urun_grubu ?? null,
       malzemeGorselUrl: malzeme?.image_url ?? null,
+      aciklama: kalem.aciklama,
       birim: malzeme?.birim ?? 'kg',
       gerekliMiktar: miktar,
       fireOrani,

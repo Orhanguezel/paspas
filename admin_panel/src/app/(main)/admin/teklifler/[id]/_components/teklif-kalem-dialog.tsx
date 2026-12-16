@@ -140,7 +140,7 @@ export default function TeklifKalemDialog({ open, onClose, teklifId, kalem }: Pr
                   <span className="truncate">
                     {selectedUrun ? `${selectedUrun.kod} — ${selectedUrun.ad}` : t('admin.erp.teklifler.form.urunPlaceholder')}
                   </span>
-                  <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-50" />
+                  <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-[var(--panel-appearance-opacity-d2cbad71f)]" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
@@ -150,12 +150,12 @@ export default function TeklifKalemDialog({ open, onClose, teklifId, kalem }: Pr
                     <CommandEmpty>Sonuç bulunamadı.</CommandEmpty>
                     <CommandGroup>
                       <CommandItem value="__none__" onSelect={() => { setUrunId(''); setComboOpen(false); }}>
-                        <Check className={`mr-2 size-4 ${!urunId ? 'opacity-100' : 'opacity-0'}`} />
+                        <Check className={`mr-2 size-4 ${!urunId ? 'opacity-[var(--panel-appearance-opacity-6b86b273f)]' : 'opacity-[var(--panel-appearance-opacity-5feceb66f)]'}`} />
                         {t('admin.erp.common.notSelected')}
                       </CommandItem>
                       {urunler.map((u) => (
                         <CommandItem key={u.id} value={`${u.kod} ${u.ad}`} onSelect={() => handleUrunChange(u.id)}>
-                          <Check className={`mr-2 size-4 ${urunId === u.id ? 'opacity-100' : 'opacity-0'}`} />
+                          <Check className={`mr-2 size-4 ${urunId === u.id ? 'opacity-[var(--panel-appearance-opacity-6b86b273f)]' : 'opacity-[var(--panel-appearance-opacity-5feceb66f)]'}`} />
                           {u.kod} — {u.ad}
                         </CommandItem>
                       ))}

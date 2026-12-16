@@ -295,10 +295,10 @@ function InfoCard({
   danger?: boolean;
 }) {
   return (
-    <Card className={danger ? 'border-amber-200 bg-amber-50/50' : undefined}>
+    <Card className={danger ? 'border-[var(--state-warning-border)] bg-[var(--state-warning-soft)] text-[color:var(--panel-warning-soft-ink)]' : undefined}>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm">
-          <Icon className={`size-4 ${danger ? 'text-amber-700' : 'text-muted-foreground'}`} />
+          <Icon className={`size-4 ${danger ? 'text-[color:var(--panel-warning-soft-ink)]' : 'text-muted-foreground'}`} />
           {title}
         </CardTitle>
       </CardHeader>
@@ -313,7 +313,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-3 border-b pb-2 last:border-b-0 last:pb-0">
       <span className="text-muted-foreground">{label}</span>
-      <span className="max-w-[60%] text-right">{value}</span>
+      <span className="max-w-[var(--panel-appearance-max-w-f35864389)] text-right">{value}</span>
     </div>
   );
 }

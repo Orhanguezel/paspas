@@ -268,11 +268,11 @@ export async function resolveRolePermissionKeys(role: AppRole): Promise<string[]
 export async function canAccessAdminPermission(
   req: FastifyRequest,
   key: AdminPermissionKey,
+  action = inferActionFromMethod(req.method),
 ): Promise<boolean> {
   const roles = getEffectiveRoles(req);
   if (roles.length === 0) return false;
 
-  const action = inferActionFromMethod(req.method);
   const needed = buildPermissionKey(key, action);
 
   // Tam yonetici rolu stored permission tablosundaki eski/kismi snapshot'larla

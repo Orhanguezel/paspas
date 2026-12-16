@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { DevNote } from '@/components/devnote';
 import PromatsProductCarousel from '@/components/promats/PromatsProductCarousel';
 import { getSettings, searchProducts, t } from '@/lib/promats/api';
-import { localeHref } from '@/lib/promats/links';
+import { absolutePromatsHref, localeHref } from '@/lib/promats/links';
 
 export async function generateMetadata({
   params,
@@ -18,7 +18,7 @@ export async function generateMetadata({
       : 'Promats PVC oto paspas serileri ve ürün bilgileri içinde arama yapın.',
     robots: { index: false, follow: true },
     alternates: {
-      canonical: localeHref(locale, '/arama'),
+      canonical: absolutePromatsHref(locale, '/arama'),
     },
   };
 }

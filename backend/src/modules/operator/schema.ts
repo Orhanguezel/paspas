@@ -23,6 +23,9 @@ export const operatorGunlukKayitlari = mysqlTable('operator_gunluk_kayitlari', {
 
 // -- Vardiya Kayitlari --
 export const vardiyaKayitlari = mysqlTable('vardiya_kayitlari', {
+  tanim_vardiya_id:char('tanim_vardiya_id',{length:36}),
+  vardiya_adi:varchar('vardiya_adi',{length:120}),
+  planlanan_bitis:datetime('planlanan_bitis'),
   id: char('id', { length: 36 }).primaryKey().notNull(),
   makine_id: char('makine_id', { length: 36 }).notNull(),
   operator_user_id: char('operator_user_id', { length: 36 }),
@@ -62,6 +65,9 @@ export const sevkiyatlar = mysqlTable('sevkiyatlar', {
 
 export const sevkiyatKalemleri = mysqlTable('sevkiyat_kalemleri', {
   id: char('id', { length: 36 }).primaryKey().notNull(),
+  koli_sayisi: int('koli_sayisi', { unsigned: true }),
+  takim_miktari: decimal('takim_miktari', { precision: 12, scale: 4 }),
+  koli_ici_miktar: decimal('koli_ici_miktar', { precision: 12, scale: 4 }),
   sevkiyat_id: char('sevkiyat_id', { length: 36 }).notNull(),
   musteri_id: char('musteri_id', { length: 36 }).notNull(),
   siparis_id: char('siparis_id', { length: 36 }),
@@ -120,6 +126,7 @@ const toStr = (v: Date | string | null | undefined): string | null => {
 // -- Gunluk Giris DTO --
 
 export type OperatorGunlukGirisDto = {
+  montajBekleyenMiktar?: number;
   id: string;
   uretimEmriId: string;
   makineId: string | null;

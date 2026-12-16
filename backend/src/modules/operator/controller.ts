@@ -5,12 +5,14 @@ import {
   listMakineKuyruguQuerySchema,
   uretimBaslatBodySchema,
   uretimBitirBodySchema,
+  geriAlBodySchema,
   duraklatBodySchema,
   devamEtBodySchema,
   vardiyaBasiBodySchema,
   vardiyaSonuBodySchema,
   gunlukUretimBodySchema,
   gunlukUretimPatchBodySchema,
+  gunlukVardiyaDuzeltmeBodySchema,
   sevkiyatBodySchema,
   malKabulBodySchema,
   listGunlukGirislerQuerySchema,
@@ -21,11 +23,13 @@ import {
   repoListMakineKuyrugu,
   repoUretimBaslat,
   repoUretimBitir,
+  repoGeriAl,
   repoDuraklat,
   repoDevamEt,
   repoVardiyaBasi,
   repoVardiyaSonu,
   repoGunlukUretimGir,
+  repoDuzeltGunlukVardiya,
   repoUpdateGunlukUretimKaydi,
   repoGetAcikVardiyalar,
   repoSevkiyatOlustur,
@@ -60,6 +64,21 @@ function extractErrorDetail(error: unknown): string | null {
   return null;
 }
 
+const QUEUE_CONFLICTS = new Set(['is_degisti_yenileyin', 'siradaki_is_degisti',
+  'sadece_calisan_is_bitirilebilir', 'sadece_calisan_is_duraklatilabilir',
+  'fire_uretimden_buyuk', 'uretim_birimi_uyusmuyor', 'eksik_uretim_gunluk_giris_veya_duraklat',
+  'aktif_kalip_degisimi_var']);
+export const geriAl: RouteHandler = async (req, reply) => {
+  const parsed = geriAlBodySchema.safeParse(req.body);
+  if (!parsed.success) return sendError(reply, 400, 'gecersiz_istek_govdesi');
+  try { return await repoGeriAl(parsed.data, getOperatorUserId(req)); }
+  catch (error) {
+    const { msg, stack } = extractError(error);
+    req.log.error({ error: msg, stack }, 'operator_geri_al_failed');
+    return sendError(reply, msg === 'kuyruk_kaydi_bulunamadi' ? 404 : 409, msg);
+  }
+};
+
 // -- Makine Kuyrugu --
 
 export const listMakineKuyrugu: RouteHandler = async (req, reply) => {
@@ -87,6 +106,7 @@ export const uretimBaslat: RouteHandler = async (req, reply) => {
   } catch (error) {
     const { msg, stack } = extractError(error);
     req.log.error({ error: msg, stack }, 'uretim_baslat_failed');
+    if (QUEUE_CONFLICTS.has(msg)) return sendError(reply, 409, msg);
     if (msg === 'kuyruk_kaydi_bulunamadi') return sendError(reply, 404, 'kuyruk_kaydi_bulunamadi');
     if (msg === 'kuyruk_zaten_baslatilmis') return sendError(reply, 409, 'kuyruk_zaten_baslatilmis');
     if (msg === 'sadece_bekliyor_baslatilabilir') return sendError(reply, 409, msg);
@@ -110,6 +130,7 @@ export const uretimBitir: RouteHandler = async (req, reply) => {
   } catch (error) {
     const { msg, stack } = extractError(error);
     req.log.error({ error: msg, stack }, 'uretim_bitir_failed');
+    if (QUEUE_CONFLICTS.has(msg)) return sendError(reply, 409, msg);
     if (msg === 'kuyruk_kaydi_bulunamadi') return sendError(reply, 404, 'kuyruk_kaydi_bulunamadi');
     return sendError(reply, 500, msg || 'sunucu_hatasi');
   }
@@ -126,6 +147,7 @@ export const duraklat: RouteHandler = async (req, reply) => {
   } catch (error) {
     const { msg, stack } = extractError(error);
     req.log.error({ error: msg, stack }, 'duraklat_failed');
+    if (QUEUE_CONFLICTS.has(msg)) return sendError(reply, 409, msg);
     return sendError(reply, 500, msg || 'sunucu_hatasi');
   }
 };
@@ -141,6 +163,7 @@ export const devamEt: RouteHandler = async (req, reply) => {
   } catch (error) {
     const { msg, stack } = extractError(error);
     req.log.error({ error: msg, stack }, 'devam_et_failed');
+    if (QUEUE_CONFLICTS.has(msg)) return sendError(reply, 409, msg);
     if (msg === 'makinede_aktif_is_var' || msg === 'sadece_duraklatilan_is_devam_edebilir') {
       return sendError(reply, 409, msg);
     }
@@ -202,6 +225,8 @@ export const gunlukUretimGir: RouteHandler = async (req, reply) => {
   try {
     const parsed = gunlukUretimBodySchema.safeParse(req.body);
     if (!parsed.success) return sendError(reply, 400, 'gecersiz_istek_govdesi');
+    if (!parsed.data.vardiyaKayitId) return sendError(reply, 400, 'vardiya_secimi_gerekli');
+    if (parsed.data.fireMiktar > parsed.data.uretilenMiktar) return sendError(reply, 400, 'fire_uretimden_buyuk');
     const result = await repoGunlukUretimGir(parsed.data, getOperatorUserId(req));
     return reply.code(201).send(result);
   } catch (error) {
@@ -209,8 +234,25 @@ export const gunlukUretimGir: RouteHandler = async (req, reply) => {
     if (msg === 'aktif_uretim_bulunamadi') return sendError(reply, 404, msg);
     if (msg === 'vardiya_kaydi_bulunamadi') return sendError(reply, 404, msg);
     if (msg === 'makine_bugun_calismiyor') return sendError(reply, 409, msg);
+    if (['vardiya_tarihi_gecersiz', 'vardiya_saati_gecersiz', 'takvim_disi_gerekce_gerekli', 'is_degisti_yenileyin'].includes(msg)) return sendError(reply, 409, msg);
     req.log.error({ error: msg, stack }, 'gunluk_uretim_gir_failed');
     return sendError(reply, 500, msg || 'sunucu_hatasi');
+  }
+};
+
+export const duzeltGunlukVardiya: RouteHandler = async (req, reply) => {
+  const actor = getOperatorUserId(req);
+  if (!actor || !hasAnyRole(req, ['admin'])) return sendError(reply, 403, 'forbidden');
+  const parsed = gunlukVardiyaDuzeltmeBodySchema.safeParse(req.body);
+  if (!parsed.success) return sendError(reply, 400, 'gecersiz_istek_govdesi');
+  try {
+    const result = await repoDuzeltGunlukVardiya((req.params as { id: string }).id, parsed.data, actor);
+    return result ?? sendError(reply, 404, 'gunluk_kayit_bulunamadi');
+  } catch (error) {
+    const { msg } = extractError(error);
+    if (['gunluk_vardiya_kaydi_degisti', 'vardiya_kaydi_bulunamadi'].includes(msg)) return sendError(reply, 409, msg);
+    req.log.error({ msg }, 'gunluk_vardiya_duzelt_failed');
+    return sendError(reply, 500, 'sunucu_hatasi');
   }
 };
 

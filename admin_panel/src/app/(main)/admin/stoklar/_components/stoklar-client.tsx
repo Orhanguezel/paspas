@@ -101,7 +101,7 @@ export default function StoklarClient() {
       return <Badge variant="destructive">{t("admin.erp.stoklar.status.yetersiz")}</Badge>;
     }
     if (durumValue === "kritik") {
-      return <Badge className="bg-orange-500 hover:bg-orange-500/90">{t("admin.erp.stoklar.status.kritik")}</Badge>;
+      return <Badge className="bg-orange-500 hover:bg-orange-500/[var(--panel-appearance-color-opacity-883caeb7c)]">{t("admin.erp.stoklar.status.kritik")}</Badge>;
     }
     return <Badge variant="secondary">{t("admin.erp.stoklar.status.yeterli")}</Badge>;
   }
@@ -184,7 +184,7 @@ export default function StoklarClient() {
         </div>
 
         {negatifOnly && (
-          <div className="mb-4 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-destructive text-sm">
+          <div className="mb-4 rounded-md border border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] px-3 py-2 text-destructive text-sm">
             Negatif miktar modu açık — yalnızca stoğu sıfırın altına düşmüş malzemeler listeleniyor
             ({total} kayıt). Diğer filtreler bu modda sıfırlandı.
           </div>
@@ -246,9 +246,9 @@ export default function StoklarClient() {
                     onClick={() => setExpandedUrunId((current) => current === item.urunId ? null : item.urunId)}
                     className={
                       item.durum === "yetersiz"
-                        ? "cursor-pointer bg-red-50/60"
+                        ? "cursor-pointer bg-red-50/[var(--panel-appearance-color-opacity-f35864389)]"
                         : item.durum === "kritik"
-                          ? "cursor-pointer bg-orange-50/70"
+                          ? "cursor-pointer bg-orange-50/[var(--panel-appearance-color-opacity-af0a16397)]"
                           : "cursor-pointer"
                     }
                   >
@@ -260,7 +260,7 @@ export default function StoklarClient() {
                     <TableCell>
                       <span>{item.birim}</span>
                       {item.birimDonusumleri.length > 0 && (
-                        <div className="mt-0.5 space-y-0 text-[11px] text-muted-foreground leading-tight">
+                        <div className="mt-0.5 space-y-0 text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground leading-tight">
                           {item.birimDonusumleri.map((d) => (
                             <div key={d.hedefBirim}>
                               1 {d.hedefBirim} = {formatAmount(d.carpan)} {item.birim}
@@ -272,7 +272,7 @@ export default function StoklarClient() {
                     <TableCell className="text-right tabular-nums">
                       <span>{formatAmount(item.stok)}</span>
                       {item.birimDonusumleri.length > 0 && (
-                        <div className="mt-0.5 space-y-0 text-[11px] text-muted-foreground leading-tight">
+                        <div className="mt-0.5 space-y-0 text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground leading-tight">
                           {item.birimDonusumleri.map((d) => (
                             <div key={d.hedefBirim}>
                               {formatAmount(item.stok / d.carpan)} {d.hedefBirim}
@@ -281,7 +281,7 @@ export default function StoklarClient() {
                         </div>
                       )}
                     </TableCell>
-                    <TableCell className={`text-right tabular-nums ${item.rezerveStok > 0 ? "text-amber-600" : ""}`}>
+                    <TableCell className={`text-right tabular-nums ${item.rezerveStok > 0 ? "text-[color:var(--panel-warning-ink)]" : ""}`}>
                       {item.rezerveStok > 0 ? formatAmount(item.rezerveStok) : "—"}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
@@ -294,7 +294,7 @@ export default function StoklarClient() {
                   </TableRow>
                   {expandedUrunId === item.urunId && (
                     <TableRow key={`${item.urunId}-hareketler`}>
-                      <TableCell colSpan={9} className="bg-muted/20 p-0">
+                      <TableCell colSpan={9} className="bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-0">
                         <RecentHareketlerInline urunId={item.urunId} />
                       </TableCell>
                     </TableRow>
@@ -308,7 +308,7 @@ export default function StoklarClient() {
         {/* Sayfalama: onceden liste sessizce ilk 100 kayitla sinirliydi ve
             geri kalani hic gorunmuyordu (S1). */}
         {total > PAGE_SIZE && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/10 px-4 py-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)] px-4 py-3">
             <p className="text-muted-foreground text-sm">
               {currentPage * PAGE_SIZE + 1}–{Math.min((currentPage + 1) * PAGE_SIZE, total)} / {total}
             </p>
@@ -389,7 +389,7 @@ function SummaryCard({ title, value, tone }: { title: string; value: string; ton
 
   return (
     <div className={`rounded-xl border p-4 ${toneClass}`}>
-      <p className="font-medium text-xs uppercase tracking-wide opacity-80">{title}</p>
+      <p className="font-medium text-xs uppercase tracking-wide opacity-[var(--panel-appearance-opacity-1e9d7c27c)]">{title}</p>
       <p className="mt-2 font-semibold text-2xl">{value}</p>
     </div>
   );

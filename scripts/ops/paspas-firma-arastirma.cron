@@ -1,0 +1,5 @@
+# Paspas firma araştırması, UTC. Normal Promats Desk oturumuyla tetiklenir.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+CRON_TZ=UTC
+*/15 * * * * root /root/bin/promats-desk-api POST /admin/firma-bulma/arastirma-cron/calistir </dev/null 2>&1 | /usr/bin/logger -t paspas-firma-arastirma

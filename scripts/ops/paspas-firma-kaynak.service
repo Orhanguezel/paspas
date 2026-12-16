@@ -1,0 +1,19 @@
+[Unit]
+Description=Paspas firma kaynak okuyucusu
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+EnvironmentFile=/etc/musteri-bulma/paspas-firma-kaynak.env
+ExecStart=/usr/bin/node /usr/local/lib/paspas-firma-kaynak.cjs
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

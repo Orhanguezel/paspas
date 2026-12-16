@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import {
   useAddPageFeedbackCommentMutation,
@@ -30,6 +30,9 @@ import type {
 import { resolveMediaUrl } from "@/lib/media-url";
 import { cn } from "@/lib/utils";
 import { MatiMotionMark } from "@/app/(main)/admin/(admin)/yazilim-gorevleri/_components/mati-motion-mark";
+
+import { attachClipboardImages } from "./clipboard-images";
+import { deskReplyBadge, deskReplySurface, isPromatsDeskReply } from "./desk-reply";
 
 const STATUS_LABELS: Record<string, string> = {
   open: "Acik",
@@ -162,12 +165,12 @@ function FilePills({ files, onRemove }: { files: File[]; onRemove: (index: numbe
     <div className="flex flex-wrap gap-2">
       {files.map((file, index) => (
         <span
-          key={`${file.name}-${file.size}-${file.lastModified}`}
+          key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
           className="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs"
         >
           {file.type.startsWith("audio/") ? <LocalAudioPreview file={file} /> : null}
           {file.name}
-          <button type="button" onClick={() => onRemove(index)} className="text-muted-foreground hover:text-foreground">
+          <button type="button" aria-label={`${file.name} dosyasını kaldır`} onClick={() => onRemove(index)} className="text-muted-foreground hover:text-foreground">
             <X className="size-3" />
           </button>
         </span>
@@ -184,7 +187,7 @@ function ThreadCard({
   busy,
   onCommentChange,
   onMessageTypeChange,
-  onFilesChange,
+  onAddFiles,
   onRemoveFile,
   onSubmitComment,
   onStatus,
@@ -196,7 +199,7 @@ function ThreadCard({
   busy: boolean;
   onCommentChange: (value: string) => void;
   onMessageTypeChange: (value: PageFeedbackMessageType) => void;
-  onFilesChange: (files: File[]) => void;
+  onAddFiles: (files: File[]) => void;
   onRemoveFile: (index: number) => void;
   onSubmitComment: () => void;
   onStatus: (status: "in_review" | "resolved") => void;
@@ -219,29 +222,39 @@ function ThreadCard({
       </div>
 
       <div className="mt-3 space-y-3">
-        {thread.comments.map((item) => (
-          <div key={item.id} className="rounded-md bg-muted/50 p-3">
-            <Badge variant={item.messageType === "question" ? "destructive" : "outline"} className="mb-2">
-              {MESSAGE_TYPE_LABELS[item.messageType] ?? item.messageType}
-            </Badge>
-            <p className="whitespace-pre-wrap text-sm leading-6">{item.body}</p>
-            {item.attachments.length ? (
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {item.attachments.map((attachment) => (
-                  <AttachmentPreview key={attachment.assetId} attachment={attachment} />
-                ))}
+        {thread.comments.map((item) => {
+          const deskReply = isPromatsDeskReply(item.createdByUserId);
+          return (
+            <article key={item.id} className={cn("rounded-md border p-3", deskReply ? deskReplySurface : "bg-muted")}>
+              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                {item.createdByName && <span className="font-semibold">{item.createdByName}</span>}
+                {deskReply && <Badge variant="outline" className={deskReplyBadge}>Desk yanıtı</Badge>}
+                <Badge variant={item.messageType === "question" ? "destructive" : "outline"} className={item.messageType === "question" ? undefined : "text-inherit"}>
+                  {MESSAGE_TYPE_LABELS[item.messageType] ?? item.messageType}
+                </Badge>
               </div>
-            ) : null}
-            <p className="mt-2 text-muted-foreground text-xs">{new Date(item.createdAt).toLocaleString("tr-TR")}</p>
-          </div>
-        ))}
+              <p className="whitespace-pre-wrap break-words text-sm leading-6">{item.body}</p>
+              {item.attachments.length > 0 && (
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {item.attachments.map((attachment) => (
+                    <AttachmentPreview key={attachment.assetId} attachment={attachment} />
+                  ))}
+                </div>
+              )}
+              <time dateTime={item.createdAt} className={cn("mt-2 block text-xs", !deskReply && "text-muted-foreground")}>
+                {new Date(item.createdAt).toLocaleString("tr-TR")}
+              </time>
+            </article>
+          );
+        })}
       </div>
 
       <div className="mt-3 space-y-2">
         <Textarea
           value={comment}
           onChange={(event) => onCommentChange(event.target.value)}
-          placeholder="Bu not icin yorum ekle"
+          onPaste={(event) => attachClipboardImages(event, onAddFiles)}
+          placeholder="Yorum yazın veya ekran görüntüsünü yapıştırın"
           className="min-h-20"
         />
         <FilePills files={files} onRemove={onRemoveFile} />
@@ -265,7 +278,10 @@ function ThreadCard({
                 multiple
                 accept="image/*"
                 className="hidden"
-                onChange={(event) => onFilesChange(Array.from(event.target.files ?? []))}
+                onChange={(event) => {
+                  onAddFiles(Array.from(event.target.files ?? []));
+                  event.target.value = "";
+                }}
               />
             </label>
           </div>
@@ -340,7 +356,7 @@ export function PageFeedbackWidget() {
 
   const submitNew = async () => {
     if (!subject.trim() || (!body.trim() && files.length === 0)) {
-      toast.error("Konu ile açıklama veya ses kaydı zorunlu.");
+      toast.error("Konu ile açıklama veya ek dosya zorunlu.");
       return;
     }
 
@@ -351,7 +367,7 @@ export function PageFeedbackWidget() {
         pageTitle,
         sourceApp,
         subject: subject.trim(),
-        body: body.trim() || "Sesli sorun kaydı eklendi.",
+        body: body.trim() || (files.every((file) => file.type.startsWith("audio/")) ? "Sesli sorun kaydı eklendi." : "Ek dosya eklendi."),
         priority,
         messageType: "report",
         attachments,
@@ -391,25 +407,25 @@ export function PageFeedbackWidget() {
     <Sheet>
       <SheetTrigger asChild>
         <Button
-          aria-label="Yazılımcı Notu"
-          title="Yazılımcı Notu"
+          aria-label="Promats Desk"
+          title="Promats Desk"
           className="fixed right-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 h-11 min-w-11 gap-1.5 rounded-full px-1.5 shadow-lg sm:right-5 sm:bottom-5 sm:h-10 sm:rounded-xl sm:px-2.5"
           size="sm"
         >
           <MatiMotionMark compact />
-          <span className="hidden sm:inline">Yazılımcı Notu</span>
+          <span className="hidden sm:inline">Promats Desk</span>
           {openCount ? <Badge variant="secondary" className="absolute -top-2 -right-1 min-w-5 px-1 sm:static sm:min-w-0 sm:px-2">{openCount}</Badge> : null}
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
+      <SheetContent>
         <SheetHeader>
-          <SheetTitle>Sayfa notlari</SheetTitle>
+          <SheetTitle>Promats Desk notları</SheetTitle>
           <SheetDescription>
             Bu ekrandaki sorun, yorum ve gorseller yazilimci icin sayfa yoluyla kaydedilir.
           </SheetDescription>
         </SheetHeader>
 
-        <div className="space-y-5 px-4 pb-6">
+        <SheetBody className="space-y-5">
           <div className="rounded-lg border bg-card p-3">
             <div className="mb-3 flex items-center gap-2 text-muted-foreground text-sm">
               <MessageSquarePlus className="size-4" />
@@ -420,7 +436,8 @@ export function PageFeedbackWidget() {
               <Textarea
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
-                placeholder="Yazilimciya not / sorun aciklamasi"
+                onPaste={(event) => attachClipboardImages(event, (images) => setFiles((current) => [...current, ...images]))}
+                placeholder="Sorunu açıklayın veya ekran görüntüsünü yapıştırın"
                 className="min-h-28"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -442,7 +459,11 @@ export function PageFeedbackWidget() {
                     multiple
                     accept="image/*"
                     className="hidden"
-                    onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
+                    onChange={(event) => {
+                      const chosen = Array.from(event.target.files ?? []);
+                      setFiles((current) => [...current, ...chosen]);
+                      event.target.value = "";
+                    }}
                   />
                 </label>
                 <VoiceRecorder
@@ -476,7 +497,9 @@ export function PageFeedbackWidget() {
                   busy={busy}
                   onCommentChange={(value) => setCommentDrafts((current) => ({ ...current, [thread.id]: value }))}
                   onMessageTypeChange={(value) => setCommentTypes((current) => ({ ...current, [thread.id]: value }))}
-                  onFilesChange={(nextFiles) => setCommentFiles((current) => ({ ...current, [thread.id]: nextFiles }))}
+                  onAddFiles={(newFiles) =>
+                    setCommentFiles((current) => ({ ...current, [thread.id]: [...(current[thread.id] ?? []), ...newFiles] }))
+                  }
                   onRemoveFile={(index) =>
                     setCommentFiles((current) => ({
                       ...current,
@@ -497,7 +520,7 @@ export function PageFeedbackWidget() {
               </div>
             )}
           </div>
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

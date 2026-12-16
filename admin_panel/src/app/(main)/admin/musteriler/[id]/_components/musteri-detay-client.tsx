@@ -15,14 +15,17 @@ import { useListSatisSiparisleriAdminQuery } from '@/integrations/endpoints/admi
 import { useListTekliflerAdminQuery, useListTeklifTalepleriAdminQuery } from '@/integrations/endpoints/admin/erp/teklifler_admin.endpoints';
 import { SIPARIS_DURUM_LABELS, SIPARIS_DURUM_COLORS } from '@/integrations/shared/erp/satis_siparisleri.types';
 import { TALEP_DURUM_BADGE, TALEP_DURUM_LABELS, TEKLIF_DURUM_BADGE, TEKLIF_DURUM_LABELS } from '@/integrations/shared/erp/teklifler.types';
+import CompanyCardHeader, { companyStatus } from '../../../_components/company-card-header';
 import CompanyDesk from '../../../crm/company-desk';
+import CompanySourcePanel from '../../../crm/company-source-panel';
 
 interface Props {
   id: string;
   embedded?: boolean;
+  commercialOnly?: boolean;
 }
 
-export default function MusteriDetayClient({ id, embedded = false }: Props) {
+export default function MusteriDetayClient({ id, embedded = false, commercialOnly = false }: Props) {
   const { t } = useLocaleContext();
   const { data: musteri, isLoading, refetch } = useGetMusteriAdminQuery(id);
   const { data: siparisler } = useListSatisSiparisleriAdminQuery({ musteriId: id });
@@ -53,35 +56,20 @@ export default function MusteriDetayClient({ id, embedded = false }: Props) {
   const items = siparisler?.items ?? [];
 
   return (
-    <div className="min-w-0 max-w-full space-y-6 overflow-x-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          {!embedded && <Button variant="ghost" size="icon" asChild>
-            <Link href="/admin/musteriler">
-              <ArrowLeft className="size-4" />
-            </Link>
+    <div className="@container min-w-0 max-w-full space-y-5 overflow-x-hidden">
+      {!commercialOnly && <CompanyCardHeader name={musteri.ad} code={musteri.kod} status={companyStatus(musteri)}
+        heading={embedded ? 'h2' : 'h1'} className={embedded ? 'pr-12 sm:pr-12' : undefined}
+        actions={<>
+          {!embedded && <Button variant="outline" size="sm" asChild>
+            <Link href="/admin/musteriler"><ArrowLeft data-icon="inline-start" /> Firmalara dön</Link>
           </Button>}
-          <div>
-            <h1 className="text-lg font-semibold">{musteri.ad}</h1>
-            <p className="text-sm text-muted-foreground">Firma ID: {musteri.kod}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => refetch()}>
-            <RefreshCcw className="mr-1 size-4" />
-            {t('admin.erp.common.refresh')}
+            <RefreshCcw data-icon="inline-start" /> {t('admin.erp.common.refresh')}
           </Button>
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`/admin/satis-siparisleri?musteriId=${musteri.id}`}>
-              <ExternalLink className="mr-1 size-4" />
-              {t('admin.erp.musteriler.salesOrders')}
-            </Link>
-          </Button>
-        </div>
-      </div>
+        </>} />}
 
-      <div className="grid min-w-0 gap-4 md:grid-cols-3">
-        <Card>
+      <div className="grid min-w-0 gap-4 @min-[36rem]:grid-cols-3">
+        {!commercialOnly && <Card>
           <CardHeader>
             <CardTitle className="text-sm">{t('admin.erp.musteriler.summary.contact')}</CardTitle>
           </CardHeader>
@@ -96,19 +84,19 @@ export default function MusteriDetayClient({ id, embedded = false }: Props) {
             </div>
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">{t('admin.erp.musteriler.columns.email')}</span>
-              <span>{musteri.email ?? '—'}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{musteri.email ?? '—'}</span>
             </div>
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">{t('admin.erp.musteriler.columns.website')}</span>
               {musteri.websiteUrl ? (
-                <a className="inline-flex items-center gap-1 text-primary hover:underline" href={musteri.websiteUrl} target="_blank" rel="noreferrer">
-                  {musteri.websiteUrl.replace(/^https?:\/\//, '').replace(/^www\./, '')}
-                  <ExternalLink className="size-3" />
+                <a className="inline-flex min-w-0 items-center gap-1 text-primary [overflow-wrap:anywhere] hover:underline" href={musteri.websiteUrl} target="_blank" rel="noreferrer">
+                  <span className="min-w-0">{musteri.websiteUrl.replace(/^https?:\/\//, '').replace(/^www\./, '')}</span>
+                  <ExternalLink className="size-3 shrink-0" />
                 </a>
               ) : <span>—</span>}
             </div>
           </CardContent>
-        </Card>
+        </Card>}
 
         <Card>
           <CardHeader>
@@ -154,7 +142,7 @@ export default function MusteriDetayClient({ id, embedded = false }: Props) {
             <div className="flex justify-between gap-3">
               <span className="text-muted-foreground">{t('admin.erp.musteriler.columns.durum')}</span>
               <Badge variant={musteri.musteriDurumu === 'aday' ? 'outline' : musteri.isActive ? 'default' : 'secondary'}>
-                {musteri.musteriDurumu === 'aday' ? 'Aday' : musteri.musteriDurumu === 'pasif' ? 'Pasif müşteri' : 'Müşteri'}
+                {companyStatus(musteri)}
               </Badge>
             </div>
             <div className="flex justify-between gap-3">
@@ -167,13 +155,13 @@ export default function MusteriDetayClient({ id, embedded = false }: Props) {
 
       <Tabs defaultValue={embedded ? 'ihracat' : 'teklifler'} className="min-w-0 space-y-4">
         <TabsList className="flex h-auto max-w-full flex-wrap justify-start gap-1">
-          <TabsTrigger value="ihracat">İhracat Masası</TabsTrigger>
+          {!commercialOnly && <TabsTrigger value="ihracat">CRM ve araştırma</TabsTrigger>}
           <TabsTrigger value="teklifler">Teklifler ({teklifler?.total ?? 0})</TabsTrigger>
           <TabsTrigger value="talepler">Talepler ({talepler?.total ?? 0})</TabsTrigger>
           <TabsTrigger value="siparisler">Siparişler ({items.length})</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="ihracat"><CompanyDesk id={id} /></TabsContent>
+        {!commercialOnly && <TabsContent value="ihracat"><div className="flex min-w-0 flex-col gap-4"><CompanySourcePanel id={id}/><CompanyDesk id={id} /></div></TabsContent>}
 
         <TabsContent value="teklifler">
           <Card>

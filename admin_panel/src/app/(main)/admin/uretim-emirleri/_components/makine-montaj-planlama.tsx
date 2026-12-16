@@ -9,7 +9,7 @@
 // "Atanmamış" seçimi kuyruktan çıkarır (makine_id NULL).
 // =============================================================
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { RefreshCcw } from "lucide-react";
 import { toast } from "sonner";
@@ -32,27 +32,8 @@ const ATANMAMIS_VALUE = "_atanmamis_";
 const MONTAJ_EVET = "evet";
 const MONTAJ_HAYIR = "hayir";
 
-function normalizeTr(value: string) {
-  return value
-    .toLocaleLowerCase("tr-TR")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
-
-function getTarafKey(satir: PlanlamaSatiri) {
-  const text = normalizeTr(`${satir.operasyonAdi} ${satir.urunAd} ${satir.urunKod}`);
-  if (/\b(sag|sg)\b/.test(text) || text.endsWith("-sg")) return "sag";
-  if (/\b(sol|sl)\b/.test(text) || text.endsWith("-sl")) return "sol";
-  return null;
-}
-
 function getMamulKey(satir: PlanlamaSatiri) {
-  const source = satir.urunAd || satir.operasyonAdi || satir.urunKod || satir.emirNo;
-  return normalizeTr(source)
-    .replace(/\s*-\s*(sag|sol|sg|sl)\b/g, "")
-    .replace(/\b(sag|sol)\b/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  return satir.mamulKod || satir.uretimEmriId;
 }
 
 // Bir parti içindeki operasyonların birleşik (atanmış + atanmamış) görünümü.
@@ -60,6 +41,7 @@ interface PlanlamaSatiri {
   emirOperasyonId: string;
   uretimEmriId: string;
   emirNo: string;
+  mamulKod: string;
   urunKod: string;
   urunAd: string;
   urunStok: number;
@@ -98,7 +80,6 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
 
   const makineler = makinelerData?.items ?? [];
   const islemDevam = ataliyor || cikariliyor || montajGuncelleniyor;
-  const defaultMontajAppliedRef = useRef<Set<string>>(new Set());
   // İşlem sırasında satır bazlı kilit (çift tıklama önleme)
   const [busyOpId, setBusyOpId] = useState<string | null>(null);
 
@@ -112,6 +93,7 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
         emirOperasyonId: op.id,
         uretimEmriId: op.uretimEmriId,
         emirNo: op.emirNo,
+        mamulKod: op.mamulKod,
         urunKod: op.urunKod,
         urunAd: op.urunAd,
         urunStok: op.urunStok,
@@ -135,6 +117,7 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
           emirOperasyonId: item.emirOperasyonId,
           uretimEmriId: item.uretimEmriId,
           emirNo: item.emirNo,
+          mamulKod: item.mamulKod,
           urunKod: item.urunKod,
           urunAd: item.urunAd,
           urunStok: item.urunStok,
@@ -166,21 +149,6 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
     return Array.from(groups.values()).map((group) => [...group].sort((a, b) => a.sira - b.sira));
   }, [satirlar]);
 
-  function isEnjeksiyon2Satiri(satir: PlanlamaSatiri) {
-    const makine = makineler.find((m) => m.id === satir.makineId);
-    const text = normalizeTr(`${makine?.kod ?? ""} ${makine?.ad ?? ""} ${satir.makineAd ?? ""}`);
-    return text.includes("enjeksiyon 2") || text.includes("enj-02") || text.includes("900 t arka");
-  }
-
-  function findMontajDefaultSatiri(group: PlanlamaSatiri[]) {
-    return (
-      group.find(isEnjeksiyon2Satiri) ??
-      group.find((satir) => getTarafKey(satir) === "sol") ??
-      group[group.length - 1] ??
-      null
-    );
-  }
-
   function getMontajPatch(target: PlanlamaSatiri, group: PlanlamaSatiri[]) {
     return group
       .filter((satir) => satir.emirOperasyonId)
@@ -196,31 +164,6 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
       body: { operasyonlar: getMontajPatch(target, group) },
     }).unwrap();
   }
-
-  useEffect(() => {
-    if (montajGuncelleniyor || satirGruplari.length === 0) return;
-
-    const group = satirGruplari.find((items) => {
-      if (items.length !== 2) return false;
-      const key = items.map((satir) => `${satir.emirOperasyonId}:${satir.montaj ? 1 : 0}:${satir.makineId ?? ""}`).join("|");
-      if (defaultMontajAppliedRef.current.has(key)) return false;
-      return items.filter((satir) => satir.montaj).length !== 1;
-    });
-    if (!group) return;
-
-    const key = group.map((satir) => `${satir.emirOperasyonId}:${satir.montaj ? 1 : 0}:${satir.makineId ?? ""}`).join("|");
-    const target = findMontajDefaultSatiri(group);
-    if (!target) return;
-
-    defaultMontajAppliedRef.current.add(key);
-    setBusyOpId(target.emirOperasyonId);
-    setExclusiveMontaj(target, group)
-      .catch(() => {
-        defaultMontajAppliedRef.current.delete(key);
-        toast.error("Montaj default seçimi kaydedilemedi.");
-      })
-      .finally(() => setBusyOpId(null));
-  }, [montajGuncelleniyor, satirGruplari]);
 
   async function handleMakineChange(satir: PlanlamaSatiri, value: string) {
     if (satir.kilitli) {
@@ -238,16 +181,11 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
         await kuyrukCikar(satir.kuyruguId).unwrap();
       }
       if (yeniMakineId) {
-        const group = satirGruplari.find((items) => items.some((item) => item.emirOperasyonId === satir.emirOperasyonId));
-        const nextSatir = { ...satir, makineId: yeniMakineId };
         await ataOperasyon({
           emirOperasyonId: satir.emirOperasyonId,
           makineId: yeniMakineId,
-          montaj: group?.length === 2 && isEnjeksiyon2Satiri(nextSatir) ? true : satir.montaj,
+          montaj: satir.montaj,
         }).unwrap();
-        if (group?.length === 2 && isEnjeksiyon2Satiri(nextSatir)) {
-          await setExclusiveMontaj(nextSatir, group.map((item) => item.emirOperasyonId === satir.emirOperasyonId ? nextSatir : item));
-        }
         toast.success("Makine atandı.");
       } else {
         toast.success("Makine ataması kaldırıldı.");
@@ -310,7 +248,7 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
   // (henüz veri gelmemiş / cache tazelenmemiş olabilir; Yenile ile çözülür).
   if (satirlar.length === 0) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed bg-muted/20 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-4 py-3">
         <p className="text-muted-foreground text-xs">
           {yukleniyor
             ? "Planlama bilgileri yükleniyor…"
@@ -340,7 +278,7 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
       </div>
       <div className="overflow-hidden rounded-md border">
         <Table>
-          <TableHeader className="bg-muted/40">
+          <TableHeader className="bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)]">
             <TableRow>
               <TableHead>Parça / Yarı Mamul</TableHead>
               <TableHead className="text-right">Miktar</TableHead>
@@ -357,7 +295,7 @@ export function MakineMontajPlanlama({ uretimEmriIds }: Props) {
                     {/* Parça / Yarı Mamul: operasyon adı her zaman üretilen yarımamulü verir */}
                     <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <div className="font-medium text-sm">{satir.operasyonAdi || satir.urunAd}</div>
-                      <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                      <Badge variant="secondary" className="h-5 px-1.5 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                         Stok: {formatMiktar(satir.urunStok)}
                       </Badge>
                     </div>

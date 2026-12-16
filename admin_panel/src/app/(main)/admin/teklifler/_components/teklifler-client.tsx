@@ -220,7 +220,7 @@ export default function TekliflerClient() {
             <AlertDialogAction
               onClick={confirmDelete}
               disabled={deleteState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteState.isLoading ? t('admin.erp.common.deleting') : t('admin.common.delete')}
             </AlertDialogAction>

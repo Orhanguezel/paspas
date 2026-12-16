@@ -140,7 +140,7 @@ export default function TedarikciClient() {
                 <TableCell>{m.ilgiliKisi ?? '—'}</TableCell>
                 <TableCell>{m.telefon ?? '—'}</TableCell>
                 <TableCell>{m.email ?? '—'}</TableCell>
-                <TableCell className="max-w-[200px] truncate">{m.adres ?? '—'}</TableCell>
+                <TableCell className="max-w-[var(--panel-appearance-max-w-96f55d5e4)] truncate">{m.adres ?? '—'}</TableCell>
                 <TableCell className="text-right tabular-nums">{m.toplamSiparis}</TableCell>
                 <TableCell className="text-right tabular-nums">{m.acikSiparis}</TableCell>
                 <TableCell className="text-right tabular-nums">
@@ -192,7 +192,7 @@ export default function TedarikciClient() {
             <AlertDialogAction
               onClick={confirmDelete}
               disabled={deleteState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteState.isLoading ? t('admin.erp.common.deleting') : t('admin.common.delete')}
             </AlertDialogAction>

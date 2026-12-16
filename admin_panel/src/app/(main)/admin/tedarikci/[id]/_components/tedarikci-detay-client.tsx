@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { ArrowLeft, ExternalLink, RefreshCcw } from 'lucide-react';
 
+import CompanyCardHeader from '../../../_components/company-card-header';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,31 +49,21 @@ export default function TedarikciDetayClient({ id }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/admin/tedarikci">
-              <ArrowLeft className="size-4" />
-            </Link>
+      <CompanyCardHeader name={tedarikci.ad} code={tedarikci.kod}
+        status={tedarikci.isActive ? 'Tedarikçi' : 'Pasif tedarikçi'}
+        actions={<>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/admin/tedarikci"><ArrowLeft data-icon="inline-start" /> Tedarikçilere dön</Link>
           </Button>
-          <div>
-            <h1 className="text-lg font-semibold">{tedarikci.ad}</h1>
-            <p className="text-sm text-muted-foreground">{tedarikci.kod}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => refetch()}>
-            <RefreshCcw className="mr-1 size-4" />
-            {t('admin.erp.common.refresh')}
+            <RefreshCcw data-icon="inline-start" /> {t('admin.erp.common.refresh')}
           </Button>
           <Button variant="outline" size="sm" asChild>
             <Link href={`/admin/satin-alma?tedarikciId=${tedarikci.id}`}>
-              <ExternalLink className="mr-1 size-4" />
-              {t('admin.erp.tedarikci.purchaseOrders')}
+              <ExternalLink data-icon="inline-start" /> {t('admin.erp.tedarikci.purchaseOrders')}
             </Link>
           </Button>
-        </div>
-      </div>
+        </>} />
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card>

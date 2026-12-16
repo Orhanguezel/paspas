@@ -112,9 +112,14 @@ export const ataOperasyon: RouteHandler = async (req, reply) => {
     await repoAtaOperasyon(parsed.data);
     return reply.code(201).send({ ok: true });
   } catch (error: unknown) {
+    if (error instanceof Error && error.message === 'kuyruk_onizleme_degisti') {
+      return reply.code(409).send({ error: { message: 'Kuyruk değişti. Önizlemeyi yenileyin.' } });
+    }
     req.log.error({ error }, 'ata_operasyon_failed');
     const msg = error instanceof Error ? error.message : 'sunucu_hatasi';
     if (msg === 'emir_operasyonu_bulunamadi') return reply.code(404).send({ error: { message: msg } });
+    if (msg === 'operasyon_atamaya_uygun_degil') return reply.code(409).send({ error: { message: 'Operasyon artık atamaya uygun değil.' } });
+    if (msg === 'makine_bulunamadi') return reply.code(409).send({ error: { message: 'Hedef makine aktif değil.' } });
     if (msg === 'kalip_makine_uyumsuz') return reply.code(400).send({ error: { message: msg } });
     return sendInternalError(reply);
   }
@@ -124,11 +129,16 @@ export const ataOperasyon: RouteHandler = async (req, reply) => {
 export const kuyrukCikar: RouteHandler = async (req, reply) => {
   try {
     const { id } = req.params as { id: string };
-    await repoKuyrukCikar(id);
+    const { version } = req.query as { version?: string };
+    await repoKuyrukCikar(id, version);
     return reply.code(204).send();
   } catch (error: unknown) {
+    if (error instanceof Error && error.message === 'kuyruk_onizleme_degisti') {
+      return reply.code(409).send({ error: { message: 'Kuyruk değişti. Önizlemeyi yenileyin.' } });
+    }
     req.log.error({ error }, 'kuyruk_cikar_failed');
     const msg = error instanceof Error ? error.message : 'sunucu_hatasi';
+    if (msg === 'baslamis_is_kuyruktan_cikarilamaz') return reply.code(409).send({ error: { message: 'Başlamış üretim için kontrollü devir adımını kullanın.' } });
     if (msg === 'kuyruk_kaydi_bulunamadi') return reply.code(404).send({ error: { message: msg } });
     return sendInternalError(reply);
   }

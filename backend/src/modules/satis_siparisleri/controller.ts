@@ -19,6 +19,7 @@ import { repoCreate as ueRepoCreate, repoGetNextEmirNo, repoGetNextPartiNo } fro
 import { createUretimEmirleriFromSiparisKalemi, SiparisUretimEmirHatasi } from '@/modules/uretim_emirleri/service';
 import { uretimEmirleri, uretimEmriSiparisKalemleri } from '@/modules/uretim_emirleri/schema';
 import { db } from '@/db/client';
+import { repoGetTerminRiskiDetay } from './termin-riski';
 import { siparisKalemleri } from './schema';
 import { urunler } from '@/modules/urunler/schema';
 import { musteriler } from '@/modules/musteriler/schema';
@@ -44,6 +45,7 @@ export const listSatisSiparisleri: RouteHandler = async (req, reply) => {
     }
     const { items, total } = await repoList(parsed.data);
     const ozetler = await repoGetSiparisOzetleri(items.map((item) => item.id));
+    const now = Date.now();
     reply.header('x-total-count', String(total));
     return reply.send(items.map((item) => {
       const ozet = ozetler.get(item.id) ?? {
@@ -57,8 +59,14 @@ export const listSatisSiparisleri: RouteHandler = async (req, reply) => {
         sevkEdilenMiktar: 0,
         kilitli: false,
       };
+      const siparis = siparisRowToDto(item);
+      // Preserve the former list card's three-day window and its date-only UTC anchor.
+      const terminRiskli = Boolean(siparis.terminTarihi &&
+        !['tamamlandi', 'kapali', 'iptal'].includes(siparis.durum) &&
+        Date.parse(siparis.terminTarihi) - now <= 3 * 86_400_000);
       return {
-        ...siparisRowToDto(item),
+        ...siparis,
+        terminRiskli,
         ...ozet,
         uretimDurumu: computeUretimDurumu(ozet),
         sevkDurumu: computeSevkDurumu(ozet),
@@ -66,6 +74,18 @@ export const listSatisSiparisleri: RouteHandler = async (req, reply) => {
     }));
   } catch (error) {
     req.log.error({ error }, 'list_satis_siparisleri_failed');
+    return sendInternalError(reply);
+  }
+};
+
+export const getTerminRiskiDetay: RouteHandler = async (req, reply) => {
+  try {
+    const { id } = req.params as { id: string };
+    const detail = await repoGetTerminRiskiDetay(id);
+    if (!detail) return reply.code(404).send({ error: { message: 'satis_siparisi_bulunamadi' } });
+    return reply.send(detail);
+  } catch (error) {
+    req.log.error({ error }, 'get_termin_riski_detay_failed');
     return sendInternalError(reply);
   }
 };
@@ -132,6 +152,9 @@ export const createSatisSiparisi: RouteHandler = async (req, reply) => {
     return reply.code(201).send(dto);
   } catch (error: unknown) {
     const dbError = getDatabaseError(error);
+    if (error instanceof Error && error.message === 'siparise_uygun_musteri_gerekli') {
+      return reply.code(422).send({ error: { message: 'Sipariş için Müşteri türündeki bir firma seçin.', field: 'musteriId' } });
+    }
     req.log.error({ error, dbCode: dbError.code, sqlMessage: dbError.sqlMessage }, 'create_satis_siparisi_failed');
     if (dbError.code === 'ER_DUP_ENTRY') {
       const nextSiparisNo = await repoGetNextSiparisNo();
@@ -168,6 +191,9 @@ export const updateSatisSiparisi: RouteHandler = async (req, reply) => {
     return reply.send(dto);
   } catch (error: unknown) {
     const dbError = getDatabaseError(error);
+    if (error instanceof Error && error.message === 'siparise_uygun_musteri_gerekli') {
+      return reply.code(422).send({ error: { message: 'Sipariş için Müşteri türündeki bir firma seçin.', field: 'musteriId' } });
+    }
     req.log.error({ error, dbCode: dbError.code, sqlMessage: dbError.sqlMessage }, 'update_satis_siparisi_failed');
     const err = error as { code?: string; message?: string; detail?: string };
     if (dbError.code === 'ER_DUP_ENTRY') return reply.code(409).send({ error: { message: 'siparis_no_zaten_var' } });

@@ -37,6 +37,7 @@ export const adjustStockSchema = z.object({
 
 export const yeterlilikQuerySchema = z.object({
   urunId: z.string().trim().min(1),
+  receteId: z.string().trim().min(1).max(36).optional(),
   miktar: z.coerce.number().min(0.0001),
 });
 

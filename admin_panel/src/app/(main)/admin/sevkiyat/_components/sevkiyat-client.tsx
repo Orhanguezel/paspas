@@ -1,5 +1,9 @@
 'use client';
 
+import { ShipmentOrders } from './shipment-orders';
+import { PhysicalShipmentForm, type PhysicalLine, type PhysicalQuantity } from './physical-shipment-form';
+import Link from 'next/link';
+import { Switch } from '@/components/ui/switch';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, ChevronDown, ChevronRight, Package, Pencil, RefreshCcw, Search, Send, Truck, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -22,6 +26,10 @@ import {
 
 import { useLocaleContext } from '@/i18n/LocaleProvider';
 import {
+  useShipmentSettingsQuery,
+  useUpdateShipmentSettingsMutation,
+  usePhysicalShipmentMutation,
+  useShipmentHistoryQuery,
   useListBekleyenlerAdminQuery,
   useListSiparissizAdminQuery,
   useListSevkEmirleriAdminQuery,
@@ -54,7 +62,8 @@ function getApiErrorMessage(error: unknown): string | null {
     'message' in error.data.error &&
     typeof error.data.error.message === 'string'
   ) {
-    return error.data.error.message;
+    const messages:Record<string,string>={stok_yetersiz:'Stok yetersiz. Sevk miktarını kontrol edin.',siparis_kalan_miktari_asildi:'Miktar, siparişin sevk bekleyen miktarını aşıyor.',plan_miktari_asildi:'Miktar, onaylı sevk planını aşıyor.',dogrudan_sevk_kapali:'Sevkiyat planlama açıldı. Onaylı sevk planını kullanın.',sevkiyat_planlama_kapali:'Sevkiyat planlama kapalı. Sayfayı yenileyerek siparişten sevk edin.',sevk_emri_onay_bekliyor:'Sevk planı yönetici onayı bekliyor.',siparis_sevke_kapali:'Sipariş sevke kapalı veya tamamlanmış.',gecersiz_sevk_miktari:'Pozitif ve en çok dört ondalıklı bir miktar girin.',islem_anahtari_farkli_icerik:'Bu işlem farklı miktarla kaydedilmiş. Güncel siparişi yeniden açın.'};
+    return messages[error.data.error.message]??error.data.error.message;
   }
   return null;
 }
@@ -71,6 +80,16 @@ function formatShortDate(value: string | null | undefined): string {
 }
 
 export default function SevkiyatClient() {
+ const settings=useShipmentSettingsQuery(undefined,{pollingInterval:15000,refetchOnFocus:true});
+ const status=useStatusQuery();const user=normalizeMeFromStatus(status.data as AuthStatusResponse|undefined);
+ if(!settings.data||status.isLoading)return <p className="p-4">{settings.isError?'Sevkiyat ayarları yüklenemedi. Sayfayı yenileyin.':'Yükleniyor…'}</p>;
+ const canShip=!!user?.isAdmin||['admin','sevkiyatci','nakliyeci'].includes(user?.role??'');
+ return <div className="min-w-0 space-y-5 p-2 sm:p-4"><div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">Sevkiyat</h1>{user?.isAdmin&&<Button asChild variant="outline"><Link href="/admin/sevkiyat/ayarlar">Sevkiyat ayarları</Link></Button>}</div>
+ <ShipmentOrders planning={settings.data.planlamaAktif} canShip={canShip}/>
+ {settings.data.planlamaAktif&&<details className="rounded-xl border p-4"><summary className="cursor-pointer font-semibold">Planlama ve onaylı sevk işlemleri</summary><div className="mt-4"><PlanningControls/></div></details>}
+ </div>;
+}
+function PlanningControls() {
   const { t } = useLocaleContext();
   const statusQ = useStatusQuery();
   const currentUser = normalizeMeFromStatus(statusQ.data as AuthStatusResponse | undefined);
@@ -88,12 +107,12 @@ export default function SevkiyatClient() {
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 overflow-x-hidden pb-8">
         <div className="rounded-2xl bg-slate-950 p-4 text-white shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/[var(--panel-appearance-color-opacity-3ccce1f4d)]">
               <Truck className="size-6" />
             </div>
             <div className="min-w-0">
               <h1 className="text-xl font-black leading-tight">Yükle/Sevket</h1>
-              <p className="mt-1 text-sm text-white/70">Onaylı sevk emirlerini yükle ve sevk et.</p>
+              <p className="mt-1 text-sm text-white/[var(--panel-appearance-color-opacity-af0a16397)]">Onaylı sevk emirlerini yükle ve sevk et.</p>
             </div>
           </div>
         </div>
@@ -106,7 +125,7 @@ export default function SevkiyatClient() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold">{t('admin.erp.sevkiyat.title')}</h1>
+        <h1 className="text-lg font-semibold">{t('admin.erp.sevkiyat.title')}</h1>{isAdmin && <Button asChild variant="outline" className="mt-2"><Link href="/admin/sevkiyat/ayarlar">Sevkiyat ayarları</Link></Button>}
         <p className="text-sm text-muted-foreground">{t('admin.erp.sevkiyat.description')}</p>
       </div>
 
@@ -302,12 +321,12 @@ function GroupSection({ title, count, children, defaultOpen = false }: {
     <div className="rounded-md border">
       <button
         type="button"
-        className="flex items-center gap-2 w-full px-3 py-2 text-left text-sm font-medium hover:bg-muted/50 transition-colors"
+        className="flex items-center gap-2 w-full px-3 py-2 text-left text-sm font-medium hover:bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] transition-colors"
         onClick={() => setOpen(!open)}
       >
         {open ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
         <span className="truncate">{title}</span>
-        <Badge variant="secondary" className="ml-auto text-[10px]">{count}</Badge>
+        <Badge variant="secondary" className="ml-auto text-[length:var(--panel-appearance-text-38cb6b4a2)]">{count}</Badge>
       </button>
       {open && <div className="border-t">{children}</div>}
     </div>
@@ -346,9 +365,9 @@ function FlatTable({ items, onSevkEt, compact }: {
             return (
               <TableRow key={row.siparisKalemId}>
                 <TableCell className="font-mono text-xs">{row.siparisNo}</TableCell>
-                {!compact && <TableCell className="text-xs truncate max-w-[150px]">{row.musteriAd}</TableCell>}
+                {!compact && <TableCell className="text-xs truncate max-w-[var(--panel-appearance-max-w-461c79188)]">{row.musteriAd}</TableCell>}
                 <TableCell className="font-mono text-xs">{row.urunKod}</TableCell>
-                <TableCell className="text-xs truncate max-w-[180px]">{row.urunAd}</TableCell>
+                <TableCell className="text-xs truncate max-w-[var(--panel-appearance-max-w-a6e7588e1)]">{row.urunAd}</TableCell>
                 <TableCell className="text-right text-xs">{row.siparisMiktar}</TableCell>
                 <TableCell className="text-right text-xs">{row.sevkEdilenMiktar}</TableCell>
                 <TableCell className="text-right text-xs font-medium text-violet-700">{row.onayliSevkEmriMiktar}</TableCell>
@@ -362,7 +381,7 @@ function FlatTable({ items, onSevkEt, compact }: {
                 <TableCell>
                   {row.acikSevkEmriMiktar > 0 ? (
                     <div className="flex flex-col items-end gap-1">
-                      <Badge variant="secondary" className="h-6 whitespace-nowrap text-[10px]">
+                      <Badge variant="secondary" className="h-6 whitespace-nowrap text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                         {t('admin.erp.sevkiyat.actions.sevkEmriVar')}
                       </Badge>
                       <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onSevkEt(row)}>
@@ -414,7 +433,7 @@ function UrunGrupTable({ items, onSevkEt }: {
           {items.map((row) => (
             <TableRow key={row.siparisKalemId}>
               <TableCell className="font-mono text-xs">{row.siparisNo}</TableCell>
-              <TableCell className="text-xs truncate max-w-[150px]">{row.musteriAd}</TableCell>
+              <TableCell className="text-xs truncate max-w-[var(--panel-appearance-max-w-461c79188)]">{row.musteriAd}</TableCell>
               <TableCell className="text-right text-xs">{row.siparisMiktar}</TableCell>
               <TableCell className="text-right text-xs">{row.sevkEdilenMiktar}</TableCell>
               <TableCell className="text-right text-xs font-medium text-violet-700">{row.onayliSevkEmriMiktar}</TableCell>
@@ -424,7 +443,7 @@ function UrunGrupTable({ items, onSevkEt }: {
               <TableCell>
                 {row.acikSevkEmriMiktar > 0 ? (
                   <div className="flex flex-col items-end gap-1">
-                    <Badge variant="secondary" className="h-6 whitespace-nowrap text-[10px]">
+                    <Badge variant="secondary" className="h-6 whitespace-nowrap text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                       {t('admin.erp.sevkiyat.actions.sevkEmriVar')}
                     </Badge>
                     <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onSevkEt(row)}>
@@ -443,7 +462,7 @@ function UrunGrupTable({ items, onSevkEt }: {
           ))}
         </TableBody>
       </Table>
-      <div className="flex items-center gap-4 px-3 py-2 text-xs text-muted-foreground border-t bg-muted/30">
+      <div className="flex items-center gap-4 px-3 py-2 text-xs text-muted-foreground border-t bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
         <span>{t('admin.erp.sevkiyat.columns.toplamKalan')}: <strong>{toplamKalan}</strong></span>
         <span className={stokMiktar < toplamKalan ? 'text-amber-600 font-medium' : ''}>
           {t('admin.erp.sevkiyat.columns.stok')}: <strong>{stokMiktar}</strong>
@@ -725,15 +744,15 @@ function SiparissizSevkDialog({ urun, onClose }: { urun: SiparissizUrunDto | nul
 }
 
 // ─── Sevk Emirleri Tab ────────────────────────────────────────
-function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
+function EmirleriTab({ shipperMode = false, historyOnly=false }: { shipperMode?: boolean; historyOnly?:boolean }) {
   const { t } = useLocaleContext();
   const statusQ = useStatusQuery();
   const currentUser = normalizeMeFromStatus(statusQ.data as AuthStatusResponse | undefined);
-  const isAdmin = currentUser?.isAdmin ?? false;
+  const isAdmin = !historyOnly && (currentUser?.isAdmin ?? false);
   const currentRole = currentUser?.role as string | undefined;
-  const canShipPhysically = isAdmin || currentRole === 'sevkiyatci' || currentRole === 'nakliyeci';
+  const canShipPhysically = !historyOnly && (isAdmin || currentRole === 'sevkiyatci' || currentRole === 'nakliyeci');
   const [q, setQ] = useState('');
-  const [durumFilter, setDurumFilter] = useState<EmirDurumFilter>('aktif');
+  const [durumFilter, setDurumFilter] = useState<EmirDurumFilter>(historyOnly?'all':'aktif');
   const [physicalShipTarget, setPhysicalShipTarget] = useState<SevkEmriDto | null>(null);
   const [editTarget, setEditTarget] = useState<SevkEmriDto | null>(null);
   const [updateEmri, updateState] = useUpdateSevkEmriAdminMutation();
@@ -750,9 +769,9 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
   }, [data?.items, durumFilter]);
   const visibleTotal = durumFilter === 'aktif' ? items.length : (data?.total ?? items.length);
 
-  async function handleDurumChange(id: string, durum: SevkDurum, miktar?: number) {
+  async function handleDurumChange(id: string, durum: SevkDurum, miktar?: number, quantity?:PhysicalQuantity, requestId?:string) {
     try {
-      await updateEmri({ id, body: { durum, miktar } }).unwrap();
+      await updateEmri({ id, body: { durum, miktar, ...(quantity?{koli:quantity.koli,takim:quantity.takim,beklenenKoliCarpan:quantity.beklenenKoliCarpan}:{}), ...(requestId?{requestId}:{}) } }).unwrap();
       toast.success(t('admin.erp.sevkiyat.messages.durumGuncellendi', { durum: SEVK_DURUM_LABELS[durum]?.toLowerCase() ?? durum }));
       setPhysicalShipTarget(null);
     } catch (error) {
@@ -849,7 +868,7 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       {row.otomatikOlusturuldu && (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                           Otomatik
                         </Badge>
                       )}
@@ -859,7 +878,7 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
                     </div>
                   </div>
 
-                  <div className="rounded-xl bg-muted/35 p-3">
+                  <div className="rounded-xl bg-muted/[var(--panel-appearance-color-opacity-42a5b5735)] p-3">
                     <div className="break-words text-base font-bold leading-snug">{row.urunAd ?? '—'}</div>
                     <div className="mt-1 break-words font-mono text-sm text-muted-foreground">{row.urunKod ?? '—'}</div>
                   </div>
@@ -889,7 +908,7 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
                   </div>
                 </div>
 
-                <div className="border-t bg-muted/20 p-4">
+                <div className="border-t bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-4">
                   {row.durum === 'bekliyor' ? (
                     <Button className="min-h-14 w-full rounded-xl text-base font-bold" variant="outline" disabled>
                       <Check className="size-5" />
@@ -933,19 +952,19 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
               {items.map((row) => (
                 <TableRow key={row.id}>
                   <TableCell className="font-mono text-xs">{row.sevkEmriNo}</TableCell>
-                  <TableCell className="text-xs truncate max-w-[150px]">{row.musteriAd ?? '—'}</TableCell>
+                  <TableCell className="text-xs truncate max-w-[var(--panel-appearance-max-w-461c79188)]">{row.musteriAd ?? '—'}</TableCell>
                   <TableCell className="font-mono text-xs">{row.urunKod ?? '—'}</TableCell>
-                  <TableCell className="text-xs truncate max-w-[180px]">{row.urunAd ?? '—'}</TableCell>
+                  <TableCell className="text-xs truncate max-w-[var(--panel-appearance-max-w-a6e7588e1)]">{row.urunAd ?? '—'}</TableCell>
                   <TableCell className="text-right text-xs">{row.miktar}</TableCell>
                   <TableCell className="text-xs">{formatShortDate(row.tarih)}</TableCell>
                   <TableCell>
                     <div className="flex flex-col items-start gap-1">
                       {row.otomatikOlusturuldu && (
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                           Otomatik
                         </Badge>
                       )}
-                      <Badge variant={SEVK_DURUM_BADGE[row.durum] ?? 'outline'} className="text-[10px]">
+                      <Badge variant={SEVK_DURUM_BADGE[row.durum] ?? 'outline'} className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                         {SEVK_DURUM_LABELS[row.durum] ?? row.durum}
                       </Badge>
                     </div>
@@ -957,7 +976,7 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-6 text-[10px] px-2"
+                            className="h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] px-2"
                             onClick={() => handleDurumChange(row.id, 'onaylandi')}
                             disabled={updateState.isLoading}
                           >
@@ -966,7 +985,7 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-6 text-[10px] px-1 text-destructive hover:text-destructive"
+                            className="h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] px-1 text-destructive hover:text-destructive"
                             onClick={() => handleDurumChange(row.id, 'iptal')}
                             disabled={updateState.isLoading}
                           >
@@ -975,7 +994,7 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
                         </>
                       )}
                       {row.durum === 'bekliyor' && !isAdmin && (
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">
                           {t('admin.erp.sevkiyat.messages.adminOnayiBekleniyor')}
                         </span>
                       )}
@@ -983,7 +1002,7 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
                         <>
                           <Button
                             size="sm"
-                            className="h-6 text-[10px] px-2"
+                            className="h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] px-2"
                             onClick={() => setPhysicalShipTarget(row)}
                             disabled={updateState.isLoading}
                           >
@@ -992,7 +1011,7 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
                           <Button
                             size="sm"
                             variant="ghost"
-                            className="h-6 text-[10px] px-1 text-destructive hover:text-destructive"
+                            className="h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] px-1 text-destructive hover:text-destructive"
                             onClick={() => handleDurumChange(row.id, 'iptal')}
                             disabled={updateState.isLoading}
                           >
@@ -1001,7 +1020,7 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
                         </>
                       )}
                       {row.durum === 'onaylandi' && !canShipPhysically && (
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">
                           {t('admin.erp.sevkiyat.messages.fizikselSevkBekliyor')}
                         </span>
                       )}
@@ -1009,7 +1028,7 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-6 text-[10px] px-2"
+                          className="h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] px-2"
                           onClick={() => setEditTarget(row)}
                           disabled={updateState.isLoading}
                         >
@@ -1025,9 +1044,11 @@ function EmirleriTab({ shipperMode = false }: { shipperMode?: boolean }) {
         </div>
       )}
       <PhysicalShipDialog
-        row={physicalShipTarget}
+        rows={physicalShipTarget ? [physicalShipTarget] : []}
+        reference={physicalShipTarget?.sevkEmriNo ?? ''}
+        isLoading={updateState.isLoading}
         onClose={() => setPhysicalShipTarget(null)}
-        onSubmit={(row, miktar) => handleDurumChange(row.id, 'sevk_edildi', miktar)}
+        onSubmit={async(quantities,requestId) => {if(physicalShipTarget)await handleDurumChange(physicalShipTarget.id, 'sevk_edildi', quantities[0].miktar,quantities[0],requestId)}}
       />
       <EditSevkEmriDialog
         row={editTarget}
@@ -1139,119 +1160,22 @@ function EditSevkEmriDialog({
   );
 }
 
-function PhysicalShipDialog({
-  row,
-  onClose,
-  onSubmit,
-}: {
-  row: SevkEmriDto | null;
-  onClose: () => void;
-  onSubmit: (row: SevkEmriDto, miktar: number) => void;
-}) {
-  const { t } = useLocaleContext();
-  const [koli, setKoli] = useState('');
-  const [takim, setTakim] = useState('');
-
-  const carpan = row?.koliCarpan && row.koliCarpan > 0 ? row.koliCarpan : null;
-  const anaBirim = row?.urunBirim || 'takım';
-
-  useEffect(() => {
-    // Varsayılan: emrin miktarını ana birim (takım) alanına koy, koli boş.
-    setKoli('');
-    setTakim(row ? String(row.miktar) : '');
-  }, [row]);
-
-  // Toplam ana birim = koli × çarpan + takım. Koli dönüşümü yoksa sadece takım.
-  const koliNum = Number(koli) || 0;
-  const takimNum = Number(takim) || 0;
-  const toplamMiktar = carpan ? koliNum * carpan + takimNum : takimNum;
-  const stokAsimi = row ? toplamMiktar > row.stokMiktar : false;
-
-  return (
-    <Dialog open={!!row} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-md rounded-2xl">
-        <DialogHeader>
-          <DialogTitle>{t('admin.erp.sevkiyat.actions.fizikselSevkEt')}</DialogTitle>
-          <DialogDescription>{row ? `${row.sevkEmriNo} · ${row.urunKod ?? ''} ${row.urunAd ?? ''}` : ''}</DialogDescription>
-        </DialogHeader>
-        <div className="space-y-3">
-          {carpan ? (
-            <>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label>Koli</Label>
-                  <Input
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="1"
-                    value={koli}
-                    onChange={(e) => setKoli(e.target.value)}
-                    placeholder="0"
-                    className="h-12 rounded-xl text-base font-semibold"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label>{anaBirim.charAt(0).toUpperCase() + anaBirim.slice(1)}</Label>
-                  <Input
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="0.0001"
-                    value={takim}
-                    onChange={(e) => setTakim(e.target.value)}
-                    placeholder="0"
-                    className="h-12 rounded-xl text-base font-semibold"
-                  />
-                </div>
-              </div>
-              <p className="text-muted-foreground text-xs">
-                1 koli = {carpan} {anaBirim} · Toplam:{' '}
-                <span className="font-semibold text-foreground">{toplamMiktar} {anaBirim}</span>
-              </p>
-            </>
-          ) : (
-            <>
-              <Label>Sevk Miktarı ({anaBirim})</Label>
-              <Input
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="0.0001"
-                value={takim}
-                onChange={(e) => setTakim(e.target.value)}
-                className="h-12 rounded-xl text-base font-semibold"
-              />
-            </>
-          )}
-          {row && (
-            <p className={stokAsimi ? 'text-amber-600 text-sm' : 'text-muted-foreground text-sm'}>
-              Stok: {row.stokMiktar}
-              {stokAsimi ? ' · Stok yetersiz; sevk edilebilir, stok eksiye düşer (üretim girilince düzelir).' : ''}
-            </p>
-          )}
-        </div>
-        <DialogFooter className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Button variant="outline" className="h-12 rounded-xl" onClick={onClose}>İptal</Button>
-          <Button
-            className="h-12 rounded-xl font-bold"
-            disabled={!row || toplamMiktar <= 0}
-            onClick={() => row && onSubmit(row, toplamMiktar)}
-          >
-            <Truck className="size-4 mr-2" />
-            {t('admin.erp.sevkiyat.actions.fizikselSevkEt')}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
+function PhysicalShipDialog({rows,reference,isLoading,onClose,onSubmit}:{rows:PhysicalLine[];reference:string;isLoading:boolean;onClose:()=>void;onSubmit:(quantities:PhysicalQuantity[],requestId:string)=>void|Promise<void>}) {
+ return rows.length?<PhysicalShipmentForm key={rows.map(r=>r.id).join(',')} rows={rows.map(r=>({...r,planId:r.id}))} reference={reference} isLoading={isLoading} onClose={onClose} onSubmit={onSubmit}/>:null;
 }
 
+export function ShipmentSettingsPanel(){
+ const query=useShipmentSettingsQuery(undefined,{refetchOnMountOrArgChange:true});const [update,state]=useUpdateShipmentSettingsMutation();const [error,setError]=useState('');
+ const status=useStatusQuery();const me=normalizeMeFromStatus(status.data as AuthStatusResponse|undefined);
+ if(status.isLoading)return <p>Yükleniyor…</p>;
+ if(!me?.isAdmin)return <p>Bu ayar yalnız yönetici tarafından değiştirilebilir.</p>;
+ return <div className="mx-auto max-w-2xl space-y-4 p-4"><h1 className="text-xl font-semibold">Sevkiyat ayarları</h1><div className="rounded-xl border p-4"><div className="flex items-center justify-between gap-4"><Label htmlFor="sevkiyat-planlama">Sevkiyat planlama aktif</Label><Switch id="sevkiyat-planlama" checked={query.data?.planlamaAktif??false} disabled={!query.data||state.isLoading} onCheckedChange={async active=>{setError('');try{await update({planlamaAktif:active}).unwrap();toast.success('Sevkiyat ayarı kaydedildi.');}catch{setError('Ayar değiştirilemedi. Açık planlar varsa önce tamamlayın veya iptal edin.');await query.refetch();}}}/></div><p className="mt-3 text-sm text-muted-foreground">Açık: plan oluştur → yönetici onayı → fiziksel sevk. Kapalı: siparişi seç → aynı fiziksel sevk ekranında miktarları gir.</p></div>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}{!!query.data?.acikPlanlar.length&&<div className="rounded-xl border border-amber-300 p-4"><p className="font-medium">Kapatmayı bekleten açık planlar ({query.data.acikPlanlar.length})</p><ul>{query.data.acikPlanlar.map(p=><li key={p.id}><Link href="/admin/sevkiyat">{p.sevkEmriNo} · {p.durum}</Link></li>)}</ul><p className="mt-2 text-sm">Bu planlar otomatik iptal edilmez.</p></div>}<Button asChild variant="outline"><Link href="/admin/sevkiyat">Sevkiyata dön</Link></Button></div>;
+}
 function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
   const { t } = useLocaleContext();
 
   return (
-    <div className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-6 text-sm">
+    <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] px-4 py-6 text-sm">
       <div className="flex items-center gap-2 font-medium text-destructive">
         <AlertTriangle className="size-4" />
         <span>{t('admin.erp.common.operationFailed')}</span>

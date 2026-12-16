@@ -15,6 +15,7 @@
 //   bu tab üzerinden de AdminImageUploadField ile yönetilebilir.
 // =============================================================
 
+import { settingDetailPath } from '@/navigation/settings-routes';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -146,9 +147,7 @@ function isPrimaryKey(k: string) {
 }
 
 function getEditHref(key: string, targetLocale: string) {
-  return `/admin/site-settings/${encodeURIComponent(key)}?locale=${encodeURIComponent(
-    targetLocale,
-  )}`;
+  return settingDetailPath(key, targetLocale, 'seo');
 }
 
 /* ----- media helpers (OG default image) ----- */
@@ -571,7 +570,7 @@ export const SeoSettingsTab: React.FC<SeoSettingsTabProps> = ({ locale }) => {
 
             {ogUrl && (
                 <div className="space-y-2">
-                  <div className="rounded-md border bg-muted/50 p-3">
+                  <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-3">
                     <div className="mb-2 flex items-center justify-between">
                       <span className="text-xs font-medium text-muted-foreground">
                         {t('admin.siteSettings.seo.savedUrlLabel')}
@@ -592,7 +591,7 @@ export const SeoSettingsTab: React.FC<SeoSettingsTabProps> = ({ locale }) => {
                   </div>
 
                 {/* Manual preview for debugging */}
-                <div className="rounded-md border bg-muted/50 p-3">
+                <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-3">
                   <div className="mb-2 text-xs font-medium text-muted-foreground">
                     {t('admin.siteSettings.seo.previewLabel')}
                   </div>
@@ -647,10 +646,10 @@ export const SeoSettingsTab: React.FC<SeoSettingsTabProps> = ({ locale }) => {
           <Table className="table-fixed">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[20%]">{t('admin.siteSettings.seo.columns.key')}</TableHead>
-                <TableHead className="w-[15%]">{t('admin.siteSettings.seo.columns.source')}</TableHead>
-                <TableHead className="w-[35%]">{t('admin.siteSettings.seo.columns.effective')}</TableHead>
-                <TableHead className="w-[30%] text-right">{t('admin.siteSettings.seo.columns.actions')}</TableHead>
+                <TableHead className="w-[var(--panel-appearance-w-dc934fe30)]">{t('admin.siteSettings.seo.columns.key')}</TableHead>
+                <TableHead className="w-[var(--panel-appearance-w-b5f6dbae0)]">{t('admin.siteSettings.seo.columns.source')}</TableHead>
+                <TableHead className="w-[var(--panel-appearance-w-42a5b5735)]">{t('admin.siteSettings.seo.columns.effective')}</TableHead>
+                <TableHead className="w-[var(--panel-appearance-w-aa57740de)] text-right">{t('admin.siteSettings.seo.columns.actions')}</TableHead>
               </TableRow>
             </TableHeader>
 
@@ -666,7 +665,7 @@ export const SeoSettingsTab: React.FC<SeoSettingsTabProps> = ({ locale }) => {
                   return (
                     <React.Fragment key={`group_${g.key}`}>
                       {/* Group summary row */}
-                      <TableRow className="bg-muted/50">
+                      <TableRow className="bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]">
                         <TableCell className="font-mono text-sm font-semibold">{g.key}</TableCell>
                         <TableCell>
                           {g.effectiveSource === 'locale' ? (

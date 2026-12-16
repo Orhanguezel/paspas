@@ -17,7 +17,7 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import {
-  Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle,
+  Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle,
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -213,26 +213,26 @@ function KapasiteTab({ makine, calisir24Saat }: { makine: MakineDto | null; cali
           <Separator className="my-4" />
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg bg-muted/50 p-3 text-center">
+            <div className="rounded-lg bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-3 text-center">
               <p className="text-xs text-muted-foreground">Toplam Çalışma Saati</p>
               <p className="mt-1 text-xl font-bold text-primary">{stats.totalHours}</p>
             </div>
-            <div className="rounded-lg bg-orange-100 dark:bg-orange-950/30 p-3 text-center">
+            <div className="rounded-lg bg-orange-100 dark:bg-orange-950/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-center">
               <p className="text-xs text-muted-foreground">Duruş Saati</p>
               <p className="mt-1 text-xl font-bold text-orange-600">{stats.durusHours}</p>
             </div>
-            <div className="rounded-lg bg-green-100 dark:bg-green-950/30 p-3 text-center">
+            <div className="rounded-lg bg-green-100 dark:bg-green-950/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-center">
               <p className="text-xs text-muted-foreground">Net Çalışma Saati</p>
               <p className="mt-1 text-xl font-bold text-green-600">{stats.netHours}</p>
             </div>
-            <div className="rounded-lg bg-muted/50 p-3 text-center">
+            <div className="rounded-lg bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-3 text-center">
               <p className="text-xs text-muted-foreground">H.Sonu Çalışma</p>
               <p className="mt-1 text-xl font-bold">{stats.weekendWorking} gün</p>
             </div>
           </div>
 
           {capacityData.saatlikKapasite ? (
-            <div className="mt-3 rounded-lg bg-primary/10 p-3 text-center">
+            <div className="mt-3 rounded-lg bg-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)] p-3 text-center">
               <p className="text-xs text-muted-foreground">Tahmini Net Üretim</p>
               <p className="mt-1 text-xl font-bold text-primary">
                 {(stats.netHours * capacityData.saatlikKapasite).toLocaleString('tr-TR')} adet
@@ -267,7 +267,7 @@ function KapasiteTab({ makine, calisir24Saat }: { makine: MakineDto | null; cali
                 {capacityData.gunler.map((gun) => {
                   const net = gun.calisiyor ? Math.max(0, capacityData.gunlukCalismaSaati - gun.durusSaati) : 0;
                   return (
-                    <TableRow key={gun.tarih} className={gun.calisiyor ? '' : 'bg-muted/30'}>
+                    <TableRow key={gun.tarih} className={gun.calisiyor ? '' : 'bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]'}>
                       <TableCell className="text-xs font-mono">{gun.tarih}</TableCell>
                       <TableCell className="text-xs">{gun.gunAdi}</TableCell>
                       <TableCell className="text-center">
@@ -381,8 +381,8 @@ export default function MakineForm({ open, onClose, makine }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-2xl">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{isEdit ? t('admin.erp.makineHavuzu.editItem') : t('admin.erp.makineHavuzu.newItem')}</SheetTitle>
         </SheetHeader>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex min-h-0 flex-1 flex-col">
@@ -399,9 +399,9 @@ export default function MakineForm({ open, onClose, makine }: Props) {
             </TabsList>
           </div>
 
-          <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+          <SheetForm onSubmit={handleSubmit(onSubmit)}>
             <TabsContent value="genel" className="m-0 flex-1 overflow-y-auto">
-              <div className="space-y-4 px-4 py-4 sm:px-6">
+              <SheetBody className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1">
                     <Label>{t('admin.erp.makineHavuzu.form.kod')} *</Label>
@@ -438,29 +438,7 @@ export default function MakineForm({ open, onClose, makine }: Props) {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between rounded-md border px-3 py-3">
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium">{t('admin.erp.makineHavuzu.form.calisir24Saat')}</p>
-                    <p className="text-xs text-muted-foreground">{t('admin.erp.makineHavuzu.form.calisir24SaatHelp')}</p>
-                  </div>
-                  <Switch checked={calisir24Saat} onCheckedChange={(v) => setValue('calisir24Saat', v, { shouldDirty: true })} />
-                </div>
-
-                <div className="space-y-3 rounded-md border px-3 py-3">
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium">Makineye özel çalışma takvimi</p>
-                      <p className="text-xs text-muted-foreground">Açıldığında 24 saat ayarı yerine yalnız hafta içi bu saatler planlanır. Varsayılan kapalıdır.</p>
-                    </div>
-                    <Switch checked={ozelTakvimAktif} onCheckedChange={(v) => setValue('ozelTakvimAktif', v, { shouldDirty: true })} />
-                  </div>
-                  {ozelTakvimAktif && (
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1"><Label>Başlangıç</Label><Input type="time" {...register('ozelTakvimBaslangic')} /></div>
-                      <div className="space-y-1"><Label>Bitiş</Label><Input type="time" {...register('ozelTakvimBitis')} /></div>
-                    </div>
-                  )}
-                </div>
+                <p className="rounded-lg border p-4 text-sm">Çalışma günleri ve vardiyalar, Makineler ekranındaki <strong>Çalışma düzenini düzenle</strong> alanından yönetilir.</p>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="flex items-center justify-between rounded-md border px-3 py-3">
@@ -499,7 +477,7 @@ export default function MakineForm({ open, onClose, makine }: Props) {
                     )}
                   </div>
                 </div>
-              </div>
+              </SheetBody>
             </TabsContent>
 
             <TabsContent value="kapasite" className="m-0 flex-1 overflow-y-auto">
@@ -508,13 +486,13 @@ export default function MakineForm({ open, onClose, makine }: Props) {
               </div>
             </TabsContent>
 
-            <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+            <SheetFooter>
               <Button type="button" variant="outline" onClick={onClose}>{t('admin.common.cancel')}</Button>
               <Button type="submit" disabled={loading}>
                 {loading ? t('admin.erp.common.saving') : t('admin.common.save')}
               </Button>
             </SheetFooter>
-          </form>
+          </SheetForm>
         </Tabs>
       </SheetContent>
     </Sheet>

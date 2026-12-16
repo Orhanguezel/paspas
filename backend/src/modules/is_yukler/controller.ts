@@ -60,9 +60,15 @@ export const updateIsYuku: RouteHandler = async (req, reply) => {
         error: { message: 'kalip_makine_uyumsuz', detail: 'Bu kalıp seçilen makinede kullanılamaz.' },
       });
     }
+    if (err.message === 'makine_bulunamadi') {
+      return reply.code(409).send({ error: { message: 'Hedef makine aktif değil.' } });
+    }
+    if (err.message === 'kuyruk_onizleme_degisti') {
+      return reply.code(409).send({ error: { message: 'Kuyruk değişti. Önizlemeyi yenileyin.' } });
+    }
     if (err.message === 'calisan_is_tasinamaz') {
       return reply.code(409).send({
-        error: { message: 'calisan_is_tasinamaz', detail: 'Çalışan veya tamamlanmış iş başka makineye taşınamaz.' },
+        error: { message: 'calisan_is_tasinamaz', detail: 'Başlamış, duraklatılmış veya tamamlanmış iş bu işlemle başka makineye taşınamaz.' },
       });
     }
     if (err.code === 'ER_DUP_ENTRY') {

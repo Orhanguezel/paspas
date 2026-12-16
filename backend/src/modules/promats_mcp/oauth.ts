@@ -378,6 +378,9 @@ export async function registerPromatsOAuthOnay(
       donus.searchParams.set('error', 'access_denied');
       return { yonlendir: donus.toString() };
     }
+    if (b.kapsamlar.includes('teklif_kurali_yaz') && !b.kapsamlar.includes('teklif_kurali_oku')) throw hata('teklif_kurali_oku_gerekli');
+    if (b.kapsamlar.includes('tema_yaz') && !b.kapsamlar.includes('tema_oku')) throw hata('tema_oku_gerekli');
+    if(b.kapsamlar.some(s=>s==='crm_arastirma'||s==='crm_aktarim'||s==='crm_gumruk_oku')&&!b.kapsamlar.includes('crm_okuma'))throw hata('crm_okuma_gerekli');
     if (!b.kapsamlar.length) throw hata('en_az_bir_kapsam_secin');
 
     const kapsamlar = [...new Set(b.kapsamlar)] as Kapsam[];

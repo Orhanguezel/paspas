@@ -43,6 +43,8 @@ export const patchSchema = createSchema.partial().refine((value) => Object.keys(
 // -- Kuyruk Yonetimi --
 
 export const ataSchema = z.object({
+  position: z.number().int().min(1).max(10000).optional(),
+  version: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   emirOperasyonId: z.string().min(1),
   makineId: z.string().min(1),
   montajMakineId: z.string().min(1).optional(),

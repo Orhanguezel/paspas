@@ -54,7 +54,7 @@ const TOPIC_MAP: Record<TopicKey, keyof ContactFormTranslations> = {
 };
 
 const INPUT_CLS =
-  'w-full px-4 py-3 rounded-lg border bg-bg-primary text-text-primary focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20';
+  'w-full px-4 py-3 rounded-lg border bg-bg-primary text-text-primary focus:outline-none focus:border-brand-primary focus:ring-[length:var(--web-appearance-ring-93e20626b)] focus:ring-brand-primary/[var(--web-appearance-color-opacity-dc934fe30)]';
 const INPUT_ERR = 'border-error/60';
 const INPUT_OK = 'border-border-light';
 
@@ -279,7 +279,7 @@ export default function ContactForm({ locale, t }: Props) {
           </label>
           <textarea
             id={ids.msg}
-            className={`${inputCls('message')} min-h-[140px]`}
+            className={`${inputCls('message')} min-h-[var(--web-appearance-min-h-46bd065c3)]`}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             onBlur={() => touch('message')}
@@ -325,7 +325,7 @@ export default function ContactForm({ locale, t }: Props) {
           <button
             type="submit"
             disabled={isLoading}
-            className="inline-flex items-center justify-center w-full md:w-auto px-8 py-4 bg-brand-primary text-text-on-dark font-normal uppercase tracking-[0.2em] hover:bg-brand-hover transition-all duration-300 shadow-soft rounded-sm disabled:opacity-60"
+            className="inline-flex items-center justify-center w-full md:w-auto px-8 py-4 bg-brand-primary text-text-on-dark font-normal uppercase tracking-[var(--web-appearance-tracking-c1ecbe74d)] hover:bg-brand-hover transition-all duration-[var(--web-appearance-duration-13a634fef)] shadow-soft rounded-sm disabled:opacity-[var(--web-appearance-opacity-b4af4e0d4)]"
           >
             {isLoading ? t.sending : t.submit}
           </button>

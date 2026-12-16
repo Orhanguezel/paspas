@@ -10,7 +10,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { RefreshCcw } from 'lucide-react';
 
@@ -33,6 +33,9 @@ import {
   useUpdateSiteSettingAdminMutation,
   useDeleteSiteSettingAdminMutation,
 } from '@/integrations/hooks';
+import { PROMATS_WEB_SETTINGS_PREFIX, settingsPath, type SettingsScope } from '@/navigation/settings-routes';
+import { SITE_MEDIA_KEYS } from '../tabs/brand-media-tab';
+import { AdminImageUploadField } from '@/components/common/AdminImageUploadField';
 import { useAdminLocales } from '@/app/(main)/admin/_components/common/useAdminLocales';
 import { useAdminTranslations } from '@/i18n';
 import { usePreferencesStore } from '@/stores/preferences/preferences-provider';
@@ -135,6 +138,21 @@ type StructuredRenderProps = {
   settingKey: string;
   locale: string;
 };
+
+function WebMediaRenderer({ value, setValue, disabled, settingKey }: StructuredRenderProps) {
+  const url = typeof value === 'string' ? value : '';
+  return (
+    <AdminImageUploadField
+      label="Web görseli"
+      value={url}
+      onChange={setValue}
+      disabled={disabled}
+      bucket="public"
+      folder="web-branding"
+      metadata={{ sourceApp: 'promats-web', settingKey }}
+    />
+  );
+}
 
 const JsonStructuredRenderer: React.FC<StructuredRenderProps> = ({ value, setValue, disabled }) => {
   const adminLocale = usePreferencesStore((s) => s.adminLocale);
@@ -382,13 +400,20 @@ const BusinessHoursStructuredRenderer: React.FC<StructuredRenderProps> = ({
 
 /* ----------------------------- component ----------------------------- */
 
-export default function SiteSettingsDetailClient({ id }: { id: string }) {
+export default function SiteSettingsDetailClient({ id, scope }: { id: string; scope: SettingsScope }) {
+  const pathname = usePathname();
   const router = useRouter();
   const sp = useSearchParams();
   const adminLocale = usePreferencesStore((s) => s.adminLocale);
   const t = useAdminTranslations(adminLocale || undefined);
 
-  const settingKey = React.useMemo(() => String(id || '').trim(), [id]);
+  const settingKey = id.trim();
+  const physicalWebKey = settingKey.startsWith(PROMATS_WEB_SETTINGS_PREFIX);
+  const baseKey = physicalWebKey
+    ? settingKey.slice(PROMATS_WEB_SETTINGS_PREFIX.length).replace(/\.locale\.[^.]+$/, '')
+    : settingKey;
+  const fixedLocale = physicalWebKey ? settingKey.match(/\.locale\.([^.]+)$/)?.[1] || '*' : null;
+  const webMedia = physicalWebKey && SITE_MEDIA_KEYS.some((key) => key === baseKey);
 
   const {
     localeOptions: appLocaleOptions,
@@ -408,6 +433,7 @@ export default function SiteSettingsDetailClient({ id }: { id: string }) {
   }, [sp]);
 
   const initialLocale = React.useMemo(() => {
+    if (fixedLocale) return fixedLocale;
     const qLocale = localeFromQuery === '*' ? '*' : toShortLocale(localeFromQuery);
 
     if (qLocale && localeOptions.some((x) => x.value === qLocale)) return qLocale;
@@ -417,23 +443,27 @@ export default function SiteSettingsDetailClient({ id }: { id: string }) {
 
     const firstNonGlobal = localeOptions.find((x) => x.value !== '*');
     return firstNonGlobal?.value || localeOptions?.[0]?.value || '';
-  }, [localeFromQuery, localeOptions, defaultLocaleFromDb]);
+  }, [fixedLocale, localeFromQuery, localeOptions, defaultLocaleFromDb]);
 
   const [selectedLocale, setSelectedLocale] = React.useState<string>('');
 
   // init/repair selectedLocale
   React.useEffect(() => {
+    if (fixedLocale) {
+      setSelectedLocale(fixedLocale);
+      return;
+    }
     if (!localeOptions.length) return;
 
     setSelectedLocale((prev) => {
       if (prev && localeOptions.some((x) => x.value === prev)) return prev;
       return initialLocale || '';
     });
-  }, [localeOptions, initialLocale]);
+  }, [fixedLocale, localeOptions, initialLocale]);
 
   // keep URL in sync
   React.useEffect(() => {
-    if (!settingKey || !selectedLocale) return;
+    if (fixedLocale || !settingKey || !selectedLocale) return;
 
     const cur = localeFromQuery === '*' ? '*' : toShortLocale(localeFromQuery);
     if (cur === selectedLocale) return;
@@ -441,7 +471,7 @@ export default function SiteSettingsDetailClient({ id }: { id: string }) {
     const qs = new URLSearchParams(Array.from(sp.entries()));
     qs.set('locale', selectedLocale);
 
-    router.replace(`/admin/site-settings/${encodeURIComponent(settingKey)}?${qs.toString()}`);
+    router.replace(`${pathname}?${qs.toString()}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settingKey, selectedLocale]);
 
@@ -531,25 +561,30 @@ export default function SiteSettingsDetailClient({ id }: { id: string }) {
   };
 
   const renderStructured = React.useMemo(() => {
+    if (webMedia) return WebMediaRenderer;
     if (!settingKey) return JsonStructuredRenderer;
 
-    if (isSeoKey(settingKey)) {
+    if (isSeoKey(baseKey)) {
       if (String(settingKey).toLowerCase() === 'site_meta_default') return JsonStructuredRenderer;
       return SeoStructuredRenderer;
     }
 
-    if (isGeneralKey(settingKey)) {
-      if (settingKey === 'contact_info') return ContactStructuredRenderer;
-      if (settingKey === 'socials') return SocialsStructuredRenderer;
-      if (settingKey === 'company_profile') return CompanyStructuredRenderer;
-      if (settingKey === 'ui_header') return UiHeaderStructuredRenderer;
-      if (settingKey === 'businessHours') return BusinessHoursStructuredRenderer;
+    if (isGeneralKey(baseKey)) {
+      if (baseKey === 'contact_info') return ContactStructuredRenderer;
+      if (baseKey === 'socials') return SocialsStructuredRenderer;
+      if (baseKey === 'company_profile') return CompanyStructuredRenderer;
+      if (baseKey === 'ui_header') return UiHeaderStructuredRenderer;
+      if (baseKey === 'businessHours') return BusinessHoursStructuredRenderer;
     }
 
     return JsonStructuredRenderer;
-  }, [settingKey]);
+  }, [baseKey, settingKey, webMedia]);
 
-  const backHref = '/admin/site-settings';
+  const backQuery = new URLSearchParams();
+  const returnTab = sp.get('ayar');
+  if (returnTab) backQuery.set('ayar', returnTab);
+  if (scope === 'web' && localeFromQuery && localeFromQuery !== '*') backQuery.set('locale', localeFromQuery);
+  const backHref = `${settingsPath(scope)}${backQuery.size ? `?${backQuery}` : ''}`;
 
   if (!settingKey) {
     return (
@@ -588,11 +623,11 @@ export default function SiteSettingsDetailClient({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <div className="text-sm text-muted-foreground">{t('admin.siteSettings.title')}</div>
-          <h1 className="text-lg font-semibold">
-            {t('admin.siteSettings.detail.editTitle')}: <code>{settingKey}</code>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="text-sm text-muted-foreground">{scope === 'web' ? 'Web Ayarları' : t('admin.siteSettings.title')}</div>
+          <h1 className="break-all text-lg font-semibold">
+            {t('admin.siteSettings.detail.editTitle')}: <code>{physicalWebKey ? baseKey : settingKey}</code>
           </h1>
         </div>
 
@@ -603,7 +638,7 @@ export default function SiteSettingsDetailClient({ id }: { id: string }) {
             </Link>
           </Button>
 
-          <div className="space-y-2">
+          {!fixedLocale && <div className="space-y-2">
             <Label>{t('admin.siteSettings.detail.localeLabel')}</Label>
             <Select
               value={selectedLocale || ''}
@@ -621,7 +656,7 @@ export default function SiteSettingsDetailClient({ id }: { id: string }) {
                 ))}
               </SelectContent>
             </Select>
-          </div>
+          </div>}
 
           <Button
             type="button"
@@ -646,7 +681,7 @@ export default function SiteSettingsDetailClient({ id }: { id: string }) {
       ) : (
         <div className="space-y-3">
           {isFallback ? (
-            <div className="rounded-md border bg-muted/30 p-3 text-sm text-muted-foreground">
+            <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-sm text-muted-foreground">
               {t('admin.siteSettings.detail.fallbackNotice', {
                 selectedLocale,
                 effectiveLocale,
@@ -672,7 +707,7 @@ export default function SiteSettingsDetailClient({ id }: { id: string }) {
                 : null
             }
             disabled={busy}
-            initialMode="structured"
+            initialMode={physicalWebKey && !webMedia && !isGeneralKey(baseKey) ? 'raw' : 'structured'}
             onSave={handleSave}
             onDelete={async ({ key, locale }) => handleDelete({ key, locale })}
             renderStructured={(ctx) =>

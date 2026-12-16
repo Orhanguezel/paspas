@@ -6,6 +6,7 @@
 import { baseApi } from '@/integrations/baseApi';
 import type {
   SatisSiparisDto,
+  TerminRiskiDetayDto,
   SatisSiparisListResponse,
   SatisSiparisCreatePayload,
   SatisSiparisPatchPayload,
@@ -19,6 +20,37 @@ import {
 } from '@/integrations/shared/erp/satis_siparisleri.types';
 
 const BASE = '/admin/satis-siparisleri';
+
+type KapatmaMiktari = { urunAd: string | null; birim: string | null; miktar: number };
+type KapatmaUretim = {
+  id: string; emirNo: string; durum: string; urunAd: string | null; urunKod: string | null; birim: string | null;
+  mamulId: string; kayitliMamul: number;
+  tahsis: number; digerSiparisTahsisi: number; planlanan: number; gerceklesen: number;
+  acikKuyruk: { id: string; durum: string; makineId: string; gercekBaslangic: string | null }[];
+  operasyonlar: Array<{
+    id: string; ad: string; makine: string | null; urunKod: string | null; durum: string; birim: string;
+    planlanan: number; gerceklesen: number; gercekBaslangic: string | null; gercekBitis: string | null; fire: number;
+  }>;
+  rezervasyonlar: Array<KapatmaMiktari & { urunId: string }>;
+};
+export type KapatmaUretimKarari =
+  | { id: string; action: 'iptal'; stopConfirmed?: boolean }
+  | { id: string; action: 'stok'; amount: number }
+  | { id: string; action: 'tahsis'; lineId: string; amount: number };
+export type KapatmaOnizlemeDto = {
+  version: string;
+  isActive: boolean;
+  siparisNo: string;
+  durum: string;
+  targets: { id: string; productId: string; number: string; customer: string; free: number }[];
+  openProduction: (KapatmaUretim & { transferLimit: number })[];
+  kapanis: { reason: string; date: string; lines: { id: string; iptalEdilenMiktar: number }[] } | null;
+  kalemler: Array<{
+    id: string; urunAd: string | null; urunKod: string | null; birim: string | null;
+    siparisMiktari: number; sevkMiktari: number; bakiye: number; uretim: KapatmaUretim[];
+  }>;
+  bekleyenSevkler: Array<KapatmaMiktari & { id: string; emirNo: string; durum: string }>;
+};
 
 export interface SiparisIslemleriParams {
   q?: string;
@@ -58,6 +90,30 @@ export const satisSiparisleriAdminApi = baseApi.injectEndpoints({
           : [{ type: 'SatisSiparisleri' as const, id: 'LIST' }],
     }),
 
+    getTerminRiskiDetayAdmin: b.query<TerminRiskiDetayDto, string>({
+      query: (id) => ({ url: `${BASE}/${id}/termin-riski` }),
+      providesTags: (_r, _e, id) => [{ type: 'SatisSiparis', id }],
+    }),
+
+    closeSalesOrderAdmin: b.mutation<void, { id: string; reason: string; version: string;
+      decisions: KapatmaUretimKarari[]; cancelShipments: boolean }>({
+      query: ({ id, ...body }) => ({ url: `${BASE}/${id}/kapat`, method: 'POST', body }),
+      invalidatesTags: (_result, error, { id }) => error ? [] : [
+        { type: 'SatisSiparis', id },
+        { type: 'SatisSiparisleri', id: 'LIST' },
+        { type: 'SatisSiparisleri', id: 'ISLEMLER' },
+        { type: 'UretimEmirleri', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'Stoklar', id: 'LIST' },
+      ],
+    }),
+
+    getKapatmaOnizlemeAdmin: b.query<KapatmaOnizlemeDto, string>({
+      query: (id) => ({ url: `${BASE}/${id}/kapatma-onizleme` }),
+      providesTags: (_result, _error, id) => [{ type: 'SatisSiparis', id }],
+    }),
+
     getSatisSiparisiAdmin: b.query<SatisSiparisDto, string>({
       query: (id) => ({ url: `${BASE}/${id}` }),
       transformResponse: (res: unknown) => normalizeSatisSiparis(res),
@@ -77,6 +133,8 @@ export const satisSiparisleriAdminApi = baseApi.injectEndpoints({
       query: ({ id, body }) => ({ url: `${BASE}/${id}`, method: 'PATCH', body }),
       transformResponse: (res: unknown) => normalizeSatisSiparis(res),
       invalidatesTags: (_r, _e, { id }) => [
+        { type: 'Sevkiyat', id: 'ORDERS' },
+        { type: 'SevkBekleyenler', id: 'LIST' },
         { type: 'SatisSiparis', id },
         { type: 'SatisSiparisleri', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'ISLEMLER' },
@@ -88,6 +146,8 @@ export const satisSiparisleriAdminApi = baseApi.injectEndpoints({
     deleteSatisSiparisiAdmin: b.mutation<void, string>({
       query: (id) => ({ url: `${BASE}/${id}`, method: 'DELETE' }),
       invalidatesTags: (_r, _e, id) => [
+        { type: 'Sevkiyat', id: 'ORDERS' },
+        { type: 'SevkBekleyenler', id: 'LIST' },
         { type: 'SatisSiparis', id },
         { type: 'SatisSiparisleri', id: 'LIST' },
         { type: 'UretimEmirleri', id: 'LIST' },
@@ -133,6 +193,9 @@ export const {
   useListSiparisIslemleriAdminQuery,
   useUretimeAktarAdminMutation,
   useGetSatisSiparisiAdminQuery,
+  useGetKapatmaOnizlemeAdminQuery,
+  useCloseSalesOrderAdminMutation,
+  useGetTerminRiskiDetayAdminQuery,
   useCreateSatisSiparisiAdminMutation,
   useUpdateSatisSiparisiAdminMutation,
   useDeleteSatisSiparisiAdminMutation,

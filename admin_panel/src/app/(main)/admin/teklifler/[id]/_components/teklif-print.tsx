@@ -53,7 +53,7 @@ export default function TeklifPrint({ open, onClose, teklif }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
-      <DialogContent showCloseButton={false} className="max-w-4xl p-0 max-h-[92vh] overflow-y-auto">
+      <DialogContent showCloseButton={false} className="max-w-4xl p-0 max-h-[var(--panel-appearance-max-h-f449bc9fd)] overflow-y-auto">
         <style>{`
           .tp-scope { --tp-ink:#17191e; --tp-muted:#626a75; --tp-faint:#8b929c; --tp-line:#dfe3e9;
             --tp-line2:#b9c0c9; --tp-accent:#0d4657; --tp-accent-ink:#0a3543; --tp-accent-soft:#eef4f6;
@@ -157,8 +157,8 @@ export default function TeklifPrint({ open, onClose, teklif }: Props) {
                 ) : (
                   <>
                     <svg className="tp-mark" viewBox="0 0 48 48" role="img" aria-label={firmaAd}>
-                      <rect x="1.5" y="1.5" width="45" height="45" rx="10" fill="#0d4657" />
-                      <g stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".92">
+                      <rect x="1.5" y="1.5" width="45" height="45" rx="10" fill="var(--panel-appearance-fill-898cd862e)" />
+                      <g stroke="var(--panel-appearance-stroke-e08de7138)" strokeWidth="2.4" strokeLinecap="round" opacity=".92">
                         <line x1="12" y1="16" x2="36" y2="16" />
                         <line x1="12" y1="24" x2="36" y2="24" />
                         <line x1="12" y1="32" x2="36" y2="32" />

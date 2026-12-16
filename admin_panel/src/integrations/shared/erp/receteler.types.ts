@@ -9,6 +9,7 @@ export interface ReceteKalemDto {
   malzemeKod: string | null;
   malzemeAd: string | null;
   malzemeKategori?: string | null;
+  malzemeUrunGrubu?: string | null;
   malzemeBirim: string | null;
   malzemeBirimFiyat: number | null;
   malzemeGorselUrl: string | null;
@@ -83,6 +84,7 @@ export function normalizeReceteKalem(raw: unknown): ReceteKalemDto {
     malzemeKod: r.malzemeKod != null ? toStr(r.malzemeKod) : null,
     malzemeAd: r.malzemeAd != null ? toStr(r.malzemeAd) : null,
     malzemeKategori: r.malzemeKategori != null ? toStr(r.malzemeKategori) : null,
+    malzemeUrunGrubu: r.malzemeUrunGrubu != null ? toStr(r.malzemeUrunGrubu) : null,
     malzemeBirim: r.malzemeBirim != null ? toStr(r.malzemeBirim) : null,
     malzemeBirimFiyat: r.malzemeBirimFiyat != null ? toNum(r.malzemeBirimFiyat) : null,
     malzemeGorselUrl: r.malzemeGorselUrl != null ? toStr(r.malzemeGorselUrl) : null,

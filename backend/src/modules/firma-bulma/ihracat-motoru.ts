@@ -1,4 +1,5 @@
 import mysql, { type Pool, type RowDataPacket } from 'mysql2/promise';
+import { countryCode, normalizeName, websiteUrl } from '@/modules/crm-enrichment/identity';
 import { sektorMakro } from './sektor-makro';
 
 /**
@@ -20,6 +21,12 @@ const YER_TUTUCU_SQL = YER_TUTUCULAR.map((ad) => `'${ad.replaceAll("'", "''")}'`
 const FILTRELER = ['hsCode', 'exporter', 'buyer', 'origin', 'destination', 'dateFrom', 'dateTo', 'quantityMin', 'quantityMax', 'quantityUnit', 'weightMin', 'weightMax'] as const;
 type FiltreAdi = typeof FILTRELER[number];
 type Filtreler = Record<FiltreAdi, string>;
+
+const useRecoveredCustoms = process.env.PASPAS_CUSTOMS_RECOVERED_READ === '1';
+const CUSTOMS_RECORDS_RELATION = useRecoveredCustoms ? 'paspas_customs_records_v1' : 'customs_records';
+const CUSTOMS_MIRROR_RELATION = useRecoveredCustoms ? 'paspas_customs_seller_records_v1' : 'customs_records';
+const CUSTOMS_BUYER_RELATION = useRecoveredCustoms ? 'paspas_customs_buyer_records_v1' : 'customs_records';
+const RECOVERED_ROW_ID_OFFSET = 1_000_000_000_000;
 
 let havuz: Pool | null = null;
 let firmaVeriHavuzu: Pool | null = null;
@@ -51,7 +58,19 @@ function db(): Pool {
   return havuz;
 }
 
-function firmaVeriDb(): Pool | null {
+export function customsReadSource() {
+  return {
+    pool: db(),
+    all: CUSTOMS_RECORDS_RELATION,
+    buyers: CUSTOMS_BUYER_RELATION,
+    destination: ALICI_ULKE,
+    departure: TRADE_DEPARTURE,
+    routeJoin: TRADE_ROUTE_JOIN,
+    recoveredOffset: useRecoveredCustoms ? RECOVERED_ROW_ID_OFFSET : null,
+  };
+}
+
+export function firmaVeriDb(): Pool | null {
   const host = process.env.COMPANY_DATA_DB_HOST?.trim() || '';
   const user = process.env.COMPANY_DATA_DB_USER?.trim() || '';
   const password = process.env.COMPANY_DATA_DB_PASSWORD || '';
@@ -82,14 +101,21 @@ export class MotorYapilandirilmamis extends Error {
 export async function motorDurumu() {
   const cfg = ayarlar();
   const kaynak = ['localhost', '127.0.0.1', '::1'].includes(cfg.host) ? 'yerel_gumruk_havuzu' : 'uzak_gumruk_havuzu';
-  if (!cfg.host || !cfg.user || !cfg.password) return { yapilandirildi: false, kaynak, iletisimHavuzuHazir: false };
+  if (!cfg.host || !cfg.user || !cfg.password) return { yapilandirildi: false, kaynak, iletisimHavuzuHazir: false, ortakHavuzYazilabilir: false };
   await db().query('SELECT 1');
   const iletisimDb = firmaVeriDb();
   let iletisimHavuzuHazir = false;
+  let ortakHavuzYazilabilir = false;
   if (iletisimDb) {
-    try { await iletisimDb.query('SELECT 1'); iletisimHavuzuHazir = true; } catch { /* Gümrük araması bağımsız çalışmaya devam eder. */ }
+    try {
+      await iletisimDb.query('SELECT company_name FROM company_enrichment LIMIT 0');
+      iletisimHavuzuHazir = true;
+      const [routines] = await iletisimDb.query<RowDataPacket[]>(`SELECT ROUTINE_NAME FROM information_schema.ROUTINES
+        WHERE ROUTINE_SCHEMA=DATABASE() AND ROUTINE_NAME='paspas_save_shared_contact_v2'`);
+      ortakHavuzYazilabilir = Boolean(routines.length);
+    } catch { /* Gümrük araması bağımsız çalışmaya devam eder. */ }
   }
-  return { yapilandirildi: true, kaynak, iletisimHavuzuHazir };
+  return { yapilandirildi: true, kaynak, iletisimHavuzuHazir, ortakHavuzYazilabilir };
 }
 
 /** Sunplex ürün kodları sadece kaynak kanıtı olarak okunur; Paspas ürünlerine yazılmaz. */
@@ -119,27 +145,65 @@ function ay(deger: unknown) {
 
 function like(deger: string) { return `%${deger.replace(/[!%_]/g, (c) => `!${c}`)}%`; }
 
-/** CRM kartı için kaynak havuzunda salt okunur, adın ilk dört harfiyle aday arama. */
-export async function crmFirmaAdaylari(name: string) {
+export function customsCompanyNamePrefixes(name: string) {
+  const spaced = name.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const compact = spaced.replace(/\b(?:[A-Z] ){1,}[A-Z]$/i, suffix => suffix.replace(/ /g, ''));
+  const legalSuffix = /\b(?:SRL|SA|SAS|SL|SPA|LLC|LTD|SRO|BV|NV|AG|AS)$/i;
+  const separated = compact.replace(legalSuffix, suffix => [...suffix].join(' '));
+  const dotted = compact.replace(legalSuffix, suffix => [...suffix].join('.'));
+  return [...new Set([name, spaced, compact, separated, dotted].filter(Boolean))];
+}
+
+/** Show only country-consistent name evidence for the selected CRM company. */
+export async function crmFirmaAdaylari(name: string, country?: string | null, aliases: string[] = []) {
   const cleaned = name.trim().replace(/\s+/g, ' ').slice(0, 160);
-  const fourth = [...cleaned].reduce((state, char, index) => /[\p{L}\p{N}]/u.test(char) && state.count < 4 ? { count: state.count + 1, end: index + 1 } : state, { count: 0, end: 0 });
-  if (fourth.count < 4) return { prefix: cleaned, matches: [], hasMore: false };
-  const prefix = [...cleaned].slice(0, fourth.end).join('');
-  const escaped = (value: string) => value.replace(/[!%_]/g, (char) => `!${char}`);
-  const [rows] = await db().query<RowDataPacket[]>(`SELECT company_name,role,record_count,country,last_shipment
-    FROM customs_company_dictionary WHERE company_name LIKE ? ESCAPE '!'
-    ORDER BY CASE WHEN company_name=? THEN 0 WHEN company_name LIKE ? ESCAPE '!' THEN 1
-      WHEN company_name LIKE ? ESCAPE '!' THEN 2 ELSE 3 END,record_count DESC,company_name
-    LIMIT 41`, [`${escaped(prefix)}%`, cleaned, `${escaped(cleaned)}%`, `${escaped(cleaned.split(' ')[0])}%`]);
-  const normalized = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toUpperCase().replace(/[^\p{L}\p{N}]/gu, '');
-  const target = normalized(cleaned);
-  return { prefix, hasMore: rows.length > 40, matches: rows.slice(0, 40).map(row => {
-    const candidateName = String(row.company_name);
-    const candidate = normalized(candidateName);
-    return { name: candidateName, role: row.role === 'tedarikci' ? 'tedarikci' : 'alici', country: row.country ? String(row.country) : null,
-      recordCount: Number(row.record_count), lastShipment: row.last_shipment ?? null,
-      matchType: candidate === target ? 'exact' : candidate.startsWith(target) ? 'name_prefix' : 'first_four' };
-  }) };
+  const targetCountry = countryCode(country);
+  const names = [...new Set([cleaned, ...aliases.map((value) => value.trim().slice(0, 160))])]
+    .filter((value) => normalizeName(value).length >= 3).slice(0, 10);
+  if (!names.length) return { prefix: cleaned, country: targetCountry, matches: [], review: [], hasMore: false };
+
+  const prefixes = [...new Set(names.flatMap(customsCompanyNamePrefixes))];
+  const patterns = prefixes.map((value) =>
+    `${value.replace(/[!%_]/g, '!$&')}${normalizeName(value).length < 5 ? '' : '%'}`);
+  const countries = targetCountry ? [targetCountry, new Intl.DisplayNames(['en'], { type: 'region' }).of(targetCountry)]
+    .filter((value): value is string => Boolean(value)) : [];
+  const targets = new Set(names.map(normalizeName));
+  const spacedName = (value: string) => value.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(normalizeName).join(' ');
+  const knownTitles = names.map(spacedName).filter(value => value.length >= 12);
+  const sources = [
+    { role: 'alici' as const, relation: CUSTOMS_BUYER_RELATION, title: 'buyer_name', location: ALICI_ULKE },
+    { role: 'tedarikci' as const, relation: CUSTOMS_MIRROR_RELATION, title: 'exporter_name', location: TEDARIKCI_ULKE },
+  ];
+  const candidates = (await Promise.all(sources.map(async ({ role, relation, title, location }) => {
+    const condition = patterns.map(() => `${title} LIKE ? ESCAPE '!'`).join(' OR ');
+    const priority = countries.length ? `(country IN (${countries.map(() => '?').join(',')})) DESC,` : '';
+    const [rows] = await db().query<RowDataPacket[]>(
+      `SELECT ${title} name,${location} country,COUNT(*) recordCount,MAX(shipment_date) lastShipment,
+              SUBSTRING_INDEX(GROUP_CONCAT(DISTINCT NULLIF(hs_code,'') ORDER BY hs_code SEPARATOR ','),',',6) codes
+         FROM ${relation} WHERE (${condition})
+        GROUP BY ${title},${location}
+        ORDER BY ${priority}recordCount DESC,name LIMIT 250`,
+      [...patterns, ...countries],
+    );
+    return rows.flatMap((row) => {
+      const matchName = String(row.name);
+      const comparable = normalizeName(matchName);
+      const sameName = targets.has(comparable);
+      const matchedCountry = countryCode(row.country);
+      const sameCountry = Boolean(targetCountry && matchedCountry === targetCountry);
+      if (!sameName && !(sameCountry && knownTitles.some((target) => spacedName(matchName).startsWith(target + ' ')))) return [];
+      return [{
+        name: matchName, role, country: row.country == null ? null : String(row.country),
+        countryCode: matchedCountry, recordCount: Number(row.recordCount), lastShipment: row.lastShipment ?? null,
+        hsCodes: String(row.codes ?? '').split(',').filter((code) => /^\d{6,12}$/.test(code)),
+        matchType: sameName ? 'exact' as const : 'name_prefix' as const, sameCountry,
+      }];
+    });
+  }))).flat().sort((a, b) => Number(b.matchType === 'exact') - Number(a.matchType === 'exact') || b.recordCount - a.recordCount);
+  const matches = candidates.filter((row) => row.sameCountry && row.matchType === 'exact');
+  const review = candidates.filter((row) => !row.sameCountry || row.matchType !== 'exact');
+  return { prefix: cleaned, country: targetCountry, matches: matches.slice(0, 8), review: review.slice(0, 8),
+    hasMore: matches.length > 8 || review.length > 8 };
 }
 
 export async function oneriler(q: string) {
@@ -179,7 +243,7 @@ function filtreleriCoz(query: Record<string, unknown>): Filtreler {
 function filtreKosulu(f: Filtreler) {
   const kosullar: string[] = [];
   const params: Array<string | number> = [];
-  if (f.hsCode) { kosullar.push('r.hs_code=?'); params.push(f.hsCode); }
+  if (f.hsCode) { kosullar.push('r.hs_code LIKE ?'); params.push(`${f.hsCode}%`); }
   if (f.exporter) { kosullar.push("r.exporter_name LIKE ? ESCAPE '!'"); params.push(like(f.exporter)); }
   if (f.buyer) { kosullar.push("r.buyer_name LIKE ? ESCAPE '!'"); params.push(like(f.buyer)); }
   if (f.origin) { kosullar.push(f.origin === '__unknown__' ? `NULLIF(${TRADE_DEPARTURE},'') IS NULL` : `${TRADE_DEPARTURE}=?`); if (f.origin !== '__unknown__') params.push(f.origin); }
@@ -190,8 +254,37 @@ function filtreKosulu(f: Filtreler) {
   if (f.quantityMax) { kosullar.push('NULLIF(r.total_quantity,0)<=?'); params.push(Number(f.quantityMax)); }
   if (f.weightMin) { kosullar.push('NULLIF(r.net_weight,0)>=?'); params.push(Number(f.weightMin)); }
   if (f.weightMax) { kosullar.push('NULLIF(r.net_weight,0)<=?'); params.push(Number(f.weightMax)); }
-  // Eski havuzda birim kaniti yoktur; dolu birim filtresi sonuc dondurmez.
+  if (f.quantityUnit) {
+    kosullar.push(useRecoveredCustoms ? `EXISTS (SELECT 1 FROM trade_observation obs WHERE obs.trade_id=CAST(r.id AS SIGNED)-${RECOVERED_ROW_ID_OFFSET} AND obs.legacy_customs_id IS NULL AND obs.quantity_unit=?)` : '1=0');
+    if (useRecoveredCustoms) params.push(f.quantityUnit);
+  }
   return { sql: kosullar.length ? ` AND ${kosullar.join(' AND ')}` : '', params };
+}
+
+async function latestTradeRows(ids: string[]) {
+  const legacyIds = useRecoveredCustoms ? ids.filter((id) => Number(id) < RECOVERED_ROW_ID_OFFSET) : ids;
+  const recoveredIds = useRecoveredCustoms ? ids.map(Number).filter((id) => id >= RECOVERED_ROW_ID_OFFSET)
+    .map((id) => id - RECOVERED_ROW_ID_OFFSET) : [];
+  const [[legacy], [recovered]] = await Promise.all([
+    legacyIds.length ? db().query<RowDataPacket[]>(
+      `SELECT r.id,r.shipment_date,r.month_year,r.buyer_name,${ALICI_ULKE} buyer_country,
+              r.exporter_name,${TEDARIKCI_ULKE} origin_country,cr.departure_country,cr.loading_port,
+              r.hs_code,r.total_quantity,NULL quantity_unit,r.net_weight
+         FROM customs_records r${TRADE_ROUTE_JOIN}
+        WHERE r.id IN (${legacyIds.map(() => '?').join(',')})`, legacyIds) : [[] as RowDataPacket[]],
+    recoveredIds.length ? db().query<RowDataPacket[]>(
+      `SELECT o.trade_id + ${RECOVERED_ROW_ID_OFFSET} id,o.shipment_date,o.period_month month_year,
+              COALESCE(buyer.display_name,'') buyer_name,COALESCE(o.destination_country_code,buyer.country_label) buyer_country,
+              seller.display_name exporter_name,COALESCE(o.origin_country_code,seller.country_label) origin_country,
+              COALESCE(o.departure_country_code,o.departure_country_raw) departure_country,o.loading_port,
+              o.hs_code,o.reported_quantity total_quantity,o.quantity_unit,IF(o.weight_kind='net',o.reported_weight,NULL) net_weight
+         FROM trade_observation o
+         JOIN trade_import_batch b ON b.batch_id=o.batch_id AND b.state='published'
+         LEFT JOIN trade_party_identity buyer ON buyer.party_id=o.buyer_party_id
+         LEFT JOIN trade_party_identity seller ON seller.party_id=o.seller_party_id
+        WHERE o.legacy_customs_id IS NULL AND o.trade_id IN (${recoveredIds.map(() => '?').join(',')})`, recoveredIds) : [[] as RowDataPacket[]],
+  ]);
+  return [...legacy, ...recovered];
 }
 
 export async function ticaretAra(query: Record<string, unknown>) {
@@ -203,9 +296,15 @@ export async function ticaretAra(query: Record<string, unknown>) {
   const role = query.role === 'alici' || query.role === 'tedarikci' ? query.role : 'all';
   const filters = filtreleriCoz(query);
   const ek = filtreKosulu(filters);
-  const kapsam = hsCodes.length ? `(${hsCodes.map(() => 'r.hs_code LIKE ?').join(' OR ')})` : arama.tur === 'gtip' ? 'r.hs_code LIKE ?' : '(r.buyer_name LIKE ? OR r.exporter_name LIKE ?)';
+  const indexedCompanySearch = useRecoveredCustoms && !hsCodes.length && arama.tur !== 'gtip';
+  const records = indexedCompanySearch
+    ? `(SELECT * FROM ${CUSTOMS_BUYER_RELATION} WHERE buyer_name LIKE ?
+         UNION DISTINCT
+         SELECT * FROM ${CUSTOMS_MIRROR_RELATION} WHERE exporter_name LIKE ?)`
+    : CUSTOMS_RECORDS_RELATION;
+  const kapsam = indexedCompanySearch ? '1=1' : hsCodes.length ? `(${hsCodes.map(() => 'r.hs_code LIKE ?').join(' OR ')})` : arama.tur === 'gtip' ? 'r.hs_code LIKE ?' : '(r.buyer_name LIKE ? OR r.exporter_name LIKE ?)';
   const kapsamParams = hsCodes.length ? hsCodes.map((code) => `${code}%`) : arama.tur === 'gtip' ? [`${arama.deger}%`] : [`${arama.deger}%`, `${arama.deger}%`];
-  const filtered = `SELECT r.id,r.buyer_name,r.exporter_name,${ALICI_ULKE} destination,${TEDARIKCI_ULKE} origin,r.shipment_date,r.month_year,r.hs_code,r.total_quantity,r.net_weight,r.source_provider FROM customs_records r${TRADE_ROUTE_JOIN} WHERE ${kapsam}${ek.sql}`;
+  const filtered = `SELECT r.id,r.buyer_name,r.exporter_name,${ALICI_ULKE} destination,${TEDARIKCI_ULKE} origin,r.shipment_date,r.month_year,r.hs_code,r.total_quantity,r.net_weight,r.source_provider FROM ${records} r${TRADE_ROUTE_JOIN} WHERE ${kapsam}${ek.sql}`;
   const cte = `WITH filtered AS (${filtered}), ranked AS (
     SELECT 'alici' rol,buyer_name ad,destination ulke,id,shipment_date,COUNT(*) OVER(PARTITION BY buyer_name,destination) sevkiyat,ROW_NUMBER() OVER(PARTITION BY buyer_name,destination ORDER BY shipment_date DESC,id DESC) pos FROM filtered WHERE buyer_name NOT IN (${YER_TUTUCU_SQL})
     UNION ALL
@@ -217,13 +316,13 @@ export async function ticaretAra(query: Record<string, unknown>) {
   const [[firms], [summaries], [countryRows], [hsRows]] = await Promise.all([
     db().query<RowDataPacket[]>(`${cte} SELECT * FROM firms${roleSql} ORDER BY sevkiyat DESC,rol,ad,ulke LIMIT 51 OFFSET ?`, [...params, ...roleParams, offset]),
     db().query<RowDataPacket[]>(`${cte} SELECT COUNT(*) total,COALESCE(SUM(rol='alici'),0) buyers,COALESCE(SUM(rol='tedarikci'),0) suppliers,COUNT(DISTINCT NULLIF(ulke,'')) countries,MAX(shipment_date) lastShipment,(SELECT COUNT(*) FROM filtered) matchingRecords,(SELECT COUNT(*) FROM filtered WHERE NULLIF(TRIM(destination),'') IS NULL) unknownDestinations FROM firms`, params),
-    db().query<RowDataPacket[]>(`SELECT ${TRADE_DEPARTURE} origin,${ALICI_ULKE} destination FROM customs_records r${TRADE_ROUTE_JOIN} WHERE ${kapsam} GROUP BY origin,destination`, kapsamParams),
-    db().query<RowDataPacket[]>(`SELECT hs_code code,MAX(NULLIF(TRIM(hs_description),'')) description,COUNT(*) records FROM customs_records r WHERE ${kapsam} GROUP BY hs_code ORDER BY hs_code`, kapsamParams),
+    db().query<RowDataPacket[]>(`SELECT ${TRADE_DEPARTURE} origin,${ALICI_ULKE} destination FROM ${records} r${TRADE_ROUTE_JOIN} WHERE ${kapsam} GROUP BY origin,destination`, kapsamParams),
+    db().query<RowDataPacket[]>(`SELECT hs_code code,MAX(NULLIF(TRIM(hs_description),'')) description,COUNT(*) records FROM ${records} r WHERE ${kapsam} GROUP BY hs_code ORDER BY hs_code`, kapsamParams),
   ]);
   const secilen = firms.slice(0, 50);
   const ids = secilen.map((r) => String(r.id));
-  const [shipments] = ids.length ? await db().query<RowDataPacket[]>(`SELECT r.id,r.shipment_date,r.month_year,r.buyer_name,${ALICI_ULKE} buyer_country,r.exporter_name,${TEDARIKCI_ULKE} origin_country,cr.departure_country,cr.loading_port,r.hs_code,r.total_quantity,r.net_weight,r.source_provider FROM customs_records r${TRADE_ROUTE_JOIN} WHERE r.id IN (${ids.map(() => '?').join(',')})`, ids) : [[] as RowDataPacket[]];
-  const shipmentById = new Map(shipments.map((r) => [String(r.id), { id: String(r.id), date: r.shipment_date ?? null, period: r.month_year ?? null, buyer: String(r.buyer_name), buyerCountry: r.buyer_country ? String(r.buyer_country) : null, departureCountry: r.departure_country ? String(r.departure_country) : null, loadingPort: r.loading_port ? String(r.loading_port) : null, exporter: r.exporter_name ? String(r.exporter_name) : null, originCountry: r.origin_country ? String(r.origin_country) : null, hsCode: String(r.hs_code), quantity: Number(r.total_quantity) || null, quantityUnit: null, netWeight: Number(r.net_weight) || null }]));
+  const shipments = await latestTradeRows(ids);
+  const shipmentById = new Map(shipments.map((r) => [String(r.id), { id: String(r.id), date: r.shipment_date ?? null, period: r.month_year ?? null, buyer: String(r.buyer_name), buyerCountry: r.buyer_country ? String(r.buyer_country) : null, departureCountry: r.departure_country ? String(r.departure_country) : null, loadingPort: r.loading_port ? String(r.loading_port) : null, exporter: r.exporter_name ? String(r.exporter_name) : null, originCountry: r.origin_country ? String(r.origin_country) : null, hsCode: String(r.hs_code), quantity: Number(r.total_quantity) || null, quantityUnit: r.quantity_unit ? String(r.quantity_unit) : null, netWeight: Number(r.net_weight) || null }]));
   const summaryRow = summaries[0] ?? {};
   const summary = { total: Number(summaryRow.total ?? 0), buyers: Number(summaryRow.buyers ?? 0), suppliers: Number(summaryRow.suppliers ?? 0), countries: Number(summaryRow.countries ?? 0), lastShipmentMonth: ay(summaryRow.lastShipment) };
   const total = role === 'alici' ? summary.buyers : role === 'tedarikci' ? summary.suppliers : summary.total;
@@ -240,12 +339,12 @@ export async function ithalatcilar(query: { hsCode: string; countries?: string; 
   const hs = query.hsCode.replace(/\D/g, '');
   const limit = Math.min(200, Math.max(1, Number(query.limit) || 50));
   const offset = Math.max(0, Number(query.offset) || 0);
-  const countries = String(query.countries ?? '').split(',').map((v) => v.trim()).filter(Boolean).slice(0, 40);
+  const countries = String(query.countries ?? '').split(',').map((v) => v.trim()).filter(Boolean).slice(0, 120);
   const where = ['hs_code LIKE ?', `buyer_name NOT IN (${YER_TUTUCU_SQL})`];
   const params: unknown[] = [`${hs}%`];
   if (countries.length) { where.push(`${ALICI_ULKE} IN (${countries.map(() => '?').join(',')})`); params.push(...countries); }
-  const [rows] = await db().query<RowDataPacket[]>(`SELECT buyer_name,${ALICI_ULKE} buyer_country,COUNT(*) shipments,SUM(total_value) total_value,SUM(net_weight) net_weight,MAX(shipment_date) last_shipment,COUNT(DISTINCT exporter_name) supplier_count,SUBSTRING_INDEX(GROUP_CONCAT(DISTINCT exporter_name ORDER BY exporter_name SEPARATOR '||'),'||',3) top_suppliers FROM customs_records WHERE ${where.join(' AND ')} GROUP BY buyer_name,${ALICI_ULKE} ORDER BY shipments DESC,total_value DESC LIMIT ? OFFSET ?`, [...params, limit + 1, offset]);
-  const [summaryRows] = await db().query<RowDataPacket[]>(`SELECT COUNT(*) records,COUNT(DISTINCT buyer_name) buyers,COUNT(DISTINCT ${ALICI_ULKE}) countries,MIN(shipment_date) first_date,MAX(shipment_date) last_date FROM customs_records WHERE ${where.join(' AND ')}`, params);
+  const [rows] = await db().query<RowDataPacket[]>(`SELECT buyer_name,${ALICI_ULKE} buyer_country,COUNT(*) shipments,SUM(total_value) total_value,SUM(net_weight) net_weight,MAX(shipment_date) last_shipment,COUNT(DISTINCT exporter_name) supplier_count,SUBSTRING_INDEX(GROUP_CONCAT(DISTINCT exporter_name ORDER BY exporter_name SEPARATOR '||'),'||',3) top_suppliers FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${where.join(' AND ')} GROUP BY buyer_name,${ALICI_ULKE} ORDER BY shipments DESC,total_value DESC LIMIT ? OFFSET ?`, [...params, limit + 1, offset]);
+  const [summaryRows] = await db().query<RowDataPacket[]>(`SELECT COUNT(*) records,COUNT(DISTINCT buyer_name) buyers,COUNT(DISTINCT ${ALICI_ULKE}) countries,MIN(shipment_date) first_date,MAX(shipment_date) last_date FROM ${CUSTOMS_RECORDS_RELATION} WHERE ${where.join(' AND ')}`, params);
   const summary = summaryRows[0] ?? {};
   return { query: { hsCode: hs, variants: [hs], countries }, bosSonuc: null, marketFilterRelaxed: false, page: { limit, offset, hasMore: rows.length > limit }, summary: { records: Number(summary.records ?? 0), buyers: Number(summary.buyers ?? 0), countries: Number(summary.countries ?? 0), firstDate: summary.first_date ?? null, lastDate: summary.last_date ?? null }, items: rows.slice(0, limit).map((r) => ({ buyerName: String(r.buyer_name), country: r.buyer_country ? String(r.buyer_country) : null, shipments: Number(r.shipments), totalValue: Number(r.total_value), netWeight: Number(r.net_weight), lastShipment: r.last_shipment ?? null, supplierCount: Number(r.supplier_count), topSuppliers: r.top_suppliers ? String(r.top_suppliers).split('||') : [], source: 'Gümrük veri havuzu' })) };
 }
@@ -254,34 +353,38 @@ export async function firmaDetayi(query: Record<string, unknown>) {
   const name = String(query.buyer ?? '').trim();
   const country = String(query.country ?? '').trim();
   const role = query.role === 'tedarikci' ? 'tedarikci' : 'alici';
+  const records = role === 'tedarikci' ? CUSTOMS_MIRROR_RELATION : CUSTOMS_BUYER_RELATION;
   const nameColumn = role === 'tedarikci' ? 'exporter_name' : 'buyer_name';
   const countryColumn = role === 'tedarikci' ? TEDARIKCI_ULKE : ALICI_ULKE;
   const counterpart = role === 'tedarikci' ? 'buyer_name' : 'exporter_name';
   const counterpartCountry = role === 'tedarikci' ? ALICI_ULKE : TEDARIKCI_ULKE;
   const where = [`${nameColumn}=?`]; const params: unknown[] = [name];
-  if (country) { where.push(`${countryColumn}=?`); params.push(country); }
+  if (country === '__unknown__') where.push(`NULLIF(TRIM(${countryColumn}),'') IS NULL`);
+  else if (country) { where.push(`${countryColumn}=?`); params.push(country); }
+  if (query.hsCode) { where.push('hs_code LIKE ?'); params.push(`${query.hsCode}%`); }
+  const displayedCountry = country === '__unknown__' ? null : country || null;
   const clause = where.join(' AND ');
   const shipmentOffset = Math.max(0, Number(query.shipmentsOffset) || 0), counterpartOffset = Math.max(0, Number(query.counterpartOffset) || 0), productOffset = Math.max(0, Number(query.productOffset) || 0);
   const counterpartSearch = String(query.counterpartSearch ?? '').trim().slice(0, 100), productSearch = String(query.productSearch ?? '').trim().slice(0, 100);
   const counterpartClause = `${clause}${counterpartSearch ? ` AND ${counterpart} LIKE ? ESCAPE '!'` : ''}`, counterpartParams = counterpartSearch ? [...params, like(counterpartSearch)] : params;
   const productClause = `${clause}${productSearch ? " AND (hs_code LIKE ? ESCAPE '!' OR hs_description LIKE ? ESCAPE '!')" : ''}`, productParams = productSearch ? [...params, like(productSearch), like(productSearch)] : params;
   const [[totals], [timeline], [counterparts], [counterpartTotal], [products], [productTotal], [shipments]] = await Promise.all([
-    db().query<RowDataPacket[]>(`SELECT COUNT(*) shipments,SUM(net_weight) net_weight,MIN(shipment_date) first_date,MAX(shipment_date) last_date,COUNT(DISTINCT ${counterpart}) suppliers,COUNT(DISTINCT hs_code) products FROM customs_records WHERE ${clause}`, params),
-    db().query<RowDataPacket[]>(`SELECT DATE_FORMAT(shipment_date,'%Y-%m') period,COUNT(*) shipments,SUM(net_weight) net_weight FROM customs_records WHERE ${clause} AND shipment_date IS NOT NULL GROUP BY period ORDER BY period`, params),
-    db().query<RowDataPacket[]>(`SELECT ${counterpart} name,${counterpartCountry} country,COUNT(*) shipments,MAX(shipment_date) last_shipment FROM customs_records WHERE ${counterpartClause} GROUP BY ${counterpart},country ORDER BY shipments DESC,name LIMIT 20 OFFSET ?`, [...counterpartParams, counterpartOffset]),
-    db().query<RowDataPacket[]>(`SELECT COUNT(*) total FROM (SELECT ${counterpart},${counterpartCountry} FROM customs_records WHERE ${counterpartClause} GROUP BY ${counterpart},${counterpartCountry}) x`, counterpartParams),
-    db().query<RowDataPacket[]>(`SELECT hs_code,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments FROM customs_records WHERE ${productClause} GROUP BY hs_code ORDER BY shipments DESC,hs_code LIMIT 20 OFFSET ?`, [...productParams, productOffset]),
-    db().query<RowDataPacket[]>(`SELECT COUNT(DISTINCT hs_code) total FROM customs_records WHERE ${productClause}`, productParams),
-    db().query<RowDataPacket[]>(`SELECT id,shipment_date,month_year,buyer_name,buyer_country,exporter_name,${TEDARIKCI_ULKE} origin_country,hs_code,hs_description,total_quantity,net_weight,source_provider FROM customs_records WHERE ${clause} ORDER BY shipment_date DESC,id DESC LIMIT 20 OFFSET ?`, [...params, shipmentOffset]),
+    db().query<RowDataPacket[]>(`SELECT COUNT(*) shipments,SUM(net_weight) net_weight,MIN(shipment_date) first_date,MAX(shipment_date) last_date,COUNT(DISTINCT ${counterpart}) suppliers,COUNT(DISTINCT hs_code) products FROM ${records} WHERE ${clause}`, params),
+    db().query<RowDataPacket[]>(`SELECT DATE_FORMAT(shipment_date,'%Y-%m') period,COUNT(*) shipments,SUM(net_weight) net_weight FROM ${records} WHERE ${clause} AND shipment_date IS NOT NULL GROUP BY period ORDER BY period`, params),
+    db().query<RowDataPacket[]>(`SELECT ${counterpart} name,${counterpartCountry} country,COUNT(*) shipments,MAX(shipment_date) last_shipment FROM ${records} WHERE ${counterpartClause} GROUP BY ${counterpart},country ORDER BY shipments DESC,name LIMIT 20 OFFSET ?`, [...counterpartParams, counterpartOffset]),
+    db().query<RowDataPacket[]>(`SELECT COUNT(*) total FROM (SELECT ${counterpart},${counterpartCountry} FROM ${records} WHERE ${counterpartClause} GROUP BY ${counterpart},${counterpartCountry}) x`, counterpartParams),
+    db().query<RowDataPacket[]>(`SELECT hs_code,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments FROM ${records} WHERE ${productClause} GROUP BY hs_code ORDER BY shipments DESC,hs_code LIMIT 20 OFFSET ?`, [...productParams, productOffset]),
+    db().query<RowDataPacket[]>(`SELECT COUNT(DISTINCT hs_code) total FROM ${records} WHERE ${productClause}`, productParams),
+    db().query<RowDataPacket[]>(`SELECT id,shipment_date,month_year,buyer_name,buyer_country,exporter_name,${TEDARIKCI_ULKE} origin_country,hs_code,hs_description,total_quantity,net_weight,source_provider FROM ${records} WHERE ${clause} ORDER BY shipment_date DESC,id DESC LIMIT 20 OFFSET ?`, [...params, shipmentOffset]),
   ]);
   const total = Number(totals[0]?.shipments ?? 0);
-  const matches = [{ role, name, country: country || null, shipments: total, hsCodes: products.map((r) => String(r.hs_code)) }];
+  const matches = [{ role, name, country: displayedCountry, shipments: total, hsCodes: products.map((r) => String(r.hs_code)) }];
   return {
     companyMatch: { status: total ? 'matched' : 'not_found', checkedAt: new Date().toISOString(), matches, candidates: [] },
     identity: null, profileEvidence: [], tradeAnalysis: { basis: 'source_records', totalRecords: total }, coverage: { countUnit: 'source_record', shipmentIdentityVerified: false, notice: 'Sayılar kaynak gümrük kayıtlarını gösterir.' },
     counterpartPage: { offset: counterpartOffset, limit: 20, total: Number(counterpartTotal[0]?.total ?? 0), hasMore: counterpartOffset + counterparts.length < Number(counterpartTotal[0]?.total ?? 0), search: counterpartSearch },
     productPage: { offset: productOffset, limit: 20, total: Number(productTotal[0]?.total ?? 0), hasMore: productOffset + products.length < Number(productTotal[0]?.total ?? 0), search: productSearch },
-    buyer: { name, country: country || null }, totals: { shipments: total, totalValue: null, netWeight: totals[0]?.net_weight == null ? null : Number(totals[0].net_weight), firstDate: totals[0]?.first_date ?? null, lastDate: totals[0]?.last_date ?? null, suppliers: Number(totals[0]?.suppliers ?? 0), products: Number(totals[0]?.products ?? 0) },
+    buyer: { name, country: displayedCountry }, totals: { shipments: total, totalValue: null, netWeight: totals[0]?.net_weight == null ? null : Number(totals[0].net_weight), firstDate: totals[0]?.first_date ?? null, lastDate: totals[0]?.last_date ?? null, suppliers: Number(totals[0]?.suppliers ?? 0), products: Number(totals[0]?.products ?? 0) },
     sourceLinks: { status: 'unavailable', items: [], reason: 'Kaynak dosya bağlantıları bu ERP görünümünde yayımlanmıyor.' },
     shipments: { items: shipments.map((r) => ({ id: String(r.id), date: r.shipment_date ?? null, period: r.month_year ?? null, buyer: String(r.buyer_name), buyerCountry: r.buyer_country ? String(r.buyer_country) : null, exporter: r.exporter_name ? String(r.exporter_name) : null, originCountry: r.origin_country ? String(r.origin_country) : null, hsCode: String(r.hs_code), description: r.hs_description ? String(r.hs_description) : null, quantity: Number(r.total_quantity) || null, quantityUnit: null, netWeight: Number(r.net_weight) || null, source: r.source_provider ? String(r.source_provider) : null })), offset: shipmentOffset, limit: 20, total, hasMore: shipmentOffset + shipments.length < total },
     timeline: timeline.map((r) => ({ period: String(r.period), shipments: Number(r.shipments), netWeight: Number(r.net_weight) })),
@@ -291,16 +394,18 @@ export async function firmaDetayi(query: Record<string, unknown>) {
 }
 
 type FirmaBilgisiGirdisi = { name: string; country?: string | null };
-type BilinenIletisim = {
+export type BilinenIletisim = {
+  sharedRevision: number;
   companyName: string; country: string | null; domain: string | null; website: string | null;
   emails: string[]; phones: string[]; people: Array<{ fullName: string | null; title: string | null; email: string | null }>;
+  matchedCountries: string[];
   address: string | null; logoUrl: string | null;
   socialLinks: Array<{ platform: string | null; url: string }>;
   sourceUrls: string[]; sources: string[]; enrichedAt: string | null; errorMessage: string | null;
   status: 'ready' | 'pending' | 'failed';
 };
 
-function jsonListe(value: unknown): unknown[] {
+export function jsonListe(value: unknown): unknown[] {
   if (Array.isArray(value)) return value;
   if (typeof value !== 'string' || !value) return [];
   try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; } catch { return []; }
@@ -313,12 +418,28 @@ function alan(value: unknown) {
   const clean = String(value ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
   return clean || null;
 }
+export function ortakFirmaAdi(name: string) {
+  return name.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
+}
+
 function ayniKimlik(input: FirmaBilgisiGirdisi, row: Record<string, unknown>) {
-  if (String(row.company_name ?? row.name ?? '').trim().toLocaleLowerCase('tr') !== input.name.trim().toLocaleLowerCase('tr')) return false;
+  if (ortakFirmaAdi(String(row.company_name ?? row.name ?? '')) !== ortakFirmaAdi(input.name)) return false;
   const wanted = String(input.country ?? '').trim().toLocaleUpperCase('tr');
   const actual = String(row.country ?? '').trim().toLocaleUpperCase('tr');
-  return !wanted || !actual || wanted === actual;
+  return !wanted || Boolean(actual && countryCode(wanted) && countryCode(wanted) === countryCode(actual));
 }
+export async function gumrukFirmaEslesmesi(name: string, country: string, role: 'alici' | 'tedarikci') {
+  const buyer = role === 'alici';
+  const nameColumn = buyer ? 'buyer_name' : 'exporter_name';
+  const countryColumn = buyer ? ALICI_ULKE : TEDARIKCI_ULKE;
+  const relation = buyer ? CUSTOMS_BUYER_RELATION : CUSTOMS_MIRROR_RELATION;
+  const [rows] = await db().query<RowDataPacket[]>(
+    `SELECT DISTINCT ${nameColumn} company_name, ${countryColumn} country FROM ${relation} WHERE ${nameColumn}=? AND ${countryColumn}=?`,
+    [name, country],
+  );
+  return rows.find(row => ayniKimlik({ name, country }, row));
+}
+
 async function guvenliSorgu(sql: string, params: unknown[]) {
   const veriDb = firmaVeriDb();
   if (!veriDb) return [];
@@ -331,18 +452,21 @@ async function guvenliSorgu(sql: string, params: unknown[]) {
 }
 
 /**
- * Radar'ın ortak iletişim havuzunu salt okunur kullanır. Birleştirme yalnız tam
+ * Radar'ın ortak iletişim havuzunu kullanır. Birleştirme yalnız tam
  * unvan + uyumlu ülke ile yapılır; benzer adlı iki firma asla sessizce birleşmez.
  * Bastırılmış/teslim edilemez e-postalar sonuçlara alınmaz.
  */
 export async function firmaBilgileriToplu(companies: FirmaBilgisiGirdisi[]) {
-  const inputs = companies.map((item) => ({ name: item.name.trim(), country: item.country?.trim() || null })).filter((item) => item.name.length >= 2).slice(0, 200);
+  const inputs = companies.map((item) => ({ name: item.name.trim(), country: item.country?.trim() || null })).slice(0, 200);
   const names = [...new Set(inputs.map((item) => item.name))];
   if (!names.length) return new Map<number, BilinenIletisim>();
   const marks = names.map(() => '?').join(',');
-  const [enrichment, directory] = await Promise.all([
+  const [enrichment, directory, shared] = await Promise.all([
     guvenliSorgu(`SELECT company_name,country,domain,website,emails,phones,contact_people,social_links,logo_url,address,status,error_message,source_urls,enriched_at FROM company_enrichment WHERE company_name IN (${marks})`, names),
     guvenliSorgu(`SELECT name company_name,country,domain,website,emails,phones,NULL contact_people,NULL social_links,NULL logo_url,NULL address,'ready' status,NULL error_message,NULL source_urls,NULL enriched_at FROM discovery_companies WHERE name IN (${marks})`, names),
+    guvenliSorgu(`SELECT e.company_name,e.country,e.domain,e.website,e.address,e.enriched_at,s.revision
+      FROM company_enrichment e JOIN shared_company_contacts s ON s.fingerprint=e.fingerprint
+      WHERE e.company_name IN (${marks})`, names),
   ]);
   const domains = [...new Set([...enrichment, ...directory].map((row) => alan(row.domain)).filter((item): item is string => Boolean(item)))];
   const poolRows = await guvenliSorgu(
@@ -353,17 +477,24 @@ export async function firmaBilgileriToplu(companies: FirmaBilgisiGirdisi[]) {
       ORDER BY p.confidence DESC`,
     [...names, ...domains],
   );
+  const allEmails=[...new Set([...enrichment,...directory].flatMap(r=>jsonListe(r.emails).map(eposta)).concat(poolRows.map(r=>eposta(r.email))).filter((e):e is string=>!!e))];
+  const denied=allEmails.length?await guvenliSorgu(`SELECT email FROM email_suppression WHERE email IN (${allEmails.map(()=>'?').join(',')}) UNION SELECT email FROM email_pool WHERE deliverability='undeliverable' AND email IN (${allEmails.map(()=>'?').join(',')})`,[...allEmails,...allEmails]):[];
+  const awaitSuppressed=new Set(denied.map(r=>String(r.email).toLowerCase()));
   const result = new Map<number, BilinenIletisim>();
   inputs.forEach((input, index) => {
     const rows = [...enrichment, ...directory].filter((row) => ayniKimlik(input, row));
     const rowDomains = new Set(rows.map((row) => alan(row.domain)).filter(Boolean));
-    const mails = poolRows.filter((row) => ayniKimlik(input, row) || (alan(row.domain) && rowDomains.has(alan(row.domain))));
-    const emails = [...new Set([...rows.flatMap((row) => jsonListe(row.emails).map(eposta)), ...mails.map((row) => eposta(row.email))].filter((item): item is string => Boolean(item)))];
+    const mails = poolRows.filter((row) => ayniKimlik(input, row) ||
+      ((!row.country || !input.country || countryCode(row.country) === countryCode(input.country)) &&
+        alan(row.domain) && rowDomains.has(alan(row.domain))));
+    let emails = [...new Set([...rows.flatMap((row) => jsonListe(row.emails).map(eposta)), ...mails.map((row) => eposta(row.email))].filter((item): item is string => Boolean(item)))];
+    const suppressed = awaitSuppressed;
+    emails = emails.filter(email=>!suppressed.has(email.toLowerCase()));
     const phones = [...new Set(rows.flatMap((row) => jsonListe(row.phones).map(String)).map((item) => item.trim()).filter(Boolean))];
     const people = rows.flatMap((row) => jsonListe(row.contact_people)).map((person) => {
       if (typeof person === 'string') return { fullName: person, title: null, email: null };
       const value = person && typeof person === 'object' ? person as Record<string, unknown> : {};
-      return { fullName: String(value.fullName ?? value.name ?? '').trim() || null, title: String(value.title ?? value.role ?? '').trim() || null, email: eposta(value.email) };
+      return { fullName: String(value.fullName ?? value.name ?? '').trim() || null, title: String(value.title ?? value.role ?? '').trim() || null, email: eposta(value.email)&&!awaitSuppressed.has(eposta(value.email)!)?eposta(value.email):null };
     });
     const socialLinks = rows.flatMap((row) => jsonListe(row.social_links)).map((entry) => {
       if (typeof entry === 'string') return { platform: null, url: entry.trim() };
@@ -372,18 +503,24 @@ export async function firmaBilgileriToplu(companies: FirmaBilgisiGirdisi[]) {
     }).filter((entry) => /^https?:\/\//i.test(entry.url));
     const sourceUrls = [...new Set(rows.flatMap((row) => jsonListe(row.source_urls).map(String)).map((item) => item.trim()).filter((item) => /^https?:\/\//i.test(item)))];
     for (const mail of mails) if (mail.contact_name) people.push({ fullName: String(mail.contact_name), title: null, email: eposta(mail.email) });
+    const edited = input.country ? shared.find((row) => ayniKimlik(input, row)) : undefined;
     const primary = rows.find((row) => row.website || row.domain || row.address || row.logo_url) ?? rows[0];
+    const website = websiteUrl(edited?.website ?? primary?.website ?? primary?.domain);
+    const address = edited?.address ?? rows.find((row) => row.address)?.address;
+    const domain = alan(edited?.domain ?? primary?.domain);
+    const enrichedAt = edited?.enriched_at ?? primary?.enriched_at;
     if (!primary && !emails.length && !phones.length) return;
     result.set(index, {
-      companyName: input.name, country: input.country, domain: alan(primary?.domain),
-      website: primary?.website ? String(primary.website) : (alan(primary?.domain) ? `https://${alan(primary?.domain)}` : null),
-      emails, phones, people, address: primary?.address ? String(primary.address) : null,
-      logoUrl: primary?.logo_url ? String(primary.logo_url) : null,
+      matchedCountries:[...new Set(rows.map(r=>countryCode(r.country)).filter((c):c is string=>!!c))],
+      companyName: input.name, country: input.country, domain,
+      sharedRevision: Number(edited?.revision ?? 0),
+      website, emails, phones, people, address: address ? String(address) : null,
+      logoUrl: rows.find((row) => row.logo_url)?.logo_url ?? null,
       socialLinks: [...new Map(socialLinks.map((item) => [item.url, item])).values()], sourceUrls,
-      sources: [...new Set([rows.some((row) => enrichment.includes(row)) ? 'tarama' : null, rows.some((row) => directory.includes(row)) ? 'dizin' : null, mails.length ? 'eposta_havuzu' : null].filter((item): item is string => Boolean(item)))],
-      enrichedAt: primary?.enriched_at ? new Date(String(primary.enriched_at)).toISOString() : null,
-      errorMessage: primary?.error_message ? String(primary.error_message) : null,
-      status: emails.length || phones.length || primary?.website ? 'ready' : primary?.status === 'failed' ? 'failed' : 'pending',
+      sources: [...new Set([edited ? 'ortak_havuz' : null, rows.some((row) => enrichment.includes(row)) ? 'tarama' : null, rows.some((row) => directory.includes(row)) ? 'dizin' : null, mails.length ? 'eposta_havuzu' : null].filter((item): item is string => Boolean(item)))],
+      enrichedAt: enrichedAt ? new Date(enrichedAt).toISOString() : null,
+      errorMessage: !edited && primary?.error_message ? String(primary.error_message) : null,
+      status: emails.length || phones.length || website || address ? 'ready' : primary?.status === 'failed' ? 'failed' : 'pending',
     });
   });
   return result;
@@ -405,12 +542,12 @@ function firmaOnEkleri(names:string[]) {
 export async function firmaAynasiUrunleri(names: string[]) {
   const variants = firmaOnEkleri(names);
   if (!variants.length) return [];
-  const clause = variants.map(() => 'exporter_name LIKE ?').join(' OR ');
+  const clause = variants.map(() => "exporter_name LIKE ? ESCAPE '!'").join(' OR ');
   const [rows] = await db().query<RowDataPacket[]>(
     `SELECT hs_code hsCode,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments
-       FROM customs_records WHERE ${clause}
+       FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause}
       GROUP BY hs_code ORDER BY shipments DESC LIMIT 200`,
-    variants.map((name) => `${name}%`),
+    variants.map((name) => `${name.replace(/[!%_]/g, '!$&')}%`),
   );
   return rows.map((row) => ({
     hsCode: String(row.hsCode),
@@ -422,18 +559,29 @@ export async function firmaAynasiUrunleri(names: string[]) {
 export async function firmaAynasi(names:string[]) {
   const variants=firmaOnEkleri(names);
   if(!variants.length) throw new Error('firma_adi_gerekli');
-  const clause=variants.map(()=>"exporter_name LIKE ?").join(' OR '),params=variants.map((n)=>`${n}%`);
+  const clause=variants.map(()=>"exporter_name LIKE ? ESCAPE '!'").join(' OR '),params=variants.map((n)=>`${n.replace(/[!%_]/g, '!$&')}%`);
+  const valueSource = useRecoveredCustoms
+    ? `LEFT JOIN trade_observation legacy_value ON legacy_value.legacy_customs_id=r.id
+       LEFT JOIN trade_observation recovered_value
+         ON recovered_value.trade_id=IF(r.id>=${RECOVERED_ROW_ID_OFFSET},r.id-${RECOVERED_ROW_ID_OFFSET},NULL)`
+    : '';
+  const rowCurrency = 'COALESCE(legacy_value.currency,recovered_value.currency)';
+  const valueCurrency = useRecoveredCustoms
+    ? `CASE WHEN COUNT(DISTINCT IF(r.total_value<>0,${rowCurrency},NULL))=1
+           AND SUM(r.total_value<>0 AND ${rowCurrency} IS NULL)=0
+         THEN MAX(IF(r.total_value<>0,${rowCurrency},NULL)) END`
+    : 'NULL';
   const [[spellings],[buyers],[timeline],[products],[totals],[shipments]]=await Promise.all([
-    db().query<RowDataPacket[]>(`SELECT exporter_name name,COUNT(*) shipments FROM customs_records WHERE ${clause} GROUP BY exporter_name ORDER BY shipments DESC LIMIT 15`,params),
-    db().query<RowDataPacket[]>(`SELECT buyer_name name,${ALICI_ULKE} country,COUNT(*) shipments,SUM(total_value) totalValue,MIN(shipment_date) firstDate,MAX(shipment_date) lastDate FROM customs_records WHERE ${clause} GROUP BY buyer_name,${ALICI_ULKE} ORDER BY shipments DESC LIMIT 100`,params),
-    db().query<RowDataPacket[]>(`SELECT YEAR(shipment_date) year,COUNT(*) shipments,SUM(total_value) totalValue FROM customs_records WHERE (${clause}) AND shipment_date IS NOT NULL GROUP BY YEAR(shipment_date) ORDER BY year`,params),
-    db().query<RowDataPacket[]>(`SELECT hs_code hsCode,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments FROM customs_records WHERE ${clause} GROUP BY hs_code ORDER BY shipments DESC LIMIT 20`,params),
-    db().query<RowDataPacket[]>(`SELECT COUNT(*) shipments,COUNT(DISTINCT buyer_name) buyers,COUNT(DISTINCT ${ALICI_ULKE}) markets,SUM(total_value) totalValue,MIN(shipment_date) firstDate,MAX(shipment_date) lastDate FROM customs_records WHERE ${clause}`,params),
-    db().query<RowDataPacket[]>(`SELECT shipment_date date,buyer_name buyer,${ALICI_ULKE} country,hs_code hsCode,hs_description description,total_value totalValue,total_quantity quantity,net_weight netWeight,origin_country origin FROM customs_records WHERE ${clause} ORDER BY shipment_date DESC LIMIT 50`,params),
+    db().query<RowDataPacket[]>(`SELECT exporter_name name,COUNT(*) shipments FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} GROUP BY exporter_name ORDER BY shipments DESC LIMIT 15`,params),
+    db().query<RowDataPacket[]>(`SELECT buyer_name name,${ALICI_ULKE} country,COUNT(*) shipments,SUM(r.total_value) totalValue,${valueCurrency} valueCurrency,MIN(r.shipment_date) firstDate,MAX(r.shipment_date) lastDate FROM ${CUSTOMS_MIRROR_RELATION} r ${valueSource} WHERE ${clause} GROUP BY buyer_name,${ALICI_ULKE} ORDER BY shipments DESC LIMIT 100`,params),
+    db().query<RowDataPacket[]>(`SELECT YEAR(shipment_date) year,COUNT(*) shipments,SUM(total_value) totalValue FROM ${CUSTOMS_MIRROR_RELATION} WHERE (${clause}) AND shipment_date IS NOT NULL GROUP BY YEAR(shipment_date) ORDER BY year`,params),
+    db().query<RowDataPacket[]>(`SELECT hs_code hsCode,MIN(NULLIF(TRIM(hs_description),'')) description,COUNT(*) shipments FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} GROUP BY hs_code ORDER BY shipments DESC LIMIT 20`,params),
+    db().query<RowDataPacket[]>(`SELECT COUNT(*) shipments,COUNT(DISTINCT buyer_name) buyers,COUNT(DISTINCT ${ALICI_ULKE}) markets,SUM(r.total_value) totalValue,${valueCurrency} valueCurrency,MIN(r.shipment_date) firstDate,MAX(r.shipment_date) lastDate FROM ${CUSTOMS_MIRROR_RELATION} r ${valueSource} WHERE ${clause}`,params),
+    db().query<RowDataPacket[]>(`SELECT shipment_date date,buyer_name buyer,${ALICI_ULKE} country,hs_code hsCode,hs_description description,total_value totalValue,total_quantity quantity,net_weight netWeight,origin_country origin FROM ${CUSTOMS_MIRROR_RELATION} WHERE ${clause} ORDER BY shipment_date DESC LIMIT 50`,params),
   ]);
   const t=totals[0]??{};
   const contacts=await firmaBilgileriToplu(buyers.map(r=>({name:String(r.name),country:r.country?String(r.country):null})));
-  return {names,spellings:spellings.map(r=>({name:String(r.name),shipments:Number(r.shipments)})),totals:{shipments:Number(t.shipments??0),buyers:Number(t.buyers??0),markets:Number(t.markets??0),totalValue:Number(t.totalValue??0),firstDate:t.firstDate??null,lastDate:t.lastDate??null},buyers:buyers.map((r,index)=>({name:String(r.name),country:r.country?String(r.country):null,shipments:Number(r.shipments),totalValue:Number(r.totalValue??0),firstDate:r.firstDate??null,lastDate:r.lastDate??null,contact:contacts.get(index)??null})),timeline:timeline.map(r=>({year:Number(r.year),shipments:Number(r.shipments),totalValue:Number(r.totalValue??0)})),products:products.map(r=>({hsCode:String(r.hsCode),description:r.description?String(r.description):null,shipments:Number(r.shipments)})),shipments:shipments.map(r=>({date:r.date??null,buyer:String(r.buyer),country:r.country?String(r.country):null,hsCode:String(r.hsCode),description:r.description?String(r.description):null,totalValue:Number(r.totalValue??0),quantity:Number(r.quantity)||null,netWeight:Number(r.netWeight)||null,origin:r.origin?String(r.origin):null}))};
+  return {names,spellings:spellings.map(r=>({name:String(r.name),shipments:Number(r.shipments)})),totals:{shipments:Number(t.shipments??0),buyers:Number(t.buyers??0),markets:Number(t.markets??0),totalValue:Number(t.totalValue??0),valueCurrency:t.valueCurrency??null,firstDate:t.firstDate??null,lastDate:t.lastDate??null},buyers:buyers.map((r,index)=>({name:String(r.name),country:r.country?String(r.country):null,shipments:Number(r.shipments),totalValue:Number(r.totalValue??0),valueCurrency:r.valueCurrency??null,firstDate:r.firstDate??null,lastDate:r.lastDate??null,contact:contacts.get(index)??null})),timeline:timeline.map(r=>({year:Number(r.year),shipments:Number(r.shipments),totalValue:Number(r.totalValue??0)})),products:products.map(r=>({hsCode:String(r.hsCode),description:r.description?String(r.description):null,shipments:Number(r.shipments)})),shipments:shipments.map(r=>({date:r.date??null,buyer:String(r.buyer),country:r.country?String(r.country):null,hsCode:String(r.hsCode),description:r.description?String(r.description):null,totalValue:Number(r.totalValue??0),quantity:Number(r.quantity)||null,netWeight:Number(r.netWeight)||null,origin:r.origin?String(r.origin):null}))};
 }
 
 const regionNames=new Intl.DisplayNames(['en'],{type:'region'});
@@ -449,7 +597,7 @@ const kaynaklar=(value:unknown)=>String(value??'').split(',').map((item)=>item.t
 /** Radar'daki tam Sektör Analizi: iki dönem, rekabet, akış ve yatırım ön incelemesi. */
 export async function sektorAnalizi(hsCode:string,origin:string,names:string[],profile?:{sektor:string|null;hedefUlkeler:string[]}) {
   const hs=hsCode.replace(/\D/g,'').slice(0,6);if(hs.length<6)throw new Error('hs_en_az_alti_hane');
-  const [[bound]]=await db().query<RowDataPacket[]>('SELECT MAX(shipment_date) latest FROM customs_records WHERE hs_code LIKE ? AND shipment_date<CURRENT_DATE+INTERVAL 1 DAY',[`${hs}%`]);
+  const [[bound]]=await db().query<RowDataPacket[]>(`SELECT MAX(shipment_date) latest FROM ${CUSTOMS_RECORDS_RELATION} WHERE hs_code LIKE ? AND shipment_date<CURRENT_DATE+INTERVAL 1 DAY`,[`${hs}%`]);
   const originCode=sektorUlkeKodu(origin);
   const base={status:'empty' as const,profile:{name:names[0]||'Şirket',country:originCode,city:null,sector:profile?.sektor??null,hsCode:hs,targets:(profile?.hedefUlkeler??[]).map(sektorUlkeKodu).filter((item):item is string=>Boolean(item)),declaredMarkets:[] as string[]},origin,originCode,scenario:false,hsCode:hs,period:null,computedAt:new Date().toISOString(),ownHistory:null,cache:{hit:false},markets:[],monthly:[],flows:[],coverage:{records:0,located:0,unknownDestination:0,unknownOrigin:0,domesticRecords:0,excludedLatestMonth:true},investments:[],macroStatus:'not-requested' as const,notes:[] as string[]};
   if(!bound?.latest)return {...base,notes:['Bu HS Code için tarihli gümrük kaydı bulunamadı.']};
@@ -470,12 +618,12 @@ export async function sektorAnalizi(hsCode:string,origin:string,names:string[],p
     COUNT(DISTINCT CASE WHEN shipment_date<? THEN DATE_FORMAT(shipment_date,'%Y-%m') END) previousMonths,
     GROUP_CONCAT(DISTINCT CASE WHEN shipment_date>=? THEN COALESCE(source_provider,'OTHER') END ORDER BY source_provider) sourcesCurrent,
     GROUP_CONCAT(DISTINCT CASE WHEN shipment_date<? THEN COALESCE(source_provider,'OTHER') END ORDER BY source_provider) sourcesPrevious
-    FROM customs_records WHERE hs_code LIKE ? AND shipment_date>=? AND shipment_date<? GROUP BY ${ALICI_ULKE}`;
+    FROM ${CUSTOMS_RECORDS_RELATION} WHERE hs_code LIKE ? AND shipment_date>=? AND shipment_date<? GROUP BY ${ALICI_ULKE}`;
   const marketParams=[start,start,start,start,start,start,origin,start,origin,start,...ownParams,start,...ownParams,start,start,start,start,`${hs}%`,previousStart,endDate];
-  const monthlySql=`SELECT DATE_FORMAT(shipment_date,'%Y-%m') month,COUNT(*) shipments,SUM(${TEDARIKCI_ULKE}=?) originShipments,SUM(${ownClause}) ownShipments FROM customs_records WHERE hs_code LIKE ? AND shipment_date>=? AND shipment_date<? GROUP BY month ORDER BY month`;
-  const concentrationSql=`SELECT country,MAX(shipments)/SUM(shipments) topShare FROM (SELECT ${ALICI_ULKE} country,UPPER(TRIM(exporter_name)) exporter,COUNT(*) shipments FROM customs_records WHERE hs_code LIKE ? AND shipment_date>=? AND shipment_date<? AND ${validExporter} GROUP BY ${ALICI_ULKE},UPPER(TRIM(exporter_name))) totals WHERE country IS NOT NULL GROUP BY country`;
-  const flowsSql=`SELECT ${TEDARIKCI_ULKE} origin,${ALICI_ULKE} destination,COUNT(*) shipments FROM customs_records WHERE hs_code LIKE ? AND shipment_date>=? AND shipment_date<? AND ${TEDARIKCI_ULKE} IS NOT NULL AND ${ALICI_ULKE} IS NOT NULL GROUP BY ${TEDARIKCI_ULKE},${ALICI_ULKE} ORDER BY shipments DESC LIMIT 80`;
-  const coverageSql=`SELECT COUNT(*) records,SUM(${ALICI_ULKE} IS NULL) unknownDestination,SUM(${TEDARIKCI_ULKE} IS NULL) unknownOrigin,SUM(${ALICI_ULKE}=${TEDARIKCI_ULKE}) domesticRecords FROM customs_records WHERE hs_code LIKE ? AND shipment_date>=? AND shipment_date<?`;
+  const monthlySql=`SELECT DATE_FORMAT(shipment_date,'%Y-%m') month,COUNT(*) shipments,SUM(${TEDARIKCI_ULKE}=?) originShipments,SUM(${ownClause}) ownShipments FROM ${CUSTOMS_RECORDS_RELATION} WHERE hs_code LIKE ? AND shipment_date>=? AND shipment_date<? GROUP BY month ORDER BY month`;
+  const concentrationSql=`SELECT country,MAX(shipments)/SUM(shipments) topShare FROM (SELECT ${ALICI_ULKE} country,UPPER(TRIM(exporter_name)) exporter,COUNT(*) shipments FROM ${CUSTOMS_RECORDS_RELATION} WHERE hs_code LIKE ? AND shipment_date>=? AND shipment_date<? AND ${validExporter} GROUP BY ${ALICI_ULKE},UPPER(TRIM(exporter_name))) totals WHERE country IS NOT NULL GROUP BY country`;
+  const flowsSql=`SELECT ${TEDARIKCI_ULKE} origin,${ALICI_ULKE} destination,COUNT(*) shipments FROM ${CUSTOMS_RECORDS_RELATION} WHERE hs_code LIKE ? AND shipment_date>=? AND shipment_date<? AND ${TEDARIKCI_ULKE} IS NOT NULL AND ${ALICI_ULKE} IS NOT NULL GROUP BY ${TEDARIKCI_ULKE},${ALICI_ULKE} ORDER BY shipments DESC LIMIT 80`;
+  const coverageSql=`SELECT COUNT(*) records,SUM(${ALICI_ULKE} IS NULL) unknownDestination,SUM(${TEDARIKCI_ULKE} IS NULL) unknownOrigin,SUM(${ALICI_ULKE}=${TEDARIKCI_ULKE}) domesticRecords FROM ${CUSTOMS_RECORDS_RELATION} WHERE hs_code LIKE ? AND shipment_date>=? AND shipment_date<?`;
   const [[marketRows],[monthlyRows],[concentrationRows],[flowRows],[[coverage]]]=await Promise.all([
     db().query<RowDataPacket[]>(marketSql,marketParams),
     db().query<RowDataPacket[]>(monthlySql,[origin,...ownParams,`${hs}%`,previousStart,endDate]),
@@ -503,4 +651,11 @@ export async function sektorAnalizi(hsCode:string,origin:string,names:string[],p
     coverage:{records:sayi(coverage?.records),located:Math.max(0,sayi(coverage?.records)-sayi(coverage?.unknownDestination)-sayi(coverage?.domesticRecords)),unknownDestination:sayi(coverage?.unknownDestination),unknownOrigin:sayi(coverage?.unknownOrigin),domesticRecords:sayi(coverage?.domesticRecords),excludedLatestMonth:true},macroStatus:macro.status,
     investments:shortlist.map((market)=>({country:market.country,countryCode:market.countryCode!,mode:market.ownCurrent>0?'sales-office' as const:'distributor' as const,reason:market.ownCurrent>0?'Mevcut firma adı eşleşmeli satış izi ve tekrar eden pazar kayıtları var. Satış ofisi fizibilitesini inceleyin.':'Tekrar eden alıcı kayıtları var; doğrudan tesis yatırımı öncesi distribütörle pazar doğrulaması yapın.',indicators:macro.data[market.countryCode!]??[],missing:['Ürüne ve menşee özel tarife / menşe kuralları','Şirket kuruluşu, vergi ve izinler','Yerel maliyetler, teslim süresi ve yatırım bütçesi','Güncel yaptırımlar, ödeme ve tahsilat koşulları']})),
     notes:['Kayıt sayısı satış cirosu veya dünyadaki toplam pazar büyüklüğü değildir.','Son kayıt ayı tamamlanmış kabul edilmez; önceki iki eşit 12 aylık dönem karşılaştırılır.','Değişim yalnız iki dönemde kaynak grupları aynı ve en az altışar ay veri varsa gösterilir. Kaynak içindeki kapsam değişimleri yine etkileyebilir.','Kendi satışınız firma adı / Firma Aynası yazım eşleşmesine dayanır; farklı yazımlar eksik kalabilir.','Yatırım listesi ticari ön incelemedir. Ülke göstergeleri sektöre özel değildir; kârlılık veya yatırım getirisi hesaplanmaz.']};
+}
+
+/** Narrow identity lookup across exact CRM name plus punctuation-normalized customs candidates. */
+export async function crmKnownContacts(names:string[],country:string|null){
+ const unique=[...new Set(names.filter(n=>n.trim().length>=2))].slice(0,20);
+ const result=await firmaBilgileriToplu(unique.map(name=>({name,country})));
+ return [...result.values()];
 }

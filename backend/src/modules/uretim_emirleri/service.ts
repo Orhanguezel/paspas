@@ -1,6 +1,8 @@
+import { hasExplicitAssemblyClosure, readAssemblyQuantities } from './closure';
+import { syncRecordedAssembly } from './journal-assembly';
 import { randomUUID } from 'node:crypto';
 
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
@@ -13,7 +15,8 @@ import { urunler } from '@/modules/urunler/schema';
 
 import { uretimEmirleri, uretimEmriOperasyonlari, uretimEmriSiparisKalemleri } from './schema';
 import { iptalRezervasyon, rezerveHammaddeler } from './hammadde_service';
-import { repoCreate, repoGetNextEmirNo, type CreateResult } from './repository';
+import { montajTaraflari } from './montaj-taraf';
+import { repoCreate, repoGetNextPartiNo, repoGetNextEmirNo, type CreateResult } from './repository';
 
 type Opts = {
   baslangicTarihi?: string;
@@ -208,7 +211,7 @@ export async function createUretimEmirleriFromSiparisKalemi(
     .select()
     .from(receteler)
     .where(and(eq(receteler.urun_id, urun.id), eq(receteler.is_active, 1)))
-    .limit(1);
+    .limit(2);
   const asilRecete = asilReceteRows[0];
   if (!asilRecete) throw new SiparisUretimEmirHatasi('asil_urun_recetesi_yok');
 
@@ -240,6 +243,9 @@ export async function createUretimEmirleriFromSiparisKalemi(
   const kalemMiktar = opts.miktarOverride && opts.miktarOverride > 0 ? opts.miktarOverride : Number(kalem.miktar);
   const results: CreateResult[] = [];
 
+  const partiNo = opts.partiNo ?? await repoGetNextPartiNo();
+  const taraflar = asilReceteRows.length === 1 ? montajTaraflari(yariMamulKalemler) : null;
+  if (!taraflar && yariMamulKalemler.length > 1) console.warn('montaj_tarafi_belirsiz');
   for (const [index, k] of yariMamulKalemler.entries()) {
     const planlananMiktar = yariMamulKalemler.length > 1
       ? kalemMiktar
@@ -248,10 +254,10 @@ export async function createUretimEmirleriFromSiparisKalemi(
     const created = await repoCreate(
       {
         emirNo,
-        partiNo: opts.partiNo,
+        partiNo,
         urunId: k.urun_id,
         mamulUrunId: urun.id,
-        taraf: yariMamulKalemler.length === 1 ? 'parca' : index === 0 ? 'sag' : 'sol',
+        taraf: yariMamulKalemler.length === 1 ? 'parca' : taraflar?.get(k.urun_id) ?? null,
         planlananMiktar,
         uretilenMiktar: 0,
         siparisKalemIds: [kalem.id],
@@ -288,14 +294,23 @@ export type MontajSonuc =
 export async function tryMontajForUretimEmri(
   uretimEmriId: string,
   operatorUserId?: string | null,
+  transaction?: Parameters<Parameters<typeof db.transaction>[0]>[0],
 ): Promise<MontajSonuc | null> {
-  const emirRow = (await db.select().from(uretimEmirleri).where(eq(uretimEmirleri.id, uretimEmriId)).limit(1))[0];
-  if (!emirRow) return null;
+  if (!transaction) {
+    return db.transaction((tx) => tryMontajForUretimEmri(uretimEmriId, operatorUserId, tx));
+  }
+  const conn = transaction;
+  const [emirRow] = await conn.select().from(uretimEmirleri).where(eq(uretimEmirleri.id, uretimEmriId)).for('update');
+  if (!emirRow || emirRow.durum === 'iptal' ||
+    (emirRow.durum === 'tamamlandi' && await hasExplicitAssemblyClosure(uretimEmriId, conn))) return null;
+
+  const recorded = await syncRecordedAssembly(uretimEmriId, operatorUserId ?? null, conn);
+  if (recorded) return recorded.basarili ? {...recorded,basarili:true} : {basarili:false,urunId:recorded.urunId,uretilenMiktar:recorded.uretilenMiktar,eksikYariMamuller:[]};
   // Bu emir doğrudan bitmiş mamul stoğuna yazılıyor; ikinci montaj aynı ürünü
   // tekrar stoğa alıp ara ürünü haksız yere tüketirdi.
   if (emirRow.stok_hedef_urun_id === emirRow.mamul_urun_id) return null;
 
-  const yariMamulRow = (await db.select().from(urunler).where(eq(urunler.id, emirRow.urun_id)).limit(1))[0];
+  const yariMamulRow = (await conn.select().from(urunler).where(eq(urunler.id, emirRow.urun_id)).limit(1))[0];
   if (
     !yariMamulRow ||
     !OPERASYON_KAYNAGI_KATEGORILERI.includes(
@@ -305,23 +320,24 @@ export async function tryMontajForUretimEmri(
     return null;
   }
 
-  const linkedKalem = await db
-    .select({ kalemId: uretimEmriSiparisKalemleri.siparis_kalem_id, urun_id: siparisKalemleri.urun_id, miktar: siparisKalemleri.miktar })
+  const linkedKalem = await conn
+    .select({ urun_id: siparisKalemleri.urun_id, miktar: siparisKalemleri.miktar, tahsis: uretimEmriSiparisKalemleri.miktar })
     .from(uretimEmriSiparisKalemleri)
     .innerJoin(siparisKalemleri, eq(uretimEmriSiparisKalemleri.siparis_kalem_id, siparisKalemleri.id))
-    .where(eq(uretimEmriSiparisKalemleri.uretim_emri_id, uretimEmriId))
-    .limit(1);
-  if (!linkedKalem[0]) return null;
+    .where(eq(uretimEmriSiparisKalemleri.uretim_emri_id, uretimEmriId));
+  if (!linkedKalem[0] && emirRow.stok_devam_miktari === null) return null;
 
-  const asilUrunId = linkedKalem[0].urun_id;
-  const kalemMiktar = Number(linkedKalem[0].miktar);
+  const asilUrunId = linkedKalem[0]?.urun_id ?? emirRow.mamul_urun_id;
+  const kalemMiktar = emirRow.stok_devam_miktari === null
+    ? Number(linkedKalem[0]?.miktar)
+    : Number(emirRow.stok_devam_miktari) + linkedKalem.reduce((sum, item) => sum + Number(item.tahsis), 0);
 
   const asilRecete = (
-    await db.select().from(receteler).where(and(eq(receteler.urun_id, asilUrunId), eq(receteler.is_active, 1))).limit(1)
+    await conn.select().from(receteler).where(and(eq(receteler.urun_id, asilUrunId), eq(receteler.is_active, 1))).limit(1)
   )[0];
   if (!asilRecete) return null;
 
-  const kalemler = await db
+  const kalemler = await conn
     .select({
       urun_id: receteKalemleri.urun_id,
       miktar: receteKalemleri.miktar,
@@ -347,7 +363,11 @@ export async function tryMontajForUretimEmri(
   // Ambalaj yarımamulleri (kartela/etiket/koli vb.) TÜKETİLİR ama montaj miktarını
   // KISITLAMAZ — bu kalemler sistemde çoğunlukla negatif/takipsiz stokta olduğundan
   // gate'e alınırsa montaj tümüyle bloke olur (YN-V13 review; V8 ambalaj eklemesi).
-  let montajMiktar = kalemMiktar;
+  const alreadyAssembled = emirRow.stok_devam_miktari === null ? 0
+    : Math.max(0, (await readAssemblyQuantities([uretimEmriId], conn))[0]?.takim ?? 0);
+  const plannedAssembly = Math.max(0, kalemMiktar - alreadyAssembled);
+  if (!plannedAssembly) return null;
+  let montajMiktar = plannedAssembly;
   for (const ym of operasyonKaynaklari) {
     if (ym.stokTakipAktif === 0) continue;
     const perUnit = Number(ym.miktar);
@@ -366,7 +386,7 @@ export async function tryMontajForUretimEmri(
   if (montajMiktar <= 0) {
     // Hiçbir tam takım yapılamıyor → beklemede kal. Bilgi amaçlı eksik listesi üret
     // (yalnız gate kümesi: taraflar + hammadde; ambalaj kısıtlamadığı için hariç).
-    await db.update(uretimEmirleri).set({ durum: 'montaj_bekliyor' }).where(eq(uretimEmirleri.id, uretimEmriId));
+    await conn.update(uretimEmirleri).set({ durum: 'montaj_bekliyor' }).where(eq(uretimEmirleri.id, uretimEmriId));
     const eksikYariMamuller = [...operasyonKaynaklari, ...hammaddeler]
       .filter((k) => k.stokTakipAktif === 1 && Number(k.stok) + 1e-9 < Number(k.miktar) * kalemMiktar)
       .map((k) => ({ urunId: k.urun_id, ad: k.ad, gerekli: Number(k.miktar) * kalemMiktar, mevcut: Number(k.stok) }));
@@ -377,11 +397,11 @@ export async function tryMontajForUretimEmri(
   // Tüm kardeş üretim operasyonları bittiyse daha fazla üretim yok → tamamlandi.
   // Değilse montaj_bekliyor'da kal; sonraki stok artışında eldeki kadar yeniden montajla.
   const yeniDurum: 'tamamlandi' | 'montaj_bekliyor' =
-    montajMiktar + 1e-9 >= kalemMiktar || (await tumKardesOperasyonBitti(uretimEmriId))
+    montajMiktar + 1e-9 >= plannedAssembly || (await tumKardesOperasyonBitti(uretimEmriId, conn))
       ? 'tamamlandi'
       : 'montaj_bekliyor';
 
-  await db.transaction(async (tx) => {
+  const write = async (tx: Parameters<Parameters<typeof db.transaction>[0]>[0] | typeof db) => {
     for (const ym of yariMamuller) {
       const dus = Number(ym.miktar) * montajMiktar;
       if (ym.stokTakipAktif === 1) {
@@ -432,7 +452,8 @@ export async function tryMontajForUretimEmri(
     });
 
     await tx.update(uretimEmirleri).set({ durum: yeniDurum }).where(eq(uretimEmirleri.id, uretimEmriId));
-  });
+  };
+  await write(conn);
 
   return { basarili: true, urunId: asilUrunId, uretilenMiktar: montajMiktar };
 }
@@ -442,22 +463,22 @@ export async function tryMontajForUretimEmri(
  * operasyonları `tamamlandi` mı? (Daha fazla üretim gelmeyecek mi?)
  * Kısmi montajda emrin `tamamlandi` mı yoksa `montaj_bekliyor` mu kalacağını belirler.
  */
-async function tumKardesOperasyonBitti(uretimEmriId: string): Promise<boolean> {
-  const kalemRows = await db
+async function tumKardesOperasyonBitti(uretimEmriId: string, conn: Parameters<Parameters<typeof db.transaction>[0]>[0] | typeof db = db): Promise<boolean> {
+  const kalemRows = await conn
     .select({ kalemId: uretimEmriSiparisKalemleri.siparis_kalem_id })
     .from(uretimEmriSiparisKalemleri)
     .where(eq(uretimEmriSiparisKalemleri.uretim_emri_id, uretimEmriId));
   const kalemIds = kalemRows.map((r) => r.kalemId).filter((x): x is string => Boolean(x));
   if (kalemIds.length === 0) return true;
 
-  const emirRows = await db
+  const emirRows = await conn
     .selectDistinct({ emirId: uretimEmriSiparisKalemleri.uretim_emri_id })
     .from(uretimEmriSiparisKalemleri)
     .where(inArray(uretimEmriSiparisKalemleri.siparis_kalem_id, kalemIds));
   const emirIds = emirRows.map((r) => r.emirId).filter((x): x is string => Boolean(x));
   if (emirIds.length === 0) return true;
 
-  const [bekleyen] = await db
+  const [bekleyen] = await conn
     .select({ count: sql<number>`count(*)` })
     .from(uretimEmriOperasyonlari)
     .where(and(
@@ -493,9 +514,12 @@ export async function tryPendingMontajlarAfterStokArtis(
   const bekleyenEmirler = await db
     .selectDistinct({ uretimEmriId: uretimEmirleri.id })
     .from(uretimEmirleri)
-    .innerJoin(uretimEmriSiparisKalemleri, eq(uretimEmriSiparisKalemleri.uretim_emri_id, uretimEmirleri.id))
-    .innerJoin(siparisKalemleri, eq(siparisKalemleri.id, uretimEmriSiparisKalemleri.siparis_kalem_id))
-    .where(and(eq(uretimEmirleri.durum, 'montaj_bekliyor'), inArray(siparisKalemleri.urun_id, asilUrunIds)));
+    .leftJoin(uretimEmriSiparisKalemleri, eq(uretimEmriSiparisKalemleri.uretim_emri_id, uretimEmirleri.id))
+    .leftJoin(siparisKalemleri, eq(siparisKalemleri.id, uretimEmriSiparisKalemleri.siparis_kalem_id))
+    .where(and(eq(uretimEmirleri.durum, 'montaj_bekliyor'), or(
+      inArray(siparisKalemleri.urun_id, asilUrunIds),
+      and(isNotNull(uretimEmirleri.stok_devam_miktari), inArray(uretimEmirleri.mamul_urun_id, asilUrunIds)),
+    )));
 
   const results: MontajSonuc[] = [];
   for (const row of bekleyenEmirler) {

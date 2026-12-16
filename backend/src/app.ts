@@ -31,7 +31,6 @@ import { registerSiteSettings } from '@/modules/siteSettings/router';
 import { registerSiteSettingsAdmin } from '@/modules/siteSettings/admin.routes';
 import { registerAppSettingsAdmin } from '@/modules/appSettings/router';
 import { registerDbAdmin } from '@/modules/db_admin/admin.routes';
-import { registerTestCenterAdmin } from '@/modules/test_center/admin.routes';
 import { registerAdminAudit } from '@/modules/admin_audit/router';
 import { registerDashboardAdmin } from '@/modules/dashboard/admin.routes';
 import { registerMusteriler } from '@/modules/musteriler/router';
@@ -58,7 +57,10 @@ import { registerGirisAyarlari, registerPublicLoginConfig } from '@/modules/giri
 import { registerSevkiyat } from '@/modules/sevkiyat/router';
 import { registerMalKabul } from '@/modules/mal_kabul/router';
 import { registerVardiyaAnalizi } from '@/modules/vardiya_analizi/router';
+import { registerGrowthAdmin } from '@/modules/growth';
 import { registerPageFeedbackAdmin } from '@/modules/page_feedback/router';
+import { registerPanelPages } from '@/modules/panel_pages';
+import { registerPanelTheme } from '@/modules/panel_theme/routes';
 import { registerMenuPreferencesAdmin } from '@/modules/menu_preferences/router';
 import { registerPromatsMcpAdmin } from '@/modules/promats_mcp/admin.routes';
 import { registerPromatsMcp } from '@/modules/promats_mcp/mcp';
@@ -131,7 +133,7 @@ export async function createApp() {
       'x-skip-auth', 'Range',
       'X-Idempotency-Key',
     ],
-    exposedHeaders: ['x-total-count', 'content-range', 'range'],
+    exposedHeaders: ['x-total-count', 'x-task-counts', 'content-range', 'range'],
   });
 
   // --- Cookie ---
@@ -230,7 +232,6 @@ export async function createApp() {
     await api.register(registerAppSettingsAdmin,  { prefix: '/admin' });
     await api.register(registerStorageAdmin,      { prefix: '/admin' });
     await api.register(registerDbAdmin,           { prefix: '/admin' });
-    await api.register(registerTestCenterAdmin,   { prefix: '/admin' });
     await api.register(registerAdminAudit,        { prefix: '/admin' });
     await api.register(registerDashboardAdmin,    { prefix: '/admin' });
     await api.register(registerMusteriler,        { prefix: '/admin' });
@@ -256,8 +257,11 @@ export async function createApp() {
     await api.register(registerSevkiyat,        { prefix: '/admin' });
     await api.register(registerMalKabul,        { prefix: '/admin' });
     await api.register(registerVardiyaAnalizi,  { prefix: '/admin' });
+    await api.register(registerGrowthAdmin, { prefix: '/admin' });
     await api.register(registerPageFeedbackAdmin, { prefix: '/admin' });
     await api.register(registerMenuPreferencesAdmin, { prefix: '/admin' });
+    await api.register(registerPanelTheme, { prefix: '/admin' });
+    await api.register(registerPanelPages, { prefix: '/admin' });
     await api.register(registerPromatsMcpAdmin, { prefix: '/admin' });
     await api.register(registerWebPromatsAdmin, { prefix: '/admin' });
     await api.register(registerCrm, { prefix: '/admin' });

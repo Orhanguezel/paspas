@@ -34,6 +34,7 @@ export type ReceteKalemDto = {
   malzemeKod: string | null;
   malzemeAd: string | null;
   malzemeKategori?: string | null;
+  malzemeUrunGrubu?: string | null;
   malzemeBirim: string | null;
   malzemeBirimFiyat: number | null;
   malzemeGorselUrl: string | null;
@@ -75,6 +76,7 @@ export type EnrichedReceteKalemRow = ReceteKalemRow & {
   malzemeKod?: string | null;
   malzemeAd?: string | null;
   malzemeKategori?: string | null;
+  malzemeUrunGrubu?: string | null;
   malzemeBirim?: string | null;
   malzemeBirimFiyat?: string | null;
   malzemeGorselUrl?: string | null;
@@ -87,6 +89,7 @@ export function receteKalemRowToDto(row: EnrichedReceteKalemRow): ReceteKalemDto
     malzemeKod: row.malzemeKod ?? null,
     malzemeAd: row.malzemeAd ?? null,
     malzemeKategori: row.malzemeKategori ?? null,
+    malzemeUrunGrubu: row.malzemeUrunGrubu ?? null,
     malzemeBirim: row.malzemeBirim ?? null,
     malzemeBirimFiyat: row.malzemeBirimFiyat ? Number(row.malzemeBirimFiyat) : null,
     malzemeGorselUrl: row.malzemeGorselUrl ?? null,

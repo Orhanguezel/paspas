@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
@@ -161,15 +161,15 @@ export default function CreateMalKabulSheet({ open, onClose }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(state) => !state && onClose()}>
-      <SheetContent side="right" className="w-full overflow-y-auto p-0 sm:max-w-lg">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent>
+        <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <PackagePlus className="size-5 text-primary" />
             {t('admin.erp.malKabul.newItem')}
           </SheetTitle>
         </SheetHeader>
 
-        <div className="space-y-4 px-4 py-4 sm:px-6">
+        <SheetBody className="space-y-4">
           {/* Kaynak Tipi */}
           <div className="space-y-1">
             <Label>{t('admin.erp.malKabul.columns.kaynakTipi')}</Label>
@@ -205,7 +205,7 @@ export default function CreateMalKabulSheet({ open, onClose }: Props) {
                           <span className="font-mono">{s.siparisNo}</span>
                           <span className="ml-2 text-muted-foreground">—</span>
                           <span className="ml-2">{s.tedarikciAd ?? '—'}</span>
-                          <Badge variant={SATIN_ALMA_DURUM_BADGE[s.durum]} className="ml-2 text-[10px]">
+                          <Badge variant={SATIN_ALMA_DURUM_BADGE[s.durum]} className="ml-2 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                             {SATIN_ALMA_DURUM_LABELS[s.durum]}
                           </Badge>
                         </SelectItem>
@@ -246,7 +246,7 @@ export default function CreateMalKabulSheet({ open, onClose }: Props) {
 
               {/* Selected kalem info */}
               {selectedKalem && (
-                <div className="rounded-md border p-3 space-y-1 bg-muted/30">
+                <div className="rounded-md border p-3 space-y-1 bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
                   <p className="font-medium">{selectedKalem.urunAd ?? selectedKalem.urunId}</p>
                   <p className="font-mono text-xs text-muted-foreground">{selectedKalem.urunKod ?? '—'}</p>
                   <div className="flex gap-4 text-xs text-muted-foreground mt-2">
@@ -339,13 +339,13 @@ export default function CreateMalKabulSheet({ open, onClose }: Props) {
           </div>
 
           {kaliteDurumu === 'red' && (
-            <div className="rounded-md border border-destructive/50 bg-destructive/5 p-3 text-sm text-destructive">
+            <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-28fdae8de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-3 text-sm text-destructive">
               Red durumunda stok artmaz, sadece kayıt oluşturulur.
             </div>
           )}
-        </div>
+        </SheetBody>
 
-        <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+        <SheetFooter>
           <Button variant="outline" onClick={onClose}>İptal</Button>
           <Button
             onClick={handleSubmit}

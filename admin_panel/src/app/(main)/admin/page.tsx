@@ -1,10 +1,5 @@
-// =============================================================
-// FILE: src/app/(main)/admin/page.tsx
-// FINAL — Admin Dashboard (dynamic)
-// =============================================================
-
-import AdminDashboardClient from './_components/admin-dashboard-client';
+import { DesktopEntry } from './_components/sidebar/desktop-entry';
 
 export default function Page() {
-  return <AdminDashboardClient />;
+  return <DesktopEntry />;
 }

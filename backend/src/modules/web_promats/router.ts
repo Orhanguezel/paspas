@@ -1,10 +1,11 @@
+import { parseAppearance, webAppearanceDefaults } from '@/common/panel-theme/appearance';
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { sendTelegram } from '@/core/telegram';
-import { createAdminNotification } from '@/modules/notifications/controller';
 import { requireAdmin, requireAuth } from '@/common/middleware/auth';
 import { env } from '@/core/env';
+import { registerArticleSearchConsole } from './search-console';
+import { registerSeoIndex } from './seo-index';
 import { timingSafeEqual } from 'node:crypto';
 
 const localeQuery = z.object({
@@ -309,7 +310,7 @@ export async function registerWebPromatsPublic(app: FastifyInstance): Promise<vo
     const parsed = localeQuery.parse(req.query);
     const position = parsed.konum ?? parsed.position;
     const items = await rows(app,
-      `SELECT * FROM web_promats_special_pages WHERE language_id=?${position === undefined ? '' : ' AND position=?'}
+      `SELECT * FROM web_promats_special_pages WHERE language_id=? AND status=0${position === undefined ? '' : ' AND position=?'}
        ORDER BY sort_order,id`, position === undefined ? [languageId(req.query)] : [languageId(req.query), position]);
     return { ok: true, data: items.map((item) => page(item)) };
   };
@@ -318,7 +319,7 @@ export async function registerWebPromatsPublic(app: FastifyInstance): Promise<vo
 
   app.get('/web/promats/pages/:slug', async (req, reply) => {
     const [item] = await rows(app,
-      'SELECT * FROM web_promats_special_pages WHERE language_id=? AND slug=? LIMIT 1',
+      'SELECT * FROM web_promats_special_pages WHERE language_id=? AND slug=? AND status=0 LIMIT 1',
       [languageId(req.query), (req.params as Row).slug]);
     if (!item) return reply.code(404).send({ error: { message: 'İçerik bulunamadı.' } });
     const gallery = await rows(app,
@@ -400,31 +401,13 @@ export async function registerWebPromatsPublic(app: FastifyInstance): Promise<vo
     })) };
   });
 
-  // Eski istemciler için geçici uyumluluk; yeni form /api/contact kullanır.
-  app.post('/web/promats/contact', async (req, reply) => {
-    const body = req.body as Row;
-    const name = String(body.ad ?? body.name ?? '').trim();
-    const phone = String(body.telefon ?? body.phone ?? '').trim();
-    if (!name || !phone) return reply.code(400).send({ error: { message: 'İsim ve telefon zorunludur.' } });
-    const email = String(body.eposta ?? body.email ?? '').trim();
-    const message = String(body.mesaj ?? body.message ?? '').trim();
-    const notificationText = `${name} · ${phone}${email ? ` · ${email}` : ''}${message ? `\n${message}` : ''}`;
-    await Promise.allSettled([
-      createAdminNotification({
-        title: 'Promats web iletişim formu',
-        message: notificationText,
-        type: 'system',
-      }),
-      sendTelegram(`🌐 Promats web iletişim formu\n${notificationText}`),
-    ]);
-    req.log.info({ contact: body, source: 'promats-web' }, 'Web contact form received');
-    return reply.code(202).send({ ok: true });
-  });
 }
 
 export async function registerWebPromatsAdmin(app: FastifyInstance): Promise<void> {
   app.addHook('preHandler', requireAuth);
   app.addHook('preHandler', requireAdmin);
+  registerArticleSearchConsole(app);
+  registerSeoIndex(app);
 
   const replaceProductFeatures = async (productId: number, value: unknown) => {
     if (!Array.isArray(value)) return;
@@ -540,6 +523,9 @@ export async function registerWebPromatsAdmin(app: FastifyInstance): Promise<voi
   app.put('/web/promats/theme', async (req, reply) => {
     if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
       return reply.code(400).send({ error: { message: 'Tema ayarı JSON obje olmalıdır.' } });
+    }
+    if (!parseAppearance((req.body as Row).appearance, webAppearanceDefaults)) {
+      return reply.code(400).send({ error: { message: 'Görünüm ayarlarında geçersiz bir stil değeri var.' } });
     }
     const value = JSON.stringify(req.body);
     await app.mysql.query(

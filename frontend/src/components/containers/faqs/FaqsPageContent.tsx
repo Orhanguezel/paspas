@@ -115,7 +115,7 @@ const FaqsPageContent: React.FC = () => {
 
           <h2 className="text-4xl md:text-5xl font-serif font-light text-text-primary mb-6">
             {titlePrefix}{' '}
-            <span className="text-brand-primary border-b-2 border-brand-primary/20 pb-1">
+            <span className="text-brand-primary border-b-2 border-brand-primary/[var(--web-appearance-color-opacity-dc934fe30)] pb-1">
               {titleMark}
             </span>
           </h2>
@@ -161,7 +161,7 @@ const FaqsPageContent: React.FC = () => {
 
               return (
                 <div
-                  className="bg-bg-card border border-border-light shadow-soft overflow-hidden transition-all duration-300 hover:border-brand-primary/20 hover:shadow-medium"
+                  className="bg-bg-card border border-border-light shadow-soft overflow-hidden transition-all duration-[var(--web-appearance-duration-13a634fef)] hover:border-brand-primary/[var(--web-appearance-color-opacity-dc934fe30)] hover:shadow-medium"
                   key={id}
                 >
                   <h2>
@@ -177,7 +177,7 @@ const FaqsPageContent: React.FC = () => {
                     >
                       <span className="font-serif">{q}</span>
                       <span
-                        className={`ml-4 transform transition-transform duration-300 flex-shrink-0 w-8 h-8 flex items-center justify-center bg-bg-card ${isOpen ? 'rotate-180 bg-brand-primary/10 text-brand-primary' : 'text-text-muted'}`}
+                        className={`ml-4 transform transition-transform duration-[var(--web-appearance-duration-13a634fef)] flex-shrink-0 w-8 h-8 flex items-center justify-center bg-bg-card ${isOpen ? 'rotate-180 bg-brand-primary/[var(--web-appearance-color-opacity-3ccce1f4d)] text-brand-primary' : 'text-text-muted'}`}
                       >
                         <svg
                           className="w-4 h-4"
@@ -188,7 +188,7 @@ const FaqsPageContent: React.FC = () => {
                           <path
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            strokeWidth="2"
+                            strokeWidth="var(--web-appearance-stroke-width-747614001)"
                             d="M19 9l-7 7-7-7"
                           ></path>
                         </svg>
@@ -198,12 +198,12 @@ const FaqsPageContent: React.FC = () => {
 
                   <div
                     id={panelId}
-                    className={`transition-all duration-300 ease-in-out overflow-hidden bg-bg-card/50 ${
-                      isOpen ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'
+                    className={`transition-all duration-[var(--web-appearance-duration-13a634fef)] ease-in-out overflow-hidden bg-bg-card/[var(--web-appearance-color-opacity-28fdae8de)] ${
+                      isOpen ? 'max-h-[var(--web-appearance-max-h-7b4e90ab9)] opacity-[var(--web-appearance-opacity-6b86b273f)]' : 'max-h-0 opacity-[var(--web-appearance-opacity-5feceb66f)]'
                     }`}
                     aria-labelledby={headingId}
                   >
-                    <div className="p-6 pt-2 text-text-secondary leading-relaxed border-t border-border-light/50">
+                    <div className="p-6 pt-2 text-text-secondary leading-relaxed border-t border-border-light/[var(--web-appearance-color-opacity-28fdae8de)]">
                       {a ? (
                         <div
                           className="prose prose-rose max-w-none"
@@ -221,7 +221,7 @@ const FaqsPageContent: React.FC = () => {
 
           {/* FOOTER NOTE */}
           {footerNote && (
-            <div className="text-center mt-12 bg-bg-card/50 backdrop-blur-sm p-6 border border-border-light">
+            <div className="text-center mt-12 bg-bg-card/[var(--web-appearance-color-opacity-28fdae8de)] backdrop-blur-sm p-6 border border-border-light">
               <p className="text-text-secondary font-medium mb-0">{footerNote}</p>
             </div>
           )}

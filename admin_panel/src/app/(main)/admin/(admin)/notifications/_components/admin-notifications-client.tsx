@@ -328,8 +328,8 @@ export default function AdminNotificationsClient() {
                   <TableRow
                     key={item.id}
                     className={cn(
-                      'cursor-pointer hover:bg-muted/50',
-                      !item.is_read && 'bg-blue-50/50 dark:bg-blue-950/20'
+                      'cursor-pointer hover:bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]',
+                      !item.is_read && 'bg-blue-50/[var(--panel-appearance-color-opacity-28fdae8de)] dark:bg-blue-950/[var(--panel-appearance-color-opacity-dc934fe30)]'
                     )}
                     onClick={() => handleEdit(item)}
                   >
@@ -408,7 +408,7 @@ export default function AdminNotificationsClient() {
               <Card
                 key={item.id}
                 className={cn(
-                  'cursor-pointer transition-colors hover:bg-muted/50',
+                  'cursor-pointer transition-colors hover:bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]',
                   !item.is_read && 'border-l-4 border-l-blue-600'
                 )}
                 onClick={() => handleEdit(item)}

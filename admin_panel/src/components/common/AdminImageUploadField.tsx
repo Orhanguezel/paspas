@@ -35,7 +35,7 @@ import {
 } from '@/components/ui/dialog';
 import {
   Sheet,
-  SheetContent,
+  SheetContent, SheetBody,
   SheetDescription,
   SheetHeader,
   SheetTitle,
@@ -231,7 +231,7 @@ const PdfPreviewCell: React.FC<{ url: string }> = ({ url }) => {
   const [thumbOk, setThumbOk] = React.useState(!!thumb);
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-muted/30">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-1 bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
       {thumbOk && thumb ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -509,7 +509,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
   const SinglePreview = () => {
     if (!value) {
       return (
-        <div className="rounded-md border bg-muted/20 p-3 text-center text-sm text-muted-foreground">
+        <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-3 text-center text-sm text-muted-foreground">
           Henüz görsel seçilmedi.
         </div>
       );
@@ -554,7 +554,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                     if (parent && !parent.querySelector('.error-placeholder')) {
                       const errorDiv = document.createElement('div');
                       errorDiv.className =
-                        'error-placeholder absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/50';
+                        'error-placeholder absolute inset-0 flex flex-col items-center justify-center gap-2 bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]';
                       errorDiv.innerHTML = `
                         <svg class="size-12 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -583,7 +583,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
         )}
 
         {/* Full URL display */}
-        <div className="rounded-md border bg-muted/50 p-2">
+        <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-2">
           <div className="mb-1 text-xs font-medium text-muted-foreground">URL:</div>
           <code className="block wrap-break-word text-xs font-mono leading-relaxed text-foreground">
             {value}
@@ -598,7 +598,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
   const MultiPreview = () => {
     if (!gallery.length) {
       return (
-        <div className="rounded-md border bg-muted/20 p-3 text-center text-sm text-muted-foreground">
+        <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-3 text-center text-sm text-muted-foreground">
           Henüz galeri görseli yok.
         </div>
       );
@@ -652,7 +652,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                                 if (parent && !parent.querySelector('.error-placeholder')) {
                                   const errorDiv = document.createElement('div');
                                   errorDiv.className =
-                                    'error-placeholder absolute inset-0 flex items-center justify-center bg-muted/50';
+                                    'error-placeholder absolute inset-0 flex items-center justify-center bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]';
                                   errorDiv.innerHTML = `
                                     <svg class="size-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -774,15 +774,16 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
 
         {/* Upload/Library Modal */}
         <Sheet open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <SheetContent side="right" className="w-full p-0 sm:max-w-[94vw]">
-            <SheetHeader className="border-b px-4 py-4 sm:px-6">
+          <SheetContent scroll="body">
+            <SheetHeader>
               <SheetTitle>{multiple ? 'Görseller Yükle' : 'Görsel Yükle'}</SheetTitle>
               <SheetDescription>
                 Bilgisayarınızdan yükleyin veya kütüphaneden seçin.
               </SheetDescription>
             </SheetHeader>
 
-            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'upload' | 'library')} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4 sm:px-6">
+            <SheetBody>
+            <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'upload' | 'library')} className="flex min-h-0 flex-col">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="upload">
                   <Upload className="mr-2 size-4" />
@@ -796,9 +797,9 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
 
               {/* Upload Tab */}
               <TabsContent value="upload" className="space-y-4">
-                <div className="rounded-lg border bg-muted/20 p-6 text-center">
+                <div className="rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-6 text-center">
                   <div className="mx-auto flex max-w-md flex-col items-center gap-4">
-                    <div className="rounded-full bg-primary/10 p-3">
+                    <div className="rounded-full bg-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)] p-3">
                       <Upload className="size-8 text-primary" />
                     </div>
                     <div className="space-y-2">
@@ -824,7 +825,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                     <div className="text-sm text-muted-foreground">Yükleniyor...</div>
                   </div>
                 ) : isAssetsError ? (
-                  <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-6 text-center">
+                  <div className="rounded-lg border border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-6 text-center">
                     <div className="mx-auto flex max-w-md flex-col items-center gap-2">
                       <h3 className="font-semibold">Kütüphane yüklenemedi</h3>
                       <p className="text-sm text-muted-foreground">
@@ -835,7 +836,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                     </div>
                   </div>
                 ) : !assetsData?.items?.length ? (
-                  <div className="rounded-lg border bg-muted/20 p-6 text-center">
+                  <div className="rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-6 text-center">
                     <div className="mx-auto flex max-w-md flex-col items-center gap-4">
                       <div className="rounded-full bg-muted p-3">
                         <ImageIcon className="size-8 text-muted-foreground" />
@@ -865,12 +866,12 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                           disabled={busy}
                           className={cn(
                             'group relative overflow-hidden rounded-lg border transition-all hover:border-primary',
-                            isSelected && 'border-primary ring-2 ring-primary/20'
+                            isSelected && 'border-primary ring-[length:var(--panel-appearance-ring-747614001)] ring-primary/[var(--panel-appearance-color-opacity-dc934fe30)]'
                           )}
                         >
                           <AspectRatio ratio={1}>
                             {isPdfUrl(selectUrl) ? (
-                              <div className="flex size-full flex-col items-center justify-center gap-1 bg-muted/30">
+                              <div className="flex size-full flex-col items-center justify-center gap-1 bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
                                 <FileText className="size-8 text-muted-foreground transition-colors group-hover:text-primary" />
                                 <span className="truncate px-1 text-xs text-muted-foreground">PDF</span>
                               </div>
@@ -887,7 +888,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                                   if (parent && !parent.querySelector('.error-placeholder')) {
                                     const errorDiv = document.createElement('div');
                                     errorDiv.className =
-                                      'error-placeholder absolute inset-0 flex items-center justify-center bg-muted/50';
+                                      'error-placeholder absolute inset-0 flex items-center justify-center bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]';
                                     errorDiv.innerHTML = `
                                       <svg class="size-8 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -900,7 +901,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                             )}
                           </AspectRatio>
                           {isSelected && (
-                            <div className="absolute inset-0 flex items-center justify-center bg-primary/20">
+                            <div className="absolute inset-0 flex items-center justify-center bg-primary/[var(--panel-appearance-color-opacity-dc934fe30)]">
                               <Badge>Seçildi</Badge>
                             </div>
                           )}
@@ -939,12 +940,13 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                 ) : null}
               </TabsContent>
             </Tabs>
+            </SheetBody>
           </SheetContent>
         </Sheet>
 
         {/* PDF Inline Preview Dialog */}
         <Dialog open={!!pdfPreviewUrl} onOpenChange={(open) => { if (!open) setPdfPreviewUrl(null); }}>
-          <DialogContent className="max-w-5xl h-[90vh] flex flex-col p-0">
+          <DialogContent className="max-w-5xl h-[var(--panel-appearance-h-fa63e23e6)] flex flex-col p-0">
             <DialogHeader className="px-4 py-3 border-b shrink-0">
               <DialogTitle className="text-sm font-medium">PDF Önizleme</DialogTitle>
             </DialogHeader>
@@ -958,7 +960,7 @@ export const AdminImageUploadField: React.FC<AdminImageUploadFieldProps> = ({
                 >
                   <iframe
                     src={pdfPreviewUrl}
-                    className="h-full w-full border-0"
+                    className="h-full w-full border-[length:var(--panel-appearance-border-33a3c91b4)]"
                     title="PDF önizleme"
                   />
                   <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">

@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 
 import {
@@ -174,7 +174,7 @@ export default function UrunFullForm({ open, onClose, onSuccess }: Props) {
         }
       }}
     >
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-2xl">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>Yeni Ürün + Otomatik Operasyonel YM</SheetTitle>
           <SheetDescription>
@@ -183,7 +183,7 @@ export default function UrunFullForm({ open, onClose, onSuccess }: Props) {
           </SheetDescription>
         </SheetHeader>
 
-        <div className="space-y-6 px-4 py-6">
+        <SheetBody className="space-y-6">
           {/* Temel bilgi */}
           <div className="space-y-3">
             <h3 className="font-semibold text-sm">Asıl Ürün</h3>
@@ -246,7 +246,7 @@ export default function UrunFullForm({ open, onClose, onSuccess }: Props) {
                 <SelectItem value="cift_tarafli">Çift Operasyonlu (sağ ≠ sol)</SelectItem>
               </SelectContent>
             </Select>
-            <div className="rounded border bg-muted/40 p-3 text-xs">
+            <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-3 text-xs">
               <p className="font-medium">Otomatik oluşturulacak operasyonel YM'ler:</p>
               <ul className="mt-1 list-disc pl-5 text-muted-foreground">
                 {yariMamulOnizleme.map((y) => (
@@ -443,7 +443,7 @@ export default function UrunFullForm({ open, onClose, onSuccess }: Props) {
               {createState.isLoading ? "Kaydediliyor..." : "Kaydet"}
             </Button>
           </div>
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

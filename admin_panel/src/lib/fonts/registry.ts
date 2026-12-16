@@ -25,7 +25,6 @@ const jakarta = Plus_Jakarta_Sans({
 
 const roboto = Roboto({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
   variable: "--font-roboto",
 });
 

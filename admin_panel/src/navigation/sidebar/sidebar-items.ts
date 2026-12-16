@@ -4,40 +4,11 @@
 // =============================================================
 
 import {
-  Activity,
-  BarChart2,
-  Bot,
-  BookOpenText,
-  Building2,
-  Calendar,
-  CalendarDays,
-  CalendarOff,
-  CalendarRange,
-  CircleOff,
-  ClipboardCheck,
-  ClipboardList,
-  Clock,
-  Cpu,
-  Factory,
-  Fence,
-  FileSearch,
-  FileSignature,
-  GalleryVerticalEnd,
-  Inbox,
-  LayoutDashboard,
-  LayoutGrid,
-  type LucideIcon,
-  Package,
-  PanelsTopLeft,
-  Play,
-  Ruler,
-  Radar,
-  Settings,
-  ShoppingCart,
-  Target,
-  Timer,
-  Truck,
-  Users,
+  ArrowLeftRight, BookOpen, BriefcaseBusiness, Building2, CalendarDays,
+  ChartColumn, ClipboardList, Cpu, Database, Factory, FilePenLine, FileSearch, Globe,
+  Handshake, HardDrive, Inbox, KeyRound, Layers3, LayoutGrid, Link2, ListTodo, Package, PackageCheck, Palette,
+  LifeBuoy, Play, Radar, ReceiptText, Ruler, Settings, ShoppingCart, SlidersHorizontal, Target,
+  TimerOff, Truck, UserRound, Users, Warehouse, Wrench, type LucideIcon,
 } from "lucide-react";
 
 import type { TranslateFn } from "@/i18n";
@@ -45,24 +16,22 @@ import type { AdminNavKey, PanelRole } from "@/navigation/permissions";
 import { getAdminNavRoles } from "@/navigation/permissions";
 
 export interface NavSubItem {
-  title: string;
-  url: string;
-  icon?: LucideIcon;
-  comingSoon?: boolean;
-}
-
-export interface NavMainItem {
   key: AdminNavItemKey;
   title: string;
   url: string;
-  icon?: LucideIcon;
-  subItems?: NavSubItem[];
+  icon: LucideIcon;
   comingSoon?: boolean;
+}
+
+export interface NavMainItem extends NavSubItem {
+  subItems?: NavSubItem[];
 }
 
 export interface NavGroup {
   id: number;
-  key: AdminNavGroupKey;
+  key: AdminNavGroupKey | "favorites";
+  menuKey: `group-${AdminNavGroupKey | "favorites"}`;
+  icon: LucideIcon;
   label?: string;
   items: NavMainItem[];
 }
@@ -71,12 +40,12 @@ export type AdminSidebarRole = PanelRole;
 
 export type AdminNavItemKey = AdminNavKey;
 
-export type AdminNavGroupKey = "overview" | "production" | "logistics" | "sales" | "teklif" | "website" | "system" | "other";
+export type AdminNavGroupKey = "overview" | "production" | "logistics" | "sales" | "teklif" | "website" | "system" | "support";
 
 export type AdminNavConfigItem = {
   key: AdminNavItemKey;
   url: string;
-  icon?: LucideIcon;
+  icon: LucideIcon;
   comingSoon?: boolean;
   roles?: AdminSidebarRole[];
   subItems?: AdminNavConfigItem[];
@@ -85,6 +54,7 @@ export type AdminNavConfigItem = {
 export type AdminNavConfigGroup = {
   id: number;
   key: AdminNavGroupKey;
+  icon: LucideIcon;
   items: AdminNavConfigItem[];
 };
 
@@ -93,101 +63,85 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
   {
     id: 1,
     key: "overview",
+    icon: LayoutGrid,
     items: [
-      // V2: görevler (tasks/notifications) buraya eklenecek
-      // { key: 'gorevler', url: '/admin/gorevler', icon: ClipboardList, roles: ['admin', 'operator', 'satin_almaci'] },
-      {
-        key: "is_ortaklari",
-        url: "/admin/musteriler",
-        icon: Users,
-        roles: ["admin", "satin_almaci"],
-        subItems: [
-          { key: "musteriler", url: "/admin/musteriler", icon: Users, roles: ["admin"] },
-          { key: "tedarikci", url: "/admin/tedarikci", icon: Building2, roles: ["admin", "satin_almaci"] },
-        ],
-      },
+      { key: "is_ortaklari", url: "/admin/musteriler", icon: Handshake, roles: ["admin"] },
+      { key: "tedarikci", url: "/admin/tedarikci", icon: Building2, roles: ["admin", "satin_almaci"] },
       { key: "urunler", url: "/admin/urunler", icon: Package, roles: ["admin"] },
-
-      {
-        key: "uretim_tanimlari",
-        url: "/admin/makineler",
-        icon: Timer,
-        roles: ["admin"],
-        subItems: [
-          { key: "makineler", url: "/admin/makineler", icon: Timer, roles: ["admin"] },
-          { key: "kaliplar", url: "/admin/tanimlar?tab=kaliplar", icon: Fence, roles: ["admin"] },
-          { key: "durus_nedenleri", url: "/admin/tanimlar?tab=durus-nedenleri", icon: CircleOff, roles: ["admin"] },
-          { key: "birimler", url: "/admin/tanimlar?tab=birimler", icon: Ruler, roles: ["admin"] },
-        ],
-      },
-      {
-        key: "calisma_planlari",
-        url: "/admin/tanimlar?tab=tatiller",
-        icon: CalendarDays,
-        roles: ["admin"],
-        subItems: [
-          { key: "tatil_gunleri", url: "/admin/tanimlar?tab=tatiller", icon: CalendarDays, roles: ["admin"] },
-          { key: "vardiyalar", url: "/admin/tanimlar?tab=vardiyalar", icon: Clock, roles: ["admin"] },
-          {
-            key: "hafta_sonu_planlari",
-            url: "/admin/tanimlar?tab=hafta-sonu-planlari",
-            icon: CalendarRange,
-            roles: ["admin"],
-          },
-          { key: "makine_kapama", url: "/admin/tanimlar?tab=makine-kapama", icon: CalendarOff, roles: ["admin"] },
-        ],
-      },
+      { key: "uretim_tanimlari", url: "/admin/makineler", icon: Wrench, roles: ["admin"] },
+      { key: "kaliplar", url: "/admin/tanimlar?tab=kaliplar", icon: Layers3, roles: ["admin"] },
+      { key: "durus_nedenleri", url: "/admin/tanimlar?tab=durus-nedenleri", icon: TimerOff, roles: ["admin"] },
+      { key: "birimler", url: "/admin/tanimlar?tab=birimler", icon: Ruler, roles: ["admin"] },
+      { key: "calisma_planlari", url: "/admin/calisma-duzeni", icon: CalendarDays, roles: ["admin"] },
+      { key: "admin_documentation", url: "/admin/dokumantasyon", icon: BookOpen, roles: ["admin"] },
     ],
   },
   // ─── Üretim Süreçleri ───
   {
     id: 2,
     key: "production",
+    icon: Factory,
     items: [
       { key: "satis_siparisleri", url: "/admin/satis-siparisleri", icon: ShoppingCart, roles: ["admin"] },
       { key: "uretim_emirleri", url: "/admin/uretim-emirleri", icon: Factory, roles: ["admin"] },
-      { key: "is_yukler", url: "/admin/is-yukler", icon: Cpu, roles: ["admin"] },
       { key: "operator", url: "/admin/operator", icon: Play, roles: ["admin", "operator"] },
-      { key: "gantt", url: "/admin/gantt", icon: Calendar, roles: ["admin", "operator"] },
-      { key: "uretim_ozeti", url: "/admin/uretim-ozeti", icon: Timer, roles: ["admin"] },
+      { key: "uretim_ozeti", url: "/admin/uretim-ozeti", icon: ChartColumn, roles: ["admin"] },
     ],
   },
   // ─── Lojistik & Stok ───
   {
     id: 3,
     key: "logistics",
+    icon: Truck,
     items: [
       { key: "sevkiyat", url: "/admin/sevkiyat", icon: Truck, roles: ["admin", "nakliyeci"] },
-      { key: "stoklar", url: "/admin/stoklar", icon: BarChart2, roles: ["admin", "satin_almaci"] },
-      { key: "satin_alma", url: "/admin/satin-alma", icon: Truck, roles: ["admin", "satin_almaci"] },
-      { key: "mal_kabul", url: "/admin/mal-kabul", icon: ClipboardCheck, roles: ["admin", "satin_almaci"] },
-      { key: "hareketler", url: "/admin/hareketler", icon: Activity, roles: ["admin", "satin_almaci"] },
+      { key: "stoklar", url: "/admin/stoklar", icon: Warehouse, roles: ["admin", "satin_almaci"] },
+      { key: "satin_alma", url: "/admin/satin-alma", icon: ReceiptText, roles: ["admin", "satin_almaci"] },
+      { key: "mal_kabul", url: "/admin/mal-kabul", icon: PackageCheck, roles: ["admin", "satin_almaci"] },
+      { key: "hareketler", url: "/admin/hareketler", icon: ArrowLeftRight, roles: ["admin", "satin_almaci"] },
     ],
   },
-  // ─── Seyrek kullanılan modüller ───
+  // ─── Satış ve CRM ───
   {
     id: 4,
     key: "sales",
+    icon: BriefcaseBusiness,
     items: [
-      { key: "firma_kurulumu", url: "/admin/firma-kurulumu", icon: Settings, roles: ["admin"] },
+      { key: "firma_kurulumu", url: "/admin/firma-kurulumu", icon: SlidersHorizontal, roles: ["admin"] },
       { key: "firma_bulma", url: "/admin/firma-bulma", icon: Radar, roles: ["admin", "nakliyeci"] },
-      { key: "crm", url: "/admin/crm", icon: Users, roles: ["admin"] },
+      { key: "crm", url: "/admin/crm", icon: UserRound, roles: ["admin"] },
+      { key: "crm_takip", url: "/admin/crm/takip", icon: ListTodo, roles: ["admin"] },
       { key: "firsat", url: "/admin/firsat", icon: Target, roles: ["admin", "nakliyeci"] },
-      { key: "teklifler", url: "/admin/teklifler", icon: FileSignature, roles: ["admin", "nakliyeci"] },
+      { key: "teklifler", url: "/admin/teklifler", icon: FilePenLine, roles: ["admin", "nakliyeci"] },
+      { key: "teklif_talepleri", url: "/admin/teklif-talepleri", icon: FileSearch, roles: ["admin", "nakliyeci"] },
+      { key: "iletisim_mesajlari", url: "/admin/contacts", icon: Inbox, roles: ["admin"] },
+    ],
+  },
+  // ─── Ayarlar ───
+  {
+    id: 5,
+    key: "system",
+    icon: Settings,
+    items: [
+      { key: "kullanicilar", url: "/admin/users", icon: Users },
+      { key: "giris_ayarlari", url: "/admin/giris-ayarlari", icon: KeyRound },
+      { key: "site_settings", url: "/admin/site-settings", icon: Settings },
+      { key: "baglantilar", url: "/admin/site-settings?ayar=api", icon: Link2 },
+      { key: "storage", url: "/admin/storage", icon: HardDrive },
+      { key: "db_admin", url: "/admin/db", icon: Database },
+      { key: "audit_logs", url: "/admin/audit-logs", icon: FileSearch },
+      { key: "ozel_sayfalar", url: "/admin/ozel-sayfalar", icon: BookOpen, roles: ["admin"] },
+      { key: "panel_tema", url: "/admin/tema", icon: Palette, roles: ["admin"] },
+      { key: "web_sayfasi", url: "/admin/web-sayfasi", icon: Globe, roles: ["admin"] },
     ],
   },
   {
-    id: 5,
-    key: "other",
+    id: 6,
+    key: "support",
+    icon: LifeBuoy,
     items: [
+      { key: "buyume", url: "/admin/buyume", icon: BookOpen, roles: ["admin"] },
       { key: "yazilim_gorevleri", url: "/admin/yazilim-gorevleri", icon: ClipboardList, roles: ["admin"] },
-      { key: "iletisim_mesajlari", url: "/admin/contacts", icon: Inbox, roles: ["admin"] },
-      { key: "teklif_talepleri", url: "/admin/teklif-talepleri", icon: Inbox, roles: ["admin", "nakliyeci"] },
-      { key: "web_sayfasi", url: "/admin/web-sayfasi", icon: PanelsTopLeft, roles: ["admin"] },
-      { key: "site_settings", url: "/admin/sistem", icon: Settings, roles: ["admin"] },
-      { key: "promats_mcp", url: "/admin/promats-mcp", icon: Bot, roles: ["admin"] },
-      { key: "test_center", url: "/admin/test-merkezi", icon: FileSearch, roles: ["admin"] },
-      { key: "admin_documentation", url: "/admin/dokumantasyon", icon: BookOpenText, roles: ["admin"] },
     ],
   },
 ];
@@ -202,10 +156,10 @@ const FALLBACK_GROUP_LABELS: Record<AdminNavGroupKey, string> = {
   production: "Üretim Süreçleri",
   logistics: "Lojistik & Stok",
   sales: "Satış ve CRM",
-  other: "Diğer Modüller",
   teklif: "Teklif Modülü",
   website: "Web Sitesi",
-  system: "Sistem Yönetimi",
+  system: "Ayarlar",
+  support: "Destek",
 };
 
 const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
@@ -231,33 +185,38 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   vardiyalar: "Vardiyalar",
   durus_nedenleri: "Duruş Nedenleri",
   birimler: "Birimler",
-  hafta_sonu_planlari: "Hafta Sonu Planları",
+  hafta_sonu_planlari: "Takvim İstisnaları",
   makine_kapama: "Makine Kapama",
   calisma_planlari: "Çalışma Planları",
+  calisma_duzeni: "Çalışma düzeni",
   uretim_tanimlari: "Üretim Tanımları",
   tedarikci: "Tedarikçiler",
   kategoriler: "Kategoriler",
   sevkiyat: "Sevkiyat",
   mal_kabul: "Mal Kabul",
-  audit_logs: "Audit Logları",
+  audit_logs: "İşlem Geçmişi",
   kullanicilar: "Kullanıcılar",
   giris_ayarlari: "Giriş Ayarları",
   storage: "Medyalar",
-  site_settings: "Sistem & Ayarlar",
+  site_settings: "Panel Ayarları",
+  baglantilar: "Bağlantılar",
   db_admin: "Veritabanı",
-  test_center: "Test Merkezi",
-  admin_documentation: "Dokumantasyon",
+  admin_documentation: "Dokümantasyon",
   vardiya_analizi: "Vardiya Analizi",
   uretim_ozeti: "Üretim Özeti",
+  panel_tema: "Tema Yönetimi",
+  ozel_sayfalar: "Özel ERP Sayfaları",
   web_sayfasi: "Promats İçerik Yönetimi",
-  yazilim_gorevleri: "Yazılım Görevleri",
+  buyume: "Büyüme Günlüğü",
+  yazilim_gorevleri: "Yazılımcı Notları",
   promats_mcp: "Promats Bağlantıları",
   teklif_talepleri: "Teklif Talepleri",
   teklifler: "Teklifler",
   firma_kurulumu: "Firma Kurulumu",
-  crm: "CRM",
+  crm: "Firmalar",
   firma_bulma: "Firma Bulma",
-  firsat: "Fırsat ve Pipeline",
+  crm_takip: "Görev ve Takip",
+  firsat: "Satış Fırsatları",
 };
 
 export function buildAdminSidebarItems(
@@ -270,11 +229,11 @@ export function buildAdminSidebarItems(
   const items = copy?.items ?? ({} as AdminNavCopy["items"]);
 
   const getTitle = (item: AdminNavConfigItem): string => {
+    if (item.key === "uretim_emirleri") return "Üretim Yönetimi";
     const tKey = `admin.dashboard.items.${item.key}`;
     const translated = t ? t(tKey) : "";
-    return (
-      items[item.key] || (translated && translated !== tKey ? translated : "") || FALLBACK_TITLES[item.key] || item.key
-    );
+    const title = items[item.key] || (translated && translated !== tKey ? translated : "") || FALLBACK_TITLES[item.key] || item.key;
+    return item.key === "site_settings" && title === "Site Ayarları" ? FALLBACK_TITLES.site_settings : title;
   };
 
   const mapSubItems = (subItems: AdminNavConfigItem[] | undefined): NavSubItem[] | undefined => {
@@ -286,6 +245,7 @@ export function buildAdminSidebarItems(
         return roles.some((current) => allowed.includes(current));
       })
       .map((sub) => ({
+        key: sub.key,
         title: getTitle(sub),
         url: sub.url,
         icon: sub.icon,
@@ -309,6 +269,8 @@ export function buildAdminSidebarItems(
       return {
         id: group.id,
         key: group.key,
+        menuKey: `group-${group.key}` as const,
+        icon: group.icon,
         label,
         items: group.items
           .filter((item) => {

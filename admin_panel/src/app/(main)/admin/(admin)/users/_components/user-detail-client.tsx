@@ -320,7 +320,7 @@ export default function UserDetailClient({ id }: { id: string }) {
             </div>
             <div className="space-y-2">
               <Label>{t('admin.users.detail.erp.atananRolOzeti')}</Label>
-              <div className="rounded-md border bg-muted/30 px-3 py-2 text-sm">
+              <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2 text-sm">
                 {roles.length > 0
                   ? roles.map((r) => roleLabel(r)).join(', ')
                   : roleLabel('operator')}
@@ -430,7 +430,7 @@ export default function UserDetailClient({ id }: { id: string }) {
         </CardContent>
       </Card>
 
-      <Card className="border-destructive/40">
+      <Card className="border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)]">
         <CardHeader>
           <CardTitle className="text-base">{t('admin.users.detail.delete.title')}</CardTitle>
           <CardDescription>{t('admin.users.detail.delete.description')}</CardDescription>

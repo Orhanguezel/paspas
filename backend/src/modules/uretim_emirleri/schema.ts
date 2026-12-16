@@ -24,6 +24,7 @@ export const uretimEmirleri = mysqlTable('uretim_emirleri', {
   urun_id: char('urun_id', { length: 36 }).notNull(),
   mamul_urun_id: char('mamul_urun_id', { length: 36 }).notNull(),
   stok_hedef_urun_id: char('stok_hedef_urun_id', { length: 36 }),
+  stok_devam_miktari: decimal('stok_devam_miktari', { precision: 12, scale: 4 }),
   taraf: varchar('taraf', { length: 8 }).$type<Taraf>(),
   recete_id: char('recete_id', { length: 36 }),
   musteri_ozet: varchar('musteri_ozet', { length: 255 }),
@@ -43,6 +44,10 @@ export type UretimEmriRow = typeof uretimEmirleri.$inferSelect;
 
 export type UretimEmriOperasyonOzetDto = {
   operasyonAdi: string;
+  tahminiBitis?: string | null;
+  operasyonUrunAd?: string | null;
+  operasyonUrunKod?: string | null;
+  operasyonBirim?: string | null;
   makineAd: string | null;
   montaj: boolean;
   planlananMiktar: number;
@@ -54,7 +59,10 @@ export type UretimEmriOperasyonOzetDto = {
   gercekBitis: string | null;
 };
 
+type MontajMiktarlari = { takim: number; parcaPerTakim: number };
+
 export type UretimEmriDto = {
+  montajMiktarlari: MontajMiktarlari | null;
   id: string;
   emirNo: string;
   partiNo: string | null;
@@ -82,6 +90,7 @@ export type UretimEmriDto = {
   bitisTarihi: string | null;
   terminTarihi: string | null;
   planlananBitisTarihi: string | null;
+  tahminiBitisTarihi: string | null;
   musteriAd: string | null;
   musteriDetay: string | null;
   musteriOzetTipi: 'manuel' | 'tekil' | 'toplam';
@@ -104,6 +113,7 @@ type OperasyonOzetGirdi = Omit<UretimEmriOperasyonOzetDto, 'planlananBitis' | 'g
 };
 
 type UretimEmriDtoRow = UretimEmriRow & {
+  montajMiktarlari?: MontajMiktarlari | null;
   siparisKalemIds?: string[];
   operasyonlar?: OperasyonOzetGirdi[];
   siparisNo?: string | null;
@@ -120,6 +130,7 @@ type UretimEmriDtoRow = UretimEmriRow & {
   receteAd?: string | null;
   etkinTerminTarihi?: Date | string | null;
   planlanan_bitis_tarihi?: Date | string | null;
+  tahminiBitisTarihi?: string | null;
   musteriAd?: string | null;
   musteriDetay?: string | null;
   musteriOzetTipi?: 'manuel' | 'tekil' | 'toplam' | null;
@@ -136,6 +147,7 @@ export function rowToDto(row: UretimEmriDtoRow): UretimEmriDto {
   return {
     id: row.id,
     emirNo: row.emir_no,
+    montajMiktarlari: row.montajMiktarlari ?? null,
     partiNo: row.parti_no ?? null,
     // Repository Date donduruyor; DTO sozlesmesi ISO string.
     operasyonlar: (row.operasyonlar ?? []).map((operasyon) => ({
@@ -166,6 +178,7 @@ export function rowToDto(row: UretimEmriDtoRow): UretimEmriDto {
     baslangicTarihi: toDateString(row.baslangic_tarihi),
     bitisTarihi: toDateString(row.bitis_tarihi),
     terminTarihi: toDateString(row.etkinTerminTarihi ?? row.termin_tarihi),
+    tahminiBitisTarihi: row.tahminiBitisTarihi ?? null,
     planlananBitisTarihi: toDateTimeString(row.planlanan_bitis_tarihi) ?? toDateString(row.bitis_tarihi),
     musteriAd: row.musteriAd ?? row.musteri_ozet ?? (hasSiparis ? null : 'Manuel üretim'),
     musteriDetay: row.musteriDetay ?? row.musteri_detay ?? null,

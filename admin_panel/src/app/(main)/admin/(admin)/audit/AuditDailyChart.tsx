@@ -139,7 +139,7 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
       </div>
 
       {!hasAny && !loading && (
-        <div className="rounded-md border border-muted bg-muted/40 px-3 py-2 text-sm">
+        <div className="rounded-md border border-muted bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-2 text-sm">
           Grafik verisi boş. (Backend response shape / date format uyumsuz olabilir.)
         </div>
       )}
@@ -158,8 +158,8 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
             const y = padT + (chartH * i) / yTicks;
             return (
               <g key={`t-${i}`}>
-                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="#e9ecef" strokeWidth="1" />
-                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="11" fill="#6c757d">
+                <line x1={padL} y1={y} x2={W - padR} y2={y} stroke="var(--panel-appearance-stroke-a1d29b357)" strokeWidth="var(--panel-appearance-stroke-width-93e20626b)" />
+                <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="var(--panel-appearance-font-size-6d3b65a0d)" fill="var(--panel-appearance-fill-66faf337a)">
                   {tv}
                 </text>
               </g>
@@ -184,7 +184,7 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
                   width={barW}
                   height={h}
                   rx="3"
-                  fill={isHover ? '#0b5ed7' : '#0d6efd'}
+                  fill={isHover ? "var(--panel-appearance-fill-59f6d98ea)" : "var(--panel-appearance-fill-5b98aaee3)"}
                   opacity={r.requests === 0 ? 0.25 : 0.9}
                 />
                 {(data.length <= 14 || idx % 2 === 0) && (
@@ -192,8 +192,8 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
                     x={x + barW / 2}
                     y={H - 10}
                     textAnchor="middle"
-                    fontSize="11"
-                    fill="#6c757d"
+                    fontSize="var(--panel-appearance-font-size-6d3b65a0d)"
+                    fill="var(--panel-appearance-fill-66faf337a)"
                   >
                     {r.label}
                   </text>
@@ -222,16 +222,16 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
                     height={boxH}
                     rx="8"
                     fill="white"
-                    stroke="#dee2e6"
+                    stroke="var(--panel-appearance-stroke-03317be78)"
                   />
-                  <text x={px + 12} y={py + 20} fontSize="12" fill="#212529">
+                  <text x={px + 12} y={py + 20} fontSize="var(--panel-appearance-font-size-7769e8170)" fill="var(--panel-appearance-fill-4370b0c0e)">
                     <tspan fontWeight="600">{fmtIsoNice(r.date)}</tspan>
                   </text>
-                  <text x={px + 12} y={py + 40} fontSize="12" fill="#212529">
+                  <text x={px + 12} y={py + 40} fontSize="var(--panel-appearance-font-size-7769e8170)" fill="var(--panel-appearance-fill-4370b0c0e)">
                     requests: <tspan fontWeight="600">{r.requests}</tspan>
                   </text>
                   {(showUnique || showErrors) && (
-                    <text x={px + 12} y={py + 58} fontSize="12" fill="#212529">
+                    <text x={px + 12} y={py + 58} fontSize="var(--panel-appearance-font-size-7769e8170)" fill="var(--panel-appearance-fill-4370b0c0e)">
                       {showUnique ? (
                         <>
                           unique: <tspan fontWeight="600">{r.unique_ips}</tspan>
@@ -254,8 +254,8 @@ export const AuditDailyChart: React.FC<Props> = ({ rows, loading, height = 220 }
             y1={padT + chartH}
             x2={W - padR}
             y2={padT + chartH}
-            stroke="#dee2e6"
-            strokeWidth="1"
+            stroke="var(--panel-appearance-stroke-03317be78)"
+            strokeWidth="var(--panel-appearance-stroke-width-93e20626b)"
           />
         </svg>
 

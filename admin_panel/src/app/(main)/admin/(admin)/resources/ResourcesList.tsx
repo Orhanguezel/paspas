@@ -67,8 +67,8 @@ export const ResourcesList: React.FC<ResourcesListProps> = ({ items, loading }) 
   const busy = loading || isDeleting;
 
   const renderEmpty = () => {
-    if (loading) return <div className="p-3 text-muted small">Yükleniyor...</div>;
-    return <div className="p-3 text-muted small">Kayıt bulunamadı.</div>;
+    if (loading) return <div className="p-3 text-muted-foreground small">Yükleniyor...</div>;
+    return <div className="p-3 text-muted-foreground small">Kayıt bulunamadı.</div>;
   };
 
   const handleDelete = async (r: ResourceAdminListItemDto) => {
@@ -107,10 +107,10 @@ export const ResourcesList: React.FC<ResourcesListProps> = ({ items, loading }) 
                     </div>
 
                     <div className="fw-semibold mt-2 text-truncate" title={safe(r.title)}>
-                      {safe(r.title) || <span className="text-muted">(ad yok)</span>}
+                      {safe(r.title) || <span className="text-muted-foreground">(ad yok)</span>}
                     </div>
 
-                    <div className="text-muted small mt-2">
+                    <div className="text-muted-foreground small mt-2">
                       Güncelleme: {formatDate((r as any).updated_at)}
                     </div>
                   </div>
@@ -144,7 +144,7 @@ export const ResourcesList: React.FC<ResourcesListProps> = ({ items, loading }) 
         </div>
 
         <div className="pt-3">
-          <span className="text-muted small">
+          <span className="text-muted-foreground small">
             Varsayılan görünüm karttır. Tablo görünümü çok büyük ekranlarda (≥ {VERY_LARGE_BP}px)
             gösterilir.
           </span>
@@ -161,7 +161,7 @@ export const ResourcesList: React.FC<ResourcesListProps> = ({ items, loading }) 
         <table className="table table-hover table-sm mb-0 align-middle">
           <thead className="table-light">
             <tr>
-              <th className="text-muted" style={{ width: 56 }}>
+              <th className="text-muted-foreground" style={{ width: 56 }}>
                 #
               </th>
               <th>Ad</th>
@@ -175,7 +175,7 @@ export const ResourcesList: React.FC<ResourcesListProps> = ({ items, loading }) 
           <tbody>
             {rows.map((r, idx) => (
               <tr key={r.id} className="align-middle">
-                <td className="text-muted small text-nowrap">{idx + 1}</td>
+                <td className="text-muted-foreground small text-nowrap">{idx + 1}</td>
 
                 <td style={{ minWidth: 240 }}>
                   <div className="fw-semibold text-truncate" title={safe(r.title)}>
@@ -221,7 +221,7 @@ export const ResourcesList: React.FC<ResourcesListProps> = ({ items, loading }) 
             ))}
           </tbody>
 
-          <caption className="text-muted small ps-2">
+          <caption className="text-muted-foreground small ps-2">
             Tablo görünümü çok büyük ekranlar içindir (≥ {VERY_LARGE_BP}px).
           </caption>
         </table>
@@ -236,7 +236,7 @@ export const ResourcesList: React.FC<ResourcesListProps> = ({ items, loading }) 
           <span className="small fw-semibold">Kaynak Listesi</span>
           <div className="d-flex align-items-center gap-2">
             {loading ? <span className="badge bg-secondary small">Yükleniyor...</span> : null}
-            <span className="text-muted small">
+            <span className="text-muted-foreground small">
               Toplam: <strong>{rows.length}</strong>
             </span>
           </div>

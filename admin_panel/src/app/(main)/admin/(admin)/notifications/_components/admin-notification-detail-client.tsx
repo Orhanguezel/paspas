@@ -235,9 +235,9 @@ export default function AdminNotificationDetailClient({ id }: { id: string }) {
       {/* Human-friendly read-only view for existing notifications */}
       {!isNew && !isLoadingItem && item && (
         <Card className="overflow-hidden">
-          <CardHeader className="border-b bg-muted/30">
+          <CardHeader className="border-b bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
             <div className="flex items-start gap-4">
-              <div className="rounded-2xl bg-primary/10 p-3 text-primary">
+              <div className="rounded-2xl bg-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)] p-3 text-primary">
                 <Bell className="size-6" />
               </div>
               <div className="min-w-0">

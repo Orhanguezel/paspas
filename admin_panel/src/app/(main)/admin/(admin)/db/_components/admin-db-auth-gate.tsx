@@ -37,7 +37,7 @@ export const AdminDbAuthGate: React.FC<AdminDbAuthGateProps> = ({ children }) =>
     return (
       <div className="space-y-6">
         <Card className="border-none shadow-sm">
-          <CardContent className="flex min-h-[300px] flex-col items-center justify-center py-12">
+          <CardContent className="flex min-h-[var(--panel-appearance-min-h-273723a05)] flex-col items-center justify-center py-12">
             <Loader2 className="size-8 animate-spin text-primary mb-4" />
             <p className="text-sm font-medium animate-pulse">{t('auth.loading')}</p>
           </CardContent>

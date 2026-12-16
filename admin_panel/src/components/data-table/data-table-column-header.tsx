@@ -48,18 +48,18 @@ export function DataTableColumnHeader<TData, TValue>({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
           <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
-            <ArrowUp className="size-3.5 text-muted-foreground/70" />
+            <ArrowUp className="size-3.5 text-muted-foreground/[var(--panel-appearance-color-opacity-af0a16397)]" />
             Asc
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
-            <ArrowDown className="size-3.5 text-muted-foreground/70" />
+            <ArrowDown className="size-3.5 text-muted-foreground/[var(--panel-appearance-color-opacity-af0a16397)]" />
             Desc
           </DropdownMenuItem>
           {column.columnDef.enableHiding !== false && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
-                <EyeOff className="size-3.5 text-muted-foreground/70" />
+                <EyeOff className="size-3.5 text-muted-foreground/[var(--panel-appearance-color-opacity-af0a16397)]" />
                 Hide
               </DropdownMenuItem>
             </>

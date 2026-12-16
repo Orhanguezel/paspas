@@ -653,7 +653,7 @@ export default function AdminAuditClient() {
             </CardHeader>
             <CardContent>
               {reqQ.error && (
-                <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
+                <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-3 text-sm">
                   {getErrMessage(reqQ.error, t('error'))}
                 </div>
               )}
@@ -710,7 +710,7 @@ export default function AdminAuditClient() {
                           <TableCell className="text-sm text-muted-foreground">
                             {geo || '—'}
                           </TableCell>
-                          <TableCell className="hidden lg:table-cell text-xs text-muted-foreground max-w-[200px] truncate" title={r.user_agent ?? ''}>
+                          <TableCell className="hidden lg:table-cell text-xs text-muted-foreground max-w-[var(--panel-appearance-max-w-96f55d5e4)] truncate" title={r.user_agent ?? ''}>
                             {truncate(r.user_agent, 50) || '—'}
                           </TableCell>
                         </TableRow>
@@ -825,7 +825,7 @@ export default function AdminAuditClient() {
             </CardHeader>
             <CardContent>
               {authQ.error && (
-                <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
+                <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-3 text-sm">
                   {getErrMessage(authQ.error, t('error'))}
                 </div>
               )}
@@ -867,7 +867,7 @@ export default function AdminAuditClient() {
                           <TableCell className="text-sm text-muted-foreground">
                             {geo || '—'}
                           </TableCell>
-                          <TableCell className="hidden lg:table-cell text-xs text-muted-foreground max-w-[200px] truncate" title={r.user_agent ?? ''}>
+                          <TableCell className="hidden lg:table-cell text-xs text-muted-foreground max-w-[var(--panel-appearance-max-w-96f55d5e4)] truncate" title={r.user_agent ?? ''}>
                             {truncate(r.user_agent, 50) || '—'}
                           </TableCell>
                         </TableRow>
@@ -972,7 +972,7 @@ export default function AdminAuditClient() {
             </CardHeader>
             <CardContent>
               {metricsQ.error && (
-                <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
+                <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-3 text-sm">
                   {getErrMessage(metricsQ.error, t('error'))}
                 </div>
               )}
@@ -1003,7 +1003,7 @@ export default function AdminAuditClient() {
             </CardHeader>
             <CardContent>
               {geoQ.error && (
-                <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm">
+                <div className="rounded-md border border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] p-3 text-sm">
                   {getErrMessage(geoQ.error, t('error'))}
                 </div>
               )}

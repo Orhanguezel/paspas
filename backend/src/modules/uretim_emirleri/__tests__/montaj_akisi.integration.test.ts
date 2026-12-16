@@ -1,3 +1,7 @@
+import { syncRecordedAssembly } from '../journal-assembly';
+import {repoGunlukUretimGir, repoUretimBaslat, repoUretimBitir, repoUpdateGunlukUretimKaydi,repoDuraklat,repoDevamEt,repoGeriAl} from '@/modules/operator/repository';
+import {durusKayitlari} from '@/modules/operator/schema';
+import {vardiyalar,durusNedenleri} from '@/modules/tanimlar/schema';
 /**
  * Integration testi — Risk 4 (montaj akışı):
  *
@@ -13,12 +17,12 @@
  *   3. Stoklar değişmez.
  */
 import { afterAll, afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 
 import { db, pool } from "@/db/client";
 import { hareketler } from "@/modules/hareketler/schema";
-import { makineler } from "@/modules/makine_havuzu/schema";
+import { makineler, makineKuyrugu } from "@/modules/makine_havuzu/schema";
 import { musteriler } from "@/modules/musteriler/schema";
 import { operatorGunlukKayitlari, vardiyaKayitlari } from "@/modules/operator/schema";
 import { receteKalemleri, receteler } from "@/modules/receteler/schema";
@@ -30,6 +34,7 @@ import { urunler } from "@/modules/urunler/schema";
 import { getVardiyaAnalizi } from "@/modules/vardiya_analizi/service";
 
 import { uretimEmirleri, uretimEmriOperasyonlari, uretimEmriSiparisKalemleri } from "../schema";
+import { repoGetKalemUretilenMiktarlari, reconcileKalemUretimDurum } from '@/modules/satis_siparisleri/repository';
 import { tryMontajForUretimEmri } from "../service";
 
 const runIntegration = process.env.RUN_DB_INTEGRATION === "1";
@@ -60,6 +65,13 @@ const ids = {
 } as const;
 
 async function cleanup() {
+  await db.delete(durusKayitlari).where(eq(durusKayitlari.makine_id,ids.makine));
+  await db.delete(makineKuyrugu).where(eq(makineKuyrugu.makine_id,ids.makine));
+  await db.delete(operatorGunlukKayitlari).where(inArray(operatorGunlukKayitlari.uretim_emri_id,[ids.uretimSag,ids.uretimSol]));
+  await db.delete(vardiyaKayitlari).where(eq(vardiyaKayitlari.makine_id,ids.makine));
+  await db.execute(sql`DELETE FROM makine_takvimleri WHERE makine_id=${ids.makine}`);
+  await db.delete(vardiyalar).where(eq(vardiyalar.id,ids.vardiya));
+  await db.delete(durusNedenleri).where(eq(durusNedenleri.id,ids.vardiya));
   await db.delete(operatorGunlukKayitlari).where(
     inArray(operatorGunlukKayitlari.id, [ids.kayitBaski, ids.kayitMontaj]),
   );
@@ -247,7 +259,55 @@ async function getStokAndDurum() {
   };
 }
 
+async function seedRecorded() {
+ if(process.env.DB_PORT!=='33079'||!process.env.DB_NAME?.endsWith('_test'))throw Error('Requires isolated DB');
+ await seedWithStocks({sagStok:'30',solStok:'40',yarimamulAmbalaj:{stok:'0',stokTakipAktif:0}});
+ await db.insert(makineler).values({id:ids.makine,kod:'TEST-RECORDED',ad:'Recorded assembly'});
+ await db.insert(vardiyalar).values({id:ids.vardiya,ad:'Recorded all day',baslangic_saati:'00:00',bitis_saati:'00:00'});
+ await db.insert(durusNedenleri).values({id:ids.vardiya,kod:'TEST-RECORDED',ad:'Pause'});
+ await db.execute(sql`INSERT INTO makine_takvimleri (id,makine_id,gecerli_baslangic,haftalik) VALUES (${ids.makine},${ids.makine},'2000-01-01',JSON_OBJECT('days',JSON_ARRAY(JSON_ARRAY(${ids.vardiya}),JSON_ARRAY(${ids.vardiya}),JSON_ARRAY(${ids.vardiya}),JSON_ARRAY(${ids.vardiya}),JSON_ARRAY(${ids.vardiya}),JSON_ARRAY(${ids.vardiya}),JSON_ARRAY(${ids.vardiya}))))`);
+ await db.insert(uretimEmriOperasyonlari).values({id:ids.opMontaj,uretim_emri_id:ids.uretimSol,sira:1,operasyon_adi:'Recorded assembly',makine_id:ids.makine,planlanan_miktar:'10',uretilen_miktar:'0',montaj:1,durum:'bekliyor'});
+ await db.insert(makineKuyrugu).values({id:ids.makine,makine_id:ids.makine,uretim_emri_id:ids.uretimSol,emir_operasyon_id:ids.opMontaj,sira:1});
+ await db.update(uretimEmirleri).set({uretilen_miktar:'0',durum:'planlandi'}).where(eq(uretimEmirleri.id,ids.uretimSol));
+ await db.update(siparisKalemleri).set({uretim_durumu:'makineye_atandi'}).where(eq(siparisKalemleri.id,ids.siparisKalem));
+ await repoUretimBaslat({makineKuyrukId:ids.makine},null);
+}
 describeIntegration("tryMontajForUretimEmri — montaj akışı", () => {
+  it('3B32: daily production immediately posts finished goods and recipe components; zero-increment finish and retry do not duplicate',async()=>{
+    await seedRecorded();
+    await repoGunlukUretimGir({makineId:ids.makine,uretilenMiktar:6,fireMiktar:0,birimTipi:'takim'},null);
+    expect((await getStokAndDurum()).asilStok).toBe(6);
+    const moveCount=(await db.select().from(hareketler)).length;await repoGunlukUretimGir({makineId:ids.makine,uretilenMiktar:6,fireMiktar:0,birimTipi:'takim'},null);expect((await db.select().from(hareketler)).length).toBe(moveCount);
+    const entry=await repoGunlukUretimGir({makineId:ids.makine,uretilenMiktar:4,fireMiktar:0,birimTipi:'takim'},null);
+    const before=await getStokAndDurum();expect(before.asilStok).toBe(10);expect(before.sagStok).toBe(20);expect(before.solStok).toBe(30);
+    await repoUretimBitir({makineKuyrukId:ids.makine,uretilenMiktar:0,fireMiktar:0,birimTipi:'takim'},null);
+    expect((await getStokAndDurum()).asilStok).toBe(10);
+    const count=(await db.select().from(hareketler)).length;
+    await Promise.all([syncRecordedAssembly(ids.uretimSol),syncRecordedAssembly(ids.uretimSol)]);
+    expect((await db.select().from(hareketler)).length).toBe(count);
+    await repoUpdateGunlukUretimKaydi(entry.id,{ekUretimMiktari:2,netMiktar:2},null);
+    const after=await getStokAndDurum();expect(after.asilStok).toBe(8);expect(after.sagStok).toBe(22);expect(after.solStok).toBe(32);
+    expect((await repoGetKalemUretilenMiktarlari(ids.siparis)).get(ids.siparisKalem)).toBe(8);
+    const corrected=(await db.select().from(hareketler)).length;
+    await repoUpdateGunlukUretimKaydi(entry.id,{ekUretimMiktari:2,netMiktar:2},null);expect((await db.select().from(hareketler)).length).toBe(corrected);
+  });
+  it('3B32: correction rolls back journal, operation and all stocks if finished stock has already shipped',async()=>{
+    await seedRecorded();const entry=await repoGunlukUretimGir({makineId:ids.makine,uretilenMiktar:10,fireMiktar:0,birimTipi:'takim'},null);
+    await db.update(urunler).set({stok:'1'}).where(eq(urunler.id,ids.asil));
+    const before=await getStokAndDurum();const count=(await db.select().from(hareketler)).length;
+    await expect(repoUpdateGunlukUretimKaydi(entry.id,{netMiktar:0,ekUretimMiktari:0},null)).rejects.toThrow('montaj_geri_alma_mamul_stogu_yetersiz');
+    expect(await getStokAndDurum()).toEqual(before);expect((await db.select().from(hareketler)).length).toBe(count);
+    expect(Number((await db.select().from(operatorGunlukKayitlari).where(eq(operatorGunlukKayitlari.id,entry.id)))[0].net_miktar)).toBe(10);
+  });
+  it('3B32: pause/resume and reopening a real completion preserve assembly; zero wrong start remains reversible',async()=>{
+    await seedRecorded();await repoGunlukUretimGir({makineId:ids.makine,uretilenMiktar:10,fireMiktar:0,birimTipi:'takim'},null);
+    const before=await getStokAndDurum();await repoDuraklat({makineKuyrukId:ids.makine,durusNedeniId:ids.vardiya,neden:'Test pause'},null);await repoDevamEt({makineKuyrukId:ids.makine,fireMiktar:0,birimTipi:'takim'},null);
+    expect((await getStokAndDurum()).asilStok).toBe(before.asilStok);
+    await repoUretimBitir({makineKuyrukId:ids.makine,uretilenMiktar:0,fireMiktar:0,birimTipi:'takim'},null);
+    await repoGeriAl({makineKuyrukId:ids.makine,neden:'Reopen actual completion'},null);
+    expect((await getStokAndDurum()).asilStok).toBe(10);
+  });
+
   afterAll(async () => {
   });
 
@@ -257,6 +317,27 @@ describeIntegration("tryMontajForUretimEmri — montaj akışı", () => {
 
   afterEach(async () => {
     await cleanup();
+  });
+
+  it("624: compensated assembly is removed from order production totals", async () => {
+    await seedWithStocks({ sagStok: "10.0000", solStok: "20.0000" });
+    await tryMontajForUretimEmri(ids.uretimSol);
+    expect((await repoGetKalemUretilenMiktarlari(ids.siparis)).get(ids.siparisKalem)).toBe(10);
+    await db.insert(hareketler).values({ id:randomUUID(),urun_id:ids.asil,hareket_tipi:'cikis',referans_tipi:'operator_geri_al',referans_id:ids.uretimSol,miktar:'10' });
+    expect((await repoGetKalemUretilenMiktarlari(ids.siparis)).get(ids.siparisKalem)).toBe(0);
+    expect(await reconcileKalemUretimDurum(ids.siparisKalem)).not.toBe('uretim_tamamlandi');
+  });
+
+  it("624: montaj caller transaction rollback restores stock, movements and order", async () => {
+    await seedWithStocks({ sagStok: "10.0000", solStok: "20.0000" });
+    const before = await getStokAndDurum();
+    await expect(db.transaction(async tx => {
+      const result = await tryMontajForUretimEmri(ids.uretimSol, null, tx);
+      expect(result?.uretilenMiktar).toBe(10);
+      throw new Error('rollback-624');
+    })).rejects.toThrow('rollback-624');
+    expect(await getStokAndDurum()).toEqual(before);
+    expect(await db.select().from(hareketler).where(eq(hareketler.referans_id, ids.uretimSol))).toHaveLength(0);
   });
 
   it("yeterli stokla montaj: asıl ürün stoğu artar, OYM stokları düşer, hareketler yazılır, emir tamamlanır", async () => {

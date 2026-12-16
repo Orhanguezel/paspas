@@ -1,3 +1,4 @@
+import { loadQueueEstimates, productionFinishEstimate } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
 import { and, asc, desc, eq, getTableColumns, inArray, like, sql } from 'drizzle-orm';
@@ -10,7 +11,8 @@ import { makineler, makineKuyrugu } from '@/modules/makine_havuzu/schema';
 import { recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
 import { musteriler } from '@/modules/musteriler/schema';
 import { operatorGunlukKayitlari } from '@/modules/operator/schema';
-import { receteler } from '@/modules/receteler/schema';
+import { varsayilanMontaj } from './montaj-taraf';
+import { receteKalemleri, receteler } from '@/modules/receteler/schema';
 import { satisSiparisleri, siparisKalemleri } from '@/modules/satis_siparisleri/schema';
 import { refreshSiparisDurum, getSiparisIdsByUretimEmriId, getKalemIdsByUretimEmriId } from '@/modules/satis_siparisleri/repository';
 import { transitionMultipleKalemDurum } from '@/modules/satis_siparisleri/kalem-durum.service';
@@ -25,10 +27,12 @@ import {
   type UretimEmriAdayDto,
   type UretimEmriRow,
 } from './schema';
+import { readAssemblyQuantities } from './closure';
 import { iptalRezervasyon, rezerveHammaddeler, type HammaddeUyari } from './hammadde_service';
 import type { CreateBody, ListQuery, PatchBody } from './validation';
 
 const mamulUrunler = alias(urunler, 'mamul_urunler');
+const operasyonUrunler = alias(urunler, 'emir_operasyon_urunler');
 
 type ListResult = {
   items: EnrichedUretimEmriRow[];
@@ -37,6 +41,8 @@ type ListResult = {
 
 export type OperasyonOzetRow = {
   operasyonAdi: string;
+  operasyonUrunAd?: string | null;
+  operasyonUrunKod?: string | null;
   makineAd: string | null;
   montaj: boolean;
   planlananMiktar: number;
@@ -45,11 +51,13 @@ export type OperasyonOzetRow = {
   // Emir satirinin altinda acilan detay panelinde kullanilir (YN a2b9aa7a):
   // planlanan ve gerceklesen bitis ayri renkte gosterilir.
   planlananBitis: Date | string | null;
+  tahminiBitis?: string | null;
   gercekBaslangic: Date | string | null;
   gercekBitis: Date | string | null;
 };
 
 type EnrichedUretimEmriRow = UretimEmriRow & {
+  montajMiktarlari: { takim: number; parcaPerTakim: number } | null;
   siparisKalemIds: string[];
   siparisNo: string | null;
   siparisPlanlananMiktar: number | null;
@@ -68,6 +76,7 @@ type EnrichedUretimEmriRow = UretimEmriRow & {
   musteriDetay: string | null;
   musteriOzetTipi: 'manuel' | 'tekil' | 'toplam';
   planlanan_bitis_tarihi: Date | string | null;
+  tahminiBitisTarihi: string | null;
   terminRiski: boolean;
   makineAtamaSayisi: number;
   makineAdlari: string | null;
@@ -77,10 +86,14 @@ type EnrichedUretimEmriRow = UretimEmriRow & {
 };
 
 type EmirOperasyonPlanRow = {
+  id?: string;
   uretimEmriId: string;
   makineId: string | null;
   makineAd: string | null;
   operasyonAdi: string;
+  operasyonUrunAd?: string | null;
+  operasyonUrunKod?: string | null;
+  operasyonBirim?: string | null;
   montaj: boolean;
   sira: number;
   hazirlikSuresiDk: number;
@@ -205,6 +218,13 @@ function buildWhere(query: ListQuery): SQL | undefined {
   }
   if (!query.tamamlananlariGoster && !query.durum) {
     conditions.push(sql`${uretimEmirleri.durum} NOT IN ('tamamlandi', 'iptal')`);
+    if (!query.siparisId) conditions.push(sql`(
+      NOT EXISTS (SELECT 1 FROM uretim_emri_siparis_kalemleri j WHERE j.uretim_emri_id=${uretimEmirleri.id})
+      OR EXISTS (SELECT 1 FROM uretim_emri_siparis_kalemleri j
+        JOIN siparis_kalemleri sk ON sk.id=j.siparis_kalem_id
+        JOIN satis_siparisleri s ON s.id=sk.siparis_id
+        WHERE j.uretim_emri_id=${uretimEmirleri.id} AND s.is_active=1 AND s.durum NOT IN ('kapali','iptal'))
+    )`);
   }
   if (typeof query.isActive === 'boolean') conditions.push(eq(uretimEmirleri.is_active, query.isActive ? 1 : 0));
   if (conditions.length === 0) return undefined;
@@ -309,8 +329,24 @@ async function syncJunctionRows(
   await conn.insert(uretimEmriSiparisKalemleri).values(rows);
 }
 
+// Birden fazla aktif reçete varsa rastgele birini esas alma.
+export async function readMontajKalemleri(conn: TxOrDb, mamulId: string) {
+  const recipes = await conn.select({ id: receteler.id }).from(receteler)
+    .where(and(eq(receteler.urun_id, mamulId), eq(receteler.is_active, 1))).limit(2);
+  if (recipes.length !== 1) return [];
+  const rows = await conn.select({
+    urun_id: receteKalemleri.urun_id, miktar: receteKalemleri.miktar,
+    kategori: urunler.kategori, kod: urunler.kod, ad: urunler.ad,
+  }).from(receteKalemleri)
+    .innerJoin(urunler, eq(urunler.id, receteKalemleri.urun_id))
+    .where(and(eq(receteKalemleri.recete_id, recipes[0]!.id),
+      inArray(urunler.kategori, ['operasyonel_ym', 'yarimamul'])));
+  const operational = rows.filter(row => row.kategori === 'operasyonel_ym');
+  return operational.length ? operational : rows;
+}
+
 /** Urun operasyonlarindan emir operasyonlarini otomatik olusturur */
-async function autoPopulateOperasyonlar(emirId: string, urunId: string, planlananMiktar: string): Promise<void> {
+async function autoPopulateOperasyonlar(emirId: string, urunId: string, planlananMiktar: string, mamulId: string): Promise<void> {
   const ops = await db
     .select()
     .from(urunOperasyonlari)
@@ -319,6 +355,9 @@ async function autoPopulateOperasyonlar(emirId: string, urunId: string, planlana
 
   if (ops.length === 0) return;
 
+  const kalemler = await readMontajKalemleri(db, mamulId);
+  const flags = varsayilanMontaj(kalemler, mamulId, urunId, ops);
+  if (!flags && kalemler.length > 1) console.warn('montaj_tarafi_belirsiz');
   const values = ops.map((op) => ({
     id: randomUUID(),
     uretim_emri_id: emirId,
@@ -331,7 +370,7 @@ async function autoPopulateOperasyonlar(emirId: string, urunId: string, planlana
     hazirlik_suresi_dk: op.hazirlik_suresi_dk,
     cevrim_suresi_sn: String(op.cevrim_suresi_sn),
     planlanan_miktar: planlananMiktar,
-    montaj: op.montaj,
+    montaj: flags?.get(op.id) ?? op.montaj,
     durum: 'bekliyor' as const,
   }));
 
@@ -354,7 +393,10 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
 
   const emirIds = rows.map((row) => row.id);
 
-  const [queueRows, operasyonRows, operatorRows, junctionRows] = await Promise.all([
+  const assemblyIds = rows.filter((row) => row.urun_id !== row.mamul_urun_id &&
+    row.stok_hedef_urun_id !== row.mamul_urun_id).map((row) => row.id);
+  const [assemblyRows, queueRows, operasyonRows, operatorRows, junctionRows, queueItems, estimates] = await Promise.all([
+    readAssemblyQuantities(assemblyIds),
     db
       .select({
         uretimEmriId: makineKuyrugu.uretim_emri_id,
@@ -368,10 +410,14 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
       .groupBy(makineKuyrugu.uretim_emri_id),
     db
       .select({
+        id: uretimEmriOperasyonlari.id,
         uretimEmriId: uretimEmriOperasyonlari.uretim_emri_id,
         makineId: uretimEmriOperasyonlari.makine_id,
         makineAd: makineler.ad,
         operasyonAdi: uretimEmriOperasyonlari.operasyon_adi,
+        operasyonUrunAd: operasyonUrunler.ad,
+        operasyonUrunKod: operasyonUrunler.kod,
+        operasyonBirim: operasyonUrunler.birim,
         montaj: uretimEmriOperasyonlari.montaj,
         sira: uretimEmriOperasyonlari.sira,
         hazirlikSuresiDk: uretimEmriOperasyonlari.hazirlik_suresi_dk,
@@ -386,6 +432,8 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
         durum: uretimEmriOperasyonlari.durum,
       })
       .from(uretimEmriOperasyonlari)
+      .leftJoin(uretimEmirleri, eq(uretimEmirleri.id, uretimEmriOperasyonlari.uretim_emri_id))
+      .leftJoin(operasyonUrunler, eq(operasyonUrunler.id, sql`COALESCE(${uretimEmriOperasyonlari.uretilen_urun_id}, ${uretimEmirleri.urun_id})`))
       .leftJoin(makineler, eq(uretimEmriOperasyonlari.makine_id, makineler.id))
       .where(inArray(uretimEmriOperasyonlari.uretim_emri_id, emirIds))
       .orderBy(asc(uretimEmriOperasyonlari.sira)),
@@ -419,6 +467,9 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
       .innerJoin(urunler, eq(siparisKalemleri.urun_id, urunler.id))
       .where(inArray(uretimEmriSiparisKalemleri.uretim_emri_id, emirIds))
       .groupBy(uretimEmriSiparisKalemleri.uretim_emri_id),
+    db.select({id:makineKuyrugu.id,emirId:makineKuyrugu.uretim_emri_id,operasyonId:makineKuyrugu.emir_operasyon_id,durum:makineKuyrugu.durum})
+      .from(makineKuyrugu).where(inArray(makineKuyrugu.uretim_emri_id,emirIds)),
+    loadQueueEstimates(),
   ]);
 
   const queueMap = new Map(
@@ -433,10 +484,14 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
     const key = row.uretimEmriId;
     const items = operasyonMap.get(key) ?? [];
     items.push({
+      id: row.id,
       uretimEmriId: row.uretimEmriId,
       makineId: row.makineId ?? null,
       makineAd: row.makineAd ?? null,
       operasyonAdi: row.operasyonAdi,
+      operasyonUrunAd: row.operasyonUrunAd,
+      operasyonUrunKod: row.operasyonUrunKod,
+      operasyonBirim: row.operasyonBirim,
       montaj: row.montaj === 1,
       sira: Number(row.sira ?? 0),
       hazirlikSuresiDk: Number(row.hazirlikSuresiDk ?? 0),
@@ -453,6 +508,7 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
     operasyonMap.set(key, items);
   }
 
+  const assemblyById = new Map(assemblyRows.map((item) => [item.id, item]));
   const operatorMap = new Map(
     operatorRows.map((row) => [row.uretimEmriId, Number(row.kayitSayisi ?? 0)]),
   );
@@ -484,18 +540,24 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
       estimatePlanlananBitis(row, operasyonlar) ??
       row.bitis_tarihi ??
       null;
+    const pending = queueItems.filter(q=>q.emirId===row.id && ['bekliyor','calisiyor','duraklatildi'].includes(q.durum));
+    const tahminiBitisTarihi = productionFinishEstimate(pending.map((item) => item.id), estimates);
     const etkinTermin = row.termin_tarihi ?? j?.terminTarihi ?? null;
     const terminRiski = Boolean(
       etkinTermin &&
-      planlananBitis &&
-      new Date(planlananBitis).getTime() > new Date(etkinTermin).getTime(),
+      tahminiBitisTarihi &&
+      new Date(tahminiBitisTarihi).getTime() > new Date(etkinTermin).getTime(),
     );
     const deleteState = getDeleteState(row, operasyonlar, q?.makineAtamaSayisi ?? 0, operatorMap.get(row.id) ?? 0);
 
+    const assembly = assemblyById.get(row.id);
     const hasSiparis = (j?.siparisKalemIds.length ?? 0) > 0;
 
     return {
       ...row,
+      montajMiktarlari: assembly && (assembly.parcaPerTakim > 0 || assembly.takim > 0 || row.durum === 'montaj_bekliyor')
+        ? assembly
+        : null,
       siparisKalemIds: j?.siparisKalemIds ?? [],
       siparisNo: j?.siparisNo ?? null,
       siparisPlanlananMiktar: j?.siparisPlanlananMiktar ?? null,
@@ -503,12 +565,16 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
         .sort((a, b) => a.sira - b.sira)
         .map((op) => ({
           operasyonAdi: op.operasyonAdi,
+          operasyonUrunAd: op.operasyonUrunAd,
+          operasyonUrunKod: op.operasyonUrunKod,
+          operasyonBirim: op.operasyonBirim,
           makineAd: op.makineAd ?? null,
           montaj: op.montaj,
           planlananMiktar: op.planlananMiktar,
           uretilenMiktar: op.uretilenMiktar,
           durum: op.durum,
           planlananBitis: op.planlananBitis ?? null,
+          tahminiBitis: estimates.get(queueItems.find(q=>q.operasyonId===op.id && ['bekliyor','calisiyor','duraklatildi'].includes(q.durum))?.id ?? '')?.tahminiBitis ?? null,
           gercekBaslangic: op.gercekBaslangic ?? null,
           gercekBitis: op.gercekBitis ?? null,
         })),
@@ -525,6 +591,7 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
       musteriAd: j?.musteriAd ?? row.musteri_ozet ?? null,
       musteriDetay: j?.musteriDetay ?? row.musteri_detay ?? null,
       planlanan_bitis_tarihi: planlananBitis,
+      tahminiBitisTarihi,
       terminRiski,
       makineAtamaSayisi: q?.makineAtamaSayisi ?? 0,
       makineAdlari: q?.makineAdlari ?? null,
@@ -641,7 +708,7 @@ export async function repoCreate(data: CreateBody): Promise<CreateResult> {
     await transitionMultipleKalemDurum(createTahsisleri.map((tahsis) => tahsis.siparisKalemId), 'uretime_aktarildi');
   }
   // Urun operasyonlarindan emir operasyonlarini otomatik olustur
-  await autoPopulateOperasyonlar(payload.id, data.urunId, data.planlananMiktar.toFixed(4));
+  await autoPopulateOperasyonlar(payload.id, data.urunId, data.planlananMiktar.toFixed(4), payload.mamul_urun_id);
   // Hammadde rezervasyonu olustur (uyarilarla birlikte)
   const hammaddeUyarilari = await rezerveHammaddeler(payload.id, effectiveReceteId, data.planlananMiktar);
   // Auto-refresh linked sipariş durum (taslak/onaylandi → planlandi)

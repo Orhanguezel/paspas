@@ -90,7 +90,7 @@ export const RichTextEditorBasic: React.FC<RichTextEditorBasicProps> = ({
           onMouseDown={(e) => handleToolbarMouseDown(e, 'underline')}
           title="Altı çizili (Ctrl+U)"
         >
-          <span style={{ textDecoration: 'underline' }}>U</span>
+          <span style={{ textDecoration: "var(--web-appearance-text-decoration-944969efb)" }}>U</span>
         </button>
 
         <span className="vr mx-1" />

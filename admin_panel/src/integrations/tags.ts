@@ -4,6 +4,7 @@
 // Bu listeyi 'as const' ile sabitliyoruz.
 export const tags = [
   'Auth',
+  'Growth',
   'User',
   'Users',
   'Functions',

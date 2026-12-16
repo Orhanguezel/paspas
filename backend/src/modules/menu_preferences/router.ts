@@ -42,4 +42,30 @@ export async function registerMenuPreferencesAdmin(app: FastifyInstance) {
     );
     return { value: parsed.data };
   });
+
+  const stageIds = z.array(z.string().uuid()).max(200).transform(ids => [...new Set(ids)]);
+  const boardSchema = z.object({ order: stageIds, hidden: stageIds }).strict();
+
+  app.get('/crm-board-preference', { preHandler: [requireAuth] }, async (req, reply) => {
+    const id = userId(req);
+    if (!id) return reply.code(401).send({ error: { message: 'unauthorized' } });
+    const [rows] = await pool.query<(RowDataPacket & { value: string })[]>(
+      'SELECT CAST(`value` AS CHAR) AS value FROM crm_board_preferences WHERE user_id=?', [id],
+    );
+    const parsed = boardSchema.safeParse(rows[0]?.value ? JSON.parse(rows[0].value) : null);
+    return { value: parsed.success ? parsed.data : null };
+  });
+
+  app.put('/crm-board-preference', { preHandler: [requireAuth] }, async (req, reply) => {
+    const id = userId(req);
+    if (!id) return reply.code(401).send({ error: { message: 'unauthorized' } });
+    const parsed = boardSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: { message: 'invalid_crm_board_preference' } });
+    await pool.query(
+      'INSERT INTO crm_board_preferences (user_id, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value`=VALUES(`value`)',
+      [id, JSON.stringify(parsed.data)],
+    );
+    return { value: parsed.data };
+  });
+
 }

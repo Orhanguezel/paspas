@@ -14,7 +14,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAdminTranslations } from "@/i18n";
 import { useListSiteSettingsAdminQuery, useUpdateSiteSettingAdminMutation } from "@/integrations/hooks";
 import {
-  API_SETTING_KEYS,
   API_SETTING_SECTIONS,
   type ApiSettingField,
   type ApiSettingsForm,
@@ -23,6 +22,18 @@ import {
   parseApiSettingValue,
 } from "@/integrations/shared";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
+
+const panelSections = API_SETTING_SECTIONS.flatMap((section) => {
+  if (section.id === 'privacy') return [];
+  if (section.id !== 'google') return [section];
+  return [{
+    ...section,
+    title: 'Google ile Giriş',
+    description: 'Panelin Google OAuth bağlantısı.',
+    fields: section.fields.filter((field) => field.key.startsWith('google_client_')),
+  }];
+});
+const panelKeys = panelSections.flatMap((section) => section.fields.map((field) => field.key));
 
 export type ApiSettingsTabProps = {
   locale: string;
@@ -54,7 +65,7 @@ function FieldControl({
   onChange: (value: string) => void;
 }) {
   const commonClassName =
-    "border-border/70 bg-background/80 font-mono text-sm shadow-sm transition-colors focus-visible:border-primary/60 focus-visible:ring-primary/20";
+    "border-border/[var(--panel-appearance-color-opacity-af0a16397)] bg-background/[var(--panel-appearance-color-opacity-f39dda099)] font-mono text-sm shadow-sm transition-colors focus-visible:border-primary/[var(--panel-appearance-color-opacity-f35864389)] focus-visible:ring-primary/[var(--panel-appearance-color-opacity-dc934fe30)]";
 
   if (field.kind === "textarea") {
     return (
@@ -94,7 +105,7 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
     isFetching,
     refetch,
   } = useListSiteSettingsAdminQuery({
-    keys: [...API_SETTING_KEYS],
+    keys: panelKeys,
     locale: "*",
   });
 
@@ -114,7 +125,7 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
 
   const handleSave = async () => {
     try {
-      for (const section of API_SETTING_SECTIONS) {
+      for (const section of panelSections) {
         for (const field of section.fields) {
           await updateSetting({
             key: field.key,
@@ -132,8 +143,8 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
   };
 
   return (
-    <Card className="overflow-hidden border-border/70 bg-card/95 shadow-sm">
-      <CardHeader className="gap-4 border-b bg-muted/30">
+    <Card className="overflow-hidden border-border/[var(--panel-appearance-color-opacity-af0a16397)] bg-card/[var(--panel-appearance-color-opacity-e747bb411)] shadow-sm">
+      <CardHeader className="gap-4 border-b bg-muted/[var(--panel-appearance-color-opacity-aa57740de)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
@@ -170,23 +181,28 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
       </CardHeader>
 
       <CardContent className="space-y-8 p-6">
-        <div className="rounded-md border border-primary/20 bg-primary/5 px-4 py-3 text-muted-foreground text-sm">
+        <div className="rounded-md border border-primary/[var(--panel-appearance-color-opacity-dc934fe30)] bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)] px-4 py-3 text-muted-foreground text-sm">
           AI anahtarları site ayarlarında global olarak saklanır. Backend yardımcı modülü önce bu kayıtları, boşsa
           `.env` değerlerini kullanır; Test Merkezi ileride log özeti ve risk önerisi için bu hattı çağırabilir.
         </div>
 
-        {API_SETTING_SECTIONS.map((section) => (
+        <section className="space-y-2 border-b pb-3">
+          <h3 className="font-semibold text-sm">Web Araştırması · Serper</h3>
+          <a className="text-sm font-medium underline" href="/admin/firma-bulma?sekme=web">Anahtarı yönet ve bağlantıyı test et</a>
+        </section>
+
+        {panelSections.map((section) => (
           <section key={section.id} className="space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-3">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-primary/70" />
+                  <span className="size-2 rounded-full bg-primary/[var(--panel-appearance-color-opacity-af0a16397)]" />
                   <h3 className="font-semibold text-sm uppercase tracking-wide">{section.title}</h3>
                 </div>
                 <p className="text-muted-foreground text-sm">{section.description}</p>
               </div>
               {section.badge ? (
-                <Badge variant="outline" className="border-primary/30 bg-primary/5 text-primary">
+                <Badge variant="outline" className="border-primary/[var(--panel-appearance-color-opacity-aa57740de)] bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)] text-primary">
                   {section.badge}
                 </Badge>
               ) : null}
@@ -199,7 +215,7 @@ export const ApiSettingsTab: React.FC<ApiSettingsTabProps> = ({ locale }) => {
                     <Label htmlFor={field.key} className="font-medium text-xs uppercase tracking-wide">
                       {field.label}
                     </Label>
-                    <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                    <code className="rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                       {field.key}
                     </code>
                   </div>

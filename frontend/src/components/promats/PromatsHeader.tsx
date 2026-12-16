@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Eye, FileDown, X } from 'lucide-react';
+import { BookOpen, Eye, FileDown, Menu, Search, X } from 'lucide-react';
 
 import type { MenuLink, Product, SiteConfig } from '@/lib/promats/api';
 import { DevNote } from '@/components/devnote';
@@ -110,7 +110,7 @@ export default function PromatsHeader({ locale, products, settings, siteConfig, 
         </div>
       </div>
 
-      <nav className="untree_co--site-mobile-menu">
+      <nav id="promats-site-menu" className="untree_co--site-mobile-menu">
         <div className="close-wrap d-flex">
           <div className="language">
             <a href={localeHref('tr', '/')} className={locale === 'tr' ? 'active' : undefined}>TR</a>
@@ -242,16 +242,23 @@ export default function PromatsHeader({ locale, products, settings, siteConfig, 
               </details>
             ) : null}
             <ul className="icons-top d-lg-block">
-              {searchIcon ? <li>
+              <li>
                 <button type="button" className="js-search-toggle" onClick={() => setSearchOpen(true)} aria-label={locale === 'en' ? 'Open search' : 'Aramayı aç'}>
-                  <PromatsImage src={searchIcon} alt="" width={38} height={39} />
+                  {searchIcon ? <PromatsImage src={searchIcon} alt="" width={38} height={39} /> : <Search aria-hidden="true" size={38} color="white" />}
                 </button>
-              </li> : null}
-              {menuIcon ? <li>
-                <button type="button" className="js-menu-toggle" onClick={() => setMenuOpen(true)} aria-label={locale === 'en' ? 'Open menu' : 'Menüyü aç'}>
-                  <PromatsImage src={menuIcon} alt="" width={38} height={38} />
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="js-menu-toggle"
+                  onClick={() => setMenuOpen(true)}
+                  aria-label={locale === 'en' ? 'Open menu' : 'Menüyü aç'}
+                  aria-expanded={menuOpen}
+                  aria-controls="promats-site-menu"
+                >
+                  {menuIcon ? <PromatsImage src={menuIcon} alt="" width={38} height={38} /> : <Menu aria-hidden="true" size={38} color="white" />}
                 </button>
-              </li> : null}
+              </li>
             </ul>
           </div>
         </div>

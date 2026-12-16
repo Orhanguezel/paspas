@@ -12,6 +12,7 @@ export type AdminNavKey =
   | "firma_bulma"
   | "firma_kurulumu"
   | "crm"
+  | "crm_takip"
   | "firsat"
   | "is_ortaklari"
   | "makineler"
@@ -22,6 +23,7 @@ export type AdminNavKey =
   | "durus_nedenleri"
   | "hafta_sonu_planlari"
   | "makine_kapama"
+  | "calisma_duzeni"
   | "calisma_planlari"
   | "uretim_tanimlari"
   | "satis_siparisleri"
@@ -39,17 +41,20 @@ export type AdminNavKey =
   | "tanimlar"
   | "audit_logs"
   | "site_settings"
+  | "baglantilar"
   | "tedarikci"
   | "kategoriler"
   | "sevkiyat"
   | "mal_kabul"
   | "storage"
   | "db_admin"
-  | "test_center"
   | "admin_documentation"
   | "vardiya_analizi"
   | "uretim_ozeti"
+  | "ozel_sayfalar"
+  | "panel_tema"
   | "web_sayfasi"
+  | "buyume"
   | "yazilim_gorevleri"
   | "promats_mcp"
   | "teklif_talepleri"
@@ -72,6 +77,7 @@ const NAV_ROLES: Record<AdminNavKey, PanelRole[]> = {
   firma_bulma: ["admin", "nakliyeci"],
   firma_kurulumu: ["admin"],
   crm: ["admin"],
+  crm_takip: ["admin"],
   firsat: ["admin", "nakliyeci"],
   is_ortaklari: ["admin", "satin_almaci"],
   makineler: ["admin", "operator"],
@@ -83,6 +89,7 @@ const NAV_ROLES: Record<AdminNavKey, PanelRole[]> = {
   hafta_sonu_planlari: ["admin"],
   makine_kapama: ["admin"],
   calisma_planlari: ["admin"],
+  calisma_duzeni: ["admin"],
   uretim_tanimlari: ["admin"],
   satis_siparisleri: ["admin"],
   uretim_emirleri: ["admin", "operator"],
@@ -102,14 +109,17 @@ const NAV_ROLES: Record<AdminNavKey, PanelRole[]> = {
   kategoriler: ["admin"],
   audit_logs: ["admin"],
   site_settings: ["admin"],
+  baglantilar: ["admin"],
   mal_kabul: ["admin", "satin_almaci"],
   storage: ["admin"],
   db_admin: ["admin"],
-  test_center: ["admin"],
   admin_documentation: ["admin"],
   vardiya_analizi: ["admin"],
   uretim_ozeti: ["admin"],
+  panel_tema: ["admin"],
+  ozel_sayfalar: ["admin"],
   web_sayfasi: ["admin"],
+  buyume: ["admin"],
   yazilim_gorevleri: ["admin"],
   promats_mcp: ["admin"],
   teklif_talepleri: ["admin", "nakliyeci"],
@@ -125,6 +135,7 @@ export function getAdminNavRoles(key: AdminNavKey): PanelRole[] {
 export function canAccessAdminPath(role: PanelRole | PanelRole[], pathname: string): boolean {
   const roles = Array.isArray(role) ? role : [role];
   if (roles.includes("admin")) return true;
+  if (pathname === "/admin/masaustu") return roles.length > 0;
   if (pathname === '/admin/alan-sec') return roles.includes('operator') || roles.includes('satin_almaci');
 
   // Her modülün URL prefix'ini izinli rollerle eşleştir
@@ -143,6 +154,7 @@ export function canAccessAdminPath(role: PanelRole | PanelRole[], pathname: stri
     { prefix: "/admin/musteriler", key: "musteriler" },
     { prefix: "/admin/firma-bulma", key: "firma_bulma" },
     { prefix: "/admin/firma-kurulumu", key: "firma_kurulumu" },
+    { prefix: "/admin/crm/takip", key: "crm_takip" },
     { prefix: "/admin/crm", key: "crm" },
     { prefix: "/admin/firsat", key: "firsat" },
     { prefix: "/admin/dashboard", key: "dashboard" },
@@ -151,13 +163,19 @@ export function canAccessAdminPath(role: PanelRole | PanelRole[], pathname: stri
     { prefix: "/admin/tedarikci", key: "tedarikci" },
     { prefix: "/admin/urunler", key: "urunler" },
     { prefix: "/admin/uretim-emirleri", key: "uretim_emirleri" },
+    { prefix: "/admin/calisma-duzeni", key: "calisma_duzeni" },
     { prefix: "/admin/makine-havuzu", key: "makine_havuzu" },
     { prefix: "/admin/is-yukler", key: "is_yukler" },
     { prefix: "/admin/tanimlar", key: "tanimlar" },
     { prefix: "/admin/receteler", key: "urunler" },
-    { prefix: "/admin/test-merkezi", key: "test_center" },
     { prefix: "/admin/dokumantasyon", key: "admin_documentation" },
+    { prefix: "/admin/ozel-sayfalar", key: "ozel_sayfalar" },
+    { prefix: "/admin/tema", key: "panel_tema" },
+    { prefix: "/admin/theme", key: "panel_tema" },
+    { prefix: "/admin/site-settings", key: "site_settings" },
+    { prefix: "/admin/sistem", key: "site_settings" },
     { prefix: "/admin/web-sayfasi", key: "web_sayfasi" },
+    { prefix: "/admin/buyume", key: "buyume" },
     { prefix: "/admin/yazilim-gorevleri", key: "yazilim_gorevleri" },
     { prefix: "/admin/promats-mcp", key: "promats_mcp" },
     { prefix: "/admin/teklif-talepleri", key: "teklif_talepleri" },

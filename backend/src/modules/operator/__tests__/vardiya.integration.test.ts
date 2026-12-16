@@ -1,9 +1,10 @@
-import { afterAll, afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { eq, inArray, sql } from "drizzle-orm";
 
-import { db, pool } from "@/db/client";
+import { db } from "@/db/client";
 import { hareketler } from "@/modules/hareketler/schema";
 import { makineler, makineKuyrugu } from "@/modules/makine_havuzu/schema";
+import { vardiyalar } from "@/modules/tanimlar/schema";
 import { uretimEmirleri, uretimEmriOperasyonlari } from "@/modules/uretim_emirleri/schema";
 import { urunler } from "@/modules/urunler/schema";
 
@@ -21,9 +22,12 @@ const ids = {
   kuyruk: "it-vardiya-kuy-00000000000001",
   vardiya: "it-vardiya-vrd-00000000000001",
   expiredVardiya: "it-vardiya-vrd-expired-0000001",
+  dayDefinition: "it-vardiya-tanim-gunduz",
+  nightDefinition: "it-vardiya-tanim-gece",
 } as const;
 
 async function cleanup() {
+  await db.execute(sql`DELETE FROM makine_takvimleri WHERE makine_id=${ids.makine}`);
   await db.delete(hareketler).where(eq(hareketler.referans_id, ids.emir));
   await db.delete(operatorGunlukKayitlari).where(eq(operatorGunlukKayitlari.uretim_emri_id, ids.emir));
   await db.delete(vardiyaKayitlari).where(eq(vardiyaKayitlari.makine_id, ids.makine));
@@ -32,6 +36,7 @@ async function cleanup() {
   await db.delete(uretimEmirleri).where(eq(uretimEmirleri.id, ids.emir));
   await db.delete(urunler).where(eq(urunler.id, ids.urun));
   await db.delete(makineler).where(eq(makineler.id, ids.makine));
+  await db.delete(vardiyalar).where(inArray(vardiyalar.id, [ids.dayDefinition, ids.nightDefinition]));
 }
 
 async function seed() {
@@ -40,6 +45,12 @@ async function seed() {
     kod: "IT-VARD-MAK",
     ad: "IT Vardiya Makinesi",
   });
+  await db.execute(sql`INSERT INTO makine_takvimleri (id,makine_id,gecerli_baslangic,haftalik,kaynak)
+    VALUES (${ids.makine},${ids.makine},'2000-01-01',JSON_OBJECT('legacy24',true),'test')`);
+  await db.insert(vardiyalar).values([
+    { id: ids.dayDefinition, ad: "IT Gündüz", baslangic_saati: "07:30", bitis_saati: "19:30", is_active: 1 },
+    { id: ids.nightDefinition, ad: "IT Gece", baslangic_saati: "19:30", bitis_saati: "07:30", is_active: 1 },
+  ]);
   await db.insert(urunler).values({
     id: ids.urun,
     kategori: "urun",
@@ -85,8 +96,8 @@ async function seed() {
     id: ids.vardiya,
     makine_id: ids.makine,
     vardiya_tipi: "gunduz",
-    baslangic: new Date("2026-04-30T07:30:00"),
-    bitis: new Date("2026-04-30T19:30:00"),
+    baslangic: new Date("2026-04-30T04:30:00Z"),
+    bitis: new Date("2026-04-30T16:30:00Z"),
     notlar: "Otomatik kapanmış vardiya",
   });
 }
@@ -99,9 +110,6 @@ describeIntegration("vardiya DB integration", () => {
 
   afterEach(async () => {
     await cleanup();
-  });
-
-  afterAll(async () => {
   });
 
   it("admin tarih düzeltmesinde eski vardiya bağlantısını bırakır, miktarı korur", async () => {
@@ -138,8 +146,8 @@ describeIntegration("vardiya DB integration", () => {
     expect(entry.ekUretimMiktari).toBe(15);
     expect(entry.fireMiktari).toBe(2);
     expect(entry.netMiktar).toBe(13);
-    expect(new Date(entry.kayitTarihi).getHours()).toBe(19);
-    expect(new Date(entry.kayitTarihi).getMinutes()).toBe(30);
+    expect(entry.kayitTarihi).toBe("2026-04-30T16:29:59.000Z");
+    expect(+new Date(entry.createdAt)).toBeGreaterThan(+new Date(entry.kayitTarihi));
 
     const [emir] = await db
       .select({ uretilenMiktar: uretimEmirleri.uretilen_miktar })
@@ -169,18 +177,34 @@ describeIntegration("vardiya DB integration", () => {
     expect(Number(movementCount.count)).toBe(1);
   });
 
+  it("allows closed calendar periods only with a reason and attributes an overnight shift to its own window", async () => {
+    await db.execute(sql`DELETE FROM makine_takvimleri WHERE makine_id=${ids.makine}`);
+    await db.update(vardiyaKayitlari).set({
+      vardiya_tipi: "gece",
+      baslangic: new Date("2026-05-02T16:30:00Z"),
+      bitis: new Date("2026-05-03T04:30:00Z"),
+    }).where(eq(vardiyaKayitlari.id, ids.vardiya));
+    const body = { makineId: ids.makine, vardiyaKayitId: ids.vardiya, uretilenMiktar: 4, fireMiktar: 1, birimTipi: "adet" as const };
+    await expect(repoGunlukUretimGir(body, null)).rejects.toThrow("takvim_disi_gerekce_gerekli");
+    const entry = await repoGunlukUretimGir({ ...body, takvimDisiGerekce: "Onaylanan istisnai üretim" }, null);
+    expect(entry.vardiyaKayitId).toBe(ids.vardiya);
+    expect(entry.kayitTarihi).toBe("2026-05-03T04:29:59.000Z");
+    expect(entry.notlar).toContain("Onaylanan istisnai üretim");
+  });
+
   it("closes an expired open shift before recording a new daily production entry", async () => {
     await db.delete(vardiyaKayitlari).where(eq(vardiyaKayitlari.id, ids.vardiya));
 
     const expiredStart = new Date();
     expiredStart.setDate(expiredStart.getDate() - 2);
-    expiredStart.setHours(7, 30, 0, 0);
+    expiredStart.setUTCHours(4, 30, 0, 0);
 
     await db.insert(vardiyaKayitlari).values({
       id: ids.expiredVardiya,
       makine_id: ids.makine,
       vardiya_tipi: "gunduz",
       baslangic: expiredStart,
+      planlanan_bitis: new Date(+expiredStart + 12 * 3600000),
       bitis: null,
       notlar: "Açık kalmış eski vardiya",
     });
@@ -203,8 +227,8 @@ describeIntegration("vardiya DB integration", () => {
       .where(eq(vardiyaKayitlari.id, ids.expiredVardiya))
       .limit(1);
     expect(expiredShift.bitis).not.toBeNull();
-    expect(new Date(expiredShift.bitis!).getHours()).toBe(19);
-    expect(new Date(expiredShift.bitis!).getMinutes()).toBe(30);
+    expect(new Date(expiredShift.bitis!).getUTCHours()).toBe(16);
+    expect(new Date(expiredShift.bitis!).getUTCMinutes()).toBe(30);
 
     const [shiftCount] = await db
       .select({ count: sql<number>`count(*)` })

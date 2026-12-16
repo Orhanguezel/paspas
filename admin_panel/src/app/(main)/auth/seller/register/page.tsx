@@ -31,13 +31,13 @@ export default function SellerRegisterPage() {
                 <img src={loginLogo} alt={appName} className="size-full object-contain" />
               </div>
             ) : (
-              <div className="mx-auto flex size-48 items-center justify-center rounded-xl bg-primary-foreground/10">
+              <div className="mx-auto flex size-48 items-center justify-center rounded-xl bg-primary-foreground/[var(--panel-appearance-color-opacity-3ccce1f4d)]">
                 <span className="text-3xl font-bold text-primary-foreground">{appName.charAt(0)}</span>
               </div>
             )}
             <div className="space-y-2">
               <h1 className="font-light text-5xl text-primary-foreground">Satici Kaydi</h1>
-              <p className="text-xl text-primary-foreground/80">Satici hesabinizi olusturup panele girin</p>
+              <p className="text-xl text-primary-foreground/[var(--panel-appearance-color-opacity-f39dda099)]">Satici hesabinizi olusturup panele girin</p>
             </div>
           </div>
         </div>

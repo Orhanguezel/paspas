@@ -17,6 +17,17 @@ export const listPageFeedbackQuerySchema = z.object({
   status: feedbackStatusSchema.optional(),
   sourceApp: z.enum(['paspas', 'promats-web']).optional(),
   activeOnly: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+  q: z.string().trim().min(1).max(255).optional(),
+  pagePathContains: z.string().trim().min(1).max(512).optional(),
+  assignedToUserId: z.string().uuid().optional(),
+  lastAuthorUserId: z.string().uuid().optional(),
+  watching: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+  last24Hours: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+  needsDeveloper: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+  solutionsOnly: z.enum(['true', 'false']).transform((value) => value === 'true').optional(),
+  actionParty: z.enum(['biz', 'talep_sahibi', 'baska', 'kimse', 'unclassified']).optional(),
+  phase: z.enum(['completed', 'ongoing', 'approval', 'unclassified']).optional(),
+  sort: z.enum(['last_activity', 'last_solution']).optional(),
   limit: z.coerce.number().int().min(1).max(500).default(25),
   offset: z.coerce.number().int().min(0).default(0),
 });
@@ -35,7 +46,7 @@ export const createPageFeedbackSchema = z.object({
 export const createPageFeedbackCommentSchema = z.object({
   body: z.string().trim().min(1).max(10000),
   messageType: feedbackMessageTypeSchema.optional().default('comment'),
-  authorName: z.literal('Aktif360').optional(),
+  authorName: z.literal('Promats Desk').optional(),
   attachments: z.array(attachmentSchema).max(10).optional().default([]),
 });
 

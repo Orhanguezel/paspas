@@ -1,4 +1,4 @@
-export type VardiyaTipi = 'gunduz' | 'gece';
+export type VardiyaTipi = 'gunduz' | 'gece' | `m${string}`;
 
 /** Türkiye sabit UTC+3 (2016'dan beri DST yok). Ortam TZ'sine ASLA güvenme. */
 export const VARDIYA_TZ_OFFSET_DK = 180;
@@ -24,6 +24,8 @@ export type UretimKaydi = {
   urunKod: string | null;
   urunAd: string;
   urunBirim?: string;
+  kayitUrunKod?: string | null;
+  kayitUrunAd?: string;
   operasyonId: string | null;
   operasyonAdi: string;
   operasyonTipi: string | null;
@@ -46,6 +48,7 @@ export type UretimKaydi = {
 };
 
 export type VardiyaSlot = {
+  ad?:string;
   gun: string;
   vardiyaTipi: VardiyaTipi;
   baslangic: Date;
@@ -151,6 +154,20 @@ export function normalizeShiftName(value: string): string {
     .toLocaleLowerCase('tr-TR')
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '');
+}
+
+export function vardiyaSinifi(tip: string, ad?: string | null): 'gunduz' | 'gece' | null {
+  if (tip === 'gunduz' || tip === 'gece') return tip;
+  const words = normalizeShiftName(ad ?? '').split(/[^a-z]+/);
+  const gunduz = words.includes('gunduz');
+  const gece = words.includes('gece');
+  return gunduz === gece ? null : gunduz ? 'gunduz' : 'gece';
+}
+
+export function vardiyaTipiEslesir(tipler: string[] | undefined, tip: string, ad?: string | null): boolean {
+  if (!tipler) return true;
+  const sinif = vardiyaSinifi(tip, ad);
+  return tipler.includes(tip) || (sinif !== null && tipler.includes(sinif));
 }
 
 export function inferVardiyaTipi(ad: string, baslangicSaati: string, bitisSaati: string, _tzOffsetDk: number = VARDIYA_TZ_OFFSET_DK): VardiyaTipi {
@@ -260,7 +277,7 @@ export function assignVardiya(kayitTarihi: Date, tanimlar: VardiyaTanimi[], tzOf
 }
 
 export function vardiyaSlotKey(slot: VardiyaSlot, _tzOffsetDk: number = VARDIYA_TZ_OFFSET_DK): string {
-  return `${slot.gun}-${slot.vardiyaTipi}`;
+  return `${slot.gun}-${slot.vardiyaTipi}${slot.vardiyaTipi.startsWith('m')?'-'+slot.baslangic.getTime():''}`;
 }
 
 function operasyonKey(kayit: UretimKaydi): string {

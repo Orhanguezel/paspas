@@ -7,6 +7,7 @@ export function applyContentLayout(value: "centered" | "full-width") {
 
 export function applyNavbarStyle(value: "sticky" | "scroll") {
   const root = document.documentElement;
+  if (root.hasAttribute("data-panel-theme")) return;
   root.setAttribute("data-navbar-style", value);
 }
 
@@ -22,5 +23,6 @@ export function applySidebarCollapsible(value: string) {
 
 export function applyFont(value: string) {
   const root = document.documentElement;
+  if (root.hasAttribute("data-panel-theme")) return;
   root.setAttribute("data-font", value);
 }

@@ -1,12 +1,17 @@
+import { activeMachineQueue, pendingInsertionIndex, queueVersion } from '@/modules/is_yukler/kuyruk-onizleme';
+import { resequenceMakine } from '@/modules/is_yukler/repository';
+import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, desc, eq, inArray, isNull, like, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, like, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/mysql-core';
 
 import { db } from '@/db/client';
 import { assertKalipMakineUyumlu } from '@/modules/_shared/kalip-makine';
 import { kalipUyumluMakineler, kaliplar, tatiller } from '@/modules/tanimlar/schema';
+import { karsiOperasyon } from '@/modules/uretim_emirleri/montaj-taraf';
+import { readMontajKalemleri } from '@/modules/uretim_emirleri/repository';
 import { uretimEmirleri, uretimEmriOperasyonlari } from '@/modules/uretim_emirleri/schema';
 import { urunler } from '@/modules/urunler/schema';
 import { recalcMakineKuyrukTarihleri, isMakineWorkingDay } from '@/modules/_shared/planlama';
@@ -135,6 +140,7 @@ export async function repoCreate(data: CreateBody): Promise<MakineRow> {
 export async function repoUpdate(id: string, patch: PatchBody): Promise<MakineRow | null> {
   const payload = mapPatchInput(patch);
   await db.transaction(async (tx) => {
+    const [before]=await tx.select().from(makineler).where(eq(makineler.id,id)).for("update");
     if (Object.keys(payload).length > 0) {
       await tx.update(makineler).set(payload).where(eq(makineler.id, id));
     }
@@ -150,11 +156,17 @@ export async function repoUpdate(id: string, patch: PatchBody): Promise<MakineRo
         );
       }
     }
+    if (patch.calisir24Saat !== undefined || patch.ozelTakvimAktif !== undefined ||
+        patch.ozelTakvimBaslangic !== undefined || patch.ozelTakvimBitis !== undefined) {
+      const [after]=await tx.select().from(makineler).where(eq(makineler.id,id));
+      if(before&&after&&["calisir_24_saat","ozel_takvim_aktif","ozel_takvim_baslangic","ozel_takvim_bitis"].some(k=>(before as any)[k] !== (after as any)[k])){
+        const clock=new Date(Date.now()+180*60000).toISOString().slice(0,23).replace('T',' ');
+        const legacy={legacy24:after.ozel_takvim_aktif===0&&after.calisir_24_saat===1,legacyStart:after.ozel_takvim_aktif?after.ozel_takvim_baslangic:null,legacyEnd:after.ozel_takvim_aktif?after.ozel_takvim_bitis:null};
+        await tx.execute(sql`insert into makine_takvimleri(id,makine_id,gecerli_baslangic,haftalik,kaynak) values (${randomUUID()},${id},${clock},${JSON.stringify(legacy)},'eski_ayar')`);
+      }
+      await recalcMakineKuyrukTarihleri(id, tx);
+    }
   });
-  if (patch.calisir24Saat !== undefined || patch.ozelTakvimAktif !== undefined ||
-      patch.ozelTakvimBaslangic !== undefined || patch.ozelTakvimBitis !== undefined) {
-    await recalcMakineKuyrukTarihleri(id);
-  }
   return repoGetById(id);
 }
 
@@ -240,6 +252,7 @@ export async function repoListAtanmamis(): Promise<AtanmamisOperasyonDto[]> {
         isNull(uretimEmriOperasyonlari.makine_id),
         eq(uretimEmriOperasyonlari.durum, 'bekliyor'),
         eq(uretimEmirleri.is_active, 1),
+        sql`${uretimEmirleri.durum} NOT IN ('tamamlandi', 'iptal', 'montaj_bekliyor')`,
       ),
     )
     .orderBy(asc(uretimEmirleri.termin_tarihi), asc(uretimEmriOperasyonlari.sira));
@@ -357,6 +370,7 @@ export async function repoListKuyruklar(): Promise<KuyrukGrubuDto[]> {
     .orderBy(asc(makineler.gosterim_sira), asc(makineler.kod));
   const makineMap = new Map(makineRows.map((m) => [m.id, m]));
 
+  const estimates = await loadQueueEstimates();
   // Grupla
   const grouped = new Map<string, KuyrukItemDto[]>();
   for (const r of rows) {
@@ -367,6 +381,7 @@ export async function repoListKuyruklar(): Promise<KuyrukGrubuDto[]> {
       return String(v);
     };
     items.push({
+      ...estimates.get(r.id),
       id: r.id,
       makineId: r.makineId,
       uretimEmriId: r.uretimEmriId,
@@ -412,19 +427,65 @@ export async function repoListKuyruklar(): Promise<KuyrukGrubuDto[]> {
 // isMakineWorkingDay, skipToNextWorkingDay, recalcMakineKuyrukTarihleri
 // artik _shared/planlama.ts'den import ediliyor
 
-/** Operasyonu makineye ata */
-export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
-  const { emirOperasyonId, makineId, montajMakineId, montaj: montajSecim, planlananBaslangic } = data;
+type QueueTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
+// Hedef operasyonu tek başına kilitlemeden önce iki yönde de aynı grubu kilitle.
+// İlk okuma yalnız kapsamı bulur. Kararı kilitli satırlardan ver.
+export async function lockMontajGroup(tx: QueueTransaction, id: string) {
+  const e = uretimEmirleri;
+  const o = uretimEmriOperasyonlari;
+  const [scope] = await tx.select({ parti: e.parti_no, mamul: e.mamul_urun_id, emir: e.id, urun: e.urun_id })
+    .from(o).innerJoin(e, eq(e.id, o.uretim_emri_id)).where(eq(o.id, id)).limit(1);
+  if (!scope?.parti?.trim() || !scope.mamul) return null;
+  const items = await readMontajKalemleri(tx, scope.mamul);
+  if (items.length !== 2) return null;
+  const orders = await tx.select({ id: e.id, parti_no: e.parti_no, mamul_urun_id: e.mamul_urun_id, urun_id: e.urun_id })
+    .from(e).where(and(eq(e.parti_no, scope.parti), eq(e.mamul_urun_id, scope.mamul),
+      scope.urun === scope.mamul ? eq(e.id, scope.emir) : inArray(e.urun_id, items.map(item => item.urun_id)),
+      eq(e.is_active, 1), sql`${e.durum} NOT IN ('tamamlandi', 'iptal', 'montaj_bekliyor')`))
+    .orderBy(asc(e.id)).for('update');
+  if (!orders.some(order => order.id === scope.emir)) return null;
+  const ops = await tx.select({ id: o.id, uretim_emri_id: o.uretim_emri_id, uretilen_urun_id: o.uretilen_urun_id,
+    durum: o.durum, gercek_baslangic: o.gercek_baslangic, montaj: o.montaj })
+    .from(o).where(inArray(o.uretim_emri_id, orders.map(order => order.id)))
+    .orderBy(asc(o.id)).for('update');
+  const rows = orders.flatMap(order => ops.filter(op => op.uretim_emri_id === order.id)
+    .map(op => ({ ...order, ...op })));
+  const otherId = karsiOperasyon(items, rows, id);
+  const other = ops.find(op => op.id === otherId);
+  if (!other) {
+    console.warn('montaj_tarafi_belirsiz');
+    return null;
+  }
+  if (other.montaj && (other.durum !== 'bekliyor' || other.gercek_baslangic)) {
+    throw Error('operasyon_atamaya_uygun_degil');
+  }
+  return other;
+}
+
+export async function assignOperationInTransaction(tx: QueueTransaction, data: AtaBody): Promise<string> {
+  const { emirOperasyonId, makineId, montajMakineId, montaj: montajSecim, planlananBaslangic } = data;
+  const [machine] = await tx.select().from(makineler).where(eq(makineler.id, makineId)).for('update');
+  if (!machine || !machine.is_active || machine.durum !== 'aktif') throw Error('makine_bulunamadi');
+
+  const karsi = montajSecim ? await lockMontajGroup(tx, emirOperasyonId) : null;
   // Emir operasyonunu bul
-  const [opRow] = await db
+  const [opRow] = await tx
     .select()
     .from(uretimEmriOperasyonlari)
     .where(eq(uretimEmriOperasyonlari.id, emirOperasyonId))
-    .limit(1);
+    .for('update').limit(1);
   if (!opRow) throw new Error('emir_operasyonu_bulunamadi');
 
-  await assertKalipMakineUyumlu(db, opRow.kalip_id, makineId);
+  const [emir] = await tx.select().from(uretimEmirleri)
+    .where(eq(uretimEmirleri.id, opRow.uretim_emri_id)).for('update');
+  if (opRow.makine_id || opRow.durum !== 'bekliyor' || opRow.gercek_baslangic || !emir ||
+      !emir.is_active || ['tamamlandi', 'iptal', 'montaj_bekliyor'].includes(emir.durum)) {
+    throw Error('operasyon_atamaya_uygun_degil');
+  }
+  await assertKalipMakineUyumlu(tx, opRow.kalip_id, makineId);
+  const currentQueue = data.version || data.position !== undefined ? await activeMachineQueue(tx, [makineId]) : null;
+  if (currentQueue && data.version && queueVersion(currentQueue) !== data.version) throw Error('kuyruk_onizleme_degisti');
 
   // Cevrim suresinden planlanan sure hesapla (dk)
   const cevrimSn = Number(opRow.cevrim_suresi_sn ?? 45);
@@ -433,7 +494,7 @@ export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
 
   // Ayni emrin baska operasyonu bu makinede var mi? (cift tarafli urun)
   // Varsa hemen arkasina yerlestir, yoksa kuyrugun sonuna ekle
-  const [kardesKuyruk] = await db
+  const [kardesKuyruk] = await tx
     .select({ sira: makineKuyrugu.sira })
     .from(makineKuyrugu)
     .where(
@@ -446,99 +507,100 @@ export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
     .limit(1);
 
   let insertSira: number;
-  if (kardesKuyruk) {
+  if (kardesKuyruk && !currentQueue) {
     // Kardes operasyonun hemen arkasina yerlestir
     insertSira = kardesKuyruk.sira + 1;
   } else {
     // Kuyrugun sonuna ekle
-    const [maxRow] = await db
+    const [maxRow] = await tx
       .select({ maxSira: sql<number>`COALESCE(MAX(${makineKuyrugu.sira}), 0)` })
       .from(makineKuyrugu)
       .where(eq(makineKuyrugu.makine_id, makineId));
     insertSira = (maxRow?.maxSira ?? 0) + 1;
   }
 
-  let ilkAtama = false;
-
-  await db.transaction(async (tx) => {
-    // 0. Kardes varsa sonraki siralari kaydir
-    if (kardesKuyruk) {
-      await tx.execute(
-        sql`UPDATE ${makineKuyrugu}
-            SET ${makineKuyrugu.sira} = ${makineKuyrugu.sira} + 1
-            WHERE ${makineKuyrugu.makine_id} = ${makineId}
-              AND ${makineKuyrugu.sira} >= ${insertSira}
-            ORDER BY ${makineKuyrugu.sira} DESC`,
-      );
-    }
-
-    // 1. Emir operasyonunda makine_id + montaj guncelle
-    const updatePayload: Partial<typeof uretimEmriOperasyonlari.$inferInsert> = {
-      makine_id: makineId,
-    };
-    if (montajSecim !== undefined) {
-      if (montajSecim) {
-        await tx
-          .update(uretimEmriOperasyonlari)
-          .set({ montaj: 0, montaj_makine_id: null })
-          .where(
-            and(
-              eq(uretimEmriOperasyonlari.uretim_emri_id, opRow.uretim_emri_id),
-              ne(uretimEmriOperasyonlari.id, emirOperasyonId),
-            ),
-          );
-      }
-      updatePayload.montaj = montajSecim ? 1 : 0;
-      updatePayload.montaj_makine_id = montajSecim ? (montajMakineId ?? makineId) : null;
-    }
-    await tx
-      .update(uretimEmriOperasyonlari)
-      .set(updatePayload)
-      .where(eq(uretimEmriOperasyonlari.id, emirOperasyonId));
-
-    // 2. Makine kuyruguna ekle
-    await tx.insert(makineKuyrugu).values({
-      id: randomUUID(),
-      makine_id: makineId,
-      uretim_emri_id: opRow.uretim_emri_id,
-      emir_operasyon_id: emirOperasyonId,
-      sira: insertSira,
-      planlanan_sure_dk: planlananSureDk,
-      hazirlik_suresi_dk: opRow.hazirlik_suresi_dk,
-      planlanan_baslangic: planlananBaslangic ? new Date(planlananBaslangic) : null,
-      is_locked: planlananBaslangic ? 1 : 0,
-      durum: 'bekliyor',
-    });
-
-    // 3. Auto-derive: atanmamis → planlandi
-    const [emirRow] = await tx
-      .select({ durum: uretimEmirleri.durum })
-      .from(uretimEmirleri)
-      .where(eq(uretimEmirleri.id, opRow.uretim_emri_id))
-      .limit(1);
-    if (emirRow?.durum === 'atanmamis') {
-      ilkAtama = true;
-      await tx
-        .update(uretimEmirleri)
-        .set({ durum: 'planlandi' })
-        .where(eq(uretimEmirleri.id, opRow.uretim_emri_id));
-    }
-  });
-
-  // Stok düşümü makine atamasında değil, operatör üretim kaydında yapılır (gerçekleşen miktar)
-  if (ilkAtama) {
-    const kalemIds = await getKalemIdsByUretimEmriId(opRow.uretim_emri_id);
-    await transitionMultipleKalemDurum(kalemIds, 'makineye_atandi');
+  // 0. Kardes varsa sonraki siralari kaydir
+  if (kardesKuyruk && !currentQueue) {
+    await tx.execute(
+      sql`UPDATE ${makineKuyrugu}
+          SET ${makineKuyrugu.sira} = ${makineKuyrugu.sira} + 1
+          WHERE ${makineKuyrugu.makine_id} = ${makineId}
+            AND ${makineKuyrugu.sira} >= ${insertSira}
+          ORDER BY ${makineKuyrugu.sira} DESC`,
+    );
   }
 
-  // Tarih hesapla
-  await recalcMakineKuyrukTarihleri(makineId);
+  // 1. Emir operasyonunda makine_id + montaj guncelle
+  const updatePayload: Partial<typeof uretimEmriOperasyonlari.$inferInsert> = {
+    makine_id: makineId,
+  };
+  if (montajSecim !== undefined) {
+    if (karsi?.montaj) {
+      await tx
+        .update(uretimEmriOperasyonlari)
+        .set({ montaj: 0, montaj_makine_id: null })
+        .where(
+          and(
+            eq(uretimEmriOperasyonlari.uretim_emri_id, karsi.uretim_emri_id),
+            eq(uretimEmriOperasyonlari.id, karsi.id),
+          ),
+        );
+    }
+    updatePayload.montaj = montajSecim ? 1 : 0;
+    updatePayload.montaj_makine_id = montajSecim ? (montajMakineId ?? makineId) : null;
+  }
+  await tx
+    .update(uretimEmriOperasyonlari)
+    .set(updatePayload)
+    .where(eq(uretimEmriOperasyonlari.id, emirOperasyonId));
+
+  // 2. Makine kuyruguna ekle
+  const queueId = randomUUID();
+  await tx.insert(makineKuyrugu).values({
+    id: queueId,
+    makine_id: makineId,
+    uretim_emri_id: opRow.uretim_emri_id,
+    emir_operasyon_id: emirOperasyonId,
+    sira: insertSira,
+    planlanan_sure_dk: planlananSureDk,
+    hazirlik_suresi_dk: opRow.hazirlik_suresi_dk,
+    planlanan_baslangic: planlananBaslangic ? new Date(planlananBaslangic) : null,
+    is_locked: planlananBaslangic ? 1 : 0,
+    durum: 'bekliyor',
+  });
+  if (currentQueue) {
+    const ordered = currentQueue.sort((a, b) => Number(a.state === 'bekliyor') - Number(b.state === 'bekliyor') || a.position - b.position);
+    const ids = ordered.map((row) => row.id);
+    ids.splice(pendingInsertionIndex(ordered, data.position ?? ids.length + 1), 0, queueId);
+    await resequenceMakine(tx, makineId, ids);
+  }
+
+  // 3. Auto-derive: atanmamis → planlandi
+  const [emirRow] = await tx
+    .select({ durum: uretimEmirleri.durum })
+    .from(uretimEmirleri)
+    .where(eq(uretimEmirleri.id, opRow.uretim_emri_id))
+    .limit(1);
+  if (emirRow?.durum === 'atanmamis') {
+    await tx
+      .update(uretimEmirleri)
+      .set({ durum: 'planlandi' })
+      .where(eq(uretimEmirleri.id, opRow.uretim_emri_id));
+    const kalemIds = await getKalemIdsByUretimEmriId(opRow.uretim_emri_id, tx);
+    await transitionMultipleKalemDurum(kalemIds, 'makineye_atandi', tx);
+  }
+  return queueId;
 }
 
-/** Kuyruktan cikar */
-export async function repoKuyrukCikar(kuyruguId: string): Promise<void> {
+/** Operasyonu makineye ata */
+export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
+  await db.transaction((tx) => assignOperationInTransaction(tx, data));
+  await recalcMakineKuyrukTarihleri(data.makineId);
+}
+
+export async function removeQueueInTransaction(tx: QueueTransaction, kuyruguId: string, version?: string) {
   // Once kuyruk kaydini bul
-  const [row] = await db
+  const [row] = await tx
     .select()
     .from(makineKuyrugu)
     .where(eq(makineKuyrugu.id, kuyruguId))
@@ -549,51 +611,58 @@ export async function repoKuyrukCikar(kuyruguId: string): Promise<void> {
 
   const affectedEmriId = row.uretim_emri_id;
 
-  await db.transaction(async (tx) => {
-    // Emir operasyonunda makine_id, montaj makinesi ve plan tarihlerini temizle
-    if (row.emir_operasyon_id) {
-      await tx
-        .update(uretimEmriOperasyonlari)
-        .set({ makine_id: null, montaj_makine_id: null, planlanan_baslangic: null, planlanan_bitis: null })
-        .where(eq(uretimEmriOperasyonlari.id, row.emir_operasyon_id));
-    }
-    // Kuyruk kaydini sil
-    await tx.delete(makineKuyrugu).where(eq(makineKuyrugu.id, kuyruguId));
-    // UNIQUE (makine_id, sira) nedeniyle satırlar artan sırada taşınmalı:
-    // her satır, bir önceki satırın boşalttığı sıraya iner.
-    await tx.execute(sql`
-      UPDATE ${makineKuyrugu}
-      SET ${makineKuyrugu.sira} = ${makineKuyrugu.sira} - 1
-      WHERE ${makineKuyrugu.makine_id} = ${affectedMakineId}
-        AND ${makineKuyrugu.sira} > ${row.sira}
-      ORDER BY ${makineKuyrugu.sira} ASC
-    `);
+  await tx.select({ id: makineler.id }).from(makineler).where(eq(makineler.id, affectedMakineId)).for('update');
+  const [locked] = await tx.select().from(makineKuyrugu).where(eq(makineKuyrugu.id, kuyruguId)).for('update');
+  if (!locked || locked.makine_id !== affectedMakineId || locked.sira !== row.sira ||
+      locked.durum !== 'bekliyor' || locked.gercek_baslangic) {
+    throw Error('baslamis_is_kuyruktan_cikarilamaz');
+  }
+  if (version && queueVersion(await activeMachineQueue(tx, [affectedMakineId])) !== version) {
+    throw Error('kuyruk_onizleme_degisti');
+  }
+  // Emir operasyonunda makine_id, montaj makinesi ve plan tarihlerini temizle
+  if (row.emir_operasyon_id) {
+    await tx
+      .update(uretimEmriOperasyonlari)
+      .set({ makine_id: null, planlanan_baslangic: null, planlanan_bitis: null })
+      .where(eq(uretimEmriOperasyonlari.id, row.emir_operasyon_id));
+  }
+  // Kuyruk kaydini sil
+  await tx.delete(makineKuyrugu).where(eq(makineKuyrugu.id, kuyruguId));
+  // UNIQUE (makine_id, sira) nedeniyle satırlar artan sırada taşınmalı:
+  // her satır, bir önceki satırın boşalttığı sıraya iner.
+  await tx.execute(sql`
+    UPDATE ${makineKuyrugu}
+    SET ${makineKuyrugu.sira} = ${makineKuyrugu.sira} - 1
+    WHERE ${makineKuyrugu.makine_id} = ${affectedMakineId}
+      AND ${makineKuyrugu.sira} > ${row.sira}
+    ORDER BY ${makineKuyrugu.sira} ASC
+  `);
 
-    // Auto-derive: planlandi → atanmamis (if no remaining kuyruk entries)
-    if (affectedEmriId) {
-      const [remaining] = await tx
-        .select({ count: sql<number>`count(*)` })
-        .from(makineKuyrugu)
-        .where(eq(makineKuyrugu.uretim_emri_id, affectedEmriId));
-      if (Number(remaining?.count ?? 0) === 0) {
-        const [emirRow] = await tx
-          .select({ durum: uretimEmirleri.durum })
-          .from(uretimEmirleri)
-          .where(eq(uretimEmirleri.id, affectedEmriId))
-          .limit(1);
-        if (emirRow?.durum === 'planlandi') {
-          await tx
-            .update(uretimEmirleri)
-            .set({ durum: 'atanmamis' })
-            .where(eq(uretimEmirleri.id, affectedEmriId));
-        }
+  // Auto-derive: planlandi → atanmamis (if no remaining kuyruk entries)
+  if (affectedEmriId) {
+    const [remaining] = await tx
+      .select({ count: sql<number>`count(*)` })
+      .from(makineKuyrugu)
+      .where(eq(makineKuyrugu.uretim_emri_id, affectedEmriId));
+    if (Number(remaining?.count ?? 0) === 0) {
+      const [emirRow] = await tx
+        .select({ durum: uretimEmirleri.durum })
+        .from(uretimEmirleri)
+        .where(eq(uretimEmirleri.id, affectedEmriId))
+        .limit(1);
+      if (emirRow?.durum === 'planlandi') {
+        await tx
+          .update(uretimEmirleri)
+          .set({ durum: 'atanmamis' })
+          .where(eq(uretimEmirleri.id, affectedEmriId));
       }
     }
-  });
+  }
 
   // Stok geri alma kaldırıldı — stok düşümü makine atamasında yapılmıyor
   if (affectedEmriId) {
-    const [check] = await db
+    const [check] = await tx
       .select({ count: sql<number>`count(*)` })
       .from(makineKuyrugu)
       .where(eq(makineKuyrugu.uretim_emri_id, affectedEmriId));
@@ -601,9 +670,9 @@ export async function repoKuyrukCikar(kuyruguId: string): Promise<void> {
       // Tüm kuyruk girişleri silindiyse, makineye_atandi + uretiliyor + duraklatildi
       // durumundaki tüm kalemleri uretime_aktarildi'ye geri al.
       // (Makine ataması kalmadığında "uretiliyor" takılı kalmasını önler.)
-      const allKalemIds = await getKalemIdsByUretimEmriId(affectedEmriId);
+      const allKalemIds = await getKalemIdsByUretimEmriId(affectedEmriId, tx);
       if (allKalemIds.length > 0) {
-        const geriAlinacaklar = await db
+        const geriAlinacaklar = await tx
           .select({ id: siparisKalemleri.id })
           .from(siparisKalemleri)
           .where(and(
@@ -611,7 +680,7 @@ export async function repoKuyrukCikar(kuyruguId: string): Promise<void> {
             inArray(siparisKalemleri.uretim_durumu, ['makineye_atandi', 'uretiliyor', 'duraklatildi']),
           ));
         for (const kalem of geriAlinacaklar) {
-          await db
+          await tx
             .update(siparisKalemleri)
             .set({ uretim_durumu: 'uretime_aktarildi' })
             .where(eq(siparisKalemleri.id, kalem.id));
@@ -620,8 +689,13 @@ export async function repoKuyrukCikar(kuyruguId: string): Promise<void> {
     }
   }
 
-  // Kalan kuyruk icin tarihleri yeniden hesapla
-  await recalcMakineKuyrukTarihleri(affectedMakineId);
+  return affectedMakineId;
+}
+
+/** Kuyruktan cikar */
+export async function repoKuyrukCikar(kuyruguId: string, version?: string): Promise<void> {
+  const machineId = await db.transaction((tx) => removeQueueInTransaction(tx, kuyruguId, version));
+  await recalcMakineKuyrukTarihleri(machineId);
 }
 
 /** Kuyruk siralarini guncelle */
@@ -699,14 +773,11 @@ export async function repoCalculateCapacity(
   const makine = await repoGetById(makineId);
   if (!makine) return null;
 
-  const parseClock = (value: string | null, fallback: number) => {
-    if (!value) return fallback;
-    const [hour, minute] = value.split(':').map(Number);
-    return hour + minute / 60;
-  };
-  const gunlukSaat = makine.ozel_takvim_aktif === 1
-    ? Math.max(0, parseClock(makine.ozel_takvim_bitis, 19.5) - parseClock(makine.ozel_takvim_baslangic, 7.5))
-    : makine.calisir_24_saat === 1 ? 24 : 8;
+  const {loadCalendars,loadCalendarClosures,calendarEngine} = await import('../_shared/makine-takvim');
+  const {loadWeekendPlans}=await import('../_shared/planlama');
+  const [calendars,weekends,closures]=await Promise.all([loadCalendars(),loadWeekendPlans(),loadCalendarClosures(makineId)]);
+  const engine=calendarEngine(makineId,calendars,weekends,closures);
+  let totalHours=0;
   const gunler: KapasiteHesabiDto['gunler'] = [];
 
   // Duruş kayıtlarını tarih aralığı için toplu çek
@@ -754,20 +825,11 @@ export async function repoCalculateCapacity(
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
     const dateStr = current.toISOString().slice(0, 10);
 
-    // Tatil kontrolü
-    const [tatil] = await db
-      .select({ id: tatiller.id })
-      .from(tatiller)
-      .where(sql`${tatiller.tarih} = ${dateStr}`)
-      .limit(1);
-    const isTatil = !!tatil;
-
-    // Çalışılabilir gün kontrolü
-    let calisiyor = false;
-    if (!isTatil) {
-      calisiyor = await isMakineWorkingDay(makineId, current);
-    }
-
+    const windows=engine.intervals(current);
+    const dayHours=windows.reduce((sum,w)=>sum+(+w.end-+w.start)/3600000,0);
+    totalHours+=dayHours;
+    const calisiyor=dayHours>0;
+    const isTatil=closures.some(c=>c.start<new Date(+current+86400000)&&c.end>current);
     const durusSaati = calisiyor ? calcDurusHoursForDate(dateStr) : 0;
     totalDurusHours += durusSaati;
 
@@ -788,7 +850,8 @@ export async function repoCalculateCapacity(
     current = new Date(current.getTime() + 24 * 60 * 60 * 1000);
   }
 
-  const toplamCalismaSaati = totalWorkingDays * gunlukSaat;
+  const toplamCalismaSaati = Math.round(totalHours*100)/100;
+  const gunlukSaat=totalWorkingDays?Math.round(totalHours/totalWorkingDays*100)/100:0;
   const toplamDurusSaati = Math.round(totalDurusHours * 100) / 100;
 
   return {

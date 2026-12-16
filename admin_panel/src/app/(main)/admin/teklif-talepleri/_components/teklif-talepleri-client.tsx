@@ -6,7 +6,6 @@
 // =============================================================
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight, FileText, RefreshCcw, Search } from 'lucide-react';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
 
@@ -25,7 +24,7 @@ import { useListTeklifTalepleriAdminQuery } from '@/integrations/endpoints/admin
 import { useListUsersAdminQuery } from '@/integrations/endpoints/admin/users/auth_admin.endpoints';
 import type { TalepDto, TalepDurum } from '@/integrations/shared/erp/teklifler.types';
 import { TALEP_DURUM_BADGE } from '@/integrations/shared/erp/teklifler.types';
-import TalepDonusturDialog from './talep-donustur-dialog';
+import TalepDetaySheet from './talep-detay-sheet';
 
 const DURUM_VALUES: TalepDurum[] = [
   'yeni', 'inceleniyor', 'musteriye_donustu', 'teklife_donustu', 'istenmeyen', 'kapandi',
@@ -35,7 +34,6 @@ type DurumGrubu = 'hepsi' | 'yeni' | 'inceleniyor' | 'donusturuldu' | 'spam';
 
 export default function TeklifTalepleriClient() {
   const { t } = useLocaleContext();
-  const router = useRouter();
   const [search, setSearch] = useState('');
   const [durum, setDurum] = useState<TalepDurum | 'hepsi'>('hepsi');
   const [durumGrubu, setDurumGrubu] = useState<DurumGrubu>('hepsi');
@@ -45,7 +43,7 @@ export default function TeklifTalepleriClient() {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [offset, setOffset] = useState(0);
-  const [convertTarget, setConvertTarget] = useState<TalepDto | null>(null);
+  const [selected, setSelected] = useState<TalepDto | null>(null);
 
   const params = {
     ...(search ? { q: search } : {}),
@@ -81,7 +79,7 @@ export default function TeklifTalepleriClient() {
       </div>
 
       {/* Filtreler */}
-      <div className="grid gap-3 rounded-md border bg-muted/20 p-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-3 md:grid-cols-2 xl:grid-cols-4">
         <div className="relative flex-1 min-w-48 max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
@@ -147,15 +145,15 @@ export default function TeklifTalepleriClient() {
             {!isLoading && items.map((talep) => (
               <TableRow
                 key={talep.id}
-                className="cursor-pointer transition-colors hover:bg-muted/50"
-                title={talep.teklifId ? 'Teklif içeriğini aç' : 'Taslak teklife dönüştür'}
-                onClick={() => {
-                  if (talep.teklifId) router.push(`/admin/teklifler/${talep.teklifId}`);
-                  else setConvertTarget(talep);
-                }}
+                className="cursor-pointer transition-colors hover:bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)]"
+                title="Talep detayını aç"
+                onClick={() => setSelected(talep)}
               >
                 <TableCell className="font-medium">
-                  <div>{talep.firma || talep.ad}</div>
+                  <button type="button" className="text-left hover:underline"
+                    onClick={(event) => { event.stopPropagation(); setSelected(talep); }}>
+                    {talep.firma || talep.ad}
+                  </button>
                   {talep.firma && talep.ad && <div className="text-xs text-muted-foreground">{talep.ad}</div>}
                 </TableCell>
                 <TableCell className="text-sm">
@@ -188,13 +186,7 @@ export default function TeklifTalepleriClient() {
         <Button variant="outline" size="icon" disabled={offset + PAGE_SIZE >= total || isFetching} onClick={() => setOffset(offset + PAGE_SIZE)}><ChevronRight className="size-4" /></Button>
       </div>
 
-      {convertTarget ? (
-        <TalepDonusturDialog
-          open
-          talep={convertTarget}
-          onClose={() => setConvertTarget(null)}
-        />
-      ) : null}
+      <TalepDetaySheet talep={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

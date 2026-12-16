@@ -151,11 +151,11 @@ export const FullDbImportPanel: React.FC = () => {
   };
 
   return (
-    <Card className="border-none shadow-none">
-      <CardHeader className="flex flex-row items-center justify-between py-4 bg-muted/20">
+    <Card>
+      <CardHeader className="flex flex-wrap items-center justify-between gap-2 sm:flex-row">
         <div className="flex items-center gap-2">
           <Upload className="size-4 text-primary" />
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-base">
             {t('title')}
             <HelpHint icon="question" title={t('helpTitle')} align="start">
               <HelpBlock headline={t('helpHeadline')}>
@@ -174,33 +174,33 @@ export const FullDbImportPanel: React.FC = () => {
         </div>
 
         {busy && (
-          <Badge variant="secondary" className="animate-pulse gap-1.5 h-6 text-[10px] font-normal">
+          <Badge variant="secondary" className="animate-pulse gap-1.5 h-6 text-[length:var(--panel-appearance-text-38cb6b4a2)] font-normal">
             <Loader2 className="size-3 animate-spin" />
             {t('processing')}
           </Badge>
         )}
       </CardHeader>
 
-      <CardContent className="p-4 space-y-4">
-        <div className="flex items-start gap-3 p-3 rounded-lg bg-destructive/5 text-destructive border border-destructive/10">
-          <AlertCircle className="size-4 mt-0.5 shrink-0" />
+      <CardContent className="min-w-0 space-y-4">
+        <div className="flex items-start gap-3 p-3 rounded-lg border border-[var(--panel-danger-ink)] bg-card text-card-foreground">
+          <AlertCircle className="size-4 mt-0.5 shrink-0 text-[color:var(--panel-danger-ink)]" />
           <p className="text-xs leading-relaxed">
             <strong className="font-bold">{t('dangerLabel')}</strong> {t('warning')}
           </p>
         </div>
 
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabKey)} className="w-full">
-          <TabsList className="h-9 mb-4">
-            <TabsTrigger value="text" className="text-xs px-4" disabled={busy}>
-              <FileText className="size-3.5 mr-2" />
+          <TabsList className="h-auto max-w-full flex-wrap justify-start gap-1">
+            <TabsTrigger value="text" className="px-2 text-xs" disabled={busy}>
+              <FileText className="size-3.5" />
               {t('tabs.text')}
             </TabsTrigger>
-            <TabsTrigger value="url" className="text-xs px-4" disabled={busy}>
-              <Link2 className="size-3.5 mr-2" />
+            <TabsTrigger value="url" className="px-2 text-xs" disabled={busy}>
+              <Link2 className="size-3.5" />
               {t('tabs.url')}
             </TabsTrigger>
-            <TabsTrigger value="file" className="text-xs px-4" disabled={busy}>
-              <Upload className="size-3.5 mr-2" />
+            <TabsTrigger value="file" className="px-2 text-xs" disabled={busy}>
+              <Upload className="size-3.5" />
               {t('tabs.file')}
             </TabsTrigger>
           </TabsList>
@@ -221,7 +221,7 @@ export const FullDbImportPanel: React.FC = () => {
                   </HelpHint>
                 </Label>
                 <Textarea
-                  className="min-h-[200px] text-xs font-mono bg-muted/10"
+                  className="min-h-[var(--panel-appearance-min-h-96f55d5e4)] text-xs font-mono bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)]"
                   value={sqlText}
                   onChange={(e) => setSqlText(e.target.value)}
                   placeholder={t('text.placeholder')}
@@ -265,7 +265,7 @@ export const FullDbImportPanel: React.FC = () => {
                 </div>
               </div>
 
-              <Button type="submit" size="sm" variant="destructive" disabled={busy} className="h-8 text-xs min-w-[120px]">
+              <Button type="submit" size="sm" variant="destructive" disabled={busy} className="h-8 text-xs min-w-[var(--panel-appearance-min-w-9a631b0ae)]">
                 {isImportingText ? t('buttons.importing') : t('buttons.apply')}
               </Button>
             </form>
@@ -288,7 +288,7 @@ export const FullDbImportPanel: React.FC = () => {
                 </Label>
                 <Input
                   type="url"
-                  className="h-8 text-xs bg-muted/10"
+                  className="h-8 text-xs bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)]"
                   placeholder={t('url.placeholder')}
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
@@ -332,7 +332,7 @@ export const FullDbImportPanel: React.FC = () => {
                 </div>
               </div>
 
-              <Button type="submit" size="sm" variant="destructive" disabled={busy} className="h-8 text-xs min-w-[120px]">
+              <Button type="submit" size="sm" variant="destructive" disabled={busy} className="h-8 text-xs min-w-[var(--panel-appearance-min-w-9a631b0ae)]">
                 {isImportingUrl ? t('buttons.importing') : t('buttons.importFromUrl')}
               </Button>
             </form>
@@ -357,19 +357,19 @@ export const FullDbImportPanel: React.FC = () => {
                   <Input
                     key={fileInputKey}
                     type="file"
-                    className="h-9 text-xs flex items-center bg-muted/10 cursor-pointer"
+                    className="h-9 text-xs flex items-center bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)] cursor-pointer"
                     accept=".sql,.gz,.sql.gz"
                     onChange={(e) => setFile(e.target.files?.[0] || null)}
                     disabled={busy}
                   />
                   {file && (
-                    <div className="flex items-center gap-2 text-[10px] text-muted-foreground animate-in fade-in slide-in-from-top-1">
+                    <div className="flex items-center gap-2 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground animate-in fade-in slide-in-from-top-1">
                       <FileText className="size-3" />
                       {t('file.selected')} <code className="text-primary font-bold">{file.name}</code>
                     </div>
                   )}
-                  <p className="text-[10px] text-muted-foreground/70 italic">
-                    <strong className="font-bold opacity-100 mr-1">{t('admin.common.note')}:</strong>
+                  <p className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground/[var(--panel-appearance-color-opacity-af0a16397)] italic">
+                    <strong className="font-bold opacity-[var(--panel-appearance-opacity-6b86b273f)] mr-1">{t('admin.common.note')}:</strong>
                     {t('file.note')}
                   </p>
                 </div>
@@ -392,7 +392,7 @@ export const FullDbImportPanel: React.FC = () => {
                 </Label>
               </div>
 
-              <Button type="submit" size="sm" variant="destructive" disabled={busy} className="h-8 text-xs min-w-[120px]">
+              <Button type="submit" size="sm" variant="destructive" disabled={busy} className="h-8 text-xs min-w-[var(--panel-appearance-min-w-9a631b0ae)]">
                 {isImportingFile ? t('buttons.importing') : t('buttons.importFromFile')}
               </Button>
             </form>

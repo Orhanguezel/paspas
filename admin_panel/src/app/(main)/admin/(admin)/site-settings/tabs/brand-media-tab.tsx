@@ -346,7 +346,7 @@ export const BrandMediaTab: React.FC<BrandMediaTabProps> = ({ locale }) => {
 
             {/* If all displayed media rows are global, and we are on a specific locale, show fallback hint */}
             {locale !== '*' && Array.from(byKey.values()).every(r => !r || r.locale === '*') && (
-              <Badge variant="outline" className="text-[10px] border-amber-200 bg-amber-50 text-amber-700">
+              <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)] border-amber-200 bg-amber-50 text-amber-700">
                 {t('admin.siteSettings.messages.usingGlobalFallback')}
               </Badge>
             )}
@@ -393,7 +393,7 @@ export const BrandMediaTab: React.FC<BrandMediaTabProps> = ({ locale }) => {
                     </CardTitle>
                     <div className="flex gap-1">
                       {row && isOverride && (
-                        <Badge variant="default" className="mr-1 text-[10px] h-5">{t('admin.siteSettings.seo.override')}</Badge>
+                        <Badge variant="default" className="mr-1 text-[length:var(--panel-appearance-text-38cb6b4a2)] h-5">{t('admin.siteSettings.seo.override')}</Badge>
                       )}
                       <Button asChild variant="outline" size="sm" className="h-7 px-2 text-xs">
                         <Link href={getEditHref(k, rowLocale || '*')}>{t('admin.siteSettings.actions.edit')}</Link>

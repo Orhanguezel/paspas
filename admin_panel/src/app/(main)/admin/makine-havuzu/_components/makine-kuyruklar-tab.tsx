@@ -107,14 +107,14 @@ function KuyrukItem({
       ref={setNodeRef}
       style={style}
       className={`rounded-md border px-3 py-2.5 text-xs transition-colors ${
-        isCalisyor ? 'border-primary/40 bg-primary/5' : 'bg-background'
+        isCalisyor ? 'border-primary/[var(--panel-appearance-color-opacity-b322f5a71)] bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)]' : 'bg-background'
       } ${isDragging ? 'z-50' : ''}`}
     >
       {/* Row 1: Header with drag handle */}
       <div className="flex items-center gap-2 mb-1.5">
         <button
           type="button"
-          className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+          className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-[var(--panel-appearance-opacity-221764976)]"
           disabled={isCalisyor}
           {...attributes}
           {...listeners}
@@ -126,12 +126,12 @@ function KuyrukItem({
         </span>
         <span className="font-mono font-bold text-sm tracking-tight">{item.emirNo}</span>
         {isCalisyor && (
-          <Badge variant="default" className="text-[10px] px-1.5 py-0">
+          <Badge variant="default" className="text-[length:var(--panel-appearance-text-38cb6b4a2)] px-1.5 py-0">
             {t('kuyrukYonetimi.kuyruklar.calisiyor')}
           </Badge>
         )}
         {item.montaj && (
-          <Badge variant="secondary" className="text-[10px] px-1 py-0">
+          <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)] px-1 py-0">
             <Wrench className="size-2.5 mr-0.5" />
             {t('kuyrukYonetimi.kuyruklar.montaj')}
           </Badge>
@@ -153,7 +153,7 @@ function KuyrukItem({
       <div className="ml-11 space-y-1.5">
         <div className="flex items-center gap-2 text-foreground">
           <Package className="size-4 text-slate-400 shrink-0" />
-          <span className="font-mono text-muted-foreground text-[11px]">{item.urunKod}</span>
+          <span className="font-mono text-muted-foreground text-[length:var(--panel-appearance-text-6d3b65a0d)]">{item.urunKod}</span>
           <span className="truncate font-semibold text-sm">{item.urunAd}</span>
           <span className="text-slate-300">—</span>
           <span className="truncate font-medium text-slate-700">{item.operasyonAdi}</span>
@@ -402,17 +402,17 @@ export default function MakineKuyrukTab({ t }: MakineKuyrukTabProps) {
                     <span className="font-semibold text-slate-700">{grup.makineAd}</span>
                   </CardTitle>
                 </div>
-                <div className="ml-auto grid min-w-[220px] gap-2 sm:grid-cols-3">
-                  <div className="rounded-md border bg-muted/20 px-3 py-2">
-                    <div className="text-[11px] text-muted-foreground">{t('kuyrukYonetimi.kuyruklar.ozet.is')}</div>
+                <div className="ml-auto grid min-w-[var(--panel-appearance-min-w-db2299b6d)] gap-2 sm:grid-cols-3">
+                  <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-2">
+                    <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">{t('kuyrukYonetimi.kuyruklar.ozet.is')}</div>
                     <div className="font-semibold tabular-nums">{grup.kuyruk.length}</div>
                   </div>
-                  <div className="rounded-md border bg-muted/20 px-3 py-2">
-                    <div className="text-[11px] text-muted-foreground">{t('kuyrukYonetimi.kuyruklar.ozet.calisan')}</div>
+                  <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-2">
+                    <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">{t('kuyrukYonetimi.kuyruklar.ozet.calisan')}</div>
                     <div className="font-semibold tabular-nums">{calisanSayisi}</div>
                   </div>
-                  <div className="rounded-md border bg-muted/20 px-3 py-2">
-                    <div className="text-[11px] text-muted-foreground">{t('kuyrukYonetimi.kuyruklar.ozet.toplamSure')}</div>
+                  <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-2">
+                    <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">{t('kuyrukYonetimi.kuyruklar.ozet.toplamSure')}</div>
                     <div className="font-semibold tabular-nums">{formatDk(toplamSureDk)}</div>
                   </div>
                 </div>

@@ -42,7 +42,9 @@ export async function fetchUretimKayitlari(
       urunId: sql<string>`coalesce(${mamulUrunler.id}, ${urunler.id})`,
       urunKod: sql<string | null>`coalesce(${mamulUrunler.kod}, ${urunler.kod})`,
       urunAd: sql<string>`coalesce(${mamulUrunler.ad}, ${urunler.ad})`,
-      urunBirim: sql<string>`coalesce(${mamulUrunler.birim}, ${urunler.birim})`,
+      urunBirim: operatorGunlukKayitlari.birim_tipi,
+      kayitUrunKod: urunler.kod,
+      kayitUrunAd: urunler.ad,
       operasyonId: uretimEmriOperasyonlari.id,
       operasyonAdi: uretimEmriOperasyonlari.operasyon_adi,
       operasyonTipi: urunler.operasyon_tipi,
@@ -64,6 +66,8 @@ export async function fetchUretimKayitlari(
       vardiyaTipi: vardiyaKayitlari.vardiya_tipi,
       vardiyaBaslangic: vardiyaKayitlari.baslangic,
       vardiyaBitis: vardiyaKayitlari.bitis,
+      vardiyaPlanlananBitis:vardiyaKayitlari.planlanan_bitis,
+      vardiyaAdi:vardiyaKayitlari.vardiya_adi,
     })
     .from(operatorGunlukKayitlari)
     .innerJoin(uretimEmirleri, sql`${operatorGunlukKayitlari.uretim_emri_id} = ${uretimEmirleri.id}`)
@@ -88,7 +92,7 @@ export async function fetchUretimKayitlari(
     .filter((row) => row.makineId && row.makineAd)
     .map((row) => {
       const vardiyaBaslangic = row.vardiyaBaslangic ? new Date(row.vardiyaBaslangic) : null;
-      const vardiyaBitis = row.vardiyaBitis ? new Date(row.vardiyaBitis) : null;
+      const vardiyaBitis = row.vardiyaBitis ? new Date(row.vardiyaBitis) : row.vardiyaPlanlananBitis?new Date(row.vardiyaPlanlananBitis):null;
       return {
       id: row.id,
       makineId: row.makineId!,
@@ -103,6 +107,8 @@ export async function fetchUretimKayitlari(
       urunKod: row.urunKod ?? null,
       urunAd: row.urunAd,
       urunBirim: row.urunBirim,
+      kayitUrunKod: row.kayitUrunKod,
+      kayitUrunAd: row.kayitUrunAd,
       operasyonId: row.operasyonId ?? null,
       operasyonAdi: row.operasyonAdi ?? (Number(row.montaj ?? 0) === 1 ? 'Montaj' : 'Baskı'),
       operasyonTipi: row.operasyonTipi ?? null,
@@ -125,6 +131,7 @@ export async function fetchUretimKayitlari(
         ? {
           gun: localDateKey(vardiyaBaslangic),
           vardiyaTipi: row.vardiyaTipi as VardiyaTipi,
+          ad:row.vardiyaAdi??undefined,
           baslangic: vardiyaBaslangic,
           bitis: vardiyaBitis ?? new Date(vardiyaBaslangic.getTime() + 12 * 60 * 60_000),
         }

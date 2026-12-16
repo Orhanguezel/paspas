@@ -20,7 +20,7 @@ export default function PromisesSection({ locale = 'tr' }: { locale?: string }) 
         <div className="text-center mb-24 reveal">
           <span className="section-label">{copy.eyebrow}</span>
           <h2 
-            className="font-serif text-[clamp(2.5rem,5vw,4rem)] italic font-light text-[var(--gm-text)] leading-tight"
+            className="font-serif text-[length:var(--web-appearance-text-9d4f7e96d)] italic font-light text-[var(--gm-text)] leading-tight"
             dangerouslySetInnerHTML={{ __html: titleHtml }}
           />
         </div>
@@ -28,12 +28,12 @@ export default function PromisesSection({ locale = 'tr' }: { locale?: string }) 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-[var(--gm-border-soft)] border border-[var(--gm-border-soft)]">
           {copy.promises.map((p, i) => (
             <div key={i} className="bg-[var(--gm-bg)] p-12 hover:bg-[var(--gm-bg-deep)] transition-colors group reveal">
-              <span className="font-display text-6xl text-[var(--gm-gold)] opacity-30 block mb-8 group-hover:opacity-50 transition-opacity">
+              <span className="font-display text-6xl text-[var(--gm-gold)] opacity-[var(--web-appearance-opacity-221764976)] block mb-8 group-hover:opacity-[var(--web-appearance-opacity-d2cbad71f)] transition-opacity">
                 {p.num}
               </span>
               <h3 className="font-serif text-2xl text-[var(--gm-text)] mb-4">{p.title}</h3>
               <p className="text-[var(--gm-text-dim)] leading-relaxed mb-8">{p.text}</p>
-              <span className="font-display text-[10px] tracking-[0.32em] text-[var(--gm-muted)] uppercase">
+              <span className="font-display text-[length:var(--web-appearance-text-38cb6b4a2)] tracking-[var(--web-appearance-tracking-a144f7d1a)] text-[var(--gm-muted)] uppercase">
                 {p.target}
               </span>
             </div>

@@ -35,6 +35,7 @@ export type SevkEmriDto = {
   urunBirim: string | null;
   koliCarpan: number | null; // 1 koli = koliCarpan ana birim (takım/adet); yoksa null
   miktar: number;
+  kullanilabilirStok?: number;
   stokMiktar: number;
   tarih: string;
   durum: string;
@@ -55,6 +56,8 @@ export type BekleyenSatirDto = {
   urunId: string;
   urunKod: string;
   urunAd: string;
+  urunBirim: string;
+  koliCarpan: number | null;
   siparisMiktar: number;
   sevkEdilenMiktar: number;
   acikSevkEmriMiktar: number;

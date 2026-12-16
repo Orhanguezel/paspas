@@ -29,7 +29,7 @@ export function HeroBannerForm({ initial, onChange }: { initial: HeroFields; onC
   };
 
   return (
-    <div className="space-y-4 rounded-xl border bg-muted/10 p-4">
+    <div className="space-y-4 rounded-xl border bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)] p-4">
       <div>
         <div className="font-medium">Slayt metni</div>
         <p className="text-muted-foreground text-xs">
@@ -73,7 +73,7 @@ export function NedenPromatsForm({ initial, onChange }: { initial: NedenFields; 
   };
 
   return (
-    <div className="space-y-4 rounded-xl border bg-muted/10 p-4">
+    <div className="space-y-4 rounded-xl border bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)] p-4">
       <div>
         <div className="font-medium">Neden Promats bölümü</div>
         <p className="text-muted-foreground text-xs">

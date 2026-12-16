@@ -3,11 +3,13 @@
 // =============================================================
 import type { FastifyInstance } from "fastify";
 import { makeAuthController } from "./controller";
+import { registerGoogleLogin } from "./google";
 
 export async function registerAuth(app: FastifyInstance) {
   const c = makeAuthController(app);
 
   const BASE = "/auth";
+  registerGoogleLogin(app);
 
   // Public
   app.post(

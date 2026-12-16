@@ -5,7 +5,8 @@
 // Paspas ERP — Ürün oluştur / düzenle formu (3 sekme)
 // =============================================================
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronsUpDown, Plus, Trash2 } from "lucide-react";
@@ -31,8 +32,9 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useLocaleContext } from "@/i18n/LocaleProvider";
@@ -55,6 +57,7 @@ import {
 import { useListSubCategoriesAdminQuery } from "@/integrations/endpoints/admin/subcategories_admin.endpoints";
 import type { CategoryDto } from "@/integrations/shared/category.types";
 import type { ReceteKalemDto } from "@/integrations/shared/erp/receteler.types";
+import { receteGrubunaGoreSirala } from "@/lib/recete-grup-sirasi";
 import type {
   OperasyonTipi,
   TedarikTipi,
@@ -645,12 +648,16 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent className="flex w-full flex-col p-0 sm:max-w-5xl">
-        <SheetHeader className="border-b px-6 py-4">
+      <SheetContent
+        scroll="body"
+        style={isEdit && activeTab === "recete" ? { "--panel-sheet-width": "72rem" } as CSSProperties : undefined}
+      >
+        <SheetHeader>
           <SheetTitle>{copyMode ? "Ürünü Kopyala" : isEdit ? t("admin.erp.urunler.editItem") : t("admin.erp.urunler.newItem")}</SheetTitle>
         </SheetHeader>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+        <SheetForm onSubmit={form.handleSubmit(onSubmit)}>
+          <SheetBody className="space-y-5">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="w-full">
               <TabsTrigger value="bilgiler" className="flex-1">
@@ -887,7 +894,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
                 <Textarea
                   {...form.register("aciklama")}
                   placeholder={tForm("aciklamaPlaceholder")}
-                  className="min-h-[150px] resize-y"
+                  className="min-h-[var(--panel-appearance-min-h-461c79188)] resize-y"
                 />
               </div>
 
@@ -968,7 +975,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
                       </div>
                       {/* Visual chain preview */}
                       {hedefVal && Number(carpanVal) > 0 && (
-                        <div className="rounded bg-muted/50 px-2 py-1 text-muted-foreground text-xs">
+                        <div className="rounded bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] px-2 py-1 text-muted-foreground text-xs">
                           1 <span className="font-medium text-foreground">{hedefVal}</span>
                           {" = "}
                           <span className="font-medium text-foreground">{carpanVal}</span>{" "}
@@ -1013,7 +1020,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
                 )}
 
                 {isRecipeDrivenFinalProduct && (
-                  <p className="rounded-md border border-dashed bg-muted/40 px-3 py-2 text-muted-foreground text-sm">
+                  <p className="rounded-md border border-dashed bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-2 text-muted-foreground text-sm">
                     Nihai urun operasyonlari recetedeki operasyonel YM kayitlarindan otomatik beslenir. Reçeteyi
                     kaydettiğinizde kalıp, çevrim ve operasyon sayısı buna göre güncellenir.
                   </p>
@@ -1024,7 +1031,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
                   <div className="space-y-3">
                     <h3 className="font-semibold text-sm">{tForm("operasyonlarTitle")}</h3>
                     {opFields.map((field, idx) => (
-                      <div key={field.id} className="space-y-3 rounded-lg border bg-muted/30 p-4">
+                      <div key={field.id} className="space-y-3 rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-4">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div className="space-y-1">
                             <Label className="text-xs">{tForm("operasyonAdi")}</Label>
@@ -1085,7 +1092,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
                                 ))}
                               </SelectContent>
                             </Select>
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                               {tForm("uretilenYarimamulNot")}
                             </p>
                           </div>
@@ -1125,7 +1132,12 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
             {recipeOwnerEnabled && (
               <TabsContent value="recete" className="mt-4">
                 {isEdit && urun ? (
-                  <ReceteSection urunId={urun.id} allowedCategoryCodes={receteKategoriKodlari} />
+                  <ReceteSection
+                    key={urun.id}
+                    urunId={urun.id}
+                    allowedCategoryCodes={receteKategoriKodlari}
+                    categoryIds={categories.filter((category) => receteKategoriKodlari.includes(category.kod)).map((category) => category.id)}
+                  />
                 ) : (
                   <DraftReceteSection
                     birim={form.watch("birim")}
@@ -1156,7 +1168,8 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
             </TabsContent>
           </Tabs>
 
-          <SheetFooter className="mt-2 border-t px-0 pt-4 pb-1">
+          </SheetBody>
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
               {t("admin.common.cancel")}
             </Button>
@@ -1164,7 +1177,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
               {busy ? t("admin.erp.common.saving") : t("admin.common.save")}
             </Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );
@@ -1326,6 +1339,7 @@ function MedyaSection({ urunId }: MedyaSectionProps) {
 interface ReceteSectionProps {
   urunId: string;
   allowedCategoryCodes: string[];
+  categoryIds: string[];
 }
 
 interface DraftReceteSectionProps {
@@ -1347,49 +1361,82 @@ interface ReceteRow {
   fireOrani?: number;
 }
 
-interface MalzemeOption {
-  id: string;
-  kod: string;
-  ad: string;
-  birim: string;
-}
+type ReceteMalzemeOption = Pick<UrunDto, "id" | "kategori" | "kod" | "ad" | "birim" | "birimFiyat" | "urunGrubu">;
 
-type ReceteMalzemeOption = Pick<UrunDto, "id" | "kategori" | "kod" | "ad" | "birim" | "birimFiyat">;
+interface ReceteDuzenlemeSatiri extends Omit<ReceteRow, "urunId"> {
+  malzeme: ReceteMalzemeOption | null;
+  grupFiltresi: string;
+}
 
 interface MalzemeComboboxProps {
-  malzemeOptions: MalzemeOption[];
+  malzemeOptions: ReceteMalzemeOption[];
   value: string;
-  onChange: (value: string) => void;
+  onChange: (value: ReceteMalzemeOption | null) => void;
   placeholder: string;
   label: string;
+  selectedOption?: ReceteMalzemeOption | null;
+  tableCell?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onSearchChange?: (query: string) => void;
+  loading?: boolean;
+  searchFailed?: boolean;
 }
 
-function MalzemeCombobox({ malzemeOptions, value, onChange, placeholder, label }: MalzemeComboboxProps) {
+function MalzemeCombobox({
+  malzemeOptions, value, onChange, placeholder, label, selectedOption, tableCell = false,
+  onOpenChange, onSearchChange, loading = false, searchFailed = false,
+}: MalzemeComboboxProps) {
   const [open, setOpen] = useState(false);
-  const selected = malzemeOptions.find((m) => m.id === value);
+  const selected = selectedOption ?? malzemeOptions.find((m) => m.id === value);
+
+  function changeOpen(nextOpen: boolean) {
+    setOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+    if (!nextOpen) onSearchChange?.("");
+  }
 
   return (
     <div className="min-w-0 space-y-1">
-      <Label className="text-xs">{label}</Label>
-      <Popover open={open} onOpenChange={setOpen}>
+      {!tableCell && <Label className="text-xs">{label}</Label>}
+      <Popover open={open} onOpenChange={changeOpen}>
         <PopoverTrigger asChild>
-          <Button type="button" variant="outline" className="w-full justify-between font-normal">
-            {selected ? `${selected.kod} — ${selected.ad}` : placeholder}
-            <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-50" />
+          <Button
+            type="button"
+            variant="outline"
+            aria-label={tableCell ? [label, selected?.ad ?? placeholder].join(" · ") : undefined}
+            className={tableCell
+              ? "h-auto min-h-9 w-full justify-start whitespace-normal py-1.5 text-left font-normal"
+              : "w-full justify-between font-normal"}
+          >
+            {tableCell ? (
+              <span className="min-w-0 wrap-anywhere">
+                <span className="block">{selected?.ad ?? placeholder}</span>
+                {selected?.kod && <span className="block font-mono text-xs text-muted-foreground">{selected.kod}</span>}
+              </span>
+            ) : (
+              <>
+                {selected ? `${selected.kod} — ${selected.ad}` : placeholder}
+                <ChevronsUpDown className="ml-2 size-4 shrink-0 opacity-[var(--panel-appearance-opacity-d2cbad71f)]" />
+              </>
+            )}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-          <Command>
-            <CommandInput placeholder={placeholder} />
+          <Command shouldFilter={!onSearchChange}>
+            <CommandInput placeholder={placeholder} onValueChange={onSearchChange} />
             <CommandList>
-              <CommandEmpty>Sonuc bulunamadi.</CommandEmpty>
+              {loading ? (
+                <p className="p-3 text-center text-sm text-muted-foreground" role="status">Malzemeler yükleniyor…</p>
+              ) : (
+                <CommandEmpty>{searchFailed ? "Malzemeler alınamadı." : "Sonuç bulunamadı."}</CommandEmpty>
+              )}
               <CommandGroup>
-                {value && (
+                {value && (!onSearchChange || malzemeOptions.length > 0) && (
                   <CommandItem
                     value="__clear__"
                     onSelect={() => {
-                      onChange("");
-                      setOpen(false);
+                      onChange(null);
+                      changeOpen(false);
                     }}
                   >
                     —
@@ -1400,11 +1447,11 @@ function MalzemeCombobox({ malzemeOptions, value, onChange, placeholder, label }
                     key={option.id}
                     value={`${option.kod} ${option.ad}`}
                     onSelect={() => {
-                      onChange(option.id);
-                      setOpen(false);
+                      onChange(option);
+                      changeOpen(false);
                     }}
                   >
-                    <Check className={`mr-2 size-4 ${value === option.id ? "opacity-100" : "opacity-0"}`} />
+                    <Check className={`mr-2 size-4 ${value === option.id ? "opacity-[var(--panel-appearance-opacity-6b86b273f)]" : "opacity-[var(--panel-appearance-opacity-5feceb66f)]"}`} />
                     {option.kod} — {option.ad} ({option.birim})
                   </CommandItem>
                 ))}
@@ -1432,6 +1479,7 @@ function receteKalemToMalzemeOption(item: ReceteKalemDto): ReceteMalzemeOption |
   return {
     id: item.urunId,
     kategori: item.malzemeKategori ?? "",
+    urunGrubu: item.malzemeUrunGrubu ?? null,
     kod: item.malzemeKod || item.urunId,
     ad: item.malzemeAd || item.urunId,
     birim: item.malzemeBirim || "",
@@ -1558,7 +1606,7 @@ function DraftReceteSection({
               <MalzemeCombobox
                 malzemeOptions={malzemeOptions}
                 value={row.urunId}
-                onChange={(value) => updateRow(idx, "urunId", value)}
+                onChange={(value) => updateRow(idx, "urunId", value?.id ?? "")}
                 placeholder={tForm("receteMalzemeSec")}
                 label={tForm("receteMalzeme")}
               />
@@ -1619,96 +1667,140 @@ function DraftReceteSection({
   );
 }
 
-function ReceteSection({ urunId, allowedCategoryCodes }: ReceteSectionProps) {
+function ReceteMiktarInput({ miktar, label, onChange }: { miktar: number; label: string; onChange: (value: number) => void }) {
+  const [text, setText] = useState(() => String(miktar).replace(".", ","));
+  return (
+    <Input
+      aria-label={label}
+      className="tabular-nums"
+      type="text"
+      inputMode="decimal"
+      value={text}
+      onChange={(event) => {
+        const next = event.target.value;
+        if (!/^\d*(?:[.,]\d*)?$/.test(next)) return;
+        const parsed = Number(next.replace(",", "."));
+        setText(next);
+        onChange(Number.isFinite(parsed) ? parsed : 0);
+      }}
+    />
+  );
+}
+
+function ReceteMalzemeSecici({
+  urunId, row, allowedCategoryCodes, onSelect, label, placeholder,
+}: {
+  urunId: string;
+  row: ReceteDuzenlemeSatiri;
+  allowedCategoryCodes: string[];
+  onSelect: (option: ReceteMalzemeOption | null) => void;
+  label: string;
+  placeholder: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const q = useDeferredValue(search.trim());
+  const { currentData, isFetching, isError } = useListUrunlerAdminQuery({
+    q: q || undefined,
+    urunGrubu: row.grupFiltresi || undefined,
+    isActive: true,
+    limit: 500,
+    sort: "kod",
+    order: "asc",
+  }, { skip: !open });
+  const loading = open && (isFetching || q !== search.trim());
+  const options = loading ? [] : (currentData?.items ?? []).filter((item) =>
+    item.isActive && item.id !== urunId && allowedCategoryCodes.includes(item.kategori)
+    && (item.urunGrubu?.trim() ?? "") === row.grupFiltresi,
+  );
+
+  return (
+    <MalzemeCombobox
+      malzemeOptions={options}
+      selectedOption={row.malzeme}
+      value={row.malzeme?.id ?? ""}
+      onChange={onSelect}
+      onSearchChange={setSearch}
+      onOpenChange={setOpen}
+      loading={loading}
+      searchFailed={isError}
+      label={label}
+      placeholder={placeholder}
+      tableCell
+    />
+  );
+}
+
+function ReceteSection({ urunId, allowedCategoryCodes, categoryIds }: ReceteSectionProps) {
   const { t } = useLocaleContext();
   const tForm = (key: string) => t(`admin.erp.urunler.form.${key}`);
 
-  const { data: receteData, isLoading: receteLoading } = useGetUrunReceteAdminQuery(urunId);
+  const { currentData: receteData, isLoading: receteLoading } = useGetUrunReceteAdminQuery(urunId);
+  const { data: subCategories } = useListSubCategoriesAdminQuery({
+    is_active: true, sort: "display_order", order: "asc", limit: 200,
+  });
   const [saveRecete, saveState] = useSaveUrunReceteAdminMutation();
   const [deleteRecete, deleteState] = useDeleteUrunReceteAdminMutation();
 
-  const [rows, setRows] = useState<ReceteRow[]>([]);
+  const [rows, setRows] = useState<ReceteDuzenlemeSatiri[]>([]);
   const [receteAciklama, setReceteAciklama] = useState("");
   const [initialized, setInitialized] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
 
-  const malzemeOptions = useReceteMalzemeOptions(allowedCategoryCodes, receteData?.items, urunId);
-
   useEffect(() => {
-    const validIds = new Set(malzemeOptions.map((item) => item.id));
-    setRows((prev) => {
-      const nextRows = prev.map((row) => (row.urunId && !validIds.has(row.urunId) ? { ...row, urunId: "" } : row));
-      const changed = nextRows.some((row, index) => row.urunId !== prev[index]?.urunId);
-      return changed ? nextRows : prev;
-    });
-  }, [malzemeOptions]);
-
-  useEffect(() => {
-    if (receteLoading || initialized) return;
+    if (receteData === undefined || initialized) return;
     setReceteAciklama(receteData?.aciklama ?? "");
-    if (receteData?.items?.length) {
-      setRows(
-        receteData.items
-          .slice()
-          .sort((a, b) => a.sira - b.sira)
-          .map((item) => ({
-            key: crypto.randomUUID(),
-            urunId: item.urunId,
-            miktar: item.miktar,
-            aciklama: item.aciklama ?? "",
-            sira: item.sira,
-          })),
-      );
-    } else {
-      setRows([]);
-    }
+    setRows((receteData?.items ?? []).map((item) => ({
+      key: item.id,
+      malzeme: receteKalemToMalzemeOption(item),
+      grupFiltresi: item.malzemeUrunGrubu?.trim() ?? "",
+      miktar: item.miktar,
+      aciklama: item.aciklama ?? "",
+      fireOrani: item.fireOrani,
+      sira: item.sira,
+    })));
     setInitialized(true);
-  }, [receteData, receteLoading, initialized]);
+  }, [receteData, initialized]);
 
-  useEffect(() => {
-    setInitialized(false);
-  }, []);
+  const groups = useMemo(() => Array.from(new Set([
+    ...(subCategories ?? []).filter((group) => !group.parent_id && categoryIds.includes(group.category_id))
+      .map((group) => group.name.trim()),
+    ...rows.map((row) => row.grupFiltresi),
+  ])).filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")), [subCategories, categoryIds, rows]);
+
+  const displayedRows = useMemo(
+    () => receteGrubunaGoreSirala(rows, (row) => row.malzeme?.urunGrubu),
+    [rows],
+  );
 
   function addRow() {
-    setRows((prev) => [
-      createReceteRow({ sira: 0 }),
-      ...prev.map((row, idx) => ({ ...row, sira: idx + 1 })),
-    ]);
+    setRows((prev) => [...prev, {
+      key: crypto.randomUUID(), malzeme: null, grupFiltresi: "", miktar: 1, aciklama: "",
+      sira: Math.max(0, ...prev.map((row) => row.sira)) + 1,
+    }]);
   }
 
-  function removeRow(idx: number) {
-    setRows((prev) => prev.filter((_, i) => i !== idx).map((r, i) => ({ ...r, sira: i + 1 })));
+  function removeRow(key: string) {
+    setRows((prev) => prev.filter((row) => row.key !== key));
   }
 
-  function updateRow(idx: number, field: keyof ReceteRow, value: string | number) {
-    setRows((prev) => prev.map((r, i) => (i === idx ? { ...r, [field]: value } : r)));
+  function updateRow(key: string, patch: Partial<ReceteDuzenlemeSatiri>) {
+    setRows((prev) => prev.map((row) => row.key === key ? { ...row, ...patch } : row));
   }
 
-  function getRowCost(row: ReceteRow): number {
-    const malzeme = malzemeOptions.find((u) => u.id === row.urunId);
-    if (!malzeme?.birimFiyat) return 0;
-    return row.miktar * malzeme.birimFiyat;
-  }
-
-  const toplamMaliyet = rows.reduce((sum, r) => sum + getRowCost(r), 0);
+  const getRowCost = (row: ReceteDuzenlemeSatiri) => row.miktar * (row.malzeme?.birimFiyat ?? 0);
+  const toplamMaliyet = rows.reduce((sum, row) => sum + getRowCost(row), 0);
 
   async function handleSave() {
-    const validRows = rows.filter((r) => r.urunId);
-    if (validRows.length === 0) {
+    const items = rows.flatMap(({ malzeme, miktar, fireOrani, aciklama, sira }) => malzeme ? [{
+      urunId: malzeme.id, miktar, fireOrani: fireOrani ?? 0, aciklama: aciklama.trim() || undefined, sira,
+    }] : []);
+    if (items.length === 0) {
       toast.error(t("admin.erp.common.operationFailed"));
       return;
     }
     try {
-      await saveRecete({
-        urunId,
-        aciklama: receteAciklama.trim(),
-        items: validRows.map(({ key: _key, aciklama, ...row }, idx) => ({
-          ...row,
-          sira: idx + 1,
-          fireOrani: 0,
-          aciklama: aciklama.trim() || undefined,
-        })),
-      }).unwrap();
+      await saveRecete({ urunId, aciklama: receteAciklama.trim(), items }).unwrap();
       toast.success(tForm("receteKaydedildi"));
     } catch (err: unknown) {
       const msg = (err as { data?: { error?: { message?: string } } })?.data?.error?.message;
@@ -1774,71 +1866,102 @@ function ReceteSection({ urunId, allowedCategoryCodes }: ReceteSectionProps) {
         <p className="py-2 text-muted-foreground text-sm">{tForm("receteYok")}</p>
       )}
 
-      {rows.map((row, idx) => {
-        const malzeme = malzemeOptions.find((u) => u.id === row.urunId);
-        const rowCost = getRowCost(row);
-        return (
-          <div key={row.key} className="border-b py-3 last:border-b-0">
-            <div className="grid grid-cols-1 items-end gap-2 md:grid-cols-[minmax(12rem,2fr)_7rem_minmax(9rem,1fr)_7rem_7rem_2.5rem]">
-              <MalzemeCombobox
-                malzemeOptions={malzemeOptions}
-                value={row.urunId}
-                onChange={(value) => updateRow(idx, "urunId", value)}
-                placeholder={tForm("receteMalzemeSec")}
-                label={tForm("receteMalzeme")}
-              />
-              <div className="space-y-1">
-                <Label className="text-xs">{tForm("receteMiktar")} ({malzeme?.birim ?? "—"})</Label>
-                <Input
-                  type="number"
-                  step="0.0001"
-                  min="0"
-                  value={row.miktar}
-                  onChange={(e) => updateRow(idx, "miktar", Number(e.target.value))}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs">Açıklama</Label>
-                <Input
-                  value={row.aciklama}
-                  onChange={(e) => updateRow(idx, "aciklama", e.target.value)}
-                  placeholder="Satır açıklaması"
-                  disabled={busy}
-                />
-              </div>
-              <div className="space-y-1 text-xs">
-                <Label className="text-xs">{tForm("receteSonAlis")}</Label>
-                <div className="flex h-9 items-center tabular-nums text-muted-foreground">
-                  {malzeme?.birimFiyat?.toLocaleString("tr-TR", { style: "currency", currency: "TRY" }) ?? "—"}
-                </div>
-              </div>
-              <div className="space-y-1 text-xs">
-                <Label className="text-xs">{tForm("receteSatirMaliyet")}</Label>
-                <div className="flex h-9 items-center font-medium tabular-nums">
-                  {malzeme ? rowCost.toLocaleString("tr-TR", { style: "currency", currency: "TRY" }) : "—"}
-                </div>
-              </div>
-              <div className="flex items-end">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="text-destructive"
-                  onClick={() => removeRow(idx)}
-                >
-                  <Trash2 className="size-4" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-
       {rows.length > 0 && (
-        <p className="pt-2 font-medium text-sm">
-          {tForm("receteToplamMaliyet")}:{" "}
-          {toplamMaliyet.toLocaleString("tr-TR", { style: "currency", currency: "TRY" })}
-        </p>
+        <div className="min-w-0 rounded-lg border">
+          <Table className="min-w-[58rem] table-fixed">
+            <TableHeader className="bg-muted">
+              <TableRow>
+                <TableHead className="w-36">{tForm("urunGrubu")}</TableHead>
+                <TableHead className="w-[28%]">{tForm("receteMalzeme")}</TableHead>
+                <TableHead className="w-28">{tForm("receteMiktar")}</TableHead>
+                <TableHead className="w-20">{tForm("birim")}</TableHead>
+                <TableHead>Açıklama</TableHead>
+                <TableHead className="w-28 whitespace-normal text-right">{tForm("receteSonAlis")}</TableHead>
+                <TableHead className="w-28 whitespace-normal text-right">{tForm("receteSatirMaliyet")}</TableHead>
+                <TableHead className="w-12"><span className="sr-only">İşlem</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {displayedRows.map((row) => {
+                const { malzeme } = row;
+                const miktarEtiketi = [tForm("receteMiktar"), malzeme?.birim].filter(Boolean).join(" · ");
+                return (
+                  <TableRow key={row.key}>
+                    <TableCell>
+                      <Select
+                        value={row.grupFiltresi ? `grup:${row.grupFiltresi}` : "grupsuz"}
+                        onValueChange={(value) => updateRow(row.key, { grupFiltresi: value === "grupsuz" ? "" : value.slice(5) })}
+                        disabled={busy}
+                      >
+                        <SelectTrigger aria-label={tForm("urunGrubu")} className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="grupsuz">Grupsuz</SelectItem>
+                          {groups.map((group) => <SelectItem key={group} value={`grup:${group}`}>{group}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </TableCell>
+                    <TableCell>
+                      <ReceteMalzemeSecici
+                        urunId={urunId}
+                        row={row}
+                        allowedCategoryCodes={allowedCategoryCodes}
+                        onSelect={(value) => updateRow(row.key, { malzeme: value })}
+                        placeholder={tForm("receteMalzemeSec")}
+                        label={tForm("receteMalzeme")}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <ReceteMiktarInput
+                        label={miktarEtiketi}
+                        miktar={row.miktar}
+                        onChange={(value) => updateRow(row.key, { miktar: value })}
+                      />
+                    </TableCell>
+                    <TableCell className="whitespace-normal break-words text-sm">{malzeme?.birim || "—"}</TableCell>
+                    <TableCell>
+                      <Input
+                        aria-label="Satır açıklaması"
+                        value={row.aciklama}
+                        onChange={(e) => updateRow(row.key, { aciklama: e.target.value })}
+                        placeholder="Satır açıklaması"
+                        disabled={busy}
+                      />
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums text-muted-foreground">
+                      {malzeme?.birimFiyat?.toLocaleString("tr-TR", { style: "currency", currency: "TRY" }) ?? "—"}
+                    </TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">
+                      {malzeme ? getRowCost(row).toLocaleString("tr-TR", { style: "currency", currency: "TRY" }) : "—"}
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Satırı sil"
+                        className="text-destructive"
+                        onClick={() => removeRow(row.key)}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell colSpan={6} className="text-right">{tForm("receteToplamMaliyet")}</TableCell>
+                <TableCell className="text-right font-semibold tabular-nums">
+                  {toplamMaliyet.toLocaleString("tr-TR", { style: "currency", currency: "TRY" })}
+                </TableCell>
+                <TableCell />
+              </TableRow>
+            </TableFooter>
+          </Table>
+        </div>
       )}
 
       <AlertDialog open={deleteConfirm} onOpenChange={setDeleteConfirm}>
@@ -1852,7 +1975,7 @@ function ReceteSection({ urunId, allowedCategoryCodes }: ReceteSectionProps) {
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleteState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteState.isLoading ? t("admin.erp.common.deleting") : t("admin.common.delete")}
             </AlertDialogAction>

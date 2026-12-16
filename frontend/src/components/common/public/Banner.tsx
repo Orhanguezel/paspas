@@ -117,7 +117,7 @@ export default function Banner({
                       ? '(max-width: 768px) 100vw, 900px'
                       : '(max-width: 768px) 100vw, 480px'
                 }
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                className="object-cover transition-transform duration-[var(--web-appearance-duration-c189a1108)] group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-linear-to-r from-(--gm-bg)/85 via-(--gm-bg)/35 to-transparent" />
             </div>
@@ -126,7 +126,7 @@ export default function Banner({
               <div
                 className={cn(
                   'absolute inset-y-0 left-0 flex flex-col justify-center',
-                  isSlim ? 'max-w-[70%]' : 'max-w-[60%]',
+                  isSlim ? 'max-w-[var(--web-appearance-max-w-af0a16397)]' : 'max-w-[var(--web-appearance-max-w-f35864389)]',
                   PADDINGS[variant],
                 )}
               >
@@ -148,8 +148,8 @@ export default function Banner({
                 {cta && banner.link_url && (
                   <span
                     className={cn(
-                      'inline-flex w-fit items-center gap-2 rounded-full border border-(--gm-gold) bg-(--gm-gold) font-semibold uppercase tracking-[0.18em] text-(--gm-bg-deep) transition-colors group-hover:bg-(--gm-gold-deep) group-hover:text-white',
-                      isSlim ? 'mt-2 px-3 py-1 text-[10px]' : 'mt-5 px-5 py-2 text-xs',
+                      'inline-flex w-fit items-center gap-2 rounded-full border border-(--gm-gold) bg-(--gm-gold) font-semibold uppercase tracking-[var(--web-appearance-tracking-0cbfeddca)] text-(--gm-bg-deep) transition-colors group-hover:bg-(--gm-gold-deep) group-hover:text-white',
+                      isSlim ? 'mt-2 px-3 py-1 text-[length:var(--web-appearance-text-38cb6b4a2)]' : 'mt-5 px-5 py-2 text-xs',
                     )}
                   >
                     {cta}
@@ -163,7 +163,7 @@ export default function Banner({
 
             {/* Reklam göstergesi (info ikonu) — şeffaflık */}
             <span
-              className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-(--gm-bg-deep)/60 px-2 py-0.5 text-[9px] font-medium uppercase tracking-widest text-(--gm-bg) backdrop-blur-sm"
+              className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-(--gm-bg-deep)/60 px-2 py-0.5 text-[length:var(--web-appearance-text-12a8299a9)] font-medium uppercase tracking-widest text-(--gm-bg) backdrop-blur-sm"
               aria-label="reklam"
               title="Reklam"
             >

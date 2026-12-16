@@ -1,39 +1,167 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ChevronRight, Inbox, Search } from 'lucide-react';
 import { toast } from 'sonner';
-import { Inbox, Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { useListContactsAdminQuery, useUpdateContactAdminMutation } from '@/integrations/endpoints/admin/contacts_admin.endpoints';
 import type { ContactDto, ContactStatus } from '@/integrations/shared';
 
 const STATUS: Record<ContactStatus, string> = { new: 'Yeni', in_progress: 'İşlemde', closed: 'Kapalı' };
+const STATUS_STYLE: Record<ContactStatus, string> = {
+  new: 'border-[var(--state-info-border)] bg-[var(--state-info-soft)] text-[color:var(--panel-info-soft-ink)]',
+  in_progress: 'border-[var(--state-warning-border)] bg-[var(--state-warning-soft)] text-[color:var(--panel-warning-soft-ink)]',
+  closed: 'bg-muted text-muted-foreground',
+};
 
-export default function ContactsClient() {
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<ContactStatus | undefined>();
-  const [selected, setSelected] = useState<ContactDto>();
-  const [note, setNote] = useState('');
-  const { data = [], isLoading } = useListContactsAdminQuery({ search: search || undefined, status, limit: 100 });
-  const [update, updateState] = useUpdateContactAdminMutation();
+function StatusBadge({ status }: { status: ContactStatus }) {
+  return <Badge variant="outline" className={STATUS_STYLE[status]}>{STATUS[status]}</Badge>;
+}
 
-  async function save(nextStatus: ContactStatus) {
-    if (!selected) return;
-    const updated = await update({ id: selected.id, patch: { status: nextStatus, is_resolved: nextStatus === 'closed', admin_note: note || null } }).unwrap();
-    setSelected(updated); setNote(updated.admin_note ?? ''); toast.success('İletişim mesajı güncellendi.');
+function ContactMessage({ contact }: { contact: ContactDto }) {
+  const [record, setRecord] = useState(contact);
+  const [note, setNote] = useState(contact.admin_note ?? '');
+  const [update, { isLoading }] = useUpdateContactAdminMutation();
+
+  async function save(status: ContactStatus) {
+    try {
+      const updated = await update({
+        id: record.id,
+        patch: { status, is_resolved: status === 'closed', admin_note: note || null },
+      }).unwrap();
+      setRecord(updated);
+      setNote(updated.admin_note ?? '');
+      toast.success('İletişim mesajı güncellendi.');
+    } catch {
+      toast.error('İletişim mesajı güncellenemedi.');
+    }
   }
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
-      <div><h1 className="flex items-center gap-2 text-2xl font-semibold"><Inbox className="size-6" /> İletişim Mesajları</h1><p className="text-sm text-muted-foreground">Web sitesinden gelen genel iletişim kayıtları.</p></div>
-      <div className="grid gap-4 lg:grid-cols-[1.2fr_.8fr]">
-        <Card><CardHeader><div className="flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input className="pl-9" placeholder="Ad, telefon, konu veya mesaj ara" value={search} onChange={(e) => setSearch(e.target.value)} /></div><select className="h-10 rounded-md border bg-background px-3 text-sm" value={status ?? ''} onChange={(e) => setStatus((e.target.value || undefined) as ContactStatus | undefined)}><option value="">Tüm durumlar</option><option value="new">Yeni</option><option value="in_progress">İşlemde</option><option value="closed">Kapalı</option></select></div></CardHeader><CardContent className="space-y-2">{isLoading ? <p>Yükleniyor…</p> : data.length === 0 ? <p className="py-10 text-center text-muted-foreground">Kayıt bulunamadı.</p> : data.map((item) => <button key={item.id} className={`w-full rounded-lg border p-3 text-left hover:bg-muted/50 ${selected?.id === item.id ? 'border-primary bg-muted/40' : ''}`} onClick={() => { setSelected(item); setNote(item.admin_note ?? ''); }}><div className="flex items-start justify-between gap-3"><div><div className="font-medium">{item.name}</div><div className="text-xs text-muted-foreground">{item.phone}{item.email ? ` · ${item.email}` : ''}</div></div><Badge variant={item.status === 'new' ? 'destructive' : 'secondary'}>{STATUS[item.status]}</Badge></div><div className="mt-2 line-clamp-2 text-sm">{item.subject || item.message || 'Konu belirtilmedi'}</div><div className="mt-2 text-xs text-muted-foreground">{new Date(item.created_at).toLocaleString('tr-TR')}</div></button>)}</CardContent></Card>
-        <Card className="h-fit lg:sticky lg:top-4"><CardHeader><CardTitle>Mesaj Detayı</CardTitle></CardHeader><CardContent>{!selected ? <p className="text-sm text-muted-foreground">Detay için bir kayıt seçin.</p> : <div className="space-y-4"><div><div className="font-semibold">{selected.name}</div><div className="text-sm text-muted-foreground">{selected.phone} · {selected.email || 'E-posta yok'}</div></div><div><div className="text-xs font-medium uppercase text-muted-foreground">Konu</div><p>{selected.subject || 'Belirtilmedi'}</p></div><div><div className="text-xs font-medium uppercase text-muted-foreground">Mesaj</div><p className="whitespace-pre-wrap text-sm">{selected.message || 'Mesaj yok'}</p></div><Textarea placeholder="Yönetici notu" value={note} onChange={(e) => setNote(e.target.value)} rows={5} /><div className="flex flex-wrap gap-2"><Button disabled={updateState.isLoading} variant="outline" onClick={() => save('in_progress')}>İşleme Al</Button><Button disabled={updateState.isLoading} onClick={() => save('closed')}>Kapat</Button></div></div>}</CardContent></Card>
-      </div>
+    <>
+      <SheetHeader>
+        <SheetTitle>
+          Mesaj detayı <StatusBadge status={record.status} />
+        </SheetTitle>
+        <SheetDescription>{record.name} · {new Date(record.created_at).toLocaleString('tr-TR')}</SheetDescription>
+      </SheetHeader>
+
+      <SheetBody className="space-y-5">
+        <dl className="grid gap-3 rounded-lg border bg-muted p-3 text-sm sm:grid-cols-2">
+          <div className="min-w-0">
+            <dt className="text-muted-foreground">Telefon</dt>
+            <dd className="break-words font-medium">{record.phone || '—'}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-muted-foreground">E-posta</dt>
+            <dd className="break-words font-medium">{record.email || '—'}</dd>
+          </div>
+        </dl>
+        <section className="space-y-2">
+          <h2 className="break-words font-semibold">{record.subject || 'Konu belirtilmedi'}</h2>
+          <p className="whitespace-pre-wrap break-words text-sm">{record.message || 'Mesaj yok'}</p>
+        </section>
+        <div className="space-y-2">
+          <Label htmlFor="contact-admin-note">Yönetici notu</Label>
+          <Textarea id="contact-admin-note" value={note} onChange={(event) => setNote(event.target.value)} rows={5} disabled={isLoading} />
+        </div>
+      </SheetBody>
+
+      <SheetFooter>
+        <Button type="button" disabled={isLoading} variant="outline" onClick={() => void save('in_progress')}>İşleme al</Button>
+        <Button type="button" disabled={isLoading} onClick={() => void save('closed')}>Kapat</Button>
+      </SheetFooter>
+    </>
+  );
+}
+
+export default function ContactsClient() {
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<ContactStatus | 'all'>('all');
+  const [selected, setSelected] = useState<ContactDto>();
+  const [detailOpen, setDetailOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const { currentData: contacts, isFetching, isError, refetch } = useListContactsAdminQuery({
+    search: search.trim() || undefined,
+    status: status === 'all' ? undefined : status,
+    limit: 100,
+  });
+
+  return (
+    <div className="space-y-5">
+      <header>
+        <h1 className="flex items-center gap-2 text-2xl font-semibold"><Inbox className="size-6" aria-hidden="true" /> İletişim Mesajları</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Web sitesinden gelen genel iletişim kayıtları.</p>
+      </header>
+      <Card>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input ref={searchRef} className="ps-9" aria-label="İletişim mesajı ara" placeholder="Ad, telefon, konu veya mesaj ara" value={search} onChange={(event) => setSearch(event.target.value)} />
+          </div>
+          <Select value={status} onValueChange={(value) => setStatus(value as ContactStatus | 'all')}>
+            <SelectTrigger aria-label="Duruma göre filtrele" className="w-full sm:w-auto">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tüm durumlar</SelectItem>
+              {Object.entries(STATUS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </CardHeader>
+        <CardContent>
+          {isError ? (
+            <div className="flex flex-wrap items-center gap-3 text-sm" role="status">
+              Mesajlar yüklenemedi. <Button type="button" variant="outline" onClick={() => void refetch()}>Tekrar dene</Button>
+            </div>
+          ) : !contacts && isFetching ? (
+            <p className="text-sm text-muted-foreground" role="status">Yükleniyor…</p>
+          ) : !contacts?.length ? (
+            <p className="py-8 text-center text-sm text-muted-foreground" role="status">Kayıt bulunamadı.</p>
+          ) : (
+            <ul className="divide-y rounded-lg border">
+              {contacts.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    className="flex w-full items-center gap-3 rounded-md p-3 text-start hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:p-4"
+                    onClick={(event) => {
+                      triggerRef.current = event.currentTarget;
+                      setSelected(item);
+                      setDetailOpen(true);
+                    }}
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words font-semibold">{item.subject || 'Konu belirtilmedi'}</span>
+                      <span className="block break-words text-sm">{item.name}</span>
+                      <span className="block break-words text-xs">{[item.phone, item.email].filter(Boolean).join(' · ')}</span>
+                      <time className="mt-1 block text-xs">{new Date(item.created_at).toLocaleString('tr-TR')}</time>
+                    </span>
+                    <StatusBadge status={item.status} />
+                    <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <Sheet open={detailOpen} onOpenChange={setDetailOpen}>
+        <SheetContent scroll="body" returnFocus={() => triggerRef.current?.isConnected ? triggerRef.current : searchRef.current}>
+          {selected && <ContactMessage key={selected.id} contact={selected} />}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

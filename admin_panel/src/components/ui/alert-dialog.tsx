@@ -33,7 +33,7 @@ function AlertDialogOverlay({
     <SheetPrimitive.Overlay
       data-slot="alert-dialog-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/[var(--panel-appearance-color-opacity-28fdae8de)]",
         className
       )}
       {...props}
@@ -52,13 +52,13 @@ function AlertDialogContent({
       <SheetPrimitive.Content
         data-slot="alert-dialog-content"
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed inset-y-0 right-0 z-50 flex h-full w-full flex-col border-l p-0 shadow-lg transition ease-in-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right data-[state=closed]:duration-300 data-[state=open]:duration-500 sm:max-w-md",
+          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed inset-y-0 right-0 z-50 flex h-full w-full flex-col border-l p-0 shadow-lg transition ease-in-out data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right data-[state=closed]:duration-[var(--panel-appearance-duration-13a634fef)] data-[state=open]:duration-[var(--panel-appearance-duration-c189a1108)] sm:max-w-md",
           className
         )}
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
+        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-[var(--panel-appearance-opacity-973b372a5)] transition-opacity hover:opacity-[var(--panel-appearance-opacity-6b86b273f)] focus:ring-[length:var(--panel-appearance-ring-747614001)] focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
           <XIcon className="size-4" />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>

@@ -1,26 +1,29 @@
 "use client";
 
+
 // =============================================================
 // Paspas ERP — Operatör Ekranı (makine-merkezli V2, 2 sekmeli)
 // =============================================================
 
-import { Fragment, useEffect, useState } from "react";
+import Link from "next/link";
+import { machineLabel } from '@/lib/erp/machine-label';
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { Clock, Pause, RefreshCcw, RotateCcw, Square } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import { useLocaleContext } from "@/i18n/LocaleProvider";
 import {
+  useGeriAlAdminMutation,
   useDevamEtAdminMutation,
   useDuraklatAdminMutation,
   useGunlukUretimAdminMutation,
@@ -35,7 +38,8 @@ import {
 import { useListDurusNedenleriAdminQuery } from "@/integrations/endpoints/admin/erp/tanimlar_admin.endpoints";
 import type { MakineKuyruguDetayDto } from "@/integrations/shared/erp/operator.types";
 import { ReceteDetayModal } from "../../uretim-emirleri/_components/recete-detay-modal";
-import { VardiyaSecici, type VardiyaOption } from "./vardiya-secici";
+import { EkstruzyonPanel } from "./ekstruzyon-panel";
+import { formatDailyShiftWindow, formatShiftWindow, resolveDailyShift, VardiyaSecici, type VardiyaOption } from "./vardiya-secici";
 
 const DURUM_BADGE: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   bekliyor: "outline",
@@ -67,16 +71,34 @@ function getJobTitle(job: MakineKuyruguDetayDto): string {
 }
 
 function getJobSubtitle(job: MakineKuyruguDetayDto): string {
-  const ymText = [job.urunKod, job.urunAd].filter(Boolean).join(" · ");
-  const opText = job.operasyonAdi ? ` · ${job.operasyonAdi}` : "";
-  if (job.asilUrunAd) return `${ymText}${opText}`;
-  return `${job.urunKod}${opText}`;
+  const title=getJobTitle(job).trim().toLocaleLowerCase('tr-TR');
+  const seen=new Set([title]);
+  return [job.urunKod,job.urunAd,job.operasyonAdi].filter((value):value is string=>!!value).filter(value=>{const key=value.trim().toLocaleLowerCase('tr-TR');if(seen.has(key))return false;seen.add(key);return true;}).join(' · ');
 }
 
 function formatQuantity(value: number): string {
   return value.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
 }
 
+function queueContext(job: MakineKuyruguDetayDto) {
+  return { makineId: job.makineId, uretimEmriId: job.uretimEmriId,
+    emirOperasyonId: job.emirOperasyonId, beklenenSurum: job.islemSurumu };
+}
+function actionError(error: unknown) {
+  const code = (error as { data?: { error?: { message?: string } } })?.data?.error?.message;
+  const messages: Record<string, string> = {
+    is_degisti_yenileyin: 'İş durumu değişmiş. Ekran yenilendi; işi tekrar kontrol edin.',
+    siradaki_is_degisti: 'Önce duraklatılan işe devam edin veya farklı işe geçişi açıkça onaylayın.',
+    makine_planli_kapali: 'Makine planlı kapalı aralıkta.',
+    makine_bugun_calismiyor: 'Bu makine için bugün çalışma planı tanımlanmamış.',
+    makinede_aktif_is_var: 'Makinede çalışan başka bir iş var. Önce onu duraklatın veya yanlış başlangıcı geri alın.',
+    eksik_uretim_gunluk_giris_veya_duraklat: 'Hedef üretim tamamlanmadı. Günlük Üretim ile miktarı kaydedin; ara vermek için Duraklat kullanın.',
+    uretim_var_duraklat_kullanin: 'Bu işte üretim kaydı var. Ara vermek için Duraklat kullanın.',
+    stok_hareketleri_inceleme_gerektiriyor: 'Bağlı stok hareketleri inceleme gerektiriyor; geri alma uygulanmadı.',
+    stok_geri_alma_yetersiz: 'Oluşan mamul stokta yeterli değil. Geri alma uygulanmadı.',
+  };
+  return messages[code ?? ''] ?? 'İşlem uygulanamadı. Ekranı yenileyip iş durumunu kontrol edin.';
+}
 function progressTarget(job: MakineKuyruguDetayDto): number {
   return job.montaj && job.planlananTakimMiktar != null
     ? job.planlananTakimMiktar
@@ -85,16 +107,16 @@ function progressTarget(job: MakineKuyruguDetayDto): number {
 
 function PreviousTotalsCard({ job, hint }: { job: MakineKuyruguDetayDto; hint?: string }) {
   return (
-    <div className="rounded-xl border bg-slate-50 p-4 text-sm">
-      <div className="text-xs font-bold uppercase text-slate-500">Şu ana kadar</div>
+    <div className="rounded-xl border bg-muted p-4 text-sm">
+      <div className="text-xs font-bold uppercase text-muted-foreground">Şu ana kadar</div>
       <div className="mt-2 grid grid-cols-2 gap-3">
-        <div className="rounded-lg bg-white p-3 shadow-sm">
+        <div className="rounded-lg bg-card text-card-foreground p-3 shadow-sm">
           <div className="text-xs font-medium text-muted-foreground">Üretim</div>
           <div className="mt-1 text-2xl font-black tabular-nums text-slate-900">
             {formatQuantity(job.oncekiUretimToplam ?? 0)}
           </div>
         </div>
-        <div className="rounded-lg bg-white p-3 shadow-sm">
+        <div className="rounded-lg bg-card text-card-foreground p-3 shadow-sm">
           <div className="text-xs font-medium text-muted-foreground">Fire</div>
           <div className="mt-1 text-2xl font-black tabular-nums text-rose-600">
             {formatQuantity(job.oncekiFireToplam ?? 0)}
@@ -106,51 +128,34 @@ function PreviousTotalsCard({ job, hint }: { job: MakineKuyruguDetayDto; hint?: 
   );
 }
 
-export default function OperatorClient() {
-  const { t } = useLocaleContext();
+function OperatorClock() {
   const now = useRealtimeClock();
-
-  const timeStr = now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
-  const dateStr = now.toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" });
-
-  return (
-    <div className="flex flex-col gap-6 min-h-[calc(100vh-12rem)] pb-10">
-      {/* Premium Header - Industrial Glass Mode */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-900 text-white p-6 rounded-2xl shadow-xl border border-slate-800">
-        <div className="flex items-center gap-5">
-          <div className="bg-primary/20 p-4 rounded-xl border border-primary/30">
-            <Clock className="size-10 text-primary animate-pulse" />
-          </div>
-          <div>
-            <div className="text-4xl font-black tracking-tighter tabular-nums leading-none mb-1">{timeStr}</div>
-            <div className="text-sm font-medium text-slate-400 uppercase tracking-widest">{dateStr}</div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <VardiyaStatusBadge />
-        </div>
-      </div>
-
-      <MakineKuyruguTab />
-    </div>
-  );
+  const options = { timeZone: 'Europe/Istanbul' } as const;
+  return <div className="flex items-center gap-2 text-sm text-muted-foreground">
+    <Clock aria-hidden className="size-4" />
+    <time dateTime={now.toISOString()} className="tabular-nums">
+      {now.toLocaleDateString('tr-TR', { ...options, weekday: 'short', day: 'numeric', month: 'short' })} · {now.toLocaleTimeString('tr-TR', { ...options, hour: '2-digit', minute: '2-digit' })}
+    </time>
+    <span>Türkiye saati</span>
+  </div>;
 }
 
-function VardiyaStatusBadge() {
-  const { data: vardiyaData } = useGetAcikVardiyalarAdminQuery();
-  const makineler = vardiyaData ?? [];
-  const acikSayisi = makineler.filter(m => m.acikVardiyaId).length;
-
-  return (
-    <div className="flex flex-col items-end gap-1 px-4 py-2 bg-slate-800/50 rounded-xl border border-slate-700/50">
-      <span className="text-[10px] font-bold text-slate-500 uppercase">Aktif Makineler</span>
-      <div className="flex items-center gap-2">
-        <span className="size-2.5 rounded-full bg-emerald-500 animate-ping shadow-[0_0_8px_rgba(16,185,129,0.6)]" />
-        <span className="text-xl font-bold">{acikSayisi} / {makineler.length}</span>
-      </div>
+export default function OperatorClient({ ekstruzyon }: { ekstruzyon: boolean }) {
+  return <div className="flex flex-col gap-3 pb-8">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2">
+      <h1 className="text-sm font-semibold">Operatör</h1>
+      <OperatorClock />
     </div>
-  );
+    <nav aria-label="Operatör ekranları" className="flex flex-wrap gap-2">
+      <Button asChild size="sm" variant={ekstruzyon ? "outline" : "default"}>
+        <Link href="/admin/operator" aria-current={ekstruzyon ? undefined : "page"}>Makine Kuyruğu</Link>
+      </Button>
+      <Button asChild size="sm" variant={ekstruzyon ? "default" : "outline"}>
+        <Link href="/admin/operator/ekstruzyon" aria-current={ekstruzyon ? "page" : undefined}>Ekstrüzyon</Link>
+      </Button>
+    </nav>
+    {ekstruzyon ? <EkstruzyonPanel /> : <MakineKuyruguTab />}
+  </div>;
 }
 
 // ============================================================
@@ -159,9 +164,16 @@ function VardiyaStatusBadge() {
 
 function MakineKuyruguTab() {
   const { t } = useLocaleContext();
-  const { data, isLoading, isFetching, refetch } = useListMakineKuyruguAdminQuery({ limit: 500 });
-  const { data: vardiyaData } = useGetAcikVardiyalarAdminQuery();
+  const { data, isLoading, isFetching, refetch } = useListMakineKuyruguAdminQuery({ limit: 500 }, { pollingInterval: 30_000, refetchOnFocus: true });
+  const { data: vardiyaData, refetch: refetchVardiyalar } = useGetAcikVardiyalarAdminQuery(undefined, { refetchOnFocus: true, refetchOnReconnect: true });
   const { data: aktifKalipDegisimleri } = useListAktifKalipDegisimleriAdminQuery();
+  const [geriAl] = useGeriAlAdminMutation();
+  const actionLock = useRef(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [undoing, setUndoing] = useState<MakineKuyruguDetayDto | null>(null);
+  const [undoNeden, setUndoNeden] = useState("");
+  const [showCompleted, setShowCompleted] = useState(false);
+  const [switching, setSwitching] = useState<MakineKuyruguDetayDto | null>(null);
   const [baslat] = useUretimBaslatAdminMutation();
   const [bitir] = useUretimBitirAdminMutation();
   const [duraklat] = useDuraklatAdminMutation();
@@ -180,7 +192,8 @@ function MakineKuyruguTab() {
   const [dailyUretilenMiktar, setDailyUretilenMiktar] = useState("");
   const [dailyFireMiktar, setDailyFireMiktar] = useState("0");
   const [dailyNotlar, setDailyNotlar] = useState("");
-  const [dailyVardiya, setDailyVardiya] = useState<{ vardiyaId: string } | null>(null);
+  const [dailyCalendarReason, setDailyCalendarReason] = useState("");
+  const [dailyVardiya, setDailyVardiya] = useState<VardiyaOption | null>(null);
   const [receteDetayTarget, setReceteDetayTarget] = useState<{ emirId: string; urunId: string | null; urunAd: string; urunKod: string } | null>(null);
 
   const [resuming, setResuming] = useState<MakineKuyruguDetayDto | null>(null);
@@ -209,12 +222,17 @@ function MakineKuyruguTab() {
       : [];
   }
 
+  const dailyOptions = dailyEntry
+    ? vardiyaByMakine.get(dailyEntry.makineId)?.gunlukVardiyalar ?? getVardiyaOptions(dailyEntry)
+    : [];
+  const selectedDailyShift = resolveDailyShift(dailyOptions, dailyVardiya);
+
   // Group by machine — exclude completed jobs (tamamlandi görünmemeli)
   const grouped = new Map<string, MakineKuyruguDetayDto[]>(
     (vardiyaData ?? []).map((machine) => [machine.makineId, []]),
   );
   for (const item of items) {
-    if (item.durum === "tamamlandi") continue;
+    if (!["calisiyor", "duraklatildi", "bekliyor"].includes(item.durum)) continue;
     const key = item.makineId;
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key)?.push(item);
@@ -225,31 +243,26 @@ function MakineKuyruguTab() {
     return Math.min(100, Math.round((produced / planned) * 100));
   }
 
-  async function handleBaslat(item: MakineKuyruguDetayDto) {
+  async function handleBaslat(item: MakineKuyruguDetayDto, isDegisimiOnayi = false) {
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
     try {
-      await baslat({ makineKuyrukId: item.id }).unwrap();
+      await baslat({ makineKuyrukId: item.id, ...queueContext(item), isDegisimiOnayi }).unwrap();
+      setSwitching(null);
       toast.success(t("admin.erp.operator.started"));
-    } catch (error: unknown) {
-      const message =
-        typeof error === "object" && error && "data" in error
-          ? (error as { data?: { error?: { message?: string } } }).data?.error?.message
-          : undefined;
-      const detail =
-        typeof error === "object" && error && "data" in error
-          ? (error as { data?: { error?: { detail?: string } } }).data?.error?.detail
-          : undefined;
-      if (message === "makine_bugun_calismiyor") {
-        toast.error("Bu makine için bugün çalışma planı tanımlanmamış.");
-      } else if (message === "makine_planli_kapali") {
-        toast.error(detail ?? "Makine planlı kapalı aralıkta.");
-      } else if (message === "makinede_aktif_is_var") {
-        toast.error("Bu makinede zaten çalışan bir iş var.");
-      } else if (message === "sadece_bekliyor_baslatilabilir") {
-        toast.error("Sadece bekleyen işler başlatılabilir.");
-      } else {
-        toast.error(t("admin.erp.common.operationFailed"));
-      }
-    }
+    } catch (error) { toast.error(actionError(error)); await refetch(); }
+    finally { actionLock.current = false; setActionBusy(false); }
+  }
+
+  async function confirmUndo() {
+    if (!undoing || undoNeden.trim().length < 5 || actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
+    try {
+      const result = await geriAl({ makineKuyrukId: undoing.id, ...queueContext(undoing), neden: undoNeden.trim() }).unwrap();
+      toast.success(result.durum === 'bekliyor' ? 'İş bekleyen sıraya geri alındı.' : 'İş yeniden açıldı. Kayıtlı miktarlar korundu.');
+      setUndoing(null);
+    } catch (error) { toast.error(actionError(error)); await refetch(); }
+    finally { actionLock.current = false; setActionBusy(false); }
   }
 
   async function handleKalipDegisimBaslat(makineId: string, makineKuyrukId?: string) {
@@ -288,23 +301,26 @@ function MakineKuyruguTab() {
 
   async function confirmResume() {
     if (!resuming) return;
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
     try {
       await devamEt({
         makineKuyrukId: resuming.id,
+        ...queueContext(resuming),
         vardiyaKayitId: resumeVardiya?.vardiyaId,
         notlar: resumeNotlar.trim() || undefined,
       }).unwrap();
       toast.success(t("admin.erp.operator.resumed"));
       setResuming(null);
-    } catch {
-      toast.error(t("admin.erp.common.operationFailed"));
-    }
+    } catch (error) {
+      toast.error(actionError(error)); await refetch();
+    } finally { actionLock.current = false; setActionBusy(false); }
   }
 
   function openFinish(item: MakineKuyruguDetayDto) {
     // Takım olarak izlenen emirde bu alan son ek üretimdir; planı otomatik
     // doldurmak önceki günlük kayıtların üzerine yanlışlıkla ekler.
-    setUretilenMiktar(item.planlananTakimMiktar == null ? String(item.planlananMiktar) : "");
+    setUretilenMiktar("");
     setFireMiktar("0");
     setNotlar("");
     setFinishVardiya(null);
@@ -313,7 +329,7 @@ function MakineKuyruguTab() {
 
   async function confirmFinish() {
     if (!finishing) return;
-    if (finishing.planlananTakimMiktar != null && !uretilenMiktar.trim()) {
+    if (!uretilenMiktar.trim()) {
       toast.error("Bu vardiyada ek üretilen takım sayısını girin.");
       return;
     }
@@ -323,9 +339,16 @@ function MakineKuyruguTab() {
       toast.error(t("admin.erp.operator.invalidQuantity"));
       return;
     }
+    if (!Number.isFinite(f) || f < 0 || f > u || (finishing.oncekiUretimToplam ?? 0) - (finishing.oncekiFireToplam ?? 0) + u - f + 0.0001 < progressTarget(finishing)) {
+      toast.error('Hedef üretim tamamlanmadı. Günlük Üretim ile kayıt girin; ara vermek için Duraklat kullanın.');
+      return;
+    }
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
     try {
       const result = await bitir({
         makineKuyrukId: finishing.id,
+        ...queueContext(finishing),
         vardiyaKayitId: finishVardiya?.vardiyaId,
         uretilenMiktar: u,
         fireMiktar: f,
@@ -340,37 +363,45 @@ function MakineKuyruguTab() {
         toast.info(`Stok düzeltmesi uygulandı: ${farkStr} adet (ölçüm farkı giderildi)`);
       }
       setFinishing(null);
-    } catch {
-      toast.error(t("admin.erp.common.operationFailed"));
-    }
+    } catch (error) {
+      toast.error(actionError(error)); await refetch();
+    } finally { actionLock.current = false; setActionBusy(false); }
   }
 
   function openDailyEntry(item: MakineKuyruguDetayDto) {
     setDailyUretilenMiktar("");
     setDailyFireMiktar("0");
     setDailyNotlar("");
+    setDailyCalendarReason("");
     setDailyVardiya(null);
     setDailyEntry(item);
+    void refetchVardiyalar();
   }
 
   async function confirmDailyEntry() {
-    if (!dailyEntry) return;
+    if (!dailyEntry || !selectedDailyShift) return;
+    if (selectedDailyShift.planliCalisma === false && dailyCalendarReason.trim().length < 5) return;
     const u = parseFloat(dailyUretilenMiktar || "0");
     const f = parseFloat(dailyFireMiktar || "0");
-    if (Number.isNaN(u) || u <= 0 || Number.isNaN(f) || f < 0) {
-      toast.error("Günlük üretim miktarı sıfırdan büyük olmalı.");
+    if (!Number.isFinite(u) || u <= 0 || !Number.isFinite(f) || f < 0 || f > u) {
+      toast.error("Toplam basılan sıfırdan büyük olmalı ve fire toplamı aşmamalı.");
       return;
     }
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
     try {
-      await gunlukUretimGir({
-        makineId: dailyEntry.makineId,
-        vardiyaKayitId: dailyVardiya?.vardiyaId,
+      const recorded = await gunlukUretimGir({
+        ...queueContext(dailyEntry),
+        makineKuyrukId: dailyEntry.id,
+        vardiyaKayitId: selectedDailyShift.id,
+        takvimDisiGerekce: dailyCalendarReason.trim() || undefined,
         uretilenMiktar: u,
         fireMiktar: f,
         birimTipi: dailyEntry.montaj ? "takim" : "adet",
         notlar: dailyNotlar.trim() || undefined,
       }).unwrap();
       toast.success("Günlük üretim kaydedildi.");
+      if (recorded.montajBekleyenMiktar) toast.warning(`${formatQuantity(recorded.montajBekleyenMiktar)} takım montaj için malzeme bekliyor.`);
       setDailyEntry(null);
     } catch (error: unknown) {
       const message =
@@ -381,10 +412,14 @@ function MakineKuyruguTab() {
         toast.error("Bu makinede günlük üretim yazılacak aktif bir iş bulunamadı.");
       } else if (message === "makine_bugun_calismiyor") {
         toast.error("Bu makine için bugün çalışma planı tanımlanmamış.");
+      } else if (message === "takvim_disi_gerekce_gerekli") {
+        toast.error("Bu vardiyada planlı çalışma yok. Çalışma gerekçesini girin.");
+      } else if (message === "vardiya_tarihi_gecersiz") {
+        toast.error("Bu vardiya artık seçilemiyor. Listeyi yenileyin.");
       } else {
-        toast.error(t("admin.erp.common.operationFailed"));
+        toast.error(actionError(error));
       }
-    }
+    } finally { actionLock.current = false; setActionBusy(false); }
   }
 
   function openPause(item: MakineKuyruguDetayDto) {
@@ -401,9 +436,12 @@ function MakineKuyruguTab() {
       return;
     }
     const uretim = parseFloat(pauseUretimMiktari || "0");
+    if (actionLock.current) return;
+    actionLock.current = true; setActionBusy(true);
     try {
       await duraklat({
         makineKuyrukId: pausing.id,
+        ...queueContext(pausing),
         durusNedeniId: pauseNedenId,
         neden: pauseNeden.trim() || durusNedenleri.find((d) => d.id === pauseNedenId)?.ad || "",
         anlikUretimMiktari: uretim > 0 ? uretim : undefined,
@@ -411,14 +449,14 @@ function MakineKuyruguTab() {
       }).unwrap();
       toast.success(t("admin.erp.operator.paused"));
       setPausing(null);
-    } catch {
-      toast.error(t("admin.erp.common.operationFailed"));
-    }
+    } catch (error) {
+      toast.error(actionError(error)); await refetch();
+    } finally { actionLock.current = false; setActionBusy(false); }
   }
 
   return (
     <>
-      <VardiyaPanel />
+      <fieldset disabled={actionBusy} className="min-w-0 space-y-6">
 
       {!isLoading && grouped.size === 0 && (
         <div className="py-24 text-center">
@@ -432,7 +470,7 @@ function MakineKuyruguTab() {
           {Array.from(grouped.entries()).map(([makineId, jobs]) => {
             const first = jobs[0];
             const machine = vardiyaByMakine.get(makineId);
-            const activeJob = jobs.find((j) => j.durum === "calisiyor");
+            const activeJob = jobs.find((j) => j.durum === "calisiyor") ?? jobs.filter(j => j.durum === "duraklatildi").sort((a, b) => a.sira - b.sira)[0];
             const firstBekleyenId = jobs.filter((j) => j.durum === "bekliyor").sort((a, b) => a.sira - b.sira)[0]?.id ?? null;
             const firstBekleyenJob = jobs.find((j) => j.id === firstBekleyenId);
             const aktifKalip = aktifKalipByMakine.get(makineId);
@@ -440,62 +478,64 @@ function MakineKuyruguTab() {
             const planliKapaliText = planliKapali
               ? `${planliKapali.makineKapaliAciklama ?? "Planlı kapalı"}${planliKapali.makineKapaliBitisTarih ? ` - ${planliKapali.makineKapaliBitisTarih} tarihine kadar` : ""}`
               : null;
-            const remainingJobs = jobs.filter(j => j.id !== activeJob?.id && j.durum !== "tamamlandi");
+            const remainingJobs = jobs.filter(j => j.id !== activeJob?.id).sort((a, b) => a.sira - b.sira);
 
             return (
               <div key={makineId} className="min-w-0 space-y-4">
-                {/* Machine Header Sticker */}
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="px-5 py-2 bg-slate-900 text-white rounded-t-xl text-lg font-black tracking-tight border-b-0 border border-slate-900 shadow-md">
-                    {first?.makineKod ?? machine?.makineKod}
-                  </div>
-                  <div className="min-w-0 truncate text-lg font-bold text-slate-700 sm:text-xl">
-                    {first?.makineAd ?? machine?.makineAd}
-                  </div>
-                  <div className="h-px flex-1 bg-slate-200" />
+                <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1">
+                  <h2 className="min-w-0 break-words text-base font-semibold">
+                    {machineLabel(first?.makineKod ?? machine?.makineKod, first?.makineAd ?? machine?.makineAd)}
+                  </h2>
+                  <span className="text-xs text-muted-foreground">
+                    {machine?.acikVardiyaId && machine.baslangic ? <>
+                      {machine.vardiyaAdi || (machine.vardiyaTipi === "gece" ? "Gece vardiyası" : "Gündüz vardiyası")}
+                      {" · "}{formatShiftWindow(machine.sonVardiyalar.find((shift) => shift.id === machine.acikVardiyaId)
+                        ?? { baslangic: machine.baslangic, bitis: null })}
+                    </> : "Açık vardiya yok"}
+                  </span>
                 </div>
 
-                <div className="min-w-0 overflow-x-hidden rounded-2xl border border-slate-200 bg-slate-50/50 p-3 shadow-sm space-y-4 sm:p-6 sm:space-y-6">
+                <div className="min-w-0 overflow-x-hidden rounded-2xl border border-slate-200 bg-background p-3 shadow-sm space-y-4 sm:p-6 sm:space-y-6">
                   {/* ACTIVE JOB - MEGA AREA */}
                   {activeJob ? (
-                    <div className={`relative overflow-hidden rounded-3xl border-2 p-4 shadow-2xl transition-all sm:p-8 ${activeJob.durum === 'duraklatildi' ? 'border-amber-400 bg-amber-50' : 'border-primary bg-white'}`}>
+                    <div className={`relative overflow-hidden rounded-3xl border-[length:var(--panel-appearance-border-747614001)] p-4 shadow-2xl transition-all sm:p-8 ${activeJob.durum === 'duraklatildi' ? 'border-[var(--state-warning)] bg-card text-card-foreground' : 'border-primary bg-card text-card-foreground'}`}>
                       <div className="relative z-10 grid min-w-0 gap-5 lg:grid-cols-[1fr_auto] lg:gap-8">
                         <div className="min-w-0 space-y-6">
                           <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
-                            <Badge className={`text-sm px-3 py-1 uppercase font-bold tracking-widest ${activeJob.durum === 'duraklatildi' ? 'bg-amber-500' : 'bg-primary animate-pulse'}`}>
+                            <Badge className={`text-sm px-3 py-1 uppercase font-bold tracking-widest ${activeJob.durum === 'duraklatildi' ? 'bg-[var(--state-warning)] text-[color:var(--state-on-warning)]' : 'bg-primary animate-pulse'}`}>
                               {activeJob.durum === 'duraklatildi' ? 'DURAKLATILDI' : 'ÜRETİMDE'}
                             </Badge>
-                            <span className="text-sm font-mono text-muted-foreground"># {activeJob.emirNo}</span>
+                            <span className="text-sm font-mono whitespace-nowrap text-muted-foreground"># {activeJob.emirNo}</span>
                           </div>
 
                           <div className="min-w-0 space-y-2">
-                             <div className="break-words text-2xl font-black leading-tight text-slate-900 sm:text-3xl md:text-5xl">{getJobTitle(activeJob)}</div>
+                             <div className="break-words text-2xl font-black leading-tight text-foreground sm:text-3xl md:text-5xl">{getJobTitle(activeJob)}</div>
                              <div className="break-words text-base font-medium text-muted-foreground sm:text-lg md:text-xl">{getJobSubtitle(activeJob)}</div>
                           </div>
 
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-6">
-                            <div className="bg-slate-100/50 p-4 rounded-2xl">
-                              <span className="text-xs font-bold text-slate-500 uppercase">Planlanan</span>
-                              <div className="text-2xl font-black text-slate-800 tabular-nums sm:text-3xl">{formatQuantity(progressTarget(activeJob))}{activeJob.montaj && activeJob.planlananTakimMiktar != null ? " takım" : ""}</div>
-                              {activeJob.montaj && activeJob.planlananTakimMiktar != null && <div className="mt-1 text-xs text-slate-500">Operasyon planı: {formatQuantity(activeJob.planlananMiktar)}</div>}
+                            <div className="bg-muted p-4 rounded-2xl">
+                              <span className="text-xs font-bold text-muted-foreground uppercase">Planlanan</span>
+                              <div className="text-2xl font-black text-foreground tabular-nums sm:text-3xl">{formatQuantity(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob))} {activeJob.birim??"adet"}</div>
+                              {activeJob.montaj && activeJob.planlananTakimMiktar != null && <div className="mt-1 text-xs text-muted-foreground">Operasyon planı: {formatQuantity(activeJob.planlananMiktar)}</div>}
                             </div>
-                            <div className="bg-primary/5 p-4 rounded-2xl border border-primary/10">
+                            <div className="bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)] p-4 rounded-2xl border border-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)]">
                               <span className="text-xs font-bold text-primary uppercase">Üretilen</span>
-                              <div className="text-2xl font-black text-primary tabular-nums sm:text-3xl">{activeJob.uretilenMiktar}{activeJob.montaj ? " takım" : ""}</div>
+                              <div className="text-2xl font-black text-primary tabular-nums sm:text-3xl">{formatQuantity(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)} {activeJob.birim??"adet"}</div>
                             </div>
-                             <div className="bg-rose-50 p-4 rounded-2xl border border-rose-100">
-                              <span className="text-xs font-bold text-rose-500 uppercase">Fire</span>
-                              <div className="text-2xl font-black text-rose-600 tabular-nums sm:text-3xl">{activeJob.fireMiktar}</div>
+                             <div className="bg-card p-4 rounded-2xl border border-[var(--panel-danger-ink)]">
+                              <span className="text-xs font-bold text-[color:var(--panel-danger-ink)] uppercase">Fire</span>
+                              <div className="text-2xl font-black text-[color:var(--panel-danger-ink)] tabular-nums sm:text-3xl">{activeJob.fireMiktar}</div>
                             </div>
                           </div>
                    
                           {/* Progress Mega Bar */}
                           <div className="space-y-2 pt-2">
                             <div className="flex justify-between items-end">
-                              <span className="text-sm font-bold text-slate-600">TAMAMLANMA</span>
-                              <span className="text-2xl font-black text-primary">{pct(progressTarget(activeJob), activeJob.uretilenMiktar)}%</span>
+                              <span className="text-sm font-bold text-muted-foreground">TAMAMLANMA</span>
+                              <span className="text-2xl font-black text-primary">{pct(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob), activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)}%</span>
                             </div>
-                            <Progress value={pct(progressTarget(activeJob), activeJob.uretilenMiktar)} className="h-4 bg-slate-200" />
+                            <Progress value={pct(activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.hedefTakim:progressTarget(activeJob), activeJob.miktarHesabi?.hesaplanabilir?activeJob.miktarHesabi.uretilenTakim:activeJob.uretilenMiktar)} className="h-4 bg-slate-200" />
                           </div>
                         </div>
 
@@ -503,10 +543,13 @@ function MakineKuyruguTab() {
                         <div className="flex min-w-0 flex-col gap-3 sm:gap-4 lg:min-w-60">
                           <Button
                             variant="outline"
-                            className="h-14 text-base font-bold rounded-2xl border-2"
+                            className="h-14 text-base font-bold rounded-2xl border-[length:var(--panel-appearance-border-747614001)]"
                             onClick={() => setReceteDetayTarget({ emirId: activeJob.uretimEmriId, urunId: activeJob.asilUrunId, urunAd: getJobTitle(activeJob), urunKod: activeJob.asilUrunKod ?? activeJob.urunKod })}
                           >
                             Reçete Detayı
+                          </Button>
+                          <Button variant="outline" disabled={actionBusy} className="min-h-12 whitespace-normal" onClick={() => { setUndoNeden(""); setUndoing(activeJob); }}>
+                            Yanlış başlangıcı geri al
                           </Button>
                           {activeJob.durum === "calisiyor" && (
                             <>
@@ -519,7 +562,7 @@ function MakineKuyruguTab() {
                               </Button>
                               <Button
                                 variant="outline"
-                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-2 hover:bg-sky-50 hover:border-sky-200 transition-all text-sky-700 border-sky-200"
+                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-accent hover:text-accent-foreground transition-shadow text-[color:var(--panel-info-ink)] border-[var(--state-info-border)]"
                                 onClick={() => openDailyEntry(activeJob)}
                               >
                                 <Clock className="size-5" />
@@ -527,7 +570,7 @@ function MakineKuyruguTab() {
                               </Button>
                               <Button 
                                 variant="outline" 
-                                className="h-20 text-xl font-bold flex-col gap-1 rounded-3xl border-2 hover:bg-amber-50 hover:border-amber-200 transition-all text-amber-600 border-amber-200" 
+                                className="h-20 text-xl font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-accent hover:text-accent-foreground transition-all text-[color:var(--panel-warning-ink)] border-[var(--state-warning-border)]"
                                 onClick={() => openPause(activeJob)}
                               >
                                 <Pause className="size-6" />
@@ -538,15 +581,16 @@ function MakineKuyruguTab() {
                           {activeJob.durum === "duraklatildi" && (
                             <>
                               <Button 
-                                className="h-28 text-2xl font-black flex-col gap-3 rounded-3xl bg-amber-500 hover:bg-amber-600 shadow-xl" 
+                                aria-label={`DEVAM ET · ${activeJob.emirNo}`}
+                                className="h-32 text-2xl font-black flex-col gap-2 whitespace-normal rounded-3xl bg-amber-500 hover:bg-amber-600 shadow-xl" 
                                 onClick={() => openResume(activeJob)}
                               >
-                                <RotateCcw className="size-10" />
-                                DEVAM ET
+                                <RotateCcw className="size-8" />
+                                <span className="text-xl leading-tight">DEVAM ET<br /><span className="text-sm">{activeJob.emirNo}</span></span>
                               </Button>
                               <Button
                                 variant="outline"
-                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-2 hover:bg-sky-50 hover:border-sky-200 transition-all text-sky-700 border-sky-200"
+                                className="h-20 text-lg font-bold flex-col gap-1 rounded-3xl border-[length:var(--panel-appearance-border-747614001)] hover:bg-accent hover:text-accent-foreground transition-shadow text-[color:var(--panel-info-ink)] border-[var(--state-info-border)]"
                                 onClick={() => openDailyEntry(activeJob)}
                               >
                                 <Clock className="size-5" />
@@ -558,52 +602,22 @@ function MakineKuyruguTab() {
                       </div>
                     </div>
                   ) : (
-                    /* EMPTY ACTIVE AREA -> SUGGEST NEXT */
-                    <div className="relative flex min-h-[320px] flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border-2 border-dashed border-slate-300 bg-slate-100/50 p-6 text-center sm:min-h-[400px] sm:gap-8 sm:p-12">
-                      <div className="rounded-full border border-slate-200 bg-white p-5 shadow-xl sm:p-8">
-                        <RefreshCcw className={`size-14 sm:size-20 ${aktifKalip ? "text-amber-500 animate-spin" : "text-slate-300"}`} />
-                      </div>
-                      <div className="space-y-3 max-w-md">
-                        <h3 className="text-2xl font-black text-slate-800 sm:text-3xl">Şu an çalışan iş yok</h3>
-                        <p className="text-base font-medium leading-relaxed text-slate-500 sm:text-lg">
-                          {aktifKalip 
-                            ? "Kalıp değişimi süreci devam ediyor. Operasyon bitince sıradaki işi başlatabilirsiniz." 
-                            : planliKapaliText
-                              ? planliKapaliText
-                            : "Makine şu an boşta. Kuyruktaki sıradaki işi başlatarak üretime geçebilirsiniz."}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-center gap-4 w-full max-w-2xl">
-                        {aktifKalip ? (
-                          <Button
-                            className="h-20 px-10 rounded-2xl bg-amber-500 text-xl font-black hover:bg-amber-600 shadow-lg hover:scale-[1.02] transition-transform"
-                            onClick={() => handleKalipDegisimBitir(aktifKalip.id)}
-                          >
-                            <Square className="mr-3 size-6" />
-                            KALIP DEĞİŞİMİ BİTİR
+                    <div className="space-y-2 rounded-xl border border-dashed bg-muted/40 p-3 sm:p-4">
+                      <h3 className="text-sm font-semibold">Şu an çalışan iş yok</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {aktifKalip ? "Kalıp değişimi devam ediyor." : planliKapaliText ?? (firstBekleyenJob ? "Sıradaki operasyon" : "Kuyruk boş. Başlatılacak operasyon yok.")}
+                      </p>
+                      {firstBekleyenJob && <p className="break-words text-sm font-medium">{getJobTitle(firstBekleyenJob)}</p>}
+                      <div className="flex flex-wrap gap-2">
+                        {aktifKalip ? <Button size="sm" onClick={() => handleKalipDegisimBitir(aktifKalip.id)}>
+                          <Square aria-hidden className="size-4" />Kalıp değişimini bitir
+                        </Button> : <>
+                          {firstBekleyenJob && <Button size="sm" disabled={actionBusy || !!planliKapaliText}
+                            onClick={() => handleBaslat(firstBekleyenJob)}>Başlat</Button>}
+                          <Button size="sm" variant="outline" onClick={() => handleKalipDegisimBaslat(makineId, firstBekleyenJob?.id)}>
+                            <RefreshCcw aria-hidden className="size-4" />Kalıp değiştir
                           </Button>
-                        ) : (
-                          <>
-                            {firstBekleyenJob && (
-                              <Button
-                                className="min-h-20 px-6 rounded-3xl bg-primary text-base font-black hover:bg-primary/90 shadow-xl hover:scale-[1.02] transition-transform flex-col gap-1 sm:h-24 sm:px-12 sm:text-2xl"
-                                disabled={!!planliKapaliText}
-                                onClick={() => handleBaslat(firstBekleyenJob)}
-                              >
-                                <span className="text-xs font-bold opacity-70 uppercase tracking-widest">SIRADAKİ İŞİ BAŞLAT</span>
-                                {getJobTitle(firstBekleyenJob)}
-                              </Button>
-                            )}
-                            <Button
-                              variant="outline"
-                              className="h-20 px-10 rounded-2xl border-2 border-amber-200 text-lg font-black text-amber-700 hover:bg-amber-50 shadow-md transition-all"
-                              onClick={() => handleKalipDegisimBaslat(makineId, firstBekleyenJob?.id)}
-                            >
-                              <RefreshCcw className="mr-3 size-6" />
-                              KALIP DEĞİŞTİR
-                            </Button>
-                          </>
-                        )}
+                        </>}
                       </div>
                     </div>
                   )}
@@ -612,56 +626,56 @@ function MakineKuyruguTab() {
                   {remainingJobs.length > 0 && (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between px-2">
-                        <h4 className="text-sm font-bold text-slate-500 uppercase tracking-widest">Sıradaki İşler ({remainingJobs.length})</h4>
+                        <h4 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Sıradaki İşler ({remainingJobs.length})</h4>
                         <Button variant="ghost" size="sm" className="text-xs font-bold" onClick={() => refetch()}>YENİLE</Button>
                       </div>
                       <div className="grid gap-2 pb-4 sm:gap-4 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))]">
                         {remainingJobs.map((job) => {
-                          const canResume = job.durum === "duraklatildi" && !activeJob && !aktifKalip;
+                          const canResume = job.durum === "duraklatildi" && activeJob?.durum !== "calisiyor" && !aktifKalip;
                           const canStart = job.durum === "bekliyor" && !activeJob && !aktifKalip && !job.makinePlanliKapali && job.id === firstBekleyenId;
                           return (
                             <Fragment key={job.id}>
-                            <div className={`flex min-w-0 items-center gap-2 rounded-xl border bg-white p-2 sm:hidden ${canStart ? 'border-primary ring-1 ring-primary' : 'opacity-80'}`}>
+                            <div className={`flex min-w-0 items-center gap-2 rounded-xl border bg-card text-card-foreground p-2 sm:hidden ${canStart ? 'border-primary ring-[length:var(--panel-appearance-ring-93e20626b)] ring-primary' : 'opacity-[var(--panel-appearance-opacity-1e9d7c27c)]'}`}>
                               <div className="min-w-0 flex-1">
-                                <div className="truncate text-sm font-black text-slate-800">{getJobTitle(job)}</div>
-                                <div className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
+                                <div className="truncate text-sm font-black text-foreground">{getJobTitle(job)}</div>
+                                <div className="mt-0.5 flex items-center gap-1 text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                                   <span className="truncate">{getJobSubtitle(job)}</span>
-                                  <Badge variant="outline" className="h-5 shrink-0 px-1 text-[10px]">{job.planlananMiktar}</Badge>
+                                  <Badge variant="outline" className="h-5 shrink-0 px-1 text-[length:var(--panel-appearance-text-38cb6b4a2)]">{formatQuantity(job.miktarHesabi?.hesaplanabilir?job.miktarHesabi.hedefTakim:job.planlananMiktar)} {job.birim??"adet"}</Badge>
                                   {job.makinePlanliKapali ? (
-                                    <Badge variant="destructive" className="h-5 shrink-0 px-1 text-[10px]">Kapalı</Badge>
+                                    <Badge variant="destructive" className="h-5 shrink-0 px-1 text-[length:var(--panel-appearance-text-38cb6b4a2)]">Kapalı</Badge>
                                   ) : null}
                                 </div>
                               </div>
                               <Button
                                 size="sm"
                                 className="h-8 shrink-0 rounded-lg px-3 text-xs font-bold"
-                                disabled={!canStart && !canResume}
-                                onClick={() => canResume ? openResume(job) : handleBaslat(job)}
+                                disabled={actionBusy || (!canStart && !canResume && activeJob?.durum !== "duraklatildi")}
+                                onClick={() => canResume ? openResume(job) : canStart ? handleBaslat(job) : setSwitching(job)}
                               >
-                                {canResume ? 'Devam Et' : canStart ? 'Başlat' : 'Sırada'}
+                                {canResume ? 'Devam Et' : canStart ? 'Başlat' : activeJob?.durum === 'duraklatildi' ? 'Bu işe geç' : 'Sırada'}
                               </Button>
                             </div>
-                            <Card className={`hidden w-full border-2 transition-all sm:block ${canStart ? 'border-primary/30 ring-2 ring-primary ring-offset-4' : 'opacity-80'}`}>
+                            <Card className={`hidden w-full border-[length:var(--panel-appearance-border-747614001)] transition-all sm:block ${canStart ? 'border-primary/[var(--panel-appearance-color-opacity-aa57740de)] ring-[length:var(--panel-appearance-ring-747614001)] ring-primary ring-offset-4' : 'opacity-[var(--panel-appearance-opacity-1e9d7c27c)]'}`}>
                               <CardHeader className="p-3 pb-2 sm:p-4 sm:pb-2">
                                 <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0 text-xs font-mono font-bold text-slate-400"># {job.emirNo}</div>
+                                  <div className="min-w-0 whitespace-nowrap text-sm font-mono font-bold text-slate-400"># {job.emirNo}</div>
                                   <div className="flex shrink-0 flex-wrap justify-end gap-1">
                                     {job.makinePlanliKapali ? (
-                                      <Badge variant="destructive" className="text-[10px]">Kapalı</Badge>
+                                      <Badge variant="destructive" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">Kapalı</Badge>
                                     ) : null}
-                                    <Badge variant="outline" className="text-[10px]">{job.planlananMiktar} Adet</Badge>
+                                    <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">{formatQuantity(job.miktarHesabi?.hesaplanabilir?job.miktarHesabi.hedefTakim:job.planlananMiktar)} {job.birim??"adet"}</Badge>
                                   </div>
                                 </div>
-                                <CardTitle className="mt-1 truncate text-sm font-black text-slate-800 sm:text-base">{getJobTitle(job)}</CardTitle>
+                                <CardTitle className="mt-1 truncate text-sm font-black text-foreground sm:text-base">{getJobTitle(job)}</CardTitle>
                               </CardHeader>
                               <CardContent className="p-3 pt-0 sm:p-4 sm:pt-0">
                                 <p className="mb-3 truncate text-xs text-muted-foreground sm:mb-4">{getJobSubtitle(job)}</p>
                                 <Button 
                                   className="h-9 w-full rounded-xl font-bold sm:h-10" 
-                                  disabled={!canStart && !canResume}
-                                  onClick={() => canResume ? openResume(job) : handleBaslat(job)}
+                                  disabled={actionBusy || (!canStart && !canResume && activeJob?.durum !== "duraklatildi")}
+                                  onClick={() => canResume ? openResume(job) : canStart ? handleBaslat(job) : setSwitching(job)}
                                 >
-                                  {canResume ? 'DEVAM ET' : canStart ? 'BAŞLAT' : 'SIRADA'}
+                                  {canResume ? 'DEVAM ET' : canStart ? 'BAŞLAT' : activeJob?.durum === 'duraklatildi' ? 'BU İŞE GEÇ' : 'SIRADA'}
                                 </Button>
                                 <Button
                                   variant="outline"
@@ -685,12 +699,34 @@ function MakineKuyruguTab() {
         </div>
       )}
 
+      </fieldset>
+      <Button variant="outline" onClick={() => setShowCompleted(!showCompleted)}>Tamamlanan işleri {showCompleted ? 'gizle' : 'göster / geri al'}</Button>
+      {showCompleted && <div className="space-y-2">{items.filter(j => j.durum === 'tamamlandi').map(job => (
+        <div key={job.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3">
+          <span>{job.makineAd} · {job.emirNo} · {getJobTitle(job)}</span>
+          <Button variant="outline" disabled={actionBusy} onClick={() => { setUndoNeden(''); setUndoing(job); }}>Tamamlamayı geri al</Button>
+        </div>
+      ))}</div>}
+      <Sheet open={!!undoing} onOpenChange={open => { if (!open && !actionBusy) setUndoing(null); }}>
+        <SheetContent><SheetHeader><SheetTitle>İşlemi geri al · {undoing?.emirNo}</SheetTitle></SheetHeader>
+          <SheetBody className="space-y-4"><p>{undoing && getJobTitle(undoing)} · {undoing?.makineAd}</p>
+          <p className="text-sm">Üretimsiz iş bekleyen sıraya döner; hatalı başlangıç/bitiş saatleri temizlenir, geçmiş denetim kaydında korunur. Kayıtlı üretim varsa tamamlanan iş duraklatılmış olarak açılır ve miktarlar korunur. Sıfır üretimle hatalı kapanışın oluşturduğu montaj hareketleri, güvenli kontrollerden sonra ters kayıtla düzeltilir.</p>
+          <Label>Geri alma nedeni</Label><Textarea value={undoNeden} onChange={e => setUndoNeden(e.target.value)} />
+          <Button disabled={actionBusy || undoNeden.trim().length < 5} onClick={confirmUndo}>Geri almayı onayla</Button></SheetBody>
+        </SheetContent>
+      </Sheet>
+      <Sheet open={!!switching} onOpenChange={open => { if (!open && !actionBusy) setSwitching(null); }}>
+        <SheetContent><SheetHeader><SheetTitle>Farklı işe geçişi onayla</SheetTitle></SheetHeader>
+          <SheetBody className="space-y-4"><p>Duraklatılmış iş duraklatılmış kalacak. Başlatılacak iş: {switching?.emirNo} · {switching && getJobTitle(switching)} · {switching?.makineAd}</p>
+          <Button disabled={actionBusy} onClick={() => switching && handleBaslat(switching, true)}>Bu işi başlatmayı onayla</Button></SheetBody>
+        </SheetContent>
+      </Sheet>
       <Sheet open={!!finishing} onOpenChange={(v) => !v && setFinishing(null)}>
-        <SheetContent side="right" className="h-dvh w-full max-w-full overflow-y-auto p-0 sm:h-auto sm:max-w-2xl">
-          <SheetHeader className="border-b px-4 py-4">
-            <SheetTitle>{t("admin.erp.operator.finishTitle")}</SheetTitle>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Emri tamamla · {finishing?.emirNo}</SheetTitle>
           </SheetHeader>
-          <div className="space-y-4 px-4 py-4">
+          <SheetBody className="space-y-4">
             <p className="text-sm text-muted-foreground">
               <strong className="font-mono">{finishing?.emirNo}</strong> — {finishing ? getJobTitle(finishing) : ""}
             </p>
@@ -726,33 +762,47 @@ function MakineKuyruguTab() {
               <Label>{t("admin.erp.operator.notes")}</Label>
               <Textarea className="min-h-24 rounded-xl text-base" rows={3} value={notlar} onChange={(e) => setNotlar(e.target.value)} />
             </div>
-          </div>
-          <SheetFooter className="grid grid-cols-1 gap-2 border-t px-4 py-4 sm:grid-cols-2">
+          </SheetBody>
+          <SheetFooter actions="grid">
             <Button variant="outline" className="h-12 rounded-xl text-base font-semibold" onClick={() => setFinishing(null)}>
               {t("admin.common.cancel")}
             </Button>
-            <Button className="h-12 rounded-xl text-base font-bold" onClick={confirmFinish}>{t("admin.common.save")}</Button>
+            <Button className="h-12 rounded-xl text-base font-bold" disabled={actionBusy} onClick={confirmFinish}>{t("admin.common.save")}</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>
 
       <Sheet open={!!dailyEntry} onOpenChange={(v) => !v && setDailyEntry(null)}>
-        <SheetContent side="right" className="h-dvh w-full max-w-full overflow-y-auto p-0 sm:h-auto sm:max-w-2xl">
-          <SheetHeader className="border-b px-4 py-4">
+        <SheetContent>
+          <SheetHeader>
             <SheetTitle>Günlük Üretim Girişi</SheetTitle>
           </SheetHeader>
-          <div className="space-y-4 px-4 py-4">
+          <SheetBody className="space-y-4">
             <p className="text-sm text-muted-foreground">
               <strong className="font-mono">{dailyEntry?.emirNo}</strong> — {dailyEntry ? getJobTitle(dailyEntry) : ""}
             </p>
-            {dailyEntry && <PreviousTotalsCard job={dailyEntry} />}
+            {dailyEntry && <dl className="grid gap-2 rounded-lg border bg-muted/30 p-3 text-sm sm:grid-cols-3">
+              <div><dt className="text-muted-foreground">Sağlam üretim</dt><dd className="font-semibold">{formatQuantity((dailyEntry.oncekiUretimToplam ?? 0) - (dailyEntry.oncekiFireToplam ?? 0))}</dd></div>
+              <div><dt className="text-muted-foreground">Fire</dt><dd className="font-semibold">{formatQuantity(dailyEntry.oncekiFireToplam ?? 0)}</dd></div>
+              <div><dt className="text-muted-foreground">Toplam basılan</dt><dd className="font-semibold">{formatQuantity(dailyEntry.oncekiUretimToplam ?? 0)}</dd></div>
+            </dl>}
             <VardiyaSecici
-              value={dailyVardiya}
-              onChange={setDailyVardiya}
-              options={getVardiyaOptions(dailyEntry)}
+              value={selectedDailyShift ? { vardiyaId: selectedDailyShift.id } : null}
+              onChange={(value) => {
+                setDailyVardiya(dailyOptions.find((option) => option.id === value?.vardiyaId) ?? null);
+                setDailyCalendarReason("");
+              }}
+              options={dailyOptions}
+              explicit
               acikVardiyaId={dailyEntry ? vardiyaByMakine.get(dailyEntry.makineId)?.acikVardiyaId : null}
             />
-            <div className="rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
+            {selectedDailyShift?.planliCalisma === false && <div className="space-y-2 rounded-lg border border-amber-400/40 bg-amber-500/10 p-3">
+              <p className="text-sm font-medium">Bu makine için planlı çalışma yok</p>
+              <Label htmlFor="gunluk-takvim-disi-neden">Çalışma gerekçesi</Label>
+              <Textarea id="gunluk-takvim-disi-neden" maxLength={400} value={dailyCalendarReason}
+                onChange={(event) => setDailyCalendarReason(event.target.value)} />
+            </div>}
+            <div className="rounded-lg border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-sm text-muted-foreground">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>Bu alana toplam iş miktarını değil, yalnız bu vardiyada üretilen ek miktarı girin.</span>
               </div>
@@ -760,7 +810,7 @@ function MakineKuyruguTab() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>
-                  {dailyEntry?.montaj ? "Vardiyada Üretilen Takım" : "Vardiyada Üretilen Adet"}
+                  {dailyEntry?.montaj ? "Vardiyada toplam basılan (takım)" : "Vardiyada toplam basılan (adet)"}
                 </Label>
                 <Input
                   className="h-12 rounded-xl text-lg font-semibold"
@@ -773,7 +823,7 @@ function MakineKuyruguTab() {
                 />
               </div>
               <div className="space-y-1">
-                <Label>Vardiya Fire Miktarı</Label>
+                <Label>Vardiya fire miktarı</Label>
                 <Input
                   className="h-12 rounded-xl text-lg font-semibold"
                   type="number"
@@ -788,23 +838,30 @@ function MakineKuyruguTab() {
               <Label>{t("admin.erp.operator.notes")}</Label>
               <Textarea className="min-h-24 rounded-xl text-base" rows={3} value={dailyNotlar} onChange={(e) => setDailyNotlar(e.target.value)} />
             </div>
-          </div>
-          <SheetFooter className="grid grid-cols-1 gap-2 border-t px-4 py-4 sm:grid-cols-2">
+            {selectedDailyShift && <p className="rounded-md border p-3 text-sm">
+              {(selectedDailyShift.vardiyaAdi || selectedDailyShift.vardiyaTipi)} · {formatDailyShiftWindow(selectedDailyShift)}
+              <br />Toplam basılan {formatQuantity(Number(dailyUretilenMiktar || 0))} · Fire {formatQuantity(Number(dailyFireMiktar || 0))} · Sağlam üretim {formatQuantity(Math.max(0, Number(dailyUretilenMiktar || 0) - Number(dailyFireMiktar || 0)))}
+            </p>}
+          </SheetBody>
+          <SheetFooter actions="grid">
             <Button variant="outline" className="h-12 rounded-xl text-base font-semibold" onClick={() => setDailyEntry(null)}>
               {t("admin.common.cancel")}
             </Button>
-            <Button className="h-12 rounded-xl text-base font-bold" onClick={confirmDailyEntry}>Günlük Üretimi Kaydet</Button>
+            <Button className="h-12 rounded-xl text-base font-bold" disabled={actionBusy || !selectedDailyShift || Number(dailyUretilenMiktar) <= 0
+                || Number(dailyFireMiktar) < 0 || Number(dailyFireMiktar) > Number(dailyUretilenMiktar)
+                || (selectedDailyShift.planliCalisma === false && dailyCalendarReason.trim().length < 5)}
+              onClick={confirmDailyEntry}>Günlük Üretimi Kaydet</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>
 
       {/* Pause Sheet */}
       <Sheet open={!!pausing} onOpenChange={(v) => !v && setPausing(null)}>
-        <SheetContent side="right" className="h-dvh w-full max-w-full overflow-y-auto p-0 sm:h-auto sm:max-w-2xl">
-          <SheetHeader className="border-b px-4 py-4">
-            <SheetTitle>{t("admin.erp.operator.pauseTitle")}</SheetTitle>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>Duraklat · {pausing?.emirNo}</SheetTitle>
           </SheetHeader>
-          <div className="space-y-4 px-4 py-4">
+          <SheetBody className="space-y-4">
             <p className="text-sm text-muted-foreground">
               <strong className="font-mono">{pausing?.emirNo}</strong> — {pausing ? getJobTitle(pausing) : ""}
             </p>
@@ -844,23 +901,23 @@ function MakineKuyruguTab() {
               <Label>{t("admin.erp.operator.currentProduction")}</Label>
               <Input className="h-12 rounded-xl text-lg font-semibold" type="number" step="0.0001" value={pauseUretimMiktari} onChange={(e) => setPauseUretimMiktari(e.target.value)} />
             </div>
-          </div>
-          <SheetFooter className="grid grid-cols-1 gap-2 border-t px-4 py-4 sm:grid-cols-2">
+          </SheetBody>
+          <SheetFooter actions="grid">
             <Button variant="outline" className="h-12 rounded-xl text-base font-semibold" onClick={() => setPausing(null)}>
               {t("admin.common.cancel")}
             </Button>
-            <Button className="h-12 rounded-xl text-base font-bold" onClick={confirmPause} disabled={!pauseNedenId}>{t("admin.erp.operator.pauseConfirm")}</Button>
+            <Button className="h-12 rounded-xl text-base font-bold" onClick={confirmPause} disabled={actionBusy || !pauseNedenId}>{t("admin.erp.operator.pauseConfirm")}</Button>
           </SheetFooter>
         </SheetContent>
       </Sheet>
 
       {/* Resume (DevamEt) Sheet */}
       <Sheet open={!!resuming} onOpenChange={(v) => !v && setResuming(null)}>
-        <SheetContent side="right" className="h-dvh w-full max-w-full p-0 sm:h-auto sm:max-w-2xl">
-          <SheetHeader className="border-b px-4 py-4">
-            <SheetTitle>{t("admin.erp.operator.resumeTitle")}</SheetTitle>
+        <SheetContent scroll="body">
+          <SheetHeader>
+            <SheetTitle>Devam et · {resuming?.emirNo}</SheetTitle>
           </SheetHeader>
-          <div className="space-y-4 px-4 py-4">
+          <SheetBody className="space-y-4">
             <p className="text-sm text-muted-foreground">
               <strong className="font-mono">{resuming?.emirNo}</strong> — {resuming ? getJobTitle(resuming) : ""}
             </p>
@@ -874,12 +931,12 @@ function MakineKuyruguTab() {
               <Label>{t("admin.erp.operator.notes")}</Label>
               <Textarea rows={2} value={resumeNotlar} onChange={(e) => setResumeNotlar(e.target.value)} />
             </div>
-          </div>
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end">
+          </SheetBody>
+          <SheetFooter>
             <Button variant="outline" onClick={() => setResuming(null)}>
               {t("admin.common.cancel")}
             </Button>
-            <Button onClick={confirmResume}>
+            <Button disabled={actionBusy} onClick={confirmResume}>
               <RotateCcw className="mr-1 size-4" />
               {t("admin.erp.operator.resumeConfirm")}
             </Button>
@@ -888,79 +945,6 @@ function MakineKuyruguTab() {
       </Sheet>
 
       <ReceteDetayModal emirId={receteDetayTarget?.emirId ?? null} urunId={receteDetayTarget?.urunId ?? null} urunAd={receteDetayTarget?.urunAd} urunKod={receteDetayTarget?.urunKod} onOpenChange={(open) => !open && setReceteDetayTarget(null)} />
-    </>
-  );
-}
-
-function VardiyaPanel() {
-  const { data: vardiyaData, isLoading } = useGetAcikVardiyalarAdminQuery();
-
-  const makineler = vardiyaData ?? [];
-  const formatVardiyaTime = (value: string | Date | null): string | null => {
-    if (!value) return null;
-    if (value instanceof Date) {
-      return `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
-    }
-    const timePart = value.includes("T") ? value.split("T")[1] : value.split(" ")[1];
-    return timePart?.slice(0, 5) ?? null;
-  };
-
-  return (
-    <>
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden mb-10">
-        <div className="bg-slate-50 border-b px-8 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="size-3 rounded-full bg-emerald-500" />
-             <h3 className="text-lg font-black tracking-tight text-slate-800 uppercase italic">Vardiya Durumu</h3>
-          </div>
-          <p className="text-xs font-bold text-slate-500 tracking-widest">Vardiyalar sistem tarafından yönetilir, üretim takibi iş kartlarından yapılır</p>
-        </div>
-        
-        <div className="p-4 md:p-8">
-          {isLoading ? (
-            <div className="space-y-4">
-              {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-24 w-full rounded-2xl" />
-              ))}
-            </div>
-          ) : makineler.length === 0 ? (
-            <div className="py-12 text-center text-slate-400 italic">Aktif makine bulunamadı.</div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {makineler.map((makine) => {
-                const isAcik = makine.acikVardiyaId !== null;
-                const baslangicStr = formatVardiyaTime(makine.baslangic);
-                const vardiyaTipiLabel = makine.vardiyaTipi === "gece" ? "Gece" : "Gündüz";
-
-                return (
-                  <div key={makine.makineId} className={`p-6 rounded-3xl border-2 transition-all flex flex-col justify-between min-h-[160px] ${isAcik ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-100 bg-white'}`}>
-                    <div>
-                      <div className="flex justify-between items-start mb-2">
-                        <span className="px-3 py-1 bg-slate-900 text-white rounded-lg text-xs font-black font-mono shadow-sm">{makine.makineKod}</span>
-                        {isAcik && <Badge className="bg-emerald-600 font-bold">{vardiyaTipiLabel} · {baslangicStr}</Badge>}
-                      </div>
-                      <div className="text-lg font-black tracking-tight text-slate-800 truncate mb-4">{makine.makineAd}</div>
-                      <p className="text-sm text-slate-500">
-                        {isAcik
-                          ? "Vardiya aktif. Üretim kaydını aşağıdaki iş kartlarından yönetin."
-                          : "Uygun vardiya saatinde ve çalışma takvimi açıksa sistem otomatik açar."}
-                      </p>
-                    </div>
-
-                    <div className={`flex-1 h-14 rounded-2xl border px-4 text-sm font-medium flex items-center justify-center text-center ${
-                      isAcik
-                        ? "border-emerald-200 bg-white text-emerald-700"
-                        : "border-dashed border-slate-300 bg-slate-50 text-slate-500"
-                    }`}>
-                      {isAcik ? "Otomatik vardiya aktif" : "Otomatik vardiya bekleniyor"}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
     </>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePanelChartStyle } from '@/lib/panel-theme/chart-style';
 import { TrendingUp } from "lucide-react";
 import {
   CartesianGrid,
@@ -26,6 +27,7 @@ type Props = {
 };
 
 export default function TrendPaneli({ gunSayisi, onGunSayisiChange, data, isLoading }: Props) {
+  const chartStyle = usePanelChartStyle();
 
   const gunler = data?.gunler ?? [];
   const chartData = gunler.map((g) => ({
@@ -80,28 +82,28 @@ export default function TrendPaneli({ gunSayisi, onGunSayisiChange, data, isLoad
                 <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} domain={[0, 100]} unit="%" />
                 <Tooltip contentStyle={{ fontSize: 12 }} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Line
+                <Line {...chartStyle.motion}
                   yAxisId="left"
                   type="monotone"
                   dataKey="Uretim"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth={2}
+                  stroke="var(--panel-appearance-stroke-8f584a861)"
+                  strokeWidth={chartStyle.custom ? chartStyle.stroke : 2}
                   dot={{ r: 3 }}
                 />
-                <Line
+                <Line {...chartStyle.motion}
                   yAxisId="left"
                   type="monotone"
                   dataKey="Duruş_Dk"
-                  stroke="#f59e0b"
-                  strokeWidth={2}
+                  stroke="var(--panel-appearance-stroke-251a7b850)"
+                  strokeWidth={chartStyle.custom ? chartStyle.stroke : 2}
                   dot={{ r: 3 }}
                 />
-                <Line
+                <Line {...chartStyle.motion}
                   yAxisId="right"
                   type="monotone"
                   dataKey="OEE"
-                  stroke="#10b981"
-                  strokeWidth={2}
+                  stroke="var(--panel-appearance-stroke-115e018f6)"
+                  strokeWidth={chartStyle.custom ? chartStyle.stroke : 2}
                   dot={{ r: 3 }}
                 />
               </LineChart>

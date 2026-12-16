@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
@@ -287,13 +287,13 @@ export default function GorevlerClient() {
               </TableRow>
             )}
             {!gorevlerQ.isLoading && items.map((item) => (
-              <TableRow key={item.id} className={item.gecikti ? 'bg-red-50/60' : undefined}>
+              <TableRow key={item.id} className={item.gecikti ? 'bg-[var(--state-danger-soft)] text-[color:var(--panel-danger-soft-ink)]' : undefined}>
                 <TableCell>
                   <div className="space-y-0.5">
                     <button className="text-left font-medium hover:underline" onClick={() => openEdit(item)}>
                       {item.baslik}
                     </button>
-                    <div className="line-clamp-1 max-w-[360px] text-xs text-muted-foreground">{item.aciklama ?? 'Açıklama yok'}</div>
+                    <div className="line-clamp-1 max-w-[var(--panel-appearance-max-w-99699e25e)] text-xs text-muted-foreground">{item.aciklama ?? 'Açıklama yok'}</div>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -375,10 +375,10 @@ function SummaryCard({
   critical?: boolean;
 }) {
   return (
-    <Card className={critical ? 'border-red-200 bg-red-50/60' : undefined}>
+    <Card className={critical ? 'border-red-200 bg-[var(--state-danger-soft)] text-[color:var(--panel-danger-soft-ink)]' : undefined}>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-sm">
-          <Icon className={`size-4 ${critical ? 'text-destructive' : 'text-muted-foreground'}`} />
+          <Icon className={`size-4 ${critical ? 'text-[color:var(--panel-danger-soft-ink)]' : 'text-muted-foreground'}`} />
           {title}
         </CardTitle>
       </CardHeader>
@@ -463,11 +463,11 @@ function GorevFormSheet({
 
   return (
     <Sheet open={open} onOpenChange={(state) => !state && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-2xl">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent>
+        <SheetHeader>
           <SheetTitle>{item ? 'Görev Düzenle' : 'Yeni Görev'}</SheetTitle>
         </SheetHeader>
-        <div className="space-y-4 px-4 py-4 sm:px-6">
+        <SheetBody className="space-y-4">
           <div className="space-y-1">
             <Label>Başlık</Label>
             <Input value={baslik} onChange={(event) => setBaslik(event.target.value)} placeholder="Görev başlığı" />
@@ -530,8 +530,8 @@ function GorevFormSheet({
               <Input type="datetime-local" value={terminTarihi} onChange={(event) => setTerminTarihi(event.target.value)} />
             </div>
           </div>
-        </div>
-        <SheetFooter className="border-t px-4 py-4 sm:px-6">
+        </SheetBody>
+        <SheetFooter>
           <Button variant="outline" onClick={onClose}>İptal</Button>
           <Button onClick={handleSubmit} disabled={busy}>{item ? 'Güncelle' : 'Kaydet'}</Button>
         </SheetFooter>

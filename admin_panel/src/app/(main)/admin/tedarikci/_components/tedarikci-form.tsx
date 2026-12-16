@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Sheet,
-  SheetContent,
+  SheetContent, SheetBody, SheetForm,
   SheetFooter,
   SheetHeader,
   SheetTitle,
@@ -125,13 +125,13 @@ export default function TedarikciForm({ open, onClose, tedarikci }: TedarikciFor
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-xl">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{isEdit ? t('admin.erp.tedarikci.editItem') : t('admin.erp.tedarikci.newItem')}</SheetTitle>
         </SheetHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+        <SheetForm onSubmit={handleSubmit(onSubmit)}>
+          <SheetBody className="space-y-4">
             <div className="space-y-1">
               <Label>{t('admin.erp.tedarikci.form.kod')} *</Label>
               <Input {...register('kod')} placeholder={nextKodData?.kod || t('admin.erp.tedarikci.form.kodPlaceholder')} />
@@ -200,9 +200,9 @@ export default function TedarikciForm({ open, onClose, tedarikci }: TedarikciFor
               />
               <Label>{t('admin.erp.tedarikci.form.aktif')}</Label>
             </div>
-          </div>
+          </SheetBody>
 
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={busy}>
               {t('admin.common.cancel')}
             </Button>
@@ -210,7 +210,7 @@ export default function TedarikciForm({ open, onClose, tedarikci }: TedarikciFor
               {busy ? t('admin.erp.common.saving') : t('admin.common.save')}
             </Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );

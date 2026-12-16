@@ -2,9 +2,11 @@ import 'server-only';
 
 import { getServerApiBase } from '@/i18n/apiBase.server';
 import { DEFAULT_TOKENS } from './defaults';
+import { appearanceVariables, type Appearance } from '@panel-theme/appearance';
 import type { DesignTokens } from './types';
 
 export type PromatsThemeTokens = {
+  appearance: Appearance;
   brand?: string;
   sectionBg?: {
     s2?: string;
@@ -40,12 +42,12 @@ function asString(value: unknown): string | undefined {
 
 function parsePromatsTheme(value: unknown): PromatsThemeTokens | null {
   if (!isRecord(value)) return null;
-  const raw = isRecord(value.promats) ? value.promats : null;
-  if (!raw) return null;
+  const raw = isRecord(value.promats) ? value.promats : {};
   const sectionBg = isRecord(raw.sectionBg) ? raw.sectionBg : {};
   const text = isRecord(raw.text) ? raw.text : {};
   const assets = isRecord(raw.assets) ? raw.assets : {};
   return {
+    appearance: appearanceVariables('web', value.appearance),
     brand: asString(raw.brand),
     headerBlackBg: asString(raw.headerBlackBg),
     sectionBg: {
@@ -135,7 +137,7 @@ export async function fetchPromatsThemeTokens(): Promise<PromatsThemeTokens | nu
     const API_BASE = getServerApiBase();
     if (!API_BASE) return null;
 
-    const response = await fetch(`${API_BASE}/theme`, {
+    const response = await fetch(`${API_BASE.replace(/\/api\/v\d+$/i, '/api/web/promats')}/theme`, {
       next: { revalidate: 30, tags: ['theme_config'] },
     });
 

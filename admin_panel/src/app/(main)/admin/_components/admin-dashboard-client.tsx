@@ -5,7 +5,9 @@
 // Paspas ERP — Dashboard widgetları (OZ-1..OZ-6)
 // =============================================================
 
+import { usePanelChartStyle } from '@/lib/panel-theme/chart-style';
 import { useMemo, useState } from 'react';
+import { reportingRange, turkeyDay } from '@/lib/reporting-period';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 import { Badge } from '@/components/ui/badge';
@@ -22,7 +24,7 @@ import { useListMalKabulAdminQuery } from '@/integrations/endpoints/admin/erp/ma
 import { useListGanttAdminQuery } from '@/integrations/endpoints/admin/erp/gantt_admin.endpoints';
 import { useListMakineKapaliAraliklarAdminQuery } from '@/integrations/endpoints/admin/erp/makine_kapali_araliklar_admin.endpoints';
 import { useListAktifKalipDegisimleriAdminQuery } from '@/integrations/endpoints/admin/erp/operator_admin.endpoints';
-import { useListSevkEmirleriAdminQuery } from '@/integrations/endpoints/admin/erp/sevkiyat_admin.endpoints';
+import { useShipmentLineHistoryQuery } from '@/integrations/endpoints/admin/erp/sevkiyat_admin.endpoints';
 import { useListStoklarAdminQuery } from '@/integrations/endpoints/admin/erp/stoklar_admin.endpoints';
 
 type DashboardPeriod = 'yesterday' | 'today' | 'week' | 'month' | '';
@@ -67,7 +69,7 @@ function fmtDateTime(value: string | null | undefined) {
   if (!value) return '—';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
 function toDateOnly(date: Date) {
@@ -77,36 +79,10 @@ function toDateOnly(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-function getPeriodRange(period: DashboardPeriod): { dateFrom?: string; dateTo?: string } {
+function getPeriodRange(period: DashboardPeriod) {
   if (!period) return {};
-  const now = new Date();
-  const start = new Date(now);
-  const end = new Date(now);
-
-  if (period === 'yesterday') {
-    start.setDate(start.getDate() - 1);
-    start.setHours(0, 0, 0, 0);
-    end.setDate(end.getDate() - 1);
-    end.setHours(23, 59, 59, 999);
-  } else if (period === 'week') {
-    const day = start.getDay();
-    const diff = day === 0 ? 6 : day - 1;
-    start.setDate(start.getDate() - diff);
-    start.setHours(0, 0, 0, 0);
-    end.setTime(start.getTime());
-    end.setDate(start.getDate() + 6);
-    end.setHours(23, 59, 59, 999);
-  } else if (period === 'month') {
-    start.setDate(1);
-    start.setHours(0, 0, 0, 0);
-    end.setMonth(start.getMonth() + 1, 0);
-    end.setHours(23, 59, 59, 999);
-  } else {
-    start.setHours(0, 0, 0, 0);
-    end.setHours(23, 59, 59, 999);
-  }
-
-  return { dateFrom: toDateOnly(start), dateTo: toDateOnly(end) };
+  const { dateFrom, dateTo } = reportingRange(period);
+  return { dateFrom, dateTo };
 }
 
 function getShift(createdAt: string | null | undefined): ShiftFilter {
@@ -135,10 +111,10 @@ function diffDaysFromToday(value: string | null | undefined) {
 }
 
 function planColorClass(days: number) {
-  if (days <= 2) return 'border-l-red-500 bg-red-50/50';
-  if (days <= 5) return 'border-l-orange-500 bg-orange-50/50';
-  if (days <= 10) return 'border-l-yellow-500 bg-yellow-50/50';
-  return 'border-l-emerald-500 bg-emerald-50/50';
+  if (days <= 2) return 'border-l-[var(--state-danger)]';
+  if (days <= 5) return 'border-l-[var(--state-warning)]';
+  if (days <= 10) return 'border-l-[var(--state-info)]';
+  return 'border-l-[var(--state-success)]';
 }
 
 function planBadgeClass(days: number) {
@@ -163,7 +139,7 @@ function WidgetSkeleton({ rows = 4 }: { rows?: number }) {
 
 // ─── OZ-1: Gerçekleşen Üretim ───────────────────────────────
 function UretimWidget() {
-  const [period, setPeriod] = useState<DashboardPeriod>('today');
+  const [period, setPeriod] = useState<DashboardPeriod>('week');
   const [shift, setShift] = useState<ShiftFilter>('all');
 
   const range = getPeriodRange(period);
@@ -192,6 +168,7 @@ function UretimWidget() {
                   key={opt.value}
                   size="sm"
                   variant={period === opt.value ? 'default' : 'ghost'}
+                  aria-pressed={period === opt.value}
                   className="h-6 px-2 text-xs"
                   onClick={() => setPeriod(opt.value)}
                 >
@@ -205,6 +182,7 @@ function UretimWidget() {
                   key={opt.value}
                   size="sm"
                   variant={shift === opt.value ? 'secondary' : 'ghost'}
+                  aria-pressed={shift === opt.value}
                   className="h-6 px-2 text-xs"
                   onClick={() => setShift(opt.value)}
                 >
@@ -233,7 +211,7 @@ function UretimWidget() {
                 <TableRow key={h.id} className="text-xs">
                   <TableCell className="text-muted-foreground">{fmtDate(h.baslangic)}</TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="text-[10px]">{shiftLabel(h.vardiyaTipi as ShiftFilter)}</Badge>
+                    <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">{shiftLabel(h.vardiyaTipi as ShiftFilter)}</Badge>
                   </TableCell>
                   <TableCell className="font-medium">{h.urunAd ?? h.urunKod ?? '—'}</TableCell>
                   <TableCell className="text-right tabular-nums font-medium text-emerald-700">
@@ -251,15 +229,10 @@ function UretimWidget() {
 
 // ─── OZ-2: Sevkiyat ─────────────────────────────────────────
 function SevkiyatWidget() {
-  const [period, setPeriod] = useState<DashboardPeriod>('today');
-  const range = getPeriodRange(period);
-  const { data, isLoading } = useListSevkEmirleriAdminQuery({
-    sort: 'tarih',
-    order: 'desc',
-    ...range,
-    limit: 10,
-  });
-
+  const [period, setPeriod] = useState<DashboardPeriod>('week');
+  const { currentData: data, isFetching, isError, refetch } = useShipmentLineHistoryQuery({
+    period: period || 'all', group: 'yok', limit: 10,
+  }, { refetchOnMountOrArgChange: true, pollingInterval: 60000, skipPollingIfUnfocused: true });
   const items = data?.items ?? [];
 
   return (
@@ -273,6 +246,7 @@ function SevkiyatWidget() {
                 key={opt.value}
                 size="sm"
                 variant={period === opt.value ? 'default' : 'ghost'}
+                aria-pressed={period === opt.value}
                 className="h-6 px-2 text-xs"
                 onClick={() => setPeriod(opt.value)}
               >
@@ -283,7 +257,7 @@ function SevkiyatWidget() {
         </div>
       </CardHeader>
       <CardContent className="p-0">
-        {isLoading ? <WidgetSkeleton /> : items.length === 0 ? (
+        {isError ? <p role="alert" className="p-4 text-sm">Sevkiyatlar yüklenemedi. <Button variant="outline" onClick={() => refetch()}>Yeniden dene</Button></p> : isFetching ? <WidgetSkeleton /> : items.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">Kayıt yok.</p>
         ) : (
           <Table>
@@ -299,13 +273,13 @@ function SevkiyatWidget() {
             <TableBody>
               {items.map((s) => (
                 <TableRow key={s.id} className="text-xs">
-                  <TableCell className="text-muted-foreground">{fmtDate(s.tarih)}</TableCell>
+                  <TableCell className="text-muted-foreground">{fmtDateTime(s.tarih)}</TableCell>
                   <TableCell className="font-medium">{s.musteriAd ?? '—'}</TableCell>
                   <TableCell className="text-muted-foreground truncate max-w-30">{s.urunAd ?? s.urunKod ?? '—'}</TableCell>
-                  <TableCell className="text-right tabular-nums">{s.miktar.toLocaleString('tr-TR')}</TableCell>
+                  <TableCell className="text-right tabular-nums">{s.miktar.toLocaleString('tr-TR')} {s.birim}</TableCell>
                   <TableCell>
-                    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium ${SEVK_DURUM_BADGE[s.durum] ?? ''}`}>
-                      {SEVK_DURUM_LABELS[s.durum] ?? s.durum}
+                    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[length:var(--panel-appearance-text-38cb6b4a2)] font-medium ${SEVK_DURUM_BADGE.sevk_edildi}`}>
+                      {SEVK_DURUM_LABELS.sevk_edildi}
                     </span>
                   </TableCell>
                 </TableRow>
@@ -320,7 +294,7 @@ function SevkiyatWidget() {
 
 // ─── OZ-3: Mal Kabul ────────────────────────────────────────
 function MalKabulWidget() {
-  const [period, setPeriod] = useState<DashboardPeriod>('today');
+  const [period, setPeriod] = useState<DashboardPeriod>('week');
   const range = getPeriodRange(period);
   const { data, isLoading } = useListMalKabulAdminQuery({
     sort: 'kabul_tarihi',
@@ -342,6 +316,7 @@ function MalKabulWidget() {
                 key={opt.value}
                 size="sm"
                 variant={period === opt.value ? 'default' : 'ghost'}
+                aria-pressed={period === opt.value}
                 className="h-6 px-2 text-xs"
                 onClick={() => setPeriod(opt.value)}
               >
@@ -378,7 +353,7 @@ function MalKabulWidget() {
                   <TableCell>
                     <Badge
                       variant={k.kaliteDurumu === 'kabul' ? 'outline' : k.kaliteDurumu === 'red' ? 'destructive' : 'secondary'}
-                      className="text-[10px]"
+                      className="text-[length:var(--panel-appearance-text-38cb6b4a2)]"
                     >
                       {k.kaliteDurumu === 'kabul' ? 'Kabul' : k.kaliteDurumu === 'red' ? 'Red' : 'Koşullu'}
                     </Badge>
@@ -428,7 +403,7 @@ function StokWidget() {
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-primary/70 transition-all"
+                    className="h-full rounded-full bg-primary/[var(--panel-appearance-color-opacity-af0a16397)] transition-all"
                     style={{ width: `${Math.min(100, (item.stok / maxStok) * 100)}%` }}
                   />
                 </div>
@@ -506,20 +481,20 @@ function MakineDurumlariWidget() {
                       <span className="font-medium">{g.makineAd}</span>
                     </TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant} className="text-[10px]">{status}</Badge>
+                      <Badge variant={statusVariant} className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">{status}</Badge>
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {g.items.length > 0 ? (
-                        <Badge variant="outline" className="text-[10px]">{g.items.length}</Badge>
+                        <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">{g.items.length}</Badge>
                       ) : (
                         <span className="text-muted-foreground">—</span>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
-                      <span className={`inline-flex rounded border px-1.5 py-0.5 text-[10px] font-medium ${planBadgeClass(planDays)}`}>
+                      <span className={`inline-flex rounded border px-1.5 py-0.5 text-[length:var(--panel-appearance-text-38cb6b4a2)] font-medium ${planBadgeClass(planDays)}`}>
                         {lastItem ? `${planDays} gün` : '0 gün'}
                       </span>
-                      <div className="mt-0.5 text-[10px] text-muted-foreground">{lastItem ? fmtDateTime(lastItem.bitisTarihi) : '—'}</div>
+                      <div className="mt-0.5 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">{lastItem ? fmtDateTime(lastItem.bitisTarihi) : '—'}</div>
                     </TableCell>
                   </TableRow>
                 );
@@ -558,25 +533,16 @@ function sameDay(a: Date, b: Date) {
 
 function chartBuckets(period: 'week' | 'month' | 'all') {
   const now = new Date();
-  if (period === 'week') {
-    const start = currentWeekStart();
-    return WEEK_DAYS.map((label, index) => {
-      const date = new Date(start);
-      date.setDate(start.getDate() + index);
-      return {
-        label,
-        match: (value: Date) => sameDay(value, date),
-      };
+  if (period === 'week' || period === 'month') {
+    const range = reportingRange(period, now);
+    const first = new Date(range.dateFrom! + 'T00:00:00Z');
+    const last = new Date(range.dateTo + 'T00:00:00Z');
+    const days = Math.round((last.getTime() - first.getTime()) / 86400000) + 1;
+    return Array.from({ length: days }, (_, index) => {
+      const date = new Date(first.getTime() + index * 86400000);
+      const key = date.toISOString().slice(0, 10);
+      return { label: key.slice(8) + '/' + key.slice(5, 7), match: (value: Date) => turkeyDay(value) === key };
     });
-  }
-
-  if (period === 'month') {
-    const month = now.getMonth();
-    const year = now.getFullYear();
-    return [1, 2, 3, 4, 5].map((week) => ({
-      label: `${week}. Hafta`,
-      match: (value: Date) => value.getFullYear() === year && value.getMonth() === month && Math.ceil(value.getDate() / 7) === week,
-    }));
   }
 
   const year = now.getFullYear();
@@ -595,7 +561,8 @@ function sumForBucket(items: { createdAt: string; miktar: number }[], match: (da
 }
 
 function UretimSevkiyatWidget() {
-  const [chartPeriod, setChartPeriod] = useState<'week' | 'month' | 'all'>('month');
+  const chartStyle = usePanelChartStyle();
+  const [chartPeriod, setChartPeriod] = useState<'week' | 'month' | 'all'>('week');
 
   const backendPeriod = chartPeriod === 'week' ? 'week' : chartPeriod === 'month' ? 'month' : undefined;
 
@@ -634,6 +601,7 @@ function UretimSevkiyatWidget() {
                 key={opt.value}
                 size="sm"
                 variant={chartPeriod === opt.value ? 'default' : 'ghost'}
+                aria-pressed={chartPeriod === opt.value}
                 className="h-6 px-2 text-xs"
                 onClick={() => setChartPeriod(opt.value as 'week' | 'month' | 'all')}
               >
@@ -657,24 +625,26 @@ function UretimSevkiyatWidget() {
               <XAxis dataKey="label" tick={{ fontSize: 10 }} />
               <YAxis tick={{ fontSize: 10 }} />
               <Tooltip
-                contentStyle={{ fontSize: 12 }}
+                contentStyle={{ fontSize: 12, backgroundColor: 'var(--popover)', color: 'var(--popover-foreground)', borderColor: 'var(--border)' }}
+                itemStyle={{ color: 'var(--popover-foreground)' }}
+                labelStyle={{ color: 'var(--popover-foreground)' }}
                 formatter={(value: number, name: string) => [
                   value.toLocaleString('tr-TR'),
                   name === 'uretim' ? 'Üretim' : 'Sevkiyat',
                 ]}
               />
-              <Bar dataKey="uretim" name="uretim" fill="var(--color-emerald-500, #10b981)" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="sevkiyat" name="sevkiyat" fill="var(--color-blue-500, #3b82f6)" radius={[3, 3, 0, 0]} />
+              <Bar {...chartStyle.motion} dataKey="uretim" name="uretim" fill="var(--chart-1)" radius={[chartStyle.custom ? chartStyle.radius : 3, chartStyle.custom ? chartStyle.radius : 3, 0, 0]} />
+              <Bar {...chartStyle.motion} dataKey="sevkiyat" name="sevkiyat" fill="var(--chart-2)" radius={[chartStyle.custom ? chartStyle.radius : 3, chartStyle.custom ? chartStyle.radius : 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}
         <div className="flex items-center gap-4 mt-2 justify-center text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
-            <span className="inline-block size-2.5 rounded-sm bg-emerald-500" />
+            <span className="inline-block size-2.5 rounded-sm bg-chart-1" />
             Üretim
           </span>
           <span className="flex items-center gap-1">
-            <span className="inline-block size-2.5 rounded-sm bg-blue-500" />
+            <span className="inline-block size-2.5 rounded-sm bg-chart-2" />
             Sevkiyat
           </span>
         </div>

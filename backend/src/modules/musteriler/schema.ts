@@ -1,10 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { char, datetime, decimal, int, mysqlTable, tinyint, varchar } from 'drizzle-orm/mysql-core';
+import { char, date, datetime, decimal, int, mysqlEnum, mysqlTable, tinyint, varchar } from 'drizzle-orm/mysql-core';
+
+export const crmTakipDurumlari = ['aktif', 'beklemede', 'pasif'] as const;
 
 export const musteriler = mysqlTable('musteriler', {
   id: char('id', { length: 36 }).primaryKey().notNull(),
   tur: varchar('tur', { length: 32 }).notNull().default('musteri'),
   musteri_durumu: varchar('musteri_durumu', { length: 32 }).notNull().default('aktif'),
+  crm_takip_durumu: mysqlEnum('crm_takip_durumu', crmTakipDurumlari),
+  crm_bekleme_nedeni: varchar('crm_bekleme_nedeni', { length: 500 }),
+  crm_yeniden_takip_tarihi: date('crm_yeniden_takip_tarihi', { mode: 'string' }),
   kod: varchar('kod', { length: 32 }).notNull(),
   ad: varchar('ad', { length: 255 }).notNull(),
   ilgili_kisi: varchar('ilgili_kisi', { length: 255 }),
@@ -36,6 +41,11 @@ export type MusteriDto = {
   id: string;
   tur: 'musteri' | 'tedarikci';
   musteriDurumu: 'aday' | 'aktif' | 'pasif';
+  crmTakip: {
+    durum: typeof crmTakipDurumlari[number];
+    beklemeNedeni: string | null;
+    yenidenTakipTarihi: string | null;
+  } | null;
   kod: string;
   ad: string;
   ilgiliKisi: string | null;
@@ -66,6 +76,11 @@ export function rowToDto(row: MusteriRow): MusteriDto {
     id: row.id,
     tur: row.tur as 'musteri' | 'tedarikci',
     musteriDurumu: (row.musteri_durumu as 'aday' | 'aktif' | 'pasif') ?? 'aktif',
+    crmTakip: row.crm_takip_durumu ? {
+      durum: row.crm_takip_durumu,
+      beklemeNedeni: row.crm_bekleme_nedeni,
+      yenidenTakipTarihi: row.crm_yeniden_takip_tarihi,
+    } : null,
     kod: row.kod,
     ad: row.ad,
     ilgiliKisi: row.ilgili_kisi ?? null,

@@ -1,33 +1,14 @@
-import { and, asc, desc, eq, gte, like, lte, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, lt, like, lte, not, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import { db } from '@/db/client';
+import { users } from '@/modules/auth/schema';
 
 import { adminAuditLogs } from './schema';
 import type { NewAdminAuditLog } from './schema';
 import type { ListAuditQuery } from './validation';
 
-type AuditModuleKey =
-  | 'dashboard'
-  | 'musteriler'
-  | 'urunler'
-  | 'satis_siparisleri'
-  | 'uretim_emirleri'
-  | 'makine_havuzu'
-  | 'is_yukler'
-  | 'gantt'
-  | 'stoklar'
-  | 'satin_alma'
-  | 'hareketler'
-  | 'operator'
-  | 'tanimlar'
-  | 'tedarikci'
-  | 'kullanicilar'
-  | 'site_ayarlari'
-  | 'medyalar'
-  | 'veritabani'
-  | 'audit'
-  | 'diger';
+import { AUDIT_MODULES, describeAuditActivity, detectAuditModule, type AuditModuleKey } from './activity';
 
 type AuditImpactLevel = 'bilgi' | 'uyari' | 'kritik';
 
@@ -35,6 +16,8 @@ export type AdminAuditLogListItem = {
   id: string;
   actor_user_id: string | null;
   actor_email: string | null;
+  actor_name: string | null;
+  activity_text: string;
   actor_role: string | null;
   action: string;
   resource: string | null;
@@ -68,33 +51,23 @@ type ListResult = {
   summary: AuditSummary;
 };
 
-const MODULE_RULES: Array<{ key: AuditModuleKey; label: string; patterns: string[] }> = [
-  { key: 'dashboard', label: 'Dashboard', patterns: ['/admin/dashboard'] },
-  { key: 'musteriler', label: 'Musteriler', patterns: ['/admin/musteriler'] },
-  { key: 'urunler', label: 'Urunler', patterns: ['/admin/urunler', '/admin/receteler'] },
-  { key: 'satis_siparisleri', label: 'Satis Siparisleri', patterns: ['/admin/satis-siparisleri'] },
-  { key: 'uretim_emirleri', label: 'Uretim Emirleri', patterns: ['/admin/uretim-emirleri'] },
-  { key: 'makine_havuzu', label: 'Makine Havuzu', patterns: ['/admin/makine-havuzu', '/admin/makineler'] },
-  { key: 'is_yukler', label: 'Makine Is Yukleri', patterns: ['/admin/is-yukler'] },
-  { key: 'gantt', label: 'Gantt', patterns: ['/admin/gantt'] },
-  { key: 'stoklar', label: 'Stoklar', patterns: ['/admin/stoklar'] },
-  { key: 'satin_alma', label: 'Satin Alma', patterns: ['/admin/satin-alma'] },
-  { key: 'hareketler', label: 'Hareketler', patterns: ['/admin/hareketler'] },
-  { key: 'operator', label: 'Operator', patterns: ['/admin/operator'] },
-  { key: 'tanimlar', label: 'Tanimlar', patterns: ['/admin/tanimlar'] },
-  { key: 'tedarikci', label: 'Tedarikci', patterns: ['/admin/tedarikci'] },
-  { key: 'kullanicilar', label: 'Kullanicilar', patterns: ['/admin/users', '/user_roles'] },
-  { key: 'site_ayarlari', label: 'Site Ayarlari', patterns: ['/admin/site_settings', '/admin/site-settings'] },
-  { key: 'medyalar', label: 'Medyalar', patterns: ['/admin/storage'] },
-  { key: 'veritabani', label: 'Veritabani', patterns: ['/admin/db'] },
-  { key: 'audit', label: 'Audit', patterns: ['/admin/audit-logs'] },
-];
+function matchesPath(prefix: string): SQL {
+  return or(...['', '/api', '/api/v1'].flatMap((base) => {
+    const path = base + prefix;
+    return [
+      eq(adminAuditLogs.path, path),
+      sql`left(${adminAuditLogs.path}, ${path.length + 1}) = ${path + '/'}`,
+    ];
+  }))!;
+}
 
 function buildWhere(query: ListAuditQuery): SQL | undefined {
   const conditions: SQL[] = [];
 
   if (query.q) {
     conditions.push(or(
+      like(users.full_name, `%${query.q}%`),
+      like(users.email, `%${query.q}%`),
       like(adminAuditLogs.actor_email, `%${query.q}%`),
       like(adminAuditLogs.action, `%${query.q}%`),
       like(adminAuditLogs.resource, `%${query.q}%`),
@@ -111,34 +84,27 @@ function buildWhere(query: ListAuditQuery): SQL | undefined {
   if (query.resource) {
     conditions.push(eq(adminAuditLogs.resource, query.resource));
   }
-  if (query.moduleKey) {
-    const rule = MODULE_RULES.find((item) => item.key === query.moduleKey);
-    if (rule) {
-      conditions.push(or(...rule.patterns.map((pattern) => like(adminAuditLogs.path, `${pattern}%`))) as SQL);
-    }
+  if (query.moduleKey === 'diger') {
+    conditions.push(not(or(...AUDIT_MODULES.flatMap(([, , ...paths]) => paths.map(matchesPath)))!));
+  } else if (query.moduleKey) {
+    const rule = AUDIT_MODULES.find(([key]) => key === query.moduleKey);
+    if (rule) conditions.push(or(...rule.slice(2).map(matchesPath))!);
   }
+  if (query.result === 'success') conditions.push(lt(adminAuditLogs.status_code, 400));
+  if (query.result === 'failed') conditions.push(gte(adminAuditLogs.status_code, 400));
   if (query.statusCode !== undefined) {
     conditions.push(eq(adminAuditLogs.status_code, query.statusCode));
   }
   if (query.dateFrom) {
-    conditions.push(gte(adminAuditLogs.created_at, new Date(`${query.dateFrom}T00:00:00.000Z`)));
+    conditions.push(gte(adminAuditLogs.created_at, new Date(`${query.dateFrom}T00:00:00.000+03:00`)));
   }
   if (query.dateTo) {
-    conditions.push(lte(adminAuditLogs.created_at, new Date(`${query.dateTo}T23:59:59.999Z`)));
+    conditions.push(lte(adminAuditLogs.created_at, new Date(`${query.dateTo}T23:59:59.999+03:00`)));
   }
 
   if (conditions.length === 0) return undefined;
   if (conditions.length === 1) return conditions[0];
   return and(...conditions);
-}
-
-function detectModule(path: string): { key: AuditModuleKey; label: string } {
-  for (const rule of MODULE_RULES) {
-    if (rule.patterns.some((pattern) => path.startsWith(pattern))) {
-      return { key: rule.key, label: rule.label };
-    }
-  }
-  return { key: 'diger', label: 'Diger' };
 }
 
 function detectImpactLevel(method: string, statusCode: number): AuditImpactLevel {
@@ -150,24 +116,30 @@ function detectImpactLevel(method: string, statusCode: number): AuditImpactLevel
 
 export async function repoListAuditLogs(query: ListAuditQuery): Promise<ListResult> {
   const where = buildWhere(query);
-  const orderBy = query.order === 'asc' ? asc(adminAuditLogs.created_at) : desc(adminAuditLogs.created_at);
+  const orderBy = query.order === 'asc' ? asc : desc;
+  const actorJoin = eq(adminAuditLogs.actor_user_id, users.id);
 
   const [items, countResult, summaryRows] = await Promise.all([
-    db.select().from(adminAuditLogs).where(where).orderBy(orderBy).limit(query.limit).offset(query.offset),
-    db.select({ count: sql<number>`count(*)` }).from(adminAuditLogs).where(where),
+    db.select({ log: adminAuditLogs, actorName: users.full_name, actorEmail: users.email })
+      .from(adminAuditLogs).leftJoin(users, actorJoin).where(where)
+      .orderBy(orderBy(adminAuditLogs.created_at), orderBy(adminAuditLogs.id)).limit(query.limit).offset(query.offset),
+    db.select({ count: sql<number>`count(*)` }).from(adminAuditLogs).leftJoin(users, actorJoin).where(where),
     db.select({
       total_kayit: sql<number>`count(*)`,
       basarili: sql<number>`sum(case when ${adminAuditLogs.status_code} < 400 then 1 else 0 end)`,
       hatali: sql<number>`sum(case when ${adminAuditLogs.status_code} >= 400 then 1 else 0 end)`,
       kritik: sql<number>`sum(case when ${adminAuditLogs.status_code} >= 500 then 1 else 0 end)`,
-      bugun: sql<number>`sum(case when date(${adminAuditLogs.created_at}) = current_date() then 1 else 0 end)`,
-    }).from(adminAuditLogs).where(where),
+      bugun: sql<number>`sum(case when date(date_add(${adminAuditLogs.created_at}, interval 3 hour)) = date(date_add(utc_timestamp(), interval 3 hour)) then 1 else 0 end)`,
+    }).from(adminAuditLogs).leftJoin(users, actorJoin).where(where),
   ]);
 
-  const mappedItems = items.map((item) => {
-    const moduleInfo = detectModule(item.path);
+  const mappedItems = items.map(({ log: item, actorName, actorEmail }) => {
+    const moduleInfo = detectAuditModule(item.path);
     return {
       ...item,
+      actor_name: actorName,
+      actor_email: item.actor_email ?? actorEmail,
+      activity_text: describeAuditActivity(item),
       module_key: moduleInfo.key,
       module_label: moduleInfo.label,
       impact_level: detectImpactLevel(item.method, item.status_code),

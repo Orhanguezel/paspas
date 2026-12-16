@@ -9,6 +9,7 @@ import {
   repoCreatePageFeedbackComment,
   repoGetPageFeedback,
   repoListPageFeedback,
+  repoListLastAuthors,
   repoUpdatePageFeedback,
 } from './repository';
 import {
@@ -53,7 +54,7 @@ export const listPageFeedback: RouteHandler = async (req, reply) => {
     if (!parsed.success) {
       return reply.code(400).send({ error: { message: 'gecersiz_sorgu_parametreleri', issues: parsed.error.flatten() } });
     }
-    const { items, comments, total } = await repoListPageFeedback(parsed.data);
+    const { items, comments, total } = await repoListPageFeedback(parsed.data, getUserId(req));
     reply.header('x-total-count', String(total));
     return reply.send({
       items: await hydrateDesk(items.map((row) => threadRowToDto(row, comments.filter((comment) => comment.thread_id === row.id)))),
@@ -61,6 +62,15 @@ export const listPageFeedback: RouteHandler = async (req, reply) => {
     });
   } catch (error) {
     req.log.error({ error }, 'list_page_feedback_failed');
+    return sendInternalError(reply);
+  }
+};
+
+export const listLastAuthors: RouteHandler = async (req, reply) => {
+  try {
+    return { items: await repoListLastAuthors() };
+  } catch (error) {
+    req.log.error({ error }, 'page_feedback_last_authors_failed');
     return sendInternalError(reply);
   }
 };

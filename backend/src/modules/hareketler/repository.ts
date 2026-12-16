@@ -1,3 +1,4 @@
+import { reportingRange } from '@/modules/_shared/reporting-period';
 import { randomUUID } from 'node:crypto';
 
 import { and, asc, desc, eq, gte, like, lte, or, sql } from 'drizzle-orm';
@@ -35,56 +36,13 @@ export function hareketMiktarNormalize(
 }
 
 function getDateRange(query: ListQuery): { start: Date; end: Date } | null {
-  const now = new Date();
-
-  if (!query.period) return null; // Tumu — filtre yok
-
-  if (query.period === 'custom' && query.startDate && query.endDate) {
-    const start = new Date(`${query.startDate}T00:00:00`);
-    const end = new Date(`${query.endDate}T23:59:59`);
-    return { start, end };
+  if (!query.period) return null;
+  if (query.period === 'custom') {
+    if (!query.startDate || !query.endDate) return null;
+    return { start: new Date(query.startDate + 'T00:00:00+03:00'), end: new Date(new Date(query.endDate + 'T00:00:00+03:00').getTime() + 86400000 - 1) };
   }
-
-  if (query.period === 'week') {
-    const current = new Date(now);
-    const day = current.getDay();
-    const diff = day === 0 ? 6 : day - 1;
-    current.setDate(current.getDate() - diff);
-    current.setHours(0, 0, 0, 0);
-    const end = new Date(current);
-    end.setDate(end.getDate() + 6);
-    end.setHours(23, 59, 59, 999);
-    return { start: current, end };
-  }
-
-  if (query.period === 'month') {
-    const start = new Date(now.getFullYear(), now.getMonth(), 1);
-    start.setHours(0, 0, 0, 0);
-
-    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-    end.setHours(23, 59, 59, 999);
-
-    return { start, end };
-  }
-
-  if (query.period === 'today') {
-    const start = new Date(now);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(now);
-    end.setHours(23, 59, 59, 999);
-    return { start, end };
-  }
-
-  if (query.period === 'yesterday') {
-    const start = new Date(now);
-    start.setDate(start.getDate() - 1);
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(start);
-    end.setHours(23, 59, 59, 999);
-    return { start, end };
-  }
-
-  return null;
+  const range = reportingRange(query.period);
+  return { start: range.start!, end: range.end };
 }
 
 function kaynakTipiExpression() {
@@ -95,7 +53,7 @@ function kaynakTipiExpression() {
       when ${hareketler.referans_tipi} = 'stok_duzeltme' then 'stok_duzeltme'
       when ${hareketler.referans_tipi} = 'fire' then 'fire'
       when ${hareketler.referans_tipi} = 'uretim' then 'uretim'
-      when ${hareketler.referans_tipi} = 'montaj' then 'uretim'
+      when ${hareketler.referans_tipi} IN ('montaj', 'ekstruzyon') then 'uretim'
       else 'manuel'
     end
   `;

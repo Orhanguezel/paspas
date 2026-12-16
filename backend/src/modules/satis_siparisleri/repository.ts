@@ -295,7 +295,7 @@ export async function repoGetKalemUretilenMiktarlari(siparisId: string): Promise
   const rows = await db
     .select({
       siparisKalemId: siparisKalemleri.id,
-      miktar: sql<string>`coalesce(sum(${hareketler.miktar}), 0)`,
+      miktar: sql<string>`coalesce(sum(case when ${hareketler.hareket_tipi} = 'cikis' then -${hareketler.miktar} else ${hareketler.miktar} end), 0)`,
     })
     .from(siparisKalemleri)
     .leftJoin(uretimEmriSiparisKalemleri, eq(uretimEmriSiparisKalemleri.siparis_kalem_id, siparisKalemleri.id))
@@ -304,8 +304,7 @@ export async function repoGetKalemUretilenMiktarlari(siparisId: string): Promise
       and(
         eq(hareketler.referans_id, uretimEmriSiparisKalemleri.uretim_emri_id),
         eq(hareketler.urun_id, siparisKalemleri.urun_id),
-        eq(hareketler.hareket_tipi, 'giris'),
-        inArray(hareketler.referans_tipi, ['uretim', 'montaj']),
+        sql`((${hareketler.hareket_tipi} = 'giris' AND ${hareketler.referans_tipi} = 'uretim') OR ${hareketler.referans_tipi} IN ('montaj','operator_geri_al'))`,
       ),
     )
     .where(eq(siparisKalemleri.siparis_id, siparisId))
@@ -385,10 +384,19 @@ export async function repoGetKaynakTeklif(siparisId: string): Promise<{ id: stri
   return rows[0] ? { ...rows[0], revizyonNo: Number(rows[0].revizyonNo) } : null;
 }
 
+async function assertOrderCustomer(tx: Pick<typeof db, 'select'>, id: string) {
+  const [customer] = await tx.select({ type: musteriler.tur, status: musteriler.musteri_durumu })
+    .from(musteriler).where(eq(musteriler.id, id)).limit(1).for('update');
+  if (!customer || customer.type !== 'musteri' || customer.status === 'aday') {
+    throw new Error('siparise_uygun_musteri_gerekli');
+  }
+}
+
 export async function repoCreate(data: CreateBody): Promise<DetailResult> {
   const siparisPayload = mapSiparisInsert(data);
   const siparisId = siparisPayload.id;
   await db.transaction(async (tx) => {
+    await assertOrderCustomer(tx, data.musteriId);
     await tx.insert(satisSiparisleri).values(siparisPayload);
     await tx.insert(siparisKalemleri).values(mapKalemInsert(siparisId, data.items));
   });
@@ -420,13 +428,18 @@ export async function repoUpdate(id: string, patch: PatchBody): Promise<DetailRe
     throw err;
   }
 
-  if (patch.durum === 'kapali' && !canCloseSiparis(currentItems)) {
+  if (patch.durum === 'kapali' && current.siparis.durum !== 'kapali') {
     const err = new Error('siparis_kilitli');
-    (err as any).detail = 'Aktif üretimi süren sipariş kapatılamaz.';
+    (err as any).detail = 'Siparişi gerekçeli kapatma önizlemesinden kapatın.';
     throw err;
   }
 
   await db.transaction(async (tx) => {
+    if (patch.musteriId) {
+      const [latest] = await tx.select({ customerId: satisSiparisleri.musteri_id }).from(satisSiparisleri)
+        .where(eq(satisSiparisleri.id, id)).limit(1).for('update');
+      if (latest && patch.musteriId !== latest.customerId) await assertOrderCustomer(tx, patch.musteriId);
+    }
     const siparisPatch = mapSiparisPatch(patch);
     if (Object.keys(siparisPatch).length > 0) {
       await tx.update(satisSiparisleri).set(siparisPatch).where(eq(satisSiparisleri.id, id));
@@ -537,9 +550,9 @@ export async function reconcileKalemUretimDurum(kalemId: string): Promise<string
     await db.update(siparisKalemleri).set({ uretim_durumu: 'beklemede' }).where(eq(siparisKalemleri.id, kalemId));
     return 'beklemede';
   }
-  const [movement] = await db.select({ miktar: sql<string>`COALESCE(SUM(${hareketler.miktar}), 0)` })
+  const [movement] = await db.select({ miktar: sql<string>`COALESCE(SUM(CASE WHEN ${hareketler.hareket_tipi} = 'cikis' THEN -${hareketler.miktar} ELSE ${hareketler.miktar} END), 0)` })
     .from(hareketler)
-    .where(and(inArray(hareketler.referans_id, emirIds), eq(hareketler.urun_id, kalem.urunId), eq(hareketler.hareket_tipi, 'giris'), sql`${hareketler.referans_tipi} IN ('uretim', 'montaj')`));
+    .where(and(inArray(hareketler.referans_id, emirIds), eq(hareketler.urun_id, kalem.urunId), sql`((${hareketler.hareket_tipi} = 'giris' AND ${hareketler.referans_tipi} = 'uretim') OR ${hareketler.referans_tipi} IN ('montaj','operator_geri_al'))`));
   const target = Number(kalem.miktar);
   const sides = new Map<string, number>();
   for (const row of linked) {
@@ -558,8 +571,8 @@ export async function reconcileKalemUretimDurum(kalemId: string): Promise<string
 }
 
 // Returns distinct sipariş kalem IDs linked to a given üretim emri via junction table
-export async function getKalemIdsByUretimEmriId(uretimEmriId: string): Promise<string[]> {
-  const rows = await db
+export async function getKalemIdsByUretimEmriId(uretimEmriId: string, conn: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db): Promise<string[]> {
+  const rows = await conn
     .select({ kalemId: uretimEmriSiparisKalemleri.siparis_kalem_id })
     .from(uretimEmriSiparisKalemleri)
     .where(eq(uretimEmriSiparisKalemleri.uretim_emri_id, uretimEmriId));
@@ -636,13 +649,12 @@ export async function repoListIslemler(q: IslemlerQuery): Promise<{ items: Sipar
   // aynı sipariş kalemine bağlı 2 satır olduğundan SUM çift sayar.
   // hareketler.urun_id = sk.urun_id filtresi sadece asıl ürünün giriş kayıtlarını alır.
   const uretilenSubquery = sql<string>`COALESCE((
-    SELECT SUM(h.miktar)
+    SELECT SUM(CASE WHEN h.hareket_tipi = 'cikis' THEN -h.miktar ELSE h.miktar END)
     FROM uretim_emri_siparis_kalemleri uesk_u
     INNER JOIN hareketler h
       ON h.referans_id = uesk_u.uretim_emri_id
       AND h.urun_id = ${siparisKalemleri.urun_id}
-      AND h.hareket_tipi = 'giris'
-      AND h.referans_tipi IN ('uretim', 'montaj')
+      AND ((h.hareket_tipi = 'giris' AND h.referans_tipi = 'uretim') OR h.referans_tipi IN ('montaj','operator_geri_al'))
     WHERE uesk_u.siparis_kalem_id = ${siparisKalemleri.id}
   ), 0)`;
 

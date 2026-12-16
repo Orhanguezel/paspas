@@ -1,5 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getArticle } from '@/lib/promats/api';
+import { localeHref } from '@/lib/promats/links';
 import BlogDetails from '@/components/containers/blog/BlogDetails';
 import Banner from '@/layout/banner/Breadcrum';
 import { safeStr, titleFromSlug, excerpt } from '@/integrations/shared';
@@ -67,7 +70,12 @@ export default async function BlogDetailsPage({ params }: PageProps) {
   const p = (await params) as { locale: string; slug: string };
   const locale = safeStr(p?.locale) || 'tr';
   const slug = safeStr(p?.slug);
-  const page = slug ? await fetchCustomPagePublicBySlug({ slug, locale }) : null;
+  const [page, promatsArticle] = await Promise.all([
+    slug ? fetchCustomPagePublicBySlug({ slug, locale }) : null,
+    slug && (locale === 'tr' || locale === 'en') ? getArticle(locale, slug) : null,
+  ]);
+  if (promatsArticle) permanentRedirect(localeHref(locale, `/kaynaklar/${encodeURIComponent(promatsArticle.slug)}`));
+  if (!page) notFound();
   const title = safeStr(page?.title) || titleFromSlug(slug, 'Blog Detail');
   const description = excerpt(
     safeStr(page?.summary) || safeStr(page?.content_html) || safeStr(page?.content) || title,
@@ -124,7 +132,7 @@ export default async function BlogDetailsPage({ params }: PageProps) {
       <FaqAccordion items={faqItems} title={locale === 'tr' ? 'Bu Yazı Hakkında Sorular' : 'Questions About This Article'} />
       <section className="container mx-auto px-4 pb-16">
         <div className="rounded-2xl border border-[var(--gm-border-soft)] bg-[var(--gm-surface)]/55 p-6">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gm-gold)]">
+          <p className="text-xs font-bold uppercase tracking-[var(--web-appearance-tracking-c1ecbe74d)] text-[var(--gm-gold)]">
             {locale === 'tr' ? 'Editoryal ekip' : 'Editorial team'}
           </p>
           <h2 className="mt-2 text-2xl font-semibold text-[var(--gm-text)]">{editorialName}</h2>

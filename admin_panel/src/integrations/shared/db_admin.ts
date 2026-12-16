@@ -46,6 +46,31 @@ export type DbInfoResponse = {
   environmentReason: string;
 };
 
+export type ResourceUsage = {
+  totalBytes: number;
+  usedBytes: number;
+  availableBytes: number;
+  usedPercent: number;
+};
+
+export type ServerResources = {
+  sampledAt: string;
+  disk: ResourceUsage;
+  memory: ResourceUsage;
+  cpu: { logicalCores: number; usedPercent: number; loadAverage: number[] };
+};
+
+export type AutomaticDbBackup = {
+  id: string;
+  createdAt: string;
+  host: string | null;
+  database: string | null;
+  sizeBytes: number | null;
+  integrity: 'verified' | 'invalid';
+};
+
+export type LegacyDbBackup = Pick<AutomaticDbBackup, 'id' | 'createdAt'> & { sizeBytes: number };
+
 /* -------- Snapshot Types -------- */
 export type DbSnapshot = {
   id: string;

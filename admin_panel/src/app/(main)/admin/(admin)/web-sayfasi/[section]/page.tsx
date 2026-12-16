@@ -1,28 +1,13 @@
-import { notFound, redirect } from 'next/navigation';
-import WebSayfasiClient from '../web-sayfasi-client';
+import { notFound } from 'next/navigation';
 
-const sectionTabs = {
-  urunler: 'products',
-  sayfalar: 'pages',
-  'sayfa-icerikleri': 'page-content',
-  makaleler: 'articles',
-  menu: 'menu',
-  'sabit-yazilar': 'texts',
-  tema: 'theme',
-  'ana-sayfa': 'home-sections',
-  dosyalar: 'files',
-} as const;
+import { contentTab, WEB_SECTIONS } from '../_lib/routes';
 
 export function generateStaticParams() {
-  return [...Object.keys(sectionTabs), 'ayarlar'].map((section) => ({ section }));
+  return Object.keys(WEB_SECTIONS).map((section) => ({ section }));
 }
 
 export default async function Page({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
-  if (section === 'ayarlar') {
-    redirect('/admin/sistem?tab=site-ayarlari');
-  }
-  const tab = sectionTabs[section as keyof typeof sectionTabs];
-  if (!tab) notFound();
-  return <WebSayfasiClient initialTab={tab} />;
+  if (!contentTab(section)) notFound();
+  return null;
 }

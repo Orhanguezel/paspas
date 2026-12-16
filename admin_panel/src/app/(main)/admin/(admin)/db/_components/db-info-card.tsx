@@ -43,7 +43,7 @@ export function DbInfoCard() {
         <CardTitle className="text-base">{t('title')}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="space-y-4">
           {/* Table Count */}
           <div className="flex items-center gap-3">
             <Database className="size-5 text-muted-foreground shrink-0" />

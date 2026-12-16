@@ -1,5 +1,7 @@
 "use client";
 
+import { productionUnitLabel } from "@/lib/production-unit";
+
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 
 import {
@@ -144,10 +146,24 @@ function formatPercent(value: number | null): string {
   return value === null ? "—" : `%${Math.round(value * 100)}`;
 }
 
-function vardiyaLabel(tipi: string): string {
+function vardiyaLabel(tipi: string,ad?:string|null): string {
+  if(ad)return ad;
   if (tipi === "gece") return "Gece Vardiyası";
   if (tipi === "gunduz") return "Gündüz Vardiyası";
   return tipi;
+}
+
+function formatNetFire(records: UretimKaydiOzet[]): string {
+  const totals = new Map<string, { net: number; fire: number }>();
+  for (const record of records) {
+    const unit = productionUnitLabel(record.urunBirim);
+    const total = totals.get(unit) ?? { net: 0, fire: 0 };
+    total.net += record.netMiktar;
+    total.fire += record.fireMiktar;
+    totals.set(unit, total);
+  }
+  return [...totals].map(([unit, { net, fire }]) =>
+    `${net.toLocaleString("tr-TR")} / ${fire.toLocaleString("tr-TR")} ${unit}`).join(" · ") || "0 / 0";
 }
 
 function operasyonTipiLabel(tip: string | null): string {
@@ -261,7 +277,7 @@ export default function VardiyaAnaliziClient() {
   const analizQuery = useMemo(() => ({
     ...range.query,
     makineId: selectedMakineIds.length > 0 ? selectedMakineIds : undefined,
-    vardiyaTipi: selectedVardiyaTipleri.length > 0 ? selectedVardiyaTipleri : undefined,
+    vardiyaTipi: selectedVardiyaTipleri.length === 1 ? selectedVardiyaTipleri : undefined,
   }), [range.query, selectedMakineIds, selectedVardiyaTipleri]);
 
   const { data, isLoading, isFetching, refetch } = useGetVardiyaAnaliziAdminQuery(
@@ -350,7 +366,7 @@ export default function VardiyaAnaliziClient() {
             "Ürün Kırılımı",
           ],
           rows: vardiyalar.map((vardiya) => [
-            vardiyaLabel(vardiya.vardiyaTipi),
+            vardiyaLabel(vardiya.vardiyaTipi,vardiya.vardiyaAdi),
             vardiya.aktif ? "Aktif" : "Tamamlandı",
             vardiya.makineAd,
             vardiya.operatorAd ?? "—",
@@ -630,7 +646,7 @@ export default function VardiyaAnaliziClient() {
         </div>
       ) : ozet ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <MetricCard icon={<Package className="size-4" />} label="Net Üretim / Fire" value={`${ozet.toplamUretim.toLocaleString("tr-TR")} / ${ozet.toplamFire.toLocaleString("tr-TR")}`} />
+          <MetricCard icon={<Package className="size-4" />} label="Net Üretim / Fire" value={formatNetFire(uretimKayitlari)} />
           <MetricCard
             icon={<Clock className="size-4" />}
             label="Hesaplanan Çalışma"
@@ -756,12 +772,15 @@ function VardiyaYoneticiGorunumu({
   durusOzeti: DurusNedeniOzet[];
   onEditUretim: (kayit: UretimKaydiOzet) => void;
 }) {
-  const slotKeyFromRecord = (kayit: UretimKaydiOzet) => {
-    const day = kayit.vardiyaBaslangic ? kayit.vardiyaBaslangic.slice(0, 10) : kayit.baslangic.slice(0, 10);
-    return `${day}-${kayit.vardiyaTipi}`;
+  const slotKey = (day: string, type: string, start: string) =>
+    `${day}-${type}${type.startsWith('m') ? '-' + Date.parse(start) : ''}`;
+  const slotKeyFromRecord = (record: UretimKaydiOzet) => {
+    const start = record.vardiyaBaslangic ?? record.baslangic;
+    return slotKey(record.vardiyaGunu ?? start.slice(0, 10), record.vardiyaTipi, start);
   };
-  const slotKeyFromVardiya = (vardiya: VardiyaAnalizItem) => `${vardiya.baslangic.slice(0, 10)}-${vardiya.vardiyaTipi}`;
-  const slotTipi = (slotKey: string) => slotKey.slice(11);
+  const slotKeyFromVardiya = (vardiya: VardiyaAnalizItem) =>
+    slotKey(vardiya.vardiyaGunu ?? vardiya.baslangic.slice(0, 10), vardiya.vardiyaTipi, vardiya.baslangic);
+  const slotTipi = (slotKey: string) => slotKey.slice(11).split('-')[0];
   const slotDateLabel = (slotKey: string) => {
     const dateKey = slotKey.slice(0, 10);
     const date = new Date(`${dateKey}T00:00:00`);
@@ -825,7 +844,7 @@ function VardiyaYoneticiGorunumu({
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-5">
-                <MiniMetric label="Net / Fire" value={`${(makine?.toplamUretim ?? 0).toLocaleString("tr-TR")} / ${(makine?.fireToplam ?? 0).toLocaleString("tr-TR")}`} />
+                <MiniMetric label="Net / Fire" value={formatNetFire(records)} />
                 <MiniMetric label="Duruş / Süre" value={`${makine?.durusSayisi ?? 0} / ${formatDk(makine?.durusToplamDk ?? 0)}`} />
                 <MiniMetric label="Hesaplanan Çalışma" value={formatDk(makine?.calismaSuresiDk ?? 0)} />
                 <MiniMetric label="Verim. Vardiya" value={formatPercent(makine?.verimlilikVardiya ?? null)} />
@@ -842,16 +861,15 @@ function VardiyaYoneticiGorunumu({
               shifts.map((shift) => {
                 const shiftRows = records.filter((row) => slotKeyFromRecord(row) === shift);
                 const vardiyaTotal = vardiyalar.find((v) => v.makineId === makineId && slotKeyFromVardiya(v) === shift);
-                const netTotal = shiftRows.reduce((sum, row) => sum + row.netMiktar, 0);
-                const fireTotal = shiftRows.reduce((sum, row) => sum + row.fireMiktar, 0);
                 const shiftType = slotTipi(shift);
+                const isNight = (vardiyaTotal?.vardiyaSinifi ?? shiftRows[0]?.vardiyaSinifi ?? shiftType) === "gece";
 
                 return (
-                  <div key={`${makineId}-${shift}`} className={`overflow-hidden rounded-xl border shadow-sm ${shiftType === "gece" ? "border-indigo-200 dark:border-indigo-900" : "border-sky-200 dark:border-sky-900"}`}>
-                    <div className={`flex flex-wrap items-center justify-between gap-3 border-b p-3 ${shiftType === "gece" ? "border-indigo-200 bg-indigo-50 text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-100" : "border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-100"}`}>
-                      <h3 className="font-semibold text-sm">{vardiyaLabel(shiftType)} · {slotDateLabel(shift)}</h3>
+                  <div key={`${makineId}-${shift}`} className={`overflow-hidden rounded-xl border shadow-sm ${isNight ? "border-indigo-200 dark:border-indigo-900" : "border-sky-200 dark:border-sky-900"}`}>
+                    <div className={`flex flex-wrap items-center justify-between gap-3 border-b p-3 ${isNight ? "border-indigo-200 bg-indigo-50 text-indigo-950 dark:border-indigo-900 dark:bg-indigo-950/[var(--panel-appearance-color-opacity-b322f5a71)] dark:text-indigo-100" : "border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-900 dark:bg-sky-950/[var(--panel-appearance-color-opacity-b322f5a71)] dark:text-sky-100"}`}>
+                      <h3 className="font-semibold text-sm">{vardiyaLabel(shiftType,vardiyaTotal?.vardiyaAdi??shiftRows[0]?.vardiyaAdi)} · {slotDateLabel(shift)}</h3>
                       <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-5">
-                        <MiniMetric label="Net / Fire" value={`${(vardiyaTotal?.uretim.netToplam ?? netTotal).toLocaleString("tr-TR")} / ${(vardiyaTotal?.uretim.fireToplam ?? fireTotal).toLocaleString("tr-TR")}`} />
+                        <MiniMetric label="Net / Fire" value={formatNetFire(shiftRows)} />
                         <MiniMetric label="Duruş / Süre" value={`${vardiyaTotal ? vardiyaTotal.duruslar.arizaSayisi + vardiyaTotal.duruslar.kalipDegisimSayisi + vardiyaTotal.duruslar.bakimSayisi + vardiyaTotal.duruslar.digerSayisi : 0} / ${formatDk(vardiyaTotal?.durusToplamDk ?? 0)}`} />
                         <MiniMetric label="Hesaplanan Çalışma" value={formatDk(vardiyaTotal?.calismaSuresiDk ?? 0)} />
                         <MiniMetric label="Verim. Vardiya" value={formatPercent(vardiyaTotal?.verimlilikVardiya ?? null)} />
@@ -882,24 +900,24 @@ function VardiyaYoneticiGorunumu({
                           ) : (
                             shiftRows.map((row) => (
                               <TableRow key={row.id}>
-                                <TableCell>{vardiyaLabel(row.vardiyaTipi)} · {slotDateLabel(slotKeyFromRecord(row))}</TableCell>
+                                <TableCell>{vardiyaLabel(row.vardiyaTipi,row.vardiyaAdi)} · {slotDateLabel(slotKeyFromRecord(row))}</TableCell>
                                 <TableCell>{formatDateTimeRange(row.baslangic, row.bitis)}</TableCell>
                                 <TableCell>
-                                  <div className="font-medium">{row.urunAd}</div>
-                                  {row.urunKod && <div className="font-mono text-muted-foreground text-xs">{row.urunKod}</div>}
+                                  <div className="font-medium">{row.kayitUrunAd ?? row.urunAd}</div>
+                                  <div className="font-mono text-muted-foreground text-xs">{[row.kayitUrunKod ?? row.urunKod, row.emirNo].filter(Boolean).join(" · ")}</div>
                                 </TableCell>
                                 <TableCell>
                                   <div className="flex flex-wrap items-center gap-1">
                                     <span>{row.operasyonAdi ?? "—"}</span>
                                     {row.montaj && (
-                                      <Badge variant="secondary" className="text-[10px]">
+                                      <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                                         Montaj
                                       </Badge>
                                     )}
                                   </div>
                                 </TableCell>
-                                <TableCell className="text-right tabular-nums">{row.netMiktar.toLocaleString("tr-TR")}</TableCell>
-                                <TableCell className="text-right tabular-nums">{row.fireMiktar.toLocaleString("tr-TR")}</TableCell>
+                                <TableCell className="text-right tabular-nums">{row.netMiktar.toLocaleString("tr-TR")} {productionUnitLabel(row.urunBirim)}</TableCell>
+                                <TableCell className="text-right tabular-nums">{row.fireMiktar.toLocaleString("tr-TR")} {productionUnitLabel(row.urunBirim)}</TableCell>
                                 <TableCell>{row.operatorAd ?? "—"}</TableCell>
                                 <TableCell className="text-right">
                                   <Button size="sm" variant="outline" onClick={() => onEditUretim(row)}>
@@ -984,7 +1002,7 @@ function TableSection({ title, children }: { title: string; children: React.Reac
 
 function MiniMetric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-24 rounded-md border bg-muted/40 px-2 py-1.5">
+    <div className="min-w-24 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-2 py-1.5">
       <div className="text-muted-foreground">{label}</div>
       <div className="font-semibold tabular-nums">{value}</div>
     </div>
@@ -1069,10 +1087,10 @@ function UretimKaydiEditDialog({
                   onChange={(event) => setKayitTarihi(event.target.value)} required />
               </div>
             )}
-            <div className="rounded-md border bg-muted/30 p-3 text-sm">
+            <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-sm">
               <div className="font-medium">{kayit.urunAd}</div>
               <div className="text-muted-foreground text-xs">
-                {kayit.makineAd ?? "Makine yok"} • {vardiyaLabel(kayit.vardiyaTipi)} • {formatDateTimeLabel(kayit.baslangic)}
+                {kayit.makineAd ?? "Makine yok"} • {vardiyaLabel(kayit.vardiyaTipi,kayit.vardiyaAdi)} • {formatDateTimeLabel(kayit.baslangic)}
               </div>
             </div>
             <div className="grid gap-3 md:grid-cols-3">
@@ -1161,13 +1179,13 @@ function KalipCard({ k }: { k: KalipRollup }) {
       </CardHeader>
       <CardContent className="space-y-3 pt-0">
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Üretim</div>
             <div className="font-semibold tabular-nums">
               {k.toplamUretim.toLocaleString("tr-TR")} adet
             </div>
           </div>
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Çalışma</div>
             <div className="font-semibold tabular-nums">{formatDk(k.calismaDk)}</div>
           </div>
@@ -1179,7 +1197,7 @@ function KalipCard({ k }: { k: KalipRollup }) {
           </div>
           <div className="flex flex-wrap gap-1">
             {k.makineler.map((ad) => (
-              <Badge key={ad} variant="secondary" className="text-[10px]">
+              <Badge key={ad} variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 {ad}
               </Badge>
             ))}
@@ -1191,12 +1209,12 @@ function KalipCard({ k }: { k: KalipRollup }) {
             <div className="text-muted-foreground">Ürün ({k.urunSayisi})</div>
             <ul className="space-y-0.5">
               {k.urunler.slice(0, 5).map((u) => (
-                <li key={u} className="truncate text-[11px]">
+                <li key={u} className="truncate text-[length:var(--panel-appearance-text-6d3b65a0d)]">
                   • {u}
                 </li>
               ))}
               {k.urunler.length > 5 && (
-                <li className="text-muted-foreground text-[10px]">
+                <li className="text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                   +{k.urunler.length - 5} diğer ürün
                 </li>
               )}
@@ -1219,7 +1237,7 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
           : "dusuk";
   return (
     <Card
-      className={`cursor-pointer transition-colors hover:bg-muted/40 ${m.aktifVardiya ? "border-primary/40" : ""}`}
+      className={`cursor-pointer transition-colors hover:bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] ${m.aktifVardiya ? "border-primary/[var(--panel-appearance-color-opacity-b322f5a71)]" : ""}`}
       onClick={onOpenDetay}
     >
       <CardHeader className="pb-2">
@@ -1275,7 +1293,7 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
               </span>
             </div>
             {m.ortCevrimSaniye && (
-              <p className="text-muted-foreground text-[10px]">
+              <p className="text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 Ortalama çevrim: {m.ortCevrimSaniye}sn
               </p>
             )}
@@ -1296,7 +1314,7 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
                 <Badge
                   key={`${op.operasyonId ?? op.operasyonAdi}-${op.kalipId ?? "kalipsiz"}`}
                   variant="secondary"
-                  className="max-w-full text-[10px]"
+                  className="max-w-full text-[length:var(--panel-appearance-text-38cb6b4a2)]"
                 >
                   <span className="truncate">
                     {op.operasyonAdi} · {op.miktar.toLocaleString("tr-TR")}
@@ -1305,7 +1323,7 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
                 </Badge>
               ))}
               {m.operasyonKirilimi.length > 4 && (
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                   +{m.operasyonKirilimi.length - 4}
                 </Badge>
               )}
@@ -1315,19 +1333,19 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
 
         {/* Çalışma / Duruş */}
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Çalışma</div>
             <div className="font-semibold tabular-nums">{formatDk(m.calismaSuresiDk)}</div>
           </div>
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Duruş</div>
             <div className="font-semibold tabular-nums">{formatDk(m.durusToplamDk)}</div>
           </div>
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Verim. Net</div>
             <div className="font-semibold tabular-nums">{formatPercent(m.verimlilikNet)}</div>
           </div>
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Verim. Vardiya</div>
             <div className="font-semibold tabular-nums">{formatPercent(m.verimlilikVardiya)}</div>
           </div>
@@ -1337,19 +1355,19 @@ function MakineCard({ m, onOpenDetay }: { m: MakineRollup; onOpenDetay: () => vo
         {(m.arizaSayisi > 0 || m.kalipDegisimSayisi > 0 || m.bakimDk > 0) && (
           <div className="flex flex-wrap gap-1 text-xs">
             {m.arizaSayisi > 0 && (
-              <Badge variant="destructive" className="text-[10px]">
+              <Badge variant="destructive" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 <AlertTriangle className="mr-1 size-3" />
                 {m.arizaSayisi}× Arıza ({formatDk(m.arizaDk)})
               </Badge>
             )}
             {m.kalipDegisimSayisi > 0 && (
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 <Wrench className="mr-1 size-3" />
                 {m.kalipDegisimSayisi}× Kalıp ({formatDk(m.kalipDegisimDk)})
               </Badge>
             )}
             {m.bakimDk > 0 && (
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 Bakım ({formatDk(m.bakimDk)})
               </Badge>
             )}
@@ -1377,7 +1395,7 @@ function MetricCard({ icon, label, value }: { icon: React.ReactNode; label: stri
 function VardiyaCard({ v, onOpenDetay }: { v: VardiyaAnalizItem; onOpenDetay: () => void }) {
   return (
     <Card
-      className={`cursor-pointer transition-colors hover:bg-muted/40 ${v.aktif ? "border-primary/40" : ""}`}
+      className={`cursor-pointer transition-colors hover:bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] ${v.aktif ? "border-primary/[var(--panel-appearance-color-opacity-b322f5a71)]" : ""}`}
       onClick={onOpenDetay}
     >
       <CardHeader className="pb-2">
@@ -1451,11 +1469,11 @@ function VardiyaCard({ v, onOpenDetay }: { v: VardiyaAnalizItem; onOpenDetay: ()
 
         {/* Çalışma / Duruş */}
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Çalışma</div>
             <div className="font-semibold tabular-nums">{formatDk(v.calismaSuresiDk)}</div>
           </div>
-          <div className="rounded border bg-muted/40 p-2">
+          <div className="rounded border bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] p-2">
             <div className="text-muted-foreground">Duruş</div>
             <div className="font-semibold tabular-nums">{formatDk(v.durusToplamDk)}</div>
           </div>
@@ -1466,19 +1484,19 @@ function VardiyaCard({ v, onOpenDetay }: { v: VardiyaAnalizItem; onOpenDetay: ()
           v.duruslar.bakimSayisi > 0) && (
           <div className="flex flex-wrap gap-1 text-xs">
             {v.duruslar.arizaSayisi > 0 && (
-              <Badge variant="destructive" className="text-[10px]">
+              <Badge variant="destructive" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 <AlertTriangle className="mr-1 size-3" />
                 {v.duruslar.arizaSayisi}× Arıza ({formatDk(v.duruslar.arizaDk)})
               </Badge>
             )}
             {v.duruslar.kalipDegisimSayisi > 0 && (
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 <Wrench className="mr-1 size-3" />
                 {v.duruslar.kalipDegisimSayisi}× Kalıp ({formatDk(v.duruslar.kalipDegisimDk)})
               </Badge>
             )}
             {v.duruslar.bakimSayisi > 0 && (
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                 {v.duruslar.bakimSayisi}× Bakım ({formatDk(v.duruslar.bakimDk)})
               </Badge>
             )}

@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useAtaOperasyonAdminMutation,
@@ -107,12 +107,12 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
-      <SheetContent side="right" className="w-full sm:max-w-lg flex flex-col">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>Makine Ata — {emirNo}</SheetTitle>
         </SheetHeader>
 
-        <div className="flex-1 overflow-auto py-4 space-y-5">
+        <SheetBody className="space-y-5">
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
@@ -129,7 +129,7 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium">{op.operasyonAdi}</span>
                       {(ciftTarafli ? montajOpId === op.id : op.montaj) && (
-                        <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-medium">
+                        <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-medium">
                           Montaj
                         </span>
                       )}
@@ -168,7 +168,7 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
                               </SelectContent>
                             </Select>
                             {kisitliVar && (
-                              <p className="text-[11px] text-amber-700">
+                              <p className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-amber-700">
                                 Bu kalıpla uyumlu {uyumluMakineler.length} makine gösteriliyor.
                               </p>
                             )}
@@ -182,13 +182,13 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
                         type="button"
                         className={`flex items-center gap-2 rounded-md border px-2.5 py-2 text-xs transition-colors ${
                           montajOpId === op.id
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-muted bg-muted/20 text-muted-foreground"
+                            ? "border-primary bg-primary/[var(--panel-appearance-color-opacity-3ccce1f4d)] text-primary"
+                            : "border-muted bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] text-muted-foreground"
                         }`}
                         onClick={() => setMontajOpId(op.id)}
                       >
-                        <span className={`flex size-3.5 items-center justify-center rounded-full border-2 ${
-                          montajOpId === op.id ? "border-primary" : "border-muted-foreground/40"
+                        <span className={`flex size-3.5 items-center justify-center rounded-full border-[length:var(--panel-appearance-border-747614001)] ${
+                          montajOpId === op.id ? "border-primary" : "border-muted-foreground/[var(--panel-appearance-color-opacity-b322f5a71)]"
                         }`}>
                           {montajOpId === op.id && <span className="size-2 rounded-full bg-primary" />}
                         </span>
@@ -199,9 +199,9 @@ export function MakineAtaSheet({ emirId, emirNo, open, onClose }: Props) {
                 ))}
             </>
           )}
-        </div>
+        </SheetBody>
 
-        <SheetFooter className="gap-2">
+        <SheetFooter>
           <Button variant="outline" onClick={onClose} disabled={ataliyor}>
             İptal
           </Button>

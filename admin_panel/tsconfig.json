@@ -23,6 +23,7 @@
       }
     ],
     "paths": {
+      "@panel-theme/*": ["../backend/src/common/panel-theme/*"],
       "@/*": [
         "./src/*"
       ]

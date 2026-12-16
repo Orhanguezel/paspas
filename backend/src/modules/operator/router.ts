@@ -1,16 +1,20 @@
 import type { FastifyInstance } from 'fastify';
+import { directPhysicalShipment } from '@/modules/sevkiyat/controller';
 
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
+import { registerEkstruzyonRoutes } from './ekstruzyon-routes';
 
 import {
   listMakineKuyrugu,
   uretimBaslat,
   uretimBitir,
+  geriAl,
   duraklat,
   devamEt,
   vardiyaBasi,
   vardiyaSonu,
   gunlukUretimGir,
+  duzeltGunlukVardiya,
   updateGunlukUretimKaydi,
   getAcikVardiyalar,
   sevkiyatOlustur,
@@ -25,6 +29,7 @@ import {
 export async function registerOperator(app: FastifyInstance) {
   const BASE = '/operator';
   const guard = makeAdminPermissionGuard('admin.operator');
+  registerEkstruzyonRoutes(app);
 
   // Tab 1: Makine Kuyrugu
   app.get(`${BASE}/kuyruk`, { preHandler: guard }, listMakineKuyrugu);
@@ -33,15 +38,18 @@ export async function registerOperator(app: FastifyInstance) {
   app.post(`${BASE}/duraklat`, { preHandler: guard }, duraklat);
   app.post(`${BASE}/devam-et`, { preHandler: guard }, devamEt);
 
+  app.post(`${BASE}/geri-al`, { preHandler: guard }, geriAl);
+
   // Vardiya
   app.get(`${BASE}/acik-vardiyalar`, { preHandler: guard }, getAcikVardiyalar);
   app.post(`${BASE}/vardiya-basi`, { preHandler: guard }, vardiyaBasi);
   app.post(`${BASE}/vardiya-sonu`, { preHandler: guard }, vardiyaSonu);
   app.post(`${BASE}/gunluk-giris`, { preHandler: guard }, gunlukUretimGir);
   app.patch(`${BASE}/gunluk-giris/:id`, { preHandler: guard }, updateGunlukUretimKaydi);
+  app.patch(`${BASE}/gunluk-giris/:id/vardiya`, { preHandler: guard }, duzeltGunlukVardiya);
 
   // Tab 2: Sevkiyat
-  app.post(`${BASE}/sevkiyat`, { preHandler: guard }, sevkiyatOlustur);
+  app.post(`${BASE}/sevkiyat`, { preHandler: makeAdminPermissionGuard('admin.sevkiyat') }, directPhysicalShipment);
 
   // Tab 3: Mal Kabul
   app.post(`${BASE}/mal-kabul`, { preHandler: guard }, malKabul);

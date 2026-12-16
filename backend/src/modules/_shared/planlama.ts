@@ -12,7 +12,7 @@ import { makineKuyrugu, makineler } from '@/modules/makine_havuzu/schema';
 import { uretimEmriOperasyonlari } from '@/modules/uretim_emirleri/schema';
 import { tatiller, haftaSonuPlanlari } from '@/modules/tanimlar/schema';
 
-type TxOrDb = MySql2Database<any> | Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type TxOrDb = MySql2Database<any> | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 // ── Sabitler ──────────────────────────────────────────────────────────
 
@@ -57,7 +57,7 @@ export type Segment = { baslangic: Date; bitis: Date };
 async function loadHolidays(conn: TxOrDb = db): Promise<HolidaySet> {
   const rows = await conn
     .select({ tarih: tatiller.tarih })
-    .from(tatiller);
+    .from(tatiller).where(sql`${tatiller.iptal_at} IS NULL`);
   const set = new Set<string>();
   for (const row of rows) {
     if (row.tarih) {
@@ -70,7 +70,7 @@ async function loadHolidays(conn: TxOrDb = db): Promise<HolidaySet> {
   return set;
 }
 
-async function loadWeekendPlans(conn: TxOrDb = db): Promise<WeekendPlanMap> {
+export async function loadWeekendPlans(conn: TxOrDb = db): Promise<WeekendPlanMap> {
   const rows = await conn
     .select({
       haftaBaslangic: haftaSonuPlanlari.hafta_baslangic,
@@ -83,7 +83,7 @@ async function loadWeekendPlans(conn: TxOrDb = db): Promise<WeekendPlanMap> {
   const map = new Map<string, Set<string>>();
 
   for (const row of rows) {
-    if (!row.haftaBaslangic || !row.makineId) continue;
+    if (!row.haftaBaslangic) continue;
 
     const baseTarih = row.haftaBaslangic instanceof Date
       ? row.haftaBaslangic
@@ -112,13 +112,13 @@ async function loadWeekendPlans(conn: TxOrDb = db): Promise<WeekendPlanMap> {
     if (row.cumartesiCalisir === 1) {
       const cumartesiKey = toDateKey(cumartesiDate);
       if (!map.has(cumartesiKey)) map.set(cumartesiKey, new Set());
-      map.get(cumartesiKey)!.add(row.makineId);
+      map.get(cumartesiKey)!.add(row.makineId ?? '*');
     }
 
     if (row.pazarCalisir === 1) {
       const pazarKey = toDateKey(pazarDate);
       if (!map.has(pazarKey)) map.set(pazarKey, new Set());
-      map.get(pazarKey)!.add(row.makineId);
+      map.get(pazarKey)!.add(row.makineId ?? '*');
     }
   }
 
@@ -153,7 +153,7 @@ export function isWorkingDay(
 
   // Hafta sonu: override plani var mi?
   const makineler = weekendPlans.get(dateStr);
-  if (makineler && makineler.has(makineId)) return true;
+  if (makineler && (makineler.has(makineId) || makineler.has('*'))) return true;
 
   return false;
 }
@@ -244,6 +244,7 @@ export function addWorkingMinutes(
   config: MakineWorkConfig,
   holidays: HolidaySet,
   weekendPlans: WeekendPlanMap,
+  exactSeconds = false,
 ): Date {
   if (minutes <= 0) return new Date(start);
 
@@ -260,7 +261,7 @@ export function addWorkingMinutes(
 
       // Gunde kalan dakika
       const endOfDay = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1, 0, 0, 0);
-      const remainingInDay = Math.floor((endOfDay.getTime() - cursor.getTime()) / 60_000);
+      const remainingInDay = (exactSeconds ? (endOfDay.getTime() - cursor.getTime()) / 60_000 : Math.floor((endOfDay.getTime() - cursor.getTime()) / 60_000));
       const consume = Math.min(remaining, remainingInDay);
 
       remaining -= consume;
@@ -284,7 +285,7 @@ export function addWorkingMinutes(
 
     // Gunde kalan calisma dakikasi
     const endOfWorkDay = atMinute(cursor, endMinute(config));
-    const remainingInDay = Math.max(0, Math.floor((endOfWorkDay.getTime() - cursor.getTime()) / 60_000));
+    const remainingInDay = Math.max(0, (exactSeconds ? (endOfWorkDay.getTime() - cursor.getTime()) / 60_000 : Math.floor((endOfWorkDay.getTime() - cursor.getTime()) / 60_000)));
 
     if (remainingInDay <= 0) {
       // Is gunu bitmis, ertesi gune gec
@@ -331,9 +332,9 @@ export async function recalcAllActiveMachines(): Promise<number> {
  * repoCalculateCapacity gibi dis fonksiyonlarin kullanmasi icin export edilir.
  */
 export async function isMakineWorkingDay(makineId: string, date: Date): Promise<boolean> {
-  const holidays = await loadHolidays();
-  const weekendPlans = await loadWeekendPlans();
-  return isWorkingDay(date, makineId, holidays, weekendPlans);
+  const { loadCalendars, loadCalendarClosures, calendarEngine } = await import('./makine-takvim');
+  const [calendars, weekends, closures] = await Promise.all([loadCalendars(), loadWeekendPlans(), loadCalendarClosures(makineId)]);
+  return calendarEngine(makineId,calendars,weekends,closures).intervals(date).length > 0;
 }
 
 // ── Ana fonksiyon: Makine kuyruk tarihlerini yeniden hesapla ─────────
@@ -349,37 +350,7 @@ export async function isMakineWorkingDay(makineId: string, date: Date): Promise<
  * - Sira numarasi (kuyruk sirasi)
  * - Calisan isin gercek baslangici
  */
-export async function recalcMakineKuyrukTarihleri(makineId: string, conn: TxOrDb = db): Promise<void> {
-  // 1. Makine bilgisini al
-  const [makine] = await conn
-    .select({
-      calisir24Saat: makineler.calisir_24_saat,
-      ozelTakvimAktif: makineler.ozel_takvim_aktif,
-      ozelTakvimBaslangic: makineler.ozel_takvim_baslangic,
-      ozelTakvimBitis: makineler.ozel_takvim_bitis,
-    })
-    .from(makineler)
-    .where(eq(makineler.id, makineId))
-    .limit(1);
-
-  const parseClock = (value: string | null | undefined, fallback: number) => {
-    if (!value) return fallback;
-    const [hour, minute] = value.split(':').map(Number);
-    return Number.isFinite(hour) && Number.isFinite(minute) ? hour * 60 + minute : fallback;
-  };
-  const specialCalendar = makine?.ozelTakvimAktif === 1;
-  const workStartMinute = specialCalendar ? parseClock(makine.ozelTakvimBaslangic, 7 * 60 + 30) : DEFAULT_WORK_START_HOUR * 60;
-  const workEndMinute = specialCalendar ? parseClock(makine.ozelTakvimBitis, 19 * 60 + 30) : DEFAULT_WORK_END_HOUR * 60;
-  const config: MakineWorkConfig = {
-    makineId,
-    calisir24Saat: !specialCalendar && makine?.calisir24Saat === 1,
-    workStartHour: DEFAULT_WORK_START_HOUR,
-    workEndHour: DEFAULT_WORK_END_HOUR,
-    workStartMinute,
-    workEndMinute,
-    dailyWorkMinutes: workEndMinute - workStartMinute,
-  };
-
+export async function recalcMakineKuyrukTarihleri(makineId: string, conn: TxOrDb = db, now = new Date()): Promise<void> {
   // 2. Kuyruktaki aktif isleri al
   const items = await conn
     .select({
@@ -398,61 +369,31 @@ export async function recalcMakineKuyrukTarihleri(makineId: string, conn: TxOrDb
     .where(
       and(
         eq(makineKuyrugu.makine_id, makineId),
-        inArray(makineKuyrugu.durum, ['bekliyor', 'calisiyor']),
+        inArray(makineKuyrugu.durum, ['bekliyor', 'calisiyor', 'duraklatildi']),
       ),
     )
     .orderBy(asc(makineKuyrugu.sira));
 
   if (items.length === 0) return;
 
-  // 3. Tatil ve hafta sonu verilerini toplu cek (N+1 sorgu onlemi)
-  const holidays = await loadHolidays(conn);
-  const weekendPlans = await loadWeekendPlans(conn);
-
-  // 4. Cursor: simdiki zaman, is basina ayarla
-  let cursor = skipToNextWorkingDay(new Date(), makineId, config, holidays, weekendPlans);
-
-  // 5. Her is icin tarih hesapla
-  for (const item of items) {
-    const totalDk = Number(item.hazirlikSuresiDk ?? 0) + Number(item.planlananSureDk ?? 0);
-
-    let baslangic: Date;
-    let bitis: Date;
-
-    if (item.durum === 'calisiyor') {
-      // Calisan is: gercek baslangic varsa onu kullan
-      baslangic = item.gercekBaslangic ? new Date(item.gercekBaslangic) : cursor;
-      bitis = addWorkingMinutes(baslangic, totalDk, config, holidays, weekendPlans);
-    } else if (item.isLocked === 1 && item.planlananBaslangic) {
-      // MANUEL LOCKED ITEM: Use its own set start time
-      baslangic = new Date(item.planlananBaslangic);
-      bitis = addWorkingMinutes(baslangic, totalDk, config, holidays, weekendPlans);
-    } else {
-      // Bekleyen is: onceki isin bitisinden baslat, calisma gunu kontrolu yap
-      baslangic = skipToNextWorkingDay(cursor, makineId, config, holidays, weekendPlans);
-      bitis = addWorkingMinutes(baslangic, totalDk, config, holidays, weekendPlans);
+  const {loadQueueEstimates}=await import('./kuyruk-tahmin');
+  const estimates=await loadQueueEstimates(now,{conn,machineIds:[makineId]});
+  {
+    for(const item of items){
+      const estimate=estimates.get(item.id);if(!estimate)continue;
+      const start=estimate.tahminiKalanBaslangic?new Date(estimate.tahminiKalanBaslangic):null;
+      const end=estimate.tahminiBitis?new Date(estimate.tahminiBitis):null;
+      await conn.update(makineKuyrugu).set({planlanan_baslangic:start,planlanan_bitis:end}).where(eq(makineKuyrugu.id,item.id));
+      if(item.emirOperasyonId)await conn.update(uretimEmriOperasyonlari).set({planlanan_baslangic:start,planlanan_bitis:end}).where(eq(uretimEmriOperasyonlari.id,item.emirOperasyonId));
     }
-
-    // Kuyruk kaydini guncelle
-    await conn
-      .update(makineKuyrugu)
-      .set({
-        planlanan_baslangic: baslangic,
-        planlanan_bitis: bitis,
-      })
-      .where(eq(makineKuyrugu.id, item.id));
-
-    // Emir operasyonunu da guncelle
-    if (item.emirOperasyonId) {
-      await conn
-        .update(uretimEmriOperasyonlari)
-        .set({
-          planlanan_baslangic: baslangic,
-          planlanan_bitis: bitis,
-        })
-        .where(eq(uretimEmriOperasyonlari.id, item.emirOperasyonId));
-    }
-
-    cursor = bitis;
+    return;
   }
+}
+
+/** Exact factory-time check for starting a new shift; never rewrites an existing shift. */
+export async function isMakineWorkingAt(makineId:string,instant:Date,conn:TxOrDb=db):Promise<boolean>{
+ const {loadCalendars,loadCalendarClosures,calendarEngine}=await import('./makine-takvim');
+ const [data,weekends,closures]=await Promise.all([loadCalendars(conn),loadWeekendPlans(conn),loadCalendarClosures(makineId,conn)]);
+ const wall=new Date(+instant+(180+instant.getTimezoneOffset())*60000);
+ return calendarEngine(makineId,data,weekends,closures).intervals(wall).some(w=>w.start<=wall&&w.end>wall);
 }

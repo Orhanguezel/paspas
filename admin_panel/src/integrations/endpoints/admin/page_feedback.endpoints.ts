@@ -9,6 +9,15 @@ import type {
 
 const ADMIN_BASE = "/admin/page-feedback";
 
+export type PageFeedbackListFilters = {
+  pagePath?: string; status?: string; sourceApp?: string; activeOnly?: boolean; limit?: number; offset?: number;
+  q?: string; pagePathContains?: string; assignedToUserId?: string; lastAuthorUserId?: string;
+  watching?: boolean; needsDeveloper?: boolean; last24Hours?: boolean; solutionsOnly?: boolean;
+  phase?: 'completed' | 'ongoing' | 'approval' | 'unclassified';
+  actionParty?: 'biz' | 'talep_sahibi' | 'baska' | 'kimse' | 'unclassified';
+  sort?: 'last_activity' | 'last_solution';
+};
+
 export const pageFeedbackApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getPageFeedback: builder.query<PageFeedbackThread, string>({
@@ -46,9 +55,13 @@ export const pageFeedbackApi = baseApi.injectEndpoints({
       query: ({ id, userId }) => ({ url: `${ADMIN_BASE}/${encodeURIComponent(id)}/watchers/${encodeURIComponent(userId)}`, method: 'DELETE' }),
       invalidatesTags: (_res, _err, arg) => [{ type: 'PageFeedback', id: 'LIST' }, { type: 'PageFeedback', id: arg.id }],
     }),
+    listPageFeedbackLastAuthors: builder.query<{ items: Array<{ userId: string; name: string }> }, void>({
+      query: () => `${ADMIN_BASE}/last-authors`,
+      providesTags: [{ type: 'PageFeedback', id: 'LIST' }],
+    }),
     listPageFeedback: builder.query<
       PageFeedbackListResponse,
-      { pagePath?: string; status?: string; sourceApp?: string; activeOnly?: boolean; limit?: number; offset?: number } | undefined
+      PageFeedbackListFilters | undefined
     >({
       query: (params) => ({
         url: ADMIN_BASE,
@@ -108,6 +121,8 @@ export const {
   useAddPageFeedbackWatcherMutation,
   useRemovePageFeedbackWatcherMutation,
   useListPageFeedbackQuery,
+  useLazyListPageFeedbackQuery,
+  useListPageFeedbackLastAuthorsQuery,
   useCreatePageFeedbackMutation,
   useAddPageFeedbackCommentMutation,
   useUpdatePageFeedbackMutation,

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import PromatsProductDetail from '@/components/promats/PromatsProductDetail';
 import { assetPath, getProduct, getProducts, getSettings, getSpecialPage, stripHtml } from '@/lib/promats/api';
 import { getPublicSiteOrigin } from '@/lib/site-config';
-import { localeHref } from '@/lib/promats/links';
+import { absolutePromatsHref } from '@/lib/promats/links';
 import { PROMATS_ORGANIZATION_ID } from '@/seo/promatsStructuredData';
 
 const PROMATS_LOCALES = ['tr', 'en'] as const;
@@ -51,9 +51,9 @@ export async function generateMetadata({
   const alternateProduct = alternateProducts.find(
     (candidate) => candidate.id === product.id || candidate.sortOrder === product.sortOrder,
   );
-  const selfPath = localeHref(locale, `/urunler/${product.slug}`);
+  const selfPath = absolutePromatsHref(locale, `/urunler/${product.slug}`);
   const alternatePath = alternateProduct
-    ? localeHref(alternateLocale, `/urunler/${alternateProduct.slug}`)
+    ? absolutePromatsHref(alternateLocale, `/urunler/${alternateProduct.slug}`)
     : '';
   const languages: Record<string, string> = { [locale]: selfPath };
   if (alternatePath) languages[alternateLocale] = alternatePath;
@@ -69,6 +69,7 @@ export async function generateMetadata({
       title,
       description,
       type: 'website',
+      url: selfPath,
       images: [{
         url: assetPath(product.hero.image || product.sections.detailImage),
         alt: product.name,
@@ -97,12 +98,12 @@ export default async function ProductPage({
 
   if (!product) notFound();
 
-  const origin = getPublicSiteOrigin().replace(/\/+$/, '');
-  const productUrl = `${origin}${localeHref(locale, `/urunler/${product.slug}`)}`;
+  const origin = getPublicSiteOrigin();
+  const productUrl = absolutePromatsHref(locale, `/urunler/${product.slug}`);
   const description = product.seo?.description || stripHtml(product.detailContent?.description || product.hero.description);
   const images = [product.hero.image, product.sections.detailImage]
     .filter(Boolean)
-    .map((image) => `${origin}${assetPath(image)}`);
+    .map((image) => new URL(assetPath(image), origin).href);
   const breadcrumbId = `${productUrl}#breadcrumb`;
   const propertyNames = locale === 'en'
     ? ['Front mat', 'Rear mat', 'Centre/rear mat', 'Set weight', 'Pack weight']
@@ -151,13 +152,13 @@ export default async function ProductPage({
             '@type': 'ListItem',
             position: 1,
             name: locale === 'en' ? 'Home' : 'Ana Sayfa',
-            item: `${origin}${localeHref(locale, '/')}`,
+            item: absolutePromatsHref(locale, '/'),
           },
           {
             '@type': 'ListItem',
             position: 2,
             name: locale === 'en' ? 'Products' : 'Ürünler',
-            item: `${origin}${localeHref(locale, '/urunler')}`,
+            item: absolutePromatsHref(locale, '/urunler'),
           },
           {
             '@type': 'ListItem',

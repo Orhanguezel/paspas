@@ -71,6 +71,12 @@ export interface TeklifDto {
   araToplam: number;
   iskontoOrani: number;
   iskontoTutari: number;
+  paketlemeUyarilari?: { kalemId: string; urun: string; paket: string; neden: string; zorunlu: boolean }[];
+  ticariOnay?: {
+    approvalNeeded: boolean; approved: boolean; issues: string[]; blockers: string[];
+    margin: number | null; thresholdValue: number | null; thresholdCurrency: string | null; referenceDate: string;
+  } | null;
+  firmaIskonto?: { limit: number; toplamOran: number; onayGerekli: boolean; onayGecerli: boolean } | null;
   iskontoOnaylandi: boolean;
   iskontoOnaylayanUserId: string | null;
   iskontoOnayAt: string | null;
@@ -333,6 +339,29 @@ export function normalizeTeklif(raw: unknown): TeklifDto {
     araToplam:     toNum(r.araToplam),
     iskontoOrani:  toNum(r.iskontoOrani),
     iskontoTutari: toNum(r.iskontoTutari),
+    paketlemeUyarilari: Array.isArray(r.paketlemeUyarilari) ? r.paketlemeUyarilari.filter(isRecord).map(issue => ({
+      kalemId: toStr(issue.kalemId),
+      urun: toStr(issue.urun),
+      paket: toStr(issue.paket),
+      neden: toStr(issue.neden),
+      zorunlu: toBool(issue.zorunlu, false),
+    })) : [],
+    ticariOnay: isRecord(r.ticariOnay) ? {
+      approvalNeeded: toBool(r.ticariOnay.approvalNeeded, false),
+      approved: toBool(r.ticariOnay.approved, false),
+      issues: Array.isArray(r.ticariOnay.issues) ? r.ticariOnay.issues.map((item) => toStr(item)) : [],
+      blockers: Array.isArray(r.ticariOnay.blockers) ? r.ticariOnay.blockers.map((item) => toStr(item)) : [],
+      margin: r.ticariOnay.margin == null ? null : toNum(r.ticariOnay.margin),
+      thresholdValue: r.ticariOnay.thresholdValue == null ? null : toNum(r.ticariOnay.thresholdValue),
+      thresholdCurrency: r.ticariOnay.thresholdCurrency == null ? null : toStr(r.ticariOnay.thresholdCurrency),
+      referenceDate: toStr(r.ticariOnay.referenceDate),
+    } : null,
+    firmaIskonto: isRecord(r.firmaIskonto) ? {
+      limit: toNum(r.firmaIskonto.limit),
+      toplamOran: toNum(r.firmaIskonto.toplamOran),
+      onayGerekli: toBool(r.firmaIskonto.onayGerekli, false),
+      onayGecerli: toBool(r.firmaIskonto.onayGecerli, false),
+    } : null,
     iskontoOnaylandi: toBool(r.iskontoOnaylandi, false),
     iskontoOnaylayanUserId: r.iskontoOnaylayanUserId != null ? toStr(r.iskontoOnaylayanUserId) : null,
     iskontoOnayAt: r.iskontoOnayAt != null ? toStr(r.iskontoOnayAt) : null,

@@ -5,6 +5,8 @@ import { PromatsHakkimizdaPage, hakkimizdaFallback, type HakkimizdaContent } fro
 import PromatsStaticPage from '@/components/promats/PromatsStaticPage';
 import { assetPath, getPageContentOptional, getSpecialPage, getSpecialPages, stripHtml } from '@/lib/promats/api';
 
+import { isPromatsLegalPageSlug } from '@/lib/promats/legal-pages';
+
 const PROMATS_LOCALES = ['tr', 'en'] as const;
 const DEFAULT_SHARE_IMAGE = '/userfiles/images/banner/sldier1icon-kopya.jpg';
 const ABOUT_SHARE_IMAGE = '/assets/images/hakkimizda/kurumsal-fabrika.jpg';
@@ -22,7 +24,7 @@ export async function generateStaticParams() {
     PROMATS_LOCALES.map(async (locale) => {
       const pages = await getSpecialPages(locale);
       return pages
-        .filter((page) => page.slug)
+        .filter((page) => page.slug && !isPromatsLegalPageSlug(page.slug))
         .map((page) => ({ locale, etiket: page.slug as string }));
     }),
   );

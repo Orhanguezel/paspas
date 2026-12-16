@@ -32,6 +32,9 @@ const setAccessTokenSafely = (token?: string | null) => {
 
 export const authPublicApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
+    googleLoginStatus: build.query<{ available: boolean; linkedEmail: string | null }, void>({
+      query: () => '/auth/google/durum',
+    }),
     /** POST /auth/signup */
     authSignup: build.mutation<AuthTokenResponse, AuthSignupBody>({
       query: (body) => ({ url: '/auth/signup', method: 'POST', body }),
@@ -134,6 +137,7 @@ export const authPublicApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGoogleLoginStatusQuery,
   useAuthSignupMutation,
   useAuthTokenMutation,
   useAuthRefreshMutation,

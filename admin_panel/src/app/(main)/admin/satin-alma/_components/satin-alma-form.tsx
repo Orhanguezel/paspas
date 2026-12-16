@@ -9,7 +9,7 @@ import { Check, ChevronsUpDown, Plus, Trash2 } from 'lucide-react';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
 
 import {
-  Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle,
+  Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -185,12 +185,12 @@ export default function SatinAlmaForm({ open, onClose, siparis }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="flex w-full flex-col p-0 sm:max-w-4xl">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>{isEdit ? t('admin.erp.satinAlma.editItem') : t('admin.erp.satinAlma.newItem')}</SheetTitle>
         </SheetHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+        <SheetForm onSubmit={handleSubmit(onSubmit)}>
+          <SheetBody className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label>{t('admin.erp.satinAlma.form.siparisNo')} *</Label>
@@ -347,14 +347,14 @@ export default function SatinAlmaForm({ open, onClose, siparis }: Props) {
                 );
               })()}
             </div>
-          </div>
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+          </SheetBody>
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose}>{t('admin.common.cancel')}</Button>
             <Button type="submit" disabled={loading}>
               {loading ? t('admin.erp.common.saving') : t('admin.common.save')}
             </Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );
@@ -379,7 +379,7 @@ function MalzemeCombobox({
           <span className="truncate">
             {selected ? `${selected.kod} — ${selected.ad}` : 'Malzeme seçin'}
           </span>
-          <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-50" />
+          <ChevronsUpDown className="ml-2 size-3.5 shrink-0 opacity-[var(--panel-appearance-opacity-d2cbad71f)]" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
@@ -397,7 +397,7 @@ function MalzemeCombobox({
                     setOpen(false);
                   }}
                 >
-                  <Check className={`mr-2 size-4 ${value === urun.id ? 'opacity-100' : 'opacity-0'}`} />
+                  <Check className={`mr-2 size-4 ${value === urun.id ? 'opacity-[var(--panel-appearance-opacity-6b86b273f)]' : 'opacity-[var(--panel-appearance-opacity-5feceb66f)]'}`} />
                   <span className="truncate">
                     {urun.kod} — {urun.ad} (Stok: {urun.stok} {urun.birim})
                   </span>

@@ -3,18 +3,8 @@
 import * as React from "react";
 
 import { Lock, RefreshCcw, Search } from "lucide-react";
-import { toast } from "sonner";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import KapatmaOnizleme from './kapatma-onizleme';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,12 +16,11 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   useListSiparisIslemleriAdminQuery,
-  useUpdateSatisSiparisiAdminMutation,
 } from "@/integrations/endpoints/admin/erp/satis_siparisleri_admin.endpoints";
 import type { KalemUretimDurumu, SiparisIslemSatiri } from "@/integrations/shared/erp/satis_siparisleri.types";
 import { KALEM_URETIM_DURUMU_LABELS } from "@/integrations/shared/erp/satis_siparisleri.types";
 
-import { canCloseSiparisItems, getBitisDisplay, getSevkDisplay, getUretimDisplay } from "./siparis-islemleri.helpers";
+import { getBitisDisplay, getSevkDisplay, getUretimDisplay } from "./siparis-islemleri.helpers";
 
 type Gorunum = "duz" | "musteri" | "urun" | "alt_grup" | "siparis";
 
@@ -70,22 +59,7 @@ export default function SiparisIslemleriTab() {
     { pollingInterval: 30_000, refetchOnMountOrArgChange: true, refetchOnFocus: true },
   );
 
-  const [updateSiparis, closeState] = useUpdateSatisSiparisiAdminMutation();
   const [closeTarget, setCloseTarget] = React.useState<SiparisIslemSatiri | null>(null);
-
-  // Siparişi kapat: tüm kalemleri açık listeden düşürür (üretimdeki sipariş kapatılamaz).
-  async function confirmClose() {
-    if (!closeTarget) return;
-    try {
-      await updateSiparis({ id: closeTarget.siparisId, body: { durum: "kapali" } }).unwrap();
-      toast.success(`${closeTarget.siparisNo} siparişi kapatıldı.`);
-    } catch (err: unknown) {
-      const e = err as { data?: { error?: { detail?: string; message?: string } } };
-      toast.error(e?.data?.error?.detail ?? e?.data?.error?.message ?? "Sipariş kapatılamadı.");
-    } finally {
-      setCloseTarget(null);
-    }
-  }
 
   // Gruplama — tamamlanan üretimde gerçek, diğerlerinde planlanan en geç bitiş kullanılır.
   const grouped = React.useMemo(() => {
@@ -137,7 +111,7 @@ export default function SiparisIslemleriTab() {
   function renderTable(rows: SiparisIslemSatiri[]) {
     const emptyColSpan = 6 + (gorunum !== "musteri" ? 1 : 0) + (gorunum !== "urun" ? 1 : 0);
     return (
-      <Table className="min-w-[1120px] table-fixed">
+      <Table className="min-w-[var(--panel-appearance-min-w-b039fb63d)] table-fixed">
         <TableHeader>
           <TableRow>
             <TableHead className="w-32">Sipariş No</TableHead>
@@ -204,7 +178,7 @@ export default function SiparisIslemleriTab() {
                           minute: "2-digit",
                         })}
                       </div>
-                      <div className="text-[10px]">
+                      <div className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                         {bitisDisplay.kind === "gercek" ? "Gerçek bitiş" : "Planlanan bitiş"}
                       </div>
                     </div>
@@ -233,7 +207,7 @@ export default function SiparisIslemleriTab() {
       <Card>
         <CardContent className="pt-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[200px] flex-1">
+            <div className="relative min-w-[var(--panel-appearance-min-w-96f55d5e4)] flex-1">
               <Search className="absolute top-2.5 left-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Sipariş, müşteri veya ürün ara..."
@@ -247,7 +221,7 @@ export default function SiparisIslemleriTab() {
               value={gorunum}
               onValueChange={(v) => setGorunum(v as Gorunum)}
             >
-              <SelectTrigger className="w-[160px]">
+              <SelectTrigger className="w-[var(--panel-appearance-w-74016a5f8)]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -260,7 +234,7 @@ export default function SiparisIslemleriTab() {
             </Select>
 
             <Select value={durumFiltre} onValueChange={setDurumFiltre}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-[var(--panel-appearance-w-a6e7588e1)]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -332,14 +306,9 @@ export default function SiparisIslemleriTab() {
                     <Button
                       variant="ghost"
                       size="icon"
-                      title={
-                        canCloseSiparisItems(group.items)
-                          ? `${group.items[0]?.siparisNo} siparişini kapat`
-                          : "Üretimi devam eden sipariş kapatılamaz"
-                      }
+                      title={`${group.items[0]?.siparisNo} kapatma önizlemesi`}
                       aria-label={`${group.items[0]?.siparisNo} siparişini kapat`}
                       onClick={() => setCloseTarget(group.items[0] ?? null)}
-                      disabled={closeState.isLoading || !canCloseSiparisItems(group.items)}
                     >
                       <Lock className="size-4" />
                     </Button>
@@ -355,23 +324,9 @@ export default function SiparisIslemleriTab() {
       {!isLoading && <p className="text-right text-muted-foreground text-sm">Toplam {items.length} kalem</p>}
 
       {/* Siparişi Kapat Dialog */}
-      <AlertDialog open={!!closeTarget} onOpenChange={(v) => !v && setCloseTarget(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Siparişi Kapat</AlertDialogTitle>
-            <AlertDialogDescription>
-              {closeTarget?.siparisNo} siparişi kapatılacak. Kapatılan siparişin tüm satırları bu ekrandan düşer ve
-              yalnızca açık siparişler görünmeye devam eder. Üretimi devam eden bir sipariş kapatılamaz.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Vazgeç</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmClose} disabled={closeState.isLoading}>
-              Siparişi Kapat
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {closeTarget && <KapatmaOnizleme id={closeTarget.siparisId} open onOpenChange={(open) => {
+        if (!open) setCloseTarget(null);
+      }} />}
     </div>
   );
 }

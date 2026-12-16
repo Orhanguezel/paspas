@@ -60,7 +60,7 @@ export type CreatePageFeedbackBody = {
 export type CreatePageFeedbackCommentBody = {
   body: string;
   messageType?: PageFeedbackMessageType;
-  authorName?: 'Aktif360';
+  authorName?: 'Promats Desk';
   attachments?: PageFeedbackAttachment[];
 };
 

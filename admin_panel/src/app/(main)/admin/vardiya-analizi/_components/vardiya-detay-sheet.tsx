@@ -1,11 +1,12 @@
 "use client";
 
+import { usePanelChartStyle } from '@/lib/panel-theme/chart-style';
 import { AlertTriangle, Package, Wrench } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetBody, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -54,6 +55,7 @@ function durusTipBadgeVariant(kod: string | null, tipi: string): "destructive" |
 }
 
 export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
+  const chartStyle = usePanelChartStyle();
   const query =
     target?.type === "vardiya"
       ? { vardiyaKayitId: target.vardiyaKayitId }
@@ -70,13 +72,13 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-3xl">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>{target?.title ?? "Detay"}</SheetTitle>
           <SheetDescription>{target?.subtitle ?? ""}</SheetDescription>
         </SheetHeader>
 
-        <div className="space-y-6 px-4 py-4">
+        <SheetBody className="space-y-6">
           {isLoading || !data ? (
             <div className="space-y-3">
               <Skeleton className="h-40" />
@@ -95,7 +97,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                     Bu aralıkta üretim kaydı yok
                   </p>
                 ) : (
-                  <div className="h-48 rounded border bg-muted/20 p-2">
+                  <div className="h-48 rounded border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-2">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={data.saatlikUretim}>
                         <XAxis dataKey="saat" tick={{ fontSize: 10 }} />
@@ -104,7 +106,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                           contentStyle={{ fontSize: 12 }}
                           formatter={(v: number) => [`${v} adet`, "Üretim"]}
                         />
-                        <Bar dataKey="miktar" fill="hsl(var(--primary))" radius={[2, 2, 0, 0]} />
+                        <Bar {...chartStyle.motion} dataKey="miktar" fill="var(--chart-1)" radius={[chartStyle.custom ? chartStyle.radius : 2, chartStyle.custom ? chartStyle.radius : 2, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -149,7 +151,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-2">
-                                <Badge variant={durusTipBadgeVariant(d.nedenKod, d.durusTipi)} className="text-[10px]">
+                                <Badge variant={durusTipBadgeVariant(d.nedenKod, d.durusTipi)} className="text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                                   {d.nedenKod === "ARIZ" || d.durusTipi === "ariza" ? (
                                     <AlertTriangle className="mr-1 size-3" />
                                   ) : d.nedenKod === "KALIP" ? (
@@ -198,15 +200,15 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                             <TableCell>
                               <div className="text-xs font-medium">{k.urunAd}</div>
                               {k.urunKod && (
-                                <div className="font-mono text-muted-foreground text-[10px]">{k.urunKod}</div>
+                                <div className="font-mono text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">{k.urunKod}</div>
                               )}
                               {k.notlar && (
-                                <div className="text-muted-foreground text-[10px] italic">{k.notlar}</div>
+                                <div className="text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)] italic">{k.notlar}</div>
                               )}
                             </TableCell>
                             <TableCell>
                               <div className="text-xs font-medium">{k.operasyonAdi ?? "Baskı"}</div>
-                              <div className="text-muted-foreground text-[10px]">
+                              <div className="text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                                 {k.operasyonTipi === "cift_tarafli"
                                   ? "Çift taraf"
                                   : k.operasyonTipi === "tek_tarafli"
@@ -215,7 +217,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                                 {k.kalipKod ? ` · ${k.kalipKod}` : ""}
                               </div>
                               {k.kalipAd && (
-                                <div className="truncate text-muted-foreground text-[10px]">{k.kalipAd}</div>
+                                <div className="truncate text-muted-foreground text-[length:var(--panel-appearance-text-38cb6b4a2)]">{k.kalipAd}</div>
                               )}
                             </TableCell>
                             <TableCell className="text-right text-xs tabular-nums">
@@ -241,7 +243,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
                     <h3 className="mb-2 font-semibold text-sm">Bağlı Üretim Emirleri</h3>
                     <div className="space-y-1">
                       {data.bagliEmirler.map((e) => (
-                        <div key={e.emirId} className="flex items-center justify-between rounded border bg-muted/20 p-2 text-xs">
+                        <div key={e.emirId} className="flex items-center justify-between rounded border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-2 text-xs">
                           <div>
                             <span className="font-mono">{e.emirNo}</span>
                             <span className="mx-2 text-muted-foreground">—</span>
@@ -258,7 +260,7 @@ export default function VardiyaDetaySheet({ open, onClose, target }: Props) {
               )}
             </>
           )}
-        </div>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

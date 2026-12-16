@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 
+import { MenuSymbol } from '@/lib/panel-theme/icons/menu-symbol';
 import { ChevronDown, ChevronRight, MailIcon, PlusCircleIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -41,12 +42,10 @@ const IsComingSoon = ({ text }: { text: string }) => (
 );
 
 function isPathActive(currentPath: string, targetUrl: string) {
-  const p = String(currentPath || '/');
-  const u = String(targetUrl || '/');
-
-  // exact match OR sub-route match
-  // /admin/site-settings -> active on /admin/site-settings and /admin/site-settings/xxx
-  return p === u || p.startsWith(u + '/');
+  const current = new URL(currentPath || '/', 'https://panel.local');
+  const target = new URL(targetUrl || '/', 'https://panel.local');
+  return (current.pathname === target.pathname || current.pathname.startsWith(target.pathname + '/')) &&
+    [...target.searchParams].every(([key, value]) => current.searchParams.get(key) === value);
 }
 
 const NavItemExpanded = ({
@@ -75,10 +74,10 @@ const NavItemExpanded = ({
               isActive={isActive(item.url, item.subItems)}
               tooltip={item.title}
             >
-              {item.icon && <item.icon />}
+              <MenuSymbol icon={item.icon} menuKey={item.key} />
               <span>{item.title}</span>
               {item.comingSoon && <IsComingSoon text={comingSoonText} />}
-              <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+              <ChevronRight className="ml-auto transition-transform duration-[var(--panel-appearance-duration-04c099054)] group-data-[state=open]/collapsible:rotate-90" />
             </SidebarMenuButton>
           ) : (
             <SidebarMenuButton
@@ -88,7 +87,7 @@ const NavItemExpanded = ({
               tooltip={item.title}
             >
               <Link prefetch={false} href={item.url} target={undefined}>
-                {item.icon && <item.icon />}
+                <MenuSymbol icon={item.icon} menuKey={item.key} />
                 <span>{item.title}</span>
                 {item.comingSoon && <IsComingSoon text={comingSoonText} />}
               </Link>
@@ -100,7 +99,7 @@ const NavItemExpanded = ({
           <CollapsibleContent>
             <SidebarMenuSub>
               {item.subItems.map((subItem) => (
-                <SidebarMenuSubItem key={subItem.title}>
+                <SidebarMenuSubItem key={subItem.url}>
                   <SidebarMenuSubButton
                     aria-disabled={subItem.comingSoon}
                     isActive={isActive(subItem.url)}
@@ -111,7 +110,7 @@ const NavItemExpanded = ({
                       href={subItem.url}
                       target={undefined}
                     >
-                      {subItem.icon && <subItem.icon />}
+                      <MenuSymbol icon={subItem.icon} menuKey={subItem.key} />
                       <span>{subItem.title}</span>
                       {subItem.comingSoon && <IsComingSoon text={comingSoonText} />}
                     </Link>
@@ -144,7 +143,7 @@ const NavItemCollapsed = ({
             tooltip={item.title}
             isActive={isActive(item.url, item.subItems)}
           >
-            {item.icon && <item.icon />}
+            <MenuSymbol icon={item.icon} menuKey={item.key} />
             <span>{item.title}</span>
             <ChevronRight />
           </SidebarMenuButton>
@@ -152,23 +151,13 @@ const NavItemCollapsed = ({
 
         <DropdownMenuContent className="w-50 space-y-1" side="right" align="start">
           {item.subItems?.map((subItem) => (
-            <DropdownMenuItem key={subItem.title} asChild>
-              <SidebarMenuSubButton
-                asChild
-                className="focus-visible:ring-0"
-                aria-disabled={subItem.comingSoon}
-                isActive={isActive(subItem.url)}
-              >
-                <Link
-                  prefetch={false}
-                  href={subItem.url}
-                  target={undefined}
-                >
-                  {subItem.icon && <subItem.icon className="[&>svg]:text-sidebar-foreground" />}
-                  <span>{subItem.title}</span>
-                  {subItem.comingSoon && <IsComingSoon text={comingSoonText} />}
-                </Link>
-              </SidebarMenuSubButton>
+            <DropdownMenuItem key={subItem.url} asChild disabled={subItem.comingSoon}>
+              <Link prefetch={false} href={subItem.url} aria-current={isActive(subItem.url) ? 'page' : undefined}
+                className="aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground">
+                <MenuSymbol icon={subItem.icon} menuKey={subItem.key} />
+                <span>{subItem.title}</span>
+                {subItem.comingSoon && <IsComingSoon text={comingSoonText} />}
+              </Link>
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>
@@ -179,6 +168,8 @@ const NavItemCollapsed = ({
 
 export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCreate = false }: NavMainProps) {
   const path = usePathname();
+  const searchParams = useSearchParams();
+  const currentUrl = `${path}?${searchParams.toString()}`;
   const { state, isMobile } = useSidebar();
   const t = useAdminT();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
@@ -187,22 +178,22 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
     setOpenGroups((before) => {
       const next = { ...before };
       for (const group of items) {
-        if (next[group.key] === undefined) next[group.key] = group.key !== 'other';
-        if (group.items.some((item) => item.url.split('?')[0] === path || item.subItems?.some((sub) => sub.url.split('?')[0] === path))) next[group.key] = true;
+        if (next[group.key] === undefined) next[group.key] = group.key !== 'system';
+        if (group.items.some((item) => isPathActive(currentUrl, item.url) || item.subItems?.some((sub) => isPathActive(currentUrl, sub.url)))) next[group.key] = true;
       }
       return next;
     });
-  }, [items, path]);
+  }, [items, currentUrl]);
 
   const isItemActive = (url: string, subItems?: NavMainItem['subItems']) => {
     if (subItems?.length) {
-      return subItems.some((sub) => isPathActive(path, sub.url));
+      return subItems.some((sub) => isPathActive(currentUrl, sub.url));
     }
-    return isPathActive(path, url);
+    return isPathActive(currentUrl, url);
   };
 
   const isSubmenuOpen = (subItems?: NavMainItem['subItems']) => {
-    return subItems?.some((sub) => isPathActive(path, sub.url)) ?? false;
+    return subItems?.some((sub) => isPathActive(currentUrl, sub.url)) ?? false;
   };
 
   return (
@@ -214,14 +205,14 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
               <SidebarMenuItem className="flex items-center gap-2">
                 <SidebarMenuButton
                   tooltip={t('admin.sidebar.quickCreate')}
-                  className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
+                  className="min-w-8 bg-primary text-primary-foreground duration-[var(--panel-appearance-duration-04c099054)] ease-linear hover:bg-primary/[var(--panel-appearance-color-opacity-883caeb7c)] hover:text-primary-foreground active:bg-primary/[var(--panel-appearance-color-opacity-883caeb7c)] active:text-primary-foreground"
                 >
                   <PlusCircleIcon />
                   <span>{t('admin.sidebar.quickCreate')}</span>
                 </SidebarMenuButton>
                 <Button
                   size="icon"
-                  className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-0"
+                  className="h-9 w-9 shrink-0 group-data-[collapsible=icon]:opacity-[var(--panel-appearance-opacity-5feceb66f)]"
                   variant="outline"
                 >
                   <MailIcon />
@@ -234,13 +225,13 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
       )}
 
       {items.map((group) => (
-        <Collapsible key={group.id} open={state === 'collapsed' && !isMobile ? true : (openGroups[group.key] ?? group.key !== 'other')}
+        <Collapsible key={group.id} open={state === 'collapsed' && !isMobile ? true : (openGroups[group.key] ?? group.key !== 'system')}
           onOpenChange={(open) => setOpenGroups((before) => ({ ...before, [group.key]: open }))}>
         <SidebarGroup>
           {group.label && <CollapsibleTrigger asChild>
-            <button type="button" className="flex w-full items-center justify-between rounded-md border-l-[3px] border-primary/70 bg-sidebar-accent/60 px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-sidebar-foreground hover:bg-sidebar-accent group-data-[collapsible=icon]:hidden"
+            <button type="button" className="flex w-full items-center justify-between rounded-md border-l-[length:var(--panel-appearance-border-l-ac33ff910)] border-primary/[var(--panel-appearance-color-opacity-af0a16397)] bg-sidebar-accent/[var(--panel-appearance-color-opacity-f35864389)] px-3 py-2 text-left text-xs font-bold uppercase tracking-wide text-[color:var(--panel-sidebar-group-ink,var(--sidebar-foreground))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:hidden"
               aria-label={`${group.label} bölümünü aç veya kapat`}>
-              <span>{group.label}</span><ChevronDown className="size-4 transition-transform [[data-state=closed]>&]:-rotate-90" />
+              <span className="flex min-w-0 items-center gap-2"><MenuSymbol icon={group.icon} menuKey={group.menuKey} /><span>{group.label}</span></span><ChevronDown className="size-4 transition-transform [[data-state=closed]>&]:-rotate-90" />
             </button>
           </CollapsibleTrigger>}
 
@@ -263,7 +254,7 @@ export function NavMain({ items, favorites = [], onToggleFavorite, showQuickCrea
                             href={item.url}
                             target={undefined}
                           >
-                            {item.icon && <item.icon />}
+                            <MenuSymbol icon={item.icon} menuKey={item.key} />
                             <span>{item.title}</span>
                             {item.comingSoon && <IsComingSoon text={t('admin.sidebar.comingSoon')} />}
                           </Link>

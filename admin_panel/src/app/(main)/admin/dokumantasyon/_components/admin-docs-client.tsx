@@ -42,12 +42,12 @@ function InlineText({ text }: { text: string }) {
       {parts.map((part) => {
         if (part.code) {
           const value = part.value.slice(1, -1);
-          const code = <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground">{value}</code>;
+          const code = <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[length:var(--panel-appearance-text-63ae06fc3)] text-foreground">{value}</code>;
           if (value.startsWith("https://")) {
             return <a key={part.key} href={value} target="_blank" rel="noopener noreferrer" className="break-all underline underline-offset-2">{code}</a>;
           }
           return (
-            <code key={part.key} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground">{value}</code>
+            <code key={part.key} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[length:var(--panel-appearance-text-63ae06fc3)] text-foreground">{value}</code>
           );
         }
 
@@ -87,7 +87,7 @@ function DocBlockView({ block }: { block: AdminDocBlock }) {
 
   if (block.type === "code") {
     return (
-      <pre className="max-h-96 overflow-auto rounded-md border bg-muted/50 p-3 text-xs leading-5">
+      <pre className="max-h-96 overflow-auto rounded-md border bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] p-3 text-xs leading-5">
         <code>{block.value}</code>
       </pre>
     );
@@ -174,7 +174,7 @@ export default function AdminDocsClient({ sections, updatedAt }: Props) {
                   >
                     <span className="line-clamp-2">{section.title}</span>
                     {section.route ? (
-                      <span className="mt-1 block truncate font-mono text-[11px] text-muted-foreground/80">
+                      <span className="mt-1 block truncate font-mono text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground/[var(--panel-appearance-color-opacity-f39dda099)]">
                         {section.route}
                       </span>
                     ) : null}

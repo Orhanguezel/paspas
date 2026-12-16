@@ -99,14 +99,14 @@ export const HelpHint: React.FC<HelpHintProps> = ({
         aria-controls={collapseId}
         title={title}
         onClick={toggle}
-        style={{ lineHeight: 1 }}
+        style={{ lineHeight: "var(--panel-appearance-line-height-6b86b273f)" }}
       >
         <span
           className="d-inline-flex align-items-center justify-content-center border rounded-circle"
           style={{
             width: 18,
             height: 18,
-            fontSize: 12,
+            fontSize: "var(--panel-appearance-font-size-7769e8170)",
             userSelect: 'none',
           }}
         >
@@ -142,7 +142,7 @@ export const HelpHint: React.FC<HelpHintProps> = ({
                   title={t('admin.db.help.closeButton')}
                   style={{
                     padding: '0px 6px',
-                    lineHeight: 1.2,
+                    lineHeight: "var(--panel-appearance-line-height-77ac319bf)",
                   }}
                 >
                   ×
@@ -159,7 +159,7 @@ export const HelpHint: React.FC<HelpHintProps> = ({
                 {children}
               </div>
 
-              <div className="mt-2 text-muted" style={{ fontSize: 11 }}>
+              <div className="mt-2 text-muted" style={{ fontSize: "var(--panel-appearance-font-size-6d3b65a0d)" }}>
                 {t('admin.db.help.closeHint')}
               </div>
             </div>

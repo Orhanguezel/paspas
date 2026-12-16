@@ -1,7 +1,7 @@
 import type { FastifyReply, RouteHandler } from 'fastify';
 
 import { rowToDto } from './schema';
-import { repoCreate, repoDelete, repoGetById, repoGetNextKod, repoList, repoUpdate } from './repository';
+import { repoCreate, repoCrmOzet, repoDelete, repoGetById, repoGetNextKod, repoList, repoUpdate } from './repository';
 import { createSchema, listQuerySchema, nextKodQuerySchema, patchSchema } from './validation';
 
 function sendInternalError(reply: FastifyReply) {
@@ -22,7 +22,9 @@ export const listMusteriler: RouteHandler = async (req, reply) => {
 
     const { items, total } = await repoList(parsed.data);
     reply.header('x-total-count', String(total));
-    return reply.send(items.map(rowToDto));
+    if (!parsed.data.crmOzet) return reply.send(items.map(rowToDto));
+    const overview = await repoCrmOzet(items.map((item) => item.id));
+    return reply.send(items.map((item) => ({ ...rowToDto(item), crmOzet: overview.get(item.id) ?? null })));
   } catch (error) {
     req.log.error({ error }, 'list_musteriler_failed');
     return sendInternalError(reply);
@@ -62,6 +64,12 @@ export const getMusteri: RouteHandler = async (req, reply) => {
   }
 };
 
+function duplicateCustomerCode(error: unknown): boolean {
+  const dbError = error as { code?: string; sqlMessage?: string; cause?: { code?: string; sqlMessage?: string } } | null;
+  return (dbError?.cause?.code ?? dbError?.code) === 'ER_DUP_ENTRY'
+    && Boolean((dbError?.cause?.sqlMessage ?? dbError?.sqlMessage)?.includes('uq_musteriler_kod'));
+}
+
 export const createMusteri: RouteHandler = async (req, reply) => {
   try {
     const parsed = createSchema.safeParse(req.body);
@@ -77,6 +85,9 @@ export const createMusteri: RouteHandler = async (req, reply) => {
     const row = await repoCreate(parsed.data);
     return reply.code(201).send(rowToDto(row));
   } catch (error) {
+    if (duplicateCustomerCode(error)) {
+      return reply.code(409).send({ error: { message: 'Bu firma kodu zaten kullanılıyor.', field: 'kod' } });
+    }
     req.log.error({ error }, 'create_musteri_failed');
     return sendInternalError(reply);
   }
@@ -101,6 +112,9 @@ export const updateMusteri: RouteHandler = async (req, reply) => {
     }
     return reply.send(rowToDto(row));
   } catch (error) {
+    if (duplicateCustomerCode(error)) {
+      return reply.code(409).send({ error: { message: 'Bu firma kodu zaten kullanılıyor.', field: 'kod' } });
+    }
     req.log.error({ error }, 'update_musteri_failed');
     return sendInternalError(reply);
   }

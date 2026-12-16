@@ -1,3 +1,10 @@
+import { calendarEngine, loadCalendarClosures, loadCalendars } from '@/modules/_shared/makine-takvim';
+import {machineModelShifts,nextModelTransition} from '@/modules/_shared/model-shifts';
+import { syncRecordedAssembly } from '@/modules/uretim_emirleri/journal-assembly';
+import { adminAuditLogs } from '@/modules/admin_audit/schema';
+import type { GeriAlBody, InternalAction, QueueContext } from './validation';
+import type { MiktarHesabi } from '@/modules/_shared/uretim-miktar-hesabi';
+import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
 import { and, asc, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
@@ -17,7 +24,7 @@ import { tryMontajForUretimEmri, tryPendingMontajlarAfterStokArtis } from '@/mod
 import { iptalRezervasyon } from '@/modules/uretim_emirleri/hammadde_service';
 import { repoCreate as malKabulRepoCreate } from '@/modules/mal_kabul/repository';
 import { createAdminNotification } from '@/modules/notifications/controller';
-import { isMakineWorkingDay, recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
+import { isMakineWorkingDay, isMakineWorkingAt, loadWeekendPlans, recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
 import { hammaddeRezervasyonlari } from '@/modules/urunler/schema';
 import { vardiyalar } from '@/modules/tanimlar/schema';
 import {
@@ -55,6 +62,7 @@ import type {
   VardiyaBasiBody,
   GunlukUretimBody,
   GunlukUretimPatchBody,
+  GunlukVardiyaDuzeltmeBody,
   VardiyaSonuBody,
   KalipDegisimBaslatBody,
   KalipDegisimBitirBody,
@@ -67,7 +75,7 @@ const VARDIYA_SAATLERI = {
 const NIGHT_SHIFT_ENTRY_GRACE_MS = 2 * 60 * 60 * 1000;
 
 type DbTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
-type VardiyaTipi = keyof typeof VARDIYA_SAATLERI;
+type VardiyaTipi = keyof typeof VARDIYA_SAATLERI | `m${string}`;
 type VardiyaTanimi = {
   vardiyaTipi: VardiyaTipi;
   ad: string;
@@ -75,6 +83,7 @@ type VardiyaTanimi = {
   bitisSaati: string;
 };
 type VardiyaPenceresi = {
+  tanimVardiyaId?:string;
   vardiyaTipi: VardiyaTipi;
   ad: string;
   baslangic: Date;
@@ -92,10 +101,6 @@ type MakineKuyrukBildirimOzeti = {
 function parseClockToMinutes(clock: string): number {
   const [hour, minute] = clock.split(':').map(Number);
   return (hour * 60) + minute;
-}
-
-function getCurrentMinutes(now: Date): number {
-  return (now.getHours() * 60) + now.getMinutes();
 }
 
 function normalizeShiftName(value: string): string {
@@ -116,58 +121,45 @@ function inferVardiyaTipi(ad: string, baslangicSaati: string, bitisSaati: string
   return baslangic >= (12 * 60) ? 'gece' : 'gunduz';
 }
 
-function createDateForClock(reference: Date, clock: string): Date {
-  const [hour, minute] = clock.split(':').map(Number);
-  const date = new Date(reference);
-  date.setHours(hour, minute, 0, 0);
-  return date;
+// Legacy shift definitions use the original UTC-backed clock, as do the stored
+// legacy shift rows. Model-based shifts instead come from the factory calendar.
+function legacyShiftOnDay(day: Date, tanim: VardiyaTanimi): VardiyaPenceresi {
+  const midnight = new Date(day).setUTCHours(0, 0, 0, 0);
+  const start = parseClockToMinutes(tanim.baslangicSaati);
+  const end = parseClockToMinutes(tanim.bitisSaati);
+  return {
+    vardiyaTipi: tanim.vardiyaTipi,
+    ad: tanim.ad,
+    baslangic: new Date(midnight + start * 60_000),
+    bitis: new Date(midnight + (end + (end <= start ? 1440 : 0)) * 60_000),
+  };
+}
+
+export function buildLegacyShiftWindows(
+  now: Date,
+  definitions: VardiyaTanimi[],
+  days: number,
+): VardiyaPenceresi[] {
+  return Array.from({ length: days }, (_, daysAgo) => {
+    const day = new Date(now);
+    day.setUTCDate(day.getUTCDate() - daysAgo);
+    return definitions.map((definition) => legacyShiftOnDay(day, definition));
+  }).flat().filter((shift) => shift.baslangic <= now)
+    .sort((a, b) => +b.baslangic - +a.baslangic);
 }
 
 export function buildShiftWindow(now: Date, tanim: VardiyaTanimi): VardiyaPenceresi {
-  const currentMinutes = getCurrentMinutes(now);
-  const baslangicMinutes = parseClockToMinutes(tanim.baslangicSaati);
-  const bitisMinutes = parseClockToMinutes(tanim.bitisSaati);
-  const overnight = baslangicMinutes >= bitisMinutes;
-
-  const baslangic = createDateForClock(now, tanim.baslangicSaati);
-  const bitis = createDateForClock(now, tanim.bitisSaati);
-
-  if (overnight) {
-    if (currentMinutes >= baslangicMinutes) {
-      bitis.setDate(bitis.getDate() + 1);
-    } else {
-      baslangic.setDate(baslangic.getDate() - 1);
-    }
-  }
-
-  return {
-    vardiyaTipi: tanim.vardiyaTipi,
-    ad: tanim.ad,
-    baslangic,
-    bitis,
-  };
+  const today = legacyShiftOnDay(now, tanim);
+  const overnight = parseClockToMinutes(tanim.baslangicSaati) >= parseClockToMinutes(tanim.bitisSaati);
+  return overnight && now < today.baslangic ? buildShiftWindowFromStart(now, tanim) : today;
 }
 
 export function buildShiftWindowFromStart(start: Date, tanim: VardiyaTanimi): VardiyaPenceresi {
-  const baslangic = createDateForClock(start, tanim.baslangicSaati);
-  const bitis = createDateForClock(start, tanim.bitisSaati);
-  const baslangicMinutes = parseClockToMinutes(tanim.baslangicSaati);
-  const bitisMinutes = parseClockToMinutes(tanim.bitisSaati);
-
-  if (baslangicMinutes >= bitisMinutes) {
-    bitis.setDate(bitis.getDate() + 1);
-  }
-  if (start < baslangic) {
-    baslangic.setDate(baslangic.getDate() - 1);
-    bitis.setDate(bitis.getDate() - 1);
-  }
-
-  return {
-    vardiyaTipi: tanim.vardiyaTipi,
-    ad: tanim.ad,
-    baslangic,
-    bitis,
-  };
+  const today = legacyShiftOnDay(start, tanim);
+  if (start >= today.baslangic) return today;
+  const previous = new Date(start);
+  previous.setUTCDate(previous.getUTCDate() - 1);
+  return legacyShiftOnDay(previous, tanim);
 }
 
 function isNowWithinShiftWindow(now: Date, pencere: VardiyaPenceresi): boolean {
@@ -210,7 +202,8 @@ async function listActiveVardiyaTanimlari(): Promise<VardiyaTanimi[]> {
   }));
 }
 
-async function getCurrentShiftWindow(now: Date): Promise<VardiyaPenceresi | null> {
+async function getCurrentShiftWindow(now: Date, machineId?:string, conn:import('@/modules/_shared/planlama').TxOrDb=db): Promise<VardiyaPenceresi | null> {
+  if(machineId){const model=await machineModelShifts(machineId,now,conn);if(model.modelled)return model.windows.find(w=>w.baslangic<=now&&w.bitis>now)??null;}
   const tanimlar = await listActiveVardiyaTanimlari();
   const current = tanimlar
     .map((tanim) => buildShiftWindow(now, tanim))
@@ -246,6 +239,9 @@ async function closeExpiredOpenShiftForMachine(
     .limit(1);
 
   if (!openShift) return null;
+  const transition=await nextModelTransition(makineId,new Date(openShift.baslangic),now,tx);
+  if(openShift.planlanan_bitis||transition){const end=new Date(Math.min(openShift.planlanan_bitis?+new Date(openShift.planlanan_bitis):Infinity,transition?+transition:Infinity));
+   if(now<end)return openShift;await tx.update(vardiyaKayitlari).set({bitis:end}).where(eq(vardiyaKayitlari.id,openShift.id));return null;}
 
   const tanimlar = await listActiveVardiyaTanimlari();
   const matchingTanim = tanimlar.find((tanim) => tanim.vardiyaTipi === openShift.vardiya_tipi) ?? tanimlar[0];
@@ -284,6 +280,7 @@ export async function closeAllExpiredOpenShifts(now: Date = new Date()): Promise
 
   let closedCount = 0;
   for (const openShift of openShifts) {
+    if(openShift.planlanan_bitis||openShift.vardiya_tipi.startsWith('m')){await db.transaction(tx=>closeExpiredOpenShiftForMachine(tx,openShift.makine_id,now));continue;}
     const matchingTanim =
       tanimlar.find((t) => t.vardiyaTipi === openShift.vardiya_tipi) ?? tanimlar[0];
     if (!matchingTanim) continue;
@@ -425,8 +422,9 @@ async function ensureAutomaticShiftForMachine(
     return openShift;
   }
 
-  let vardiyaPenceresi = await getCurrentShiftWindow(now);
+  let vardiyaPenceresi = await getCurrentShiftWindow(now,makineId,tx);
   if (!vardiyaPenceresi) throw new Error('vardiya_tanimi_bulunamadi');
+  if ((vardiyaPenceresi.tanimVardiyaId || preferredVardiyaTipi?.startsWith('m')) && preferredVardiyaTipi && vardiyaPenceresi.vardiyaTipi!==preferredVardiyaTipi) throw new Error('vardiya_saati_gecersiz');
   if (preferredVardiyaTipi && vardiyaPenceresi.vardiyaTipi !== preferredVardiyaTipi) {
     const tanimlar = await listActiveVardiyaTanimlari();
     const preferredTanim = tanimlar.find((tanim) => tanim.vardiyaTipi === preferredVardiyaTipi);
@@ -434,16 +432,8 @@ async function ensureAutomaticShiftForMachine(
     vardiyaPenceresi = buildShiftWindow(now, preferredTanim);
   }
 
-  // Gece vardiyası iki güne yayılır (örn. Pzt 06:20 → Pazar gece vardiyası,
-  // Cuma gece → Cumartesi sabah). Vardiyanın başlangıç GÜNÜ ya da bitiş GÜNÜ
-  // çalışma günüyse vardiya geçerlidir. Yalnız başlangıç gününe bakmak,
-  // çalışma gününe sarkmış gece vardiyalarını yanlışlıkla engelliyordu.
-  if (!bypassWorkingDay) {
-    const calismaBaslangic = await isMakineWorkingDay(makineId, vardiyaPenceresi.baslangic);
-    const calismaBitis = await isMakineWorkingDay(makineId, vardiyaPenceresi.bitis);
-    if (!calismaBaslangic && !calismaBitis) {
-      throw new Error('makine_bugun_calismiyor');
-    }
+  if (!bypassWorkingDay && !await isMakineWorkingAt(makineId, now, tx)) {
+    throw new Error('makine_bugun_calismiyor');
   }
 
   const id = randomUUID();
@@ -452,6 +442,9 @@ async function ensureAutomaticShiftForMachine(
     makine_id: makineId,
     operator_user_id: operatorUserId,
     vardiya_tipi: vardiyaPenceresi.vardiyaTipi,
+    tanim_vardiya_id:vardiyaPenceresi.tanimVardiyaId??null,
+    vardiya_adi:vardiyaPenceresi.tanimVardiyaId?vardiyaPenceresi.ad:null,
+    planlanan_bitis:vardiyaPenceresi.tanimVardiyaId?vardiyaPenceresi.bitis:null,
     baslangic: vardiyaPenceresi.baslangic,
     notlar: notlar ?? null,
   });
@@ -482,10 +475,10 @@ function parseVirtualShiftId(id: string | null | undefined): { vardiyaTipi: Vard
   const parts = id.slice(VIRTUAL_SHIFT_PREFIX.length).split(':');
   if (parts.length !== 2 || !/^\d{13}$/.test(parts[1] ?? '')) return null;
   const vardiyaTipi = parts[0];
-  if (vardiyaTipi !== 'gunduz' && vardiyaTipi !== 'gece') return null;
+  if (vardiyaTipi !== 'gunduz' && vardiyaTipi !== 'gece' && !/^m[0-9a-f]{12}$/.test(vardiyaTipi)) return null;
   const baslangic = new Date(Number(parts[1]));
   if (Number.isNaN(baslangic.getTime())) return null;
-  return { vardiyaTipi, baslangic };
+  return { vardiyaTipi:vardiyaTipi as VardiyaTipi, baslangic };
 }
 
 /**
@@ -502,6 +495,14 @@ async function materializeVirtualShift(
 ): Promise<string | null> {
   const virtual = parseVirtualShiftId(vardiyaKayitId);
   if (!virtual) return vardiyaKayitId ?? null;
+  if(virtual.vardiyaTipi.startsWith('m')){
+   const model=await machineModelShifts(makineId,new Date(+virtual.baslangic+1),tx);
+   const window=model.windows.find(w=>w.vardiyaTipi===virtual.vardiyaTipi&&+w.baslangic===+virtual.baslangic);
+   if(!window||+virtual.baslangic>+now||+now-+virtual.baslangic>7*86400000)throw new Error('vardiya_tarihi_gecersiz');
+   const [existing]=await tx.select().from(vardiyaKayitlari).where(and(eq(vardiyaKayitlari.makine_id,makineId),eq(vardiyaKayitlari.vardiya_tipi,window.vardiyaTipi),eq(vardiyaKayitlari.baslangic,window.baslangic))).limit(1);
+   if(existing)return existing.id;const id=randomUUID();await tx.insert(vardiyaKayitlari).values({id,makine_id:makineId,operator_user_id:operatorUserId,vardiya_tipi:window.vardiyaTipi,tanim_vardiya_id:window.tanimVardiyaId,vardiya_adi:window.ad,planlanan_bitis:window.bitis,baslangic:window.baslangic,bitis:window.bitis<=now?window.bitis:null});return id;
+  }
+
   const tanimlar = await listActiveVardiyaTanimlari();
   const tanim = tanimlar.find((item) => item.vardiyaTipi === virtual.vardiyaTipi);
   if (!tanim) throw new Error('vardiya_tanimi_bulunamadi');
@@ -522,26 +523,21 @@ async function materializeVirtualShift(
     .limit(1);
   if (existing) return existing.id;
 
-  if (pencere.bitis <= now) {
-    const id = randomUUID();
-    await tx.insert(vardiyaKayitlari).values({
-      id,
-      makine_id: makineId,
-      operator_user_id: operatorUserId,
-      vardiya_tipi: virtual.vardiyaTipi,
-      baslangic: pencere.baslangic,
-      bitis: pencere.bitis,
-    });
-    return id;
+  if (pencere.bitis > now) {
+    const open = await closeExpiredOpenShiftForMachine(tx, makineId, now);
+    if (open) throw new Error('vardiya_saati_gecersiz');
   }
-  const shift = await ensureAutomaticShiftForMachine(tx, {
-    makineId,
-    operatorUserId,
-    now,
-    preferredVardiyaTipi: virtual.vardiyaTipi,
-    bypassWorkingDay: true,
+  const id = randomUUID();
+  await tx.insert(vardiyaKayitlari).values({
+    id,
+    makine_id: makineId,
+    operator_user_id: operatorUserId,
+    vardiya_tipi: virtual.vardiyaTipi,
+    planlanan_bitis: pencere.bitis,
+    baslangic: pencere.baslangic,
+    bitis: pencere.bitis <= now ? pencere.bitis : null,
   });
-  return shift.id;
+  return id;
 }
 
 /**
@@ -763,7 +759,12 @@ async function refreshShipmentOrderStatuses(
 // ============================================================
 
 export type MakineKuyruguDetayDto = {
+  miktarHesabi?:MiktarHesabi;
+  tahminiKalanBaslangic?:string|null;
+  tahminiBaslangic?:string|null;
+  tahminiBitis?:string|null;
   id: string;
+  islemSurumu: number;
   makineId: string;
   makineKod: string;
   makineAd: string;
@@ -820,10 +821,11 @@ async function applyGunlukUretimStockDelta(
   netDelta: number,
   fireDelta: number,
   operatorUserId: string | null,
+  transaction?: DbTransaction,
 ): Promise<void> {
   if (Math.abs(netDelta) < 0.0001 && Math.abs(fireDelta) < 0.0001) return;
 
-  await db.transaction(async (tx) => {
+  const work = async (tx: DbTransaction) => {
     const [kayit] = await tx
       .select({
         uretimEmriId: operatorGunlukKayitlari.uretim_emri_id,
@@ -891,7 +893,9 @@ async function applyGunlukUretimStockDelta(
     });
 
     await consumeRecipeMaterials(tx, kayit.uretimEmriId, netDelta, operatorUserId);
-  });
+    await syncRecordedAssembly(kayit.uretimEmriId, operatorUserId, tx);
+  };
+  if (transaction) await work(transaction); else await db.transaction(work);
 }
 
 async function applyUretimStockDelta(
@@ -1084,6 +1088,7 @@ export async function repoListMakineKuyrugu(
            where uesk.uretim_emri_id = ${uretimEmirleri.id}
            limit 1),
           ${uretimEmirleri.stok_hedef_urun_id},
+          case when ${uretimEmirleri.stok_devam_miktari} is not null then ${uretimEmirleri.mamul_urun_id} end,
           (select r2.urun_id
            from recete_kalemleri rk
            inner join receteler r2 on r2.id = rk.recete_id and r2.is_active = 1
@@ -1091,15 +1096,15 @@ export async function repoListMakineKuyrugu(
            where rk.urun_id = ${uretimEmirleri.urun_id}
            limit 1)
         ) else null end`,
-        planlanan_takim_miktar: sql<string | null>`case when ${uretimEmirleri.stok_hedef_urun_id} is not null then (
+        planlanan_takim_miktar: sql<string | null>`case when ${uretimEmirleri.stok_hedef_urun_id} is not null then NULLIF(COALESCE((
           select sum(uesk.miktar)
           from uretim_emri_siparis_kalemleri uesk
           inner join siparis_kalemleri sk on sk.id = uesk.siparis_kalem_id
           where uesk.uretim_emri_id = ${uretimEmirleri.id}
             and sk.urun_id = ${uretimEmirleri.stok_hedef_urun_id}
-        ) else null end`,
-        u_kod: urunler.kod,
-        u_ad: urunler.ad,
+        ),0)+COALESCE(${uretimEmirleri.stok_devam_miktari},0),0) else null end`,
+        u_kod: sql<string>`COALESCE((SELECT p.kod FROM urunler p WHERE p.id=${uretimEmriOperasyonlari.uretilen_urun_id}), ${urunler.kod})`,
+        u_ad: sql<string>`COALESCE((SELECT p.ad FROM urunler p WHERE p.id=${uretimEmriOperasyonlari.uretilen_urun_id}), ${urunler.ad})`,
         // Asıl ürün türetme: aynı YM birden çok mamul reçetesinde geçebildiği için
         // önce emrin SİPARİŞ bağlantısındaki ürün (kesin), yoksa reçete fallback'i.
         // Yalnız YM emirleri için dolar; mamul emirlerinde NULL kalır.
@@ -1143,7 +1148,7 @@ export async function repoListMakineKuyrugu(
         kapali_aciklama: sql<string | null>`(
           select mka.aciklama
           from makine_kapali_araliklar mka
-          where mka.makine_id = ${makineler.id}
+          where mka.iptal_at IS NULL AND mka.makine_id = ${makineler.id}
             and curdate() between mka.baslangic_tarih and mka.bitis_tarih
           order by mka.bitis_tarih desc
           limit 1
@@ -1151,7 +1156,7 @@ export async function repoListMakineKuyrugu(
         kapali_bitis_tarih: sql<string | null>`(
           select mka.bitis_tarih
           from makine_kapali_araliklar mka
-          where mka.makine_id = ${makineler.id}
+          where mka.iptal_at IS NULL AND mka.makine_id = ${makineler.id}
             and curdate() between mka.baslangic_tarih and mka.bitis_tarih
           order by mka.bitis_tarih desc
           limit 1
@@ -1284,11 +1289,14 @@ export async function repoListMakineKuyrugu(
     }
   }
 
+  const estimates = await loadQueueEstimates();
   const items: MakineKuyruguDetayDto[] = rows.map((r) => {
     const lookupKey = r.kq.emir_operasyon_id ?? r.kq.uretim_emri_id;
     const prev = measurementMap.get(lookupKey);
     return {
+      ...estimates.get(r.kq.id),
       id: r.kq.id,
+      islemSurumu: r.kq.islem_surumu,
       makineId: r.kq.makine_id,
       makineKod: r.m_kod ?? '',
       makineAd: r.m_ad ?? '',
@@ -1340,20 +1348,34 @@ export async function repoListMakineKuyrugu(
 // 2) Uretim Baslat
 // ============================================================
 
+
+// Lock the machine before reading mutable job state. All operator transitions use
+// this order, so different queue rows on the same machine cannot race.
+async function lockQueueAction(tx: DbTransaction, body: { makineKuyrukId: string } & Partial<QueueContext>) {
+  const [ref] = await tx.select({ makineId: makineKuyrugu.makine_id }).from(makineKuyrugu)
+    .where(eq(makineKuyrugu.id, body.makineKuyrukId)).limit(1);
+  if (!ref) throw new Error('kuyruk_kaydi_bulunamadi');
+  await tx.select({ id: makineler.id }).from(makineler).where(eq(makineler.id, ref.makineId)).for('update');
+  const [row] = await tx.select().from(makineKuyrugu)
+    .where(eq(makineKuyrugu.id, body.makineKuyrukId)).for('update');
+  if (!row || row.makine_id !== ref.makineId) throw new Error('is_degisti_yenileyin');
+  if (body.beklenenSurum !== undefined && (body.beklenenSurum !== row.islem_surumu ||
+      body.makineId !== row.makine_id || body.uretimEmriId !== row.uretim_emri_id ||
+      body.emirOperasyonId !== row.emir_operasyon_id)) throw new Error('is_degisti_yenileyin');
+  await tx.select({ id: uretimEmirleri.id }).from(uretimEmirleri)
+    .where(eq(uretimEmirleri.id, row.uretim_emri_id)).for('update');
+  return row;
+}
+const bumpQueueRevision = sql`${makineKuyrugu.islem_surumu} + 1`;
+
 export async function repoUretimBaslat(
-  body: UretimBaslatBody,
+  body: InternalAction<UretimBaslatBody>,
   operatorUserId: string | null,
 ): Promise<MakineKuyruguDetayDto> {
   const now = new Date();
 
   await db.transaction(async (tx) => {
-    // Hedef kuyruk kaydini bul
-    const [target] = await tx
-      .select({ makine_id: makineKuyrugu.makine_id, durum: makineKuyrugu.durum })
-      .from(makineKuyrugu)
-      .where(eq(makineKuyrugu.id, body.makineKuyrukId))
-      .limit(1);
-    if (!target) throw new Error('kuyruk_kaydi_bulunamadi');
+    const target = await lockQueueAction(tx, body);
     if (target.durum !== 'bekliyor') throw new Error('sadece_bekliyor_baslatilabilir');
 
     const activeClosure = await repoGetActiveForMachine(target.makine_id, now);
@@ -1365,23 +1387,24 @@ export async function repoUretimBaslat(
       now,
     });
 
-    // Aynı makinede aynı anda yalnız bir çalışan iş olabilir.
-    const [activeJob] = await tx
-      .select({ id: makineKuyrugu.id })
-      .from(makineKuyrugu)
-      .where(
-        and(
-          eq(makineKuyrugu.makine_id, target.makine_id),
-          eq(makineKuyrugu.durum, 'calisiyor'),
-        ),
-      )
-      .limit(1);
-    if (activeJob) throw new Error('makinede_aktif_is_var');
+    const otherJobs = await tx.select().from(makineKuyrugu)
+      .where(and(eq(makineKuyrugu.makine_id, target.makine_id),
+        inArray(makineKuyrugu.durum, ['calisiyor', 'duraklatildi', 'bekliyor'])))
+      .orderBy(asc(makineKuyrugu.sira)).for('update');
+    if (otherJobs.some(j => j.durum === 'calisiyor')) throw new Error('makinede_aktif_is_var');
+    if (!body.isDegisimiOnayi && (otherJobs.some(j => j.durum === 'duraklatildi') ||
+        otherJobs.find(j => j.durum === 'bekliyor')?.id !== target.id)) {
+      throw new Error('siradaki_is_degisti');
+    }
+    const [moldChange] = await tx.select({ id: durusKayitlari.id }).from(durusKayitlari)
+      .where(and(eq(durusKayitlari.makine_id, target.makine_id),
+        eq(durusKayitlari.durus_tipi, 'kalip_degisimi'), sql`${durusKayitlari.bitis} IS NULL`)).limit(1);
+    if (moldChange) throw new Error('aktif_kalip_degisimi_var');
 
     // Update kuyruk -> calisiyor
     await tx
       .update(makineKuyrugu)
-      .set({ durum: 'calisiyor', gercek_baslangic: now })
+      .set({ durum: 'calisiyor', gercek_baslangic: now, islem_surumu: bumpQueueRevision })
       .where(eq(makineKuyrugu.id, body.makineKuyrukId));
 
     // Get associated emir_operasyon_id
@@ -1394,7 +1417,7 @@ export async function repoUretimBaslat(
     if (kqRow?.emir_operasyon_id) {
       await tx
         .update(uretimEmriOperasyonlari)
-        .set({ durum: 'calisiyor', gercek_baslangic: now })
+        .set({ durum: 'calisiyor', gercek_baslangic: sql`COALESCE(${uretimEmriOperasyonlari.gercek_baslangic}, ${now})` })
         .where(eq(uretimEmriOperasyonlari.id, kqRow.emir_operasyon_id));
     }
 
@@ -1457,7 +1480,7 @@ export async function repoUretimBaslat(
 // ============================================================
 
 export async function repoUretimBitir(
-  body: UretimBitirBody,
+  body: InternalAction<UretimBitirBody>,
   operatorUserId: string | null,
 ): Promise<MakineKuyruguDetayDto & { stokFarki: number }> {
   const now = new Date();
@@ -1466,33 +1489,16 @@ export async function repoUretimBitir(
   let tamamlananUretimEmriId: string | null = null;
   let tamamlananHasStockImpact = false;
 
-  const [existingQueue] = await db
-    .select()
-    .from(makineKuyrugu)
-    .where(eq(makineKuyrugu.id, body.makineKuyrukId))
-    .limit(1);
-  if (!existingQueue) throw new Error('kuyruk_kaydi_bulunamadi');
-  if (existingQueue.durum === 'tamamlandi') {
-    const result = await repoListMakineKuyrugu({ limit: 500, offset: 0 });
-    const found = result.items.find((i) => i.id === body.makineKuyrukId);
-    if (!found) throw new Error('kuyruk_kaydi_bulunamadi');
-    return { ...found, stokFarki: 0 };
-  }
-
   await db.transaction(async (tx) => {
-    // Get queue row
-    const [kqRow] = await tx
-      .select()
-      .from(makineKuyrugu)
-      .where(eq(makineKuyrugu.id, body.makineKuyrukId))
-      .limit(1);
-    if (!kqRow) throw new Error('kuyruk_kaydi_bulunamadi');
+    const kqRow = await lockQueueAction(tx, body);
+    if (kqRow.durum !== 'calisiyor') throw new Error('sadece_calisan_is_bitirilebilir');
+    if (body.fireMiktar > body.uretilenMiktar) throw new Error('fire_uretimden_buyuk');
     tamamlananMakineId = kqRow.makine_id;
 
     // Update kuyruk -> tamamlandi
     await tx
       .update(makineKuyrugu)
-      .set({ durum: 'tamamlandi', gercek_bitis: now })
+      .set({ durum: 'tamamlandi', gercek_bitis: now, islem_surumu: bumpQueueRevision })
       .where(eq(makineKuyrugu.id, body.makineKuyrukId));
 
     // Bitirme ekranındaki miktar, daha önce girilen günlük üretimin üzerine eklenecek son vardiya miktarıdır.
@@ -1515,6 +1521,21 @@ export async function repoUretimBitir(
     const oncekiFire = Number(prevTotals?.onceki_fire ?? 0);
     const toplamNet = oncekiNet + sonEkNet;
     const toplamFire = oncekiFire + body.fireMiktar;
+    const [opTarget] = kqRow.emir_operasyon_id
+      ? await tx.select({ miktar: uretimEmriOperasyonlari.planlanan_miktar, montaj: uretimEmriOperasyonlari.montaj })
+        .from(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.id, kqRow.emir_operasyon_id))
+      : [];
+    const [emirTarget] = await tx.select({ miktar: uretimEmirleri.planlanan_miktar,
+      takim: sql<string | null>`CASE WHEN ${uretimEmirleri.stok_hedef_urun_id} IS NOT NULL THEN NULLIF(COALESCE((SELECT SUM(uesk.miktar) FROM uretim_emri_siparis_kalemleri uesk
+        JOIN siparis_kalemleri sk ON sk.id=uesk.siparis_kalem_id
+        WHERE uesk.uretim_emri_id=${kqRow.uretim_emri_id} AND sk.urun_id=${uretimEmirleri.stok_hedef_urun_id}),0)+COALESCE(${uretimEmirleri.stok_devam_miktari},0),0) ELSE NULL END` })
+      .from(uretimEmirleri).where(eq(uretimEmirleri.id, kqRow.uretim_emri_id));
+    const target = opTarget?.montaj === 1 && emirTarget?.takim != null
+      ? Number(emirTarget.takim) : Number(opTarget?.miktar ?? emirTarget?.miktar ?? 0);
+    const expectedUnit = opTarget?.montaj === 1 ? 'takim' : 'adet';
+    if (body.birimTipi !== expectedUnit) throw new Error('uretim_birimi_uyusmuyor');
+    if (toplamNet <= 0 || toplamNet + 0.0001 < target) throw new Error('eksik_uretim_gunluk_giris_veya_duraklat');
+
 
     // Log final günlük kayıt as one more incremental entry.
     // Sanal "içinde bulunulan vardiya" seçildiyse gerçek kaydını oluştur/bul.
@@ -1687,6 +1708,16 @@ export async function repoUretimBitir(
       }
     }
 
+    if (kqRow.emir_operasyon_id) {
+      const [assembly] = await tx.select({ montaj: uretimEmriOperasyonlari.montaj, kategori: urunler.kategori })
+        .from(uretimEmriOperasyonlari).innerJoin(uretimEmirleri, eq(uretimEmirleri.id, uretimEmriOperasyonlari.uretim_emri_id))
+        .innerJoin(urunler, eq(urunler.id, uretimEmirleri.urun_id))
+        .where(eq(uretimEmriOperasyonlari.id, kqRow.emir_operasyon_id));
+      if (assembly?.montaj === 1 && ['operasyonel_ym', 'yarimamul'].includes(assembly.kategori)) {
+        await tryMontajForUretimEmri(kqRow.uretim_emri_id, operatorUserId, tx);
+      }
+    }
+
   });
 
   // Recalc planned dates for all pending jobs on the machine using working hours, tatil, weekends
@@ -1725,7 +1756,7 @@ export async function repoUretimBitir(
     }
 
     // Yeni mimari: emir operasyonel YM/legacy yarı mamul için ve operasyon montaj=true ise montaj denemesi.
-    if (kqRef2.emir_operasyon_id) {
+    if (kqRef2.emir_operasyon_id && body.uretilenMiktar > body.fireMiktar) {
       const [opRow] = await db
         .select({ montaj: uretimEmriOperasyonlari.montaj, urunId: uretimEmirleri.urun_id })
         .from(uretimEmriOperasyonlari)
@@ -1737,7 +1768,7 @@ export async function repoUretimBitir(
         if (urunRow?.kategori === 'operasyonel_ym' || urunRow?.kategori === 'yarimamul') {
           if (opRow.montaj === 1) {
             // Montaj makinesinde üretim bitti: montaj denemesi
-            await tryMontajForUretimEmri(kqRef2.uretim_emri_id, operatorUserId);
+            // Own assembly was committed atomically with the completion above.
           } else {
             // Stok artan operasyonel YM için bekleyen montajları tara
             await tryPendingMontajlarAfterStokArtis(opRow.urunId, operatorUserId);
@@ -1774,97 +1805,6 @@ export async function repoUretimBitir(
   const found = result.items.find((i) => i.id === body.makineKuyrukId);
   if (!found) throw new Error('kuyruk_kaydi_bulunamadi');
   return { ...found, stokFarki };
-}
-
-/**
- * Recalculate planned start/end for all pending/waiting jobs on a machine
- * starting from `now`. Each job's planned start = previous job's planned end.
- * Duration = hazirlik_suresi_dk + planlanan_sure_dk
- */
-async function shiftFollowingJobs(
-  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
-  makineId: string,
-  now: Date,
-): Promise<void> {
-  const pendingJobs = await tx
-    .select()
-    .from(makineKuyrugu)
-    .where(
-      and(
-        eq(makineKuyrugu.makine_id, makineId),
-        sql`${makineKuyrugu.durum} IN ('bekliyor', 'calisiyor', 'duraklatildi')`,
-      ),
-    )
-    .orderBy(asc(makineKuyrugu.sira));
-
-  let cursor = now;
-
-  for (const job of pendingJobs) {
-    const totalMinutes = job.hazirlik_suresi_dk + job.planlanan_sure_dk;
-
-    if (job.durum === 'calisiyor' || job.durum === 'duraklatildi') {
-      const [durusSummary] = await tx
-        .select({
-          toplamDurusDk: sql<number>`coalesce(sum(${durusKayitlari.sure_dk}), 0)`,
-          acikDurusBaslangic: sql<Date | string | null>`max(case when ${durusKayitlari.bitis} is null then ${durusKayitlari.baslangic} else null end)`,
-        })
-        .from(durusKayitlari)
-        .where(eq(durusKayitlari.makine_kuyruk_id, job.id));
-
-      const aktifReferans = job.durum === 'duraklatildi' && durusSummary?.acikDurusBaslangic
-        ? new Date(durusSummary.acikDurusBaslangic)
-        : now;
-      const gercekBaslangic = job.gercek_baslangic ? new Date(job.gercek_baslangic) : now;
-      const calisilanDakika = Math.max(
-        0,
-        Math.floor((aktifReferans.getTime() - gercekBaslangic.getTime()) / 60_000) - Number(durusSummary?.toplamDurusDk ?? 0),
-      );
-      const kalanDakika = Math.max(totalMinutes - calisilanDakika, 0);
-      const yeniPlanlananBitis = addMinutes(now, kalanDakika);
-
-      await tx
-        .update(makineKuyrugu)
-        .set({
-          planlanan_bitis: yeniPlanlananBitis,
-        })
-        .where(eq(makineKuyrugu.id, job.id));
-
-      if (job.emir_operasyon_id) {
-        await tx
-          .update(uretimEmriOperasyonlari)
-          .set({
-            planlanan_bitis: yeniPlanlananBitis,
-          })
-          .where(eq(uretimEmriOperasyonlari.id, job.emir_operasyon_id));
-      }
-
-      cursor = yeniPlanlananBitis;
-      continue;
-    }
-
-    const endTime = addMinutes(cursor, totalMinutes);
-
-    await tx
-      .update(makineKuyrugu)
-      .set({
-        planlanan_baslangic: cursor,
-        planlanan_bitis: endTime,
-      })
-      .where(eq(makineKuyrugu.id, job.id));
-
-    // Also update the linked operasyon
-    if (job.emir_operasyon_id) {
-      await tx
-        .update(uretimEmriOperasyonlari)
-        .set({
-          planlanan_baslangic: cursor,
-          planlanan_bitis: endTime,
-        })
-        .where(eq(uretimEmriOperasyonlari.id, job.emir_operasyon_id));
-    }
-
-    cursor = endTime;
-  }
 }
 
 async function findActiveMachineJob(
@@ -2099,13 +2039,15 @@ async function recordIncrementalProductionEntry(
     }
   }
 
+  const assembly = await syncRecordedAssembly(kqRow.uretim_emri_id, operatorUserId, tx);
+
   const [row] = await tx
     .select()
     .from(operatorGunlukKayitlari)
     .where(eq(operatorGunlukKayitlari.id, kayitId))
     .limit(1);
 
-  return row ? rowToGunlukGirisDto(row) : null;
+  return row ? {...rowToGunlukGirisDto(row),montajBekleyenMiktar:assembly?.bekleyenMiktar} : null;
 }
 
 async function getMakineKuyrukBildirimOzeti(
@@ -2139,15 +2081,17 @@ async function getMakineKuyrukBildirimOzeti(
 // ============================================================
 
 export async function repoDuraklat(
-  body: DuraklatBody,
+  body: InternalAction<DuraklatBody>,
   operatorUserId: string | null,
 ): Promise<{ success: boolean }> {
   const now = new Date();
 
   await db.transaction(async (tx) => {
+    const locked = await lockQueueAction(tx, body);
+    if (locked.durum !== 'calisiyor') throw new Error('sadece_calisan_is_duraklatilabilir');
     await tx
       .update(makineKuyrugu)
-      .set({ durum: 'duraklatildi' })
+      .set({ durum: 'duraklatildi', islem_surumu: bumpQueueRevision })
       .where(eq(makineKuyrugu.id, body.makineKuyrukId));
 
     const [kqRow] = await tx
@@ -2201,19 +2145,22 @@ export async function repoDuraklat(
 }
 
 export async function repoDevamEt(
-  body: DevamEtBody,
+  body: InternalAction<DevamEtBody>,
   operatorUserId: string | null,
 ): Promise<{ success: boolean }> {
   const now = new Date();
 
   await db.transaction(async (tx) => {
-    const [resumeTarget] = await tx
-      .select({ makineId: makineKuyrugu.makine_id, durum: makineKuyrugu.durum })
-      .from(makineKuyrugu)
-      .where(eq(makineKuyrugu.id, body.makineKuyrukId))
-      .limit(1);
-    if (!resumeTarget) throw new Error('kuyruk_kaydi_bulunamadi');
+    const locked = await lockQueueAction(tx, body);
+    const resumeTarget = { makineId: locked.makine_id, durum: locked.durum };
     if (resumeTarget.durum !== 'duraklatildi') throw new Error('sadece_duraklatilan_is_devam_edebilir');
+    const closure = await repoGetActiveForMachine(resumeTarget.makineId, now);
+    if (closure) throw createPlannedClosureError(closure);
+    const [mold] = await tx.select({ id: durusKayitlari.id }).from(durusKayitlari).where(and(
+      eq(durusKayitlari.makine_id, resumeTarget.makineId), eq(durusKayitlari.durus_tipi, 'kalip_degisimi'),
+      sql`${durusKayitlari.bitis} IS NULL`)).limit(1);
+    if (mold) throw new Error('aktif_kalip_degisimi_var');
+
 
     const [runningJob] = await tx
       .select({ id: makineKuyrugu.id })
@@ -2229,7 +2176,7 @@ export async function repoDevamEt(
 
     await tx
       .update(makineKuyrugu)
-      .set({ durum: 'calisiyor' })
+      .set({ durum: 'calisiyor', islem_surumu: bumpQueueRevision })
       .where(eq(makineKuyrugu.id, body.makineKuyrukId));
 
     const [kqRow] = await tx
@@ -2293,7 +2240,7 @@ export async function repoDevamEt(
     }
 
     // Shift plans since downtime changes timeline
-    await shiftFollowingJobs(tx, kqRow?.makine_id ?? '', now);
+    // Current estimates are computed from quantities on every read; preserve the stored plan.
   });
 
   // Kalem durumunu uretiliyor'a geri al (duraklama bitti)
@@ -2313,6 +2260,94 @@ export async function repoDevamEt(
 // ============================================================
 // 5) Vardiya Basi / Sonu
 // ============================================================
+
+// Reopen without deleting journal history. A zero-production accidental completion
+// may only reverse its own same-instant assembly movements; all other stock
+// adjustments require separate review rather than guessing what was produced.
+export async function repoGeriAl(body: InternalAction<GeriAlBody>, operatorUserId: string | null) {
+  const result = await db.transaction(async tx => {
+    const row = await lockQueueAction(tx, body);
+    if (!['calisiyor', 'duraklatildi', 'tamamlandi'].includes(row.durum)) throw new Error('geri_alinacak_is_yok');
+    // Also serialize the order: operations on other machines can share it.
+    const [emir] = await tx.select().from(uretimEmirleri)
+      .where(eq(uretimEmirleri.id, row.uretim_emri_id)).for('update');
+    const entries = await tx.select().from(operatorGunlukKayitlari).where(
+      row.emir_operasyon_id ? eq(operatorGunlukKayitlari.emir_operasyon_id, row.emir_operasyon_id)
+        : eq(operatorGunlukKayitlari.uretim_emri_id, row.uretim_emri_id)).for('update');
+    const hasProduction = entries.some(e => Number(e.ek_uretim_miktari) !== 0 || Number(e.fire_miktari) !== 0);
+    if (hasProduction && row.durum !== 'tamamlandi') throw new Error('uretim_var_duraklat_kullanin');
+    const reversals: string[] = [];
+    if (!hasProduction) {
+      const orderEntries = await tx.select().from(operatorGunlukKayitlari)
+        .where(eq(operatorGunlukKayitlari.uretim_emri_id, row.uretim_emri_id));
+      const ops = await tx.select().from(uretimEmriOperasyonlari)
+        .where(eq(uretimEmriOperasyonlari.uretim_emri_id, row.uretim_emri_id)).for('update');
+      const moves = await tx.select().from(hareketler).where(eq(hareketler.referans_id, row.uretim_emri_id)).for('update');
+      if (moves.length) {
+        if (row.durum !== 'tamamlandi' || Number(emir.uretilen_miktar) !== 0 ||
+            orderEntries.some(e => Number(e.ek_uretim_miktari) !== 0 || Number(e.fire_miktari) !== 0) ||
+            ops.some(o => Number(o.uretilen_miktar) !== 0 || Number(o.fire_miktar) !== 0) ||
+            moves.some(m => m.referans_tipi !== 'montaj' || String(m.created_at) !== String(row.gercek_bitis))) {
+          throw new Error('stok_hareketleri_inceleme_gerektiriyor');
+        }
+        // Stable product lock order prevents cross-order stock deadlocks.
+        const products = await tx.select().from(urunler).where(inArray(urunler.id,
+          [...new Set(moves.map(m => m.urun_id))].sort())).orderBy(asc(urunler.id)).for('update');
+        const deltas = new Map<string, number>();
+        for (const m of moves) {
+          if (!['giris', 'cikis'].includes(m.hareket_tipi)) throw new Error('stok_hareketleri_inceleme_gerektiriyor');
+          deltas.set(m.urun_id, (deltas.get(m.urun_id) ?? 0) + Number(m.miktar) * (m.hareket_tipi === 'giris' ? -1 : 1));
+        }
+        for (const product of products) {
+          const delta = deltas.get(product.id) ?? 0;
+          // Legacy assembly always increments the finished product but only
+          // decrements components with stock tracking enabled.
+          if (product.stok_takip_aktif === 1) {
+            if (delta < 0 && Number(product.stok) + delta < -0.0001) throw new Error('stok_geri_alma_yetersiz');
+            await tx.update(urunler).set({ stok: sql`${urunler.stok} + ${delta.toFixed(4)}` }).where(eq(urunler.id, product.id));
+          }
+        }
+        for (const m of moves) {
+          const id = randomUUID(); reversals.push(id);
+          await tx.insert(hareketler).values({ id, urun_id: m.urun_id,
+            hareket_tipi: m.hareket_tipi === 'giris' ? 'cikis' : 'giris',
+            referans_tipi: 'operator_geri_al', referans_id: row.uretim_emri_id,
+            miktar: m.miktar, aciklama: `624A5A31 ters kayıt ${m.id}: ${body.neden}`.slice(0, 500),
+            created_by_user_id: operatorUserId });
+        }
+      }
+    }
+    const durum = hasProduction ? 'duraklatildi' : 'bekliyor';
+    await tx.update(makineKuyrugu).set({ durum, gercek_bitis: null,
+      gercek_baslangic: hasProduction ? row.gercek_baslangic : null,
+      islem_surumu: bumpQueueRevision }).where(eq(makineKuyrugu.id, row.id));
+    if (row.emir_operasyon_id) await tx.update(uretimEmriOperasyonlari).set({ durum,
+      gercek_bitis: null, gercek_baslangic: hasProduction ? row.gercek_baslangic : null })
+      .where(eq(uretimEmriOperasyonlari.id, row.emir_operasyon_id));
+    const [otherStarted] = await tx.select({ id: makineKuyrugu.id }).from(makineKuyrugu)
+      .where(and(eq(makineKuyrugu.uretim_emri_id, row.uretim_emri_id),
+        sql`${makineKuyrugu.id} <> ${row.id}`, sql`${makineKuyrugu.gercek_baslangic} IS NOT NULL`)).limit(1);
+    await tx.update(uretimEmirleri).set({ durum: hasProduction || otherStarted ? 'uretimde' : 'planlandi',
+      bitis_tarihi: null, ...(!hasProduction && !otherStarted ? { baslangic_tarihi: null } : {}) })
+      .where(eq(uretimEmirleri.id, row.uretim_emri_id));
+    // Keep the original zero journal entries; mark the completion as cancelled.
+    for (const e of entries.filter(e => e.gunluk_durum === 'tamamlandi')) {
+      await tx.update(operatorGunlukKayitlari).set({ gunluk_durum: hasProduction ? 'yarim_kaldi' : 'iptal_edildi',
+        notlar: `${e.notlar ?? ''}\nGeri alındı: ${body.neden}`.slice(0, 1000) }).where(eq(operatorGunlukKayitlari.id, e.id));
+    }
+    await tx.update(durusKayitlari).set({ bitis: new Date() }).where(and(
+      eq(durusKayitlari.makine_kuyruk_id, row.id), sql`${durusKayitlari.bitis} IS NULL`));
+    await tx.insert(adminAuditLogs).values({ id: randomUUID(), actor_user_id: operatorUserId,
+      action: 'operator.is_geri_al', resource: 'makine_kuyrugu', resource_id: row.id,
+      method: 'POST', path: '/api/admin/operator/geri-al', status_code: 200,
+      payload: { neden: body.neden, before: row, after: { durum, islemSurumu: row.islem_surumu + 1 }, reversals } });
+    return { success: true, durum, tersHareketSayisi: reversals.length, uretimEmriId: row.uretim_emri_id };
+  });
+  const kalemIds = await getKalemIdsByUretimEmriId(result.uretimEmriId);
+  for (const id of kalemIds) await reconcileKalemUretimDurum(id);
+  for (const id of await getSiparisIdsByUretimEmriId(result.uretimEmriId)) await refreshSiparisDurum(id);
+  return result;
+}
 
 export async function repoVardiyaBasi(
   body: VardiyaBasiBody,
@@ -2382,13 +2417,34 @@ export async function repoVardiyaSonu(
   return vardiyaRowToDto(updated);
 }
 
+type ShiftTimes = { baslangic: Date; bitis: Date | null; planlananBitis?: Date | null };
+
+async function shiftSchedule(makineId: string, conn: import('@/modules/_shared/planlama').TxOrDb = db) {
+  const [calendars, weekends, closures] = await Promise.all([
+    loadCalendars(conn), loadWeekendPlans(conn), loadCalendarClosures(makineId, conn),
+  ]);
+  const engine = calendarEngine(makineId, calendars, weekends, closures);
+  const local = (value: Date) => new Date(+new Date(value) + (180 + new Date(value).getTimezoneOffset()) * 60000);
+  return (shift: ShiftTimes) => {
+    const start = local(shift.baslangic);
+    const end = local(shift.planlananBitis ?? shift.bitis ?? new Date(+new Date(shift.baslangic) + 12 * 3600000));
+    return [...engine.intervals(start), ...engine.intervals(end)].some((window) => window.start < end && window.end > start);
+  };
+}
+
 export async function repoGunlukUretimGir(
-  body: GunlukUretimBody,
+  body: Omit<InternalAction<GunlukUretimBody>, 'makineId' | 'makineKuyrukId'> & { makineId: string; makineKuyrukId?: string },
   operatorUserId: string | null,
 ): Promise<OperatorGunlukGirisDto> {
   const now = new Date();
 
   const kayit = await db.transaction(async (tx) => {
+    await tx.select({ id: makineler.id }).from(makineler).where(eq(makineler.id, body.makineId)).for('update');
+    if (body.makineKuyrukId) {
+      const target = await lockQueueAction(tx, { ...body, makineKuyrukId: body.makineKuyrukId });
+      if (!['calisiyor', 'duraklatildi'].includes(target.durum)) throw new Error('is_degisti_yenileyin');
+    }
+
     // Sanal "içinde bulunulan vardiya" seçildiyse gerçek kaydını oluştur/bul.
     const vardiyaKayitId = await materializeVirtualShift(tx, body.makineId, body.vardiyaKayitId, now, operatorUserId);
 
@@ -2398,6 +2454,19 @@ export async function repoGunlukUretimGir(
 
     const activeJob = await findActiveMachineJob(tx, body.makineId);
     if (!activeJob) throw new Error('aktif_uretim_bulunamadi');
+    if (body.makineKuyrukId && activeJob.id !== body.makineKuyrukId) throw new Error('is_degisti_yenileyin');
+
+    const targetShift = vardiyaKayitId ? await findShiftByIdForMachine(tx, vardiyaKayitId, body.makineId) : null;
+    if (vardiyaKayitId && !targetShift) throw new Error('vardiya_kaydi_bulunamadi');
+    let notlar = body.notlar ?? 'Vardiya sonu günlük üretim girişi';
+    if (targetShift) {
+      if (+new Date(targetShift.baslangic) > +now) throw new Error('vardiya_tarihi_gecersiz');
+      const working = await shiftSchedule(body.makineId, tx);
+      if (!working({ baslangic: targetShift.baslangic, bitis: targetShift.bitis, planlananBitis: targetShift.planlanan_bitis })) {
+        if (!body.takvimDisiGerekce) throw new Error('takvim_disi_gerekce_gerekli');
+        notlar += `\nTakvim dışı çalışma: ${body.takvimDisiGerekce}`;
+      }
+    }
 
     const duplicateSince = new Date(now.getTime() - 30_000);
     const duplicateConditions = [
@@ -2406,6 +2475,7 @@ export async function repoGunlukUretimGir(
       eq(operatorGunlukKayitlari.fire_miktari, body.fireMiktar.toFixed(4)),
       gte(operatorGunlukKayitlari.created_at, duplicateSince),
     ];
+    if (vardiyaKayitId) duplicateConditions.push(eq(operatorGunlukKayitlari.vardiya_kayit_id, vardiyaKayitId));
     if (activeJob.emir_operasyon_id) {
       duplicateConditions.push(eq(operatorGunlukKayitlari.emir_operasyon_id, activeJob.emir_operasyon_id));
     } else {
@@ -2418,12 +2488,15 @@ export async function repoGunlukUretimGir(
       .orderBy(desc(operatorGunlukKayitlari.created_at))
       .limit(1);
     if (recentDuplicate) return rowToGunlukGirisDto(recentDuplicate);
+    await tx.update(makineKuyrugu).set({ islem_surumu: bumpQueueRevision }).where(eq(makineKuyrugu.id, activeJob.id));
 
     let kayitTarihi = now;
-    if (vardiyaKayitId) {
-      const targetShift = await findShiftByIdForMachine(tx, vardiyaKayitId, body.makineId);
-      if (!targetShift) throw new Error('vardiya_kaydi_bulunamadi');
-      kayitTarihi = targetShift.bitis ? new Date(targetShift.bitis) : now;
+    if (targetShift) {
+      const end = targetShift.bitis ?? targetShift.planlanan_bitis;
+      // Use the last second of a past shift so a boundary entry stays in the selected shift.
+      if (end && +new Date(end) <= +now) {
+        kayitTarihi = new Date(Math.max(+new Date(targetShift.baslangic), +new Date(end) - 1000));
+      }
     } else if (openShift) {
       kayitTarihi = now;
     } else {
@@ -2447,7 +2520,7 @@ export async function repoGunlukUretimGir(
       uretilenMiktar: body.uretilenMiktar,
       fireMiktar: body.fireMiktar,
       birimTipi: body.birimTipi,
-      notlar: body.notlar ?? 'Vardiya sonu günlük üretim girişi',
+      notlar,
       gunlukDurum: 'yarim_kaldi',
       kayitTarihi,
       vardiyaKayitId,
@@ -2491,6 +2564,42 @@ export async function repoGunlukUretimGir(
   return kayit;
 }
 
+export async function repoDuzeltGunlukVardiya(id: string, body: GunlukVardiyaDuzeltmeBody, actorId: string) {
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select().from(operatorGunlukKayitlari)
+      .where(eq(operatorGunlukKayitlari.id, id)).for('update');
+    if (!existing) return null;
+    if (existing.gunluk_durum === 'iptal_edildi' || !existing.makine_id || Number(existing.net_miktar) !== body.beklenenNetMiktar) {
+      throw new Error('gunluk_vardiya_kaydi_degisti');
+    }
+    const target = await findShiftByIdForMachine(tx, body.vardiyaKayitId, existing.makine_id);
+    const end = target?.bitis ?? target?.planlanan_bitis;
+    if (!target || !end || +new Date(end) > Date.now()) throw new Error('vardiya_kaydi_bulunamadi');
+    if (existing.vardiya_kayit_id === target.id) return rowToGunlukGirisDto(existing);
+    if (existing.vardiya_kayit_id !== body.beklenenVardiyaKayitId) throw new Error('gunluk_vardiya_kaydi_degisti');
+    const before = existing.vardiya_kayit_id
+      ? await findShiftByIdForMachine(tx, existing.vardiya_kayit_id, existing.makine_id) : null;
+    const start = +new Date(target.baslangic);
+    const at = +new Date(existing.kayit_tarihi);
+    const kayitTarihi = at >= start && at < +new Date(end)
+      ? existing.kayit_tarihi : new Date(Math.max(start, +new Date(end) - 1000));
+    await tx.update(operatorGunlukKayitlari).set({ vardiya_kayit_id: target.id, kayit_tarihi: kayitTarihi })
+      .where(eq(operatorGunlukKayitlari.id, id));
+    await tx.insert(adminAuditLogs).values({
+      id: randomUUID(), actor_user_id: actorId, action: 'operator.gunluk_vardiya_duzelt',
+      resource: 'operator_gunluk_kayitlari', resource_id: id, method: 'SYSTEM',
+      path: `/api/admin/operator/gunluk-giris/${id}/vardiya`, status_code: 200,
+      payload: {
+        neden: body.neden,
+        before: { vardiyaKayitId: existing.vardiya_kayit_id, vardiyaAdi: before?.vardiya_adi ?? before?.vardiya_tipi, kayitTarihi: existing.kayit_tarihi },
+        after: { vardiyaKayitId: target.id, vardiyaAdi: target.vardiya_adi ?? target.vardiya_tipi, kayitTarihi },
+        miktarlar: { toplam: existing.ek_uretim_miktari, fire: existing.fire_miktari, net: existing.net_miktar },
+      },
+    });
+    return rowToGunlukGirisDto({ ...existing, vardiya_kayit_id: target.id, kayit_tarihi: kayitTarihi });
+  });
+}
+
 export async function repoUpdateGunlukUretimKaydi(
   kayitId: string,
   body: GunlukUretimPatchBody,
@@ -2504,8 +2613,9 @@ export async function repoUpdateGunlukUretimKaydi(
       .select()
       .from(operatorGunlukKayitlari)
       .where(eq(operatorGunlukKayitlari.id, kayitId))
-      .limit(1);
+      .for('update');
     if (!existing) return null;
+    if (existing.gunluk_durum === 'iptal_edildi') throw new Error('iptal_uretim_kaydi_degistirilemez');
 
     const prevEk = Number(existing.ek_uretim_miktari ?? 0);
     const prevFire = Number(existing.fire_miktari ?? 0);
@@ -2522,7 +2632,7 @@ export async function repoUpdateGunlukUretimKaydi(
         .where(and(
           eq(vardiyaKayitlari.makine_id, existing.makine_id),
           lte(vardiyaKayitlari.baslangic, nextKayitTarihi),
-          sql`COALESCE(${vardiyaKayitlari.bitis}, DATE_ADD(${vardiyaKayitlari.baslangic}, INTERVAL 12 HOUR)) > ${nextKayitTarihi}`,
+          sql`COALESCE(${vardiyaKayitlari.bitis}, ${vardiyaKayitlari.planlanan_bitis}, DATE_ADD(${vardiyaKayitlari.baslangic}, INTERVAL 12 HOUR)) > ${nextKayitTarihi}`,
         ))
         .orderBy(desc(vardiyaKayitlari.baslangic))
         .limit(1);
@@ -2544,6 +2654,8 @@ export async function repoUpdateGunlukUretimKaydi(
       })
       .where(eq(operatorGunlukKayitlari.id, kayitId));
 
+    await applyGunlukUretimStockDelta(kayitId, netDelta, fireDelta, operatorUserId, tx);
+
     const [row] = await tx
       .select()
       .from(operatorGunlukKayitlari)
@@ -2554,9 +2666,6 @@ export async function repoUpdateGunlukUretimKaydi(
 
   if (!updated) return null;
 
-  await runNonBlockingStep('gunluk_uretim_kaydi_stok_farki', () =>
-    applyGunlukUretimStockDelta(kayitId, netDelta, fireDelta, operatorUserId),
-  );
 
   return updated;
 }
@@ -2571,13 +2680,57 @@ export type AcikVardiyaDto = {
   makineAd: string;
   acikVardiyaId: string | null;
   vardiyaTipi: string | null;
+  vardiyaAdi?:string|null;
   baslangic: Date | null;
-  sonVardiyalar: Array<{ id: string; vardiyaTipi: string; baslangic: Date; bitis: Date | null }>;
+  sonVardiyalar: VardiyaSecenegi[];
+  gunlukVardiyalar: VardiyaSecenegi[];
 };
 
-export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
-  const now = new Date();
+type VardiyaSecenegi = ShiftTimes & {
+  id: string; vardiyaTipi: string; vardiyaAdi?: string | null; planliCalisma?: boolean; devamEdiyor?: boolean;
+};
 
+export function dailyShiftOptions(
+  windows: VardiyaPenceresi[],
+  stored: VardiyaSecenegi[],
+  now: Date,
+): VardiyaSecenegi[] {
+  const key = (shift: VardiyaSecenegi) => `${shift.vardiyaTipi}:${+new Date(shift.baslangic)}`;
+  const options = new Map<string, VardiyaSecenegi>();
+  for (const shift of windows) {
+    if (shift.baslangic > now) continue;
+    const planned = {
+      id: buildVirtualShiftId(shift),
+      vardiyaTipi: shift.vardiyaTipi,
+      vardiyaAdi: shift.ad,
+      baslangic: shift.baslangic,
+      bitis: shift.bitis <= now ? shift.bitis : null,
+      planlananBitis: shift.bitis,
+    };
+    options.set(key(planned), planned);
+  }
+  for (const shift of stored) {
+    if (+new Date(shift.baslangic) > +now) continue;
+    const identity = key(shift);
+    const planned = options.get(identity);
+    options.set(identity, {
+      ...shift,
+      planlananBitis: shift.planlananBitis ?? planned?.planlananBitis,
+    });
+  }
+  return [...options.values()]
+    .map((shift) => {
+      // Açık kalmış eski bir kayıt, planlanan bitişten sonra güncel sayılmaz.
+      const end = shift.planlananBitis ?? shift.bitis;
+      const devamEdiyor = end != null && +now < +new Date(end)
+        && (shift.bitis == null || +now < +new Date(shift.bitis));
+      return { ...shift, devamEdiyor };
+    })
+    .sort((a, b) => Number(b.devamEdiyor) - Number(a.devamEdiyor)
+      || +new Date(b.baslangic) - +new Date(a.baslangic));
+}
+
+export async function repoGetAcikVardiyalar(now = new Date()): Promise<AcikVardiyaDto[]> {
   const targetMachines = await db
     .select({
       makineId: makineler.id,
@@ -2623,6 +2776,7 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
       makineAd: makineler.ad,
       acikVardiyaId: vardiyaKayitlari.id,
       vardiyaTipi: vardiyaKayitlari.vardiya_tipi,
+      vardiyaAdi:vardiyaKayitlari.vardiya_adi,
       baslangic: vardiyaKayitlari.baslangic,
     })
     .from(makineler)
@@ -2649,49 +2803,58 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
       id: vardiyaKayitlari.id,
       makineId: vardiyaKayitlari.makine_id,
       vardiyaTipi: vardiyaKayitlari.vardiya_tipi,
+      vardiyaAdi:vardiyaKayitlari.vardiya_adi,
       baslangic: vardiyaKayitlari.baslangic,
       bitis: vardiyaKayitlari.bitis,
+      planlananBitis: vardiyaKayitlari.planlanan_bitis,
     })
     .from(vardiyaKayitlari)
     .where(eq(vardiyaKayitlari.makine_id, machine.makineId))
     .orderBy(desc(vardiyaKayitlari.baslangic))
-    .limit(3)));
+    .limit(12)));
   const recentRows = recentPerMachine.flat();
-  const recentByMachine = new Map<string, Array<{ id: string; vardiyaTipi: string; baslangic: Date; bitis: Date | null }>>();
+  const recentByMachine = new Map<string, VardiyaSecenegi[]>();
   for (const row of recentRows) {
     const list = recentByMachine.get(row.makineId) ?? [];
-    if (list.length >= 3) continue;
     list.push({
       id: row.id,
       vardiyaTipi: row.vardiyaTipi,
+      vardiyaAdi:row.vardiyaAdi,
       baslangic: row.baslangic,
       bitis: row.bitis ?? null,
+      planlananBitis: row.planlananBitis,
     });
     recentByMachine.set(row.makineId, list);
   }
 
   // İçinde bulunulan vardiya penceresi (tüm makineler için ortak — tanımlar global).
-  const currentWindow = await getCurrentShiftWindow(now);
-  const optionWindow = currentWindow ?? (await listActiveVardiyaTanimlari())
+  const [currentWindow, legacyDefinitions] = await Promise.all([getCurrentShiftWindow(now), listActiveVardiyaTanimlari()]);
+  const legacyWindows = buildLegacyShiftWindows(now, legacyDefinitions, 3);
+  const optionWindow = currentWindow ?? legacyDefinitions
     .map((tanim) => buildShiftWindow(now, tanim))
     .filter((window) => window.baslangic <= now)
     .sort((a, b) => b.baslangic.getTime() - a.baslangic.getTime())[0] ?? null;
 
-  return rows.map((r) => {
-    const recent = [...(recentByMachine.get(r.makineId) ?? [])];
+  return Promise.all(rows.map(async (r) => {
+    const [model, working] = await Promise.all([machineModelShifts(r.makineId, now), shiftSchedule(r.makineId)]);
+    const stored = recentByMachine.get(r.makineId) ?? [];
+    const recent = stored.slice(0, 3);
     // Acik vardiya listede yoksa ekle.
     if (r.acikVardiyaId && r.vardiyaTipi && r.baslangic && !recent.some((v) => v.id === r.acikVardiyaId)) {
-      recent.unshift({
+      const openShift = {
         id: r.acikVardiyaId,
+        vardiyaAdi: r.vardiyaAdi,
         vardiyaTipi: r.vardiyaTipi,
         baslangic: r.baslangic,
         bitis: null,
-      });
+      };
+      recent.unshift(openShift);
+      if (!stored.some((shift) => shift.id === openShift.id)) stored.push(openShift);
     }
 
     // An operator may need to enter production for a worked day before a shift
     // record exists. Offer the previous two calendar days as virtual shifts.
-    if (optionWindow) {
+    if (optionWindow && !model.modelled) {
       const currentEntry = recent.find(
         (v) =>
           v.vardiyaTipi === optionWindow.vardiyaTipi &&
@@ -2702,12 +2865,15 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
           vardiyaTipi: optionWindow.vardiyaTipi,
           baslangic: optionWindow.baslangic,
           bitis: null,
+          planlananBitis: optionWindow.bitis,
       };
       const options = [active];
       const tanim = optionWindow;
       for (let daysAgo = 1; daysAgo <= 2; daysAgo += 1) {
         const date = new Date(tanim.baslangic);
         date.setDate(date.getDate() - daysAgo);
+        const end = new Date(tanim.bitis);
+        end.setDate(end.getDate() - daysAgo);
         const recorded = recent.find((v) => v.vardiyaTipi === tanim.vardiyaTipi
           && new Date(v.baslangic).getTime() === date.getTime());
         options.push(recorded ?? {
@@ -2715,20 +2881,26 @@ export async function repoGetAcikVardiyalar(): Promise<AcikVardiyaDto[]> {
           vardiyaTipi: tanim.vardiyaTipi,
           baslangic: date,
           bitis: null,
+          planlananBitis: end,
         });
       }
       recent.splice(0, recent.length, ...options);
     }
+    if(model.modelled){const options=model.windows.filter(w=>w.baslangic<=now).slice(0,3).map(w=>{const saved=recent.find(r=>r.vardiyaTipi===w.vardiyaTipi&&+new Date(r.baslangic)===+w.baslangic);return saved??{id:buildVirtualShiftId(w),vardiyaTipi:w.vardiyaTipi,vardiyaAdi:w.ad,baslangic:w.baslangic,bitis:w.bitis<=now?w.bitis:null,planlananBitis:w.bitis};});const merged=[...options,...recent].filter((v,i,all)=>all.findIndex(x=>x.vardiyaTipi===v.vardiyaTipi&&+new Date(x.baslangic)===+new Date(v.baslangic))===i).sort((a,b)=>+new Date(b.baslangic)-+new Date(a.baslangic));recent.splice(0,recent.length,...merged);}
+    const daily = dailyShiftOptions(model.modelled ? model.windows : legacyWindows, stored, now)
+      .map((shift) => ({ ...shift, planliCalisma: working(shift) }));
     return {
       makineId: r.makineId,
       makineKod: r.makineKod,
       makineAd: r.makineAd,
       acikVardiyaId: r.acikVardiyaId ?? null,
       vardiyaTipi: r.vardiyaTipi ?? null,
+      vardiyaAdi:r.vardiyaAdi??null,
       baslangic: r.baslangic ?? null,
       sonVardiyalar: recent.slice(0, 3),
+      gunlukVardiyalar: daily,
     };
-  });
+  }));
 }
 
 // ============================================================

@@ -311,7 +311,7 @@ export default function BlogDetails() {
 
   if (!hasPost) {
     return (
-      <div className="py-20 text-center bg-bg-primary min-h-[50vh] flex flex-col items-center justify-center">
+      <div className="py-20 text-center bg-bg-primary min-h-[var(--web-appearance-min-h-d906818e8)] flex flex-col items-center justify-center">
         <h3 className="text-xl font-bold text-text-primary mb-4">{t.notFound}</h3>
         <Link href={blogListHref} className="text-brand-primary font-bold hover:underline">
           {t.backToList}
@@ -362,7 +362,7 @@ export default function BlogDetails() {
               <div className="mb-8">
                 <Link
                   href={blogListHref}
-                  className="inline-flex items-center text-text-muted hover:text-brand-primary transition-colors text-sm font-normal uppercase tracking-[0.15em] group mb-6"
+                  className="inline-flex items-center text-text-muted hover:text-brand-primary transition-colors text-sm font-normal uppercase tracking-[var(--web-appearance-tracking-66d411962)] group mb-6"
                 >
                   <span className="mr-2 group-hover:-translate-x-1 transition-transform">←</span>{' '}
                   {t.backToList}
@@ -384,11 +384,11 @@ export default function BlogDetails() {
                       src={heroSrc as any}
                       alt={title}
                       fill
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      className="object-cover transition-transform duration-[var(--web-appearance-duration-e622b321b)] group-hover:scale-105"
                       priority
                     />
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                      <span className="text-white opacity-0 group-hover:opacity-100 bg-black/50 px-3 py-1 rounded text-sm transition-opacity">
+                    <div className="absolute inset-0 bg-black/[var(--web-appearance-color-opacity-d9a847a1a)] group-hover:bg-black/[var(--web-appearance-color-opacity-3ccce1f4d)] transition-colors flex items-center justify-center">
+                      <span className="text-white opacity-[var(--web-appearance-opacity-5feceb66f)] group-hover:opacity-[var(--web-appearance-opacity-6b86b273f)] bg-black/[var(--web-appearance-color-opacity-28fdae8de)] px-3 py-1 rounded text-sm transition-opacity">
                         {t.galleryTitle}
                       </span>
                     </div>
@@ -442,10 +442,10 @@ export default function BlogDetails() {
                         setActiveIdx(i);
                         setLightboxOpen(true);
                       }}
-                      className={`relative w-24 h-16 rounded-md overflow-hidden shrink-0 border-2 transition-all ${
+                      className={`relative w-24 h-16 rounded-md overflow-hidden shrink-0 border-[length:var(--web-appearance-border-747614001)] transition-all ${
                         i === activeIdx
                           ? 'border-brand-primary'
-                          : 'border-transparent opacity-70 hover:opacity-100'
+                          : 'border-transparent opacity-[var(--web-appearance-opacity-973b372a5)] hover:opacity-[var(--web-appearance-opacity-6b86b273f)]'
                       }`}
                       type="button"
                     >
@@ -462,7 +462,7 @@ export default function BlogDetails() {
 
               {/* Content */}
               <div className="bg-bg-secondary p-8 md:p-10 shadow-soft border border-border-light">
-                <div className="prose prose-lg prose-invert max-w-none prose-headings:font-serif prose-headings:font-light prose-headings:text-text-primary prose-a:text-brand-primary prose-p:text-text-secondary prose-p:font-light prose-p:text-base prose-p:leading-[1.8] prose-li:text-text-secondary prose-li:font-light prose-li:text-base prose-li:leading-[1.8] prose-ul:mb-6 prose-ol:mb-6 prose-p:mb-6 prose-strong:text-text-primary prose-em:text-brand-primary/80">
+                <div className="prose prose-lg prose-invert max-w-none prose-headings:font-serif prose-headings:font-light prose-headings:text-text-primary prose-a:text-brand-primary prose-p:text-text-secondary prose-p:font-light prose-p:text-base prose-p:leading-[var(--web-appearance-leading-a97b042d7)] prose-li:text-text-secondary prose-li:font-light prose-li:text-base prose-li:leading-[var(--web-appearance-leading-a97b042d7)] prose-ul:mb-6 prose-ol:mb-6 prose-p:mb-6 prose-strong:text-text-primary prose-em:text-brand-primary/[var(--web-appearance-color-opacity-f39dda099)]">
                   {contentHtml ? (
                     <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
                   ) : (

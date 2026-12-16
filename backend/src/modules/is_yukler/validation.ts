@@ -19,6 +19,7 @@ export const createSchema = z.object({
 });
 
 export const patchSchema = z.object({
+  version: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   makineId: idSchema.optional(),
   uretimEmriId: idSchema.optional(),
   sira: z.coerce.number().int().min(0).optional(),

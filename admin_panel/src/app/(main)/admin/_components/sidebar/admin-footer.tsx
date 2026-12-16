@@ -13,19 +13,19 @@ export function AdminFooter() {
   const version = APP_CONFIG.version;
 
   return (
-    <footer className="mt-auto border-t py-4 px-6 bg-background/50 backdrop-blur-sm">
+    <footer className="mt-auto border-t py-4 px-6 bg-background/[var(--panel-appearance-color-opacity-28fdae8de)] backdrop-blur-sm">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
           <span className="font-semibold">{appName}</span>
-          {version ? <span className="text-border">|</span> : null}
+          {version ? <span className="text-muted-foreground" aria-hidden>|</span> : null}
           {version ? <span className="font-mono">v{version}</span> : null}
         </div>
 
         <div className="flex items-center gap-3">
           {copyright ? <span>{copyright}</span> : null}
-          {companyInfo.email ? <span className="text-border">|</span> : null}
+          {companyInfo.email ? <span className="text-muted-foreground" aria-hidden>|</span> : null}
           {companyInfo.email ? <span>{companyInfo.email}</span> : null}
-          <span className="text-border">|</span>
+          <span className="text-muted-foreground" aria-hidden>|</span>
           <a
             href="https://guezelwebdesign.com/tr"
             target="_blank"

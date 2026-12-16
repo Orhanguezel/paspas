@@ -27,28 +27,78 @@ async function resolveUserName(userId: string | null): Promise<string | null> {
   return user.fullName?.trim() || user.email?.trim() || null;
 }
 
-function buildWhere(query: ListPageFeedbackQuery): SQL | undefined {
-  const conditions: SQL[] = [];
-  if (query.pagePath) conditions.push(eq(pageFeedbackThreads.page_path, query.pagePath));
-  if (query.status) conditions.push(eq(pageFeedbackThreads.status, query.status));
-  if (query.sourceApp) conditions.push(eq(pageFeedbackThreads.source_app, query.sourceApp));
-  if (query.activeOnly) conditions.push(notInArray(pageFeedbackThreads.status, ['resolved', 'closed']));
-  if (conditions.length === 0) return undefined;
-  return conditions.length === 1 ? conditions[0] : and(...conditions);
+const t = pageFeedbackThreads;
+const c = pageFeedbackComments;
+const terminal = ['resolved', 'closed'];
+const promatsDeskUserId = 'cbb8454c-c1be-4f69-8b01-8ae638c09958';
+
+const lastAuthor = sql<string>`(SELECT fc.created_by_user_id FROM page_feedback_comments fc
+  WHERE fc.thread_id = ${t.id} AND fc.message_type <> 'system'
+  ORDER BY fc.created_at DESC, fc.id DESC LIMIT 1)`;
+const lastActivity = sql`GREATEST(${t.last_comment_at}, ${t.updated_at})`;
+const lastSolution = sql`(SELECT MAX(fc.created_at) FROM page_feedback_comments fc
+  WHERE fc.thread_id = ${t.id} AND fc.message_type = 'solution')`;
+const contains = (column: SQL, search: string) => sql`INSTR(${column}, ${search}) > 0`;
+
+export async function repoListLastAuthors() {
+  return db.selectDistinct({
+    userId: users.id,
+    name: sql<string>`COALESCE(NULLIF(TRIM(${users.full_name}), ''), ${users.email})`,
+  }).from(t).innerJoin(users, eq(users.id, lastAuthor))
+    .orderBy(sql`COALESCE(NULLIF(TRIM(${users.full_name}), ''), ${users.email})`, users.id);
 }
 
-export async function repoListPageFeedback(query: ListPageFeedbackQuery): Promise<{
+function buildWhere(query: ListPageFeedbackQuery, userId: string | null): SQL | undefined {
+  const conditions: SQL[] = [];
+  if (query.pagePath) conditions.push(eq(t.page_path, query.pagePath));
+  if (query.status) conditions.push(eq(t.status, query.status));
+  if (query.sourceApp) conditions.push(eq(t.source_app, query.sourceApp));
+  if (query.activeOnly || query.needsDeveloper) conditions.push(notInArray(t.status, terminal));
+  if (query.pagePathContains) conditions.push(contains(sql`${t.page_path}`, query.pagePathContains));
+  if (query.assignedToUserId) conditions.push(eq(t.assigned_to_user_id, query.assignedToUserId));
+  if (query.lastAuthorUserId) conditions.push(eq(lastAuthor, query.lastAuthorUserId));
+  if (query.needsDeveloper) {
+    conditions.push(sql`${lastAuthor} NOT IN (${userId ?? promatsDeskUserId}, ${promatsDeskUserId})`);
+  }
+  if (query.watching) conditions.push(sql`EXISTS (SELECT 1 FROM page_feedback_watchers w
+    WHERE w.thread_id = ${t.id} AND w.user_id = ${userId})`);
+  if (query.last24Hours) conditions.push(sql`${lastActivity} >= CURRENT_TIMESTAMP - INTERVAL 1 DAY`);
+  if (query.phase === 'completed') conditions.push(inArray(t.status, terminal));
+  if (query.actionParty || (query.phase && query.phase !== 'completed')) {
+    const latest = (column: 'party' | 'work_phase') => sql`(SELECT ${sql.identifier(column)} FROM page_feedback_actions a
+      WHERE a.thread_id = ${t.id} ORDER BY a.created_at DESC, a.id DESC LIMIT 1)`;
+    if (query.actionParty) conditions.push(query.actionParty === 'unclassified'
+      ? sql`${latest('party')} IS NULL` : eq(latest('party'), query.actionParty));
+    if (query.phase && query.phase !== 'completed') {
+      conditions.push(notInArray(t.status, terminal));
+      conditions.push(query.phase === 'unclassified'
+        ? sql`${latest('work_phase')} IS NULL` : eq(latest('work_phase'), query.phase));
+    }
+  }
+  if (query.solutionsOnly) conditions.push(sql`${lastSolution} IS NOT NULL`);
+  if (query.q) {
+    const commentScope = query.solutionsOnly ? sql`AND fc.message_type = 'solution'` : sql``;
+    conditions.push(sql`(${contains(sql`${t.subject}`, query.q)} OR ${contains(sql`${t.page_title}`, query.q)}
+      OR ${contains(sql`${t.page_path}`, query.q)} OR ${contains(sql`${t.id}`, query.q)}
+      OR EXISTS (SELECT 1 FROM page_feedback_comments fc WHERE fc.thread_id = ${t.id} ${commentScope}
+        AND ${contains(sql`fc.body`, query.q)}))`);
+  }
+  return and(...conditions);
+}
+
+export async function repoListPageFeedback(query: ListPageFeedbackQuery, userId: string | null = null): Promise<{
   items: PageFeedbackThreadRow[];
   comments: PageFeedbackCommentRow[];
   total: number;
 }> {
-  const where = buildWhere(query);
+  const where = buildWhere(query, userId);
+  const sort = query.sort === 'last_solution' ? lastSolution : query.sort === 'last_activity' ? lastActivity : t.last_comment_at;
   const [items, counts] = await Promise.all([
     db
       .select()
       .from(pageFeedbackThreads)
       .where(where)
-      .orderBy(desc(pageFeedbackThreads.last_comment_at), desc(pageFeedbackThreads.created_at))
+      .orderBy(desc(sort), desc(t.created_at), desc(t.id))
       .limit(query.limit)
       .offset(query.offset),
     db.select({ count: sql<number>`count(*)` }).from(pageFeedbackThreads).where(where),
@@ -60,7 +110,7 @@ export async function repoListPageFeedback(query: ListPageFeedbackQuery): Promis
         .select()
         .from(pageFeedbackComments)
         .where(inArray(pageFeedbackComments.thread_id, ids))
-        .orderBy(pageFeedbackComments.created_at)
+        .orderBy(c.created_at, c.id)
     : [];
 
   return { items, comments, total: Number(counts[0]?.count ?? 0) };
@@ -78,7 +128,7 @@ export async function repoGetPageFeedback(id: string): Promise<{
     .select()
     .from(pageFeedbackComments)
     .where(eq(pageFeedbackComments.thread_id, id))
-    .orderBy(pageFeedbackComments.created_at);
+    .orderBy(c.created_at, c.id);
 
   return { thread, comments };
 }

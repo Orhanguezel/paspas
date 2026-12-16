@@ -23,7 +23,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import {
-  Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle,
+  Sheet, SheetContent, SheetBody, SheetForm, SheetFooter, SheetHeader, SheetTitle,
 } from '@/components/ui/sheet';
 
 import {
@@ -279,8 +279,8 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
 
   return (
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
-      <SheetContent side="right" className="w-full p-0 sm:max-w-2xl flex flex-col">
-        <SheetHeader className="border-b px-4 py-4 sm:px-6">
+      <SheetContent scroll="body">
+        <SheetHeader>
           <SheetTitle>
             {isEdit 
               ? t('admin.erp.uretimEmirleri.editItem') 
@@ -288,11 +288,11 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
             }
           </SheetTitle>
         </SheetHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+        <SheetForm onSubmit={handleSubmit(onSubmit)}>
           <input type="hidden" {...register('urunId')} />
           <input type="hidden" {...register('musteriOzet')} />
           <input type="hidden" {...register('musteriDetay')} />
-          <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
+          <SheetBody className="space-y-4">
             {/* Emir No */}
             <div className="space-y-1">
               <Label>{t('admin.erp.uretimEmirleri.form.emirNo')} *</Label>
@@ -320,7 +320,7 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
                       type="button"
                       onClick={() => handleKaynakTipiChange(secenek)}
                       className={`rounded-lg border p-4 text-left transition-colors ${
-                        selected ? 'border-primary bg-primary/5' : 'hover:bg-muted/40'
+                        selected ? 'border-primary bg-primary/[var(--panel-appearance-color-opacity-d1ce334b6)]' : 'hover:bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)]'
                       }`}
                     >
                       <div className="font-medium">{t(titleKey)}</div>
@@ -329,7 +329,7 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
                   );
                 })}
               </div>
-              <div className="rounded-md bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+              <div className="rounded-md bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] px-3 py-2 text-xs text-muted-foreground">
                 {kaynakTipi === 'siparis'
                   ? t('admin.erp.uretimEmirleri.form.kaynakSiparisBilgi')
                   : t('admin.erp.uretimEmirleri.form.kaynakManuelBilgi')}
@@ -342,20 +342,20 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
                 <Label>{t('admin.erp.uretimEmirleri.form.siparisAdaylari')}</Label>
                 {selectedAdaylar.length > 0 && (
                   <div className="grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-md border bg-muted/20 px-3 py-3">
-                      <div className="text-[11px] text-muted-foreground">
+                    <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-3">
+                      <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                         {t('admin.erp.uretimEmirleri.form.seciliKalem')}
                       </div>
                       <div className="mt-1 font-semibold tabular-nums">{selectedAdaylar.length}</div>
                     </div>
-                    <div className="rounded-md border bg-muted/20 px-3 py-3">
-                      <div className="text-[11px] text-muted-foreground">
+                    <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-3">
+                      <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                         {t('admin.erp.uretimEmirleri.form.toplamMiktar')}
                       </div>
                       <div className="mt-1 font-semibold tabular-nums">{selectedToplamMiktar}</div>
                     </div>
-                    <div className="rounded-md border bg-muted/20 px-3 py-3">
-                      <div className="text-[11px] text-muted-foreground">
+                    <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-3 py-3">
+                      <div className="text-[length:var(--panel-appearance-text-6d3b65a0d)] text-muted-foreground">
                         {t('admin.erp.uretimEmirleri.form.enErkenTermin')}
                       </div>
                       <div className="mt-1 font-semibold tabular-nums">{selectedEnErkenTermin || '—'}</div>
@@ -373,7 +373,7 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
                       const isDisabled = lockedUrunId !== null && lockedUrunId !== urunId;
                       return (
                         <div key={urunId} className="border-b last:border-b-0">
-                          <div className="bg-muted/50 px-3 py-2.5 flex items-center gap-2">
+                          <div className="bg-muted/[var(--panel-appearance-color-opacity-28fdae8de)] px-3 py-2.5 flex items-center gap-2">
                             <span className="font-bold text-sm">{first.urunAd ?? first.urunKod ?? urunId}</span>
                             {first.urunKod && <span className="text-xs font-mono text-muted-foreground">({first.urunKod})</span>}
                             {!first.receteId && (
@@ -388,7 +388,7 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
                             return (
                               <label
                                 key={kalem.siparisKalemId}
-                                className={`flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-accent/50 transition-colors ${isDisabled && !isChecked ? 'opacity-40 pointer-events-none' : ''}`}
+                                className={`flex items-center gap-3 px-3 py-2 text-sm cursor-pointer hover:bg-accent/[var(--panel-appearance-color-opacity-28fdae8de)] transition-colors ${isDisabled && !isChecked ? 'opacity-[var(--panel-appearance-opacity-f3e360d89)] pointer-events-none' : ''}`}
                               >
                                 <Checkbox
                                   checked={isChecked}
@@ -420,7 +420,7 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
 
                 {/* Selection summary */}
                 {selectedAdaylar.length > 0 && (
-                  <div className="rounded-md border bg-muted/30 p-3 text-sm space-y-1">
+                  <div className="rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3 text-sm space-y-1">
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">{t('admin.erp.uretimEmirleri.form.seciliKalem')}</span>
                       <span className="font-medium">{selectedAdaylar.length} kalem</span>
@@ -451,7 +451,7 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
             )}
 
             {kaynakTipi === 'manuel' && (
-              <div className="rounded-md border border-dashed bg-muted/20 p-3 text-sm text-muted-foreground">
+              <div className="rounded-md border border-dashed bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] p-3 text-sm text-muted-foreground">
                 {t('admin.erp.uretimEmirleri.form.manuelUretimBilgi')}
               </div>
             )}
@@ -490,15 +490,15 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
             {/* Hidden fields — tarihler ve üretilen miktar başka yerden yönetilecek */}
             <input type="hidden" {...register('terminTarihi')} />
             <input type="hidden" {...register('uretilenMiktar')} />
-          </div>
+          </SheetBody>
 
-          <SheetFooter className="border-t px-4 py-4 sm:flex-row sm:justify-end sm:px-6">
+          <SheetFooter>
             <Button type="button" variant="outline" onClick={onClose}>{t('admin.common.cancel')}</Button>
             <Button type="submit" disabled={loading || selectedAdayReceteMissing || manualReceteMissing}>
               {loading ? t('admin.erp.common.saving') : t('admin.common.save')}
             </Button>
           </SheetFooter>
-        </form>
+        </SheetForm>
       </SheetContent>
     </Sheet>
   );

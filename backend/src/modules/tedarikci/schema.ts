@@ -2,7 +2,7 @@ import { musteriler, type MusteriRow } from '@/modules/musteriler/schema';
 
 // Tedarikçi modülü musteriler tablosunu tur='tedarikci' filtresiyle kullanır
 export { musteriler };
-export type TedarikciRow = MusteriRow;
+export type TedarikciRow = Omit<MusteriRow, 'crm_takip_durumu' | 'crm_bekleme_nedeni' | 'crm_yeniden_takip_tarihi'>;
 
 export type TedarikciDto = {
   id: string;

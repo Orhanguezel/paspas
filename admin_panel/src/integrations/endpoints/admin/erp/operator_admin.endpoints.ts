@@ -5,6 +5,7 @@
 
 import { baseApi } from '@/integrations/baseApi';
 import type {
+  QueueActionContext,
   AcikVardiyaDto,
   DevamEtPayload,
   DurusKayitDto,
@@ -46,14 +47,20 @@ export const operatorAdminApi = baseApi.injectEndpoints({
       providesTags: [{ type: 'MakineKuyrugu' as const, id: 'LIST' }],
     }),
 
+    geriAlAdmin: b.mutation<{ success: boolean; durum: string; tersHareketSayisi: number },
+      QueueActionContext & { makineKuyrukId: string; neden: string }>({
+      query: (body) => ({ url: `${BASE}/geri-al`, method: 'POST', body }),
+      invalidatesTags: ['MakineKuyrugu', 'UretimEmirleri', 'Stoklar', 'Hareketler', 'GunlukGirisler', 'SatisSiparisleri', 'Gantt', 'IsYukleri', 'Dashboard'],
+    }),
     // -- Uretim Baslat --
     uretimBaslatAdmin: b.mutation<MakineKuyruguDetayDto, UretimBaslatPayload>({
       query: (body) => ({ url: `${BASE}/baslat`, method: 'POST', body }),
       transformResponse: (res: unknown) => normalizeMakineKuyrugu(res),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'MakineKuyrugu', id: 'LIST' },
         { type: 'UretimEmirleri', id: 'LIST' },
-        { type: 'IsYukleri', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'ISLEMLER' },
       ],
@@ -64,11 +71,12 @@ export const operatorAdminApi = baseApi.injectEndpoints({
       query: (body) => ({ url: `${BASE}/bitir`, method: 'POST', body }),
       transformResponse: (res: unknown) => normalizeMakineKuyrugu(res),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'MakineKuyrugu', id: 'LIST' },
         { type: 'UretimEmirleri', id: 'LIST' },
         { type: 'Stoklar', id: 'LIST' },
         { type: 'GunlukGirisler', id: 'LIST' },
-        { type: 'IsYukleri', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'ISLEMLER' },
       ],
@@ -78,6 +86,8 @@ export const operatorAdminApi = baseApi.injectEndpoints({
     duraklatAdmin: b.mutation<{ success: boolean }, DuraklatPayload>({
       query: (body) => ({ url: `${BASE}/duraklat`, method: 'POST', body }),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'MakineKuyrugu', id: 'LIST' },
         { type: 'Makineler', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'LIST' },
@@ -89,6 +99,8 @@ export const operatorAdminApi = baseApi.injectEndpoints({
     devamEtAdmin: b.mutation<{ success: boolean }, DevamEtPayload>({
       query: (body) => ({ url: `${BASE}/devam-et`, method: 'POST', body }),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'MakineKuyrugu', id: 'LIST' },
         { type: 'Makineler', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'LIST' },
@@ -100,6 +112,8 @@ export const operatorAdminApi = baseApi.injectEndpoints({
     vardiyaBasiAdmin: b.mutation<VardiyaKayitDto, VardiyaBasiPayload>({
       query: (body) => ({ url: `${BASE}/vardiya-basi`, method: 'POST', body }),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'GunlukGirisler', id: 'LIST' },
         { type: 'MakineKuyrugu', id: 'LIST' },
         { type: 'Vardiyalar', id: 'LIST' },
@@ -109,6 +123,8 @@ export const operatorAdminApi = baseApi.injectEndpoints({
     vardiyaSonuAdmin: b.mutation<VardiyaKayitDto, VardiyaSonuPayload>({
       query: (body) => ({ url: `${BASE}/vardiya-sonu`, method: 'POST', body }),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'GunlukGirisler', id: 'LIST' },
         { type: 'MakineKuyrugu', id: 'LIST' },
         { type: 'Vardiyalar', id: 'LIST' },
@@ -119,6 +135,8 @@ export const operatorAdminApi = baseApi.injectEndpoints({
       query: (body) => ({ url: `${BASE}/gunluk-giris`, method: 'POST', body }),
       transformResponse: (res: unknown) => normalizeGunlukGiris(res),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'GunlukGirisler', id: 'LIST' },
         { type: 'MakineKuyrugu', id: 'LIST' },
         { type: 'Vardiyalar', id: 'LIST' },
@@ -136,6 +154,8 @@ export const operatorAdminApi = baseApi.injectEndpoints({
     >({
       query: (body) => ({ url: `${BASE}/sevkiyat`, method: 'POST', body }),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'Stoklar', id: 'LIST' },
         { type: 'Hareketler', id: 'LIST' },
         { type: 'SatisSiparisleri', id: 'LIST' },
@@ -147,6 +167,8 @@ export const operatorAdminApi = baseApi.injectEndpoints({
     malKabulAdmin: b.mutation<MalKabulDto, MalKabulPayload>({
       query: (body) => ({ url: `${BASE}/mal-kabul`, method: 'POST', body }),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'Stoklar', id: 'LIST' },
         { type: 'Hareketler', id: 'LIST' },
         { type: 'SatinAlmalar', id: 'LIST' },
@@ -173,6 +195,8 @@ export const operatorAdminApi = baseApi.injectEndpoints({
       query: (body) => ({ url: `${BASE}/kalip-degisimi/baslat`, method: 'POST', body }),
       transformResponse: (res: unknown) => normalizeDurusKayit(res),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'MakineKuyrugu', id: 'KALIP_DEGISIM' },
         { type: 'MakineKuyrugu', id: 'LIST' },
       ],
@@ -182,6 +206,8 @@ export const operatorAdminApi = baseApi.injectEndpoints({
       query: (body) => ({ url: `${BASE}/kalip-degisimi/bitir`, method: 'POST', body }),
       transformResponse: (res: unknown) => normalizeDurusKayit(res),
       invalidatesTags: [
+        { type: 'Gantt', id: 'LIST' },
+        { type: 'IsYukleri', id: 'LIST' },
         { type: 'MakineKuyrugu', id: 'KALIP_DEGISIM' },
         { type: 'MakineKuyrugu', id: 'LIST' },
       ],
@@ -205,6 +231,7 @@ export const operatorAdminApi = baseApi.injectEndpoints({
 
 export const {
   useListMakineKuyruguAdminQuery,
+  useGeriAlAdminMutation,
   useUretimBaslatAdminMutation,
   useUretimBitirAdminMutation,
   useDuraklatAdminMutation,

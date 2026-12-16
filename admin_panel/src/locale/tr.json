@@ -7,7 +7,8 @@
         "logistics": "Lojistik & Stok",
         "teklif": "Teklif Modülü",
         "website": "Web Sitesi",
-        "system": "Sistem Yönetimi"
+        "system": "Ayarlar",
+        "support": "Destek"
       }
     },
     "dashboard": {
@@ -24,7 +25,7 @@
         "vardiyalar": "Vardiyalar",
         "durus_nedenleri": "Duruş Nedenleri",
         "satis_siparisleri": "Satış Siparişleri",
-        "uretim_emirleri": "Üretim Emirleri",
+        "uretim_emirleri": "Üretim Yönetimi",
         "makine_havuzu": "Makine Havuzu",
         "makineler": "Makineler",
         "is_yukler": "Makine İş Yükleri",
@@ -36,17 +37,18 @@
         "operator": "Operatör",
         "tanimlar": "Tanımlar",
         "tedarikci": "Tedarikçiler",
-        "audit_logs": "Audit Logları",
+        "audit_logs": "İşlem Geçmişi",
         "kullanicilar": "Kullanıcılar",
         "giris_ayarlari": "Giriş Ayarları",
         "storage": "Medyalar",
-        "site_settings": "Site Ayarları",
+        "site_settings": "Panel Ayarları",
         "db_admin": "Veritabanı",
-        "hafta_sonu_planlari": "Hafta Sonu Planları",
+        "hafta_sonu_planlari": "Takvim İstisnaları",
         "sevkiyat": "Sevkiyat",
         "mal_kabul": "Mal Kabul",
         "web_sayfasi": "Promats İçerik Yönetimi",
-        "yazilim_gorevleri": "Yazılım Görevleri",
+        "buyume": "Büyüme Günlüğü",
+        "yazilim_gorevleri": "Yazılımcı Notları",
         "promats_mcp": "Promats Bağlantıları",
         "iletisim_mesajlari": "İletişim Mesajları"
       }
@@ -115,7 +117,30 @@
     },
     "db": {
       "title": "Veritabanı Yönetimi",
-      "description": "Snapshot noktaları oluştur, tam yedek indir, SQL import uygula veya modül bazlı export/import yap.",
+      "description": "Sunucu kaynaklarını, veritabanı yedeklerini ve yönetim işlemlerini takip edin.",
+      "fullDbActions": "Dışa Aktarma ve İçe Aktarma",
+      "sections": {
+        "label": "Veritabanı yönetimi bölümleri",
+        "overview": "Genel Bakış",
+        "backups": "Yedekler",
+        "import": "SQL İçe Aktar",
+        "history": "İşlem Geçmişi"
+      },
+      "serverResources": {
+        "title": "Sunucu Durumu",
+        "disk": "Ana Disk",
+        "memory": "Bellek (RAM)",
+        "cpu": "İşlemci",
+        "diskCritical": "Kritik doluluk",
+        "cores": "{count} mantıksal çekirdek",
+        "usedAvailable": "{used} kullanımda · {available} kullanılabilir",
+        "loadAverage": "Yük ortalaması (1 / 5 / 15 dk) · {values}",
+        "lastSample": "Son ölçüm {time}",
+        "refresh": "Ölçümü yenile",
+        "loading": "Sunucu kaynakları ölçülüyor…",
+        "error": "Sunucu ölçümü alınamadı.",
+        "stale": "Yeni ölçüm alınamadı. Son başarılı ölçüm gösteriliyor."
+      },
       "auth": {
         "loading": "Admin paneli yükleniyor..."
       },
@@ -130,16 +155,16 @@
         "closeButton": "Kapat"
       },
       "fullDb": {
-        "title": "Veritabanı Yedekleme & Snapshot Yönetimi",
-        "description": "Snapshot oluşturabilir ve tam veritabanı yedeği indirebilirsin.",
-        "snapshotLabel": "Snapshot etiketi",
+        "title": "Manuel Yedek Oluştur",
+        "description": "Veritabanının mevcut durumunu bir geri dönüş noktası olarak kaydedin.",
+        "snapshotLabel": "Yedek etiketi (isteğe bağlı)",
         "snapshotPlaceholder": "Örn: Güncel canlı sistem",
-        "notePlaceholder": "Bu snapshot neden alındı?",
+        "notePlaceholder": "Bu yedeği neden alıyorsunuz?",
         "noteLabel": "Not (opsiyonel)",
-        "createButton": "Snapshot Oluştur",
+        "createButton": "Yedek Oluştur",
         "creating": "Oluşturuluyor...",
-        "downloadTitle": "Tam Veritabanı Yedeği İndir",
-        "downloadDesc": "Şu anki DB durumunu tam dump olarak indir.",
+        "downloadTitle": "Veritabanı Yedeğini İndir",
+        "downloadDesc": "Veritabanının güncel bir kopyasını SQL dosyası olarak indirin.",
         "sqlButton": "SQL İndir (.sql)",
         "sqlPreparing": "SQL hazırlanıyor...",
         "jsonButton": "JSON İndir (.json)",
@@ -150,7 +175,7 @@
         "jsonNotImplemented": "JSON export özelliği henüz implement edilmedi. SQL export kullanabilirsiniz."
       },
       "import": {
-        "title": "SQL İçe Aktar (IMPORT)",
+        "title": "SQL İçe Aktarma",
         "titleWithMode": "SQL İçe Aktar (IMPORT) — {mode}",
         "warning": "Bu işlemler veritabanı içeriğini kalıcı olarak değiştirebilir. Özellikle truncate işaretliyken devam etmeden önce mutlaka bir snapshot al.",
         "dangerLabel": "DİKKAT:",
@@ -239,12 +264,28 @@
           "fileGeneric": "SQL import (dosya) sırasında hata oluştu."
         }
       },
+      "manualBackups": "Panelden Alınan Yedekler",
+      "automaticBackups": {
+        "title": "Otomatik Veritabanı Yedekleri",
+        "description": "Sunucunun oluşturduğu günlük SQL yedekleri ve dosya doğrulama durumu.",
+        "refresh": "Yenile",
+        "error": "Otomatik yedekler okunamadı. Listeyi yeniden yüklemeyi deneyin.",
+        "loading": "Otomatik yedekler kontrol ediliyor…",
+        "empty": "Sunucuda tamamlanmış otomatik yedek bulunamadı.",
+        "sqlSize": "SQL arşivi · {size}",
+        "verified": "Dosya doğrulandı",
+        "invalid": "Dosya doğrulanamadı",
+        "legacyTitle": "Önceki Panel Yedekleri",
+        "legacyDescription": "Eski panelden alınan SQL arşivleri.",
+        "legacyError": "Önceki panel yedekleri okunamadı.",
+        "legacyPresent": "Dosya mevcut"
+      },
       "info": {
         "title": "Veritabanı Bilgisi",
         "tables": "Tablo Sayısı",
         "rows": "Toplam Satır",
         "size": "DB Boyutu",
-        "snapshots": "Snapshot",
+        "snapshots": "Panel yedekleri",
         "environment": "Ortam",
         "envDemo": "Demo",
         "envSeed": "Başlangıç",
@@ -253,8 +294,11 @@
         "error": "DB bilgisi alınamadı."
       },
       "audit": {
-        "title": "Son DB İşlemleri",
-        "noData": "Henüz kayıtlı DB işlemi yok.",
+        "title": "Son Veritabanı İşlemleri",
+        "noData": "Henüz kayıtlı veritabanı işlemi yok.",
+        "error": "İşlem geçmişi yüklenemedi.",
+        "unknownActor": "Kullanıcı bilgisi yok",
+        "unknownAction": "Veritabanı işlemi",
         "loading": "Yükleniyor...",
         "columns": {
           "date": "Tarih",
@@ -832,7 +876,7 @@
         "logistics": "Lojistik & Stok",
         "teklif": "Teklif Modülü",
         "website": "Web Sitesi",
-        "system": "Sistem Yönetimi"
+        "system": "Ayarlar"
       },
       "search": "Ara",
       "searchShortcut": "⌘J",
@@ -895,7 +939,7 @@
         "integrations": "3. Taraf API Entegrasyonları",
         "marketing": "Pazarlama",
         "communication": "İletişim & CRM",
-        "system": "Sistem & Ayarlar"
+        "system": "Ayarlar"
       }
     },
     "dashboard": {
@@ -915,7 +959,7 @@
         "sliders": "Slider",
         "footer_sections": "Footer",
         "custom_pages": "Özel Sayfalar",
-        "site_settings": "Site Ayarları",
+        "site_settings": "Panel Ayarları",
         "integration_settings": "API Entegrasyonları",
         "theme_management": "Tema Kontrolü",
         "email_templates": "E-posta Şablonları",
@@ -947,10 +991,10 @@
         "operator": "Operatör",
         "tanimlar": "Tanımlar",
         "tedarikci": "Tedarikçiler",
-        "audit_logs": "Audit Logları",
+        "audit_logs": "İşlem Geçmişi",
         "giris_ayarlari": "Giriş Ayarları",
         "storage": "Medyalar",
-        "site_settings": "Site Ayarları",
+        "site_settings": "Panel Ayarları",
         "db_admin": "Veritabanı",
         "categories": "Kategoriler",
         "subcategories": "Alt Kategoriler",
@@ -978,7 +1022,7 @@
         "articles": "Haberler",
         "news_suggestions": "Haber Önerileri",
         "news_sources": "Haber Kaynakları",
-        "hafta_sonu_planlari": "Hafta Sonu Planları",
+        "hafta_sonu_planlari": "Takvim İstisnaları",
         "sevkiyat": "Sevkiyat"
       },
       "stats": {
@@ -2183,20 +2227,30 @@
       "title": "Dosya Yönetimi",
       "description": "Dosyaları yükleyin, düzenleyin ve silin.",
       "list": {
-        "title": "Storage Assets",
-        "description": "Dosya yönetimi - yükleme, düzenleme, silme.",
+        "title": "Medya Kütüphanesi",
+        "description": "Görselleri ve dosyaları önizleyin ve yönetin.",
+        "viewMode": "Görünüm",
+        "listView": "Liste",
+        "gridView": "Kartlar",
+        "selectFile": "{name} dosyasını seç",
+        "selectVisible": "Bu sayfadakileri seç",
+        "previewFile": "Önizle: {name}",
+        "pageNumber": "Sayfa {page} / {pageCount}",
+        "previousPage": "Önceki",
+        "nextPage": "Sonraki",
+        "loadError": "Dosyalar yüklenemedi. Yeniden deneyin.",
         "uploadButton": "Yükle",
         "deleteSelected": "Seçilenleri Sil ({count})",
         "selectFileError": "Lütfen en az bir dosya seçin",
         "filesDeleted": "{count} dosya silindi",
         "fileDeleted": "Dosya silindi",
-        "searchLabel": "Ara",
+        "searchLabel": "Dosya ara",
         "searchPlaceholder": "Dosya adı...",
-        "bucketLabel": "Bucket",
+        "bucketLabel": "Depo",
         "folderLabel": "Klasör",
         "fileTypeLabel": "Dosya Tipi",
         "allOption": "Tümü",
-        "rootFolder": "(root)",
+        "rootFolder": "Ana klasör",
         "imageType": "Resim",
         "videoType": "Video",
         "audioType": "Ses",
@@ -2206,9 +2260,9 @@
         "selectedCount": "{count} seçili",
         "loading": "Yükleniyor...",
         "noFiles": "Dosya bulunamadı.",
-        "previewColumn": "Preview",
+        "previewColumn": "Önizleme",
         "fileColumn": "Dosya",
-        "bucketColumn": "Bucket",
+        "bucketColumn": "Depo",
         "folderColumn": "Klasör",
         "typeColumn": "Tip",
         "sizeColumn": "Boyut",
@@ -2741,7 +2795,7 @@
       }
     },
     "siteSettings": {
-      "title": "Site Ayarları",
+      "title": "Panel Ayarları",
       "description": "Key-value ayarlarını yönetin. Liste sekmeleri arama ile filtrelenebilir.",
       "tabs": {
         "general": "Genel",
@@ -4929,8 +4983,8 @@
           "receteMiktar": "Miktar",
           "receteBirim": "Birim",
           "receteFire": "Fire %",
-          "receteSonAlis": "Son Alış ₺",
-          "receteSatirMaliyet": "Satır Maliyet",
+          "receteSonAlis": "Son Alış (₺)",
+          "receteSatirMaliyet": "Satır Maliyeti",
           "receteToplamMaliyet": "Toplam Maliyet",
           "receteSatirEkle": "Satır Ekle",
           "receteKaydet": "Reçeteyi Kaydet",
@@ -5369,7 +5423,7 @@
           "ad": "Ad",
           "tonaj": "Tonaj (t)",
           "saatlikKapasite": "Saatlik Kapasite",
-          "calisir24Saat": "Çalışma Tipi",
+          "calisir24Saat": "Normal haftalık düzen",
           "uyumluKaliplar": "Uyumlu Kalıplar",
           "durum": "Durum"
         },
@@ -5800,7 +5854,7 @@
           "tatiller": "Tatil Günleri",
           "vardiyalar": "Vardiyalar",
           "durusNedenleri": "Duruş Nedenleri",
-          "haftaSonuPlanlari": "Hafta Sonu Planları",
+          "haftaSonuPlanlari": "Takvim İstisnaları",
           "kategoriler": "Kategoriler"
         },
         "kaliplar": {
@@ -5809,6 +5863,8 @@
           "singular": "Kalıp",
           "newItem": "Yeni Kalıp",
           "editItem": "Kalıbı Düzenle",
+          "searchPlaceholder": "Kalıp kodu veya adı ara…",
+          "refresh": "Yenile",
           "notFound": "Kalıp bulunamadı",
           "deleteTitle": "Kalıbı sil?",
           "columns": {
@@ -5825,11 +5881,12 @@
             "aciklama": "Açıklama"
           },
           "matrix": {
-            "title": "Kalıp-Makine Uygunluk Matrisi",
-            "description": "Her kalıbın hangi makinelerde çalışabileceğini buradan yönetin.",
+            "title": "Uyumlu Makineler",
+            "description": "Bu kalıpla çalışabilen makineleri seçin.",
             "kalip": "Kalıp",
             "saved": "Uyumluluk kaydedildi",
-            "selectPrompt": "Uyumluluklarını düzenlemek için soldan bir kalıp seçin.",
+            "loadFailed": "Makine listesi yüklenemedi.",
+            "noMachines": "Aktif makine bulunamadı.",
             "machineCount": "uyumlu makine",
             "machine24h": "24 saat çalışır",
             "machineShift": "Normal mesai"

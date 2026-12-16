@@ -79,7 +79,7 @@ export default function AvatarUpload({
       role="button"
       aria-label="Profil resmini değiştir"
     >
-      <div className="w-full h-full rounded-full border-2 border-(--gm-gold)/30 p-1 overflow-hidden">
+      <div className="w-full h-full rounded-full border-[length:var(--web-appearance-border-747614001)] border-(--gm-gold)/30 p-1 overflow-hidden">
         {display ? (
           <Image src={display} alt="" width={size} height={size} unoptimized className="w-full h-full rounded-full object-cover" />
         ) : (
@@ -90,7 +90,7 @@ export default function AvatarUpload({
       </div>
 
       {/* Hover overlay */}
-      <div className="absolute inset-0 rounded-full bg-(--gm-bg-deep)/70 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="absolute inset-0 rounded-full bg-(--gm-bg-deep)/70 flex items-center justify-center opacity-[var(--web-appearance-opacity-5feceb66f)] group-hover:opacity-[var(--web-appearance-opacity-6b86b273f)] transition-opacity">
         {isLoading ? (
           <Loader2 size={20} className="text-(--gm-gold) animate-spin" />
         ) : (

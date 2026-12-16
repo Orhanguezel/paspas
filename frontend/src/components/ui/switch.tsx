@@ -37,7 +37,7 @@ const Switch = React.forwardRef<
         padding: 2,
         cursor: props.disabled ? "not-allowed" : "pointer",
         backgroundColor: isChecked ? "var(--gm-primary)" : "var(--gm-sand-200)",
-        transition: "background-color 0.2s ease",
+        transition: "var(--web-appearance-transition-74371740d)",
       }}
     >
       <SwitchPrimitives.Thumb
@@ -46,7 +46,7 @@ const Switch = React.forwardRef<
           width: 18,
           height: 18,
           transform: isChecked ? "translateX(18px)" : "translateX(0)",
-          transition: "transform 0.2s ease",
+          transition: "var(--web-appearance-transition-e0a20497d)",
         }}
       />
     </SwitchPrimitives.Root>

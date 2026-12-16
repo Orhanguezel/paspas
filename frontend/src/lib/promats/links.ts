@@ -1,3 +1,5 @@
+import { getPublicSiteOrigin } from '@/lib/site-config';
+
 // Promats internal link helper — basePath-aware.
 // Subpath deploy'da (panel.avrasyaotomotiv.net/promats) ham <a href> linkleri
 // otomatik basePath almaz (sadece next/link alır). Bu yüzden tüm promats <a> linkleri
@@ -25,6 +27,11 @@ export function localizedPromatsPath(locale: string, path: string): string {
 export function localeHref(locale: string, path: string): string {
   const p = localizedPromatsPath(locale, path);
   return `${BASE}/${locale}${p}`;
+}
+
+/** Canonical ve yapılandırılmış veride site alt yolu yalnız bir kez kullanılır. */
+export function absolutePromatsHref(locale: string, path: string): string {
+  return new URL(localeHref(locale, path), getPublicSiteOrigin()).href;
 }
 
 /** Locale'siz kök-içi link (gerekirse). assets/userfiles için KULLANMA (onlar nginx kökünden servis edilir). */

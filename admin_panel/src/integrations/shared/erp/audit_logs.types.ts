@@ -10,6 +10,8 @@ export interface AdminAuditLogDto {
   id: string;
   actor_user_id: string | null;
   actor_email: string | null;
+  actor_name: string | null;
+  activity_text: string;
   actor_role: string | null;
   action: string;
   resource: string | null;
@@ -50,6 +52,7 @@ export interface AdminAuditLogListParams {
   moduleKey?: string;
   resource?: string;
   statusCode?: number;
+  result?: 'success' | 'failed';
   dateFrom?: string;
   dateTo?: string;
   limit?: number;
@@ -77,6 +80,8 @@ export function normalizeAdminAuditLog(raw: unknown): AdminAuditLogDto {
     id: toStr(r.id),
     actor_user_id: r.actor_user_id == null ? null : toStr(r.actor_user_id),
     actor_email: r.actor_email == null ? null : toStr(r.actor_email),
+    actor_name: toStr(r.actor_name) || null,
+    activity_text: toStr(r.activity_text),
     actor_role: r.actor_role == null ? null : toStr(r.actor_role),
     action: toStr(r.action),
     resource: r.resource == null ? null : toStr(r.resource),

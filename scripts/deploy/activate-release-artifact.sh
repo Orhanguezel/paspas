@@ -64,7 +64,7 @@ smoke_process() {
   local name=$1 cwd=$2 script=$3 port=$4 path=$5 interpreter=$6
   log "artifact smoke: $name ($port$path)"
   pm2 delete "$name" >/dev/null 2>&1 || true
-  PORT="$port" HOST='127.0.0.1' HOSTNAME='127.0.0.1' NODE_ENV='production' API_BASE_URL='http://127.0.0.1:8078/api/web/promats' \
+  PORT="$port" HOST='127.0.0.1' HOSTNAME='127.0.0.1' NODE_ENV='production' CRM_RESEARCH_WORKER_ENABLED='0' API_BASE_URL='http://127.0.0.1:8078/api/web/promats' \
     pm2 start "$cwd/$script" --name "$name" --cwd "$cwd" --interpreter "$interpreter" --update-env >/dev/null
   local code='000'
   for _ in $(seq 1 20); do

@@ -111,7 +111,10 @@ function apiErrorMessage(err: unknown): string | undefined {
 }
 
 const GONDERIM_HATALARI: Record<string, string> = {
+  teklif_kurali_kaynak_eksik: 'Teklifin ticari kontrolü için eksik maliyet veya kuru tamamlayın.',
+  teklif_ticari_onay_gerekli: 'Teklifi göndermek için önce ticari onay alın.',
   iskonto_onayi_gerekli: 'İskonto için yönetici onayı alınmadan teklif gönderilemez.',
+  firma_iskonto_onayi_gerekli: 'Kalem ve genel iskonto toplamı şirket limitini aşıyor. Teklifi yönetici onayına gönderin.',
   pdf_servisi_kullanilamiyor: 'PDF servisi şu anda kullanılamıyor. Birkaç dakika sonra yeniden deneyin.',
   gecersiz_istek_govdesi: 'Alıcı e-posta adresini kontrol edin.',
   teklif_bulunamadi: 'Teklif bulunamadı veya artık erişilemiyor.',
@@ -146,7 +149,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
     } catch (err: unknown) {
       const msg = typeof err === 'object' && err && 'data' in err
         ? ((err as { data?: { error?: { message?: string } } }).data?.error?.message) : undefined;
-      toast.error(msg === 'onay_gerekmiyor' ? 'Bu teklifin iskontosu onay gerektirmiyor.' : 'Onaya gönderilemedi.');
+      toast.error(msg === 'onay_gerekmiyor' ? 'Bu teklif onay gerektirmiyor.' : (GONDERIM_HATALARI[msg ?? ''] ?? 'Onaya gönderilemedi.'));
     }
   }
 
@@ -154,8 +157,8 @@ export default function TeklifEditorClient({ id }: { id: string }) {
     try {
       await onaylaIskonto(id).unwrap();
       await refetch();
-      toast.success('İskonto onaylandı; teklif taslağa döndü, gönderebilirsiniz.');
-    } catch { toast.error('Onaylanamadı.'); }
+      toast.success('Teklif onaylandı; teklif taslağa döndü, gönderebilirsiniz.');
+    } catch (error) { toast.error(GONDERIM_HATALARI[apiErrorMessage(error) ?? ''] ?? 'Onaylanamadı.'); }
   }
 
   async function confirmIskontoRed() {
@@ -459,7 +462,15 @@ export default function TeklifEditorClient({ id }: { id: string }) {
   // 'onay_bekliyor' aşağıdaki özel İskonto Onayı bloğuyla (gerçek ihtiyaç kontrolüyle) yönetilir.
   const gecisler = (TEKLIF_DURUM_GECISLERI[data.durum] ?? []).filter((d) => d !== 'onay_bekliyor' && d !== 'revizyon');
   const iskontoLimiti = TEKLIF_ISKONTO_LIMITLERI_UI[currentRole] ?? 0;
-  const iskontoOnayGerekiyor = data.iskontoOrani > iskontoLimiti && !data.iskontoOnaylandi;
+  const firmaIskonto = data.firmaIskonto;
+  const firmaOnayiBekliyor = firmaIskonto?.onayGerekli && !firmaIskonto.onayGecerli;
+  const commercial = data.ticariOnay;
+  const commercialBlock = Boolean(commercial?.blockers.length);
+  const commercialNeedsApproval = Boolean(commercial?.approvalNeeded && !commercial.approved);
+  const roleApproval = data.iskontoOrani > iskontoLimiti && !(commercial ? commercial.approved : data.iskontoOnaylandi);
+  const needsApproval = commercialNeedsApproval || firmaOnayiBekliyor || roleApproval;
+  const editable = data.durum === 'taslak' || data.durum === 'onay_bekliyor';
+  const deliveryBlocked = editable && (commercialBlock || needsApproval);
   const revizyonUygunDurumlar: TeklifDurum[] = ['gonderildi', 'goruntulendi', 'red', 'suresi_doldu'];
   const changedPriceCount = kalemler.filter((kalem) => Number(priceDrafts[kalem.id]) !== kalem.birimFiyat).length;
   const unpricedCount = kalemler.filter((kalem) => kalem.birimFiyat <= 0).length;
@@ -505,7 +516,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
               size="sm"
               variant={next === 'red' ? 'destructive' : 'outline'}
               onClick={() => handleDurumChange(next)}
-              disabled={setDurumState.isLoading}
+              disabled={setDurumState.isLoading || (next === 'gonderildi' && deliveryBlocked)}
             >
               {t(`admin.erp.teklifler.durumAksiyonlari.${DURUM_ACTION_KEY[next]}`)}
             </Button>
@@ -513,11 +524,39 @@ export default function TeklifEditorClient({ id }: { id: string }) {
         </div>
       )}
 
-      {/* İskonto onayı — rol limitini aşan genel iskonto admin onayı gerektirir */}
-      {data.durum === 'taslak' && iskontoOnayGerekiyor && (
-        <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">
+      {data.durum === 'taslak' && !!data.paketlemeUyarilari?.length && (
+        <div className="space-y-1 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="font-medium">Paketleme kontrolü</p>
+          <ul className="list-disc pl-5">
+            {data.paketlemeUyarilari.map(issue => (
+              <li key={issue.kalemId + ':' + issue.paket}>
+                {issue.urun} · {issue.neden === 'eksik_donusum' ? `${issue.paket} dönüşümü doğrulanamadı` : `miktar tam ${issue.paket} katı değil`}
+                {issue.zorunlu ? ' · gönderim için düzeltin' : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {editable && commercial && (
+        <section className="space-y-2 rounded-md border p-3 text-sm" aria-label="Teklif kuralları">
+          <h2 className="font-medium">Teklif kuralları</h2>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground">
+            <span>Referans günü {commercial.referenceDate}</span>
+            {commercial.margin !== null && <span>Marj %{commercial.margin.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</span>}
+            {commercial.thresholdValue !== null && commercial.thresholdCurrency && <span>Eşik için tutar {commercial.thresholdValue.toLocaleString('tr-TR', { style: 'currency', currency: commercial.thresholdCurrency })}</span>}
+          </div>
+          {commercial.blockers.length > 0 && <ul className="list-disc space-y-1 pl-5 text-destructive">{commercial.blockers.map((line, index) => <li key={index}>{line}</li>)}</ul>}
+          {commercial.issues.length > 0 && <ul className="list-disc space-y-1 pl-5">{commercial.issues.map((line) => <li key={line}>{line}</li>)}</ul>}
+        </section>
+      )}
+      {data.durum === 'taslak' && needsApproval && !commercialBlock && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">
           <p className="text-sm text-amber-900">
-            Bu teklifin iskontosu (%{data.iskontoOrani}) yetki limitinizi (%{iskontoLimiti}) aşıyor. Gönderebilmek için önce onaya gönderin.
+            {firmaOnayiBekliyor && firmaIskonto
+              ? `Toplam iskonto (%${firmaIskonto.toplamOran.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}) şirket limitini (%${firmaIskonto.limit}) aşıyor.`
+              : roleApproval ? `Genel iskonto (%${data.iskontoOrani}) yetki limitinizi (%${iskontoLimiti}) aşıyor.` : null}
+            {' '}Gönderim için yönetici onayı gerekiyor.
           </p>
           <Button size="sm" onClick={handleOnayaGonder} disabled={onayaGonderState.isLoading}>
             Onaya Gönder
@@ -527,19 +566,19 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       {data.durum === 'onay_bekliyor' && (
         <div className="flex items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-3">
           <p className="text-sm text-amber-900">
-            İskonto onayı bekleniyor (%{data.iskontoOrani}). Yalnız yönetici onaylayabilir/reddedebilir.
+            Yönetici onayı bekleniyor.
           </p>
           {currentRole === 'admin' && (
             <div className="flex gap-2">
-              <Button size="sm" onClick={handleOnayla} disabled={onaylaState.isLoading}>Onayla</Button>
+              <Button size="sm" onClick={handleOnayla} disabled={onaylaState.isLoading || commercialBlock}>Onayla</Button>
               <Button size="sm" variant="destructive" onClick={() => { setIskontoRedNedeni(''); setIskontoRedDialogOpen(true); }} disabled={reddetState.isLoading}>Reddet</Button>
             </div>
           )}
         </div>
       )}
-      {data.iskontoOnaylandi && data.iskontoOnayAt && (
+      {data.iskontoOnaylandi && data.iskontoOnayAt && !needsApproval && !commercialBlock && (
         <p className="text-xs text-muted-foreground">
-          İskonto onaylandı · {new Date(data.iskontoOnayAt).toLocaleString('tr-TR')}
+          Teklif onaylandı · {new Date(data.iskontoOnayAt).toLocaleString('tr-TR')}
         </p>
       )}
 
@@ -556,7 +595,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
         </div>
       )}
       {data.donusenSiparisId && (
-        <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 p-3">
+        <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-aa57740de)] p-3">
           <p className="text-sm text-muted-foreground">Bu teklif satış siparişine dönüştürüldü.</p>
           <Button size="sm" variant="outline" asChild>
             <Link href={`/admin/satis-siparisleri/${data.donusenSiparisId}`}>Siparişi Aç</Link>
@@ -565,22 +604,22 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       )}
 
       {data.aciklama ? (
-        <Card className="border-sky-200 bg-sky-50/70 shadow-sm">
+        <Card className="border-[var(--state-info-border)] bg-[var(--state-info-soft)] text-[color:var(--panel-info-soft-ink)] shadow-sm">
           <CardContent className="flex items-start justify-between gap-4 p-4">
             <div className="flex min-w-0 gap-3">
-              <MessageSquareQuote className="mt-0.5 size-5 shrink-0 text-sky-700" />
+              <MessageSquareQuote className="mt-0.5 size-5 shrink-0" />
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">Müşteriden Gelen Mesaj</p>
-                <blockquote className="mt-2 whitespace-pre-wrap text-base font-medium leading-relaxed text-slate-900">
+                <p className="text-xs font-semibold uppercase tracking-wide">Müşteriden Gelen Mesaj</p>
+                <blockquote className="mt-2 whitespace-pre-wrap text-base font-medium leading-relaxed">
                   “{data.aciklama}”
                 </blockquote>
-                <p className="mt-2 text-xs text-sky-800/70">Bu metin müşterinin teklif talebinde yazdığı mesajdır; Promats notu değildir.</p>
+                <p className="mt-2 text-xs">Bu metin müşterinin teklif talebinde yazdığı mesajdır; Promats notu değildir.</p>
               </div>
             </div>
             <Button
               size="sm"
               variant="ghost"
-              className="shrink-0 text-muted-foreground hover:text-destructive"
+              className="shrink-0"
               onClick={() => setClearMusteriMesajiOpen(true)}
               disabled={clearMusteriMesajiState.isLoading}
             >
@@ -591,8 +630,8 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       ) : null}
 
       {/* Ana çalışma alanı: kullanıcı ilk ekranda ürünü, miktarı ve fiyatı görür. */}
-      <Card className="overflow-hidden border-primary/20 shadow-sm">
-        <CardHeader className="border-b bg-muted/20 py-4">
+      <Card className="overflow-hidden border-primary/[var(--panel-appearance-color-opacity-dc934fe30)] shadow-sm">
+        <CardHeader className="border-b bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -626,7 +665,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
             </div>
           ) : null}
           {isLocked ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/20 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b bg-muted/[var(--panel-appearance-color-opacity-dc934fe30)] px-4 py-3">
               <p className="text-sm text-muted-foreground">
                 Bu teklif {t(`admin.erp.teklifler.statuses.${data.durum}`).toLocaleLowerCase('tr-TR')} durumda. Fiyat değiştirmek için düzenlemeye açın.
               </p>
@@ -654,7 +693,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
                   <TableRow><TableCell colSpan={5} className="py-10 text-center text-sm text-muted-foreground">Teklif kalemi bulunmuyor.</TableCell></TableRow>
                 ) : null}
                 {kalemler.map((kalem) => (
-                  <TableRow key={kalem.id} className={kalem.birimFiyat <= 0 ? 'bg-amber-50/40' : undefined}>
+                  <TableRow key={kalem.id} className={kalem.birimFiyat <= 0 ? 'bg-amber-50/[var(--panel-appearance-color-opacity-b322f5a71)]' : undefined}>
                     <TableCell>
                       <div className="font-medium">{kalem.aciklama}</div>
                       {kalem.urunKod ? <div className="text-xs text-muted-foreground">{kalem.urunKod} · {kalem.urunAd}</div> : null}
@@ -704,13 +743,13 @@ export default function TeklifEditorClient({ id }: { id: string }) {
               <Label className="text-xs">Alıcı e-posta</Label>
               <Input type="email" value={aliciEmail} onChange={(e) => setAliciEmail(e.target.value)} placeholder="musteri@ornek.com" />
             </div>
-            <Button size="sm" onClick={handleGonderEmail} disabled={gonderState.isLoading}>
+            <Button size="sm" onClick={handleGonderEmail} disabled={gonderState.isLoading || deliveryBlocked}>
               <Mail className="mr-1 size-4" /> E-posta ile Gönder (PDF)
             </Button>
             <Button size="sm" variant="outline" onClick={handleWhatsapp} disabled={gonderState.isLoading || publicLinkState.isLoading}>
               <Share2 className="mr-1 size-4" /> WhatsApp linki
             </Button>
-            <Button size="sm" variant="outline" onClick={() => handlePublicLink('yenile')} disabled={publicLinkState.isLoading}>
+            <Button size="sm" variant="outline" onClick={() => handlePublicLink('yenile')} disabled={publicLinkState.isLoading || deliveryBlocked}>
               <RefreshCcw className="mr-1 size-4" /> Linki yenile
             </Button>
             <Button size="sm" variant="outline" onClick={() => handlePublicLink('iptal')} disabled={publicLinkState.isLoading || !!data.goruntulemeTokenRevokedAt}>
@@ -752,7 +791,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
       </Card>
 
       {data.redNedeni && data.durum === 'red' && (
-        <Card className="border-destructive/40 bg-destructive/5">
+        <Card className="border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)]">
           <CardContent className="p-3 text-sm text-destructive">
             <strong>{t('admin.erp.teklifler.durumAksiyonlari.redNedeni')}:</strong> {data.redNedeni}
           </CardContent>
@@ -909,7 +948,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
             <AlertDialogAction
               onClick={confirmDeleteKalem}
               disabled={deleteKalemState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {deleteKalemState.isLoading ? t('admin.erp.common.deleting') : t('admin.common.delete')}
             </AlertDialogAction>
@@ -971,7 +1010,7 @@ export default function TeklifEditorClient({ id }: { id: string }) {
             <AlertDialogAction
               onClick={confirmClearMusteriMesaji}
               disabled={clearMusteriMesajiState.isLoading}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/[var(--panel-appearance-color-opacity-883caeb7c)]"
             >
               {clearMusteriMesajiState.isLoading ? 'Kaldırılıyor…' : 'Mesajı Kaldır'}
             </AlertDialogAction>

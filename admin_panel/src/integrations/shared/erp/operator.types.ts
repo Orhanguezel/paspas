@@ -1,3 +1,4 @@
+import type { MiktarHesabi } from './uretim-miktar.types';
 // =============================================================
 // FILE: src/integrations/shared/erp/operator.types.ts
 // Paspas ERP — Operatör Ekranı DTO & normalizers (makine-merkezli V2)
@@ -6,6 +7,7 @@
 // -- Makine Kuyrugu Detay DTO (backend MakineKuyruguDetayDto) --
 
 export interface MakineKuyruguDetayDto {
+  islemSurumu: number;
   id: string;
   stokFarki?: number;
   makineId: string;
@@ -31,6 +33,13 @@ export interface MakineKuyruguDetayDto {
   planlananSureDk: number;
   hazirlikSuresiDk: number;
   cevrimSuresiSn: number;
+  birim?: string;
+  miktarHesabi?:MiktarHesabi;
+  tahminiKalanBaslangic?:string|null;
+  tahminiBaslangic?: string | null;
+  tahminiBitis?: string | null;
+  tahminAciklama?: string;
+  sureAsildi?: boolean;
   planlananBaslangic: string | null;
   planlananBitis: string | null;
   gercekBaslangic: string | null;
@@ -48,22 +57,32 @@ export interface MakineKuyruguDetayDto {
 export type KuyrukDurum = 'bekliyor' | 'calisiyor' | 'duraklatildi' | 'tamamlandi' | 'iptal';
 
 export interface AcikVardiyaDto {
+  vardiyaAdi?:string|null;
   makineId: string;
   makineKod: string;
   makineAd: string;
   acikVardiyaId: string | null;
   vardiyaTipi: string | null;
   baslangic: string | null;
-  sonVardiyalar: Array<{ id: string; vardiyaTipi: string; baslangic: string; bitis: string | null }>;
+
+  sonVardiyalar: Array<{ id: string; vardiyaTipi: string; vardiyaAdi?: string | null; baslangic: string; bitis: string | null; planlananBitis?: string | null }>;
+  gunlukVardiyalar?: Array<AcikVardiyaDto['sonVardiyalar'][number] & { planliCalisma?: boolean }>;
 }
 
+export interface QueueActionContext {
+  makineId: string;
+  uretimEmriId: string;
+  emirOperasyonId: string | null;
+  beklenenSurum: number;
+}
 // -- Payloads --
 
-export interface UretimBaslatPayload {
+export interface UretimBaslatPayload extends QueueActionContext {
+  isDegisimiOnayi?: boolean;
   makineKuyrukId: string;
 }
 
-export interface UretimBitirPayload {
+export interface UretimBitirPayload extends QueueActionContext {
   makineKuyrukId: string;
   vardiyaKayitId?: string;
   uretilenMiktar: number;
@@ -72,7 +91,7 @@ export interface UretimBitirPayload {
   notlar?: string;
 }
 
-export interface DuraklatPayload {
+export interface DuraklatPayload extends QueueActionContext {
   makineKuyrukId: string;
   vardiyaKayitId?: string;
   durusNedeniId: string;
@@ -80,7 +99,7 @@ export interface DuraklatPayload {
   anlikUretimMiktari?: number;
 }
 
-export interface DevamEtPayload {
+export interface DevamEtPayload extends QueueActionContext {
   makineKuyrukId: string;
   vardiyaKayitId?: string;
   uretilenMiktar?: number;
@@ -104,14 +123,16 @@ export interface VardiyaSonuPayload {
   notlar?: string;
 }
 
-export interface GunlukUretimPayload {
+export interface GunlukUretimPayload extends QueueActionContext {
+  makineKuyrukId: string;
   makineId: string;
-  vardiyaKayitId?: string;
+  vardiyaKayitId: string;
   vardiyaTipi?: 'gunduz' | 'gece';
   uretilenMiktar: number;
   fireMiktar?: number;
   birimTipi?: 'adet' | 'takim';
   notlar?: string;
+  takvimDisiGerekce?: string;
 }
 
 export interface KalipDegisimBaslatPayload {
@@ -198,6 +219,7 @@ export type OperatorGunlukDurum =
   | 'tamamlandi';
 
 export interface OperatorGunlukGirisDto {
+  montajBekleyenMiktar?: number;
   id: string;
   uretimEmriId: string;
   makineId: string | null;
@@ -248,6 +270,7 @@ export function normalizeMakineKuyrugu(raw: unknown): MakineKuyruguDetayDto {
   const r = isRecord(raw) ? raw : {};
   return {
     id: toStr(r.id),
+    islemSurumu: toNum(r.islemSurumu),
     makineId: toStr(r.makineId),
     makineKod: toStr(r.makineKod),
     makineAd: toStr(r.makineAd),
@@ -271,6 +294,13 @@ export function normalizeMakineKuyrugu(raw: unknown): MakineKuyruguDetayDto {
     planlananSureDk: toNum(r.planlananSureDk),
     hazirlikSuresiDk: toNum(r.hazirlikSuresiDk),
     cevrimSuresiSn: toNum(r.cevrimSuresiSn),
+    birim: typeof r.birim === "string" ? r.birim : undefined,
+    miktarHesabi: isRecord(r.miktarHesabi) ? r.miktarHesabi as unknown as MiktarHesabi : undefined,
+    tahminiKalanBaslangic:r.tahminiKalanBaslangic != null ? toStr(r.tahminiKalanBaslangic) : null,
+    tahminiBaslangic: r.tahminiBaslangic != null ? toStr(r.tahminiBaslangic) : null,
+    tahminiBitis: r.tahminiBitis != null ? toStr(r.tahminiBitis) : null,
+    tahminAciklama: r.tahminAciklama != null ? toStr(r.tahminAciklama) : undefined,
+    sureAsildi: r.sureAsildi === true,
     planlananBaslangic: r.planlananBaslangic != null ? toStr(r.planlananBaslangic) : null,
     planlananBitis: r.planlananBitis != null ? toStr(r.planlananBitis) : null,
     gercekBaslangic: r.gercekBaslangic != null ? toStr(r.gercekBaslangic) : null,
@@ -309,6 +339,7 @@ export function normalizeMakineKuyruguList(res: unknown): { items: MakineKuyrugu
 export function normalizeGunlukGiris(raw: unknown): OperatorGunlukGirisDto {
   const r = isRecord(raw) ? raw : {};
   return {
+    montajBekleyenMiktar: r.montajBekleyenMiktar != null ? toNum(r.montajBekleyenMiktar) : undefined,
     id: toStr(r.id),
     uretimEmriId: toStr(r.uretimEmriId),
     makineId: r.makineId != null ? toStr(r.makineId) : null,

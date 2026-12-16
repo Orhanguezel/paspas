@@ -25,7 +25,6 @@ export * from '@/integrations/endpoints/admin/users/roles_admin.endpoints';
 
 export * from '@/integrations/endpoints/admin/dashboard_admin.endpoints';
 export * from '@/integrations/endpoints/admin/db_admin.endpoints';
-export * from '@/integrations/endpoints/admin/test_center.endpoints';
 export * from '@/integrations/endpoints/admin/page_feedback.endpoints';
 
 // Content / CMS

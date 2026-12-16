@@ -127,7 +127,7 @@ export async function repoSetUyumluMakineler(kalipId: string, body: SetKalipUyum
 }
 
 export async function repoListTatiller(): Promise<TatilRow[]> {
-  return db.select().from(tatiller).orderBy(desc(tatiller.tarih));
+  return db.select().from(tatiller).where(sql`${tatiller.iptal_at} IS NULL`).orderBy(desc(tatiller.tarih));
 }
 
 export async function repoGetTatilById(id: string): Promise<TatilRow | null> {
@@ -167,8 +167,7 @@ export async function repoUpdateTatil(id: string, body: PatchTatilBody): Promise
 
 export async function repoDeleteTatil(id: string): Promise<void> {
   await db.transaction(async (tx) => {
-    await tx.delete(tatilMakineler).where(eq(tatilMakineler.tatil_id, id));
-    await tx.delete(tatiller).where(eq(tatiller.id, id));
+    await tx.update(tatiller).set({iptal_at:new Date()}).where(eq(tatiller.id,id));
   });
   // Tatil silindi — aktif kuyruklu makinelerin tarihlerini yeniden hesapla
   await recalcAllActiveMachines();

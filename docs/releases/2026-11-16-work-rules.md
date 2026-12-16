@@ -1,0 +1,11 @@
+# Çalışma düzeni — görev 597d98e5
+
+Dört bölüm `/admin/calisma-duzeni` altında gerçek takvim ve vardiya verisine bağlıdır. Makine bağlantıları makine bağlamını korur. Ortak görsel değişkenler `admin_panel/src/components/erp/workspace.css` içindedir ve yalnız bu çalışma alanını etkiler.
+
+Migration 270 mevcut vardiya tanımlarını tek aktarım modelinde saklar; makinelere örnek model atamaz. Mevcut haftalık kayıtlar ve istisnalar yerinde kalır. Model ve haftalık düzenler tarihli, değiştirilemez sürümlerle tutulur. Kaldırılan gün kuralları silinmez. Model değişikliği bağlı makinelerin onayını gerektirir. Tesis/bakım kapamaları ek çalışmadan önceliklidir.
+
+Doğrulama: 13 entegrasyon testi / 62 assertion; 2×12, 3×8, tam 24 saat, iş günü ve gece kuyruğu, bağımsız makine seçimi, geçici düzen ve geri dönüş, sürüm değişimi, pasif model, çakışma, kapama önceliği, operatörde başlatma kilidi, değişmez vardiya raporu. İlgili mevcut takvim, operatör, montaj ve kapasite motoru regresyonları ayrıca geçti. Yerel gerçek HTTP ve tarayıcı akışında model oluşturma, haftayı kaydetme/yenileme, kapama ekleme/kaldırma doğrulandı. Masaüstü/mobil ve koyu temada taşma veya sayfa hatası görülmedi.
+
+Canlı migration öncesi `/tmp/paspas-before-work-models.sql` yapılandırma ve vardiya yedeği alındı; özel yerel kopyası `/tmp/paspas-task-evidence/calendar-before-270.sql`. Önceki alanlar, üç makinenin 14 günlük çalışma aralıkları ve 13–15 Kasım vardiya raporu migration sonrasında aynı kaldı. Canlıya test modeli/ataması eklenmedi. Görevde kayıtlı renk, tipografi, ölçü ve bölüm şartları esas alındı; özgün görsel prototip dosyası mevcut olmadığından birebir piksel karşılaştırması iddia edilmez.
+
+Geri dönüş: önceki uygulama sürümü `20261116T180349Z-c6b54b6354ea` korunur. Sunucudaki `scripts/deploy/rollback-atomic-release.sh` bu sürümle çalıştırılabilir. Migration eklemelidir; eski uygulama yeni sütunlarla çalışır. Yeni modeller kullanılmaya başlandıktan sonra uygulama geri dönüşü öncesinde yeni model atamaları değerlendirilmelidir. Canlı üretim devam ederken bütün veritabanına eski yedeği yüklemek uygun değildir. Yapılandırma geri alma gerekiyorsa önce güncel yedek alınır, yalnız ilgili makine/istisna sürümleri karşılaştırılıp geri alınır; vardiya, üretim, stok ve sevkiyat kayıtları eski yedekle ezilmez.

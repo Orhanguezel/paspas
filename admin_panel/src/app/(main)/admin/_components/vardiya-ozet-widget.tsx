@@ -96,7 +96,7 @@ export default function VardiyaOzetWidget() {
                         <div className="flex flex-col items-end">
                           <span className="font-semibold text-primary">{m.oee === null ? "—" : `%${Math.round(m.oee * 100)}`}</span>
                           {m.hedefGerceklesmeYuzde !== null && (
-                            <span className="text-[10px] text-muted-foreground">Hedef: %{m.hedefGerceklesmeYuzde}</span>
+                            <span className="text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">Hedef: %{m.hedefGerceklesmeYuzde}</span>
                           )}
                         </div>
                       </td>
@@ -113,13 +113,13 @@ export default function VardiyaOzetWidget() {
             {(ozet.arizaSayisi > 0 || ozet.kalipDegisimSayisi > 0) && (
               <div className="flex flex-wrap gap-2 pt-2">
                 {ozet.arizaSayisi > 0 && (
-                  <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">
+                  <Badge variant="destructive" className="h-5 px-1.5 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                     <AlertTriangle className="mr-1 size-3" />
                     {ozet.arizaSayisi} Arıza
                   </Badge>
                 )}
                 {ozet.kalipDegisimSayisi > 0 && (
-                  <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                  <Badge variant="secondary" className="h-5 px-1.5 text-[length:var(--panel-appearance-text-38cb6b4a2)]">
                     <Wrench className="mr-1 size-3" />
                     {ozet.kalipDegisimSayisi} Kalıp
                   </Badge>
