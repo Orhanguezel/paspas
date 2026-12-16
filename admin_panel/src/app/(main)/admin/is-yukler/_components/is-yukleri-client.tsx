@@ -1,4 +1,5 @@
 'use client';
+import { orderMachineGroups } from '@/integrations/shared/erp/machine-display-order';
 import { machineLabel } from '@/lib/erp/machine-label';
 import { ForecastEnd, QuantitySummary } from '@/components/queue-estimate';
 
@@ -37,6 +38,7 @@ function fmtDate(value: string | null) {
   return d.toLocaleString('tr-TR', {timeZone:'Europe/Istanbul',  day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
+const orderText = 'text-black font-normal [&_p]:text-black [&_p]:font-normal';
 const workloadColumns = 'items-start gap-x-4 gap-y-2 px-2 md:min-w-[44rem] md:grid-cols-[minmax(14rem,2fr)_minmax(18rem,2fr)_minmax(10rem,1fr)]';
 
 function ListRow({ item }: { item: IsYukuDto }) {
@@ -45,22 +47,22 @@ function ListRow({ item }: { item: IsYukuDto }) {
 
   const product = item.operasyonAdi || item.urunAd || item.mamulAd || '—';
   const parentProduct = item.mamulAd || item.urunAd;
-  const productInfo = [parentProduct !== product ? parentProduct : null, item.urunKod].filter(Boolean).join(' · ');
+  const productInfo = parentProduct !== product ? parentProduct : null;
 
   const rowBorder = isDone
-    ? 'border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-destructive/[var(--panel-appearance-color-opacity-d1ce334b6)] dark:border-destructive/[var(--panel-appearance-color-opacity-aa57740de)] dark:bg-destructive/[var(--panel-appearance-color-opacity-3ccce1f4d)] opacity-[var(--panel-appearance-opacity-973b372a5)]'
+    ? 'border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-rose-50'
     : isRunning
-      ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-950'
-      : 'bg-background';
+      ? 'border-emerald-300 bg-emerald-50'
+      : 'bg-white';
 
   return (
-    <div className={`${workloadColumns} grid border-b py-1.5 text-sm last:border-b-0 ${rowBorder}`}>
+    <div className={`${workloadColumns} ${orderText} grid border-b py-1.5 text-sm last:border-b-0 ${rowBorder}`}>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-mono text-muted-foreground">{item.sira}</span>
+          <span className="font-mono">{item.sira}</span>
           <Link
             href={`/admin/uretim-emirleri/${item.uretimEmriId}`}
-            className="wrap-anywhere font-mono font-medium hover:underline"
+            className="wrap-anywhere font-mono text-black font-normal hover:underline"
           >
             {item.emirNo}
           </Link>
@@ -71,8 +73,8 @@ function ListRow({ item }: { item: IsYukuDto }) {
           )}
           {item.montaj && <Badge variant="secondary"><Wrench className="size-3" /> Montaj</Badge>}
         </div>
-        <p className="wrap-anywhere text-base font-semibold">{product}</p>
-        {productInfo && <p className="wrap-anywhere text-muted-foreground">{productInfo}</p>}
+        <p className="wrap-anywhere text-base">{product}</p>
+        {productInfo && <p className="wrap-anywhere">{productInfo}</p>}
       </div>
       <div className="min-w-0">
         <QuantitySummary item={{
@@ -98,8 +100,8 @@ function MakineGrubuBasligi({ group, board = false }: { group: MakineGrubu; boar
     return new Date(end) > new Date(latest) ? end : latest;
   }, null as string | null);
 
-  return (<div className="flex flex-wrap items-center gap-2 border-b bg-muted/[var(--panel-appearance-color-opacity-b322f5a71)] px-3 py-1">
-        <span className="text-sm font-semibold">{group.makineAd}</span>
+  return (<div className="flex flex-wrap items-center gap-2 border-b border-l-4 border-l-primary bg-muted px-3 py-3">
+        <span className="text-xl font-bold">{group.makineAd}</span>
         <div className="ml-auto flex flex-wrap items-center gap-3 text-xs">
           <div className="text-center">
             <div className="text-muted-foreground">İş</div>
@@ -131,13 +133,13 @@ function IsYukuPanosu({ groups }: { groups: MakineGrubu[] }) {
       <MakineGrubuBasligi group={group} board />
       <ol className="space-y-2 p-2">
         {!group.items.length && <li className="p-3 text-center text-sm text-muted-foreground">Kuyruk boş</li>}
-        {group.items.map(item => <li key={item.kuyrukId} className="space-y-2 rounded-md border bg-card p-2">
-          <Link href={`/admin/uretim-emirleri/${item.uretimEmriId}`} className="block break-words text-base font-semibold hover:underline">
+        {group.items.map(item => <li key={item.kuyrukId} className={`space-y-2 rounded-md border bg-white p-2 ${orderText}`}>
+          <Link href={`/admin/uretim-emirleri/${item.uretimEmriId}`} className="block break-words text-base text-black font-normal hover:underline">
             {item.operasyonAdi ?? item.urunAd ?? item.emirNo}
           </Link>
-          <p className="break-words text-xs text-muted-foreground">{[item.emirNo, item.mamulAd, item.urunKod].filter(Boolean).join(' · ')}</p>
+          <p className="break-words text-xs">{[item.emirNo, item.mamulAd].filter(Boolean).join(' · ')}</p>
           <div className="flex flex-wrap gap-1">
-            <Badge variant="outline">{IS_YUKU_DURUM_LABELS[item.durum] || (item.durum === 'calisiyor' ? 'Çalışıyor' : item.durum === 'duraklatildi' ? 'Duraklatıldı' : 'Bekliyor')}</Badge>
+            <Badge variant="outline" className="font-normal text-black">{IS_YUKU_DURUM_LABELS[item.durum] || (item.durum === 'calisiyor' ? 'Çalışıyor' : item.durum === 'duraklatildi' ? 'Duraklatıldı' : 'Bekliyor')}</Badge>
             {item.montaj && <Badge variant="secondary">Montaj</Badge>}
           </div>
           <QuantitySummary item={item} />
@@ -169,7 +171,7 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
   const { data: makineler, isLoading: makinelerLoading, refetch: refetchMakineler } = useListMakinelerAdminQuery({}, { refetchOnMountOrArgChange: true });
   const visibleMachines = useMemo(() => (makineler?.items ?? [])
     .filter((machine) => machine.isActive && machine.durum === 'aktif' && machine.isYuklerindeGoster)
-    .map((machine) => ({ id: machine.id, kod: machine.kod, ad: machineLabel(machine.kod, machine.ad) })), [makineler?.items]);
+    .map((machine) => ({ id: machine.id, kod: machine.kod, sortName: machine.ad || machine.kod || '', ad: machineLabel(machine.kod, machine.ad) })), [makineler?.items]);
   const selectedMachine = visibleMachines.some((machine) => machine.id === makineId) ? makineId : 'hepsi';
   const params = {
     ...(selectedMachine !== 'hepsi' ? { makineId: selectedMachine } : {}),
@@ -180,8 +182,10 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
     Object.keys(params).length > 0 ? params : undefined,
     { pollingInterval: 30_000, refetchOnFocus: true },
   );
-  const localGroups = useMemo<MakineGrubu[]>(() => visibleMachines
-    .filter((machine) => selectedMachine === 'hepsi' || machine.id === selectedMachine)
+  const localGroups = useMemo<MakineGrubu[]>(() => orderMachineGroups(
+    visibleMachines,
+    machine => machine.sortName,
+  ).filter((machine) => selectedMachine === 'hepsi' || machine.id === selectedMachine)
     .map((machine) => ({
       makineId: machine.id,
       makineKod: machine.kod,
