@@ -39,7 +39,7 @@ import { useListDurusNedenleriAdminQuery } from "@/integrations/endpoints/admin/
 import type { MakineKuyruguDetayDto } from "@/integrations/shared/erp/operator.types";
 import { ReceteDetayModal } from "../../uretim-emirleri/_components/recete-detay-modal";
 import { EkstruzyonPanel } from "./ekstruzyon-panel";
-import { formatShiftWindow, VardiyaSecici, type VardiyaOption } from "./vardiya-secici";
+import { formatDailyShiftWindow, formatShiftWindow, resolveDailyShift, VardiyaSecici, type VardiyaOption } from "./vardiya-secici";
 
 const DURUM_BADGE: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   bekliyor: "outline",
@@ -193,7 +193,7 @@ function MakineKuyruguTab() {
   const [dailyFireMiktar, setDailyFireMiktar] = useState("0");
   const [dailyNotlar, setDailyNotlar] = useState("");
   const [dailyCalendarReason, setDailyCalendarReason] = useState("");
-  const [dailyVardiya, setDailyVardiya] = useState<{ vardiyaId: string } | null>(null);
+  const [dailyVardiya, setDailyVardiya] = useState<VardiyaOption | null>(null);
   const [receteDetayTarget, setReceteDetayTarget] = useState<{ emirId: string; urunId: string | null; urunAd: string; urunKod: string } | null>(null);
 
   const [resuming, setResuming] = useState<MakineKuyruguDetayDto | null>(null);
@@ -225,7 +225,7 @@ function MakineKuyruguTab() {
   const dailyOptions = dailyEntry
     ? vardiyaByMakine.get(dailyEntry.makineId)?.gunlukVardiyalar ?? getVardiyaOptions(dailyEntry)
     : [];
-  const selectedDailyShift = dailyOptions.find((option) => option.id === dailyVardiya?.vardiyaId);
+  const selectedDailyShift = resolveDailyShift(dailyOptions, dailyVardiya);
 
   // Group by machine — exclude completed jobs (tamamlandi görünmemeli)
   const grouped = new Map<string, MakineKuyruguDetayDto[]>(
@@ -787,8 +787,11 @@ function MakineKuyruguTab() {
               <div><dt className="text-muted-foreground">Toplam basılan</dt><dd className="font-semibold">{formatQuantity(dailyEntry.oncekiUretimToplam ?? 0)}</dd></div>
             </dl>}
             <VardiyaSecici
-              value={dailyVardiya}
-              onChange={(value) => { setDailyVardiya(value); setDailyCalendarReason(""); }}
+              value={selectedDailyShift ? { vardiyaId: selectedDailyShift.id } : null}
+              onChange={(value) => {
+                setDailyVardiya(dailyOptions.find((option) => option.id === value?.vardiyaId) ?? null);
+                setDailyCalendarReason("");
+              }}
               options={dailyOptions}
               explicit
               acikVardiyaId={dailyEntry ? vardiyaByMakine.get(dailyEntry.makineId)?.acikVardiyaId : null}
@@ -836,7 +839,7 @@ function MakineKuyruguTab() {
               <Textarea className="min-h-24 rounded-xl text-base" rows={3} value={dailyNotlar} onChange={(e) => setDailyNotlar(e.target.value)} />
             </div>
             {selectedDailyShift && <p className="rounded-md border p-3 text-sm">
-              {(selectedDailyShift.vardiyaAdi || selectedDailyShift.vardiyaTipi)} · {formatShiftWindow(selectedDailyShift)}
+              {(selectedDailyShift.vardiyaAdi || selectedDailyShift.vardiyaTipi)} · {formatDailyShiftWindow(selectedDailyShift)}
               <br />Toplam basılan {formatQuantity(Number(dailyUretilenMiktar || 0))} · Fire {formatQuantity(Number(dailyFireMiktar || 0))} · Sağlam üretim {formatQuantity(Math.max(0, Number(dailyUretilenMiktar || 0) - Number(dailyFireMiktar || 0)))}
             </p>}
           </SheetBody>

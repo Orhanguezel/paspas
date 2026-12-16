@@ -14,6 +14,7 @@ export type VardiyaOption = {
   bitis: string | null;
   planlananBitis?: string | null;
   planliCalisma?: boolean;
+  devamEdiyor?: boolean;
 };
 
 type Props = {
@@ -40,6 +41,19 @@ export function formatShiftWindow(shift: Pick<VardiyaOption, 'baslangic' | 'biti
   return `${startText}–${endDate}${clockFormat.format(end)}`;
 }
 
+export function formatDailyShiftWindow(shift: VardiyaOption) {
+  return formatShiftWindow(shift) + (shift.devamEdiyor ? " · Devam Ediyor" : "");
+}
+
+export function resolveDailyShift(options: VardiyaOption[], selected: VardiyaOption | null) {
+  if (!selected) return undefined;
+  const exact = options.find((option) => option.id === selected.id);
+  if (exact || !selected.id.startsWith("virtual:")) return exact;
+  return options.find((option) => !option.id.startsWith("virtual:")
+    && option.vardiyaTipi === selected.vardiyaTipi
+    && +new Date(option.baslangic) === +new Date(selected.baslangic));
+}
+
 export function VardiyaSecici({ value, onChange, options, disabled = false, explicit = false }: Props) {
   const { t } = useLocaleContext();
 
@@ -64,7 +78,7 @@ export function VardiyaSecici({ value, onChange, options, disabled = false, expl
           {options.map((option) => (
             <SelectItem key={option.id} value={option.id} className="min-h-11">
               {option.vardiyaAdi || t(option.vardiyaTipi === "gece" ? "admin.erp.operator.nightShift" : "admin.erp.operator.dayShift")}
-              {" · "}{formatShiftWindow(option)}{explicit && option.planliCalisma === false ? " · Planlı çalışma yok" : ""}
+              {" · "}{explicit ? formatDailyShiftWindow(option) : formatShiftWindow(option)}{explicit && option.planliCalisma === false ? " · Planlı çalışma yok" : ""}
             </SelectItem>
           ))}
         </SelectContent>

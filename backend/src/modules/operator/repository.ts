@@ -2687,7 +2687,7 @@ export type AcikVardiyaDto = {
 };
 
 type VardiyaSecenegi = ShiftTimes & {
-  id: string; vardiyaTipi: string; vardiyaAdi?: string | null; planliCalisma?: boolean;
+  id: string; vardiyaTipi: string; vardiyaAdi?: string | null; planliCalisma?: boolean; devamEdiyor?: boolean;
 };
 
 export function dailyShiftOptions(
@@ -2718,7 +2718,16 @@ export function dailyShiftOptions(
       planlananBitis: shift.planlananBitis ?? planned?.planlananBitis,
     });
   }
-  return [...options.values()].sort((a, b) => +new Date(b.baslangic) - +new Date(a.baslangic));
+  return [...options.values()]
+    .map((shift) => {
+      // Açık kalmış eski bir kayıt, planlanan bitişten sonra güncel sayılmaz.
+      const end = shift.planlananBitis ?? shift.bitis;
+      const devamEdiyor = end != null && +now < +new Date(end)
+        && (shift.bitis == null || +now < +new Date(shift.bitis));
+      return { ...shift, devamEdiyor };
+    })
+    .sort((a, b) => Number(b.devamEdiyor) - Number(a.devamEdiyor)
+      || +new Date(b.baslangic) - +new Date(a.baslangic));
 }
 
 export async function repoGetAcikVardiyalar(now = new Date()): Promise<AcikVardiyaDto[]> {
@@ -2832,12 +2841,15 @@ export async function repoGetAcikVardiyalar(now = new Date()): Promise<AcikVardi
     const recent = stored.slice(0, 3);
     // Acik vardiya listede yoksa ekle.
     if (r.acikVardiyaId && r.vardiyaTipi && r.baslangic && !recent.some((v) => v.id === r.acikVardiyaId)) {
-      recent.unshift({
+      const openShift = {
         id: r.acikVardiyaId,
+        vardiyaAdi: r.vardiyaAdi,
         vardiyaTipi: r.vardiyaTipi,
         baslangic: r.baslangic,
         bitis: null,
-      });
+      };
+      recent.unshift(openShift);
+      if (!stored.some((shift) => shift.id === openShift.id)) stored.push(openShift);
     }
 
     // An operator may need to enter production for a worked day before a shift
