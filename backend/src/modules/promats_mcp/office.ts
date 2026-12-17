@@ -15,12 +15,19 @@ const service = 'https://sunplex.tech' + path + '/api/';
 const cookie = 'lola_platform_session';
 const token = z.string().regex(/^[0-9a-f]{64}$/);
 
-async function owner(req: FastifyRequest) {
-  const sub = (req.user as {sub?:string}).sub;
-  if (!sub || sub !== process.env.PASPAS_OFFICE_OWNER) return;
+// Extra panel owners never inherit the primary owner's MCP connection.
+export async function canOpenOfficePanel(sub: string | undefined): Promise<boolean> {
+  if (!sub || typeof sub !== 'string') return false;
+  const extra = process.env.PASPAS_OFFICE_PANEL_OWNERS?.split(',').map(id => id.trim());
+  if (sub !== process.env.PASPAS_OFFICE_OWNER && !extra?.includes(sub)) return false;
   const [rows] = await pool.execute<RowDataPacket[]>(
     "SELECT 1 FROM users u JOIN user_roles r ON r.user_id=u.id WHERE u.is_active=1 AND r.role='admin' AND u.id=? LIMIT 1", [sub]);
-  return rows.length ? sub : undefined;
+  return rows.length > 0;
+}
+
+async function owner(req: FastifyRequest) {
+  const sub = (req.user as {sub?:string}).sub;
+  return await canOpenOfficePanel(sub) ? sub : undefined;
 }
 
 function binding(secret:string, user:string, session:string) {
@@ -29,6 +36,14 @@ function binding(secret:string, user:string, session:string) {
 
 export function registerOffice(app: FastifyInstance) {
   const guard = {preHandler:[requireAuth, requireAdmin]};
+  app.get('/ajan-ofisi/status', guard, async (req,reply) => {
+    reply.header('Cache-Control','private, no-store');
+    return {
+      allowed: Boolean(await owner(req)),
+      configured: Boolean(process.env.PASPAS_OFFICE_SECRET),
+      panelUrl: panel + '/admin/ajan-ofisi',
+    };
+  });
   app.get('/ajan-ofisi/access', guard, async (req,reply) => {
     reply.header('Cache-Control','private, no-store');
     const user = await owner(req), secret = process.env.PASPAS_OFFICE_SECRET;

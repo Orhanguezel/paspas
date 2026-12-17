@@ -1,8 +1,13 @@
-import { expect,test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
+import { randomBytes } from 'node:crypto';
+import Fastify from 'fastify';
+import jwt from '@fastify/jwt';
+import cookie from '@fastify/cookie';
+import { pool } from '@/db/client';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerOfficeTools } from './office';
+import { registerOffice, registerOfficeTools } from './office';
 import type { Kapsam } from './jeton';
 
 async function list(kapsamlar:Kapsam[], userId='owner', jetonId='selected') {
@@ -17,6 +22,78 @@ async function list(kapsamlar:Kapsam[], userId='owner', jetonId='selected') {
     return (await client.listTools()).tools.map(t=>t.name).filter(name=>name.startsWith('lola_'));
   } finally { await client.close(); await server.close(); }
 }
+
+test('Panelde iki yönetici ayrı oturum kullanır, yetki ve kullanıcı her istekte doğrulanır', async () => {
+  const env = {
+    PASPAS_OFFICE_OWNER: 'primary',
+    PASPAS_OFFICE_PANEL_OWNERS: ' secondary, inactive ',
+    PASPAS_OFFICE_SECRET: randomBytes(32).toString('hex'),
+    PASPAS_OFFICE_CONNECTION: 'linked',
+    PASPAS_OFFICE_MCP: 'fixture',
+  };
+  const saved = new Map(Object.keys(env).map(key => [key, process.env[key]]));
+  const app = Fastify();
+  const origin = 'https://panel.avrasyaotomotiv.net';
+  const host = new URL(origin).host;
+  const active = new Set(['primary', 'secondary', 'unrelated']);
+  const execute = spyOn(pool, 'execute').mockImplementation(async (sql, params) => {
+    expect(sql).toContain("u.is_active=1 AND r.role='admin'");
+    return [Array.isArray(params) && active.has(params[0]) ? [{ok:1}] : [], []];
+  });
+  const identities: string[] = [];
+  const network = spyOn(globalThis, 'fetch').mockImplementation(async (url, opts) => {
+    if (String(url).endsWith('/platform/grants')) {
+      const body = JSON.parse(String(opts?.body));
+      expect(body.role).toBe('owner');
+      identities.push(body.user);
+      return Response.json({grant: randomBytes(32).toString('hex')}, {status:201});
+    }
+    expect(String(url)).toEndWith('/platform/enter');
+    return new Response(null, {status:303,headers:{'set-cookie':
+      'lola_platform_session=' + randomBytes(32).toString('hex') + '; HttpOnly; Secure'}});
+  });
+  try {
+    Object.assign(process.env, env);
+    await app.register(cookie);
+    await app.register(jwt, {secret:randomBytes(32).toString('hex')});
+    registerOffice(app);
+    const request = (sub:string, part:string, cookies:Record<string,string>={}, role='admin', source=origin) =>
+      app.inject({method:part==='session'?'POST':'GET', url:'/ajan-ofisi/'+part, cookies,
+        headers:{host,origin:source,authorization:'Bearer '+app.jwt.sign({sub,roles:[role]})}});
+    expect((await app.inject('/ajan-ofisi/status')).statusCode).toBe(401);
+    expect((await request('secondary','status',{},'operator')).statusCode).toBe(403);
+    for (const id of ['unrelated','inactive','second']) {
+      expect((await request(id,'status')).json().allowed).toBe(false);
+      expect((await request(id,'session')).statusCode).toBe(403);
+    }
+    expect((await request('secondary','session',{},'admin','https://invalid.example')).statusCode).toBe(403);
+    expect(identities).toEqual([]);
+    for (const id of ['primary','secondary']) {
+      const status = await request(id,'status');
+      expect(status.json()).toEqual({allowed:true,configured:true,panelUrl:origin+'/admin/ajan-ofisi'});
+      expect(status.headers['cache-control']).toContain('no-store');
+      const login = await request(id,'session');
+      expect(login.statusCode).toBe(200);
+      expect(login.json().ready).toBe(true);
+      const cookies = Object.fromEntries(login.cookies.map(c => [c.name,c.value]));
+      expect((await request(id,'access',cookies)).statusCode).toBe(204);
+      expect((await request(id==='primary'?'secondary':'primary','access',cookies)).statusCode).toBe(403);
+      active.delete(id);
+      expect((await request(id,'access',cookies)).statusCode).toBe(403);
+      active.add(id);
+    }
+    expect(identities).toEqual(['primary','secondary']);
+    expect(await list(['ofis_oku','ofis_yaz'],'secondary','linked')).toEqual([]);
+    delete process.env.PASPAS_OFFICE_PANEL_OWNERS;
+    expect((await request('secondary','session')).statusCode).toBe(403);
+    expect((await request('primary','status')).json().allowed).toBe(true);
+  } finally {
+    network.mockRestore();
+    execute.mockRestore();
+    for (const [k,v] of saved) { if(v===undefined)delete process.env[k]; else process.env[k]=v; }
+    await app.close();
+  }
+});
 
 test('Paspas ofisi hesap, bağlantı ve iki ayrı kapsam gerektirir',async()=>{
   const keys=['PASPAS_OFFICE_OWNER','PASPAS_OFFICE_CONNECTION','PASPAS_OFFICE_MCP'];

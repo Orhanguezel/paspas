@@ -38,6 +38,10 @@ export type PromatsMcpHistory = { items: PromatsMcpHistoryItem[] };
 export type PromatsOAuthRequest = { gecerli: boolean; istemci: string; kapsamSecenekleri: PromatsMcpListe['kapsamSecenekleri']; sureler: number[] };
 
 export const promatsMcpApi = baseApi.injectEndpoints({ endpoints: (builder) => ({
+  officeAccess: builder.query<{allowed:boolean; configured:boolean; panelUrl:string},void>({
+    query: () => ({ url: '/admin/ajan-ofisi/status', cache: 'no-store' }),
+    keepUnusedDataFor: 0,
+  }),
   startOffice: builder.mutation<{ready:boolean},void>({
     query: () => ({ url: '/admin/ajan-ofisi/session', method: 'POST', body: {}, cache: 'no-store' }),
   }),
