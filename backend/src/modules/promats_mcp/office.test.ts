@@ -10,10 +10,11 @@ async function list(kapsamlar:Kapsam[], userId='owner', jetonId='selected') {
   const client=new Client({name:'test',version:'1'});
   const [a,b]=InMemoryTransport.createLinkedPair();
   try {
+    server.registerTool('baglanti_testi',{description:'ERP',inputSchema:{}},async()=>({content:[]}));
     registerOfficeTools(server,{userId,jetonId,kapsamlar,onek:'test'});
     await server.connect(b);
     await client.connect(a);
-    return (await client.listTools()).tools.map(t=>t.name);
+    return (await client.listTools()).tools.map(t=>t.name).filter(name=>name.startsWith('lola_'));
   } finally { await client.close(); await server.close(); }
 }
 

@@ -86,7 +86,8 @@ export function registerOfficeTools(server:McpServer,ctx:JetonBaglami) {
             body: JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}}),
           });
           if (!response.ok) throw Error();
-          return z.object({result:CallToolResultSchema}).parse(await response.json()).result;
+          const message = await response.json() as {result?:unknown};
+          return CallToolResultSchema.parse(message.result);
         } catch {
           return {isError:true,content:[{type:'text' as const,text:'Paspas Ajan Ofisi işlemi doğrulanamadı. Tekrarlamadan önce kaydı kontrol edin.'}]};
         }
