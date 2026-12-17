@@ -149,7 +149,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
 
 export type AdminNavCopy = {
   labels: Record<AdminNavGroupKey, string>;
-  items: Record<AdminNavItemKey, string>;
+  items: Partial<Record<AdminNavItemKey, string>>;
 };
 
 const FALLBACK_GROUP_LABELS: Record<AdminNavGroupKey, string> = {

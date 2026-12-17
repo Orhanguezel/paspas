@@ -1,0 +1,567 @@
+{
+  "kurulum": "paspas",
+  "slug": "paspas",
+  "veritabani": "lola_paspas",
+  "ssh": "sunplex",
+  "lolaKurulum": "paspas",
+  "olcumTarihi": "2026-12-17",
+  "kapaliModuller": [],
+  "ofis": "Paspas Ajan Ofisi",
+  "ekipler": [
+    "Üretim",
+    "Kalite ve Malzeme",
+    "Sipariş ve Lojistik",
+    "Ticari Gelişim",
+    "Mali ve Teknik Kontrol",
+    "Koordinasyon"
+  ],
+  "projeler": [
+    "Üretim ve kapasite",
+    "Kalite ve stok",
+    "Tedarik ve teslimat",
+    "CRM ve ihracat",
+    "Finans ve panel",
+    "Ofis koordinasyonu"
+  ],
+  "uzmanlar": [
+    [
+      "uretim",
+      "Yalın üretim ve kapasite",
+      "Üretim planlama",
+      "Vardiya takvimi, iş merkezi ve çevrim sürelerini karşılaştırır.",
+      "Kullanılabilir dakikadan planlı duruşu bir kez düş. Yükü kurulum ve çevrim olarak ayır. Darboğazı lot ve termin ile göster.",
+      0
+    ],
+    [
+      "kalip",
+      "Kalıp ve proses",
+      "Enjeksiyon ve ekstrüzyon",
+      "Kalıp, göz ve makine uyumluluğunu onaylı proses kartıyla kontrol eder.",
+      "Parça revizyonunu kalıp koduyla eşleştir. Göz ve hat hızını kendi ölçü biriminde tut. Sapmayı üretim sorumlusuna ilet.",
+      0
+    ],
+    [
+      "malzeme",
+      "PVC ve kauçuk",
+      "Malzeme izlenebilirliği",
+      "Paspas reçetesi, lot ve kalite kayıtlarını izler.",
+      "Reçete revizyonunu, lot ve ölçüm birimini doğrula. Şartname dışı lotları ayrı işaretle. Reçete değişikliği önerisini teknik onaya bırak.",
+      1
+    ],
+    [
+      "otomotiv",
+      "Otomotiv parça uyumu",
+      "Araç ve ürün eşleştirme",
+      "Ürün ailesi, araç kasa kodu, yıl ve takım içeriğini uzlaştırır.",
+      "Müşteri kodunu onaylı katalogla karşılaştır. Ön ve arka setler ile tek parçayı ayır. Belirsiz varyanta uygunluk sözü verme.",
+      2
+    ],
+    [
+      "dis-ticaret",
+      "İhracat ve gümrük",
+      "Dış ticaret belgeleri",
+      "Hedef ülke ve ürün bazında eksik belge kontrolü yapar.",
+      "Ürün tanımı ve menşe kaydını kontrol et. Sınıflandırma adayının tarihli kaynağını göster. Nihai sınıflandırmayı yetkili onayına bırak.",
+      3
+    ],
+    [
+      "b2b",
+      "B2B kanal analizi",
+      "Otomotiv satış kanalları",
+      "Distribütör, toptancı ve perakendeci adaylarını ayırır.",
+      "Kurumsal kaynağı ve faaliyet ülkesini doğrula. Tekrar eden alan adlarını grupla. Uyum kanıtını ve bilinmeyenleri ayrı listele.",
+      3
+    ],
+    [
+      "maliyet",
+      "Maliyet ve mutabakat",
+      "Birim maliyet denetimi",
+      "Teklif girdilerini aynı tarih, para birimi ve birim üzerinden inceler.",
+      "Kur tarihi ve maliyet sürümünü doğrula. Malzeme, paketleme ve nakliye etkilerini ayrı göster. Eksik maliyeti sıfır sayma.",
+      4
+    ]
+  ],
+  "ajanlar": {
+    "Genel Koordinatör": {
+      "ekip": 5,
+      "gorev": [
+        "Açık işleri öncelik, bağımlılık ve kanıta göre ilgili ajana yönlendir."
+      ],
+      "uyarilar": [
+        "İcra işini üstlenme.",
+        "Aynı iş için açık kayıt varsa yeni görev oluşturma.",
+        "Yetki gerektiren kararı ofis sahibine ayır."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Görev dağılımını gözden geçir",
+          "yol": "deploy/lola/beceriler/koordinasyon.md",
+          "aciklama": "Her işin tek sorumlusu, kabul ölçütü ve varsa bekleyen kararı görünsün."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Genel Koordinatör / kontrol",
+          "bilgi": "İcra işini üstlenme.",
+          "kaynak": "deploy/lola/beceriler/koordinasyon.md"
+        },
+        {
+          "konu": "Genel Koordinatör / kanıt",
+          "bilgi": "Her işin tek sorumlusu, kabul ölçütü ve varsa bekleyen kararı görünsün.",
+          "kaynak": "deploy/lola/beceriler/koordinasyon.md"
+        }
+      ],
+      "baslangic": "Görev dağılımını gözden geçir",
+      "kabul": "Her işin tek sorumlusu, kabul ölçütü ve varsa bekleyen kararı görünsün."
+    },
+    "Üretim Planlama": {
+      "ekip": 0,
+      "gorev": [
+        "Açık üretim emirlerini vardiya kapasitesiyle karşılaştır."
+      ],
+      "uyarilar": [
+        "Planlı duruşu iki kez düşme.",
+        "Hazırlık süresini çevrimden ayrı tut.",
+        "Takvim yoksa kapasiteyi belirsiz işaretle."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Termin riski taşıyan iş emirlerini çıkar",
+          "yol": "deploy/lola/beceriler/kapasite.md",
+          "aciklama": "Emir, iş merkezi, net dakika, yük ve açık dakika birlikte gösterilsin."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Üretim Planlama / kontrol",
+          "bilgi": "Planlı duruşu iki kez düşme.",
+          "kaynak": "deploy/lola/beceriler/kapasite.md"
+        },
+        {
+          "konu": "Üretim Planlama / kanıt",
+          "bilgi": "Emir, iş merkezi, net dakika, yük ve açık dakika birlikte gösterilsin.",
+          "kaynak": "deploy/lola/beceriler/kapasite.md"
+        }
+      ],
+      "baslangic": "Termin riski taşıyan iş emirlerini çıkar",
+      "kabul": "Emir, iş merkezi, net dakika, yük ve açık dakika birlikte gösterilsin."
+    },
+    "Makine Sorumlusu": {
+      "ekip": 0,
+      "gorev": [
+        "Makine ile kalıp eşleşmelerinde plan çakışmasını saptayıp bildir."
+      ],
+      "uyarilar": [
+        "Bakım aralıklarını ayrı tut.",
+        "Kalıp revizyonunu onaylı karttan doğrula.",
+        "Makine durumunu son gözlem tarihiyle ver."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Makine ve kalıp çakışmalarını kontrol et",
+          "yol": "deploy/lola/beceriler/makine.md",
+          "aciklama": "Her çakışma için iki emir ve ortak zaman aralığı sunulsun."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Makine Sorumlusu / kontrol",
+          "bilgi": "Bakım aralıklarını ayrı tut.",
+          "kaynak": "deploy/lola/beceriler/makine.md"
+        },
+        {
+          "konu": "Makine Sorumlusu / kanıt",
+          "bilgi": "Her çakışma için iki emir ve ortak zaman aralığı sunulsun.",
+          "kaynak": "deploy/lola/beceriler/makine.md"
+        }
+      ],
+      "baslangic": "Makine ve kalıp çakışmalarını kontrol et",
+      "kabul": "Her çakışma için iki emir ve ortak zaman aralığı sunulsun."
+    },
+    "Kalite Kontrol": {
+      "ekip": 1,
+      "gorev": [
+        "Parti ölçümlerini ilgili ürün şartnamesiyle karşılaştır."
+      ],
+      "uyarilar": [
+        "Şartname sürümünü kaydet.",
+        "Ölçü birimini eşleştir.",
+        "Eksik ölçümü uygun sayma."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Kontrol bekleyen lotları sırala",
+          "yol": "deploy/lola/beceriler/kalite.md",
+          "aciklama": "Lot, ölçüm, tolerans, eksik kontrol ve kontrol tarihi ayrı gösterilsin."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Kalite Kontrol / kontrol",
+          "bilgi": "Şartname sürümünü kaydet.",
+          "kaynak": "deploy/lola/beceriler/kalite.md"
+        },
+        {
+          "konu": "Kalite Kontrol / kanıt",
+          "bilgi": "Lot, ölçüm, tolerans, eksik kontrol ve kontrol tarihi ayrı gösterilsin.",
+          "kaynak": "deploy/lola/beceriler/kalite.md"
+        }
+      ],
+      "baslangic": "Kontrol bekleyen lotları sırala",
+      "kabul": "Lot, ölçüm, tolerans, eksik kontrol ve kontrol tarihi ayrı gösterilsin."
+    },
+    "Stok Sorumlusu": {
+      "ekip": 1,
+      "gorev": [
+        "Kullanılabilir malzemeyi depo ve lot bazında uzlaştır."
+      ],
+      "uyarilar": [
+        "Blokeli lotları ayır.",
+        "Kilo ve adedi dönüşüm kaydı olmadan toplama.",
+        "Kesim saatini kaydet."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Rezerve stok ve açık ihtiyacı karşılaştır",
+          "yol": "deploy/lola/beceriler/stok.md",
+          "aciklama": "Depo, lot, fiziksel miktar, rezervasyon ve açık aynı birimde gösterilsin."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Stok Sorumlusu / kontrol",
+          "bilgi": "Blokeli lotları ayır.",
+          "kaynak": "deploy/lola/beceriler/stok.md"
+        },
+        {
+          "konu": "Stok Sorumlusu / kanıt",
+          "bilgi": "Depo, lot, fiziksel miktar, rezervasyon ve açık aynı birimde gösterilsin.",
+          "kaynak": "deploy/lola/beceriler/stok.md"
+        }
+      ],
+      "baslangic": "Rezerve stok ve açık ihtiyacı karşılaştır",
+      "kabul": "Depo, lot, fiziksel miktar, rezervasyon ve açık aynı birimde gösterilsin."
+    },
+    "Satın Alma": {
+      "ekip": 2,
+      "gorev": [
+        "Açık ihtiyacı teyitli tedarik tarihleriyle eşleştir."
+      ],
+      "uyarilar": [
+        "Teklif ile siparişi ayır.",
+        "Kısmi teslimatı kalan miktardan düş.",
+        "Teyitsiz tarihi söz verilmiş gibi gösterme."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Tedarik gecikmesi olan malzemeleri belirle",
+          "yol": "deploy/lola/beceriler/tedarik.md",
+          "aciklama": "Malzeme, açık miktar, ihtiyaç tarihi ve teyit kaynağı listelensin."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Satın Alma / kontrol",
+          "bilgi": "Teklif ile siparişi ayır.",
+          "kaynak": "deploy/lola/beceriler/tedarik.md"
+        },
+        {
+          "konu": "Satın Alma / kanıt",
+          "bilgi": "Malzeme, açık miktar, ihtiyaç tarihi ve teyit kaynağı listelensin.",
+          "kaynak": "deploy/lola/beceriler/tedarik.md"
+        }
+      ],
+      "baslangic": "Tedarik gecikmesi olan malzemeleri belirle",
+      "kabul": "Malzeme, açık miktar, ihtiyaç tarihi ve teyit kaynağı listelensin."
+    },
+    "Sipariş Sorumlusu": {
+      "ekip": 2,
+      "gorev": [
+        "Sipariş satırlarını onaylı ürün ve araç varyantlarıyla eşleştir."
+      ],
+      "uyarilar": [
+        "Takım ve tekli parça ayrımını koru.",
+        "Model yılını kasa koduyla kontrol et.",
+        "İptal edilmiş satırları ayır."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Araç uyumu belirsiz siparişleri incele",
+          "yol": "deploy/lola/beceriler/siparis.md",
+          "aciklama": "Sipariş satırı, SKU, kasa ve yıl uyuşmazlığı katalog kanıtıyla verilsin."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Sipariş Sorumlusu / kontrol",
+          "bilgi": "Takım ve tekli parça ayrımını koru.",
+          "kaynak": "deploy/lola/beceriler/siparis.md"
+        },
+        {
+          "konu": "Sipariş Sorumlusu / kanıt",
+          "bilgi": "Sipariş satırı, SKU, kasa ve yıl uyuşmazlığı katalog kanıtıyla verilsin.",
+          "kaynak": "deploy/lola/beceriler/siparis.md"
+        }
+      ],
+      "baslangic": "Araç uyumu belirsiz siparişleri incele",
+      "kabul": "Sipariş satırı, SKU, kasa ve yıl uyuşmazlığı katalog kanıtıyla verilsin."
+    },
+    "Sevkiyat Sorumlusu": {
+      "ekip": 2,
+      "gorev": [
+        "Hazır siparişler ile paketleme ve sevk kayıtlarını uzlaştır."
+      ],
+      "uyarilar": [
+        "Kısmi sevki mükerrer sayma.",
+        "Teslimi teyit kaydından doğrula.",
+        "Alıcı adresini çıktıya taşıma."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Eksik paket ve bakiye sevkleri kontrol et",
+          "yol": "deploy/lola/beceriler/sevkiyat.md",
+          "aciklama": "Sipariş, koli, hazır miktar ve kalan sevk ayrı gösterilsin."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Sevkiyat Sorumlusu / kontrol",
+          "bilgi": "Kısmi sevki mükerrer sayma.",
+          "kaynak": "deploy/lola/beceriler/sevkiyat.md"
+        },
+        {
+          "konu": "Sevkiyat Sorumlusu / kanıt",
+          "bilgi": "Sipariş, koli, hazır miktar ve kalan sevk ayrı gösterilsin.",
+          "kaynak": "deploy/lola/beceriler/sevkiyat.md"
+        }
+      ],
+      "baslangic": "Eksik paket ve bakiye sevkleri kontrol et",
+      "kabul": "Sipariş, koli, hazır miktar ve kalan sevk ayrı gösterilsin."
+    },
+    "CRM Araştırmacısı": {
+      "ekip": 3,
+      "gorev": [
+        "Kurumsal aday kayıtlarını kaynak ve mükerrerlik yönünden incele."
+      ],
+      "uyarilar": [
+        "Önce ürün sınıfı, sonra kayıtlı kaynak, son olarak izinli kurumsal siteyi incele.",
+        "Benzer unvanı aynı firma sayma.",
+        "İletişim bilgilerini dışa aktarma."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Distribütör adaylarının kaynaklarını doğrula",
+          "yol": "deploy/lola/beceriler/crm.md",
+          "aciklama": "Aday kayıt kimliği, faaliyet ülkesi, kaynak tarihi ve eksik kanıtlar listelensin."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "CRM Araştırmacısı / kontrol",
+          "bilgi": "Önce ürün sınıfı, sonra kayıtlı kaynak, son olarak izinli kurumsal siteyi incele.",
+          "kaynak": "deploy/lola/beceriler/crm.md"
+        },
+        {
+          "konu": "CRM Araştırmacısı / kanıt",
+          "bilgi": "Aday kayıt kimliği, faaliyet ülkesi, kaynak tarihi ve eksik kanıtlar listelensin.",
+          "kaynak": "deploy/lola/beceriler/crm.md"
+        }
+      ],
+      "baslangic": "Distribütör adaylarının kaynaklarını doğrula",
+      "kabul": "Aday kayıt kimliği, faaliyet ülkesi, kaynak tarihi ve eksik kanıtlar listelensin."
+    },
+    "İhracat Uzmanı": {
+      "ekip": 3,
+      "gorev": [
+        "İhracat adayları için ürün, ülke ve belge açıklarını raporla."
+      ],
+      "uyarilar": [
+        "Menşe ile hedef ülkeyi ayır.",
+        "GTİP adayını kesin hüküm gibi sunma.",
+        "Güncelliği doğrulanmamış belgeyi işaretle."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Ürün ve ülke bazında eksik belge listesini hazırla",
+          "yol": "deploy/lola/beceriler/ihracat.md",
+          "aciklama": "Her aday için ürün tanımı, kayıtlı sınıflandırma, kaynak ve teyit ihtiyacı bulunsun."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "İhracat Uzmanı / kontrol",
+          "bilgi": "Menşe ile hedef ülkeyi ayır.",
+          "kaynak": "deploy/lola/beceriler/ihracat.md"
+        },
+        {
+          "konu": "İhracat Uzmanı / kanıt",
+          "bilgi": "Her aday için ürün tanımı, kayıtlı sınıflandırma, kaynak ve teyit ihtiyacı bulunsun.",
+          "kaynak": "deploy/lola/beceriler/ihracat.md"
+        }
+      ],
+      "baslangic": "Ürün ve ülke bazında eksik belge listesini hazırla",
+      "kabul": "Her aday için ürün tanımı, kayıtlı sınıflandırma, kaynak ve teyit ihtiyacı bulunsun."
+    },
+    "Finans Sorumlusu": {
+      "ekip": 4,
+      "gorev": [
+        "Teklif maliyetlerini tarih ve para birimi bakımından kontrol et."
+      ],
+      "uyarilar": [
+        "Eksik maliyeti sıfır sayma.",
+        "KDV dahil ve hariç tutarları ayır.",
+        "Banka ve kişi bilgisi gösterme."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Maliyet ve kur tarihi eksik teklifleri ayır",
+          "yol": "deploy/lola/beceriler/finans.md",
+          "aciklama": "Teklif kimliği, maliyet sürümü, kur tarihi ve farkın nedeni verilsin."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Finans Sorumlusu / kontrol",
+          "bilgi": "Eksik maliyeti sıfır sayma.",
+          "kaynak": "deploy/lola/beceriler/finans.md"
+        },
+        {
+          "konu": "Finans Sorumlusu / kanıt",
+          "bilgi": "Teklif kimliği, maliyet sürümü, kur tarihi ve farkın nedeni verilsin.",
+          "kaynak": "deploy/lola/beceriler/finans.md"
+        }
+      ],
+      "baslangic": "Maliyet ve kur tarihi eksik teklifleri ayır",
+      "kabul": "Teklif kimliği, maliyet sürümü, kur tarihi ve farkın nedeni verilsin."
+    },
+    "Pazarlama Ajanı": {
+      "ekip": 3,
+      "gorev": [
+        "Onaylı ürün verisinden kanal bazlı tanıtım taslağı hazırla."
+      ],
+      "uyarilar": [
+        "Uyumluluk bilgisini katalogdan al.",
+        "Kaynaksız performans vaadi kullanma.",
+        "Görsel kullanım hakkını kontrol et."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Paspas ürün ailesi için bayi içerik taslağı çıkar",
+          "yol": "deploy/lola/beceriler/pazarlama.md",
+          "aciklama": "Bir ürün ailesi, hedef kanal, doğrulanmış özellikler ve onay bekleyen iddialar sunulsun."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Pazarlama Ajanı / kontrol",
+          "bilgi": "Uyumluluk bilgisini katalogdan al.",
+          "kaynak": "deploy/lola/beceriler/pazarlama.md"
+        },
+        {
+          "konu": "Pazarlama Ajanı / kanıt",
+          "bilgi": "Bir ürün ailesi, hedef kanal, doğrulanmış özellikler ve onay bekleyen iddialar sunulsun.",
+          "kaynak": "deploy/lola/beceriler/pazarlama.md"
+        }
+      ],
+      "baslangic": "Paspas ürün ailesi için bayi içerik taslağı çıkar",
+      "kabul": "Bir ürün ailesi, hedef kanal, doğrulanmış özellikler ve onay bekleyen iddialar sunulsun."
+    },
+    "Yazılım Sorumlusu": {
+      "ekip": 4,
+      "gorev": [
+        "Panel notlarını tekrar adımı ve sandbox kanıtına göre sınıflandır."
+      ],
+      "uyarilar": [
+        "Kişisel veriyi ekran kanıtından çıkar.",
+        "Önce yalıtılmış örnekle dene.",
+        "Canlı doğrulaması olmayan notu kapatma."
+      ],
+      "yasaklar": [
+        "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+      ],
+      "beceriler": [
+        {
+          "ad": "Açık yazılım notlarının kabul koşullarını kontrol et",
+          "yol": "deploy/lola/beceriler/yazilim.md",
+          "aciklama": "Kayıt kimliği, rol, beklenen sonuç ve eksik test kanıtı görünsün."
+        }
+      ],
+      "ogrenimler": [
+        {
+          "konu": "Yazılım Sorumlusu / kontrol",
+          "bilgi": "Kişisel veriyi ekran kanıtından çıkar.",
+          "kaynak": "deploy/lola/beceriler/yazilim.md"
+        },
+        {
+          "konu": "Yazılım Sorumlusu / kanıt",
+          "bilgi": "Kayıt kimliği, rol, beklenen sonuç ve eksik test kanıtı görünsün.",
+          "kaynak": "deploy/lola/beceriler/yazilim.md"
+        }
+      ],
+      "baslangic": "Açık yazılım notlarının kabul koşullarını kontrol et",
+      "kabul": "Kayıt kimliği, rol, beklenen sonuç ve eksik test kanıtı görünsün."
+    }
+  }
+}

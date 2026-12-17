@@ -68,3 +68,12 @@ yanıtları ve yetkilendirilmiş işlemler ayrı **Promats Desk** hesabıyla yap
 - Canlı görevde yorum eklemek kapalı görevi yeniden açabilir; solution yorumu
   planned yapar. Son kanıt yorumundan SONRA uygun durumu PATCH et ve GET ile doğrula.
 
+
+## Ajan Ofisi
+
+Ofis sahibi seçilen Paspas yöneticisidir. Promats Desk, ofis sahibinin yerine oturum açmaz. Yönetici ve bağlantı kimliklerini yalnız sunucunun korumalı ayarlarında tut. Yöneticiye bağlı başka jetonlara ofis kapsamları verme. Dış işlem, gönderim ve ödeme için insan onayı gerekir.
+
+- Tek paket kaynağı `deploy/lola/paspas.json` ve orada gösterilen yerel beceri dosyalarıdır. Ortak `gzl-erp/deploy/lola/ajan-paketi.mjs` denetimini ve doğrulama sorgusunu bu proje kökünde çalıştır. Araç kaynaklarını projeye kopyalama.
+- Korumalı sürümü ortak Lola deposundaki güncel main üzerinden `bash deploy/kurulum.sh paspas kuru`, `uygula` ve `dogrula` ile kur. Platform rehberindeki `scripts/prepare-platform-office.mjs` komutuna bu paket yolunu ver. İlk geçişte yalnız boş ofis kabul edilir. Gerçek kimlikler, erişim değerleri ve lisans depoya girmez.
+- Sunucu yönlendirmesi için `python3 deploy/lola/route.py origin kuru` ile merkezde, `python3 deploy/lola/route.py panel kuru` ile panelde çakışma kontrolü yap. Uygulama kipinde son parametre `uygula` olur. Önce iç hizmeti ve lisansı doğrula.
+- Kabul için paket sapması sıfır, 13 ajan, 6 ekip, 7 uzman, 13 başlangıç görevi, 13 önerilen beceri ve 26 taslak öğrenim gerekir. URE-01, STK-01 ve CRM-01 denemelerini ayrı ayrı doğrula. Ajan Ofisi bağlantısı yalnız seçilen hesap ve bağlantıda altı okuma ile dört onaylı yazma aracı sunar.
