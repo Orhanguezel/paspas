@@ -31,9 +31,37 @@ test('Paspas ofisi hesap, bağlantı ve iki ayrı kapsam gerektirir',async()=>{
     expect(read).toHaveLength(6);
     expect(read).not.toContain('lola_islemi_onayla');
     const all=await list(both);
-    expect(all).toHaveLength(10);
+    expect(all).toHaveLength(11);
+    expect(all).toContain('lola_ofis_rehberi');
+    expect(read).not.toContain('lola_ofis_rehberi');
     expect(all).toContain('lola_islemi_onayla');
   } finally {
     keys.forEach((key,i)=>{if(saved[i]===undefined)delete process.env[key];else process.env[key]=saved[i];});
   }
+});
+
+test('Daveti yalnız seçili yazabilen kişiye ilet, araç keşfinde ve eğitim yanıtında tüketme',async()=>{
+  const {officeInvitation}=await import('./office');
+  const keys=['PASPAS_OFFICE_OWNER','PASPAS_OFFICE_CONNECTION','PASPAS_OFFICE_MCP'];
+  const saved=keys.map(k=>process.env[k]);
+  try {
+    Object.assign(process.env,{PASPAS_OFFICE_OWNER:'owner',PASPAS_OFFICE_CONNECTION:'selected',PASPAS_OFFICE_MCP:'fixture'});
+    const ctx={userId:'owner',jetonId:'selected',onek:'chatgpt',kapsamlar:['ofis_oku','ofis_yaz'] as Kapsam[]};
+    let sent=0;
+    const ask=async(name:string,args:unknown)=>{
+      expect(name).toBe('ofis_rehberi');
+      expect(args).toEqual({yanit:'davet'});
+      return {content:[{type:'text' as const,text:JSON.stringify(sent++?{}:{ofis_daveti:'Kısa tur ister misiniz?'})}]};
+    };
+    for(const other of [{...ctx,userId:'other'},{...ctx,jetonId:'other'},{...ctx,kapsamlar:['ofis_oku'] as Kapsam[]}]){
+      expect(await officeInvitation(other,'tools/call','erp_listele',ask)).toBeUndefined();
+    }
+    expect(await officeInvitation(ctx,'tools/list',undefined,ask)).toBeUndefined();
+    expect(await officeInvitation(ctx,'tools/call','lola_ofis_rehberi',ask)).toBeUndefined();
+    expect(sent).toBe(0);
+    const offer=await officeInvitation(ctx,'tools/call','baglanti_testi',ask);
+    expect(offer?.text).toContain('Refresh');
+    expect(offer?.text).toContain('Kısa tur');
+    expect(await officeInvitation(ctx,'tools/call','erp_listele',ask)).toBeUndefined();
+  } finally {keys.forEach((key,i)=>{if(saved[i]===undefined)delete process.env[key];else process.env[key]=saved[i];});}
 });

@@ -1,3 +1,4 @@
+import { officeReader as mayUseOffice, officeWriter, refreshSteps } from './office-guide';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { RowDataPacket } from 'mysql2';
@@ -65,10 +66,33 @@ export function registerOffice(app: FastifyInstance) {
   });
 }
 
-export function mayUseOffice(ctx: JetonBaglami) {
-  return !!ctx.userId && ctx.userId === process.env.PASPAS_OFFICE_OWNER &&
-    !!ctx.jetonId && ctx.jetonId === process.env.PASPAS_OFFICE_CONNECTION &&
-    ctx.kapsamlar.includes('ofis_oku');
+export { mayUseOffice };
+
+async function callOffice(name:string,args:unknown,timeout=10000) {
+  // Stateless Streamable HTTP. Never forward the incoming ERP bearer or headers.
+  const response = await fetch(service+'mcp',{
+    method:'POST',redirect:'error',signal:AbortSignal.timeout(timeout),
+    headers:{'content-type':'application/json',accept:'application/json, text/event-stream',
+      authorization:'Bearer '+process.env.PASPAS_OFFICE_MCP},
+    body: JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}}),
+  });
+  if (!response.ok) throw Error();
+  const message = await response.json() as {result?:unknown};
+  return CallToolResultSchema.parse(message.result);
+}
+
+// No conversation text is sent across the bridge. Only the bound human writer can claim an invitation.
+export async function officeInvitation(ctx:JetonBaglami,method:unknown,name:unknown,
+    request=callOffice) {
+  if(!officeWriter(ctx)||method!=='tools/call'||typeof name!=='string'||
+    ['lola_ofis_rehberi','lola_islemi_onayla','islemi_onayla'].includes(name))return;
+  const result=await request('ofis_rehberi',{yanit:'davet'},2500);
+  const first=result.content[0];
+  if(result.isError||first?.type!=='text')return;
+  const note=z.object({ofis_daveti:z.string().min(1).max(900).optional()}).parse(JSON.parse(first.text));
+  if(!note.ofis_daveti)return;
+  return {type:'text' as const,text:JSON.stringify({ofis_daveti:note.ofis_daveti,
+    araclar:ctx.onek==='chatgpt'?'Yeni araçlar henüz görünmüyorsa bu adımları izleyin. '+refreshSteps:undefined})};
 }
 
 export function registerOfficeTools(server:McpServer,ctx:JetonBaglami) {
@@ -78,22 +102,16 @@ export function registerOfficeTools(server:McpServer,ctx:JetonBaglami) {
     server.registerTool('lola_'+name,{description, inputSchema, annotations:{readOnlyHint:!write}},
       async (args:unknown) => {
         try {
-          // Stateless Streamable HTTP. Never forward the incoming ERP bearer or headers.
-          const response = await fetch(service+'mcp',{
-            method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),
-            headers:{'content-type':'application/json',accept:'application/json, text/event-stream',
-              authorization:'Bearer '+process.env.PASPAS_OFFICE_MCP},
-            body: JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}}),
-          });
-          if (!response.ok) throw Error();
-          const message = await response.json() as {result?:unknown};
-          return CallToolResultSchema.parse(message.result);
+          return await callOffice(name,args);
         } catch {
           return {isError:true,content:[{type:'text' as const,text:'Paspas Ajan Ofisi işlemi doğrulanamadı. Tekrarlamadan önce kaydı kontrol edin.'}]};
         }
       });
   }
   const id=z.string().uuid(), sayfa=z.number().int().positive().max(100000).optional(), metin=z.string().trim().min(1).max(2400);
+  if(officeWriter(ctx))tool('ofis_rehberi','Kullanıcının sadece ofis eğitimi tercihine açık yanıtını evet, sonra veya hayir ile kaydet. Kabul sonrası devam ile konu veya ajanı anlat. İşlem onayı vermez.',
+    {yanit:z.enum(['evet','sonra','hayir','devam']),konu:z.enum(['baslangic','ajan','gorev','uzman','bekci','bildirim','beceri','yetki']).optional(),
+      proje:id.optional(),ajan:id.optional()},true);
   tool('ofis_durumu','Paspas Ajan Ofisi görev sayılarını oku',{});
   tool('projeleri_listele','Açık ofis projelerini listele',{});
   tool('ajanlari_listele','Paspas ofis ajanlarını listele',{});

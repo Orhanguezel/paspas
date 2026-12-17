@@ -1,3 +1,4 @@
+import { notifyOfficeOwner } from './office-guide';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { registerOffice } from './office';
 import { z } from 'zod';
@@ -71,6 +72,16 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
       katalog, tumAraclar, erpIzinleri: durum === 'etkin' ? adminPermissions : [],
       sonKatalog: data.sonKatalog, sonSohbetTesti: data.sonSohbetTesti,
     };
+  });
+  app.post<{ Params:{ id:string } }>('/promats-mcp/jetonlar/:id/ofis-daveti',protectedRoute,async(req,reply)=>{
+    samePanelOrigin(req);
+    reply.header('Cache-Control','private, no-store');
+    if(!z.string().uuid().safeParse(req.params.id).success||req.params.id!==process.env.PASPAS_OFFICE_CONNECTION)
+      return reply.code(404).send({error:'ofis_baglantisi_gecersiz'});
+    const result=await notifyOfficeOwner(req.params.id);
+    if(!result)return reply.code(403).send({error:'ofis_yazma_gerekli'});
+    req.log.info({actor:userId(req),notice:result.id},'ofis_daveti');
+    return result;
   });
   app.post('/promats-mcp/jetonlar', protectedRoute, async (req, reply) => {
     samePanelOrigin(req);
