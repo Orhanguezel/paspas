@@ -8,22 +8,23 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { registerOffice, registerOfficeTools } from './office';
+import { jetonBaglamiById, jetonDogrula } from './jeton';
 import type { Kapsam } from './jeton';
 
-async function list(kapsamlar:Kapsam[], userId='owner', jetonId='selected') {
+async function list(kapsamlar:Kapsam[], userId='owner', jetonId='selected', adminId='owner') {
   const server=new McpServer({name:'office-fixture',version:'1'},{capabilities:{tools:{}}});
   const client=new Client({name:'test',version:'1'});
   const [a,b]=InMemoryTransport.createLinkedPair();
   try {
     server.registerTool('baglanti_testi',{description:'ERP',inputSchema:{}},async()=>({content:[]}));
-    registerOfficeTools(server,{userId,jetonId,kapsamlar,onek:'test'});
+    registerOfficeTools(server,{userId,jetonId,kapsamlar,onek:'test',adminBinding:{userId:adminId,jetonId:'selected'}});
     await server.connect(b);
     await client.connect(a);
     return (await client.listTools()).tools.map(t=>t.name).filter(name=>name.startsWith('lola_'));
   } finally { await client.close(); await server.close(); }
 }
 
-test('Panelde iki yönetici ayrı oturum kullanır, yetki ve kullanıcı her istekte doğrulanır', async () => {
+test('Güncel yönetici rolü ofisi ve Sandbox’ı açar, eski kişi ayarları erişimi belirlemez', async () => {
   const env = {
     PASPAS_OFFICE_OWNER: 'primary',
     PASPAS_OFFICE_PANEL_OWNERS: ' secondary, inactive ',
@@ -35,10 +36,11 @@ test('Panelde iki yönetici ayrı oturum kullanır, yetki ve kullanıcı her ist
   const app = Fastify();
   const origin = 'https://panel.avrasyaotomotiv.net';
   const host = new URL(origin).host;
-  const active = new Set(['primary', 'secondary', 'unrelated']);
+  const admins = new Set(['primary', 'secondary', 'new-admin']);
+  admins.add('inactive');
   const execute = spyOn(pool, 'execute').mockImplementation(async (sql, params) => {
     expect(sql).toContain("u.is_active=1 AND r.role='admin'");
-    return [Array.isArray(params) && active.has(params[0]) ? [{ok:1}] : [], []];
+    return [Array.isArray(params) && params[0]!=='inactive' && admins.has(params[0]) ? [{ok:1}] : [], []];
   });
   const identities: string[] = [];
   const network = spyOn(globalThis, 'fetch').mockImplementation(async (url, opts) => {
@@ -62,13 +64,14 @@ test('Panelde iki yönetici ayrı oturum kullanır, yetki ve kullanıcı her ist
         headers:{host,origin:source,authorization:'Bearer '+app.jwt.sign({sub,roles:[role]})}});
     expect((await app.inject('/ajan-ofisi/status')).statusCode).toBe(401);
     expect((await request('secondary','status',{},'operator')).statusCode).toBe(403);
-    for (const id of ['unrelated','inactive','second']) {
+    for (const id of ['operator','inactive','promoted']) {
       expect((await request(id,'status')).json().allowed).toBe(false);
       expect((await request(id,'session')).statusCode).toBe(403);
     }
     expect((await request('secondary','session',{},'admin','https://invalid.example')).statusCode).toBe(403);
     expect(identities).toEqual([]);
-    for (const id of ['primary','secondary']) {
+    admins.add('promoted');
+    for (const id of ['primary','secondary','new-admin','promoted']) {
       const status = await request(id,'status');
       expect(status.json()).toEqual({allowed:true,configured:true,panelUrl:origin+'/admin/ajan-ofisi'});
       expect(status.headers['cache-control']).toContain('no-store');
@@ -78,14 +81,17 @@ test('Panelde iki yönetici ayrı oturum kullanır, yetki ve kullanıcı her ist
       const cookies = Object.fromEntries(login.cookies.map(c => [c.name,c.value]));
       expect((await request(id,'access',cookies)).statusCode).toBe(204);
       expect((await request(id==='primary'?'secondary':'primary','access',cookies)).statusCode).toBe(403);
-      active.delete(id);
+      admins.delete(id);
+      expect((await request(id,'status')).json().allowed).toBe(false);
+      expect((await request(id,'session')).statusCode).toBe(403);
       expect((await request(id,'access',cookies)).statusCode).toBe(403);
-      active.add(id);
+      admins.add(id);
     }
-    expect(identities).toEqual(['primary','secondary']);
+    expect(identities).toEqual(['primary','secondary','new-admin','promoted']);
     expect(await list(['ofis_oku','ofis_yaz'],'secondary','linked')).toEqual([]);
     delete process.env.PASPAS_OFFICE_PANEL_OWNERS;
-    expect((await request('secondary','session')).statusCode).toBe(403);
+    delete process.env.PASPAS_OFFICE_OWNER;
+    expect((await request('secondary','session')).statusCode).toBe(200);
     expect((await request('primary','status')).json().allowed).toBe(true);
   } finally {
     network.mockRestore();
@@ -95,14 +101,39 @@ test('Panelde iki yönetici ayrı oturum kullanır, yetki ve kullanıcı her ist
   }
 });
 
-test('Paspas ofisi hesap, bağlantı ve iki ayrı kapsam gerektirir',async()=>{
+test('MCP kullanıcı ve yönetici rolü doğrulamasını hem API anahtarında hem OAuth’ta uygular',async()=>{
+  const userId = randomBytes(12).toString('hex');
+  const roleRow = {user_id:userId,id:'selected',onek:'chatgpt',kapsamlar:['ofis_oku','ofis_yaz']};
+  let enabled = true;
+  const query = spyOn(pool,'query').mockImplementation(async (sql) => {
+    if(String(sql).startsWith('UPDATE '))return [{affectedRows:1},[]];
+    expect(sql).toContain("r.role='admin'");
+    expect(sql).toContain('u.is_active=1');
+    expect(sql).toContain('j.iptal_at IS NULL');
+    expect(sql).toContain('j.son_kullanma>NOW(3)');
+    return [enabled ? [roleRow] : [], []];
+  });
+  const apiKey = 'pmcp_'+randomBytes(32).toString('base64url');
+  try {
+    for(const resolve of [()=>jetonBaglamiById('selected',null),()=>jetonDogrula(apiKey,'127.0.0.1')]) {
+      enabled=true;
+      expect((await resolve())?.adminBinding).toEqual({userId,jetonId:'selected'});
+      enabled=false;
+      expect(await resolve()).toBeNull();
+    }
+  } finally {query.mockRestore();}
+});
+
+test('Ajan Ofisi MCP erişimi yöneticiye bağlı doğrulanmış bağlantıyı ve ayrı kapsamları gerektirir',async()=>{
   const keys=['PASPAS_OFFICE_OWNER','PASPAS_OFFICE_CONNECTION','PASPAS_OFFICE_MCP'];
   const saved=keys.map(k=>process.env[k]);
   try {
     Object.assign(process.env,{PASPAS_OFFICE_OWNER:'owner',PASPAS_OFFICE_CONNECTION:'selected',PASPAS_OFFICE_MCP:'fixture'});
     const both:Kapsam[]=['ofis_oku','ofis_yaz'];
     expect(await list(both,'other')).toEqual([]);
-    expect(await list(both,'owner','other')).toEqual([]);
+    expect(await list(both,'other','selected','other')).toHaveLength(11);
+    expect(await list(both,'owner','other','owner')).toEqual([]);
+    expect(await list([])).toEqual([]);
     expect(await list(['ofis_yaz'])).toEqual([]);
     const read=await list(['ofis_oku']);
     expect(read).toHaveLength(6);
@@ -123,7 +154,7 @@ test('Daveti yalnız seçili yazabilen kişiye ilet, araç keşfinde ve eğitim 
   const saved=keys.map(k=>process.env[k]);
   try {
     Object.assign(process.env,{PASPAS_OFFICE_OWNER:'owner',PASPAS_OFFICE_CONNECTION:'selected',PASPAS_OFFICE_MCP:'fixture'});
-    const ctx={userId:'owner',jetonId:'selected',onek:'chatgpt',kapsamlar:['ofis_oku','ofis_yaz'] as Kapsam[]};
+    const ctx={adminBinding:{userId:'owner',jetonId:'selected'},userId:'owner',jetonId:'selected',onek:'chatgpt',kapsamlar:['ofis_oku','ofis_yaz'] as Kapsam[]};
     let sent=0;
     const ask=async(name:string,args:unknown)=>{
       expect(name).toBe('ofis_rehberi');

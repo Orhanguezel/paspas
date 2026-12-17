@@ -33,13 +33,25 @@ export type JetonDto = {
   sonKullanimAt: string | null; sonKullanimIp: string | null; kullanimSayisi: number;
   iptalAt: string | null; createdAt: string; kullanici: { id: string; ad: string; email: string };
 };
-export type JetonBaglami = { jetonId: string; userId: string; onek: string; kapsamlar: Kapsam[] };
+export type JetonBaglami = {
+  jetonId: string; userId: string; onek: string; kapsamlar: Kapsam[];
+  readonly adminBinding?: Readonly<{ jetonId: string; userId: string }>;
+};
 
 function parseScopes(value: string | Kapsam[]): Kapsam[] {
   let parsed: unknown = value;
   if (typeof value === 'string') { try { parsed = JSON.parse(value); } catch { return []; } }
   return Array.isArray(parsed) ? parsed.filter((v): v is Kapsam => AKTIF_KAPSAMLAR.includes(v as Kapsam)) : [];
 }
+
+// Bind the verified role to the actual connection owner, including OAuth and catalog checks.
+function tokenContext(jetonId: string, row: { user_id: string; onek: string; kapsamlar: string | Kapsam[] },
+  activeAdmin: boolean): JetonBaglami {
+  const userId = row.user_id;
+  return { jetonId, userId, onek: row.onek, kapsamlar: parseScopes(row.kapsamlar),
+    adminBinding: activeAdmin ? { jetonId, userId } : undefined };
+}
+
 const iso = (value: Date | null) => value ? new Date(value).toISOString() : null;
 function dto(row: JetonRow): JetonDto {
   return { id: row.id, ad: row.ad, onek: row.onek, kapsamlar: parseScopes(row.kapsamlar),
@@ -80,7 +92,7 @@ export async function baglantiTestVerisi(id: string) {
   const zaman = new Date(row.zaman).toISOString();
   const erisimSon = iso(row.erisim_son);
   const yenilemeSon = iso(row.yenileme_son);
-  const baglam: JetonBaglami = { jetonId: id, userId: row.user_id, onek: row.onek, kapsamlar: parseScopes(row.kapsamlar) };
+  const baglam = tokenContext(id, row, Boolean(row.aktif && row.admin && row.gecerli && !row.iptal_at));
   return {
     baglam, zaman, iptal: Boolean(row.iptal_at), gecerli: Boolean(row.gecerli),
     hesapAktif: Boolean(row.aktif), yonetici: Boolean(row.admin),
@@ -152,7 +164,7 @@ export async function jetonDogrula(jeton: string, ip: string): Promise<JetonBagl
   const row = rows[0];
   if (!row) return null;
   await pool.query('UPDATE promats_mcp_jeton SET son_kullanim_at=NOW(3), son_kullanim_ip=?, kullanim_sayisi=kullanim_sayisi+1 WHERE id=?', [ip.slice(0, 64), row.id]);
-  return { jetonId: row.id, userId: row.user_id, onek: row.onek, kapsamlar: parseScopes(row.kapsamlar) };
+  return tokenContext(row.id, row, true);
 }
 
 export async function jetonBaglamiById(jetonId: string, ip: string | null): Promise<JetonBaglami | null> {
@@ -163,7 +175,7 @@ export async function jetonBaglamiById(jetonId: string, ip: string | null): Prom
   const row = rows[0];
   if (!row) return null;
   await pool.query('UPDATE promats_mcp_jeton SET son_kullanim_at=NOW(3),son_kullanim_ip=?,kullanim_sayisi=kullanim_sayisi+1 WHERE id=?', [ip?.slice(0, 64) ?? null, row.id]);
-  return { jetonId: row.id, userId: row.user_id, onek: row.onek, kapsamlar: parseScopes(row.kapsamlar) };
+  return tokenContext(row.id, row, true);
 }
 
 export async function baglantiSatiriAc(input: { userId: string; ad: string; onek: string; kapsamlar: Kapsam[]; gun: number }): Promise<JetonDto> {

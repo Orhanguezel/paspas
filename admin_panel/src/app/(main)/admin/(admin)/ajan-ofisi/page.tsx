@@ -37,12 +37,12 @@ export default function OfficePage() {
       otherHost ? <Button asChild><a href={target}>Ana panelde Ajan Ofisi’ni aç</a></Button> :
       <div className="space-y-3 rounded-lg border p-5">
         <p role="alert">{access.isError ? 'Ofis erişimi doğrulanamadı. Panel oturumunuzu kontrol edin.' :
-          !access.data?.allowed ? 'Bu hesapla Ajan Ofisi ve Sandbox açılamıyor. Ofis yöneticinizden erişim isteyin.' :
+          !access.data?.allowed ? 'Ajan Ofisi ve Sandbox için etkin bir yönetici hesabı gerekir.' :
           'Ofis bağlantısı henüz yapılandırılmadı.'}</p>
         <Button type="button" variant="outline" onClick={() => access.refetch()}>Tekrar kontrol et</Button>
       </div>)}
     {error && <p role="alert" className="text-sm text-destructive">
-      {'status' in error && error.status === 403 ? 'Bu hesap için ofis erişimi kapalı.' : 'Ofis açılamadı. Panel oturumunuzu kontrol edip tekrar deneyin.'}
+      {'status' in error && error.status === 403 ? 'Ofise erişmek için etkin bir yönetici hesabı gerekir.' : 'Ofis açılamadı. Panel oturumunuzu kontrol edip tekrar deneyin.'}
     </p>}
     {ready && (isLoading ? <p role="status">Ofis açılıyor…</p> : src ?
       <iframe key={frame.version} title="Paspas Ajan Ofisi" src={src} className="h-[78dvh] w-full rounded-lg border" /> :

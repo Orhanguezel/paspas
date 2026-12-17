@@ -15,17 +15,15 @@ const service = 'https://sunplex.tech' + path + '/api/';
 const cookie = 'lola_platform_session';
 const token = z.string().regex(/^[0-9a-f]{64}$/);
 
-// Extra panel owners never inherit the primary owner's MCP connection.
+// Check the current ERP role for every session and proxied office request.
 export async function canOpenOfficePanel(sub: string | undefined): Promise<boolean> {
   if (!sub || typeof sub !== 'string') return false;
-  const extra = process.env.PASPAS_OFFICE_PANEL_OWNERS?.split(',').map(id => id.trim());
-  if (sub !== process.env.PASPAS_OFFICE_OWNER && !extra?.includes(sub)) return false;
   const [rows] = await pool.execute<RowDataPacket[]>(
     "SELECT 1 FROM users u JOIN user_roles r ON r.user_id=u.id WHERE u.is_active=1 AND r.role='admin' AND u.id=? LIMIT 1", [sub]);
   return rows.length > 0;
 }
 
-async function owner(req: FastifyRequest) {
+async function officeAdmin(req: FastifyRequest) {
   const sub = (req.user as {sub?:string}).sub;
   return await canOpenOfficePanel(sub) ? sub : undefined;
 }
@@ -39,14 +37,14 @@ export function registerOffice(app: FastifyInstance) {
   app.get('/ajan-ofisi/status', guard, async (req,reply) => {
     reply.header('Cache-Control','private, no-store');
     return {
-      allowed: Boolean(await owner(req)),
+      allowed: Boolean(await officeAdmin(req)),
       configured: Boolean(process.env.PASPAS_OFFICE_SECRET),
       panelUrl: panel + '/admin/ajan-ofisi',
     };
   });
   app.get('/ajan-ofisi/access', guard, async (req,reply) => {
     reply.header('Cache-Control','private, no-store');
-    const user = await owner(req), secret = process.env.PASPAS_OFFICE_SECRET;
+    const user = await officeAdmin(req), secret = process.env.PASPAS_OFFICE_SECRET;
     const session = req.cookies[cookie], proof = req.cookies.paspas_office;
     if (!user || !secret || !session || !proof || !token.safeParse(proof).success ||
         !timingSafeEqual(Buffer.from(proof),Buffer.from(binding(secret,user,session)))) {
@@ -56,7 +54,7 @@ export function registerOffice(app: FastifyInstance) {
   });
   app.post('/ajan-ofisi/session', guard, async (req,reply) => {
     reply.header('Cache-Control','private, no-store');
-    const user = await owner(req), secret = process.env.PASPAS_OFFICE_SECRET;
+    const user = await officeAdmin(req), secret = process.env.PASPAS_OFFICE_SECRET;
     if (!user || !secret || req.headers.origin !== panel || req.headers.host !== new URL(panel).host)
       return reply.code(403).send({error:'ofis_yetkisi_yok'});
     try {
@@ -96,7 +94,7 @@ async function callOffice(name:string,args:unknown,timeout=10000) {
   return CallToolResultSchema.parse(message.result);
 }
 
-// No conversation text is sent across the bridge. Only the bound human writer can claim an invitation.
+// No conversation text is sent across the bridge. Only a verified writer can claim an invitation.
 export async function officeInvitation(ctx:JetonBaglami,method:unknown,name:unknown,
     request=callOffice) {
   if(!officeWriter(ctx)||method!=='tools/call'||typeof name!=='string'||

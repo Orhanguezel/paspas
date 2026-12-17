@@ -2,11 +2,13 @@ import { createHash } from 'node:crypto';
 import type { RowDataPacket } from 'mysql2';
 import { pool } from '@/db/client';
 import { publishNotification } from '@/modules/notifications/realtime';
-import { baglantiTestVerisi, type JetonBaglami } from './jeton';
+import { baglantiTestVerisi } from './jeton';
+import type { JetonBaglami } from './jeton';
 
 export function officeReader(ctx: JetonBaglami) {
-  return !!ctx.userId && ctx.userId === process.env.PASPAS_OFFICE_OWNER &&
-    !!ctx.jetonId && ctx.jetonId === process.env.PASPAS_OFFICE_CONNECTION &&
+  return !!ctx.userId && ctx.adminBinding?.userId === ctx.userId &&
+    !!ctx.jetonId && ctx.adminBinding.jetonId === ctx.jetonId &&
+    ctx.jetonId === process.env.PASPAS_OFFICE_CONNECTION &&
     ctx.kapsamlar.includes('ofis_oku');
 }
 export function officeWriter(ctx: JetonBaglami) {
@@ -21,14 +23,14 @@ export const refreshSteps = [
 export const officeNote = {
   title:'Promats araçlarını yenileyin ve Ajan Ofisi’ni keşfedin',
   message:[
-    'Merhaba Hidayet Bey, Paspas panelinde Ajan Ofisi’ni açtık. 13 ajan ve 7 uzmanla üretim, stok ve müşteri işlerini takip edebilirsiniz. Panelde Ajan Ofisi → Sandbox ile örnek veriler üzerinde deneme yapabilirsiniz.',
+    'Merhaba, Paspas panelinde Ajan Ofisi’ni açtık. 13 ajan ve 7 uzmanla üretim, stok ve müşteri işlerini takip edebilirsiniz. Panelde Ajan Ofisi → Sandbox ile örnek veriler üzerinde deneme yapabilirsiniz.',
     refreshSteps,
     'Ofisi adım adım tanımak ister misiniz? Promats sohbetinde “Evet, ofisi anlat” yazabilirsiniz. “Sonra” veya “İstemiyorum” da diyebilirsiniz. Eğitim tercihiniz bu ofiste hesabınız için saklanır. Eğitim hiçbir görevi başlatmaz.',
     'Promats Desk'
   ].join('\n\n')
 };
 
-// Fixed content and recipient. Retrying the same delivery cannot create a second notification.
+// Keep the original notification on retries, even if its greeting has changed.
 export async function notifyOfficeOwner(connection:string) {
   const data=await baglantiTestVerisi(connection);
   if(!data || data.iptal || !data.gecerli || !data.hesapAktif || !data.yonetici ||
@@ -45,7 +47,7 @@ export async function notifyOfficeOwner(connection:string) {
     if((error as {code?:string}).code!=='ER_DUP_ENTRY')throw error;
   }
   const [[saved]]=await pool.execute<RowDataPacket[]>(
-    'SELECT id FROM notifications WHERE id=? AND user_id=? AND title=? AND message=?',[id,user,row.title,row.message]);
+    'SELECT id FROM notifications WHERE id=? AND user_id=? AND title=?',[id,user,row.title]);
   if(!saved)throw Error('office_notice_not_verified');
   return {id};
 }
