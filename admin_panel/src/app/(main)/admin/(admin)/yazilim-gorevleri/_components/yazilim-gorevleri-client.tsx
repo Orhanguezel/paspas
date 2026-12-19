@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import {
   Download, ExternalLink, FileSpreadsheet, Image as ImageIcon, MessageSquare,
   Mic, Paperclip, Plus, RefreshCcw, Search, Square, Upload, X,
@@ -96,14 +95,13 @@ function attachmentFromUrl(url: string, index: number): PageFeedbackAttachment {
 }
 
 export default function YazilimGorevleriClient() {
-  const searchParams = useSearchParams();
+  const { selectedId, openPanel, closePanel } = usePanelBrowserBack();
   const authors = useListPageFeedbackLastAuthorsQuery();
   const candidates = useListPageFeedbackWatcherCandidatesQuery();
   const [fetchExportPage] = useLazyListPageFeedbackQuery();
   const [update] = useUpdatePageFeedbackMutation();
   const [create] = useCreatePageFeedbackMutation();
   const [uploadAsset] = useCreateAssetAdminMutation();
-  const [selectedId, setSelectedId] = useState<string>();
   const [dragging, setDragging] = useState<string>();
   const draggingIdRef = useRef<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -163,9 +161,9 @@ export default function YazilimGorevleriClient() {
     .filter((comment) => comment.messageType === 'solution')
     .map((comment) => ({ item, comment })))
     .sort((a, b) => b.comment.createdAt.localeCompare(a.comment.createdAt)) : [], [items, view]);
-  const selectedQuery = useGetPageFeedbackQuery(selectedId ?? '', { skip: !selectedId });
-  const selected = selectedQuery.currentData ?? items.find((item) => item.id === selectedId);
-  const closePanel = usePanelBrowserBack(Boolean(selectedId), () => setSelectedId(undefined));
+  const selectedQuery = useGetPageFeedbackQuery(selectedId ?? '', { skip: !selectedId, refetchOnMountOrArgChange: true });
+  const selected = selectedQuery.isSuccess && !selectedQuery.isError && selectedQuery.currentData?.id === selectedId
+    ? selectedQuery.currentData : undefined;
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setSearch({ query: query.trim(), path: pathQuery.trim(), release: releaseQuery.trim() });
@@ -176,14 +174,6 @@ export default function YazilimGorevleriClient() {
   useEffect(() => {
     if (total !== undefined && page > Math.max(0, pageCount - 1)) setPage(Math.max(0, pageCount - 1));
   }, [total, page, pageCount]);
-  useEffect(() => {
-    const id = searchParams.get('thread');
-    if (!id) return;
-    const url = new URL(window.location.href);
-    url.searchParams.delete('thread');
-    window.history.replaceState(window.history.state, '', url);
-    setSelectedId(id);
-  }, [searchParams]);
 
   function chooseView(value: typeof view) {
     setView(value);
@@ -481,22 +471,22 @@ export default function YazilimGorevleriClient() {
         : list.isFetching && !list.currentData ? <Card><p role="status" className="p-4 text-sm text-muted-foreground">Notlar yükleniyor…</p></Card>
         : view === 'releases' ? <div className="space-y-3">
         {releaseItems.map(({ item, comment }) => <Card key={comment.id} className="space-y-3 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2"><button type="button" className="text-left font-semibold hover:underline" onClick={() => setSelectedId(item.id)}>{item.subject}</button><span className="text-xs text-muted-foreground">{new Date(comment.createdAt).toLocaleString('tr-TR')}</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><button type="button" className="text-left font-semibold hover:underline" onClick={() => openPanel(item.id)}>{item.subject}</button><span className="text-xs text-muted-foreground">{new Date(comment.createdAt).toLocaleString('tr-TR')}</span></div>
           <p className="text-xs text-muted-foreground">{sourceLabel(item)} · {item.pagePath} · {COLUMNS.find((column) => column.status === item.status)?.label}</p>
           <div><p className="text-xs font-semibold">İlk talep</p><p className="whitespace-pre-wrap text-sm">{item.comments.find((entry) => entry.messageType === 'report')?.body ?? item.comments[0]?.body}</p></div>
           <div><p className="text-xs font-semibold text-emerald-600">Uygulanan çözüm</p><p className="whitespace-pre-wrap text-sm">{comment.body}</p></div>
-          <Button size="sm" variant="outline" onClick={() => setSelectedId(item.id)}>Tüm görüşmeleri aç</Button>
+          <Button size="sm" variant="outline" onClick={() => openPanel(item.id)}>Tüm görüşmeleri aç</Button>
         </Card>)}
         {!releaseItems.length && <Card className="p-6 text-center text-sm text-muted-foreground">Sürüm notu bulunamadı.</Card>}
       </div> : view === 'chat' ? <Card className="space-y-2 p-3">
         <h2 className="text-sm font-semibold">Son konuşmalar</h2>
         {items.filter((item) => item.comments.length).sort((a, b) => b.lastCommentAt.localeCompare(a.lastCommentAt)).map((item) => {
           const last = lastMessage(item);
-          return <button key={item.id} type="button" onClick={() => setSelectedId(item.id)} className="w-full rounded-xl border border-blue-100 p-3 text-left hover:bg-blue-50/[var(--panel-appearance-color-opacity-f35864389)]"><span className="flex items-center justify-between gap-2 text-sm font-medium"><span>{item.subject}</span><span className="text-xs text-muted-foreground">{new Date(item.lastCommentAt).toLocaleString('tr-TR')}</span></span><span className="mt-1 block line-clamp-2 text-xs text-muted-foreground">{last?.createdByName || 'Kullanıcı'}: {last?.body}</span></button>;
+          return <button key={item.id} type="button" onClick={() => openPanel(item.id)} className="w-full rounded-xl border border-blue-100 p-3 text-left hover:bg-blue-50/[var(--panel-appearance-color-opacity-f35864389)]"><span className="flex items-center justify-between gap-2 text-sm font-medium"><span>{item.subject}</span><span className="text-xs text-muted-foreground">{new Date(item.lastCommentAt).toLocaleString('tr-TR')}</span></span><span className="mt-1 block line-clamp-2 text-xs text-muted-foreground">{last?.createdByName || 'Kullanıcı'}: {last?.body}</span></button>;
         })}
         {!items.length && <p className="py-6 text-center text-sm text-muted-foreground">Henüz konuşma yok.</p>}
       </Card> : layout === 'list' ? <Card className="overflow-x-auto p-2">
-        <table className="w-full min-w-[var(--panel-appearance-min-w-36bfad370)] text-left text-sm"><thead className="bg-slate-100 text-xs text-muted-foreground"><tr><th className="p-3">Not no</th><th className="p-3">Başlık</th><th className="p-3">Talep sahibi</th><th className="p-3">Durum</th><th className="p-3">Yayın kanıtı</th><th className="p-3">Sıradaki aksiyon</th><th className="p-3">Son mesajı yazan</th><th className="p-3">Son işlem</th><th className="p-3">Son mesaj</th></tr></thead><tbody>{items.map((item) => { const last = lastMessage(item); return <tr key={item.id} className="border-t align-top"><td className="whitespace-nowrap p-3 font-mono text-xs">{item.id.slice(0, 8).toUpperCase()}</td><td className="min-w-52 p-3"><button type="button" className="text-left font-medium text-blue-600 hover:underline" onClick={() => setSelectedId(item.id)}>{item.subject}</button><p className="text-xs text-muted-foreground">{sourceLabel(item)} · {moduleName(item)}</p></td><td className="p-3">{item.createdByName || 'Kullanıcı'}</td><td className="whitespace-nowrap p-3">{COLUMNS.find((column) => column.status === item.status)?.label}</td><td className="max-w-48 p-3 text-xs">{item.release ? `${item.release.state === 'deployed' ? 'Yayın doğrulandı' : item.release.state === 'withdrawn' ? 'Yayından kaldırıldı' : 'Yayınlanmadı'} · ${item.release.evidence}` : 'Yayın doğrulanmadı'}</td><td className="p-3">{item.nextAction?.party === 'biz' ? 'Promats Desk' : item.nextAction?.party === 'talep_sahibi' ? 'Talep sahibi' : item.nextAction?.party === 'baska' ? 'Başka sorumlu' : item.nextAction?.party === 'kimse' ? 'Kimse' : 'Belirlenmedi'}</td><td className="p-3">{last?.createdByName || 'Kullanıcı'}</td><td className="whitespace-nowrap p-3 text-xs">{new Date(item.updatedAt).toLocaleString('tr-TR')}</td><td className="max-w-64 p-3 text-xs"><p className="line-clamp-3">{last?.body}</p></td></tr>; })}</tbody></table>
+        <table className="w-full min-w-[var(--panel-appearance-min-w-36bfad370)] text-left text-sm"><thead className="bg-slate-100 text-xs text-muted-foreground"><tr><th className="p-3">Not no</th><th className="p-3">Başlık</th><th className="p-3">Talep sahibi</th><th className="p-3">Durum</th><th className="p-3">Yayın kanıtı</th><th className="p-3">Sıradaki aksiyon</th><th className="p-3">Son mesajı yazan</th><th className="p-3">Son işlem</th><th className="p-3">Son mesaj</th></tr></thead><tbody>{items.map((item) => { const last = lastMessage(item); return <tr key={item.id} className="border-t align-top"><td className="whitespace-nowrap p-3 font-mono text-xs">{item.id.slice(0, 8).toUpperCase()}</td><td className="min-w-52 p-3"><button type="button" className="text-left font-medium text-blue-600 hover:underline" onClick={() => openPanel(item.id)}>{item.subject}</button><p className="text-xs text-muted-foreground">{sourceLabel(item)} · {moduleName(item)}</p></td><td className="p-3">{item.createdByName || 'Kullanıcı'}</td><td className="whitespace-nowrap p-3">{COLUMNS.find((column) => column.status === item.status)?.label}</td><td className="max-w-48 p-3 text-xs">{item.release ? `${item.release.state === 'deployed' ? 'Yayın doğrulandı' : item.release.state === 'withdrawn' ? 'Yayından kaldırıldı' : 'Yayınlanmadı'} · ${item.release.evidence}` : 'Yayın doğrulanmadı'}</td><td className="p-3">{item.nextAction?.party === 'biz' ? 'Promats Desk' : item.nextAction?.party === 'talep_sahibi' ? 'Talep sahibi' : item.nextAction?.party === 'baska' ? 'Başka sorumlu' : item.nextAction?.party === 'kimse' ? 'Kimse' : 'Belirlenmedi'}</td><td className="p-3">{last?.createdByName || 'Kullanıcı'}</td><td className="whitespace-nowrap p-3 text-xs">{new Date(item.updatedAt).toLocaleString('tr-TR')}</td><td className="max-w-64 p-3 text-xs"><p className="line-clamp-3">{last?.body}</p></td></tr>; })}</tbody></table>
         {!items.length && <p className="p-6 text-center text-sm text-muted-foreground">Bu filtrede yazılım görevi yok.</p>}
       </Card> : <div className="min-w-0">
         <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:snap-none" aria-label="Görev panosu">
@@ -517,7 +507,7 @@ export default function YazilimGorevleriClient() {
                   return <article key={item.id} role="button" tabIndex={0} aria-label={`${item.subject} notunu aç`}
                     draggable onDragStart={(event) => { draggingIdRef.current = item.id; setDragging(item.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', item.id); }}
                     onDragEnd={() => { draggingIdRef.current = null; setDragging(undefined); }}
-                    onClick={() => setSelectedId(item.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSelectedId(item.id); } }}
+                    onClick={() => openPanel(item.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPanel(item.id); } }}
                     className={`cursor-pointer rounded-2xl border bg-card p-3 text-left shadow-sm transition hover:border-blue-400 hover:shadow-md focus-visible:outline-none focus-visible:ring-[length:var(--panel-appearance-ring-747614001)] focus-visible:ring-blue-400 ${['high', 'critical'].includes(item.priority) ? 'border-[var(--state-danger)]' : 'border-blue-100'} ${dragging === item.id ? 'opacity-[var(--panel-appearance-opacity-d2cbad71f)]' : ''}`}>
                     <div className="flex items-start justify-between gap-1"><h3 className="line-clamp-3 text-sm font-medium leading-5">{item.subject}</h3><span className="shrink-0 text-[length:var(--panel-appearance-text-38cb6b4a2)] text-muted-foreground">{item.comments.length} yorum</span></div>
                     <p className="mt-2 line-clamp-5 break-words text-xs leading-4 text-muted-foreground">{sourceLabel(item)} · {moduleName(item)} · {item.pagePath} · Son işlem: {new Date(item.updatedAt).toLocaleString('tr-TR')} · Sıradaki: {item.nextAction?.party === 'biz' ? 'Promats Desk' : item.nextAction?.party === 'talep_sahibi' ? 'Talep sahibi' : item.nextAction?.party === 'baska' ? 'Başka sorumlu' : item.nextAction?.party === 'kimse' ? 'Kimse' : 'Belirlenmedi'} · Son mesaj: {last?.createdByName || 'Kullanıcı'} · {last?.body || ''}</p>

@@ -21,6 +21,8 @@ export type PageFeedbackListFilters = {
 export const pageFeedbackApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getPageFeedback: builder.query<PageFeedbackThread, string>({
+      // Kapatılan notun ayrıntısını bir sonraki erişim doğrulanmadan gösterme.
+      keepUnusedDataFor: 0,
       query: (id) => `${ADMIN_BASE}/${encodeURIComponent(id)}`,
       providesTags: (_res, _err, id) => [{ type: 'PageFeedback', id }],
     }),

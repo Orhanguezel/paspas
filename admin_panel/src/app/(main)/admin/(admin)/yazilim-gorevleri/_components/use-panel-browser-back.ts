@@ -1,34 +1,40 @@
 'use client';
 
-import * as React from 'react';
+import { useLayoutEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 const PANEL_STATE_KEY = '__promatsDeskPanelHistory';
 
-/** A mobile Back press consumes only the open panel's history entry. */
-export function usePanelBrowserBack(open: boolean, onBack: () => void) {
-  const id = React.useRef(`panel-${Math.random().toString(36).slice(2)}`);
-  const onBackRef = React.useRef(onBack);
-  onBackRef.current = onBack;
+function openPanel(id: string) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('thread', id);
+  window.history.pushState({ [PANEL_STATE_KEY]: id }, '', url);
+}
 
-  // Geçmiş adımı panelin ilk çiziminden önce kurulur; açılış ile normal effect
-  // arasındaki kısa sürede gelen Back alttaki sayfaya ulaşamaz.
-  React.useLayoutEffect(() => {
-    if (!open) return;
-    const marker = id.current;
-    if (window.history.state?.[PANEL_STATE_KEY] !== marker) window.history.pushState({ ...window.history.state, [PANEL_STATE_KEY]: marker }, '', window.location.href);
-    const handlePopState = () => {
-      // Panel açıkken başka bir iç gezinme adımı eklenmişse ilk Back bizi hâlâ
-      // panelin işaretli adımına getirir. Bu durumda paneli kapatmayız.
-      if (window.history.state?.[PANEL_STATE_KEY] !== marker) onBackRef.current();
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [open]);
+function closePanel() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has('thread')) return;
+  if (window.history.state?.[PANEL_STATE_KEY] === url.searchParams.get('thread')) {
+    window.history.back();
+    return;
+  }
+  url.searchParams.delete('thread');
+  window.history.replaceState(null, '', url);
+}
 
-  return React.useCallback(() => {
-    onBackRef.current();
-    if (window.history.state?.[PANEL_STATE_KEY] === id.current) {
-      window.history.back();
-    }
-  }, []);
+export function usePanelBrowserBack() {
+  const thread = useSearchParams().get('thread');
+  const selectedId = thread && /^[a-zA-Z0-9_-]{1,36}$/.test(thread) ? thread : undefined;
+
+  useLayoutEffect(() => {
+    // Doğrudan bağlantıda da ilk geri adımı listeye döner. Yenilemede aynı adımı tekrar ekleme.
+    if (!selectedId || window.history.state?.[PANEL_STATE_KEY] === selectedId) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('thread') !== selectedId) return;
+    url.searchParams.delete('thread');
+    window.history.replaceState(window.history.state, '', url);
+    openPanel(selectedId);
+  }, [selectedId]);
+
+  return { selectedId, openPanel, closePanel };
 }
