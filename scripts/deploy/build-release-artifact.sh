@@ -4,35 +4,50 @@ set -Eeuo pipefail
 export PATH="${BUN_INSTALL:-$HOME/.bun}/bin:$PATH"
 
 SOURCE_REPO="${PASPAS_SOURCE_REPO:-$(git rev-parse --show-toplevel)}"
-TARGET_REF="${1:-HEAD}"
-OUTPUT_DIR="${PASPAS_ARTIFACT_DIR:-/tmp}"
+TARGET_REF="${1:-origin/main}"
 BUILD_ROOT=''
 
 log() { printf '\n==> %s\n' "$*"; }
 die() { printf '\nHATA: %s\n' "$*" >&2; exit 1; }
 cleanup() {
-  if [[ -n "$BUILD_ROOT" && -d "$BUILD_ROOT/source" ]]; then
-    git -C "$SOURCE_REPO" worktree remove --force "$BUILD_ROOT/source" >/dev/null 2>&1 || true
+  if [[ -n "$BUILD_ROOT" && -d "$BUILD_ROOT" ]]; then
+    rm -rf -- "$BUILD_ROOT"
   fi
-  [[ -n "$BUILD_ROOT" && -d "$BUILD_ROOT" ]] && rm -rf -- "$BUILD_ROOT"
 }
 trap cleanup EXIT
+trap 'exit 130' INT TERM
 
 command -v bun >/dev/null || die 'bun bulunamadi'
 command -v rsync >/dev/null || die 'rsync bulunamadi'
 command -v tar >/dev/null || die 'tar bulunamadi'
 
-COMMIT="$(git -C "$SOURCE_REPO" rev-parse "$TARGET_REF^{commit}")"
+# Koordinatörün eşitlediği tek main ucunu paketle. Yerel replace nesnelerini kullanma.
+export GIT_NO_REPLACE_OBJECTS=1
+[[ "$(git -C "$SOURCE_REPO" symbolic-ref -q HEAD)" == refs/heads/main ]] || die 'Ana çalışma ağacı main olmalı'
+COMMIT="$(git -C "$SOURCE_REPO" rev-parse --verify --end-of-options "$TARGET_REF^{commit}")"
+[[ "$COMMIT" == "$(git -C "$SOURCE_REPO" rev-parse --verify HEAD)" &&
+   "$COMMIT" == "$(git -C "$SOURCE_REPO" rev-parse --verify refs/remotes/origin/main)" ]] ||
+  die 'Hedef commit, main ve origin/main eşleşmiyor'
+git -C "$SOURCE_REPO" diff --quiet HEAD -- || die 'İzlenen dosyalarda bekleyen değişiklik var'
 SHORT_COMMIT="$(git -C "$SOURCE_REPO" rev-parse --short=12 "$COMMIT")"
 RELEASE_ID="$(date -u +%Y%m%dT%H%M%SZ)-$SHORT_COMMIT"
-BUILD_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/paspas-release-build.XXXXXX")"
+
+mountpoint -q /mnt/projeler || die 'Harici disk bağlı değil'
+TMPDIR="$(realpath -e -- "${TMPDIR:?Harici diskte TMPDIR gerekli}")"
+OUTPUT_DIR="$(realpath -m -- "${PASPAS_ARTIFACT_DIR:-$TMPDIR}")"
+[[ "$TMPDIR" == /mnt/projeler/* && -d "$TMPDIR" && -w "$TMPDIR" &&
+   "$OUTPUT_DIR" == /mnt/projeler/* ]] || die 'Derleme ve paket yolları /mnt/projeler altında olmalı'
+export TMPDIR
+BUILD_ROOT="$(mktemp -d "$TMPDIR/paspas-release-build.XXXXXX")"
 SRC="$BUILD_ROOT/source"
 STAGE="$BUILD_ROOT/$RELEASE_ID"
 ARTIFACT="$OUTPUT_DIR/paspas-release-$RELEASE_ID.tar.gz"
 
 mkdir -p "$OUTPUT_DIR"
-install -d -m 755 "$STAGE"
-git -C "$SOURCE_REPO" worktree add --detach "$SRC" "$COMMIT"
+install -d -m 755 "$STAGE" "$SRC"
+# Yalnız sabitlenmiş Git nesnesi. İzlenmeyen dosyalar, yerel ayarlar ve .git taşınmaz.
+git -C "$SOURCE_REPO" -c tar.umask=0022 archive --format=tar "$COMMIT" |
+  tar --extract --no-same-owner --preserve-permissions --directory="$SRC"
 
 copy_standalone() {
   local app_dir=$1 output_dir=$2
@@ -114,12 +129,17 @@ commit=$COMMIT
 created_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 EOF
 
+# Bazı eski varlık adları UTF-8 değil. uutils 0.10 dosya adını yazarken
+# değiştirebiliyor. GNU varsa onu kullan ve listeyi paketlemeden doğrula.
+SHA256_TOOL=sha256sum
+if command -v gnusha256sum >/dev/null; then SHA256_TOOL=gnusha256sum; fi
 (
   cd "$STAGE"
-  find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
+  find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 "$SHA256_TOOL" >SHA256SUMS
+  "$SHA256_TOOL" --check SHA256SUMS >/dev/null
 )
 tar -C "$BUILD_ROOT" -czf "$ARTIFACT" "$RELEASE_ID"
-sha256sum "$ARTIFACT" >"$ARTIFACT.sha256"
+"$SHA256_TOOL" "$ARTIFACT" >"$ARTIFACT.sha256"
 
 log "artifact hazir: $ARTIFACT"
 printf '%s\n' "$ARTIFACT"
