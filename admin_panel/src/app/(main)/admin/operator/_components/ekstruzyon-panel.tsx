@@ -10,13 +10,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import {
-  ekstruzyonApi,
   useBaslatEkstruzyonMutation,
   useDurdurEkstruzyonMutation,
   useGetEkstruzyonQuery,
 } from '@/integrations/endpoints/admin/erp/ekstruzyon_admin.endpoints';
 
-import { useAppDispatch } from '@/stores/hooks';
 import { aktifGranuluOneAl, uretimToplamiKg } from './ekstruzyon-gorunum';
 
 const kg = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -50,7 +48,6 @@ export function EkstruzyonPanel() {
   });
   const [baslat, baslatma] = useBaslatEkstruzyonMutation();
   const [durdur, durdurma] = useDurdurEkstruzyonMutation();
-  const dispatch = useAppDispatch();
   const [baslatmaHatasi, setBaslatmaHatasi] = useState<string | null>(null);
   const [bitirId, setBitirId] = useState<string | null>(null);
   const [formul, setFormul] = useState('');
@@ -65,12 +62,7 @@ export function EkstruzyonPanel() {
     if (!data?.hat || aktif || baslatma.isLoading) return;
     setBaslatmaHatasi(null);
     try {
-      const row = await baslat({ granulId, id: crypto.randomUUID() }).unwrap();
-      dispatch(ekstruzyonApi.util.updateQueryData('getEkstruzyon', undefined, (draft) => {
-        if (!row.bitis && !draft.aktif && !draft.sonKayitlar.some(({ id }) => id === row.id)) {
-          draft.aktif = row;
-        }
-      }));
+      await baslat({ granulId, id: crypto.randomUUID() }).unwrap();
       toast.success('Ekstrüzyon başlatıldı.');
     } catch (error) {
       setBaslatmaHatasi(errorText(error));
@@ -89,9 +81,6 @@ export function EkstruzyonPanel() {
     try {
       const row = await durdur({ id: aktif.id, formulSayisi, receteId: calisan.receteId, formulKg: calisan.formulKg }).unwrap();
       toast.success(`${kg.format(row.toplamKg ?? 0)} kg üretim stoğa işlendi.`);
-      dispatch(ekstruzyonApi.util.updateQueryData('getEkstruzyon', undefined, (draft) => {
-        if (row.bitis && draft.aktif?.id === row.id) draft.aktif = null;
-      }));
       setBitirId(null);
     } catch (error) {
       setIslemHatasi(errorText(error));

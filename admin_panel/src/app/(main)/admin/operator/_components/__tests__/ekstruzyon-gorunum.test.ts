@@ -1,3 +1,4 @@
+import { describe, it } from 'vitest';
 import { deepStrictEqual, strictEqual } from 'node:assert';
 import { aktifGranuluOneAl, uretimToplamiKg } from '../ekstruzyon-gorunum';
 

@@ -43,10 +43,28 @@ export const ekstruzyonApi = baseApi.injectEndpoints({
     }),
     baslatEkstruzyon: build.mutation<EkstruzyonKaydi, { id: string; granulId: string }>({
       query: (body) => ({ url: base + '/baslat', method: 'POST', body }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null);
+        if (!result) return; // The component renders the rejection from unwrap().
+        const row = result.data;
+        dispatch(ekstruzyonApi.util.updateQueryData('getEkstruzyon', undefined, (draft) => {
+          if (!row.bitis && !draft.aktif && !draft.sonKayitlar.some(({ id }) => id === row.id)) {
+            draft.aktif = row;
+          }
+        }));
+      },
       invalidatesTags: (result) => result ? [ekstruzyonTag] : [],
     }),
     durdurEkstruzyon: build.mutation<EkstruzyonKaydi, { id: string; formulSayisi: number; receteId: string; formulKg: number }>({
       query: (body) => ({ url: base + '/durdur', method: 'POST', body }),
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        const result = await queryFulfilled.catch(() => null);
+        if (!result) return; // The component renders the rejection from unwrap().
+        const row = result.data;
+        dispatch(ekstruzyonApi.util.updateQueryData('getEkstruzyon', undefined, (draft) => {
+          if (row.bitis && draft.aktif?.id === row.id) draft.aktif = null;
+        }));
+      },
       invalidatesTags: [ekstruzyonTag, { type: 'Stoklar', id: 'LIST' }, { type: 'Hareketler', id: 'LIST' }],
     }),
   }),
