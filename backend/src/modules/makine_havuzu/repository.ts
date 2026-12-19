@@ -1,9 +1,10 @@
+import { sideAssemblyContext } from '@/modules/_shared/mamul';
 import { activeMachineQueue, pendingInsertionIndex, queueVersion } from '@/modules/is_yukler/kuyruk-onizleme';
 import { resequenceMakine } from '@/modules/is_yukler/repository';
 import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, desc, eq, inArray, isNull, like, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, like, ne, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/mysql-core';
 
@@ -210,6 +211,8 @@ export type AtanmamisOperasyonDto = {
   mamulKod: string;
   mamulAd: string;
   taraf: string | null;
+  operasyonBirim: string | null;
+  assemblyContext?: ReturnType<typeof sideAssemblyContext>;
   urunStok: number;
   operasyonAdi: string;
   sira: number;
@@ -233,6 +236,9 @@ export async function repoListAtanmamis(): Promise<AtanmamisOperasyonDto[]> {
       mamulKod: mamulUrunler.kod,
       mamulAd: mamulUrunler.ad,
       taraf: uretimEmirleri.taraf,
+      operasyonBirim: sql<string | null>`coalesce((select p.birim from urunler p where p.id=${uretimEmriOperasyonlari.uretilen_urun_id}), ${urunler.birim})`,
+      partiNo: uretimEmirleri.parti_no,
+      mamulUrunId: uretimEmirleri.mamul_urun_id,
       urunStok: urunler.stok,
       operasyonAdi: uretimEmriOperasyonlari.operasyon_adi,
       sira: uretimEmriOperasyonlari.sira,
@@ -266,6 +272,8 @@ export async function repoListAtanmamis(): Promise<AtanmamisOperasyonDto[]> {
     mamulKod: r.mamulKod,
     mamulAd: r.mamulAd,
     taraf: r.taraf ?? null,
+    operasyonBirim: r.operasyonBirim,
+    assemblyContext: sideAssemblyContext({ ...r, id: r.uretimEmriId }),
     urunStok: Number(r.urunStok ?? 0),
     operasyonAdi: r.operasyonAdi,
     sira: r.sira,
@@ -535,7 +543,11 @@ export async function assignOperationInTransaction(tx: QueueTransaction, data: A
     makine_id: makineId,
   };
   if (montajSecim !== undefined) {
-    if (karsi?.montaj) {
+    const pairedOrder = emir.parti_no && (emir.taraf === 'sag' || emir.taraf === 'sol');
+    if (pairedOrder && Number(montajSecim) !== opRow.montaj) {
+      throw Error('montaj_cifti_taslak_gerekli');
+    }
+    if (karsi?.montaj && !pairedOrder) {
       await tx
         .update(uretimEmriOperasyonlari)
         .set({ montaj: 0, montaj_makine_id: null })
@@ -592,9 +604,39 @@ export async function assignOperationInTransaction(tx: QueueTransaction, data: A
   return queueId;
 }
 
+// Validate the final state after both the assignment and any paired draft edits.
+// A move alone must never silently repair or perpetuate duplicate assembly flags.
+export async function validateAssignedPairs(tx: QueueTransaction, operationIds: string[]) {
+  if (!operationIds.length) return;
+  const assigned = await tx.select({ batch: uretimEmirleri.parti_no, product: uretimEmirleri.mamul_urun_id })
+    .from(uretimEmriOperasyonlari)
+    .innerJoin(uretimEmirleri, eq(uretimEmirleri.id, uretimEmriOperasyonlari.uretim_emri_id))
+    .where(and(inArray(uretimEmriOperasyonlari.id, operationIds), inArray(uretimEmirleri.taraf, ['sag', 'sol'])));
+  const pairs = assigned.filter(item => item.batch);
+  if (!pairs.length) return;
+  const operations = await tx.select({
+    batch: uretimEmirleri.parti_no, product: uretimEmirleri.mamul_urun_id, side: uretimEmirleri.taraf,
+    assembly: uretimEmriOperasyonlari.montaj,
+  }).from(uretimEmirleri)
+    .innerJoin(uretimEmriOperasyonlari, eq(uretimEmriOperasyonlari.uretim_emri_id, uretimEmirleri.id))
+    .where(and(eq(uretimEmirleri.is_active, 1), ne(uretimEmirleri.durum, 'iptal'),
+      inArray(uretimEmirleri.taraf, ['sag', 'sol']),
+      or(...pairs.map(pair => and(eq(uretimEmirleri.parti_no, pair.batch!), eq(uretimEmirleri.mamul_urun_id, pair.product))))))
+    .orderBy(asc(uretimEmriOperasyonlari.id)).for('update');
+  for (const pair of pairs) {
+    const group = operations.filter(row => row.batch === pair.batch && row.product === pair.product);
+    if (new Set(group.map(row => row.side)).size === 2 && group.filter(row => row.assembly).length !== 1) {
+      throw Error('montaj_cifti_taslak_gerekli');
+    }
+  }
+}
+
 /** Operasyonu makineye ata */
 export async function repoAtaOperasyon(data: AtaBody): Promise<void> {
-  await db.transaction((tx) => assignOperationInTransaction(tx, data));
+  await db.transaction(async tx => {
+    await assignOperationInTransaction(tx, data);
+    await validateAssignedPairs(tx, [data.emirOperasyonId]);
+  });
   await recalcMakineKuyrukTarihleri(data.makineId);
 }
 

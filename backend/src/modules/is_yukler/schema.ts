@@ -16,6 +16,7 @@ export type IsYukuDto = {
   mamulKod: string | null;
   mamulAd: string | null;
   taraf: string | null;
+  assemblyContext?: { key: string; side: 'sag' | 'sol' };
   operasyonAdi: string | null;
   musteriAd: string | null;
   sira: number;

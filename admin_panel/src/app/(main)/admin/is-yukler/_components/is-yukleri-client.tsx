@@ -1,6 +1,7 @@
 'use client';
 import { machineSortName, orderMachineGroups } from '@/integrations/shared/erp/machine-display-order';
 import { machineLabel } from '@/lib/erp/machine-label';
+import { operationAmounts } from '@/lib/erp/operation-amounts';
 import { ForecastEnd, QuantitySummary } from '@/components/queue-estimate';
 
 import { useMemo, useState } from 'react';
@@ -77,11 +78,7 @@ function ListRow({ item }: { item: IsYukuDto }) {
         {productInfo && <p className="wrap-anywhere">{productInfo}</p>}
       </div>
       <div className="min-w-0">
-        <QuantitySummary item={{
-          planlananMiktar: item.planlananMiktar,
-          uretilenMiktar: item.uretilenMiktar,
-          birim: item.operasyonBirim ?? item.birim,
-        }} compact grouped />
+        <QuantitySummary item={operationAmounts(item)} compact grouped />
       </div>
       <div className="min-w-0">
         <ForecastEnd value={item.tahminiBitis} compact grouped />
@@ -142,7 +139,7 @@ function IsYukuPanosu({ groups }: { groups: MakineGrubu[] }) {
             <Badge variant="outline" className="font-normal text-black">{IS_YUKU_DURUM_LABELS[item.durum] || (item.durum === 'calisiyor' ? 'Çalışıyor' : item.durum === 'duraklatildi' ? 'Duraklatıldı' : 'Bekliyor')}</Badge>
             {item.montaj && <Badge variant="secondary">Montaj</Badge>}
           </div>
-          <QuantitySummary item={item} />
+          <QuantitySummary item={operationAmounts(item)} />
           <ForecastEnd value={item.tahminiBitis} />
         </li>)}
       </ol>

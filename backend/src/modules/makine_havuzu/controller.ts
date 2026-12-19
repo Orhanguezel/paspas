@@ -118,6 +118,9 @@ export const ataOperasyon: RouteHandler = async (req, reply) => {
     req.log.error({ error }, 'ata_operasyon_failed');
     const msg = error instanceof Error ? error.message : 'sunucu_hatasi';
     if (msg === 'emir_operasyonu_bulunamadi') return reply.code(404).send({ error: { message: msg } });
+    if (msg === 'montaj_cifti_taslak_gerekli') return reply.code(409).send({
+      error: { message: 'Sağ ve sol montajını Makine Atamalarını Düzenle ekranında birlikte seçin.' },
+    });
     if (msg === 'operasyon_atamaya_uygun_degil') return reply.code(409).send({ error: { message: 'Operasyon artık atamaya uygun değil.' } });
     if (msg === 'makine_bulunamadi') return reply.code(409).send({ error: { message: 'Hedef makine aktif değil.' } });
     if (msg === 'kalip_makine_uyumsuz') return reply.code(400).send({ error: { message: msg } });

@@ -1,3 +1,5 @@
+import { normalizeAssemblyContext } from './assembly-context';
+import type { AssemblyContext } from './assembly-context';
 import type { MiktarHesabi } from './uretim-miktar.types';
 // =============================================================
 // FILE: src/integrations/shared/erp/is_yukler.types.ts
@@ -17,6 +19,7 @@ export interface IsYukuDto {
   mamulKod: string | null;
   mamulAd: string | null;
   taraf: string | null;
+  assemblyContext?: AssemblyContext;
   operasyonAdi: string | null;
   musteriAd: string | null;
   sira: number;
@@ -57,7 +60,9 @@ export interface IsYukuListResponse {
 }
 
 export const IS_YUKU_DURUM_LABELS: Record<string, string> = {
-  bekliyor: "",
+  bekliyor: "Bekliyor",
+  calisiyor: "Çalışıyor",
+  duraklatildi: "Duraklatıldı",
   devam_ediyor: "Devam Ediyor",
   tamamlandi: "Tamamlandı",
   iptal: "İptal",
@@ -96,6 +101,7 @@ export function normalizeIsYuku(raw: unknown): IsYukuDto {
     mamulKod: r.mamulKod != null ? toStr(r.mamulKod) : null,
     mamulAd: r.mamulAd != null ? toStr(r.mamulAd) : null,
     taraf: r.taraf != null ? toStr(r.taraf) : null,
+    assemblyContext: normalizeAssemblyContext(r.assemblyContext),
     operasyonAdi: r.operasyonAdi != null ? toStr(r.operasyonAdi) : null,
     musteriAd: r.musteriAd != null ? toStr(r.musteriAd) : null,
     sira: toNum(r.sira),

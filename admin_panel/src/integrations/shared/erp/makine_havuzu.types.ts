@@ -1,3 +1,5 @@
+import { normalizeAssemblyContext } from './assembly-context';
+import type { AssemblyContext } from './assembly-context';
 import type { MiktarHesabi } from './uretim-miktar.types';
 // =============================================================
 // FILE: src/integrations/shared/erp/makine_havuzu.types.ts
@@ -124,6 +126,8 @@ export interface AtanmamisOperasyonDto {
   mamulKod: string;
   mamulAd: string;
   taraf: string | null;
+  operasyonBirim?: string;
+  assemblyContext?: AssemblyContext;
   urunStok: number;
   operasyonAdi: string;
   sira: number;
@@ -217,6 +221,8 @@ export function normalizeAtanmamisOperasyon(raw: unknown): AtanmamisOperasyonDto
     mamulKod: toStr(r.mamulKod),
     mamulAd: toStr(r.mamulAd),
     taraf: r.taraf != null ? toStr(r.taraf) : null,
+    operasyonBirim: typeof r.operasyonBirim === "string" ? r.operasyonBirim : undefined,
+    assemblyContext: normalizeAssemblyContext(r.assemblyContext),
     urunStok: toNum(r.urunStok),
     operasyonAdi: toStr(r.operasyonAdi),
     sira: toNum(r.sira, 1),

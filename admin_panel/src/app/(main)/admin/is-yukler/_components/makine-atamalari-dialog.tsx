@@ -18,10 +18,14 @@ import {
 import { useListAtanmamisAdminQuery } from '@/integrations/endpoints/admin/erp/makine_havuzu_admin.endpoints';
 import type { IsYukuDto } from '@/integrations/shared/erp/is_yukler.types';
 
+import { operationAmounts } from '@/lib/erp/operation-amounts';
+import { assemblyPair, pendingAssemblyDefault, selectAssembly } from './assembly-selection';
+import type { AssemblyCard } from './assembly-selection';
+
 type Machine = { id: string; ad: string };
-type Card = {
-  id: string; machine: string | null; name: string; order: string; product: string | null; code: string | null;
-  unassigned: boolean; locked: boolean; status: string; assembly: boolean; planned: number; produced: number;
+type Card = AssemblyCard & {
+  machine: string | null; name: string; order: string; product: string | null; code: string | null;
+  status: string; planned: number;
   unit: string; start?: string | null; end?: string | null;
 };
 type Stop = MachineAssignmentPreview['stops'][number];
@@ -81,7 +85,7 @@ export default function MakineAtamalariDialog({
     ...(unassignedQuery.currentData ?? []).map((op) => ({
       id: op.id, machine: null, name: op.operasyonAdi, order: op.emirNo, product: op.mamulAd, code: op.urunKod,
       unassigned: true, locked: false, status: 'Atanmamış', assembly: op.montaj, planned: op.planlananMiktar, produced: 0,
-      unit: 'adet',
+      unit: op.operasyonBirim === 'takim' ? 'takım' : op.operasyonBirim ?? 'adet', assemblyContext: op.assemblyContext,
     })),
     ...(scheduleQuery.currentData?.items ?? initialJobs).filter((job) => !job.bosMakine && activeStates.includes(job.durum))
       .sort((a, b) => Number(a.durum === 'bekliyor') - Number(b.durum === 'bekliyor') || a.sira - b.sira)
@@ -89,8 +93,8 @@ export default function MakineAtamalariDialog({
         id: job.kuyrukId, machine: job.makineId, name: job.operasyonAdi ?? job.urunAd ?? job.emirNo,
         order: job.emirNo, product: job.mamulAd, code: job.urunKod, unassigned: false, locked: job.durum !== 'bekliyor',
         status: job.durum === 'calisiyor' ? 'Çalışıyor' : job.durum === 'duraklatildi' ? 'Duraklatıldı' : 'Bekliyor',
-        assembly: job.montaj, planned: job.planlananMiktar, produced: job.uretilenMiktar,
-        unit: job.operasyonBirim ?? job.birim ?? 'adet', start: job.durum === 'bekliyor' ? job.tahminiBaslangic : job.gercekBaslangic, end: job.tahminiBitis,
+        assembly: job.montaj, assemblyContext: job.assemblyContext, planned: job.planlananMiktar, produced: operationAmounts(job).uretilenMiktar,
+        unit: operationAmounts(job).birim ?? 'adet', start: job.durum === 'bekliyor' ? job.tahminiBaslangic : job.gercekBaslangic, end: job.tahminiBitis,
       })),
   ], [initialJobs, scheduleQuery.currentData, unassignedQuery.currentData]);
   const groups = useMemo(() => projectQueues(cards, draft.moves), [cards, draft.moves]);
@@ -130,10 +134,18 @@ export default function MakineAtamalariDialog({
       if (card.unassigned && !machine) undoMove(card);
       return;
     }
-    setDraft((current) => ({ ...current, moves: [
-      ...current.moves.filter((move) => move.id !== card.id),
-      { id: card.id, unassigned: card.unassigned, target: machine, position },
-    ] }));
+    const original = projectQueues(cards, []).get(queueKey(machine)) ?? [];
+    if (machine === card.machine && original.findIndex(row => row.id === card.id) === position - 1) {
+      undoMove(card);
+      return;
+    }
+    setDraft((current) => ({
+      ...current,
+      moves: [
+        ...current.moves.filter((move) => move.id !== card.id),
+        { id: card.id, unassigned: card.unassigned, target: machine, position },
+      ],
+    }));
   }
 
   function undoMove(card: Card) {
@@ -141,11 +153,7 @@ export default function MakineAtamalariDialog({
   }
 
   function setAssembly(card: Card, enabled: boolean) {
-    setDraft((current) => {
-      const flags = current.assembly.filter((item) => item.id !== card.id);
-      if (enabled !== card.assembly) flags.push({ id: card.id, unassigned: card.unassigned, enabled });
-      return { ...current, assembly: flags };
-    });
+    setDraft((current) => ({ ...current, assembly: selectAssembly(cards, current.assembly, card, enabled) }));
   }
 
   async function refreshPlan() {
@@ -224,6 +232,11 @@ export default function MakineAtamalariDialog({
           if (query && ![card.name, card.order, card.product, card.code].some((value) => value?.toLocaleLowerCase('tr-TR').includes(query))) return null;
           const movement = draft.moves.find((item) => item.id === card.id);
           const assembly = draft.assembly.find((item) => item.id === card.id);
+          const pair = assemblyPair(cards, card);
+          const defaultCard = pendingAssemblyDefault(cards, card);
+          const pairHasSelection = pair && draft.assembly.some((flag) => flag.id === pair.left.id || flag.id === pair.right.id);
+          const assemblyEnabled = assembly?.enabled ?? card.assembly;
+          const counterpart = pair && (pair.left.id === card.id ? pair.right : pair.left);
           const time = preview?.times[card.id];
           const isChanged = Boolean(movement || assembly || time);
           return <div key={card.id}>
@@ -258,10 +271,12 @@ export default function MakineAtamalariDialog({
                 </>}
               </p>}
               <Label className="flex items-center gap-2 text-sm">
-                <Checkbox checked={assembly?.enabled ?? card.assembly} disabled={card.locked || card.produced > 0 || saving}
+                <Checkbox checked={assemblyEnabled} disabled={card.locked || card.produced > 0 || counterpart?.locked || Boolean(counterpart?.produced) || Boolean(card.assemblyContext && !pair) || saving}
                   onCheckedChange={(value) => setAssembly(card, value === true)} />
-                Montaj {assembly?.enabled ?? card.assembly ? 'Evet' : 'Hayır'}
+                Montaj {assemblyEnabled ? 'Evet' : 'Hayır'}
               </Label>
+              {defaultCard === card && !pairHasSelection && <Button size="sm" type="button" variant="outline"
+                disabled={saving} onClick={() => setAssembly(card, true)}>Montajı yalnız sola al</Button>}
               <details className="text-sm">
                 <summary className="cursor-pointer rounded-sm py-1 font-medium focus-visible:outline-2 focus-visible:outline-primary">Atama işlemleri</summary>
                 <div className="mt-2 grid gap-2">
@@ -324,9 +339,9 @@ export default function MakineAtamalariDialog({
         {machines.filter((machine) => !filter || machine.id === filter).map(renderColumn)}
       </div>
       {preview?.material.length ? <details className="max-h-24 overflow-auto rounded-md border px-3 py-2 text-sm">
-        <summary className="cursor-pointer font-medium">Üretim için eksik malzeme</summary>
+        <summary className="cursor-pointer font-medium">Aşamalara göre eksik malzeme</summary>
         {preview.material.map((order) => <p key={order.number}>{order.number}: {order.items.map((item) =>
-          `${item.urunAd} · ihtiyaç ${number.format(item.gerekliMiktar)} · eksik ${number.format(item.eksikMiktar)}`).join(', ')}</p>)}
+          `${item.stage ?? 'Üretim'} · ${item.urunAd} · ihtiyaç ${number.format(item.gerekliMiktar)} · eksik ${number.format(item.eksikMiktar)} ${item.birim ?? ''}`).join(', ')}</p>)}
       </details> : null}
       {preview?.stops.length ? <section className="max-h-[28dvh] space-y-3 overflow-auto rounded-md border p-3" aria-label="Kontrollü üretim devri">
         {preview.stops.map((stop) => {

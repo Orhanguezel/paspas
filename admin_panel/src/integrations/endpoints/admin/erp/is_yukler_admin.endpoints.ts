@@ -29,7 +29,7 @@ export type MachineAssignmentPreview = {
   version: string;
   stops: { id: string; running: boolean; revision: number; produced: number; scrap: number; started: string | null; stopped: string | null }[];
   times: Record<string, { start: string | null; end: string | null }>;
-  material: { number: string; items: { urunId: string; urunAd: string; gerekliMiktar: number; eksikMiktar: number }[] }[];
+  material: { number: string; items: { stage?: 'Üretim' | 'Montaj' | 'Paketleme'; birim?: string; urunId: string; urunAd: string; gerekliMiktar: number; eksikMiktar: number }[] }[];
 };
 export type MachineTransferConfirmation = Pick<MachineAssignmentPreview['stops'][number], 'id' | 'revision' | 'produced' | 'scrap'> & {
   reason: string; physicalStopConfirmed: true;

@@ -1,3 +1,4 @@
+import { sideAssemblyContext } from '@/modules/_shared/mamul';
 import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
@@ -30,7 +31,9 @@ type QueueJoinRow = {
   urunAd: string | null;
   mamulKod: string | null;
   mamulAd: string | null;
-  taraf: string | null;
+  taraf: Parameters<typeof sideAssemblyContext>[0]['taraf'];
+  partiNo: string | null;
+  mamulUrunId: string | null;
   operasyonAdi: string | null;
   musteriAd: string | null;
   sira: number;
@@ -81,6 +84,9 @@ function toDto(row: QueueJoinRow): IsYukuDto {
     urunAd: row.urunAd,
     mamulKod: row.mamulKod,
     mamulAd: row.mamulAd,
+    assemblyContext: row.mamulUrunId ? sideAssemblyContext({
+      id: row.uretimEmriId, mamulUrunId: row.mamulUrunId, taraf: row.taraf, partiNo: row.partiNo,
+    }) : undefined,
     taraf: /-R$/i.test(row.urunKod ?? '') && /(?:^|\s)sağ(?:\s|$)/iu.test(row.urunAd ?? '') ? 'sag'
       : /-L$/i.test(row.urunKod ?? '') && /(?:^|\s)sol(?:\s|$)/iu.test(row.urunAd ?? '') ? 'sol'
       : row.taraf,
@@ -120,6 +126,8 @@ function selectQueue(where?: SQL) {
       mamulKod: mamulUrunler.kod,
       mamulAd: mamulUrunler.ad,
       taraf: uretimEmirleri.taraf,
+      partiNo: uretimEmirleri.parti_no,
+      mamulUrunId: uretimEmirleri.mamul_urun_id,
       operasyonAdi: uretimEmriOperasyonlari.operasyon_adi,
       musteriAd: uretimEmirleri.musteri_ozet,
       sira: makineKuyrugu.sira,

@@ -67,3 +67,8 @@ export function grupPlanlanan(grup: MamulGrup): number {
 export function grupAsimetrik(grup: MamulGrup): boolean {
   return new Set(grup.emirler.map((emir) => emir.planlananMiktar)).size > 1;
 }
+
+export function sideAssemblyContext(emir: Pick<MamulEmri, 'id' | 'partiNo' | 'mamulUrunId' | 'taraf'>) {
+  if (!emir.partiNo || (emir.taraf !== 'sag' && emir.taraf !== 'sol')) return undefined;
+  return { key: mamulGrupKey(emir), side: emir.taraf };
+}

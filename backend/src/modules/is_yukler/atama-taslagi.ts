@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm';
 import type { RouteHandler } from 'fastify';
 import { z } from 'zod';
 
@@ -9,9 +9,13 @@ import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
 import { adminAuditLogs } from '@/modules/admin_audit/schema';
 import { hareketler } from '@/modules/hareketler/schema';
-import { assignOperationInTransaction, removeQueueInTransaction } from '@/modules/makine_havuzu/repository';
+import { assignOperationInTransaction, removeQueueInTransaction, validateAssignedPairs } from '@/modules/makine_havuzu/repository';
 import { makineKuyrugu, makineler } from '@/modules/makine_havuzu/schema';
 import { durusKayitlari } from '@/modules/operator/schema';
+import { receteKalemleri, receteler } from '@/modules/receteler/schema';
+import { urunler } from '@/modules/urunler/schema';
+import { assemblyShortages } from '@/modules/uretim_emirleri/assembly-materials';
+import { readAssemblyQuantities } from '@/modules/uretim_emirleri/closure';
 import { checkHammaddeYeterlilik } from '@/modules/uretim_emirleri/hammadde_service';
 import { uretimEmirleri, uretimEmriOperasyonlari } from '@/modules/uretim_emirleri/schema';
 
@@ -53,9 +57,19 @@ async function applyAssembly(
   if (!operationIds.length) return;
   const edited = await tx.select().from(uretimEmriOperasyonlari)
     .where(inArray(uretimEmriOperasyonlari.id, operationIds));
-  const orderIds = [...new Set(edited.map((item) => item.uretim_emri_id))];
-  const orders = await tx.select().from(uretimEmirleri).where(inArray(uretimEmirleri.id, orderIds))
+  if (edited.length !== operationIds.length) throw Error('Montaj seçimi tekrarlı veya geçersiz.');
+  const selectedIds = [...new Set(edited.map((item) => item.uretim_emri_id))];
+  const selected = await tx.select().from(uretimEmirleri).where(inArray(uretimEmirleri.id, selectedIds));
+  const paired = selected.filter(row => row.parti_no && (row.taraf === 'sag' || row.taraf === 'sol'));
+  const orders = await tx.select().from(uretimEmirleri).where(or(
+    inArray(uretimEmirleri.id, selectedIds),
+    ...paired.map(row => and(
+      eq(uretimEmirleri.parti_no, row.parti_no!), eq(uretimEmirleri.mamul_urun_id, row.mamul_urun_id),
+      inArray(uretimEmirleri.taraf, ['sag', 'sol']), eq(uretimEmirleri.is_active, 1),
+    )),
+  ))
     .orderBy(asc(uretimEmirleri.id)).for('update');
+  const orderIds = orders.map(row => row.id);
   const siblings = await tx.select().from(uretimEmriOperasyonlari)
     .where(inArray(uretimEmriOperasyonlari.uretim_emri_id, orderIds))
     .orderBy(asc(uretimEmriOperasyonlari.id)).for('update');
@@ -64,6 +78,15 @@ async function applyAssembly(
   const changes = new Map(flags.map((flag) => [operationId(flag), flag.enabled]));
   if (consumed || orders.some((order) => !order.is_active || ['montaj_bekliyor', 'tamamlandi', 'iptal'].includes(order.durum))) {
     throw Error('Montajı başlamış veya kapanmış emrin montaj tercihi değiştirilemez.');
+  }
+  for (const row of paired) {
+    const pair = orders.filter(other => other.parti_no === row.parti_no &&
+      other.mamul_urun_id === row.mamul_urun_id && (other.taraf === 'sag' || other.taraf === 'sol'));
+    const pairOps = siblings.filter(op => pair.some(order => op.uretim_emri_id === order.id));
+    if (pair.length !== 2 || pair[0].taraf === pair[1].taraf ||
+      pairOps.filter(op => changes.get(op.id) ?? op.montaj === 1).length !== 1) {
+      throw Error('Aynı partideki sağ ve sol için yalnız bir montaj operasyonu seçin.');
+    }
   }
   for (const order of orders) {
     const group = siblings.filter((op) => op.uretim_emri_id === order.id);
@@ -83,16 +106,49 @@ async function applyAssembly(
   }
 }
 
+async function previewMaterials(tx: Tx, orders: (typeof uretimEmirleri.$inferSelect)[]) {
+  const ids = orders.map(order => order.id);
+  const selected = await tx.select({ id: uretimEmriOperasyonlari.uretim_emri_id })
+    .from(uretimEmriOperasyonlari).where(and(inArray(uretimEmriOperasyonlari.uretim_emri_id, ids),
+      eq(uretimEmriOperasyonlari.montaj, 1)));
+  const posted = await readAssemblyQuantities(selected.map(row => row.id), tx);
+  const recipes = selected.length ? await tx.select({
+    recipeId: receteler.id, productId: receteler.urun_id, target: receteler.hedef_miktar,
+    urun_id: urunler.id, miktar: receteKalemleri.miktar, kategori: urunler.kategori, birim: urunler.birim,
+    ad: urunler.ad, stok: urunler.stok, stokTakipAktif: urunler.stok_takip_aktif,
+  }).from(receteler).innerJoin(receteKalemleri, eq(receteKalemleri.recete_id, receteler.id))
+    .innerJoin(urunler, eq(urunler.id, receteKalemleri.urun_id))
+    .where(and(inArray(receteler.urun_id, orders.map(row => row.mamul_urun_id)), eq(receteler.is_active, 1))) : [];
+  return Promise.all(orders.map(async order => {
+    const production = await checkHammaddeYeterlilik(order.id, tx);
+    const assembly = posted.find(row => row.id === order.id);
+    const lines = recipes.filter(row => row.productId === order.mamul_urun_id);
+    const shortages = assembly && new Set(lines.map(row => row.recipeId)).size === 1
+      ? assemblyShortages(lines, Number(lines[0].target), order.urun_id, Number(order.planlanan_miktar), assembly.takim)
+      : [];
+    return { number: order.emir_no, items: [...production.map(row => ({ ...row, stage: 'Üretim' })), ...shortages] };
+  }));
+}
+
 async function runDraft(
   tx: Tx, draft: Draft, actor: string, expected?: { version: string; confirmations: Confirmation[] },
 ) {
   const requestKey = expected ? createHash('sha256').update(actor + ':' + expected.version).digest('hex').slice(0, 36) : null;
   const resultAlreadyApplied = { version: expected?.version, stops: [], times: {}, material: [] };
+  const confirmationHash = expected?.confirmations.length
+    ? createHash('sha256').update(JSON.stringify(expected.confirmations)).digest('hex') : undefined;
   async function alreadyApplied() {
-    if (!requestKey) return false;
-    const [existing] = await tx.select({ id: adminAuditLogs.id }).from(adminAuditLogs)
+    if (!requestKey || !expected) return false;
+    const [existing] = await tx.select({ payload: adminAuditLogs.payload }).from(adminAuditLogs)
       .where(and(eq(adminAuditLogs.id, requestKey), eq(adminAuditLogs.action, 'makine_atama_taslagi_uygulandi')));
-    return Boolean(existing);
+    if (!existing) return false;
+    // MySQL JSON nesne anahtarlarını yeniden sıralayabilir. İki taslağı da aynı şemayla karşılaştır.
+    const logged = z.object({ draft: draftSchema, version, confirmationHash: z.string().optional() }).safeParse(existing.payload);
+    if (!logged.success || logged.data.version !== expected.version ||
+      JSON.stringify(logged.data.draft) !== JSON.stringify(draft) || logged.data.confirmationHash !== confirmationHash) {
+      throw Error('Bu sürüm farklı bir taslakla uygulandı. Güncel işleri yükleyip değişiklikleri yeniden inceleyin.');
+    }
+    return true;
   }
   if (await alreadyApplied()) return resultAlreadyApplied;
   const items = [...draft.moves, ...draft.assembly];
@@ -183,12 +239,13 @@ async function runDraft(
   }
 
   await applyAssembly(tx, draft.assembly, operationId);
+  await validateAssignedPairs(tx, draft.moves.filter(move => move.unassigned && move.target).map(operationId));
   if (expected) {
     for (const machineId of machineIds) await recalcMakineKuyrukTarihleri(machineId, tx, now);
     await tx.insert(adminAuditLogs).values({
       id: requestKey!, actor_user_id: actor, action: 'makine_atama_taslagi_uygulandi',
       resource: 'is-yukler', resource_id: null, method: 'POST', path: '/admin/is-yukler/atama-taslagi/uygula', status_code: 200,
-      payload: { draft, version: fingerprint },
+      payload: { draft, version: fingerprint, confirmationHash },
     });
     return { version: fingerprint, stops, times: {}, material: [] };
   }
@@ -212,9 +269,7 @@ async function runDraft(
     return displayIds.has(key) || result.tahminiBaslangic !== earlier?.tahminiBaslangic || result.tahminiBitis !== earlier?.tahminiBitis
       ? [[original, { start: result.tahminiBaslangic, end: result.tahminiBitis }]] : [];
   }));
-  const material = await Promise.all(orders.map(async (order) => ({
-    number: order.emir_no, items: await checkHammaddeYeterlilik(order.id, tx),
-  })));
+  const material = await previewMaterials(tx, orders);
   return { version: fingerprint, stops, times, material: material.filter((item) => item.items.length) };
 }
 
@@ -236,8 +291,11 @@ export function assignmentDraft(apply: boolean): RouteHandler {
       }, { isolationLevel: 'read committed' });
     } catch (error) {
       if (preview && error instanceof Error && error.constructor.name === 'TransactionRollbackError') return reply.send(preview);
-      req.log.warn({ error }, 'machine_assignment_draft_failed');
+      req.log.warn({ err: error, event: 'machine_assignment_draft_failed' }, 'machine_assignment_draft_failed');
       const message = (error as Error).message;
+      if (message === 'montaj_cifti_taslak_gerekli') {
+        return reply.code(409).send({ error: { message: 'Atama için sağ ve sol kartlarından yalnız birinde montaj seçin.' } });
+      }
       return reply.code(409).send({ error: { message: message === 'kalip_makine_uyumsuz'
         ? 'Seçilen makine kalıpla uyumlu değil.' : error instanceof Error && error.constructor === Error
           ? message : 'Taslak hesaplanamadı veya uygulanamadı. Listeyi yenileyin.' } });
