@@ -32,18 +32,44 @@ git -C "$SOURCE_REPO" diff --quiet HEAD -- || die 'İzlenen dosyalarda bekleyen 
 SHORT_COMMIT="$(git -C "$SOURCE_REPO" rev-parse --short=12 "$COMMIT")"
 RELEASE_ID="$(date -u +%Y%m%dT%H%M%SZ)-$SHORT_COMMIT"
 
-mountpoint -q /mnt/projeler || die 'Harici disk bağlı değil'
-TMPDIR="$(realpath -e -- "${TMPDIR:?Harici diskte TMPDIR gerekli}")"
-OUTPUT_DIR="$(realpath -m -- "${PASPAS_ARTIFACT_DIR:-$TMPDIR}")"
-[[ "$TMPDIR" == /mnt/projeler/* && -d "$TMPDIR" && -w "$TMPDIR" &&
-   "$OUTPUT_DIR" == /mnt/projeler/* ]] || die 'Derleme ve paket yolları /mnt/projeler altında olmalı'
-export TMPDIR
+# K-007: çalışma alanı ve paket yalnız dahili NVMe üzerindeki $HOME/tmp ağacında.
+# findmnt bind mount için aygıt adının sonuna [/alt/dizin] ekleyebilir.
+TMP_BASE="$(realpath -e -- "$HOME")/tmp"
+[[ "$(realpath -e -- "$TMP_BASE")" == "$TMP_BASE" ]] || die 'HOME/tmp gerçek bir dizin olmalı'
+check_workspace() {
+  local path="$1" parent="$1" source
+  [[ "$path" == "$TMP_BASE" || "$path" == "$TMP_BASE/"* ]] ||
+    die 'Derleme ve paket yolları HOME/tmp altında olmalı'
+  [[ "$(realpath -m -- "$path")" == "$path" ]] || die 'Çalışma yolunda sembolik bağ var'
+  # Yeni paket dizinini oluşturmadan önce de bağlama noktasını doğrula.
+  while [[ ! -d "$parent" ]]; do
+    [[ "$parent" != "$TMP_BASE" ]] || die 'HOME/tmp dizini yok'
+    parent="$(dirname -- "$parent")"
+  done
+  source="$(findmnt -rn -o SOURCE --target "$parent")" || die 'Disk doğrulanamadı'
+  [[ "${source%%\[*}" =~ ^/dev/nvme[0-9]+n[0-9]+(p[0-9]+)?$ ]] || die 'Dahili NVMe gerekli'
+}
+TMPDIR="$(realpath -es -- "${TMPDIR:-$TMP_BASE}")"
+OUTPUT_DIR="$(realpath -ms -- "${PASPAS_ARTIFACT_DIR:-$TMPDIR}")"
+check_workspace "$TMPDIR"
+[[ -d "$TMPDIR" && -w "$TMPDIR" ]] || die 'TMPDIR yazılabilir bir dizin olmalı'
+check_workspace "$OUTPUT_DIR"
+mkdir -p -- "$OUTPUT_DIR"
+check_workspace "$OUTPUT_DIR"
+export TMPDIR TEMP="$TMPDIR" TMP="$TMPDIR" BUN_TMPDIR="$TMPDIR"
 BUILD_ROOT="$(mktemp -d "$TMPDIR/paspas-release-build.XXXXXX")"
+# Kalıtılan harici disk önbelleklerini kullanma. Tümü EXIT ile temizlenir.
+export XDG_CACHE_HOME="$BUILD_ROOT/cache"
+export BUN_INSTALL_CACHE_DIR="$XDG_CACHE_HOME/bun" BUN_RUNTIME_TRANSPILER_CACHE_PATH="$XDG_CACHE_HOME/transpiler"
+export npm_config_cache="$XDG_CACHE_HOME/npm" NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
+export NODE_COMPILE_CACHE="$XDG_CACHE_HOME/node" PLAYWRIGHT_BROWSERS_PATH="$XDG_CACHE_HOME/playwright"
+export PUPPETEER_CACHE_DIR="$XDG_CACHE_HOME/puppeteer" YARN_CACHE_FOLDER="$XDG_CACHE_HOME/yarn"
 SRC="$BUILD_ROOT/source"
 STAGE="$BUILD_ROOT/$RELEASE_ID"
 ARTIFACT="$OUTPUT_DIR/paspas-release-$RELEASE_ID.tar.gz"
-
-mkdir -p "$OUTPUT_DIR"
+for target in "$ARTIFACT" "$ARTIFACT.sha256"; do
+  [[ ! -e "$target" && ! -L "$target" ]] || die 'Paket hedefi zaten var'
+done
 install -d -m 755 "$STAGE" "$SRC"
 # Yalnız sabitlenmiş Git nesnesi. İzlenmeyen dosyalar, yerel ayarlar ve .git taşınmaz.
 git -C "$SOURCE_REPO" -c tar.umask=0022 archive --format=tar "$COMMIT" |
