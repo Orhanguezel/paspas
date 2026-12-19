@@ -92,7 +92,7 @@ export async function repoEkstruzyonDurum() {
   return db.transaction(async (tx) => {
     const [[hat], granuller, emirler] = await Promise.all([
       tx.select({ id: makineler.id, ad: makineler.ad }).from(makineler).where(hatFiltresi).limit(1),
-      tx.select().from(urunler).where(granulFiltresi).orderBy(asc(urunler.kod)),
+      tx.select().from(urunler).where(eq(urunler.urun_grubu, 'Granül')).orderBy(asc(urunler.kod)),
       acikPaspasEmirleriniAl(tx),
     ]);
     const urunIds = [...new Set([...granuller.map(({ id }) => id), ...emirler.map(({ urunId }) => urunId)])];
@@ -109,7 +109,7 @@ export async function repoEkstruzyonDurum() {
         inArray(urunBirimDonusumleri.urun_id, granuller.map(({ id }) => id)))) : [],
     ]);
 
-    const granulIds = new Set(granuller.map(({ id }) => id));
+    const granulIds = new Set(granuller.filter(row => row.is_active === 1).map(({ id }) => id));
     const ihtiyaclar = new Map<string, GranulIhtiyaci[]>();
     const hesaplanamayan: { emirNo: string; neden: string }[] = [];
     for (const emir of emirler) {
@@ -132,6 +132,9 @@ export async function repoEkstruzyonDurum() {
         if (!factor || !(quantity > 0)) { kgEksik = true; continue; }
         byGranul.set(part.urunId, (byGranul.get(part.urunId) ?? 0) + quantity * factor);
       }
+      if (!byGranul.size && !kgEksik) {
+        hesaplanamayan.push({ emirNo: emir.emirNo, neden: 'Üretim reçetesinde aktif granül sarfı yok' });
+      }
       if (kgEksik) hesaplanamayan.push({ emirNo: emir.emirNo, neden: 'Granülün kg karşılığı eksik' });
       const remaining = Number(emir.planlanan) - Number(emir.uretilen);
       for (const [id, batchKg] of byGranul) {
@@ -153,9 +156,10 @@ export async function repoEkstruzyonDurum() {
         id: granul.id, kod: granul.kod, ad: granul.ad,
         ...granulIhtiyacOzeti(ihtiyaclar.get(granul.id) ?? [], stock),
         ...formula,
-        engel: formula.engel ?? (!kg ? 'granul_kg_donusumu_yok' : !granul.stok_takip_aktif ? 'stok_takibi_kapali' : null),
+        engel: !granul.is_active ? 'granul_pasif' : formula.engel ?? (!kg ? 'granul_kg_donusumu_yok' : !granul.stok_takip_aktif ? 'stok_takibi_kapali' : null),
       };
-    }).sort((a, b) => Number(Boolean(b.ilkAcik)) - Number(Boolean(a.ilkAcik))
+    }).sort((a, b) => Number(a.engel === 'granul_pasif') - Number(b.engel === 'granul_pasif')
+      || Number(Boolean(b.ilkAcik)) - Number(Boolean(a.ilkAcik))
       || (a.ilkAcik?.siraZamani ?? '9999-12-31').localeCompare(b.ilkAcik?.siraZamani ?? '9999-12-31')
       || b.netAcikKg - a.netAcikKg || a.kod.localeCompare(b.kod));
 

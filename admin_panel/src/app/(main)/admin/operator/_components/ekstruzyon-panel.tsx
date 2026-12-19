@@ -33,6 +33,7 @@ const nedenler: Record<string, string> = {
   ekstruzyon_zaten_calisiyor: 'Ekstrüzyon hattında bir granül zaten çalışıyor.',
   ekstruzyon_kaydi_degisti: 'Üretim kaydı değişti. Güncel durumu kontrol edin.',
   ekstruzyon_hatti_yok: 'Aktif ekstrüzyon hattı bulunamadı.',
+  granul_pasif: 'Bu granül kartı pasif. Üretime kapalı.',
   granul_bulunamadi: 'Aktif granül kartı bulunamadı.',
   ekstruzyon_miktari_gecersiz: 'Hesaplanan miktar stok kaydı sınırını aşıyor.',
 };
@@ -149,12 +150,12 @@ export function EkstruzyonPanel() {
               {row.engel && <p className="text-sm text-muted-foreground">{nedenler[row.engel]}</p>}
               {calisanKayit
                 ? <Button className={anaDugme} onClick={() => uretimGir(calisanKayit.id)}>Üretim Gir</Button>
-                : <Button className={anaDugme} disabled={!data.hat || !!aktif || baslatma.isLoading}
+                : <Button className={anaDugme} disabled={row.engel === 'granul_pasif' || !data.hat || !!aktif || baslatma.isLoading}
                     aria-label={`${row.ad} başlat`} onClick={() => void baslatmayiOnayla(row.id)}>Başlat</Button>}
             </CardContent>
           </Card>;
         })}
-        {data.oneriler.length === 0 && !aktif && <p>Tanımlı aktif granül kartı yok.</p>}
+        {data.oneriler.length === 0 && !aktif && <p>Tanımlı granül kartı yok.</p>}
       </div>
 
       {data.sonKayitlar.length > 0 && <section aria-labelledby="ekstruzyon-gecmis" className="space-y-2">

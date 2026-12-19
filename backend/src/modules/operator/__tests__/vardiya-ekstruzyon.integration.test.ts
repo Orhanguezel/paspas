@@ -110,6 +110,10 @@ integration('extrusion combines two orders, prevents early or repeated stock ent
       engel: 'aktif_recete_yok',
     });
     expect(summary.oneriler[0].ilkAcik?.tarih).toBe('2026-12-07');
+    await db.update(urunler).set({ is_active: 0 }).where(eq(urunler.id, other));
+    expect((await repoEkstruzyonDurum()).oneriler.at(-1)).toMatchObject({ id: other, engel: 'granul_pasif' });
+    await expect(repoEkstruzyonBaslat({ id: missing, granulId: other }, null)).rejects.toThrow('granul_bulunamadi');
+    await db.update(urunler).set({ is_active: 1 }).where(eq(urunler.id, other));
     await repoEkstruzyonBaslat({ id: run, granulId: beige }, null);
     await expect(repoEkstruzyonBaslat({ id: missing, granulId: other }, null)).rejects.toThrow('ekstruzyon_zaten_calisiyor');
     await expect(repoEkstruzyonDurdur(request, null)).rejects.toThrow('aktif_recete_yok');
