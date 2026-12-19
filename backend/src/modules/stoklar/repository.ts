@@ -1,3 +1,4 @@
+import { productionMaterial, stockFigures } from './production-material';
 import { randomUUID } from 'node:crypto';
 
 import { and, asc, desc, eq, inArray, like, or, sql } from 'drizzle-orm';
@@ -185,6 +186,7 @@ export async function repoAdjustStock(id: string, body: AdjustStockBody, created
 }
 
 export type YeterlilikKalemResult = {
+  stokTakipAktif: boolean;
   malzemeId: string;
   malzemeKod: string;
   malzemeAd: string;
@@ -251,7 +253,8 @@ export async function repoCheckYeterlilik(query: YeterlilikQuery): Promise<Yeter
   const malzemeMap = new Map(malzemeRows.map((m) => [m.id, m]));
   const takipliKalemRows = kalemRows.filter((kalem) => {
     const malzeme = malzemeMap.get(kalem.urun_id);
-    return malzeme?.stok_takip_aktif !== 0;
+    // A production recipe can require a material even when stock is not tracked.
+    return productionMaterial(query.view, malzeme?.stok_takip_aktif);
   });
 
   // 5. Calculate sufficiency per material
@@ -263,11 +266,8 @@ export async function repoCheckYeterlilik(query: YeterlilikQuery): Promise<Yeter
     const gerekliMiktarFireli = miktar * (1 + fireOrani / 100);
     const toplamStok = malzeme ? Number(malzeme.stok ?? 0) : 0;
     const rezerveStok = malzeme ? Number(malzeme.rezerve_stok ?? 0) : 0;
-    const mevcutStok = stokTakipAktif ? toplamStok - rezerveStok : gerekliMiktarFireli;
-    const fark = stokTakipAktif ? mevcutStok - gerekliMiktarFireli : 0;
-    const eksikMiktar = stokTakipAktif && fark < 0 ? Math.abs(fark) : 0;
-
     return {
+      ...stockFigures(stokTakipAktif, toplamStok, rezerveStok, gerekliMiktarFireli),
       malzemeId: kalem.urun_id,
       malzemeKod: malzeme?.kod ?? '',
       malzemeAd: malzeme?.ad ?? '',
@@ -279,12 +279,6 @@ export async function repoCheckYeterlilik(query: YeterlilikQuery): Promise<Yeter
       gerekliMiktar: miktar,
       fireOrani,
       gerekliMiktarFireli,
-      toplamStok,
-      rezerveStok,
-      mevcutStok,
-      eksikMiktar,
-      fark,
-      yeterli: fark >= 0,
     };
   });
 

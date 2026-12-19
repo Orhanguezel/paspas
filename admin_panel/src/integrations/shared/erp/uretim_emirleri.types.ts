@@ -14,6 +14,27 @@ export function mamulGrupKey(emir: Pick<UretimEmriDto, "id" | "partiNo" | "mamul
   return `${emir.partiNo}::${emir.mamulUrunId}`;
 }
 
+// Only the card defines the heading. Keep batch/product pairs intact for planning and edit actions.
+export function groupProductionOrders(items: readonly UretimEmriDto[]) {
+  const groups = new Map<string, { label: string | null; orders: Map<string, UretimEmriDto[]> }>();
+  for (const order of items) {
+    const label = order.mamulAltGrup?.trim() || null;
+    const id = label?.normalize("NFC").toLocaleLowerCase("tr") ?? "";
+    let group = groups.get(id);
+    if (!group) {
+      group = { label, orders: new Map() };
+      groups.set(id, group);
+    }
+    const key = mamulGrupKey(order);
+    const rows = group.orders.get(key) ?? [];
+    rows.push(order);
+    group.orders.set(key, rows);
+  }
+  return Array.from(groups, ([id, { label, orders }]) => ({
+    id, label, products: Array.from(orders, ([key, emirler]) => ({ key, emirler })),
+  }));
+}
+
 export function grupPlanlanan(emirler: UretimEmriDto[]): number {
   // Asimetrik planlanan miktar canlıda gerçekleşebilir (kısmi revizyon vb.) —
   // render yolunda hata fırlatmak yerine en büyük hedef gösterilir; asimetri
@@ -96,6 +117,7 @@ export interface UretimEmriDto {
   urunAd: string | null;
   mamulKod: string | null;
   mamulAd: string | null;
+  mamulAltGrup?: string | null;
   mamulGorsel: string | null;
   receteId: string | null;
   receteAd: string | null;
@@ -283,6 +305,7 @@ export function normalizeUretimEmri(raw: unknown): UretimEmriDto {
     urunAd: r.urunAd != null ? toStr(r.urunAd) : null,
     mamulKod: r.mamulKod != null ? toStr(r.mamulKod) : null,
     mamulAd: r.mamulAd != null ? toStr(r.mamulAd) : null,
+    mamulAltGrup: r.mamulAltGrup != null ? toStr(r.mamulAltGrup) : null,
     mamulGorsel: r.mamulGorsel != null ? toStr(r.mamulGorsel) : null,
     receteId: r.receteId != null ? toStr(r.receteId) : null,
     receteAd: r.receteAd != null ? toStr(r.receteAd) : null,

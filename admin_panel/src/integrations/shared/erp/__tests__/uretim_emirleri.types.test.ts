@@ -5,6 +5,8 @@ import {
   grupPlanlanan,
   grupUretilen,
   mamulGrupKey,
+  groupProductionOrders,
+  normalizeUretimEmri,
   type UretimEmriDto,
 } from '../uretim_emirleri.types';
 
@@ -170,5 +172,23 @@ describe('grupUretilen — takım adedi', () => {
   it('hic uretim olmayan tek emirde de bos doner', () => {
     const tek = emir_({ id: 'z', uretilenMiktar: 0, operasyonlar: [op({ montaj: false, uretilenMiktar: 0 })] });
     expect(grupUretilen([tek]).miktar).toBeNull();
+  });
+});
+
+describe('Production groups from the finished product card', () => {
+  it('uses the joined field, never the first word of the product name', () => {
+    expect(normalizeUretimEmri({ mamulAltGrup: 'Düz' }).mamulAltGrup).toBe('Düz');
+    const orders = [
+      emir({id:'r', partiNo:'1', mamulUrunId:'a', mamulAd:'Marka A', mamulAltGrup:'Düz'}),
+      emir({id:'l', partiNo:'1', mamulUrunId:'a', mamulAd:'Marka A', mamulAltGrup:'Düz'}),
+      emir({id:'b', partiNo:'1', mamulUrunId:'b', mamulAd:'Marka B', mamulAltGrup:'Kapitone'}),
+      emir({id:'c', partiNo:'2', mamulUrunId:'a', mamulAd:'Başka C', mamulAltGrup:' DÜZ '}),
+      emir({id:'d', partiNo:null, mamulUrunId:'d', mamulAd:'Marka D', mamulAltGrup:' '}),
+    ];
+    const before = structuredClone(orders);
+    const result = groupProductionOrders(orders);
+    expect(result.map(g=>g.label)).toEqual(['Düz','Kapitone',null]);
+    expect(result.map(g=>g.products.map(p=>p.emirler.map(e=>e.id)))).toEqual([[['r','l'],['c']],[['b']],[['d']]]);
+    expect(orders).toEqual(before);
   });
 });

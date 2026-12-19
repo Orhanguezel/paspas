@@ -69,6 +69,7 @@ type EnrichedUretimEmriRow = UretimEmriRow & {
   urunAd: string | null;
   mamulKod: string | null;
   mamulAd: string | null;
+  mamulAltGrup: string | null;
   mamulGorsel: string | null;
   receteAd: string | null;
   etkinTerminTarihi: Date | string | null;
@@ -585,6 +586,7 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
       urunAd: (row as EnrichedUretimEmriRow).urunAd ?? null,
       mamulKod: (row as EnrichedUretimEmriRow).mamulKod ?? null,
       mamulAd: (row as EnrichedUretimEmriRow).mamulAd ?? null,
+      mamulAltGrup: (row as EnrichedUretimEmriRow).mamulAltGrup ?? null,
       mamulGorsel: (row as EnrichedUretimEmriRow).mamulGorsel ?? null,
       receteAd: (row as EnrichedUretimEmriRow).receteAd ?? null,
       etkinTerminTarihi: etkinTermin,
@@ -615,6 +617,7 @@ export async function repoList(query: ListQuery): Promise<ListResult> {
         urunGorsel: urunler.image_url,
         mamulKod: mamulUrunler.kod,
         mamulAd: mamulUrunler.ad,
+        mamulAltGrup: mamulUrunler.alt_grup,
         mamulGorsel: mamulUrunler.image_url,
         receteAd: receteler.ad,
       })
@@ -640,6 +643,7 @@ export async function repoGetById(id: string): Promise<EnrichedUretimEmriRow | n
       urunGorsel: urunler.image_url,
       mamulKod: mamulUrunler.kod,
       mamulAd: mamulUrunler.ad,
+      mamulAltGrup: mamulUrunler.alt_grup,
       mamulGorsel: mamulUrunler.image_url,
       receteAd: receteler.ad,
     })
@@ -668,6 +672,7 @@ export async function repoGetMamulGroup(id: string): Promise<EnrichedUretimEmriR
     urunGorsel: urunler.image_url,
     mamulKod: mamulUrunler.kod,
     mamulAd: mamulUrunler.ad,
+    mamulAltGrup: mamulUrunler.alt_grup,
     mamulGorsel: mamulUrunler.image_url,
     receteAd: receteler.ad,
   }).from(uretimEmirleri)

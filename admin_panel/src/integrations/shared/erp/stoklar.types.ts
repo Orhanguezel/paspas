@@ -95,6 +95,7 @@ export function normalizeStokList(res: unknown): StokListResponse {
 // --- Yeterlilik (Stock Sufficiency) ---
 
 export interface YeterlilikKalemDto {
+  stokTakipAktif?: boolean;
   malzemeId: string;
   malzemeKod: string;
   malzemeAd: string;
@@ -129,6 +130,7 @@ function normalizeYeterlilikKalem(raw: unknown): YeterlilikKalemDto {
   const r = isRecord(raw) ? raw : {};
   return {
     malzemeId: toStr(r.malzemeId),
+    stokTakipAktif: r.stokTakipAktif !== false,
     malzemeKod: toStr(r.malzemeKod),
     malzemeAd: toStr(r.malzemeAd),
     malzemeKategori: r.malzemeKategori != null ? toStr(r.malzemeKategori) : null,

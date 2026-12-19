@@ -67,7 +67,7 @@ import {
   grupAsimetrik,
   grupPlanlanan,
   grupUretilen,
-  mamulGrupKey,
+  groupProductionOrders,
 } from "@/integrations/shared/erp/uretim_emirleri.types";
 
 import { MalzemeYeterlilikButton } from "./malzeme-yeterlilik-modal";
@@ -632,47 +632,7 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
     });
   }, [rawItems, sortBy]);
 
-  // Mamul grubu yalniz kalici (parti, mamul) kimliginden olusur; siparis bagi
-  // silinse bile grup degismez.
-  // Sağ/Sol detayları "Makine ve Montaj Planlama" bloğunda görünür.
-  const partiGruplari = useMemo(() => {
-    const partiOrder: string[] = [];
-    const partiMap = new Map<string, { parti: string; emirIds: string[]; mamulMap: Map<string, UretimEmriDto[]> }>();
-
-    for (const e of items) {
-      const parti = e.partiNo ?? "Partisiz Üretimler";
-      let bucket = partiMap.get(parti);
-      if (!bucket) {
-        bucket = { parti, emirIds: [], mamulMap: new Map() };
-        partiMap.set(parti, bucket);
-        partiOrder.push(parti);
-      }
-      bucket.emirIds.push(e.id);
-      const key = mamulGrupKey(e);
-      const grup = bucket.mamulMap.get(key) ?? [];
-      grup.push(e);
-      bucket.mamulMap.set(key, grup);
-    }
-
-    return partiOrder.flatMap((parti) => {
-      const bucket = partiMap.get(parti);
-      if (!bucket) return [];
-      const mamuller = Array.from(bucket.mamulMap.values()).map((emirler) => ({
-        key: mamulGrupKey(emirler[0]),
-        emirler,
-        temsilci: emirler[0],
-      }));
-      // Grup başlığında gösterilecek ürün grubu (ör. "Pars Grubu").
-      // Mamul adının ilk kelimesinden türetilir; karışık gruplarda boş bırakılır.
-      const grupAdlari = new Set(
-        mamuller
-          .map((m) => (m.temsilci.mamulAd ?? "").trim().split(/\s+/)[0])
-          .filter((x) => x.length > 1),
-      );
-      const urunGrubu = grupAdlari.size === 1 ? `${[...grupAdlari][0]} Grubu` : null;
-      return [{ parti, emirIds: bucket.emirIds, mamuller, urunGrubu }];
-    });
-  }, [items]);
+  const productGroups = useMemo(() => groupProductionOrders(items), [items]);
 
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -932,17 +892,14 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
                 {isPlanlaTab && <TableHead><span className="sr-only">İşlemler</span></TableHead>}
               </TableRow>
             </TableHeader>
-              {partiGruplari.map((parti) => (
-                <TableBody key={parti.parti} aria-label={parti.parti}>
-                  {parti.emirIds.length > 1 && <TableRow className="bg-muted/50">
+              {productGroups.map((group) => (
+                <TableBody key={group.id} aria-label={group.label ?? undefined}>
+                  {group.label && <TableRow className="bg-muted/50">
                     <TableHead colSpan={isPlanlaTab ? 8 : 7} scope="rowgroup">
-                      <div className="flex flex-wrap items-baseline gap-2 py-1">
-                        <span className="font-bold font-mono text-foreground text-sm">{parti.parti}</span>
-                        {parti.urunGrubu && <span className="text-muted-foreground text-xs">{parti.urunGrubu}</span>}
-                      </div>
+                      <span className="font-bold text-foreground text-sm">{group.label}</span>
                     </TableHead>
                   </TableRow>}
-                    {parti.mamuller.map((mamul) => {
+                    {group.products.map((mamul) => {
                       const agg = aggregateMamul(mamul.emirler);
                       const e = agg.temsilci;
                       const activeEmirler = mamul.emirler.filter(x=>!['tamamlandi','iptal'].includes(x.durum));
@@ -972,7 +929,10 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
                             </Button>
                           </TableCell>
 
-                          <TableCell className="font-bold font-mono text-sm">{e.emirNo}</TableCell>
+                          <TableCell className="font-bold font-mono text-sm">
+                            {e.emirNo}
+                            <div className="text-xs font-normal text-muted-foreground">{e.partiNo ?? "Partisiz"}</div>
+                          </TableCell>
 
                           {/* Ürün (mamul bazında) */}
                           <TableCell>
@@ -1008,7 +968,7 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
                               {getDurumLabel(agg.durum)}
                             </Badge>
                             {agg.terminRiski && <TerminRiskiBilgisi tarihler={agg.riskTerminTarihleri} />}
-                            <MalzemeYeterlilikButton urunId={e.urunId} miktar={e.planlananMiktar} receteId={e.receteId} />
+                            <MalzemeYeterlilikButton orders={mamul.emirler} sets={agg.ilerlemeHedefi || agg.planlananMiktar} />
                           </TableCell>
 
                           <TableCell className="whitespace-normal text-right">

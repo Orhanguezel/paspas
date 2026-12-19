@@ -81,6 +81,7 @@ export type UretimEmriDto = {
   urunGorsel: string | null;
   mamulKod: string | null;
   mamulAd: string | null;
+  mamulAltGrup: string | null;
   mamulGorsel: string | null;
   receteId: string | null;
   receteAd: string | null;
@@ -126,6 +127,7 @@ type UretimEmriDtoRow = UretimEmriRow & {
   urunGorsel?: string | null;
   mamulKod?: string | null;
   mamulAd?: string | null;
+  mamulAltGrup?: string | null;
   mamulGorsel?: string | null;
   receteAd?: string | null;
   etkinTerminTarihi?: Date | string | null;
@@ -170,6 +172,7 @@ export function rowToDto(row: UretimEmriDtoRow): UretimEmriDto {
     urunGorsel: row.urunGorsel ?? null,
     mamulKod: row.mamulKod ?? null,
     mamulAd: row.mamulAd ?? null,
+    mamulAltGrup: row.mamulAltGrup ?? null,
     mamulGorsel: row.mamulGorsel ?? null,
     receteId: row.recete_id ?? null,
     receteAd: row.receteAd ?? null,
