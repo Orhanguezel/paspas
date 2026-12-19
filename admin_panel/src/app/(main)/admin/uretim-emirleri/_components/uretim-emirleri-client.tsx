@@ -610,7 +610,7 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
     ...(showCompleted ? { tamamlananlariGoster: true } : {}),
     sort: sortBy,
     order: (sortBy === "bitis_tarihi" ? "asc" : "desc") as "asc" | "desc",
-    page: page,
+    groupPage: page,
     limit: PAGE_SIZE,
   };
 
@@ -635,7 +635,7 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
   const productGroups = useMemo(() => groupProductionOrders(items), [items]);
 
   const total = data?.total ?? 0;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const totalPages = data?.pageCount ?? Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const ozet = useMemo(() => {
     const terminRiskli = items.filter((item) => item.terminRiski && item.durum !== "tamamlandi").length;
@@ -644,9 +644,10 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
     return { toplam: total, terminRiskli, aktif, tamamlanan };
   }, [total, items]);
 
-  const currentPage = Math.min(page, totalPages - 1);
+  const currentPage = data?.page ?? Math.min(page, totalPages - 1);
+  const pageOffset = data?.offset ?? currentPage * PAGE_SIZE;
   const canPrev = currentPage > 0;
-  const canNext = (currentPage + 1) * PAGE_SIZE < total;
+  const canNext = currentPage + 1 < totalPages;
 
   const pageNumbers = useMemo(() => {
     const pages: number[] = [];
@@ -1004,17 +1005,17 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
             </Table>
           </div>
 
-          {total > PAGE_SIZE && (
+          {totalPages > 1 && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/[var(--panel-appearance-color-opacity-3ccce1f4d)] px-4 py-3">
               <p className="text-muted-foreground text-sm">
-                {currentPage * PAGE_SIZE + 1}–{Math.min((currentPage + 1) * PAGE_SIZE, total)} / {total}
+                {pageOffset + 1}–{pageOffset + items.length} / {total}
               </p>
               <div className="flex flex-wrap items-center gap-1">
                 <Button
                   variant="outline"
                   size="sm"
                   disabled={!canPrev || isFetching}
-                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  onClick={() => setPage(currentPage - 1)}
                 >
                   <ChevronLeft className="size-4 mr-1" />
                   Önceki
@@ -1035,7 +1036,7 @@ export default function UretimEmirleriClient({ initialView = "planla" }: { initi
                   variant="outline"
                   size="sm"
                   disabled={!canNext || isFetching}
-                  onClick={() => setPage((p) => p + 1)}
+                  onClick={() => setPage(currentPage + 1)}
                 >
                   Sonraki
                   <ChevronRight className="size-4 ml-1" />

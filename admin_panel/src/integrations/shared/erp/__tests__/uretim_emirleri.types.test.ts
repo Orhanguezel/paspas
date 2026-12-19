@@ -7,6 +7,7 @@ import {
   mamulGrupKey,
   groupProductionOrders,
   normalizeUretimEmri,
+  normalizeUretimEmriList,
   type UretimEmriDto,
 } from '../uretim_emirleri.types';
 
@@ -191,4 +192,13 @@ describe('Production groups from the finished product card', () => {
     expect(result.map(g=>g.products.map(p=>p.emirler.map(e=>e.id)))).toEqual([[['r','l'],['c']],[['b']],[['d']]]);
     expect(orders).toEqual(before);
   });
+});
+
+it("3155aca3 / a0665542 | değişken sayfa aralığını ve eski dizi yanıtını korur", () => {
+  const page = normalizeUretimEmriList({ items: [{ id: "R" }, { id: "L" }], total: 26, page: 1, pageCount: 2, offset: 24 });
+  expect(page).toMatchObject({ total: 26, page: 1, pageCount: 2, offset: 24 });
+  expect(page.items.map(row => row.id)).toEqual(["R", "L"]);
+  const legacy = normalizeUretimEmriList([{ id: "R" }]);
+  expect(legacy.total).toBe(1);
+  expect(legacy.pageCount).toBeUndefined();
 });

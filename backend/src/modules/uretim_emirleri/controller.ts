@@ -23,9 +23,10 @@ export const listUretimEmirleri: RouteHandler = async (req, reply) => {
   try {
     const parsed = listQuerySchema.safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_sorgu_parametreleri', issues: parsed.error.flatten() } });
-    const { items, total } = await repoList(parsed.data);
+    const { items, total, ...pagination } = await repoList(parsed.data);
     reply.header('x-total-count', String(total));
-    return reply.send(items.map(rowToDto));
+    const orders = items.map(rowToDto);
+    return reply.send(parsed.data.groupPage === undefined ? orders : { items: orders, total, ...pagination });
   } catch (error) {
     req.log.error({ error }, 'list_uretim_emirleri_failed');
     return sendInternalError(reply);

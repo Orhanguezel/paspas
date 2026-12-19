@@ -146,6 +146,9 @@ export interface UretimEmriDto {
 export interface UretimEmriListResponse {
   items: UretimEmriDto[];
   total: number;
+  pageCount?: number;
+  page?: number;
+  offset?: number;
 }
 
 export interface UretimEmriCreatePayload {
@@ -375,5 +378,7 @@ export function normalizeUretimEmriList(res: unknown): UretimEmriListResponse {
   return {
     items: (rawItems as unknown[]).map(normalizeUretimEmri),
     total: toNum(r.total, rawItems.length),
+    ...(typeof r.pageCount === "number" && typeof r.page === "number" && typeof r.offset === "number"
+      ? { pageCount: r.pageCount, page: r.page, offset: r.offset } : {}),
   };
 }

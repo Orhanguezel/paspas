@@ -21,7 +21,7 @@ const BASE = '/admin/uretim-emirleri';
 
 export const uretimEmirleriAdminApi = baseApi.injectEndpoints({
   endpoints: (b) => ({
-    listUretimEmirleriAdmin: b.query<UretimEmriListResponse, { q?: string; durum?: string; urunId?: string; page?: number; limit?: number; tamamlananlariGoster?: boolean; sort?: string; order?: string } | void>({
+    listUretimEmirleriAdmin: b.query<UretimEmriListResponse, { q?: string; durum?: string; urunId?: string; page?: number; groupPage?: number; limit?: number; tamamlananlariGoster?: boolean; sort?: string; order?: string } | void>({
       query: (params) => ({ url: BASE, params: params ?? undefined }),
       transformResponse: (res: unknown) => normalizeUretimEmriList(res),
       providesTags: (result) =>

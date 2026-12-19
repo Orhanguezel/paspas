@@ -27,6 +27,7 @@ import {
   type UretimEmriAdayDto,
   type UretimEmriRow,
 } from './schema';
+import { productionPage } from './group-pagination';
 import { readAssemblyQuantities } from './closure';
 import { iptalRezervasyon, rezerveHammaddeler, type HammaddeUyari } from './hammadde_service';
 import type { CreateBody, ListQuery, PatchBody } from './validation';
@@ -37,6 +38,9 @@ const operasyonUrunler = alias(urunler, 'emir_operasyon_urunler');
 type ListResult = {
   items: EnrichedUretimEmriRow[];
   total: number;
+  page?: number;
+  offset?: number;
+  pageCount?: number;
 };
 
 export type OperasyonOzetRow = {
@@ -605,33 +609,53 @@ async function enrichRows(rows: UretimEmriRow[]): Promise<EnrichedUretimEmriRow[
   });
 }
 
+function listOrders(conn: Pick<typeof db, 'select'>) {
+  return conn
+    .select({
+      ...getTableColumns(uretimEmirleri),
+      urunKod: urunler.kod,
+      urunAd: urunler.ad,
+      urunGorsel: urunler.image_url,
+      mamulKod: mamulUrunler.kod,
+      mamulAd: mamulUrunler.ad,
+      mamulAltGrup: mamulUrunler.alt_grup,
+      mamulGorsel: mamulUrunler.image_url,
+      receteAd: receteler.ad,
+    })
+    .from(uretimEmirleri)
+    .leftJoin(urunler, eq(uretimEmirleri.urun_id, urunler.id))
+    .leftJoin(mamulUrunler, eq(uretimEmirleri.mamul_urun_id, mamulUrunler.id))
+    .leftJoin(receteler, eq(uretimEmirleri.recete_id, receteler.id));
+}
+
 export async function repoList(query: ListQuery): Promise<ListResult> {
   const where = buildWhere(query);
   const orderBy = getOrderBy(query);
+  const groupPage = query.groupPage;
+  if (groupPage !== undefined) {
+    // Read only grouping keys across the filtered set. Fetch details and run
+    // planning/stock enrichment solely for orders on the selected page.
+    const { rows, ...pagination } = await db.transaction(async tx => {
+      const keys = await tx.select({
+        id: uretimEmirleri.id, partiNo: uretimEmirleri.parti_no,
+        mamulUrunId: uretimEmirleri.mamul_urun_id, label: mamulUrunler.alt_grup,
+      }).from(uretimEmirleri)
+        .leftJoin(mamulUrunler, eq(uretimEmirleri.mamul_urun_id, mamulUrunler.id))
+        .where(where)
+        .orderBy(orderBy, asc(uretimEmirleri.id));
+      const { ids, ...page } = productionPage(keys, query.limit, groupPage);
+      const rows = ids.length ? await listOrders(tx)
+        .where(inArray(uretimEmirleri.id, ids))
+        .orderBy(orderBy, asc(uretimEmirleri.id)) : [];
+      return { rows, ...page };
+    }, { isolationLevel: 'repeatable read', accessMode: 'read only' });
+    return { items: await enrichRows(rows), ...pagination };
+  }
   const [items, countResult] = await Promise.all([
-    db
-      .select({
-        ...getTableColumns(uretimEmirleri),
-        urunKod: urunler.kod,
-        urunAd: urunler.ad,
-        urunGorsel: urunler.image_url,
-        mamulKod: mamulUrunler.kod,
-        mamulAd: mamulUrunler.ad,
-        mamulAltGrup: mamulUrunler.alt_grup,
-        mamulGorsel: mamulUrunler.image_url,
-        receteAd: receteler.ad,
-      })
-      .from(uretimEmirleri)
-      .leftJoin(urunler, eq(uretimEmirleri.urun_id, urunler.id))
-      .leftJoin(mamulUrunler, eq(uretimEmirleri.mamul_urun_id, mamulUrunler.id))
-      .leftJoin(receteler, eq(uretimEmirleri.recete_id, receteler.id))
-      .where(where)
-      .orderBy(orderBy)
-      .limit(query.limit)
-      .offset(query.offset),
+    listOrders(db).where(where).orderBy(orderBy).limit(query.limit).offset(query.offset),
     db.select({ count: sql<number>`count(*)` }).from(uretimEmirleri).where(where),
   ]);
-  return { items: await enrichRows(items as UretimEmriRow[]), total: Number(countResult[0]?.count ?? 0) };
+  return { items: await enrichRows(items), total: Number(countResult[0]?.count ?? 0) };
 }
 
 export async function repoGetById(id: string): Promise<EnrichedUretimEmriRow | null> {
