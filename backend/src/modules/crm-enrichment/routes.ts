@@ -70,8 +70,8 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
         },
       });
   app.get(BASE + "/arastirma-listesi", { preHandler:guard }, async () => ({
-    items:(await companies("",false,undefined,true)).map(({id,kod,ad,country_label,research_count})=>
-      ({id,kod,ad,country_label,research_count:Number(research_count)}))
+    items:(await companies("",false,undefined,true)).map(({id,kod,ad,country_label,domain,research_count})=>
+      ({id,kod,ad,country_label,domain,research_count:Number(research_count)}))
   }));
   app.post(BASE + "/arastirma-kapsami", { preHandler:guard }, async (req,reply) => {
     try { return await selectedJob(actor(req),scopeInput.parse(req.body)); }

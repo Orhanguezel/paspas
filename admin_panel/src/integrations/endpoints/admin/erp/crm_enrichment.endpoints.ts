@@ -114,7 +114,7 @@ export type ResearchPlan = {
 const BASE = "/admin/crm/veri-tamamlama";
 const api = baseApi.injectEndpoints({
   endpoints: (b) => ({
-    researchList: b.query<{items:Pick<Candidate,"id"|"ad"|"kod"|"country_label"|"research_count">[]},void>({
+    researchList: b.query<{items:Pick<Candidate,"id"|"ad"|"kod"|"country_label"|"domain"|"research_count">[]},void>({
       query:()=>BASE+"/arastirma-listesi"
     }),
     researchPlan: b.mutation<ResearchPlan,ScopeBody>({
