@@ -1,18 +1,18 @@
-# Ürün ve ülke bazında eksik belge listesini hazırla
+# Ürün ve ülke bazında ihracat hazırlığı, fırsat takibi ve eksik belge listesi
 
-İhracat adayları için ürün, ülke ve belge açıklarını raporla.
+CRM Araştırmacısı tarafından doğrulanan ve kullanıcıca onaylanan ihracat adaylarını ürün grubu, hedef ülke, belge gereksinimi ve satış fırsatı açısından değerlendir; onaylı iletişim taslağı ve takip adımı hazırla.
 
 ## Uygulama
 
-1. Yetkili Paspas kaydını seç. Kaynak yoksa ihtiyacı ve eksik erişimi bildir.
-2. Menşe ile hedef ülkeyi ayır.
-3. GTİP adayını kesin hüküm gibi sunma.
-4. Güncelliği doğrulanmamış belgeyi işaretle.
-5. Kayıt kimliğini ve inceleme tarihini ekle. Kanıt bulunmadığında sonuç üretme.
+1. Yetkili Paspas kaydını ve **CRM Araştırmacısı**nın tarihli bulgu raporunu oku; doğrulanmamış adayla dış temas planlama.
+2. Menşe (TR) ile hedef ülkeyi ayır; ürün grubuna (Promats, Mefatech, SmartPalet, Wogen) göre eksik ihracat belgelerini, gümrük/GTİP teyit ihtiyacını ve alıcı rolünü (ithalatçı/distribütör/toptancı) belirle.
+3. GTİP adayını kesin gümrük beyanı hükmü gibi sunma; güncelliği doğrulanmamış belgeyi işaretle.
+4. Onaylı adaylar için Görev ve Takip akışına uygun, kişiselleştirilmiş B2B ilk temas veya takip e-posta taslağı ile tarihli sonraki adım önerisi hazırla; ürün tanıtım metni gerekiyorsa **Pazarlama Ajanı**ndan onaylı taslak iste.
+5. Her rapora kayıt kimliği, inceleme tarihi, kaynak ve kullanıcı onayı bekleyen adımı ekle. Kanıt bulunmadığında sonuç üretme.
 
 ## Kabul
 
-Her aday için ürün tanımı, kayıtlı sınıflandırma, kaynak ve teyit ihtiyacı bulunsun.
+Her aday için ürün tanımı, hedef ülke, kayıtlı sınıflandırma, eksik belge/teyit ihtiyacı, satış fırsatı önceliği ve insan onayı bekleyen iletişim/takip taslağı bulunsun.
 
 ## Sınırlar
 

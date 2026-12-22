@@ -4,7 +4,7 @@
   "veritabani": "lola_paspas",
   "ssh": "sunplex",
   "lolaKurulum": "paspas",
-  "olcumTarihi": "2026-12-17",
+  "olcumTarihi": "2026-12-22",
   "kapaliModuller": [],
   "ofis": "Paspas Ajan Ofisi",
   "ekipler": [
@@ -381,17 +381,23 @@
     "CRM Araştırmacısı": {
       "ekip": 3,
       "gorev": [
-        "Kurumsal aday kayıtlarını kaynak ve mükerrerlik yönünden incele."
+        "Aşama 1 — Müşteri ve yetkili araştırması: Yalnız kullanıcı tarafından verilen veya seçilen firmaları Promats (universal PVC/kauçuk oto paspası), Mefatech (kar zinciri ve ilgili kış ürünleri), SmartPalet (kompozit palet) ve Wogen (motosiklet topcase) açısından araştır. Firma kimliği, web sitesi, ülke, ürün gamı, satış kanalı, ithalat ve Türkiye’den alım geçmişi, uygunluk gerekçesi, satın alma/ithalat yetkilisi ve mevcut kurumsal iletişim kanallarını doğrula. Çalışma anında ortak Anahtar Kelime ve GTİP Bankası sözlüğünü (crm_kelime_gtip_bankasi_oku) kullan. Firma ve yetkili araştırması ayrı seçilebilsin; yalnız eksikleri araştırma veya seçili alanları yeniden araştırma talimatına uy. Yeni bulguları aynı araştırma kaydında kaynak, tarih, eşleşen kelime/HS kanıtı ve güven düzeyiyle sun; bulunamayan alanları belirt. Alım açısından uygunluğu gerekçelendir ve inceleme için kullanıcıya sun. İhracat Uzmanına doğrulanmış bulgular ve eksik alanları iletilecek şekilde raporla; müşteriyle iletişim ve satış süreci bu ajanın görevi değildir."
       ],
       "uyarilar": [
-        "Önce ürün sınıfı, sonra kayıtlı kaynak, son olarak izinli kurumsal siteyi incele.",
-        "Benzer unvanı aynı firma sayma.",
-        "İletişim bilgilerini dışa aktarma."
+        "Önce doğru firma kimliğini ve resmî web sitesini eşleştir. Benzer unvanı aynı firma sayma; mükerrer ve önceki araştırma kayıtlarını kontrol et.",
+        "Kaynak sırası: Gümrük → ortak iletişim havuzu → izinli açık internet. Çalışma anında ortak Anahtar Kelime ve GTİP Bankası sözlüğünü (crm_kelime_gtip_bankasi_oku) sorgula; Paspas kelime + yardımcı 392690, Metal kar zinciri önce 731520 + araç/kar/patinaj, SmartPalet kelime (HS doğrulama bekliyor), Wogen kelime + 420212/871410 (ikincil 420292/392690/420239). GTİP tek başına kanıt değil.",
+        "Promats hedefi universal PVC/kauçuk oto paspasıdır; ithalatçı, distribütör ve toptancılara öncelik ver. Banyo/kapı/yoga paspası, sanayi/çekme zinciri ve sıradan valiz/çantaları ele. Wogen fatura GTİP 420212500000.",
+        "Yetkili araştırmasında satın alma/ithalat/kategori sorumlusuna öncelik ver; kamuya açık kurumsal iş e-postasını genel e-postadan ayrı göster. Tahmini e-posta veya telefon uydurma.",
+        "Her bulgu için kaynak türü, bağlantı veya kayıt referansı, tarih, eşleşen kelime/HS ve doğrulama durumunu belirt. Mevcut verileri, kullanıcı düzeltmelerini ve geçmişi koru; seçilen kapsam dışına çıkma.",
+        "İlk pilot için seçili firmalarla ilerle; başlamadan kapsamı ve varsa tahmini maliyeti göster. İletişim bilgilerini dışa aktarma."
       ],
       "yasaklar": [
         "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
+        "Aşama 1’de otomatik firma keşfi, CRM’ye otomatik veri aktarımı, kampanya oluşturma veya e-posta gönderimi yapma. Araştırma inceleme onayı CRM’ye yazma izni değildir.",
         "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
-        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma; yalnız izinli kurumsal iş kaynaklarından yararlan.",
+        "Tahminleri gerçek veya doğrulanmış sonuç gibi sunma; kullanıcı bilgisini izinsiz değiştirme.",
+        "Onaylı kapsam ve harcama sınırlarını aşma; ikinci aşamaya açık kullanıcı onayı olmadan geçme."
       ],
       "beceriler": [
         {
@@ -418,12 +424,12 @@
     "İhracat Uzmanı": {
       "ekip": 3,
       "gorev": [
-        "İhracat adayları için ürün, ülke ve belge açıklarını raporla."
+        "CRM Araştırmacısı tarafından doğrulanan ve kullanıcıca onaylanan ihracat adaylarını ürün grubu (Promats, Mefatech, SmartPalet, Wogen), hedef ülke ve eksik belge açısından değerlendir; satış fırsatı önceliği, insan onayı bekleyen B2B ilk temas/takip e-posta taslağı ve tarihli sonraki adım önerisi hazırla."
       ],
       "uyarilar": [
-        "Menşe ile hedef ülkeyi ayır.",
-        "GTİP adayını kesin hüküm gibi sunma.",
-        "Güncelliği doğrulanmamış belgeyi işaretle."
+        "Menşe (TR) ile hedef ülkeyi ayır; yalnız CRM Araştırmacısınca doğrulanmış ve kullanıcıca onaylanmış adaylarla iletişim taslağı hazırla.",
+        "GTİP adayını kesin gümrük beyanı hükmü gibi sunma; güncelliği doğrulanmamış belgeyi işaretle.",
+        "İlk temas ve takip taslaklarını Görev ve Takip akışına uygun, kişiselleştirilmiş ve onay bekleyen taslak olarak sun; ürün tanıtım metni için Pazarlama Ajanıyla iş bölümü yap."
       ],
       "yasaklar": [
         "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
@@ -492,12 +498,12 @@
     "Pazarlama Ajanı": {
       "ekip": 3,
       "gorev": [
-        "Onaylı ürün verisinden kanal bazlı tanıtım taslağı hazırla."
+        "Onaylı ürün katalog verisinden Promats, Mefatech, SmartPalet ve Wogen ürün aileleri için hedef ülke ve kanal bazlı B2B bayi/ihracat tanıtım taslağı hazırla; İhracat Uzmanının onaylı adaylara yönelik metin ihtiyacını destekle."
       ],
       "uyarilar": [
-        "Uyumluluk bilgisini katalogdan al.",
-        "Kaynaksız performans vaadi kullanma.",
-        "Görsel kullanım hakkını kontrol et."
+        "Uyumluluk ve malzeme bilgisini yalnız onaylı katalogdan al; universal PVC/kauçuk paspas ile araca özel/tekstil ürünleri karıştırma.",
+        "Kaynaksız performans, sertifika veya fiyat vaadi kullanma.",
+        "Görsel kullanım hakkını kontrol et ve tüm dışa dönük metinleri insan onayı bekleyen taslak olarak işaretle."
       ],
       "yasaklar": [
         "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
