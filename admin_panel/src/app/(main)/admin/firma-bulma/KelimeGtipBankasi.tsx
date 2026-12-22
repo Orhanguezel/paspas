@@ -58,10 +58,15 @@ type ExcelOnizleme = {
   hatalar: Array<{ satirNo: number; neden: string }>;
 };
 
+type UrunEslesmesi = 'hedef' | 'kosullu' | 'yakin' | 'elendi' | 'yok';
+
 type EslesmeSonucu = {
-  eslesti: boolean;
+  urunEslesmesi: UrunEslesmesi;
+  incelemeGerekli: boolean;
   urunGrubu: string | null;
   eslesenKelimeler: string[];
+  kosulluKelimeler: string[];
+  yakinKelimeler: string[];
   eslesenBaglamlar: string[];
   eslesenHs: string | null;
   hsOnceligi: 'birincil' | 'ikincil' | null;
@@ -69,6 +74,14 @@ type EslesmeSonucu = {
   neden: string;
   aktifKelimeSayisi: number;
   aktifStratejiSayisi: number;
+};
+
+const ESLESME_ETIKET: Record<UrunEslesmesi, string> = {
+  hedef: 'Hedef ürün',
+  kosullu: 'Koşullu aday, doğrulama gerekli',
+  yakin: 'Yakın segment, hedef ürün değil',
+  elendi: 'Elendi',
+  yok: 'Eşleşme yok',
 };
 
 const SINIF_ETIKET: Record<KelimeSinifi, string> = {
@@ -427,13 +440,15 @@ export default function KelimeGtipBankasi() {
             <Button type="submit" size="sm">Eşleşmeyi Test Et</Button>
           </form>
           {testSonuc ? (
-            <div className={`rounded border p-3 text-xs space-y-1 ${testSonuc.eslesti ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-amber-500/40 bg-amber-500/5'}`}>
+            <div className={`rounded border p-3 text-xs space-y-1 ${testSonuc.urunEslesmesi === 'hedef' ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-amber-500/40 bg-amber-500/5'}`}>
               <div className="flex items-center gap-1.5 font-semibold">
-                {testSonuc.eslesti ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <XCircle className="h-4 w-4 text-amber-600" />}
-                {testSonuc.eslesti ? `Eşleşti (${testSonuc.urunGrubu})` : `Elendi / Eşleşmedi (${testSonuc.urunGrubu ?? '—'})`}
+                {testSonuc.urunEslesmesi === 'hedef' ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <XCircle className="h-4 w-4 text-amber-600" />}
+                {ESLESME_ETIKET[testSonuc.urunEslesmesi]} ({testSonuc.urunGrubu ?? '—'}){testSonuc.incelemeGerekli ? ' · İnceleme gerekli' : ''}
               </div>
               <div>{testSonuc.neden}</div>
               {testSonuc.eslesenKelimeler.length > 0 ? <div>Eşleşen kelimeler: <strong>{testSonuc.eslesenKelimeler.join(', ')}</strong></div> : null}
+              {testSonuc.kosulluKelimeler.length > 0 ? <div>Koşullu kelimeler: <strong>{testSonuc.kosulluKelimeler.join(', ')}</strong></div> : null}
+              {testSonuc.yakinKelimeler.length > 0 ? <div>Yakın segment kelimeleri: <strong>{testSonuc.yakinKelimeler.join(', ')}</strong></div> : null}
               {testSonuc.eslesenBaglamlar.length > 0 ? <div>Eşleşen bağlam: <strong>{testSonuc.eslesenBaglamlar.join(', ')}</strong></div> : null}
               {testSonuc.elenenTerimler.length > 0 ? <div className="text-destructive">Elenen terimler: <strong>{testSonuc.elenenTerimler.join(', ')}</strong></div> : null}
             </div>

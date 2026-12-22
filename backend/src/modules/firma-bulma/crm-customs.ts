@@ -265,11 +265,11 @@ export async function searchCustomsShipments(input: CustomsFilters) {
     const bankEval = researchBank.strategies.length && row.description
       ? evaluateAgainstBank({ aciklama: row.description, hsCode: row.hsCode }, researchBank)
       : null;
-    if (bankEval && bankEval.elenenTerimler.length > 0) {
+    if (bankEval?.urunEslesmesi === 'elendi') {
       continue;
     }
     const legacyOk = !input.product || productDescriptionMatches(input.product, row.description);
-    if (legacyOk || bankEval?.eslesti) {
+    if (legacyOk || bankEval?.urunEslesmesi === 'hedef' || bankEval?.urunEslesmesi === 'kosullu') {
       matches.push(bankEval ? { ...row, eslesmeKaniti: bankEval } : row);
     } else if (hsFamilies.some(code => row.hsCode?.startsWith(code))) {
       category.push(row);

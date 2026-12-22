@@ -69,10 +69,10 @@ VALUES
     'SmartPalet',
     'kelime',
     JSON_ARRAY(),
-    JSON_ARRAY('392390', '392690'),
-    JSON_ARRAY('palet', 'pallet', 'kompozit', 'composite', 'plastik palet', 'plastic pallet', 'lojistik', 'logistics', 'euro pallet', 'heavy duty pallet'),
-    JSON_ARRAY('göz farı paleti', 'makeup palette', 'boya paleti', 'paint palette', 'renk paleti', 'color palette', 'yüzme paleti', 'swim fin'),
-    'SmartPalet / kompozit palet: anahtar kelime birincil, HS doğrulama bekliyor. Araştırma kuralıdır.',
+    JSON_ARRAY(),
+    JSON_ARRAY('SmartPalet', 'lastik', 'tekerlek', 'kar', 'buz', 'patinaj', 'çekiş', 'cekis', 'tire', 'tyre', 'wheel', 'snow', 'ice', 'traction', 'anti-skid', 'anti-slip', 'anvelope', 'opony', 'Reifen', 'Schnee', 'pneus', 'neige', 'pneumatici', 'neve', 'neumáticos', 'nieve', 'pneus', 'antiderrapante', 'шин', 'колеса'),
+    JSON_ARRAY('snowmobile tracks', 'excavator tracks', 'warehouse pallets', 'plastic shipping pallets', 'pallet jack', 'shoe ice grips', 'ice cleats for shoes', 'ekskavatör paleti', 'depo paleti', 'nakliye paleti', 'plastik taşıma paleti', 'ayakkabı kar zinciri', 'logistics pallet', 'euro pallet', 'heavy duty pallet', 'composite shipping pallet', 'lojistik paleti', 'ahşap palet', 'wooden pallet', 'forklift pallet', 'depo lojistiği'),
+    'SmartPalet: araç lastiğine bağlanan, kar/buzda patinajı azaltan mekanik çekiş cihazı. Anahtar kelime birincil; montaj biçimi, kullanım amacı ve malzeme teyit edilir. Metal patinaj zinciri, kar çorabı ve lastik altı çekiş levhalarıyla eşitlenmez. HS/GTİP teyit bekliyor. Araştırma kuralıdır.',
     1
   ),
   (

@@ -129,6 +129,7 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
         "CRM Araştırmacısı ve Firma Bulma tarafından kullanılan ortak Anahtar Kelime ve GTİP Bankası sözlüğünü çalışma anında okur.",
         "Ürün grubu, dil, sınıf ve önceliğe göre aktif kelimeleri ve GTİP stratejilerini döndürür.",
         "İsteğe bağlı aciklama ve hsCode verildiğinde canlı sözlüğe göre eşleşen kelime, HS ve eleme kanıtını hesaplar. Salt okunurdur.",
+        "eslesmeKaniti.urunEslesmesi hedef, kosullu, yakin, elendi veya yok döner. Yalnız hedef ürün kanıtıdır. Bu sonuç firmanın müşteri uygunluğunu göstermez.",
       ].join(" "),
       inputSchema: {
         urunGrubu: z.string().trim().max(100).optional(),

@@ -44,10 +44,20 @@ export type ActiveResearchBank = {
   strategies: GtipStratejiKaydi[];
 };
 
+export const URUN_ESLESMELERI = ['hedef', 'kosullu', 'yakin', 'elendi', 'yok'] as const;
+export type UrunEslesmesi = (typeof URUN_ESLESMELERI)[number];
+
+/** Ürün satırının sınıfı. Firmanın müşteri uygunluğu ayrı değerlendirilir. */
 export type ResearchMatchResult = {
+  /** Yalnız hedef ürün kanıtında true. Koşullu ve yakın sonuçlar false döner. */
   eslesti: boolean;
+  urunEslesmesi: UrunEslesmesi;
+  /** Aynı metinde hem ürün hem eleme sinyali varsa true. */
+  incelemeGerekli: boolean;
   urunGrubu: string | null;
   eslesenKelimeler: string[];
+  kosulluKelimeler: string[];
+  yakinKelimeler: string[];
   eslesenBaglamlar: string[];
   eslesenHs: string | null;
   hsOnceligi: 'birincil' | 'ikincil' | null;
@@ -671,8 +681,7 @@ export async function loadActiveResearchBank(): Promise<ActiveResearchBank> {
   }
 }
 
-function containsTerm(haystackNorm: string, term: string): boolean {
-  const needle = normalizeTerm(term);
+function containsNorm(haystackNorm: string, needle: string): boolean {
   if (!needle) return false;
   return (` ${haystackNorm} `).includes(` ${needle} `) || (needle.length >= 4 && haystackNorm.includes(needle));
 }
@@ -689,6 +698,150 @@ function hsMatches(hsCode: string, familyList: string[]): string | null {
   return null;
 }
 
+function noMatch(urunGrubu: string | null, neden: string): ResearchMatchResult {
+  return {
+    eslesti: false,
+    urunEslesmesi: 'yok',
+    incelemeGerekli: false,
+    urunGrubu,
+    eslesenKelimeler: [],
+    kosulluKelimeler: [],
+    yakinKelimeler: [],
+    eslesenBaglamlar: [],
+    eslesenHs: null,
+    hsOnceligi: null,
+    elenenTerimler: [],
+    neden,
+  };
+}
+
+type BankTerm = { term: string; norm: string; sinif: KelimeSinifi; dilNorm: string | null };
+type CompiledStrategy = {
+  strategy: GtipStratejiKaydi;
+  groupNorm: string;
+  terms: BankTerm[];
+  contexts: Array<{ term: string; norm: string }>;
+};
+const compiledBanks = new WeakMap<ActiveResearchBank, CompiledStrategy[]>();
+
+// Gümrük sorgusu aynı bankayı binlerce satırda kullanır; terimler banka başına bir kez normalleştirilir.
+function compileBank(bank: ActiveResearchBank): CompiledStrategy[] {
+  const cached = compiledBanks.get(bank);
+  if (cached) return cached;
+  const keywords = bank.keywords.filter((k) => k.aktif).map((k) => ({
+    groupNorm: normalizeTerm(k.urunGrubu),
+    term: { term: k.kelime, norm: normalizeTerm(k.kelime), sinif: k.sinif, dilNorm: normalizeTerm(k.dil) },
+  }));
+  const compiled = bank.strategies.filter((s) => s.aktif).map((strategy) => {
+    const groupNorm = normalizeTerm(strategy.urunGrubu);
+    return {
+      strategy,
+      groupNorm,
+      terms: [
+        ...keywords.filter((k) => k.groupNorm === groupNorm).map((k) => k.term),
+        ...strategy.elemeTerimleri.map((term) => ({ term, norm: normalizeTerm(term), sinif: 'eleme' as const, dilNorm: null })),
+      ],
+      contexts: strategy.baglamTerimleri.map((term) => ({ term, norm: normalizeTerm(term) })),
+    };
+  });
+  compiledBanks.set(bank, compiled);
+  return compiled;
+}
+
+/**
+ * En uzun terim önce eşleşir ve metinden düşülür. Böylece "motorcycle top case mounting plate" (yakın)
+ * içindeki "motorcycle top case" (olumlu) ayrıca hedef kanıtı sayılmaz.
+ */
+function matchTermsByClass(descNorm: string, terms: BankTerm[]): Record<KelimeSinifi, string[]> {
+  const found: Record<KelimeSinifi, string[]> = { olumlu: [], kosullu: [], yakin: [], eleme: [] };
+  const candidates = terms
+    .filter((item) => containsNorm(descNorm, item.norm))
+    .sort((a, b) => b.norm.length - a.norm.length
+      || KELIME_SINIFLARI.indexOf(a.sinif) - KELIME_SINIFLARI.indexOf(b.sinif)
+      || a.term.localeCompare(b.term));
+  let remaining = descNorm;
+  const claimed = new Map<string, KelimeSinifi>();
+  for (const { term, sinif, norm } of candidates) {
+    const owner = claimed.get(norm);
+    if (owner ? owner !== sinif : !containsNorm(remaining, norm)) continue;
+    if (!found[sinif].includes(term)) found[sinif].push(term);
+    if (!owner) {
+      claimed.set(norm, sinif);
+      remaining = norm.length >= 4
+        ? remaining.split(norm).join('|')
+        : ` ${remaining} `.split(` ${norm} `).join(' | ').trim();
+    }
+  }
+  return found;
+}
+
+function evaluateStrategy(
+  { strategy, terms, contexts: contextTerms }: CompiledStrategy,
+  descNorm: string,
+  hsClean: string,
+  langNorm: string | null,
+): ResearchMatchResult {
+  const found = matchTermsByClass(descNorm, terms.filter((t) => !langNorm || t.dilNorm === null || t.dilNorm === langNorm));
+  const matchedContexts = contextTerms.filter((t) => containsNorm(descNorm, t.norm));
+  const contexts = [...new Set(matchedContexts.map((t) => t.term))];
+  // "auto" ile "automotive" tek bağlam sayılır.
+  const distinctContexts = new Set(matchedContexts.map((t) => t.norm)
+    .filter((norm, _, all) => !all.some((other) => other !== norm && other.includes(norm)))).size;
+  const primaryHs = hsMatches(hsClean, strategy.birincilHs);
+  const secondaryHs = primaryHs ? null : hsMatches(hsClean, strategy.ikincilHs);
+  const eslesenHs = primaryHs ?? secondaryHs;
+  const base = {
+    urunGrubu: strategy.urunGrubu,
+    eslesenKelimeler: found.olumlu,
+    kosulluKelimeler: found.kosullu,
+    yakinKelimeler: found.yakin,
+    eslesenBaglamlar: contexts,
+    eslesenHs,
+    hsOnceligi: primaryHs ? 'birincil' as const : secondaryHs ? 'ikincil' as const : null,
+    elenenTerimler: found.eleme,
+  };
+  const decide = (urunEslesmesi: UrunEslesmesi, neden: string, incelemeGerekli = false): ResearchMatchResult =>
+    ({ eslesti: urunEslesmesi === 'hedef', urunEslesmesi, incelemeGerekli, ...base, neden });
+
+  const hasPositive = found.olumlu.length > 0;
+  const hasContext = contexts.length > 0;
+  const conflict = found.eleme.length > 0;
+  const conflictNote = conflict ? ` Aynı metinde eleme terimi de var (${found.eleme.join(', ')}); satırı inceleyin.` : '';
+
+  let targetReason = '';
+  if (strategy.birincilYontem === 'kelime') {
+    if (hasPositive) {
+      targetReason = primaryHs ? `Anahtar kelime + destekleyici HS (${primaryHs}) eşleşti.` : 'Aktif anahtar kelime eşleşti.';
+    }
+  } else if (strategy.birincilYontem === 'gtip') {
+    if (primaryHs && (hasPositive || hasContext)) targetReason = `Birincil HS (${primaryHs}) + bağlam/kelime eşleşti.`;
+    else if (hasPositive && hasContext) targetReason = 'Anahtar kelime + bağlam eşleşti.';
+  } else if (eslesenHs && (hasPositive || hasContext)) {
+    targetReason = `HS (${eslesenHs}) + ürün bağlamı birlikte eşleşti.`;
+  } else if (hasPositive && hasContext) {
+    targetReason = 'Ürün anahtar kelimesi + bağlam birlikte eşleşti.';
+  }
+
+  if (hasPositive && targetReason) {
+    return conflict ? decide('kosullu', targetReason + conflictNote, true) : decide('hedef', targetReason);
+  }
+  if (hasPositive || found.kosullu.length) {
+    const terms = [...found.olumlu, ...found.kosullu].join(', ');
+    return decide('kosullu', `Koşullu terim eşleşti (${terms}); ürün ve bağlam doğrulaması gerekli.${conflictNote}`, conflict);
+  }
+  if (found.yakin.length) {
+    return decide('yakin', `Komşu segment eşleşti (${found.yakin.join(', ')}); hedef ürün kanıtı değildir.${conflictNote}`, conflict);
+  }
+  if (conflict) return decide('elendi', `Ürün grubuna özgü eleme terimi eşleşti: ${found.eleme.join(', ')}`);
+  if (targetReason) return decide('hedef', targetReason);
+  if (strategy.birincilYontem === 'kelime' && (distinctContexts >= 2 || (hasContext && eslesenHs))) {
+    return decide('kosullu', `Yalnız bağlam terimi${eslesenHs ? ` + HS (${eslesenHs})` : ''} eşleşti; ürün doğrulaması gerekli.`);
+  }
+  return decide('yok', eslesenHs
+    ? `HS (${eslesenHs}) tek başına yeterli değil; ürün bağlamı veya anahtar kelime bulunamadı.`
+    : hasContext ? 'Eşleşme koşulu (kelime + bağlam) sağlanmadı.' : 'Aktif sözlükte eşleşen kural bulunamadı.');
+}
+
 export function evaluateAgainstBank(
   input: { aciklama: string; hsCode?: string | null; urunGrubu?: string | null; dil?: string | null },
   bank: ActiveResearchBank,
@@ -697,137 +850,21 @@ export function evaluateAgainstBank(
   const hsClean = cleanHsCode(input.hsCode ?? '');
   const targetGroupNorm = input.urunGrubu ? normalizeTerm(input.urunGrubu) : null;
   const targetLangNorm = input.dil ? normalizeTerm(input.dil) : null;
-
-  const candidateGroups = bank.strategies
-    .filter((s) => s.aktif && (!targetGroupNorm || normalizeTerm(s.urunGrubu) === targetGroupNorm));
-
-  if (!candidateGroups.length && targetGroupNorm) {
-    return {
-      eslesti: false,
-      urunGrubu: input.urunGrubu ?? null,
-      eslesenKelimeler: [],
-      eslesenBaglamlar: [],
-      eslesenHs: null,
-      hsOnceligi: null,
-      elenenTerimler: [],
-      neden: 'Seçilen ürün grubu için aktif strateji bulunamadı.',
-    };
+  const strategies = compileBank(bank).filter((s) => !targetGroupNorm || s.groupNorm === targetGroupNorm);
+  if (!strategies.length && targetGroupNorm) {
+    return noMatch(input.urunGrubu ?? null, 'Seçilen ürün grubu için aktif strateji bulunamadı.');
   }
 
-  let bestRejection: ResearchMatchResult | null = null;
-
-  for (const strategy of candidateGroups) {
-    const groupNorm = normalizeTerm(strategy.urunGrubu);
-    const groupKeywords = bank.keywords.filter(
-      (k) =>
-        k.aktif
-        && normalizeTerm(k.urunGrubu) === groupNorm
-        && (!targetLangNorm || normalizeTerm(k.dil) === targetLangNorm),
-    );
-
-    const positiveTerms = groupKeywords.filter((k) => k.sinif === 'olumlu' || k.sinif === 'yakin');
-    const contextTerms = [
-      ...strategy.baglamTerimleri,
-      ...groupKeywords.filter((k) => k.sinif === 'kosullu').map((k) => k.kelime),
-    ];
-    const eliminationTerms = [
-      ...strategy.elemeTerimleri,
-      ...groupKeywords.filter((k) => k.sinif === 'eleme').map((k) => k.kelime),
-    ];
-
-    const matchedEliminations = [...new Set(eliminationTerms.filter((t) => containsTerm(descNorm, t)))];
-    const matchedPositives = [...new Set(positiveTerms.filter((k) => containsTerm(descNorm, k.kelime)).map((k) => k.kelime))];
-    const matchedContexts = [...new Set(contextTerms.filter((t) => containsTerm(descNorm, t)))];
-
-    const primaryHs = hsMatches(hsClean, strategy.birincilHs);
-    const secondaryHs = primaryHs ? null : hsMatches(hsClean, strategy.ikincilHs);
-    const eslesenHs = primaryHs ?? secondaryHs;
-    const hsOnceligi: 'birincil' | 'ikincil' | null = primaryHs ? 'birincil' : secondaryHs ? 'ikincil' : null;
-
-    if (matchedEliminations.length > 0) {
-      const rej: ResearchMatchResult = {
-        eslesti: false,
-        urunGrubu: strategy.urunGrubu,
-        eslesenKelimeler: matchedPositives,
-        eslesenBaglamlar: matchedContexts,
-        eslesenHs,
-        hsOnceligi,
-        elenenTerimler: matchedEliminations,
-        neden: `Ürün grubuna özgü eleme terimi eşleşti: ${matchedEliminations.join(', ')}`,
-      };
-      if (targetGroupNorm || !bestRejection) bestRejection = rej;
-      continue;
-    }
-
-    let matched = false;
-    let reason = '';
-
-    if (strategy.birincilYontem === 'kelime') {
-      if (matchedPositives.length > 0) {
-        matched = true;
-        reason = primaryHs
-          ? `Anahtar kelime + destekleyici HS (${primaryHs}) eşleşti.`
-          : 'Aktif anahtar kelime eşleşti.';
-      } else if (matchedContexts.length >= 2 || (matchedContexts.length >= 1 && Boolean(eslesenHs))) {
-        matched = true;
-        reason = `Bağlam terimi${eslesenHs ? ` + HS (${eslesenHs})` : ''} eşleşti.`;
-      }
-    } else if (strategy.birincilYontem === 'gtip') {
-      if (primaryHs && (matchedPositives.length > 0 || matchedContexts.length > 0)) {
-        matched = true;
-        reason = `Birincil HS (${primaryHs}) + bağlam/kelime eşleşti.`;
-      } else if (matchedPositives.length > 0 && matchedContexts.length > 0) {
-        matched = true;
-        reason = 'Anahtar kelime + bağlam eşleşti.';
-      }
-    } else if (strategy.birincilYontem === 'birlikte') {
-      const hasProductSignal = matchedPositives.length > 0 || matchedContexts.length > 0;
-      if (hasProductSignal && (primaryHs || secondaryHs)) {
-        matched = true;
-        reason = `HS (${eslesenHs}) + ürün bağlamı birlikte eşleşti.`;
-      } else if (matchedPositives.length > 0 && matchedContexts.length > 0) {
-        matched = true;
-        reason = 'Ürün anahtar kelimesi + bağlam birlikte eşleşti.';
-      }
-    }
-
-    if (matched) {
-      return {
-        eslesti: true,
-        urunGrubu: strategy.urunGrubu,
-        eslesenKelimeler: matchedPositives,
-        eslesenBaglamlar: matchedContexts,
-        eslesenHs,
-        hsOnceligi,
-        elenenTerimler: [],
-        neden: reason,
-      };
-    }
-
-    if (!bestRejection && (eslesenHs || matchedPositives.length || matchedContexts.length)) {
-      bestRejection = {
-        eslesti: false,
-        urunGrubu: strategy.urunGrubu,
-        eslesenKelimeler: matchedPositives,
-        eslesenBaglamlar: matchedContexts,
-        eslesenHs,
-        hsOnceligi,
-        elenenTerimler: [],
-        neden: eslesenHs
-          ? `HS (${eslesenHs}) tek başına yeterli değil; ürün bağlamı veya olumlu anahtar kelime bulunamadı.`
-          : 'Eşleşme koşulu (kelime + bağlam) sağlanmadı.',
-      };
-    }
+  // Bir gruptaki eleme, başka bir gruptaki ürün kanıtını düşürmez.
+  let best: ResearchMatchResult | null = null;
+  for (const strategy of strategies) {
+    const current = evaluateStrategy(strategy, descNorm, hsClean, targetLangNorm);
+    const hasSignal = (row: ResearchMatchResult) => Boolean(row.eslesenHs || row.eslesenBaglamlar.length);
+    const rank = (row: ResearchMatchResult) => URUN_ESLESMELERI.indexOf(row.urunEslesmesi) * 2 + (hasSignal(row) ? 0 : 1);
+    if (!best || rank(current) < rank(best)) best = current;
   }
-
-  return bestRejection ?? {
-    eslesti: false,
-    urunGrubu: input.urunGrubu ?? null,
-    eslesenKelimeler: [],
-    eslesenBaglamlar: [],
-    eslesenHs: null,
-    hsOnceligi: null,
-    elenenTerimler: [],
-    neden: 'Aktif sözlükte eşleşen kural bulunamadı.',
-  };
+  if (!best || (best.urunEslesmesi === 'yok' && !best.eslesenHs && !best.eslesenBaglamlar.length)) {
+    return noMatch(input.urunGrubu ?? null, 'Aktif sözlükte eşleşen kural bulunamadı.');
+  }
+  return best;
 }

@@ -151,6 +151,74 @@ describe('Anahtar Kelime ve GTIP Bankasi', () => {
     expect(res.eslesti).toBe(false);
   });
 
+  describe('urun eslesmesi siniflari', () => {
+    const term = (urunGrubu: string, kelime: string, sinif: ActiveResearchBank['keywords'][number]['sinif'], aktif = true) => ({
+      ...TEST_BANK.keywords[0], id: kelime, kelimeId: kelime, urunGrubu, dil: 'EN', kelime, kelimeNorm: kelime.toLowerCase(), sinif, aktif,
+    });
+    const bank: ActiveResearchBank = {
+      strategies: TEST_BANK.strategies,
+      keywords: [
+        ...TEST_BANK.keywords,
+        term('SmartPalet', 'emergency tire traction devices', 'olumlu'),
+        term('SmartPalet', 'snow traction mats', 'yakin'),
+        term('SmartPalet', 'tire traction aid', 'kosullu'),
+        term('SmartPalet', 'plastic shipping pallets', 'eleme'),
+        term('MEFATECH', 'snow traction mats', 'yakin', false),
+        term('WOGEN', 'motorcycle top case', 'olumlu'),
+        term('WOGEN', 'motorcycle luggage top case', 'olumlu'),
+        term('WOGEN', 'motorcycle top case mounting plate', 'yakin'),
+      ],
+    };
+    const run = (aciklama: string, urunGrubu?: string, hsCode = '') => evaluateAgainstBank({ aciklama, urunGrubu, hsCode }, bank);
+
+    it.each([
+      ['emergency tire traction devices', 'hedef'],
+      ['snow traction mats', 'yakin'],
+      ['tire traction aid', 'kosullu'],
+      ['plastic shipping pallets', 'elendi'],
+      ['garden furniture', 'yok'],
+    ] as const)('SmartPalet %s -> %s', (aciklama, beklenen) => {
+      const res = run(aciklama, 'SmartPalet');
+      expect(res.urunEslesmesi).toBe(beklenen);
+      expect(res.eslesti).toBe(beklenen === 'hedef');
+    });
+
+    it('otomatik urun grubunda yakin terimi hedef saymaz', () => {
+      const res = run('snow traction mats');
+      expect(res.urunEslesmesi).toBe('yakin');
+      expect(res.urunGrubu).toBe('SmartPalet');
+    });
+
+    it('uzun yakin terimin icindeki olumlu terimi hedef saymaz, ayri gecen olumluyu korur', () => {
+      expect(run('motorcycle top case mounting plate', 'Wogen').urunEslesmesi).toBe('yakin');
+      expect(run('motorcycle top case mounting plate; motorcycle top case 45L', 'Wogen').urunEslesmesi).toBe('hedef');
+    });
+
+    it('olumlu terimin icindeki eleme kelimesi urunu elemez', () => {
+      const res = run('motorcycle luggage top case', 'Wogen', '420212');
+      expect(res.urunEslesmesi).toBe('hedef');
+      expect(res.elenenTerimler).toEqual([]);
+    });
+
+    it('oto paspasi ile banyo paspasi birlikteyse kaniti korur ve incelemeye alir', () => {
+      const res = run('car floor mat and bath mat', 'Promats');
+      expect(res.urunEslesmesi).toBe('kosullu');
+      expect(res.incelemeGerekli).toBe(true);
+      expect(res.eslesenKelimeler).toContain('car floor mat');
+      expect(res.elenenTerimler).toContain('bath mat');
+    });
+
+    it('yalniz motosiklet baglamini topcase adayi saymaz', () => {
+      expect(run('motorcycle helmet').urunEslesmesi).toBe('yok');
+    });
+
+    it('bir gruptaki eleme baska gruptaki hedef urunu dusurmez', () => {
+      const res = run('luggage area car floor mat');
+      expect(res.urunGrubu).toBe('Promats');
+      expect(res.urunEslesmesi).toBe('hedef');
+    });
+  });
+
   it('Excel dosyasini 1.326 terim ve GTIP stratejisiyle ayristirir, dosya ici mukerreri sayar', () => {
     const rows: Array<Record<string, string>> = [];
     const counts: Array<[string, number]> = [
