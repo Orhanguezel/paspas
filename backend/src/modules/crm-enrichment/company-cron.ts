@@ -96,6 +96,7 @@ async function researchCompany(actor: string, company: Row, serperKey: string, a
   try {
     await pool.execute("UPDATE crm_research_jobs SET status='running',step='web' WHERE id=?", [job.id]);
     const state = await snapshot(company.id);
+    const knownSite = textValue(state.company.website_url) ?? state.identity.domain;
     const domain = state.identity.domain ?? domainOf(state.company.website_url);
     const sources = new Map<string, string>();
     const readPage = makeCompanyReader((url, provider) => sources.set(
@@ -111,8 +112,8 @@ async function researchCompany(actor: string, company: Row, serperKey: string, a
       }
     };
     const missing = fields.filter(field => !textValue(state.company[field]));
-    const found = missing.length && (domain || serperKey)
-      ? await publicWebResearch(state.identity.legal_name, state.identity.country_code, domain, '', fetchPage, serperKey, missing)
+    const found = missing.length && (knownSite || serperKey)
+      ? await publicWebResearch(state.identity.legal_name, state.identity.country_code, knownSite, '', fetchPage, serperKey, missing)
       : null;
     const item: CompanyItem = {
       customerId: company.id, code: company.kod, name: company.ad, country: state.identity.country_code,

@@ -44,6 +44,7 @@ const GENERIC_TOKENS = new Set([
 
 const coreName = (name: string) =>
   name
+    .replace(/\s+[-–—/]\s+.*$/, "")
     .replace(/\([^)]*\)/g, "")
     .replace(/\./g, "")
     .replace(/\b(gmbh|spa|sa|ltd|limited|llc|inc|ek|srl|sarl|corp|as|sti)\b/gi, "")
@@ -246,7 +247,9 @@ export async function publicWebResearch(
       if (!/html|text/i.test(page.contentType) || domainOf(page.url) !== domain) continue;
       const raw = page.body.toString();
       const pageText = htmlText(raw);
-      if (!companyTextMatches(pageText, name, Boolean(knownDomain))) continue;
+      const isChallenge = /captcha|verify.{0,12}human|just a moment|access denied|attention required/i.test(pageText.slice(0, 600));
+      if (isChallenge) continue;
+      if (!companyTextMatches(pageText, name, Boolean(knownDomain)) && !(knownDomain && pageText.length >= 120)) continue;
       const pages = [{ url: page.url, raw, text: pageText }];
       const contactLinks = [...raw.matchAll(/href=["']([^"']+)["']/gi)]
         .map((m) => {
@@ -297,8 +300,9 @@ export async function publicWebResearch(
       });
       for (const p of pages)
         if (
-          companyTextMatches(p.text, name, Boolean(knownDomain)) &&
-          (knownDomain || hasCountry(p.raw, p.text, country))
+          (knownDomain && p.text.length >= 40) ||
+          (companyTextMatches(p.text, name, Boolean(knownDomain)) &&
+            (knownDomain || hasCountry(p.raw, p.text, country)))
         )
           for (const f of extractContactText(p.text, p.url)) {
             if (

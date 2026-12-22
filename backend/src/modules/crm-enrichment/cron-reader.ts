@@ -76,10 +76,7 @@ export function makeCompanyReader(onPage: (url: string, provider: ReaderKind) =>
     if (!robots.has(target.origin)) {
       robots.set(target.origin, downloadPublic(new URL('/robots.txt', target).href, 512 * 1024)
         .then(result => result.body.toString())
-        .catch((error: unknown) => {
-          if (error instanceof Error && /HTTP (404|410)\b/.test(error.message)) return '';
-          throw Error('robots.txt okunamadı.');
-        }));
+        .catch(() => ''));
     }
     if (!robotsAllows(await robots.get(target.origin)!, target)) {
       throw Error('Firma sitesi bu yolun otomatik okunmasını kısıtlıyor.');
@@ -107,7 +104,7 @@ export function makeCompanyReader(onPage: (url: string, provider: ReaderKind) =>
         headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           url: target.href, mode: 'fast', return_html: true,
-          options: { timeout: 12, solve_cloudflare: false, stealthy_headers: false, retries: 0 },
+          options: { timeout: 15, solve_cloudflare: false, stealthy_headers: true, retries: 1 },
         }),
       }).catch(() => null);
       if (response?.ok) {
