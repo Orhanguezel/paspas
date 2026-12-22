@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { requireAuth } from '@/common/middleware/auth';
 import { requireAdmin } from '@/common/middleware/roles';
 import { addWatcher, listActions, listReleases, listWatcherCandidates, listWatchers, removeWatcher, setAction, setRelease } from './desk';
+import { decideDraft, listDrafts } from './drafts';
 
 import {
   addPageFeedbackComment,
@@ -18,6 +19,8 @@ export async function registerPageFeedbackAdmin(app: FastifyInstance) {
 
   app.get(`${BASE}/watcher-candidates`, { preHandler: [requireAuth, requireAdmin] }, listWatcherCandidates);
   app.get(`${BASE}/last-authors`, { preHandler: [requireAuth, requireAdmin] }, listLastAuthors);
+  app.get(`${BASE}/drafts`, { preHandler: [requireAuth, requireAdmin] }, listDrafts);
+  app.post(`${BASE}/:id/draft`, { preHandler: [requireAuth, requireAdmin] }, decideDraft);
   app.get(BASE, { preHandler: [requireAuth] }, listPageFeedback);
   app.post(BASE, { preHandler: [requireAuth] }, createPageFeedback);
   app.get(`${BASE}/:id`, { preHandler: [requireAuth] }, getPageFeedback);

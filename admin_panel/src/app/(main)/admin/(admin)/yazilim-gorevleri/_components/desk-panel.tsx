@@ -21,6 +21,7 @@ import { attachClipboardImages } from '@/app/(main)/admin/_components/page-feedb
 import { deskReplyBadge, deskReplySurface, isPromatsDeskReply } from '@/app/(main)/admin/_components/page-feedback/desk-reply';
 import { cn } from '@/lib/utils';
 import { resolveMediaUrl } from '@/lib/media-url';
+import { DraftReply } from './draft-reply';
 
 const statusLabels: Record<PageFeedbackStatus, string> = { open: 'Açık', needs_info: 'Bilgi Bekliyor', in_review: 'İncelemede', planned: 'Planlandı', resolved: 'Çözüldü', closed: 'Kapandı' };
 const priorityLabels = { low: 'Düşük', normal: 'Normal', high: 'Yüksek', critical: 'Kritik' };
@@ -112,6 +113,7 @@ export function DeskPanel({ thread, onStatus }: { thread: PageFeedbackThread; on
 
   const selectedWatchers = watchers.data?.items ?? [];
   return <div className="space-y-4">
+    <DraftReply threadId={thread.id} />
     <section className="space-y-2 rounded-2xl border border-blue-200 bg-blue-50/[var(--panel-appearance-color-opacity-aa57740de)] p-3">
       <h3 className="text-sm font-semibold">Sıradaki aksiyon kimde?</h3>
       <p className="text-xs text-muted-foreground">Durum ve son mesaj yazarı tek başına aksiyon sahibi sayılmaz. Belirlenmemiş notlar ayrıca incelenir.</p>

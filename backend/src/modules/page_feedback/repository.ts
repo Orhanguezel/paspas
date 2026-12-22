@@ -30,7 +30,7 @@ async function resolveUserName(userId: string | null): Promise<string | null> {
 const t = pageFeedbackThreads;
 const c = pageFeedbackComments;
 const terminal = ['resolved', 'closed'];
-const promatsDeskUserId = 'cbb8454c-c1be-4f69-8b01-8ae638c09958';
+export const promatsDeskUserId = 'cbb8454c-c1be-4f69-8b01-8ae638c09958';
 
 const lastAuthor = sql<string>`(SELECT fc.created_by_user_id FROM page_feedback_comments fc
   WHERE fc.thread_id = ${t.id} AND fc.message_type <> 'system'

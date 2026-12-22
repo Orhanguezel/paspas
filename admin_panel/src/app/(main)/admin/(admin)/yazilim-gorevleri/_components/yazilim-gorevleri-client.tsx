@@ -28,6 +28,7 @@ import { resolveMediaUrl } from '@/lib/media-url';
 import { MatiMotionMark } from './mati-motion-mark';
 import { attachClipboardImages } from '@/app/(main)/admin/_components/page-feedback/clipboard-images';
 import { DeskPanel } from './desk-panel';
+import { DraftQueue } from './draft-reply';
 import { usePanelBrowserBack } from './use-panel-browser-back';
 
 const PAGE_SIZE = 100;
@@ -400,6 +401,7 @@ export default function YazilimGorevleriClient() {
 
   return (
     <div className="min-w-0 max-w-full space-y-4 overflow-x-hidden pb-8">
+      <DraftQueue onOpen={openPanel} />
       <div className="rounded-2xl border bg-card px-5 py-5 sm:px-7">
         <div className="flex flex-wrap items-start gap-4">
           <MatiMotionMark />

@@ -7,7 +7,7 @@ import { pool } from '@/db/client';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerOffice, registerOfficeTools, sendNoteToCoordinator } from './office';
+import { readCoordinatorReply, registerOffice, registerOfficeTools, sendNoteToCoordinator } from './office';
 import { jetonBaglamiById, jetonDogrula } from './jeton';
 import type { Kapsam } from './jeton';
 
@@ -190,10 +190,10 @@ test('Yazılımcı notu aynı metinle koordinatöre gider, ayar yoksa veya yanı
   try {
     process.env.PASPAS_OFFICE_MCP='fixture';
     delete process.env.PASPAS_OFFICE_NOTE_PROJECT;
-    expect(await sendNoteToCoordinator(note,ask)).toBe(false);
+    expect(await sendNoteToCoordinator(note,ask)).toBeNull();
     expect(calls).toEqual([]);
     process.env.PASPAS_OFFICE_NOTE_PROJECT=project;
-    expect(await sendNoteToCoordinator(note,ask)).toBe(true);
+    expect(await sendNoteToCoordinator(note,ask)).toBe('bbbbbbbb-0000-4000-8000-000000000001');
     expect(calls.map(c=>c.name)).toEqual(['ceo_talimat_ver','islemi_onayla']);
     expect(calls[0]!.args.proje).toBe(project);
     expect(String(calls[0]!.args.metin)).toStartWith('AAAAAAAA · Stok filtresi');
@@ -202,4 +202,14 @@ test('Yazılımcı notu aynı metinle koordinatöre gider, ayar yoksa veya yanı
     await expect(sendNoteToCoordinator(note,ask)).rejects.toThrow();
     expect(calls).toHaveLength(3);
   } finally {keys.forEach((k,i)=>{if(saved[i]===undefined)delete process.env[k];else process.env[k]=saved[i];});}
+});
+
+test('Ofisten yalnız talep sahibi için yazılan yanıt alınır',async()=>{
+  const id='bbbbbbbb-0000-4000-8000-000000000001';
+  const reading=(task:object)=>readCoordinatorReply(id,async()=>({content:[{type:'text' as const,
+    text:JSON.stringify({guvenilmeyen_icerik:{task,comments:[]}})}]}));
+  expect(await reading({id,evidence:'KARAR: kendim',yanit:' Merhaba. '})).toBe('Merhaba.');
+  expect(await reading({id,evidence:'KARAR: kendim',yanit:null})).toBeNull();
+  expect(await reading({id,evidence:'eski ofis'})).toBeNull();
+  await expect(reading({id:'bbbbbbbb-0000-4000-8000-000000000002',yanit:'x'})).rejects.toThrow();
 });

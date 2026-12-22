@@ -4,6 +4,7 @@ import { startCrmGmailFollowupWorker } from '@/modules/crm/gmail-drafts';
 import { createApp } from './app';
 import { env } from '@/core/env';
 import { startShiftAutoCloseScheduler, stopShiftAutoCloseScheduler } from '@/modules/operator/shift_scheduler';
+import { startDraftCollector, stopDraftCollector } from '@/modules/page_feedback/drafts';
 import { startOfferExpiryScheduler, stopOfferExpiryScheduler } from '@/modules/teklifler/scheduler';
 
 async function main() {
@@ -23,6 +24,8 @@ async function main() {
   });
   startOfferExpiryScheduler((info)=>info.error?app.log.error({error:info.error},'offer_expiry_scheduler_error'):info.expired>0?app.log.info({expired:info.expired},'offer_expiry_scheduler_completed'):undefined);
 
+  startDraftCollector((error, noteId) => app.log.error({ event: 'page_feedback_draft_collect_failed', err: error, noteId }));
+
   startCrmResearchWorker(error=>app.log.error({error},'crm_research_worker_error'));
 
   const stopGmailFollowups = startCrmGmailFollowupWorker(error => app.log.error({ error }, 'crm_gmail_followup_worker_error'));
@@ -31,6 +34,7 @@ async function main() {
     stopCrmResearchWorker();
     stopShiftAutoCloseScheduler();
     stopOfferExpiryScheduler();
+    stopDraftCollector();
     await app.close();
     process.exit(0);
   };

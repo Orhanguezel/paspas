@@ -41,6 +41,18 @@ export type PageFeedbackThread = {
   watcherCount?: number;
 };
 
+export type PageFeedbackDraft = {
+  threadId: string;
+  subject: string;
+  state: "waiting" | "draft";
+  body: string | null;
+  createdAt: string;
+};
+
+export type PageFeedbackDraftDecision =
+  | { id: string; decision: "approve"; body: string }
+  | { id: string; decision: "reject" };
+
 export type PageFeedbackListResponse = {
   items: PageFeedbackThread[];
   total: number;

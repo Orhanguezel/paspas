@@ -2,6 +2,8 @@ import { baseApi } from "@/integrations/baseApi";
 import type {
   CreatePageFeedbackBody,
   CreatePageFeedbackCommentBody,
+  PageFeedbackDraft,
+  PageFeedbackDraftDecision,
   PageFeedbackListResponse,
   PageFeedbackThread,
   UpdatePageFeedbackBody,
@@ -25,6 +27,14 @@ export const pageFeedbackApi = baseApi.injectEndpoints({
       keepUnusedDataFor: 0,
       query: (id) => `${ADMIN_BASE}/${encodeURIComponent(id)}`,
       providesTags: (_res, _err, id) => [{ type: 'PageFeedback', id }],
+    }),
+    listPageFeedbackDrafts: builder.query<{ allowed: boolean; items: PageFeedbackDraft[] }, void>({
+      query: () => `${ADMIN_BASE}/drafts`,
+      providesTags: [{ type: 'PageFeedback', id: 'LIST' }],
+    }),
+    decidePageFeedbackDraft: builder.mutation<{ ok: boolean }, PageFeedbackDraftDecision>({
+      query: ({ id, ...body }) => ({ url: `${ADMIN_BASE}/${encodeURIComponent(id)}/draft`, method: 'POST', body }),
+      invalidatesTags: (_res, _err, arg) => [{ type: 'PageFeedback', id: 'LIST' }, { type: 'PageFeedback', id: arg.id }],
     }),
     listPageFeedbackActions: builder.query<{ items: Array<{ id: string; party: string; workPhase: string | null; expectedAction: string | null; changedByName: string | null; changedAt: string }> }, string>({
       query: (id) => `${ADMIN_BASE}/${encodeURIComponent(id)}/actions`,
@@ -113,6 +123,8 @@ export const pageFeedbackApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useListPageFeedbackDraftsQuery,
+  useDecidePageFeedbackDraftMutation,
   useGetPageFeedbackQuery,
   useListPageFeedbackActionsQuery,
   useSetPageFeedbackActionMutation,

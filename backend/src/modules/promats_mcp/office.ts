@@ -94,25 +94,33 @@ async function callOffice(name:string,args:unknown,timeout=10000) {
   return CallToolResultSchema.parse(message.result);
 }
 
+function readOffice(result:Awaited<ReturnType<typeof callOffice>>):unknown {
+  const first = result.content[0];
+  if (result.isError || first?.type !== 'text') throw Error('ofis_yaniti_gecersiz');
+  return JSON.parse(first.text);
+}
+
 type DeveloperNote = {id:string;pagePath:string;subject:string;body:string};
 
 // Kaydedilen her yazılımcı notunun ilk muhatabı ofis koordinatörüdür. Notu kaydetmek bu iletimin onayıdır.
 // Proje, kurulum ayarından gelir. Ayar yoksa not yalnız Desk'te kalır.
 export async function sendNoteToCoordinator(note:DeveloperNote, request=callOffice) {
   const proje = process.env.PASPAS_OFFICE_NOTE_PROJECT;
-  if (!process.env.PASPAS_OFFICE_MCP || !proje) return false;
+  if (!process.env.PASPAS_OFFICE_MCP || !proje) return null;
   const metin = [note.id.slice(0,8).toUpperCase() + ' · ' + note.subject,
     'Yazılımcı notu ' + note.id + ' · ' + note.pagePath, note.body].join('\n\n').slice(0,2400).trim();
-  const read = (result:Awaited<ReturnType<typeof callOffice>>):unknown => {
-    const first = result.content[0];
-    if (result.isError || first?.type !== 'text') throw Error('ofis_yaniti_gecersiz');
-    return JSON.parse(first.text);
-  };
   const preview = z.object({onay_kodu:z.string().length(32),
     guvenilmeyen_icerik:z.object({proje:z.literal(proje),metin:z.literal(metin)})})
-    .parse(read(await request('ceo_talimat_ver',{proje,metin})));
-  z.object({id:z.string().uuid()}).parse(read(await request('islemi_onayla',{onay_kodu:preview.onay_kodu})));
-  return true;
+    .parse(readOffice(await request('ceo_talimat_ver',{proje,metin})));
+  return z.object({id:z.string().uuid()}).parse(readOffice(await request('islemi_onayla',{onay_kodu:preview.onay_kodu}))).id;
+}
+
+// Yalnız talep sahibi için yazılmış yanıt alanı okunur. Görev kanıtı ERP'ye taşınmaz.
+export async function readCoordinatorReply(gorev:string, request=callOffice):Promise<string|null> {
+  const {guvenilmeyen_icerik:{task}} = z.object({guvenilmeyen_icerik:z.object({
+    task:z.object({id:z.literal(gorev),yanit:z.string().trim().max(4000).nullish()})})})
+    .parse(readOffice(await request('gorev_oku',{gorev})));
+  return task.yanit || null;
 }
 
 // No conversation text is sent across the bridge. Only a verified writer can claim an invitation.
