@@ -112,17 +112,15 @@ export function makeCompanyReader(onPage: (url: string, provider: ReaderKind) =>
       }).catch(() => null);
       if (response?.ok) {
         const parsed = await response.json() as { success?: boolean; status_code?: number; final_url?: string; html?: string };
-        if (!parsed.success || parsed.status_code !== 200 || typeof parsed.html !== 'string') {
-          throw Error('Merkezî scraper firma sayfasını okuyamadı.');
+        if (parsed.success && parsed.status_code === 200 && typeof parsed.html === 'string') {
+          const final = new URL(parsed.final_url ?? url);
+          await verify(final);
+          const body = Buffer.from(parsed.html);
+          if (body.length > (maxBytes ?? 1280 * 1024)) throw Error('Firma sayfası boyut sınırını aştı.');
+          onPage(final.href, 'shared');
+          return { body, url: final.href, contentType: 'text/html' };
         }
-        const final = new URL(parsed.final_url ?? url);
-        await verify(final);
-        const body = Buffer.from(parsed.html);
-        if (body.length > (maxBytes ?? 1280 * 1024)) throw Error('Firma sayfası boyut sınırını aştı.');
-        onPage(final.href, 'shared');
-        return { body, url: final.href, contentType: 'text/html' };
       }
-      if (response && [403, 429].includes(response.status)) throw Error('Merkezî scraper erişimi kısıtladı.');
     }
     try {
       const result = await downloadPublic(url, maxBytes, false, 0, verify);
