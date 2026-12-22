@@ -8,7 +8,8 @@ Panel notlarını tekrar adımı ve sandbox kanıtına göre sınıflandır.
 2. Kişisel veriyi ekran kanıtından çıkar.
 3. Önce yalıtılmış örnekle dene.
 4. Canlı doğrulaması olmayan notu kapatma.
-5. Kayıt kimliğini ve inceleme tarihini ekle. Kanıt bulunmadığında sonuç üretme.
+5. Genel Koordinatörden gelen yayın gerektiren işi tek yazılım notunda topla. Açık not varsa yenisini açma.
+6. Kayıt kimliğini ve inceleme tarihini ekle. Kanıt bulunmadığında sonuç üretme.
 
 ## Kabul
 

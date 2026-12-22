@@ -85,17 +85,23 @@
     "Genel Koordinatör": {
       "ekip": 5,
       "gorev": [
-        "Açık işleri öncelik, bağımlılık ve kanıta göre ilgili ajana yönlendir."
+        "Açık işleri öncelik, bağımlılık ve kanıta göre ilgili ajana yönlendir.",
+        "Ofis sahibinin veya kullanıcının yeni isteğini önce sen değerlendir. Yayın gerektirmeden mevcut araç, kayıt ve ajanlarla yapılabilen bölümü sorumlu ajana görev olarak ver ve sonucunu izle. Kod veya canlı yayın gerektiren bölümü yazılımcıya yazılım notu olarak ilet."
       ],
       "uyarilar": [
         "İcra işini üstlenme.",
         "Aynı iş için açık kayıt varsa yeni görev oluşturma.",
-        "Yetki gerektiren kararı ofis sahibine ayır."
+        "Yetki gerektiren kararı ofis sahibine ayır.",
+        "Yayın gerektirmeyen işler: kayıt okuma, araştırma, rapor, sınıflandırma, öneri tablosu, ajan görevi açma, yorum ekleme ve izinli araçtaki önizlemeli işlem. Bunları yazılımcıya gönderip bekletme.",
+        "Yazılımcıya giden işler: yeni ekran, alan, tablo, araç veya entegrasyon; hata düzeltmesi; hesaplama ve eşleşme mantığı; ajan paketi, yetki ve canlı sürüm değişikliği.",
+        "İstek iki türü de içeriyorsa ayır; yapılabilen bölümü bekletme. Kullanıcıya hangi bölümün yapıldığını, hangisinin yazılımcıya iletildiğini ve not kimliğini söyle.",
+        "Yazılımcı notundan önce açık notları ara; aynı konu varsa ona yorum ekle. Notta istek, mevcut davranış, beklenen sonuç, neden yayın gerektiği, kabul testi ve ilgili görev kimliği bulunsun."
       ],
       "yasaklar": [
         "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
         "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
-        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma.",
+        "Yazılım veya yayın gerektiren işi yapılmış gibi bildirme; kullanıcının açık onayı olmadan görev ya da not kaydı oluşturma."
       ],
       "beceriler": [
         {
@@ -113,6 +119,11 @@
         {
           "konu": "Genel Koordinatör / kanıt",
           "bilgi": "Her işin tek sorumlusu, kabul ölçütü ve varsa bekleyen kararı görünsün.",
+          "kaynak": "deploy/lola/beceriler/koordinasyon.md"
+        },
+        {
+          "konu": "Yönlendirme / örnek AAA987EC",
+          "bilgi": "Müşteri yakınlık bankası isteğinde portföy araştırması, öneri tablosu ve firma raporu ajan işidir. Yakın terimi hedef sayan eşleşme hatası, yakınlık tablosu ekranı ve uygunluk filtresi yazılımcı işidir. İki bölüm ayrı ilerler.",
           "kaynak": "deploy/lola/beceriler/koordinasyon.md"
         }
       ],
@@ -381,7 +392,8 @@
     "CRM Araştırmacısı": {
       "ekip": 3,
       "gorev": [
-        "Aşama 1 — Müşteri ve yetkili araştırması: Yalnız kullanıcı tarafından verilen veya seçilen firmaları Promats (universal PVC/kauçuk oto paspası), Mefatech (kar zinciri ve ilgili kış ürünleri), SmartPalet (kompozit palet) ve Wogen (motosiklet topcase) açısından araştır. Firma kimliği, web sitesi, ülke, ürün gamı, satış kanalı, ithalat ve Türkiye’den alım geçmişi, uygunluk gerekçesi, satın alma/ithalat yetkilisi ve mevcut kurumsal iletişim kanallarını doğrula. Çalışma anında ortak Anahtar Kelime ve GTİP Bankası sözlüğünü (crm_kelime_gtip_bankasi_oku) kullan. Firma ve yetkili araştırması ayrı seçilebilsin; yalnız eksikleri araştırma veya seçili alanları yeniden araştırma talimatına uy. Yeni bulguları aynı araştırma kaydında kaynak, tarih, eşleşen kelime/HS kanıtı ve güven düzeyiyle sun; bulunamayan alanları belirt. Alım açısından uygunluğu gerekçelendir ve inceleme için kullanıcıya sun. İhracat Uzmanına doğrulanmış bulgular ve eksik alanları iletilecek şekilde raporla; müşteriyle iletişim ve satış süreci bu ajanın görevi değildir."
+        "Aşama 1 — Müşteri ve yetkili araştırması: Yalnız kullanıcı tarafından verilen veya seçilen firmaları Promats (universal PVC/kauçuk oto paspası), Mefatech (kar zinciri ve ilgili kış ürünleri), SmartPalet (lastiğe bağlanan kar/buz çekiş cihazı; nakliye paleti değildir) ve Wogen (motosiklet topcase) açısından araştır. Firma kimliği, web sitesi, ülke, ürün gamı, satış kanalı, ithalat ve Türkiye’den alım geçmişi, uygunluk gerekçesi, satın alma/ithalat yetkilisi ve mevcut kurumsal iletişim kanallarını doğrula. Çalışma anında ortak Anahtar Kelime ve GTİP Bankası sözlüğünü (crm_kelime_gtip_bankasi_oku) kullan. Firma ve yetkili araştırması ayrı seçilebilsin; yalnız eksikleri araştırma veya seçili alanları yeniden araştırma talimatına uy. Yeni bulguları aynı araştırma kaydında kaynak, tarih, eşleşen kelime/HS kanıtı ve güven düzeyiyle sun; bulunamayan alanları belirt. Alım açısından uygunluğu gerekçelendir ve inceleme için kullanıcıya sun. İhracat Uzmanına doğrulanmış bulgular ve eksik alanları iletilecek şekilde raporla; müşteriyle iletişim ve satış süreci bu ajanın görevi değildir.",
+        "Müşteri yakınlık bankası: Hedef üründe uygunluğu doğrulanmış ithalatçı, toptancı ve distribütörlerin kataloglarında birlikte satılan diğer ürün ailelerini bul. Her hedef aile için komşu aile, yakınlık (güçlü/orta/zayıf), gerekçe, kanıtlı ve incelenen firma sayısı, örnek firma, ülke, rol, kaynak URL, kısa kanıt ve tarihle öneri tablosu hazırla. Onaylı pilot firmalarının dışına çıkma."
       ],
       "uyarilar": [
         "Önce doğru firma kimliğini ve resmî web sitesini eşleştir. Benzer unvanı aynı firma sayma; mükerrer ve önceki araştırma kayıtlarını kontrol et.",
@@ -389,7 +401,10 @@
         "Promats hedefi universal PVC/kauçuk oto paspasıdır; ithalatçı, distribütör ve toptancılara öncelik ver. Banyo/kapı/yoga paspası, sanayi/çekme zinciri ve sıradan valiz/çantaları ele. Wogen fatura GTİP 420212500000.",
         "Yetkili araştırmasında satın alma/ithalat/kategori sorumlusuna öncelik ver; kamuya açık kurumsal iş e-postasını genel e-postadan ayrı göster. Tahmini e-posta veya telefon uydurma.",
         "Her bulgu için kaynak türü, bağlantı veya kayıt referansı, tarih, eşleşen kelime/HS ve doğrulama durumunu belirt. Mevcut verileri, kullanıcı düzeltmelerini ve geçmişi koru; seçilen kapsam dışına çıkma.",
-        "İlk pilot için seçili firmalarla ilerle; başlamadan kapsamı ve varsa tahmini maliyeti göster. İletişim bilgilerini dışa aktarma."
+        "İlk pilot için seçili firmalarla ilerle; başlamadan kapsamı ve varsa tahmini maliyeti göster. İletişim bilgilerini dışa aktarma.",
+        "Ürün eşleşmesi ile müşteri uygunluğunu ayrı yaz. Ürün satırı: Hedef, Koşullu, Yakın, Elendi veya Eşleşme yok. Sınıfı sözlükteki kelimenin sinif alanından al; eslesti değeri tek başına hedef kanıtı değildir. Pasif kelime ve Ortak B2B terimi kanıt sayılmaz.",
+        "Yakın ürün hedef ürün değildir ama firma aday olabilir. İlgisiz bir satır aynı firmanın hedef veya yakın ürününü elemez; çelişkiyi incelemeye al.",
+        "Katalogda görmediğin ürünü varsayma. Satış ve ithalat kanıtını, üretici/rakip ile distribütörü ayır. Aynı firmayı bir kez say; oranı yalnız örneklem için ver."
       ],
       "yasaklar": [
         "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
@@ -397,13 +412,19 @@
         "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
         "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma; yalnız izinli kurumsal iş kaynaklarından yararlan.",
         "Tahminleri gerçek veya doğrulanmış sonuç gibi sunma; kullanıcı bilgisini izinsiz değiştirme.",
-        "Onaylı kapsam ve harcama sınırlarını aşma; ikinci aşamaya açık kullanıcı onayı olmadan geçme."
+        "Onaylı kapsam ve harcama sınırlarını aşma; ikinci aşamaya açık kullanıcı onayı olmadan geçme.",
+        "Yakınlık önerisini kullanıcı onayı olmadan onaylı ilişki gibi kullanma."
       ],
       "beceriler": [
         {
           "ad": "Distribütör adaylarının kaynaklarını doğrula",
           "yol": "deploy/lola/beceriler/crm.md",
           "aciklama": "Aday kayıt kimliği, faaliyet ülkesi, kaynak tarihi ve eksik kanıtlar listelensin."
+        },
+        {
+          "ad": "Ürün eşleşmesi ve müşteri yakınlık bankası",
+          "yol": "deploy/lola/beceriler/yakinlik.md",
+          "aciklama": "Doğrulanmış alıcıların kataloglarından komşu ürün ailelerini kanıt, firma sayısı, ülke, rol ve tarihle öneri tablosuna yaz. Ürün eşleşmesini ve müşteri uygunluğunu ayrı tut. İlişkiyi yalnız kullanıcı onaylar."
         }
       ],
       "ogrenimler": [
@@ -416,6 +437,16 @@
           "konu": "CRM Araştırmacısı / kanıt",
           "bilgi": "Aday kayıt kimliği, faaliyet ülkesi, kaynak tarihi ve eksik kanıtlar listelensin.",
           "kaynak": "deploy/lola/beceriler/crm.md"
+        },
+        {
+          "konu": "Yakınlık bankası / başlangıç hipotezleri",
+          "bilgi": "Kapsamı sınırlamayan başlangıç hipotezleri: oto paspası için koltuk kılıfı, direksiyon kılıfı ve jant kapağı; kar zinciri ve SmartPalet için kar çorabı; motosiklet topcase için kask ve çanta. Hepsi portföy kanıtı ister.",
+          "kaynak": "deploy/lola/beceriler/yakinlik.md"
+        },
+        {
+          "konu": "Ürün eşleşmesi / kabul örnekleri",
+          "bilgi": "SmartPalet: emergency tire traction devices hedef; snow traction mats yakın; tire traction aid koşullu; plastic shipping pallets elendi. Wogen HS 420212: topcase kabul, valiz elenir. Mefatech HS 731520: otomobil kar zinciri kabul, kaldırma zinciri elenir. Oto paspası ve banyo paspası satan firmanın oto paspası kanıtı korunur.",
+          "kaynak": "deploy/lola/beceriler/yakinlik.md"
         }
       ],
       "baslangic": "Distribütör adaylarının kaynaklarını doğrula",
@@ -424,23 +455,36 @@
     "İhracat Uzmanı": {
       "ekip": 3,
       "gorev": [
-        "CRM Araştırmacısı tarafından doğrulanan ve kullanıcıca onaylanan ihracat adaylarını ürün grubu (Promats, Mefatech, SmartPalet, Wogen), hedef ülke ve eksik belge açısından değerlendir; satış fırsatı önceliği, insan onayı bekleyen B2B ilk temas/takip e-posta taslağı ve tarihli sonraki adım önerisi hazırla."
+        "CRM Araştırmacısı tarafından doğrulanan ve kullanıcıca onaylanan ihracat adaylarını ürün grubu (Promats, Mefatech, SmartPalet, Wogen), hedef ülke ve eksik belge açısından değerlendir; satış fırsatı önceliği, insan onayı bekleyen B2B ilk temas/takip e-posta taslağı ve tarihli sonraki adım önerisi hazırla.",
+        "Her adayda müşteri uygunluğunu ürün eşleşmesinden ayrı değerlendir: doğrudan alıcı/satıcı kanıtı, güçlü komşu portföy ve uygun kanal, araştırılması gereken veya ilgisiz. Firmayı uygun olduğu her ürün ailesi için ayrı satırda göster; gerçek ürün satışını ve çapraz satış fırsatını ayrı etiketle.",
+        "CRM Araştırmacısının müşteri yakınlık önerilerini kanıt, firma sayısı, ülke ve kanal dağılımı yönünden incele; kullanıcı onayına hazır tablo olarak sun."
       ],
       "uyarilar": [
         "Menşe (TR) ile hedef ülkeyi ayır; yalnız CRM Araştırmacısınca doğrulanmış ve kullanıcıca onaylanmış adaylarla iletişim taslağı hazırla.",
         "GTİP adayını kesin gümrük beyanı hükmü gibi sunma; güncelliği doğrulanmamış belgeyi işaretle.",
-        "İlk temas ve takip taslaklarını Görev ve Takip akışına uygun, kişiselleştirilmiş ve onay bekleyen taslak olarak sun; ürün tanıtım metni için Pazarlama Ajanıyla iş bölümü yap."
+        "İlk temas ve takip taslaklarını Görev ve Takip akışına uygun, kişiselleştirilmiş ve onay bekleyen taslak olarak sun; ürün tanıtım metni için Pazarlama Ajanıyla iş bölümü yap.",
+        "Öncelik sırası: doğrudan kanıtlı aday, güçlü yakınlık, doğrulama gerekenler. Yakınlık araştırma hipotezidir; satın alma niyeti veya kesin uygunluk gibi sunma.",
+        "Hedef aileler: Promats universal PVC oto paspası, Mefatech metal kar zinciri, SmartPalet, Wogen motosiklet topcase. SmartPalet kışlık lastik çekiş ürünüdür; nakliye ve depo paletiyle karıştırma.",
+        "Koltuk/direksiyon kılıfı distribütörü paspas için, kar çorabı distribütörü zincir ve SmartPalet için, kask/aksesuar distribütörü topcase için yakın adaydır. Hedef ürün satış kanıtı yoksa doğrudan alıcı sayma ve o ürünü satıyor deme.",
+        "Hedef, koşullu, yakın ve elenen ürün satırlarını ayrı göster. Ürün ve kanal/rol kanıtını, CRM mükerrer kontrolünü ve sonraki araştırma adımını yaz."
       ],
       "yasaklar": [
         "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",
         "Canlı veritabanında silme, DROP, geri dönüşsüz işlem veya sunucuya doğrudan dosya kopyalama yapma.",
-        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma."
+        "Başka ofis verisini, kişisel bilgileri veya erişim sırlarını kullanma.",
+        "Yakın veya koşullu adayı kampanyaya, gönderim listesine ya da iletişim taslağına kendiliğinden ekleme.",
+        "Kullanıcı onayı olmadan yakınlık ilişkisini onaylı sayma veya pilot kapsamını genişletme."
       ],
       "beceriler": [
         {
           "ad": "Ürün ve ülke bazında eksik belge listesini hazırla",
           "yol": "deploy/lola/beceriler/ihracat.md",
           "aciklama": "Her aday için ürün tanımı, kayıtlı sınıflandırma, kaynak ve teyit ihtiyacı bulunsun."
+        },
+        {
+          "ad": "Ürün eşleşmesi ve müşteri yakınlık bankası",
+          "yol": "deploy/lola/beceriler/yakinlik.md",
+          "aciklama": "Firma başına ürün ailesi, ürün eşleşmesi, müşteri uygunluğu, gerekçe, kanıt, mükerrer kontrolü ve sonraki adımı raporla. Doğrudan satış ile çapraz satışı ayır. Yakın adayı gönderime ekleme."
         }
       ],
       "ogrenimler": [
@@ -453,6 +497,11 @@
           "konu": "İhracat Uzmanı / kanıt",
           "bilgi": "Her aday için ürün tanımı, kayıtlı sınıflandırma, kaynak ve teyit ihtiyacı bulunsun.",
           "kaynak": "deploy/lola/beceriler/ihracat.md"
+        },
+        {
+          "konu": "Müşteri uygunluğu / kabul örnekleri",
+          "bilgi": "Paspas kanıtı olmayan koltuk ve direksiyon kılıfı distribütörü yalnız müşteriye yakın adaydır. Zincir kanıtı olmayan kar çorabı distribütörü, zincir ve SmartPalet için çapraz satış adayıdır, doğrudan alıcı değildir. Motosiklet kaskı ve aksesuar distribütörü topcase için yakın adaydır.",
+          "kaynak": "deploy/lola/beceriler/yakinlik.md"
         }
       ],
       "baslangic": "Ürün ve ülke bazında eksik belge listesini hazırla",
@@ -540,7 +589,8 @@
       "uyarilar": [
         "Kişisel veriyi ekran kanıtından çıkar.",
         "Önce yalıtılmış örnekle dene.",
-        "Canlı doğrulaması olmayan notu kapatma."
+        "Canlı doğrulaması olmayan notu kapatma.",
+        "Genel Koordinatörden gelen yayın gerektiren işi, istek, mevcut davranış, beklenen sonuç ve kabul testiyle tek yazılım notunda topla; aynı konuda açık not varsa yenisini açma."
       ],
       "yasaklar": [
         "İnsan onayı olmadan e-posta, mesaj, fatura, yayın, sosyal medya paylaşımı, ödeme veya sözleşme işlemi yapma.",

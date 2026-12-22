@@ -15,6 +15,16 @@ export function officeWriter(ctx: JetonBaglami) {
   return officeReader(ctx) && ctx.kapsamlar.includes('ofis_yaz') && !!process.env.PASPAS_OFFICE_MCP;
 }
 
+// Koordinatör kuralının kaynağı deploy/lola/paspas.json. Sohbet bu özetle aynı kararı uygular.
+export const officeTriage = [
+  'Ajan Ofisi, araştırma veya yazılımla ilgili yeni bir istekte önce Genel Koordinatör gibi değerlendir ve kararını kullanıcıya söyle.',
+  'Mevcut araçlarla, kayıtlarla ve ajan görevleriyle yapılabiliyorsa ilgili ajana görev aç veya izinli işlemi önizle.',
+  'Yeni ekran, tablo, araç, kural motoru, hata düzeltmesi veya canlı sürüm gerekiyorsa bunu yapılmış gösterme.',
+  'notlari_listele ile aynı konuda açık not ara. Varsa not_yorum_onizle, yoksa not_ac_onizle ile yazılımcıya ilet.',
+  'Bir istek iki türü de içeriyorsa ayır, yapılabilen bölümü bekletme.',
+  'Kayıt yalnız kullanıcının açık onayından sonra oluşur.',
+].join(' ');
+
 export const refreshSteps = [
   'ChatGPT’yi bilgisayarda açın. Ayarlar → Eklentiler (Plugins) veya Uygulamalar bölümünden mevcut Promats bağlantısını seçin. Araçlar bölümünde Yenile (Refresh) ile değişiklikleri inceleyin. Bağlantıyı silmeyin.',
   'Yenile görünmüyorsa çalışma alanı yöneticisi, Yönetim Konsolu → Eklentiler → Manage Legacy Apps altında Promats’ın ••• menüsünden Tool control → Refresh ile yeni araçları inceleyip etkinleştirebilir.',
