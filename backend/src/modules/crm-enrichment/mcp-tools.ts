@@ -28,6 +28,13 @@ import { firmaWebSchema, searchCompanyWeb } from "@/modules/firma-bulma/internet
 import { getSerperStatus } from "./serper";
 import { companyFindingsMode, companyFindingsSchema, previewCompanyFindings } from "./company-findings";
 import { customsFilters } from "@/modules/firma-bulma/crm-customs";
+import {
+  evaluateAgainstBank,
+  kelimeListeSorguSchema,
+  listGtipStrategies,
+  listKeywords,
+  loadActiveResearchBank,
+} from "@/modules/firma-bulma/kelime-bankasi";
 import { customsCompanySearch, customsProductSearch } from "@/modules/crm/customs";
 import { previewStructuredCompany, structuredCompanyMode, structuredCompanyPreview, structuredCompanyState } from "@/modules/crm/structured-profile";
 import { customsTransferMode, customsTransferPreview, previewCustomsTransfer } from "./customs-transfer";
@@ -116,6 +123,38 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
     }, async body => safe(async () => jobPage(await previewCustomsTransfer(ctx.userId, customsTransferPreview.parse(body)))));
   }
   if (read) {
+    server.registerTool("crm_kelime_gtip_bankasi_oku", {
+      title: "Anahtar Kelime ve GTİP Bankası sözlüğünü oku ve eşleşme test et",
+      description: [
+        "CRM Araştırmacısı ve Firma Bulma tarafından kullanılan ortak Anahtar Kelime ve GTİP Bankası sözlüğünü çalışma anında okur.",
+        "Ürün grubu, dil, sınıf ve önceliğe göre aktif kelimeleri ve GTİP stratejilerini döndürür.",
+        "İsteğe bağlı aciklama ve hsCode verildiğinde canlı sözlüğe göre eşleşen kelime, HS ve eleme kanıtını hesaplar. Salt okunurdur.",
+      ].join(" "),
+      inputSchema: {
+        urunGrubu: z.string().trim().max(100).optional(),
+        dil: z.string().trim().max(64).optional(),
+        sinif: z.enum(["olumlu", "kosullu", "yakin", "eleme"]).optional(),
+        q: z.string().trim().max(120).optional(),
+        aciklama: z.string().trim().max(2000).optional(),
+        hsCode: z.string().trim().max(20).optional(),
+        limit: z.number().int().min(1).max(100).default(30),
+      },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+    }, async ({ urunGrubu, dil, sinif, q, aciklama, hsCode, limit }) => safe(async () => {
+      const [liste, stratejiler, bank] = await Promise.all([
+        listKeywords(kelimeListeSorguSchema.parse({ urunGrubu, dil, sinif, q: q ?? "", aktif: "true", limit, offset: 0 })),
+        listGtipStrategies(),
+        aciklama ? loadActiveResearchBank() : Promise.resolve(null),
+      ]);
+      return {
+        kelimeler: liste.items,
+        toplamAktif: liste.total,
+        gruplar: liste.gruplar,
+        diller: liste.diller,
+        gtipStratejileri: stratejiler.filter((s) => s.aktif && (!urunGrubu || s.urunGrubu.toLowerCase() === urunGrubu.toLowerCase())),
+        ...(aciklama && bank ? { eslesmeKaniti: evaluateAgainstBank({ urunGrubu, dil, aciklama, hsCode }, bank) } : {}),
+      };
+    }));
     server.registerTool("crm_firma_alanlari_oku", {
       title: "ERP firma alanlarını oku",
       description: "Seçilen ERP firmasının yapılandırılmış alanlarını ve kodunu getirir.",

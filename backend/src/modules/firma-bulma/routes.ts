@@ -15,6 +15,7 @@ import { writeCrmAudit } from '@/modules/crm/audit';
 import { getSerperStatus, saveSerperKey, SerperError, serperNotice, testSerperKey } from '@/modules/crm-enrichment/serper';
 import { firmaWebSchema, searchCompanyWeb } from './internet';
 import { OrtakIletisimHatasi, ortakIletisimKaydet, ortakIletisimSchema } from './ortak-iletisim';
+import * as kelimeBankasi from './kelime-bankasi';
 
 type Row = RowDataPacket & Record<string, unknown>;
 const hs = z.string().trim().regex(/^\d{6,12}$/);
@@ -359,5 +360,86 @@ export async function registerFirmaBulma(app: FastifyInstance) {
   app.get('/firma-bulma/adaylar', { preHandler: read }, async () => {
     const [rows] = await pool.execute<Row[]>('SELECT * FROM firma_bulma_adaylari WHERE crm_musteri_id IS NOT NULL ORDER BY updated_at DESC LIMIT 500');
     return { items: await candidatesWithContacts(rows) };
+  });
+
+  // --- Anahtar Kelime ve GTİP Bankası ---
+  app.get('/firma-bulma/kelime-bankasi', { preHandler: read }, async (req, reply) => {
+    const parsed = kelimeBankasi.kelimeListeSorguSchema.safeParse(req.query);
+    if (!parsed.success) return reply.code(400).send({ error: { message: 'Geçersiz filtre.' } });
+    return kelimeBankasi.listKeywords(parsed.data);
+  });
+
+  app.post('/firma-bulma/kelime-bankasi', { preHandler: write }, async (req, reply) => {
+    const parsed = kelimeBankasi.kelimeOlusturSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: { message: parsed.error.issues[0]?.message ?? 'Geçersiz kelime kaydı.' } });
+    const saved = await kelimeBankasi.createKeyword(parsed.data, actor(req));
+    return reply.code(201).send(saved);
+  });
+
+  app.patch('/firma-bulma/kelime-bankasi/:id', { preHandler: write }, async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const parsed = kelimeBankasi.kelimeGuncelleSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: { message: parsed.error.issues[0]?.message ?? 'Geçersiz güncelleme.' } });
+    const updated = await kelimeBankasi.updateKeyword(id, parsed.data, actor(req));
+    if (!updated) return reply.code(404).send({ error: { message: 'Kelime kaydı bulunamadı.' } });
+    return updated;
+  });
+
+  app.patch('/firma-bulma/kelime-bankasi/:id/aktif', { preHandler: write }, async (req, reply) => {
+    const { id } = req.params as { id: string };
+    const parsed = z.object({ aktif: z.boolean() }).safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: { message: 'Geçersiz aktif durumu.' } });
+    const ok = await kelimeBankasi.toggleKeywordActive(id, parsed.data.aktif, actor(req));
+    if (!ok) return reply.code(404).send({ error: { message: 'Kelime kaydı bulunamadı.' } });
+    return { ok: true, id, aktif: parsed.data.aktif };
+  });
+
+  app.post('/firma-bulma/kelime-bankasi/excel-onizle', { preHandler: write }, async (req, reply) => {
+    const file = await req.file();
+    if (!file) return reply.code(400).send({ error: { message: 'Excel dosyası (.xlsx) yükleyin.' } });
+    const buffer = await file.toBuffer();
+    if (!buffer.length) return reply.code(400).send({ error: { message: 'Boş dosya.' } });
+    return kelimeBankasi.previewKeywordExcel(buffer);
+  });
+
+  app.post('/firma-bulma/kelime-bankasi/excel-yukle', { preHandler: write }, async (req, reply) => {
+    const file = await req.file();
+    if (!file) return reply.code(400).send({ error: { message: 'Excel dosyası (.xlsx) yükleyin.' } });
+    const buffer = await file.toBuffer();
+    if (!buffer.length) return reply.code(400).send({ error: { message: 'Boş dosya.' } });
+    return kelimeBankasi.importKeywordExcel(buffer, actor(req));
+  });
+
+  app.get('/firma-bulma/kelime-bankasi/disa-aktar', { preHandler: read }, async (_req, reply) => {
+    const buffer = await kelimeBankasi.exportKeywordExcel();
+    const filename = `promats-anahtar-kelime-gtip-bankasi-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    reply.header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    reply.header('Content-Disposition', `attachment; filename="${filename}"`);
+    return reply.send(buffer);
+  });
+
+  app.post('/firma-bulma/kelime-bankasi/test-eslesme', { preHandler: read }, async (req, reply) => {
+    const parsed = kelimeBankasi.eslesmeTestSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: { message: 'Açıklama metni girin.' } });
+    const bank = await kelimeBankasi.loadActiveResearchBank();
+    const sonuc = kelimeBankasi.evaluateAgainstBank(parsed.data, bank);
+    return {
+      ...sonuc,
+      aktifKelimeSayisi: bank.keywords.length,
+      aktifStratejiSayisi: bank.strategies.length,
+    };
+  });
+
+  app.get('/firma-bulma/gtip-stratejileri', { preHandler: read }, async () => {
+    return { items: await kelimeBankasi.listGtipStrategies() };
+  });
+
+  app.put('/firma-bulma/gtip-stratejileri/:urunGrubu', { preHandler: write }, async (req, reply) => {
+    const { urunGrubu } = req.params as { urunGrubu: string };
+    const decoded = decodeURIComponent(urunGrubu).trim();
+    if (!decoded || decoded.length > 100) return reply.code(400).send({ error: { message: 'Geçersiz ürün grubu.' } });
+    const parsed = kelimeBankasi.gtipStratejiGuncelleSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: { message: parsed.error.issues[0]?.message ?? 'Geçersiz strateji.' } });
+    return kelimeBankasi.upsertGtipStrategy(decoded, parsed.data, actor(req));
   });
 }

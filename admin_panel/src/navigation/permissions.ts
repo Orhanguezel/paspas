@@ -56,6 +56,7 @@ export type AdminNavKey =
   | "web_sayfasi"
   | "buyume"
   | "ajan_ofisi"
+  | "sandbox"
   | "yazilim_gorevleri"
   | "promats_mcp"
   | "teklif_talepleri"
@@ -122,6 +123,7 @@ const NAV_ROLES: Record<AdminNavKey, PanelRole[]> = {
   web_sayfasi: ["admin"],
   buyume: ["admin"],
   ajan_ofisi: ["admin"],
+  sandbox: ["admin"],
   yazilim_gorevleri: ["admin"],
   promats_mcp: ["admin"],
   teklif_talepleri: ["admin", "nakliyeci"],
@@ -179,6 +181,7 @@ export function canAccessAdminPath(role: PanelRole | PanelRole[], pathname: stri
     { prefix: "/admin/web-sayfasi", key: "web_sayfasi" },
     { prefix: "/admin/buyume", key: "buyume" },
     { prefix: "/admin/ajan-ofisi", key: "ajan_ofisi" },
+    { prefix: "/admin/sandbox", key: "sandbox" },
     { prefix: "/admin/yazilim-gorevleri", key: "yazilim_gorevleri" },
     { prefix: "/admin/promats-mcp", key: "promats_mcp" },
     { prefix: "/admin/teklif-talepleri", key: "teklif_talepleri" },

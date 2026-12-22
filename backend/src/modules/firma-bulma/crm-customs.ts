@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { RowDataPacket } from 'mysql2/promise';
 import { countryCode, normalizeName } from '@/modules/crm-enrichment/identity';
 import { customsReadSource, crmFirmaAdaylari } from './ihracat-motoru';
+import { evaluateAgainstBank, loadActiveResearchBank, type ResearchMatchResult } from './kelime-bankasi';
 
 const englishCountries = new Intl.DisplayNames(['en'], { type: 'region' });
 const turkishCountries = new Intl.DisplayNames(['tr'], { type: 'region' });
@@ -247,17 +248,32 @@ export async function searchCustomsShipments(input: CustomsFilters) {
   const legacy = filtersWhere(source, { ...input, product: undefined }, true);
   if (hsFamilies.length && !input.hsCode) addHsFamilies(legacy, 'r.hs_code', hsFamilies);
   if (input.destination && countryCode(input.destination) !== 'TR') addCountry(legacy, 'r.buyer_country', input.destination);
-  const [historical, recovered] = await Promise.all([
+  const [historical, recovered, researchBank] = await Promise.all([
     hsFamilies.length ? selectRows(source, 'customs_records', legacy) : Promise.resolve({ rows: [] as Entry[], truncated: false }),
     selectRecoveredProducts(source, input, hsFamilies),
+    loadActiveResearchBank(),
   ]);
   const allRows = [...historical.rows, ...recovered.rows]
     .sort((a,b) => (b.date ?? b.period ?? '').localeCompare(a.date ?? a.period ?? '') || b.id.localeCompare(a.id));
-  const matches: Entry[] = [];
+  const matches: Array<Entry & { eslesmeKaniti?: ResearchMatchResult }> = [];
   const category: Entry[] = [];
+  const seenShipmentKeys = new Set<string>();
   for (const row of allRows) {
-    if (!input.product || productDescriptionMatches(input.product, row.description)) matches.push(row);
-    else if (hsFamilies.some(code => row.hsCode?.startsWith(code))) category.push(row);
+    const dedupKey = `${row.date ?? row.period ?? ''}|${(row.buyer ?? '').toLowerCase()}|${(row.seller ?? '').toLowerCase()}|${row.hsCode ?? ''}|${(row.description ?? '').slice(0, 80).toLowerCase()}`;
+    if (seenShipmentKeys.has(dedupKey)) continue;
+    seenShipmentKeys.add(dedupKey);
+    const bankEval = researchBank.strategies.length && row.description
+      ? evaluateAgainstBank({ aciklama: row.description, hsCode: row.hsCode }, researchBank)
+      : null;
+    if (bankEval && bankEval.elenenTerimler.length > 0) {
+      continue;
+    }
+    const legacyOk = !input.product || productDescriptionMatches(input.product, row.description);
+    if (legacyOk || bankEval?.eslesti) {
+      matches.push(bankEval ? { ...row, eslesmeKaniti: bankEval } : row);
+    } else if (hsFamilies.some(code => row.hsCode?.startsWith(code))) {
+      category.push(row);
+    }
   }
   const rows = matches.slice(0, maxSummaryRows);
   const candidates = category.slice(0, maxSummaryRows);
@@ -270,7 +286,9 @@ export async function searchCustomsShipments(input: CustomsFilters) {
   return {
     filters: input, totals: totals(rows), truncated, countUnit: 'source_record',
     coverage: { legacyHsFamilies: hsFamilies, recovered: source.recoveredOffset !== null,
-      legacyFreeTextRequiresHsCoverage: true, sourceScanLimited },
+      legacyFreeTextRequiresHsCoverage: true, sourceScanLimited,
+      kelimeBankasiAktifKelime: researchBank.keywords.length,
+      kelimeBankasiAktifStrateji: researchBank.strategies.length },
     categoryCandidates: { count: candidates.length, rows: candidates.slice(input.offset, input.offset + input.limit),
       totals: totals(candidates), destinations: destinations(candidates), years: years(candidates),
       sources: sources(candidates), nextOffset: nextOffset(candidates), truncated: sourceScanLimited || category.length > maxSummaryRows,

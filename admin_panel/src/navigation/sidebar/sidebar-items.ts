@@ -5,7 +5,7 @@
 
 import {
   ArrowLeftRight, BookOpen, BriefcaseBusiness, Building2, CalendarDays,
-  ChartColumn, ClipboardList, Cpu, Database, Factory, FilePenLine, FileSearch, Globe,
+  ChartColumn, ClipboardList, Cpu, Database, Factory, FilePenLine, FileSearch, FlaskConical, Globe,
   Handshake, HardDrive, Inbox, KeyRound, Layers3, LayoutGrid, Link2, ListTodo, Package, PackageCheck, Palette,
   LifeBuoy, Play, Radar, ReceiptText, Ruler, Settings, ShoppingCart, SlidersHorizontal, Target,
   TimerOff, Truck, UserRound, Users, Warehouse, Wrench, type LucideIcon,
@@ -142,6 +142,7 @@ export const adminNavConfig: AdminNavConfigGroup[] = [
     items: [
       { key: "buyume", url: "/admin/buyume", icon: BookOpen, roles: ["admin"] },
       { key: "ajan_ofisi", url: "/admin/ajan-ofisi", icon: Users, roles: ["admin"] },
+      { key: "sandbox", url: "/admin/sandbox", icon: FlaskConical, roles: ["admin"] },
       { key: "yazilim_gorevleri", url: "/admin/yazilim-gorevleri", icon: ClipboardList, roles: ["admin"] },
     ],
   },
@@ -210,6 +211,7 @@ const FALLBACK_TITLES: Record<AdminNavItemKey, string> = {
   web_sayfasi: "Promats İçerik Yönetimi",
   buyume: "Büyüme Günlüğü",
   ajan_ofisi: "Ajan Ofisi",
+  sandbox: "Sandbox",
   yazilim_gorevleri: "Yazılımcı Notları",
   promats_mcp: "Promats Bağlantıları",
   teklif_talepleri: "Teklif Talepleri",
