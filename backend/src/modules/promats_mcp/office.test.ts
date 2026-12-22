@@ -7,7 +7,7 @@ import { pool } from '@/db/client';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { registerOffice, registerOfficeTools } from './office';
+import { registerOffice, registerOfficeTools, sendNoteToCoordinator } from './office';
 import { jetonBaglamiById, jetonDogrula } from './jeton';
 import type { Kapsam } from './jeton';
 
@@ -172,4 +172,34 @@ test('Daveti yalnız seçili yazabilen kişiye ilet, araç keşfinde ve eğitim 
     expect(offer?.text).toContain('Kısa tur');
     expect(await officeInvitation(ctx,'tools/call','erp_listele',ask)).toBeUndefined();
   } finally {keys.forEach((key,i)=>{if(saved[i]===undefined)delete process.env[key];else process.env[key]=saved[i];});}
+});
+
+test('Yazılımcı notu aynı metinle koordinatöre gider, ayar yoksa veya yanıt değişirse gönderilmez',async()=>{
+  const keys=['PASPAS_OFFICE_MCP','PASPAS_OFFICE_NOTE_PROJECT'], saved=keys.map(k=>process.env[k]);
+  const project='172dab0e-a8e6-4129-a8f3-6a3d028b7701';
+  const note={id:'aaaaaaaa-0000-4000-8000-000000000001',pagePath:'/admin/stoklar',subject:'Stok filtresi',body:'x'.repeat(4000)};
+  const calls:{name:string;args:Record<string,unknown>}[]=[];
+  let changed=false;
+  const ask=async(name:string,args:unknown)=>{
+    const input=args as Record<string,unknown>;
+    calls.push({name,args:input});
+    const data=name==='ceo_talimat_ver'?{onay_kodu:'a'.repeat(32),guvenilmeyen_icerik:changed?{...input,metin:'başka'}:input}
+      :{id:'bbbbbbbb-0000-4000-8000-000000000001'};
+    return {content:[{type:'text' as const,text:JSON.stringify(data)}]};
+  };
+  try {
+    process.env.PASPAS_OFFICE_MCP='fixture';
+    delete process.env.PASPAS_OFFICE_NOTE_PROJECT;
+    expect(await sendNoteToCoordinator(note,ask)).toBe(false);
+    expect(calls).toEqual([]);
+    process.env.PASPAS_OFFICE_NOTE_PROJECT=project;
+    expect(await sendNoteToCoordinator(note,ask)).toBe(true);
+    expect(calls.map(c=>c.name)).toEqual(['ceo_talimat_ver','islemi_onayla']);
+    expect(calls[0]!.args.proje).toBe(project);
+    expect(String(calls[0]!.args.metin)).toStartWith('AAAAAAAA · Stok filtresi');
+    expect(String(calls[0]!.args.metin).length).toBeLessThanOrEqual(2400);
+    changed=true;
+    await expect(sendNoteToCoordinator(note,ask)).rejects.toThrow();
+    expect(calls).toHaveLength(3);
+  } finally {keys.forEach((k,i)=>{if(saved[i]===undefined)delete process.env[k];else process.env[k]=saved[i];});}
 });

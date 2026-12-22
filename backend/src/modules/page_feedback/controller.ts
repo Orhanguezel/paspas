@@ -20,6 +20,7 @@ import {
 } from './validation';
 import { transcribeAudio } from './transcript';
 import { hydrateDesk } from './desk';
+import { notifyCoordinator } from './coordinator';
 import { hasAnyRole } from '@/common/middleware/roles';
 
 function getUserId(req: unknown): string | null {
@@ -93,6 +94,7 @@ export const createPageFeedback: RouteHandler = async (req, reply) => {
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_istek_govdesi', issues: parsed.error.flatten() } });
     const { thread, comments, createdCommentId } = await repoCreatePageFeedback(parsed.data, getUserId(req));
     void transcribeAudio(createdCommentId, parsed.data.body, parsed.data.attachments);
+    void notifyCoordinator(req.log, thread, parsed.data.body);
     await notifyAdmins({
       title: 'Yeni yazilimci notu',
       message: `[${sourceAppLabel(parsed.data.sourceApp)}] ${parsed.data.pagePath}: ${parsed.data.subject}`,

@@ -14,6 +14,7 @@ import { pool } from '@/db/client';
 import { QuotePolicyConflict, quotePolicyChange, quotePolicySchema, quotePolicySettingsPatch, quoteUnitCost, readQuotePolicy, saveQuotePolicy } from '@/modules/teklifler/company-approval';
 import { insertAdminAuditLog } from '@/modules/admin_audit/repository';
 import { repoCreatePageFeedback, repoCreatePageFeedbackComment, repoGetPageFeedback, repoListPageFeedback, repoUpdatePageFeedback } from '@/modules/page_feedback/repository';
+import { notifyCoordinator } from '@/modules/page_feedback/coordinator';
 import { threadRowToDto } from '@/modules/page_feedback/schema';
 import { createPageFeedbackCommentSchema, createPageFeedbackSchema, feedbackStatusSchema, listPageFeedbackQuerySchema, updatePageFeedbackSchema } from '@/modules/page_feedback/validation';
 import { codeDigest, jetonDogrula, type JetonBaglami } from './jeton';
@@ -139,6 +140,7 @@ async function applyPending(app: FastifyInstance, ctx: JetonBaglami, pending: Pe
   if (pending.islem === 'not_ac') {
     const input = createPageFeedbackSchema.parse(body);
     const data = await repoCreatePageFeedback(input, ctx.userId);
+    void notifyCoordinator(app.log, data.thread, input.body);
     return { durum: 'yapildi', islem: pending.islem, kayit: threadRowToDto(data.thread, data.comments) };
   }
   const id = noteId.parse(body.id);
