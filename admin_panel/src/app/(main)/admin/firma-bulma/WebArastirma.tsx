@@ -8,7 +8,7 @@ import { useFirmaBulma, type CompanyWebInput, type CompanyWebResult, type Serper
 import { OrtakIletisimEditor } from './OrtakIletisimEditor';
 
 const labels: Record<string, string> = { website_url: 'Web sitesi', email: 'E-posta', telefon: 'Telefon', adres: 'Adres', ilgili_kisi: 'Yetkili' };
-type Operation = 'search' | 'test' | 'save';
+type Operation = 'search' | 'test' | 'save' | 'apify-test' | 'apify-save';
 
 export default function WebArastirma({ initial = { name: '' } }: { initial?: CompanyWebInput }) {
   const api = useFirmaBulma();
@@ -17,6 +17,10 @@ export default function WebArastirma({ initial = { name: '' } }: { initial?: Com
   const [website, setWebsite] = useState(initial.website ?? '');
   const [key, setKey] = useState('');
   const [status, setStatus] = useState<SerperStatus>();
+  const [apifyKey, setApifyKey] = useState('');
+  const [apifyStatus, setApifyStatus] = useState<SerperStatus>();
+  const [apifyError, setApifyError] = useState('');
+  const [apifyOpen, setApifyOpen] = useState(false);
   const [result, setResult] = useState<CompanyWebResult>();
   const [busy, setBusy] = useState<Operation>();
   const [error, setError] = useState('');
@@ -29,6 +33,11 @@ export default function WebArastirma({ initial = { name: '' } }: { initial?: Com
       if (active) setStatus(value);
     }).catch(() => {
       if (active) setSettingsError('Web araştırması bağlantısının durumu alınamadı.');
+    });
+    api.apifyStatus().then(value => {
+      if (active) setApifyStatus(value);
+    }).catch(() => {
+      if (active) setApifyError('Apify bağlantısının durumu alınamadı.');
     });
     return () => { active = false; };
   }, [api]);
@@ -58,6 +67,18 @@ export default function WebArastirma({ initial = { name: '' } }: { initial?: Com
     } finally { setBusy(undefined); }
   }
 
+  async function configureApify(action: 'test' | 'save') {
+    setApifyError('');
+    setBusy(action === 'save' ? 'apify-save' : 'apify-test');
+    try {
+      const updated = action === 'save' ? await api.apifySave(apifyKey.trim()) : await api.apifyTest();
+      setApifyStatus({ ...updated, canManage: true });
+      if (action === 'save') { setApifyKey(''); setApifyOpen(false); }
+    } catch (failure) {
+      setApifyError(failure instanceof Error ? failure.message : 'Apify bağlantısı tamamlanamadı.');
+    } finally { setBusy(undefined); }
+  }
+
   return <div className="space-y-4">
     {status && <HealthBanner tone={status.code === 'ready' ? 'good' : 'attention'} title="Web araştırması bağlantısı"
       description={status.message}
@@ -81,6 +102,31 @@ export default function WebArastirma({ initial = { name: '' } }: { initial?: Com
             {busy === 'test' ? 'Bağlantı deneniyor…' : 'Bağlantıyı test et'}
           </Button>}
           <a className="px-2 text-sm font-medium underline" href={status.accountUrl} target="_blank" rel="noreferrer">Serper hesabını aç</a>
+        </div>
+      </form>
+    </SectionPanel>}
+    {apifyStatus && <HealthBanner tone={apifyStatus.code === 'ready' ? 'good' : 'attention'} title="Apify sayfa okuyucu bağlantısı"
+      description={apifyStatus.message}
+      action={apifyStatus.canManage && <Button type="button" className="border border-sunplex-line bg-sunplex-surface px-3 py-2 text-sm text-sunplex-content"
+        aria-expanded={apifyOpen} aria-controls="apify-ayarlar" onClick={() => setApifyOpen(open => !open)}>
+        {apifyStatus.code === 'missing' ? 'Apify anahtarı ekle' : 'Apify ayarları'}
+      </Button>} />}
+    {apifyError && <p role="alert" className="rounded-sunplex-panel bg-sunplex-warning-soft p-3 text-sm text-sunplex-warning-ink">{apifyError}</p>}
+    {apifyOpen && apifyStatus?.canManage && <SectionPanel id="apify-ayarlar" className="space-y-3 rounded-sunplex-panel border border-sunplex-line bg-sunplex-surface p-4">
+      <form className="space-y-3" onSubmit={event => { event.preventDefault(); void configureApify('save'); }}>
+        <label className="block text-sm font-bold text-sunplex-content">Yeni Apify API anahtarı (sonradan kendi hesabınızla değiştirebilirsiniz)
+          <Input type="password" autoComplete="new-password" spellCheck={false} minLength={12} maxLength={256}
+            value={apifyKey} onChange={event => setApifyKey(event.currentTarget.value)}
+            className="mt-1 w-full rounded-sunplex-panel border border-sunplex-line bg-sunplex-surface p-2" />
+        </label>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="submit" className="rounded-md bg-sunplex-emphasis px-3 py-2 text-sm font-bold text-sunplex-on-emphasis" disabled={!!busy || apifyKey.trim().length < 12}>
+            {busy === 'apify-save' ? 'Anahtar doğrulanıyor…' : 'Doğrula ve kaydet'}
+          </Button>
+          {apifyStatus.code !== 'missing' && <Button type="button" className="border border-sunplex-line px-3 py-2 text-sm" disabled={!!busy} onClick={() => void configureApify('test')}>
+            {busy === 'apify-test' ? 'Bağlantı deneniyor…' : 'Bağlantıyı test et'}
+          </Button>}
+          <a className="px-2 text-sm font-medium underline" href={apifyStatus.accountUrl} target="_blank" rel="noreferrer">Apify hesabını aç</a>
         </div>
       </form>
     </SectionPanel>}

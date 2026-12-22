@@ -87,6 +87,9 @@ export function useFirmaBulma() {
       webSearch: (input: CompanyWebInput) => send<CompanyWebResult>('/web/ara', 'POST', input),
       serperTest: () => send<Omit<SerperStatus,'canManage'>>('/web/serper/test', 'POST'),
       serperSave: (key: string) => send<Omit<SerperStatus,'canManage'>>('/web/serper', 'PUT', { key }),
+      apifyStatus: () => send<SerperStatus>('/web/apify'),
+      apifyTest: () => send<Omit<SerperStatus,'canManage'>>('/web/apify/test', 'POST'),
+      apifySave: (key: string) => send<Omit<SerperStatus,'canManage'>>('/web/apify', 'PUT', { key }),
       profil: () => send<FirmaProfil>('/profil'),
       profilKaydet: async (body: FirmaBulmaProfili) => {
         const saved = await send<FirmaProfil>('/profil');

@@ -10,6 +10,7 @@ import { publicWebResearch } from './public-web';
 import { createJob, failJob, finishJob, getJob, snapshot, type Row } from './repository';
 import { addProposal } from './research';
 import { getSerperApiKey } from './serper';
+import { getApifyApiToken } from './apify';
 import type { CompanyItem, JobResult } from './types';
 
 const kind = 'company_cron';
@@ -76,14 +77,20 @@ export async function companyCronStatus() {
       };
     });
   }
+  const apifyReady = Boolean(await getApifyApiToken());
+  const sourcesList = [
+    ...(companyScraperConfigured() ? ['Müşteri Bulma scraperı'] : []),
+    ...(apifyReady ? ['Apify'] : []),
+    'Resmî web sayfaları',
+  ];
   return {
     enabled: enabled(), paused, running: Boolean(activity.running), schedule, timezone: 'UTC', batchSize,
-    sources: companyScraperConfigured() ? ['Müşteri Bulma scraperı', 'Resmî web sayfaları'] : ['Resmî web sayfaları'],
+    sources: sourcesList,
     eligible: Number(eligibility.eligible), due: Number(eligibility.due), jobs,
   };
 }
 
-async function researchCompany(actor: string, company: Row, serperKey: string) {
+async function researchCompany(actor: string, company: Row, serperKey: string, apifyToken: string) {
   const job = await createJob(actor, kind, company.ad, { companyId: company.id, code: company.kod });
   let days = 30;
   try {
@@ -91,7 +98,10 @@ async function researchCompany(actor: string, company: Row, serperKey: string) {
     const state = await snapshot(company.id);
     const domain = state.identity.domain ?? domainOf(state.company.website_url);
     const sources = new Map<string, string>();
-    const readPage = makeCompanyReader((url, provider) => sources.set(url, provider === 'shared' ? 'Müşteri Bulma scraperı' : 'Resmî web sayfası'));
+    const readPage = makeCompanyReader((url, provider) => sources.set(
+      url,
+      provider === 'shared' ? 'Müşteri Bulma scraperı' : provider === 'apify' ? 'Apify' : 'Resmî web sayfası',
+    ), apifyToken);
     const fetchPage: typeof readPage = async (url, maxBytes) => {
       try {
         return await readPage(url, maxBytes);
@@ -161,7 +171,7 @@ export async function startCompanyCron(actor: string, log: FastifyBaseLogger) {
           "UPDATE crm_research_jobs SET status='error',step='error',error_message='Önceki tarama kesildi; firma tekrar sıraya alınacak.' WHERE kind=? AND status IN ('queued','running')",
           [kind],
         );
-        const searchKey = await getSerperApiKey();
+        const [searchKey, apifyToken] = await Promise.all([getSerperApiKey(), getApifyApiToken()]);
         const [companies] = await pool.query<Row[]>(
           `SELECT m.id,m.kod,m.ad FROM musteriler m
             LEFT JOIN crm_company_cron_queue q ON q.customer_id=m.id
@@ -172,7 +182,7 @@ export async function startCompanyCron(actor: string, log: FastifyBaseLogger) {
         );
         for (const company of companies) {
           if (await isPaused()) break;
-          await researchCompany(actor, company, searchKey);
+          await researchCompany(actor, company, searchKey, apifyToken);
         }
       } catch (error) {
         log.error({ error, event: 'crm_company_cron_error' }, 'crm_company_cron_error');

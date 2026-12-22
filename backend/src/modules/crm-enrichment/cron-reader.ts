@@ -1,6 +1,7 @@
 import { lookup } from 'node:dns/promises';
 import { domainOf, websiteUrl } from './identity';
 import { downloadPublic, isPublicAddress } from './safe-download';
+import { apifyFetchPage } from './apify';
 
 const agent = 'PromatsResearch';
 function scraperUrl() {
@@ -64,9 +65,9 @@ export function robotsAllows(body: string, url: URL) {
 }
 
 type Page = Awaited<ReturnType<typeof downloadPublic>>;
-type ReaderKind = 'shared' | 'direct';
+type ReaderKind = 'shared' | 'direct' | 'apify';
 
-export function makeCompanyReader(onPage: (url: string, provider: ReaderKind) => void) {
+export function makeCompanyReader(onPage: (url: string, provider: ReaderKind) => void, apifyToken?: string) {
   const robots = new Map<string, Promise<string>>();
   const allowed = async (target: URL) => {
     if (!websiteUrl(target.href) || target.protocol !== 'https:' || target.port) {
@@ -123,8 +124,17 @@ export function makeCompanyReader(onPage: (url: string, provider: ReaderKind) =>
       }
       if (response && [403, 429].includes(response.status)) throw Error('Merkezî scraper erişimi kısıtladı.');
     }
-    const result = await downloadPublic(url, maxBytes, false, 0, verify);
-    onPage(result.url, 'direct');
-    return result;
+    try {
+      const result = await downloadPublic(url, maxBytes, false, 0, verify);
+      onPage(result.url, 'direct');
+      return result;
+    } catch (directError) {
+      if (!apifyToken || target.hostname === 'search.brave.com') throw directError;
+      const apifyResult = await apifyFetchPage(target.href, apifyToken, maxBytes);
+      const finalUrl = new URL(apifyResult.url);
+      await verify(finalUrl);
+      onPage(finalUrl.href, 'apify');
+      return apifyResult;
+    }
   };
 }

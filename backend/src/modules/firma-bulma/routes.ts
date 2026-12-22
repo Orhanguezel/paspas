@@ -13,6 +13,7 @@ import { countryCode } from '@/modules/crm-enrichment/identity';
 import { marketCountries } from './hedef-ulkeler';
 import { writeCrmAudit } from '@/modules/crm/audit';
 import { getSerperStatus, saveSerperKey, SerperError, serperNotice, testSerperKey } from '@/modules/crm-enrichment/serper';
+import { apifyNotice, ApifyError, getApifyStatus, saveApifyToken, testApifyToken } from '@/modules/crm-enrichment/apify';
 import { firmaWebSchema, searchCompanyWeb } from './internet';
 import { OrtakIletisimHatasi, ortakIletisimKaydet, ortakIletisimSchema } from './ortak-iletisim';
 import * as kelimeBankasi from './kelime-bankasi';
@@ -154,6 +155,25 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     } catch (error) {
       if (!(error instanceof SerperError)) throw error;
       return reply.code(error.code === 'invalid' ? 422 : 503).send({ error: serperNotice(error.code) });
+    }
+  });
+  app.get('/firma-bulma/web/apify', { preHandler: read }, async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    return { ...(await getApifyStatus()), canManage: await canAccessAdminPermission(req, 'admin.app_settings') };
+  });
+  app.post('/firma-bulma/web/apify/test', providerLimit, async (_req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    return testApifyToken();
+  });
+  app.put('/firma-bulma/web/apify', providerLimit, async (req, reply) => {
+    reply.header('Cache-Control', 'private, no-store');
+    const input = z.object({ key: z.string().trim().min(12).max(256).regex(/^[A-Za-z0-9._-]+$/) }).safeParse(req.body);
+    if (!input.success) return reply.code(400).send({ error: { message: 'Apify API anahtarının biçimini kontrol edin.' } });
+    try {
+      return await saveApifyToken(input.data.key);
+    } catch (error) {
+      if (!(error instanceof ApifyError)) throw error;
+      return reply.code(error.code === 'invalid' ? 422 : 503).send({ error: apifyNotice(error.code) });
     }
   });
   app.post('/firma-bulma/web/ara', { preHandler: write, config: { rateLimit: { max: 8, timeWindow: '1 minute' } } }, async (req,reply) => {
