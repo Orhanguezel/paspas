@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { getApifyApiToken } from "@/modules/crm-enrichment/apify";
+import { makeCompanyReader } from "@/modules/crm-enrichment/cron-reader";
 import { countryCode } from "@/modules/crm-enrichment/identity";
 import { publicWebResearch } from "@/modules/crm-enrichment/public-web";
 import { getSerperApiKey } from "@/modules/crm-enrichment/serper";
@@ -20,8 +22,9 @@ export async function searchCompanyWeb(input: z.infer<typeof firmaWebSchema>) {
   }
   activeSearches++;
   try {
-    const key = await getSerperApiKey();
-    return await publicWebResearch(input.name, countryCode(input.country), input.website ?? null, "", undefined, key);
+    const [key, apifyToken] = await Promise.all([getSerperApiKey(), getApifyApiToken()]);
+    const reader = makeCompanyReader(() => {}, apifyToken);
+    return await publicWebResearch(input.name, countryCode(input.country), input.website ?? null, "", reader, key);
   } finally {
     activeSearches--;
   }

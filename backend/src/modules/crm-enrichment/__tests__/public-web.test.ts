@@ -66,6 +66,15 @@ describe("Public web fallback without an API credit dependency", () => {
     expect(domainMatchesCompany("https://hromtech.com", "HROMTECH GmbH")).toBe(
       true,
     );
+    expect(
+      domainMatchesCompany("https://www.lcwaikiki.com/", "LC WAIKIKI STORAGE SERVICES T"),
+    ).toBe(true);
+    expect(
+      pageMatchesCompany("<html><body>LC Waikiki Kurumsal İletişim</body></html>", "LC WAIKIKI STORAGE SERVICES T"),
+    ).toBe(true);
+    expect(
+      domainMatchesCompany("https://unrelated-storage.com/", "LC WAIKIKI STORAGE SERVICES T"),
+    ).toBe(false);
     const facts = extractPublicFacts(html, "https://hromtech.com/impressum");
     expect(facts.map((f) => f.value)).toContain("office@hromtech.com");
     expect(facts.map((f) => f.value)).not.toContain(

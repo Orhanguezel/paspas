@@ -35,12 +35,39 @@ export function searchLinks(raw: string) {
     ),
   ].slice(0, 15);
 }
+const GENERIC_TOKENS = new Set([
+  "GLOBAL", "INTERNATIONAL", "AUTO", "AUTOMOTIVE", "PARTS", "COMPANY",
+  "ACCESSORIES", "AUTOPARTS", "CARACCESSORIES", "STORAGE", "SERVICES",
+  "SERVICE", "LOGISTICS", "TRADING", "TRADE", "IMPORT", "EXPORT",
+  "DISTRIBUTION", "GROUP", "HOLDING", "CORP", "CORPORATION", "FOREIGN",
+]);
+
 const coreName = (name: string) =>
   name
     .replace(/\([^)]*\)/g, "")
     .replace(/\./g, "")
-    .replace(/\b(gmbh|spa|sa|ltd|limited|llc|inc|ek)\b/gi, "")
+    .replace(/\b(gmbh|spa|sa|ltd|limited|llc|inc|ek|srl|sarl|corp|as|sti)\b/gi, "")
+    .replace(/\s+[a-zA-Z]$/, "")
     .trim();
+
+function brandCandidates(name: string): string[] {
+  const cleaned = coreName(name);
+  const full = normalizeName(cleaned);
+  const tokens = cleaned
+    .split(/\s+/)
+    .map((t) => normalizeName(t))
+    .filter(Boolean);
+  const trimmed = [...tokens];
+  while (trimmed.length > 1 && GENERIC_TOKENS.has(trimmed[trimmed.length - 1])) {
+    trimmed.pop();
+  }
+  const stem = trimmed.join("");
+  const firstTwo = tokens.length >= 2 ? tokens.slice(0, 2).join("") : "";
+  return [...new Set([full, stem, firstTwo])].filter(
+    (c) => c.length >= 5 && !GENERIC_TOKENS.has(c),
+  );
+}
+
 export function pageMatchesCompany(raw: string, name: string, known = false) {
   return companyTextMatches(htmlText(raw), name, known);
 }
@@ -48,26 +75,19 @@ function companyTextMatches(text: string, name: string, known: boolean) {
   const target = normalizeName(coreName(name));
   if (
     (target.length < 5 && !known) ||
-    ["ACCESSORIES", "AUTOPARTS", "CARACCESSORIES", "COMPANY"].includes(target)
+    GENERIC_TOKENS.has(target)
   )
     return false;
-  return normalizeName(text).includes(target);
+  const hay = normalizeName(text);
+  return brandCandidates(name).some((candidate) => hay.includes(candidate));
 }
 export function domainMatchesCompany(url: string, name: string) {
   const domain = normalizeName(domainOf(url) ?? "");
-  const core = normalizeName(coreName(name));
   const first = normalizeName(coreName(name).split(/\s+/)[0] ?? "");
   return (
-    (core.length >= 5 && domain.includes(core)) ||
+    brandCandidates(name).some((candidate) => domain.includes(candidate)) ||
     (first.length >= 4 &&
-      ![
-        "GLOBAL",
-        "INTERNATIONAL",
-        "AUTO",
-        "PARTS",
-        "COMPANY",
-        "ACCESSORIES",
-      ].includes(first) &&
+      !GENERIC_TOKENS.has(first) &&
       domain.includes(first))
   );
 }
