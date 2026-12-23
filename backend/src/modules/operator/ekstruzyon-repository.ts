@@ -8,9 +8,9 @@ import type { TxOrDb } from '@/modules/_shared/planlama';
 import { hareketler } from '@/modules/hareketler/schema';
 import { makineler } from '@/modules/makine_havuzu/schema';
 import { receteKalemleri, receteler } from '@/modules/receteler/schema';
-import { uretimEmirleri } from '@/modules/uretim_emirleri/schema';
+import { uretimEmirleri, uretimEmriOperasyonlari } from '@/modules/uretim_emirleri/schema';
 import { urunBirimDonusumleri, urunler } from '@/modules/urunler/schema';
-import { granulIhtiyacOzeti, kgCarpani, kgYuvarla, type GranulIhtiyaci } from './ekstruzyon-hesap';
+import { emirGranulKg, granulIhtiyacOzeti, kgCarpani, kgYuvarla, type GranulIhtiyaci } from './ekstruzyon-hesap';
 import { ekstruzyonUretimleri, type EkstruzyonUretimRow } from './ekstruzyon-schema';
 
 const hatFiltresi = and(eq(makineler.kod, 'Ekstrüzyon'), eq(makineler.is_active, 1), eq(makineler.durum, 'aktif'));
@@ -72,6 +72,7 @@ function formuluHesapla(recipes: Recete[], parts: Kalem[]) {
 async function acikPaspasEmirleriniAl(conn: TxOrDb) {
   const mamul = alias(urunler, 'ekstruzyon_mamul');
   return conn.select({
+    id: uretimEmirleri.id,
     emirNo: uretimEmirleri.emir_no,
     urunId: uretimEmirleri.urun_id,
     receteId: uretimEmirleri.recete_id,
@@ -95,7 +96,15 @@ export async function repoEkstruzyonDurum() {
       tx.select().from(urunler).where(eq(urunler.urun_grubu, 'Granül')).orderBy(asc(urunler.kod)),
       acikPaspasEmirleriniAl(tx),
     ]);
-    const urunIds = [...new Set([...granuller.map(({ id }) => id), ...emirler.map(({ urunId }) => urunId)])];
+    const parcalar = emirler.length ? await tx.select({
+      emirId: uretimEmriOperasyonlari.uretim_emri_id, ad: uretimEmriOperasyonlari.operasyon_adi,
+      urunId: uretimEmriOperasyonlari.uretilen_urun_id, durum: uretimEmriOperasyonlari.durum,
+      planlanan: uretimEmriOperasyonlari.planlanan_miktar, uretilen: uretimEmriOperasyonlari.uretilen_miktar,
+    }).from(uretimEmriOperasyonlari).where(and(isNotNull(uretimEmriOperasyonlari.uretilen_urun_id),
+      inArray(uretimEmriOperasyonlari.uretim_emri_id, emirler.map(({ id }) => id))))
+      .orderBy(asc(uretimEmriOperasyonlari.sira)) : [];
+    const urunIds = [...new Set([...granuller.map(({ id }) => id), ...emirler.map(({ urunId }) => urunId),
+      ...parcalar.map(({ urunId }) => urunId!)])];
     const recipes = urunIds.length
       ? await tx.select().from(receteler).where(and(eq(receteler.is_active, 1), inArray(receteler.urun_id, urunIds))) : [];
     const [parts, [aktif], gecmis, birimler] = await Promise.all([
@@ -109,40 +118,20 @@ export async function repoEkstruzyonDurum() {
         inArray(urunBirimDonusumleri.urun_id, granuller.map(({ id }) => id)))) : [],
     ]);
 
-    const granulIds = new Set(granuller.filter(row => row.is_active === 1).map(({ id }) => id));
+    const granulAktif = new Map(granuller.map((row) => [row.id, row.is_active === 1]));
     const ihtiyaclar = new Map<string, GranulIhtiyaci[]>();
     const hesaplanamayan: { emirNo: string; neden: string }[] = [];
     for (const emir of emirler) {
-      // The recipe for an assembled set cannot be applied independently to each
-      // left/right part order. Only recipes for the actual order item qualify.
-      const options = recipes.filter((recipe) => recipe.urun_id === emir.urunId);
-      const assigned = options.find((recipe) => recipe.id === emir.receteId);
-      const recipe = assigned ?? (options.length === 1 ? options[0] : null);
-      const batchSize = Number(recipe?.hedef_miktar);
-      if (!recipe || !(batchSize > 0) || !parts.some((part) => part.receteId === recipe.id)) {
-        hesaplanamayan.push({ emirNo: emir.emirNo, neden: 'Üretim birimine uygun geçerli reçete yok' });
-        continue;
-      }
-
-      const byGranul = new Map<string, number>();
-      let kgEksik = false;
-      for (const part of parts.filter((line) => line.receteId === recipe.id && granulIds.has(line.urunId))) {
-        const factor = kgCarpani(part.birim, Number(part.kgDonusum));
-        const quantity = Number(part.miktar);
-        if (!factor || !(quantity > 0)) { kgEksik = true; continue; }
-        byGranul.set(part.urunId, (byGranul.get(part.urunId) ?? 0) + quantity * factor);
-      }
-      if (!byGranul.size && !kgEksik) {
-        hesaplanamayan.push({ emirNo: emir.emirNo, neden: 'Üretim reçetesinde aktif granül sarfı yok' });
-      }
-      if (kgEksik) hesaplanamayan.push({ emirNo: emir.emirNo, neden: 'Granülün kg karşılığı eksik' });
-      const remaining = Number(emir.planlanan) - Number(emir.uretilen);
-      for (const [id, batchKg] of byGranul) {
+      const sonuc = emirGranulKg(
+        { urunId: emir.urunId, receteId: emir.receteId, kalan: Number(emir.planlanan) - Number(emir.uretilen) },
+        parcalar.filter((parca) => parca.emirId === emir.id).map((parca) => ({
+          urunId: parca.urunId!, ad: parca.ad,
+          kalan: ['tamamlandi', 'iptal'].includes(parca.durum) ? 0 : Number(parca.planlanan) - Number(parca.uretilen),
+        })), recipes, parts, granulAktif);
+      if (sonuc.nedenler.length) hesaplanamayan.push({ emirNo: emir.emirNo, neden: sonuc.nedenler.join(' · ') });
+      for (const [id, kg] of sonuc.kg) {
         const entries = ihtiyaclar.get(id) ?? [];
-        entries.push({
-          emirNo: emir.emirNo, tarih: emir.ihtiyacZamani?.slice(0, 10) ?? null,
-          siraZamani: emir.ihtiyacZamani, kg: remaining * batchKg / batchSize,
-        });
+        entries.push({ emirNo: emir.emirNo, tarih: emir.ihtiyacZamani?.slice(0, 10) ?? null, siraZamani: emir.ihtiyacZamani, kg });
         ihtiyaclar.set(id, entries);
       }
     }
