@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import * as XLSX from "xlsx";
 import { pool } from "@/db/client";
 import { z } from "zod";
+import { importHeaders, MAX_IMPORT_HEADER } from "./import-headers";
 import {
   countryCode,
   domainOf,
@@ -86,7 +87,7 @@ export function checkZipSize(b: Buffer) {
   }
 }
 export const importMappingOptions = z.object({
-  mapping: z.record(z.string().max(255)).optional(),
+  mapping: z.record(z.string().max(MAX_IMPORT_HEADER)).optional(),
   sheet: z.string().max(255).optional(),
   headerRow: z.number().int().min(1).max(50).optional(),
   sourceLabel: z.string().trim().max(255).optional(),
@@ -203,8 +204,7 @@ export function readImport(
   const columns = [...populatedColumns].sort((a, b) => a - b);
   const originalHeaders = columns.map((column) => data.get(headerIndex)?.get(column) ?? "");
   if (!originalHeaders.some(Boolean)) throw Error("Bu başlık satırı boş. Dosyadaki başlık satırını seçin.");
-  const headers = originalHeaders.map((header, i) => header && originalHeaders.indexOf(header) === originalHeaders.lastIndexOf(header)
-    ? header : `${header || "Başlıksız"} [${XLSX.utils.encode_col(columns[i])}]`);
+  const headers = importHeaders(originalHeaders, (i) => XLSX.utils.encode_col(columns[i]));
   const samples = Object.fromEntries(columns.map((column, i) => [headers[i], [...data].sort(([a],[b]) => a-b)
     .flatMap(([row, cells]) => row > headerIndex && cells.get(column) ? [cells.get(column)!.slice(0, 180)] : []).slice(0,3)]));
   const mapping = Object.fromEntries(Object.keys(IMPORT_COLUMNS).map((field) => {

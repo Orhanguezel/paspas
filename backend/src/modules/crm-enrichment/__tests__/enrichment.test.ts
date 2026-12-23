@@ -1,7 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import * as XLSX from "xlsx";
 import { countryCode, normalizeName, websiteUrl } from "../identity";
-import { readImport, checkZipSize } from "../import-file";
+import { importMappingOptions, readImport, checkZipSize } from "../import-file";
 import { downloadPublic, isPublicAddress } from "../safe-download";
 import { valueOnPage } from "../web-research";
 const book = (rows: unknown[][]) => {
@@ -133,6 +133,26 @@ describe("CRM source and spreadsheet boundaries", () => {
     const r = readImport(book([["Mystery"], ["One"]]), "test.xlsx");
     expect(r.headers).toEqual(["Mystery"]);
     expect(r.rows[0].errors.length).toBeGreaterThan(0);
+  });
+  it("keeps manual mappings distinct when a literal title resembles a generated column label", () => {
+    const file = book([["Firma", "Firma", "Firma [A]"], ["Bir", "İki", "Üç"]]);
+    const preview = readImport(file, "test.xlsx", { mapping: { name: "Firma [A]" } });
+    expect(preview.samples["Firma [A]"]).toEqual(["Üç"]);
+    expect(preview.rows[0].values.name).toBe("Üç");
+  });
+  it("cdfc8ec0 keeps long XLSX labels selectable through the remap API", () => {
+    const title = "A".repeat(255);
+    const literal = "A".repeat(251) + " [A]";
+    const file = book([[title, title, literal, title + "B"], ["Bir", "İki", "Üç", "Dört"]]);
+    const { headers } = readImport(file, "test.xlsx");
+    expect(headers[2]).toBe(literal);
+    expect(new Set(headers).size).toBe(4);
+    expect(headers.every((header) => header.length <= 255)).toBe(true);
+    const options = importMappingOptions.parse({
+      mapping: { name: headers[0], note: headers[1], address: headers[3] },
+    });
+    const [row] = readImport(file, "test.xlsx", options).rows;
+    expect(row.values).toMatchObject({ name: "Bir", note: "İki", address: "Dört" });
   });
   it("reads legacy XLS and CSV with the same mapping contract", () => {
     const wb = XLSX.utils.book_new();

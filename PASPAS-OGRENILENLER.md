@@ -35,3 +35,8 @@ Tekrar kullanılabilir, kanıtlı bulgular. Her madde: tarih, kaynak, kanıt.
   testler tek kullanımlık `openssl rand -hex 40` değerleri ve yerel `.env.test`'teki `DB_NAME` ile koşar.
 - Kesilen `bun install` paketi yarım bırakabilir (`node_modules/next` 29/57 dosya → `next/router` bulunamadı).
   O paketin dizinini silip `bun install --frozen-lockfile` tekrar çalıştır.
+
+## CRM Excel içe aktarma sütun etiketi sınırı (2026-12-23, a091a2fc / cdfc8ec0)
+
+- Excel önizlemesinde üretilen sütun etiketleri (`importHeaders`), ayırt edici sütun eki ve tekrar sayacı dahil `MAX_IMPORT_HEADER` (255) sınırında kalmalı ve dosyadaki gerçek sütun başlıklarını gölgelememeli.
+- Kanıt: `backend/src/modules/crm-enrichment/__tests__/enrichment.test.ts` içindeki gerçek başlık çakışması ve 255+ karakterli başlık testleri düzeltme öncesinde başarısız oldu; `import-headers.ts` ve `import-file.ts` sonrası `LC_ALL=C` ve `LANG=tr_TR.UTF-8` altında 15/15 geçti.
