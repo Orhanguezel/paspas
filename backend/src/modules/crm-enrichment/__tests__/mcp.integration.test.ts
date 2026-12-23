@@ -134,6 +134,8 @@ suite("Real MCP CRM scope and file contract", () => {
       "crm_firmalari_ara",
       "crm_is_durumu_oku",
       "crm_kaynak_celiskileri_oku",
+      "crm_kelime_gtip_bankasi_oku",
+      "crm_yakinlik_bankasi_oku",
     ]);
   });
   it("advertises the actual ChatGPT file-parameter schema and separates import from research", async () => {

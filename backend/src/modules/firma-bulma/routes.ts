@@ -17,6 +17,8 @@ import { apifyNotice, ApifyError, getApifyStatus, saveApifyToken, testApifyToken
 import { firmaWebSchema, searchCompanyWeb } from './internet';
 import { OrtakIletisimHatasi, ortakIletisimKaydet, ortakIletisimSchema } from './ortak-iletisim';
 import * as kelimeBankasi from './kelime-bankasi';
+import { attachFits, firmaUygunlukSorguSchema, loadAffinityData } from './yakinlik-bankasi';
+import { registerYakinlikBankasi } from './yakinlik-bankasi.routes';
 
 type Row = RowDataPacket & Record<string, unknown>;
 const hs = z.string().trim().regex(/^\d{6,12}$/);
@@ -329,17 +331,21 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     return { bulunan: results.length, kayitliKodSayisi: codesWithRecords, profil: saved };
   });
   app.get('/firma-bulma/potansiyeller', { preHandler: read }, async (req, reply) => {
-    const parsed = z.object({ durum: z.enum(['tumu', 'aday', 'nitelikli', 'crm_aktarildi', 'elenmis']).default('tumu') }).safeParse(req.query);
+    const parsed = firmaUygunlukSorguSchema.extend({ durum: z.enum(['tumu', 'aday', 'nitelikli', 'crm_aktarildi', 'elenmis']).default('tumu') }).safeParse(req.query);
     if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_sorgu' } });
-    const saved = await profile();
+    const { durum: exact, urunGrubu, uygunluk } = parsed.data;
+    const [saved, affinity] = await Promise.all([profile(), loadAffinityData()]);
     const codes = new Set(saved.hedefUlkeler.map(countryCode).filter(Boolean));
-    const exact = parsed.data.durum;
+    // The fit is computed here, not in SQL: a filtered list must see every company, not only the newest 2000.
     const [rows] = await pool.execute<Row[]>(`SELECT a.*,
       (SELECT COUNT(*) FROM musteriler m WHERE LOWER(TRIM(m.ad))=LOWER(TRIM(a.firma_adi))) AS crm_eslesme_adedi
       FROM firma_bulma_adaylari a ${exact === 'tumu' ? "WHERE durum IN ('aday','nitelikli')" : 'WHERE durum=?'}
-      ORDER BY updated_at DESC, sevkiyat_sayisi DESC LIMIT 2000`, exact === 'tumu' ? [] : [exact]);
+      ORDER BY updated_at DESC, sevkiyat_sayisi DESC ${uygunluk ? '' : 'LIMIT 2000'}`, exact === 'tumu' ? [] : [exact]);
     const currentMarkets = exact !== 'crm_aktarildi' && exact !== 'elenmis';
-    return { items: await candidatesWithContacts(rows.filter((row) => !currentMarkets || !codes.size || codes.has(countryCode(row.ulke))).slice(0, 500)) };
+    const inMarket = rows.filter((row) => !currentMarkets || !codes.size || codes.has(countryCode(row.ulke)));
+    const fitted = attachFits(affinity, inMarket, (row) => ({ ad: String(row.firma_adi), ulke: row.ulke ? String(row.ulke) : null }), { urunGrubu, uygunluk }).slice(0, 500);
+    const items = await candidatesWithContacts(fitted.map(({ row }) => row));
+    return { items: items.map((item, index) => ({ ...item, musteriUygunlugu: fitted[index].uygunluk })) };
   });
   app.patch('/firma-bulma/potansiyeller/:id/durum', { preHandler: write }, async (req, reply) => {
     const parsed = z.object({ durum: z.enum(['aday', 'nitelikli', 'elenmis']) }).safeParse(req.body);
@@ -381,6 +387,8 @@ export async function registerFirmaBulma(app: FastifyInstance) {
     const [rows] = await pool.execute<Row[]>('SELECT * FROM firma_bulma_adaylari WHERE crm_musteri_id IS NOT NULL ORDER BY updated_at DESC LIMIT 500');
     return { items: await candidatesWithContacts(rows) };
   });
+
+  await registerYakinlikBankasi(app);
 
   // --- Anahtar Kelime ve GTİP Bankası ---
   app.get('/firma-bulma/kelime-bankasi', { preHandler: read }, async (req, reply) => {

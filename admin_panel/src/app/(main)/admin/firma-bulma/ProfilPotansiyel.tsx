@@ -20,6 +20,8 @@ import {
 import { CompanyAvatar } from "./CompanyAvatar";
 import { countryFlag, countryLabel } from "./countries";
 import { RadarFirmaDetayDrawer } from "./RadarFirmaDetayDrawer";
+import { UygunlukHucresi, UygunlukSuzgeci } from "./yakinlik/UygunlukSuzgeci";
+import type { UygunlukFiltresi } from "@/integrations/endpoints/admin/erp/yakinlik_bankasi.endpoints";
 
 const STATUS: Record<string, string> = {
   aday: "Aday",
@@ -50,19 +52,20 @@ export function ProfilPotansiyel() {
   >([]);
   const [items, setItems] = useState<FirmaBulmaPotansiyeli[]>([]),
     [selected, setSelected] = useState<FirmaBulmaPotansiyeli | null>(null),
-    [filter, setFilter] = useState("tumu");
+    [filter, setFilter] = useState("tumu"),
+    [fit, setFit] = useState<UygunlukFiltresi>({});
   const [busy, setBusy] = useState(""),
     [message, setMessage] = useState(""),
     [error, setError] = useState("");
   const load = useCallback(
     async (status = filter) => {
-      const r = await firmaBulma.potansiyeller(status);
+      const r = await firmaBulma.potansiyeller(status, fit);
       setItems(r.items);
       setSelected((old) =>
         old ? (r.items.find((x) => x.id === old.id) ?? null) : null,
       );
     },
-    [filter],
+    [filter, fit],
   );
   useEffect(() => {
     let active = true;
@@ -144,11 +147,13 @@ export function ProfilPotansiyel() {
       "Tarama tamamlandı.",
     );
   }
-  async function changeFilter(v: string) {
+  async function changeFilter(v: string, nextFit: UygunlukFiltresi = fit) {
     setFilter(v);
+    setFit(nextFit);
+    setError("");
     setBusy("filter");
     try {
-      const r = await firmaBulma.potansiyeller(v);
+      const r = await firmaBulma.potansiyeller(v, nextFit);
       setItems(r.items);
     } catch (e) {
       setError((e as Error).message);
@@ -258,6 +263,8 @@ export function ProfilPotansiyel() {
               Satıra tıklayın; firma detayı sağda açılır.
             </p>
           </div>
+          <div className="flex flex-wrap gap-2">
+          <UygunlukSuzgeci value={fit} onChange={(next) => void changeFilter(filter, next)} />
           <UiSelect
             aria-label="Potansiyel müşteri durumu"
             value={filter}
@@ -271,6 +278,7 @@ export function ProfilPotansiyel() {
               </option>
             ))}
           </UiSelect>
+          </div>
         </div>
         {busy === "filter" ? (
           <p className="p-8 text-center text-sm text-sunplex-muted-content">Yükleniyor…</p>
@@ -278,12 +286,12 @@ export function ProfilPotansiyel() {
           <div className="p-10 text-center">
             <Building2 className="mx-auto text-sunplex-muted-content" />
             <p className="mt-3 text-sm font-bold text-sunplex-muted-content">
-              Henüz potansiyel müşteri bulunmadı.
+              {fit.uygunluk ? "Bu uygunluk sınıfında firma yok." : "Henüz potansiyel müşteri bulunmadı."}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <UiTable className="w-full min-w-[1120px] text-left text-sm">
+            <UiTable className="w-full min-w-[1320px] text-left text-sm">
               <thead className="bg-sunplex-muted text-[10px] font-black uppercase tracking-wide text-sunplex-muted-content">
                 <tr>
                   <th className="px-4 py-3">Firma</th>
@@ -293,7 +301,8 @@ export function ProfilPotansiyel() {
                   <th className="px-4 py-3 text-right">Sevkiyat</th>
                   <th className="px-4 py-3">Son sevkiyat</th>
                   <th className="px-4 py-3">E-posta</th>
-                  <th className="px-4 py-3">Uygunluk</th>
+                  <th className="px-4 py-3">Gümrük puanı</th>
+                  <th className="px-4 py-3">Müşteri uygunluğu</th>
                   <th className="px-4 py-3">Durum</th>
                 </tr>
               </thead>
@@ -368,6 +377,9 @@ export function ProfilPotansiyel() {
                       <span className="rounded-full bg-sunplex-action-soft px-2.5 py-1 text-xs font-black text-sunplex-action-ink">
                         {item.uygunlukPuani}/100
                       </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <UygunlukHucresi value={item.musteriUygunlugu} />
                     </td>
                     <td className="px-4 py-3 text-xs font-bold">
                       {STATUS[item.durum]}

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { baseApi } from '@/integrations/baseApi';
 import { useAppDispatch } from '@/stores/hooks';
 import type { FirmaAday, FirmaProfil } from '@/integrations/endpoints/admin/erp/firma_bulma.endpoints';
+import type { MusteriUygunlugu, UygunlukFiltresi } from '@/integrations/endpoints/admin/erp/yakinlik_bankasi.endpoints';
 import type { CronStatus } from './FirmaArastirmaCronPanel';
 import type {
   FirmaAynasiSonucu, FirmaBulmaIletisim, FirmaBulmaPotansiyeli, FirmaBulmaProfili,
@@ -48,7 +49,7 @@ export type SharedContactUpdate = SharedCompanyIdentity & {
   revision: number; sourceUrl: string; website?: string; address?: string; emails: string[]; phones: string[];
 };
 
-type Candidate = FirmaAday & { iletisim?: FirmaBulmaIletisim | null; createdAt: string };
+type Candidate = FirmaAday & { iletisim?: FirmaBulmaIletisim | null; musteriUygunlugu?: MusteriUygunlugu | null; createdAt: string };
 const root = '/admin/firma-bulma';
 
 function withParams(path: string, values: Record<string, string | number | null | undefined>) {
@@ -111,13 +112,14 @@ export function useFirmaBulma() {
         send<{ changed: boolean; contact: FirmaBulmaIletisim | null }>('/ortak-iletisim', 'PUT', input),
       firmaBilgileri: (name: string, country?: string | null) =>
         send<{ items: Record<string, FirmaBulmaIletisim | null> }>(withParams('/firma-bilgileri', { name, country })),
-      potansiyeller: async (durum = 'tumu') => {
-        const { items } = await send<{ items: Candidate[] }>(withParams('/potansiyeller', { durum }));
+      potansiyeller: async (durum = 'tumu', fit: UygunlukFiltresi = {}) => {
+        const { items } = await send<{ items: Candidate[] }>(withParams('/potansiyeller', { durum, ...fit }));
         return { items: items.map((item): FirmaBulmaPotansiyeli => ({
           ...item,
           sevkiyat: item.sevkiyatSayisi,
           tedarikci: item.tedarikciSayisi,
           uygunlukEtiketi: item.uygunlukPuani >= 70 ? 'Yüksek' : item.uygunlukPuani >= 40 ? 'Orta' : 'Düşük',
+          musteriUygunlugu: item.musteriUygunlugu ?? null,
           iletisim: item.iletisim ?? null,
           kaynaklar: item.kaynak,
           durum: item.durum as FirmaBulmaPotansiyeli['durum'],

@@ -263,6 +263,7 @@ export const tags = [
   'FirmaBulmaProfil',
   'FirmaNumaraSerisi',
   'FirmaBulmaAdaylar',
+  'YakinlikBankasi',
 ] as const;
 
 export type tag = typeof tags[number];

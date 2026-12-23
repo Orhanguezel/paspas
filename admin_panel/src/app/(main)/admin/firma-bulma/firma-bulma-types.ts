@@ -1,3 +1,5 @@
+import type { MusteriUygunlugu } from '@/integrations/endpoints/admin/erp/yakinlik_bankasi.endpoints';
+
 export type FirmaAynasiSonucu = {
   names: string[];
   totals: {
@@ -308,6 +310,7 @@ export type FirmaBulmaPotansiyeli = {
   uygunlukPuani: number;
   uygunlukEtiketi: string;
   uygunlukNedenleri: string[];
+  musteriUygunlugu: MusteriUygunlugu | null;
   iletisim: FirmaBulmaIletisim | null;
   kaynaklar: string[];
   durum: 'aday' | 'nitelikli' | 'zenginlestiriliyor' | 'zenginlestirildi' | 'crm_aktarildi' | 'elenmis';

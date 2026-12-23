@@ -32,7 +32,15 @@ Başlangıç hipotezleri kapsamı sınırlamaz. Oto paspası için koltuk kılı
 | Örnek firma ve kaynak | Firma, ülke, rol, URL, kısa kanıt, inceleme tarihi |
 | Durum | Öneri, onaylı veya pasif |
 
-Oran yalnız bu örneklemi anlatır, pazar olasılığı gibi sunulmaz. Her yeni ilişki öneridir. Onaylı duruma yalnız kullanıcı geçirir. Panelde yakınlık bankası ekranı açılana kadar tablo görev raporunda teslim edilir.
+Oran yalnız bu örneklemi anlatır, pazar olasılığı gibi sunulmaz. Her yeni ilişki öneridir. Onaylı duruma yalnız kullanıcı geçirir.
+
+## Bankaya yazma
+
+1. Önce `crm_yakinlik_bankasi_oku` ile var olan ilişkileri, örneklem sayılarını ve firma sınıflarını oku.
+2. Yeni komşu aileyi `crm_yakinlik_iliskisi_oner` ile öner. Var olan ilişkiyi yeniden önerme.
+3. Her firma bulgusunu `crm_yakinlik_kaniti_oner` ile ayrı kaydet. Satış kanıtında kaynak adresi yaz. Katalog incelendi ve ürün yoksa `sonuc=yok` gönder. Kayıtta yalnız GTİP varsa `yalnizGtip=true` gönder.
+4. İki araç da yalnız öneri açar. Kullanıcı Firma Bulma, Müşteri Yakınlık Bankası sekmesinde onaylar. Onaylandı deme.
+5. Araç bağlantıda yoksa tabloyu görev raporunda teslim et.
 
 ## Firma raporu
 

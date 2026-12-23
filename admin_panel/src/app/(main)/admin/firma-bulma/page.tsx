@@ -27,6 +27,7 @@ import WebArastirma from "./WebArastirma";
 const SektorAnalizi = dynamic(() => import("./SektorAnalizi").then(module => module.SektorAnalizi));
 const FirmaArastirmaCron = dynamic(() => import("./FirmaArastirmaCron"));
 const KelimeGtipBankasi = dynamic(() => import("./KelimeGtipBankasi"));
+const YakinlikBankasi = dynamic(() => import("./yakinlik/YakinlikBankasi"));
 import { CompanyAvatar } from "./CompanyAvatar";
 import { countryDisplay } from "./countries";
 import { RadarFirmaDetayDrawer } from "./RadarFirmaDetayDrawer";
@@ -43,7 +44,7 @@ function tarihYaz(deger: string | null | undefined) {
 export default function FirmaBulmaPage() {
   const firmaBulma = useFirmaBulma();
   const [aktifSekme, setAktifSekme] = useState<
-    "profil" | "ayna" | "sektor" | "ara" | "adaylar" | "web" | "cron" | "kelime-bankasi"
+    "profil" | "ayna" | "sektor" | "ara" | "adaylar" | "web" | "cron" | "kelime-bankasi" | "yakinlik"
   >("profil");
   const [durum, setDurum] = useState<{
     yapilandirildi: boolean;
@@ -61,6 +62,10 @@ export default function FirmaBulmaPage() {
     }
     if (params.get("sekme") === "kelime-bankasi") {
       setAktifSekme("kelime-bankasi");
+      return;
+    }
+    if (params.get("sekme") === "yakinlik") {
+      setAktifSekme("yakinlik");
       return;
     }
     if (params.get("sekme") !== "web") return;
@@ -98,6 +103,7 @@ export default function FirmaBulmaPage() {
                 ["web", "Web Araştırması", Search],
                 ["adaylar", "CRM Adayları", Users],
                 ["kelime-bankasi", "Anahtar Kelime & GTİP Bankası", Database],
+                ["yakinlik", "Müşteri Yakınlık Bankası", Users],
                 ["cron", "Araştırma ve cron", Database],
               ] as const
             ).map(([id, etiket, Ikon]) => (
@@ -163,6 +169,7 @@ export default function FirmaBulmaPage() {
           {aktifSekme === "web" ? <WebArastirma initial={webInput} /> : null}
           {aktifSekme === "adaylar" ? <AdaylarSekmesi /> : null}
           {aktifSekme === "kelime-bankasi" ? <KelimeGtipBankasi /> : null}
+          {aktifSekme === "yakinlik" ? <YakinlikBankasi /> : null}
           {aktifSekme === "cron" ? <FirmaArastirmaCron /> : null}
         </UiPageShell>
       </div>

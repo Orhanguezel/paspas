@@ -35,6 +35,10 @@ import {
   listKeywords,
   loadActiveResearchBank,
 } from "@/modules/firma-bulma/kelime-bankasi";
+import {
+  addEvidence, companyFitReport, firmaUygunlukSorguSchema, iliskiOnerSchema, kanitAlanlari, kanitEkleSchema,
+  loadAffinityData, proposeRelation, relationsWithCoverage,
+} from "@/modules/firma-bulma/yakinlik-bankasi";
 import { customsCompanySearch, customsProductSearch } from "@/modules/crm/customs";
 import { previewStructuredCompany, structuredCompanyMode, structuredCompanyPreview, structuredCompanyState } from "@/modules/crm/structured-profile";
 import { customsTransferMode, customsTransferPreview, previewCustomsTransfer } from "./customs-transfer";
@@ -154,6 +158,26 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
         diller: liste.diller,
         gtipStratejileri: stratejiler.filter((s) => s.aktif && (!urunGrubu || s.urunGrubu.toLowerCase() === urunGrubu.toLowerCase())),
         ...(aciklama && bank ? { eslesmeKaniti: evaluateAgainstBank({ urunGrubu, dil, aciklama, hsCode }, bank) } : {}),
+      };
+    }));
+    server.registerTool("crm_yakinlik_bankasi_oku", {
+      title: "Müşteri yakınlık bankasını ve firma uygunluğunu oku",
+      description: [
+        "Hedef ürün grubu ile komşu ürün ailesi ilişkilerini, durumlarını ve örneklem kapsamını okur. Ayrıca kanıtı olan firmaların uygunluk sınıfını döndürür.",
+        "Yalnız onayli ilişkiler ve kanıtlar uygunluk için kullanılır. Sayılar yalnız incelenen örneklemi anlatır, pazar olasılığı değildir.",
+        "guclu_komsu sınıfı çapraz satış fırsatıdır. Firmanın hedef ürünü sattığı anlamına gelmez. Salt okunurdur.",
+      ].join(" "),
+      inputSchema: { ...firmaUygunlukSorguSchema.shape, offset: z.number().int().min(0).default(0), limit: z.number().int().min(1).max(50).default(20) },
+      annotations: { readOnlyHint: true, idempotentHint: true },
+    }, async ({ urunGrubu, uygunluk, offset, limit }) => safe(async () => {
+      const [data, firmalar] = await Promise.all([loadAffinityData(), companyFitReport({ urunGrubu, uygunluk })]);
+      return {
+        urunGruplari: data.gruplar,
+        iliskiler: relationsWithCoverage(data).filter((item) => !urunGrubu || item.urunGrubu === urunGrubu)
+          .map(({ kanitlar, ...item }) => ({ ...item, ornekFirmalar: [...new Set(kanitlar.filter((k) => k.durum === "onayli" && k.sonuc === "var").map((k) => k.firmaAdi))].slice(0, 5) })),
+        firmalar: firmalar.slice(offset, offset + limit),
+        toplamFirma: firmalar.length,
+        nextOffset: offset + limit < firmalar.length ? offset + limit : null,
       };
     }));
     server.registerTool("crm_firma_alanlari_oku", {
@@ -276,6 +300,22 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
     );
   }
   if (read && research) {
+    server.registerTool("crm_yakinlik_iliskisi_oner", {
+      title: "Yakınlık bankasına ilişki öner",
+      description: "Hedef ürün grubu için yeni bir komşu ürün ailesi önerir. Kayıt öneri durumunda açılır ve yalnız kullanıcı panelden onaylayınca kullanılır. Var olan ilişkiyi değiştirmez. CRM kayıtlarına dokunmaz.",
+      inputSchema: iliskiOnerSchema.shape,
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    }, async (body) => safe(() => proposeRelation(iliskiOnerSchema.parse(body), ctx.userId)));
+    server.registerTool("crm_yakinlik_kaniti_oner", {
+      title: "Yakınlık bankasına firma kanıtı öner",
+      description: [
+        "İncelenen firmada görülen hedef veya komşu ürün ailesi için kaynaklı kanıt önerir. Kullanıcı panelden onaylayana kadar sayıma ve uygunluğa girmez.",
+        "Katalog incelendi ve ürün bulunmadıysa sonuc=yok gönder. Görmediğin ürünü var yazma. Yalnız GTİP koduna dayanan ithalat için yalnizGtip=true gönder.",
+        "Satış kanıtında kaynakUrl zorunludur. Komşu aile bankada yoksa önce crm_yakinlik_iliskisi_oner kullan.",
+      ].join(" "),
+      inputSchema: kanitAlanlari.shape,
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    }, async (body) => safe(() => addEvidence(kanitEkleSchema.parse(body), "oneri", ctx.userId)));
     server.registerTool("crm_yetkilileri_onizle", {
       title: "Firma yetkililerini ekleme ve güncelleme önizlemesi",
       description: "Mevcut firmalar için contacts dizisinde customerId ve kişi bilgilerini ver. Güncellemede contactId kullan. review içindeki dolu alanların eski ve yeni değerlerini kullanıcıya göster. Yalnız açıkça onaylanan confirmation nesnelerini approvals olarak ekleyerek yeniden önizle. Son açık onaydan sonra crm_onizlemeyi_uygula aracına contactProposals kimliklerini proposalIds olarak ver. Dolu alan değişiminde overwrite=true gerekir.",
