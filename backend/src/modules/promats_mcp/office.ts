@@ -15,6 +15,8 @@ const service = 'https://sunplex.tech' + path + '/api/';
 const cookie = 'lola_platform_session';
 const token = z.string().regex(/^[0-9a-f]{64}$/);
 
+export const officeInboxUrl = (source: string): string => service + 'office/inbox/' + source;
+
 // Check the current ERP role for every session and proxied office request.
 export async function canOpenOfficePanel(sub: string | undefined): Promise<boolean> {
   if (!sub || typeof sub !== 'string') return false;

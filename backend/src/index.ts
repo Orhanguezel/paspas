@@ -5,6 +5,7 @@ import { createApp } from './app';
 import { env } from '@/core/env';
 import { startShiftAutoCloseScheduler, stopShiftAutoCloseScheduler } from '@/modules/operator/shift_scheduler';
 import { startDraftCollector, stopDraftCollector } from '@/modules/page_feedback/drafts';
+import { startOfficeEvents, stopOfficeEvents } from '@/modules/notifications/office-events';
 import { startOfferExpiryScheduler, stopOfferExpiryScheduler } from '@/modules/teklifler/scheduler';
 
 async function main() {
@@ -26,6 +27,8 @@ async function main() {
 
   startDraftCollector((error, noteId) => app.log.error({ event: 'page_feedback_draft_collect_failed', err: error, noteId }));
 
+  startOfficeEvents(app.log);
+
   startCrmResearchWorker(error=>app.log.error({error},'crm_research_worker_error'));
 
   const stopGmailFollowups = startCrmGmailFollowupWorker(error => app.log.error({ error }, 'crm_gmail_followup_worker_error'));
@@ -35,6 +38,7 @@ async function main() {
     stopShiftAutoCloseScheduler();
     stopOfferExpiryScheduler();
     stopDraftCollector();
+    stopOfficeEvents();
     await app.close();
     process.exit(0);
   };
