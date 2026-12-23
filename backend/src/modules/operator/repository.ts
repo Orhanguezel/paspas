@@ -13,7 +13,7 @@ import type { SQL } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { makineler, makineKuyrugu } from '@/modules/makine_havuzu/schema';
 import { uretimEmirleri, uretimEmriOperasyonlari } from '@/modules/uretim_emirleri/schema';
-import { urunler } from '@/modules/urunler/schema';
+import { GRANUL_GRUBU, urunler } from '@/modules/urunler/schema';
 import { hareketler } from '@/modules/hareketler/schema';
 import { musteriler } from '@/modules/musteriler/schema';
 import { satisSiparisleri, siparisKalemleri } from '@/modules/satis_siparisleri/schema';
@@ -32,7 +32,7 @@ import {
   repoGetActiveForMachine,
 } from '@/modules/makine_kapali_araliklar/repository';
 
-import { consumePressedPartGranule, writeMaterialConsumption } from './material-consumption';
+import { consumePressedPartGranule, orderDropsGranuleAtPress, writeMaterialConsumption } from './material-consumption';
 import {
   durusKayitlari,
   operatorGunlukKayitlari,
@@ -577,17 +577,20 @@ async function consumeRecipeMaterials(
       urun_id: receteKalemleri.urun_id,
       miktar: receteKalemleri.miktar,
       kategori: urunler.kategori,
+      urunGrubu: urunler.urun_grubu,
       stokTakipAktif: urunler.stok_takip_aktif,
     })
     .from(receteKalemleri)
     .innerJoin(urunler, eq(receteKalemleri.urun_id, urunler.id))
     .where(eq(receteKalemleri.recete_id, emir.recete_id));
+  const granuleAtPress = await orderDropsGranuleAtPress(tx, uretimEmriId);
 
   // Çok-operasyonlu (tek emir mamul) modelinde reçetedeki operasyonel_ym Sağ/Sol
   // kalemleri, emrin OPERASYONLARININ kendisidir; ayrı stok olarak tüketilmemeli
   // (aksi halde stok eksiye çekilir / çift sayım). Yalnız gerçek malzeme tüketilir.
   const consumed = lines
     .filter((line) => !(opts.skipOperasyonelYm && line.kategori === 'operasyonel_ym'))
+    .filter((line) => !(granuleAtPress && line.urunGrubu === GRANUL_GRUBU))
     .map((line) => ({ urunId: line.urun_id, perUnit: Number(line.miktar) / targetQty, stokTakipAktif: line.stokTakipAktif }));
   await writeMaterialConsumption(tx, consumed, netMiktar, {
     uretimEmriId,

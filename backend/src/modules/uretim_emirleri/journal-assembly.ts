@@ -2,7 +2,7 @@ import { hasExplicitAssemblyClosure } from './closure';
 import { randomUUID } from 'node:crypto';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { urunler } from '@/modules/urunler/schema';
+import { GRANUL_GRUBU, urunler } from '@/modules/urunler/schema';
 import { receteler, receteKalemleri } from '@/modules/receteler/schema';
 import { operatorGunlukKayitlari } from '@/modules/operator/schema';
 import { hareketler } from '@/modules/hareketler/schema';
@@ -59,6 +59,8 @@ export async function syncRecordedAssembly(id:string,actor:string|null=null,tran
   const write=async(pid:string,change:number)=>{
    change=round(change);if(Math.abs(change)<.0001)return;
    const p=productMap.get(pid)!;
+   // Granül parça basılırken düşer; montaj da geri alma da ona dokunmaz.
+   if(p.urun_grubu===GRANUL_GRUBU)return;
    if(p.stok_takip_aktif===1)await tx.update(urunler).set({stok:sql`${urunler.stok}+${change.toFixed(4)}`}).where(eq(urunler.id,pid));
    const mid=randomUUID();movementIds.push(mid);
    await tx.insert(hareketler).values({id:mid,urun_id:pid,referans_tipi:'montaj',referans_id:id,hareket_tipi:change>0?'giris':'cikis',miktar:Math.abs(change).toFixed(4),created_by_user_id:actor,aciklama:`Günlük montaj ${delta>0?'uzlaştırma':'ters kayıt'} · ${batch} · op ${montage[0].id}`});

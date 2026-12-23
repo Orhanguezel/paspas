@@ -11,7 +11,7 @@ import { makineKuyrugu } from '@/modules/makine_havuzu/schema';
 import { receteKalemleri, receteler } from '@/modules/receteler/schema';
 import { siparisKalemleri, type KalemUretimDurumu } from '@/modules/satis_siparisleri/schema';
 import { canTransitionKalem, transitionMultipleKalemDurum } from '@/modules/satis_siparisleri/kalem-durum.service';
-import { urunler } from '@/modules/urunler/schema';
+import { GRANUL_GRUBU, urunler } from '@/modules/urunler/schema';
 
 import { uretimEmirleri, uretimEmriOperasyonlari, uretimEmriSiparisKalemleri } from './schema';
 import { iptalRezervasyon, rezerveHammaddeler } from './hammadde_service';
@@ -348,7 +348,8 @@ export async function tryMontajForUretimEmri(
     })
     .from(receteKalemleri)
     .innerJoin(urunler, eq(receteKalemleri.urun_id, urunler.id))
-    .where(eq(receteKalemleri.recete_id, asilRecete.id));
+    // Granül parça basılırken düşer, montajda ikinci kez tüketilmez.
+    .where(and(eq(receteKalemleri.recete_id, asilRecete.id), sql`COALESCE(${urunler.urun_grubu}, '') <> ${GRANUL_GRUBU}`));
 
   const operasyonKaynaklari = pickOperasyonKaynakKalemler(kalemler);
   const operasyonKaynakIds = new Set(operasyonKaynaklari.map((k) => k.urun_id));

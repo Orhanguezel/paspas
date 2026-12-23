@@ -9,12 +9,13 @@ import { hareketler } from '@/modules/hareketler/schema';
 import { makineler } from '@/modules/makine_havuzu/schema';
 import { receteKalemleri, receteler } from '@/modules/receteler/schema';
 import { uretimEmirleri, uretimEmriOperasyonlari } from '@/modules/uretim_emirleri/schema';
-import { urunBirimDonusumleri, urunler } from '@/modules/urunler/schema';
+import { GRANUL_GRUBU, urunBirimDonusumleri, urunler } from '@/modules/urunler/schema';
 import { emirGranulKg, granulIhtiyacOzeti, kgCarpani, kgYuvarla, type GranulIhtiyaci } from './ekstruzyon-hesap';
 import { ekstruzyonUretimleri, type EkstruzyonUretimRow } from './ekstruzyon-schema';
+import { loadGranuleRecipes } from './material-consumption';
 
 const hatFiltresi = and(eq(makineler.kod, 'Ekstrüzyon'), eq(makineler.is_active, 1), eq(makineler.durum, 'aktif'));
-const granulFiltresi = and(eq(urunler.urun_grubu, 'Granül'), eq(urunler.is_active, 1));
+const granulFiltresi = and(eq(urunler.urun_grubu, GRANUL_GRUBU), eq(urunler.is_active, 1));
 const maxStokMiktari = 99_999_999.9999;
 
 export class EkstruzyonHatasi extends Error {}
@@ -75,6 +76,8 @@ async function acikPaspasEmirleriniAl(conn: TxOrDb) {
     id: uretimEmirleri.id,
     emirNo: uretimEmirleri.emir_no,
     urunId: uretimEmirleri.urun_id,
+    mamulUrunId: uretimEmirleri.mamul_urun_id,
+    stokHedefUrunId: uretimEmirleri.stok_hedef_urun_id,
     receteId: uretimEmirleri.recete_id,
     planlanan: uretimEmirleri.planlanan_miktar,
     uretilen: uretimEmirleri.uretilen_miktar,
@@ -93,7 +96,7 @@ export async function repoEkstruzyonDurum() {
   return db.transaction(async (tx) => {
     const [[hat], granuller, emirler] = await Promise.all([
       tx.select({ id: makineler.id, ad: makineler.ad }).from(makineler).where(hatFiltresi).limit(1),
-      tx.select().from(urunler).where(eq(urunler.urun_grubu, 'Granül')).orderBy(asc(urunler.kod)),
+      tx.select().from(urunler).where(eq(urunler.urun_grubu, GRANUL_GRUBU)).orderBy(asc(urunler.kod)),
       acikPaspasEmirleriniAl(tx),
     ]);
     const parcalar = emirler.length ? await tx.select({
@@ -103,10 +106,14 @@ export async function repoEkstruzyonDurum() {
     }).from(uretimEmriOperasyonlari).where(and(isNotNull(uretimEmriOperasyonlari.uretilen_urun_id),
       inArray(uretimEmriOperasyonlari.uretim_emri_id, emirler.map(({ id }) => id))))
       .orderBy(asc(uretimEmriOperasyonlari.sira)) : [];
-    const urunIds = [...new Set([...granuller.map(({ id }) => id), ...emirler.map(({ urunId }) => urunId),
-      ...parcalar.map(({ urunId }) => urunId!)])];
-    const recipes = urunIds.length
-      ? await tx.select().from(receteler).where(and(eq(receteler.is_active, 1), inArray(receteler.urun_id, urunIds))) : [];
+    const recipes = granuller.length
+      ? await tx.select().from(receteler).where(and(eq(receteler.is_active, 1),
+        inArray(receteler.urun_id, granuller.map(({ id }) => id)))) : [];
+    const mamulReceteleri = await loadGranuleRecipes(tx, emirler.map(({ mamulUrunId }) => mamulUrunId),
+      emirler.flatMap(({ receteId }) => receteId ?? []));
+    const parcaReceteleri = await loadGranuleRecipes(tx, [...emirler.map(({ urunId }) => urunId),
+      ...parcalar.map(({ urunId }) => urunId!), ...mamulReceteleri.flatMap(({ parcalar: parts }) => parts.map(({ urunId }) => urunId))]);
+    const emirReceteleri = [...new Map([...mamulReceteleri, ...parcaReceteleri].map((recipe) => [recipe.id, recipe])).values()];
     const [parts, [aktif], gecmis, birimler] = await Promise.all([
       receteKalemleriniAl(tx, recipes.map(({ id }) => id)),
       hat ? tx.select().from(ekstruzyonUretimleri).where(and(
@@ -118,16 +125,18 @@ export async function repoEkstruzyonDurum() {
         inArray(urunBirimDonusumleri.urun_id, granuller.map(({ id }) => id)))) : [],
     ]);
 
-    const granulAktif = new Map(granuller.map((row) => [row.id, row.is_active === 1]));
+    const granulKg = (granul: (typeof granuller)[number]) =>
+      kgCarpani(granul.birim, Number(birimler.find(({ urun_id }) => urun_id === granul.id)?.carpan));
+    const granulKartlari = new Map(granuller.map((row) => [row.id, { aktif: row.is_active === 1, kgCarpani: granulKg(row) }]));
     const ihtiyaclar = new Map<string, GranulIhtiyaci[]>();
     const hesaplanamayan: { emirNo: string; neden: string }[] = [];
     for (const emir of emirler) {
       const sonuc = emirGranulKg(
-        { urunId: emir.urunId, receteId: emir.receteId, kalan: Number(emir.planlanan) - Number(emir.uretilen) },
+        { ...emir, kalan: Number(emir.planlanan) - Number(emir.uretilen) },
         parcalar.filter((parca) => parca.emirId === emir.id).map((parca) => ({
           urunId: parca.urunId!, ad: parca.ad,
           kalan: ['tamamlandi', 'iptal'].includes(parca.durum) ? 0 : Number(parca.planlanan) - Number(parca.uretilen),
-        })), recipes, parts, granulAktif);
+        })), emirReceteleri, granulKartlari);
       if (sonuc.nedenler.length) hesaplanamayan.push({ emirNo: emir.emirNo, neden: sonuc.nedenler.join(' · ') });
       for (const [id, kg] of sonuc.kg) {
         const entries = ihtiyaclar.get(id) ?? [];
@@ -139,7 +148,7 @@ export async function repoEkstruzyonDurum() {
     const oneriler = granuller.map((granul) => {
       const recipesForGranul = recipes.filter((recipe) => recipe.urun_id === granul.id);
       const formula = formuluHesapla(recipesForGranul, parts.filter((part) => part.receteId === recipesForGranul[0]?.id));
-      const kg = kgCarpani(granul.birim, Number(birimler.find(({ urun_id }) => urun_id === granul.id)?.carpan));
+      const kg = granulKg(granul);
       const stock = kg ? kgYuvarla(Math.max(0, Number(granul.stok) - Number(granul.rezerve_stok)) * kg) : 0;
       return {
         id: granul.id, kod: granul.kod, ad: granul.ad,

@@ -1,12 +1,17 @@
 import { randomUUID } from 'node:crypto';
 
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, or, sql } from 'drizzle-orm';
 
 import type { db } from '@/db/client';
 import { hareketler } from '@/modules/hareketler/schema';
 import { receteler, receteKalemleri } from '@/modules/receteler/schema';
 import { uretimEmirleri, uretimEmriOperasyonlari } from '@/modules/uretim_emirleri/schema';
-import { urunler } from '@/modules/urunler/schema';
+import { GRANUL_GRUBU, urunler } from '@/modules/urunler/schema';
+
+import {
+  granuleDropsAtPress, granulePerPart, partsPerSet, pressedPart,
+  type GranuleRecipe, type PressOperation, type PressOrder,
+} from './press-granule';
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -42,41 +47,62 @@ export async function writeMaterialConsumption(
   }
 }
 
-export type PartOrder = {
-  urunId: string; mamulUrunId: string; receteId: string | null; stokHedefUrunId: string | null;
-};
-export type PartOperation = { id: string; montaj: number; uretilenUrunId: string | null };
-export type RecipeWithGranule = {
-  id: string; urunId: string | null; aktif: boolean; hedefMiktar: number;
-  granuller: { urunId: string; miktar: number; stokTakipAktif: number }[];
-};
+const isGranule = eq(urunler.urun_grubu, GRANUL_GRUBU);
 
-/** Bu operasyonda basılan parça. Emir mamulün kendisiyse ve operasyon parçaya bağlı değilse yoktur. */
-export function pressedPartId(order: PartOrder, operations: PartOperation[], operationId: string | null): string | null {
-  const current = operations.find((operation) => operation.id === operationId);
-  if (current?.uretilenUrunId) return current.uretilenUrunId;
-  if (order.urunId === order.mamulUrunId || operations.some((operation) => operation.uretilenUrunId)) return null;
-  // Çok operasyonlu parça emrinde adet yalnız montaj operasyonunda kesinleşir.
-  return operations.length <= 1 || current?.montaj === 1 ? order.urunId : null;
+async function loadPressContext(tx: Tx, uretimEmriId: string): Promise<{ order: PressOrder; operations: PressOperation[] } | null> {
+  const [order] = await tx.select({
+    urunId: uretimEmirleri.urun_id,
+    mamulUrunId: uretimEmirleri.mamul_urun_id,
+    receteId: uretimEmirleri.recete_id,
+    stokHedefUrunId: uretimEmirleri.stok_hedef_urun_id,
+  }).from(uretimEmirleri).where(eq(uretimEmirleri.id, uretimEmriId)).limit(1);
+  if (!order) return null;
+  const operations = await tx.select({
+    id: uretimEmriOperasyonlari.id,
+    montaj: uretimEmriOperasyonlari.montaj,
+    uretilenUrunId: uretimEmriOperasyonlari.uretilen_urun_id,
+  }).from(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.uretim_emri_id, uretimEmriId));
+  return { order, operations };
 }
 
-/**
- * Basılan parçanın granülü yalnız başka bir adım düşmeyecekse baskıda düşer.
- * Emrin kendi reçetesi üretim kaydında, mamul reçetesi montajda tüketilir; granül bunlardan
- * birinde yazılıysa parça reçetesi sayılmaz, çünkü birçok mamulde aynı sarf iki yerde de yazılıdır.
- */
-export function pressedPartGranules(order: PartOrder, partId: string, recipes: RecipeWithGranule[]): MaterialLine[] {
-  const assembledLater = order.urunId !== order.mamulUrunId && order.stokHedefUrunId !== order.mamulUrunId;
-  const consumedElsewhere = recipes.some((recipe) => recipe.granuller.length > 0 && (
-    recipe.id === order.receteId
-    || (assembledLater && recipe.aktif && recipe.urunId === order.mamulUrunId)));
-  if (consumedElsewhere) return [];
-  const partRecipes = recipes.filter((recipe) => recipe.aktif && recipe.urunId === partId);
-  if (partRecipes.length !== 1 || !(partRecipes[0].hedefMiktar > 0)) return [];
-  const [recipe] = partRecipes;
-  return recipe.granuller.map((line) => ({
-    urunId: line.urunId, perUnit: line.miktar / recipe.hedefMiktar, stokTakipAktif: line.stokTakipAktif,
-  }));
+/** Granülü baskıda düşen emirde üretim reçetesinin granül satırları ikinci kez tüketilmez. */
+export async function orderDropsGranuleAtPress(tx: Tx, uretimEmriId: string): Promise<boolean> {
+  const context = await loadPressContext(tx, uretimEmriId);
+  return context !== null && granuleDropsAtPress(context.order, context.operations);
+}
+
+/** Verilen ürünlerin aktif reçetelerini ve ayrıca istenen reçeteleri granül ve parça satırlarıyla okur. */
+export async function loadGranuleRecipes(tx: Tx, urunIds: string[], receteIds: string[] = []): Promise<GranuleRecipe[]> {
+  const products = [...new Set(urunIds)];
+  const extra = [...new Set(receteIds)];
+  if (!products.length && !extra.length) return [];
+  const rows = await tx.select({
+    receteId: receteler.id,
+    receteUrunId: receteler.urun_id,
+    aktif: receteler.is_active,
+    hedefMiktar: receteler.hedef_miktar,
+    urunId: urunler.id,
+    urunGrubu: urunler.urun_grubu,
+    miktar: receteKalemleri.miktar,
+  }).from(receteler)
+    .leftJoin(receteKalemleri, eq(receteKalemleri.recete_id, receteler.id))
+    .leftJoin(urunler, and(eq(urunler.id, receteKalemleri.urun_id), or(isGranule, eq(urunler.kategori, 'operasyonel_ym'))))
+    .where(or(
+    products.length ? and(eq(receteler.is_active, 1), inArray(receteler.urun_id, products)) : undefined,
+    extra.length ? inArray(receteler.id, extra) : undefined,
+  ));
+  const recipes = new Map<string, GranuleRecipe>();
+  for (const row of rows) {
+    const recipe = recipes.get(row.receteId) ?? {
+      id: row.receteId, urunId: row.receteUrunId, aktif: row.aktif === 1, hedefMiktar: Number(row.hedefMiktar),
+      granuller: [], parcalar: [],
+    };
+    if (row.urunId && Number(row.miktar) > 0) {
+      (row.urunGrubu === GRANUL_GRUBU ? recipe.granuller : recipe.parcalar).push({ urunId: row.urunId, miktar: Number(row.miktar) });
+    }
+    recipes.set(row.receteId, recipe);
+  }
+  return [...recipes.values()];
 }
 
 /** Basılan parçanın granülünü stoktan düşer; kayıt azaltılırsa bu emirde düşülenden fazlasını geri vermez. */
@@ -85,58 +111,41 @@ export async function consumePressedPartGranule(
   input: { uretimEmriId: string; emirOperasyonId: string | null; netMiktar: number; operatorUserId: string | null },
 ): Promise<void> {
   if (Math.abs(input.netMiktar) < EPSILON) return;
-  const [order] = await tx.select({
-    urunId: uretimEmirleri.urun_id,
-    mamulUrunId: uretimEmirleri.mamul_urun_id,
-    receteId: uretimEmirleri.recete_id,
-    stokHedefUrunId: uretimEmirleri.stok_hedef_urun_id,
-  }).from(uretimEmirleri).where(eq(uretimEmirleri.id, input.uretimEmriId)).limit(1);
-  if (!order) return;
-  const operations = await tx.select({
-    id: uretimEmriOperasyonlari.id,
-    montaj: uretimEmriOperasyonlari.montaj,
-    uretilenUrunId: uretimEmriOperasyonlari.uretilen_urun_id,
-  }).from(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.uretim_emri_id, input.uretimEmriId));
-  const partId = pressedPartId(order, operations, input.emirOperasyonId);
-  if (!partId) return;
+  const context = await loadPressContext(tx, input.uretimEmriId);
+  const pressed = context && pressedPart(context.order, context.operations, input.emirOperasyonId);
+  if (!pressed) return;
+  const { order } = context;
+  const { partId, countsSets } = pressed;
 
-  const rows = await tx.select({
-    receteId: receteler.id,
-    receteUrunId: receteler.urun_id,
-    aktif: receteler.is_active,
-    hedefMiktar: receteler.hedef_miktar,
-    granulId: urunler.id,
-    miktar: receteKalemleri.miktar,
-    stokTakipAktif: urunler.stok_takip_aktif,
-  }).from(receteler)
-    .leftJoin(receteKalemleri, eq(receteKalemleri.recete_id, receteler.id))
-    .leftJoin(urunler, and(eq(urunler.id, receteKalemleri.urun_id), eq(urunler.urun_grubu, 'Granül')))
-    .where(sql`${inArray(receteler.urun_id, [...new Set([partId, order.mamulUrunId])])}
-      or ${receteler.id} = ${order.receteId ?? ''}`);
-  const recipes = new Map<string, RecipeWithGranule>();
-  for (const row of rows) {
-    const recipe = recipes.get(row.receteId) ?? {
-      id: row.receteId, urunId: row.receteUrunId, aktif: row.aktif === 1, hedefMiktar: Number(row.hedefMiktar), granuller: [],
-    };
-    if (row.granulId) {
-      recipe.granuller.push({ urunId: row.granulId, miktar: Number(row.miktar), stokTakipAktif: Number(row.stokTakipAktif) });
-    }
-    recipes.set(row.receteId, recipe);
-  }
+  let recipes = await loadGranuleRecipes(tx, [partId, order.mamulUrunId], order.receteId ? [order.receteId] : []);
+  // Paylaştırma oranı için takımın diğer parçalarının reçetesi de gerekir.
+  const known = new Set(recipes.map((recipe) => recipe.urunId));
+  const siblings = recipes.flatMap((recipe) => recipe.parcalar.map((part) => part.urunId)).filter((id) => !known.has(id));
+  if (siblings.length) recipes = [...recipes, ...await loadGranuleRecipes(tx, siblings)];
 
-  for (const line of pressedPartGranules(order, partId, [...recipes.values()])) {
-    let netMiktar = input.netMiktar;
-    if (netMiktar < 0) {
+  const granules = granulePerPart(order, partId, recipes);
+  if (!granules.length) return;
+  const products = await tx.select({ id: urunler.id, stokTakipAktif: urunler.stok_takip_aktif })
+    .from(urunler).where(inArray(urunler.id, granules.map((line) => line.urunId)));
+  const parts = input.netMiktar * (countsSets ? partsPerSet(order, partId, recipes) : 1);
+
+  for (const line of granules) {
+    let quantity = parts;
+    if (quantity < 0) {
       const [consumed] = await tx.select({
         net: sql<string>`COALESCE(SUM(CASE ${hareketler.hareket_tipi} WHEN 'cikis' THEN ${hareketler.miktar} ELSE -${hareketler.miktar} END), 0)`,
       }).from(hareketler).where(and(
         eq(hareketler.referans_id, input.uretimEmriId),
-        eq(hareketler.referans_tipi, 'uretim'),
+        // Eski kayıtlarda granül montajda düşüyordu.
+        inArray(hareketler.referans_tipi, ['uretim', 'montaj', 'operator_geri_al']),
         eq(hareketler.urun_id, line.urunId),
       ));
-      netMiktar = -Math.min(-netMiktar, Math.max(0, Number(consumed?.net ?? 0)) / line.perUnit);
+      quantity = -Math.min(-quantity, Math.max(0, Number(consumed?.net ?? 0)) / line.perPart);
     }
-    await writeMaterialConsumption(tx, [line], netMiktar, {
+    const product = products.find(({ id }) => id === line.urunId);
+    await writeMaterialConsumption(tx, [{
+      urunId: line.urunId, perUnit: line.perPart, stokTakipAktif: Number(product?.stokTakipAktif ?? 0),
+    }], quantity, {
       uretimEmriId: input.uretimEmriId,
       operatorUserId: input.operatorUserId,
       aciklama: 'Parça baskısı — granül sarfı',

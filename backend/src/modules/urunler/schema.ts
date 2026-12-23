@@ -2,6 +2,9 @@ import { sql } from 'drizzle-orm';
 import { char, datetime, decimal, int, mysqlTable, tinyint, varchar } from 'drizzle-orm/mysql-core';
 import { storageAssets } from '@/modules/storage/schema';
 
+/** Paspas parçalarının basıldığı granüllerin ürün grubu. */
+export const GRANUL_GRUBU = 'Granül';
+
 export const urunler = mysqlTable('urunler', {
   id: char('id', { length: 36 }).primaryKey().notNull(),
   kategori: varchar('kategori', { length: 32 }).notNull().default('urun'),
