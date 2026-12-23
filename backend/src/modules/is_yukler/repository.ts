@@ -188,24 +188,16 @@ export async function resequenceMakine(tx: Parameters<Parameters<typeof db.trans
         ))
         .orderBy(asc(makineKuyrugu.sira));
 
-  // Aktifler once, terminallar sonda
-  const allRows = [...activeRows, ...terminalRows];
+  // Aktifler once, terminallar sonda. Biten isler yuzlerce olabilir, bu yuzden satir satir yazilmaz.
+  const ids = [...activeRows, ...terminalRows].map((row) => row.id);
+  if (!ids.length) return;
+  const list = sql.join(ids.map((id) => sql`${id}`), sql`, `);
 
-  // Unique constraint (makine_id, sira) oldugu icin once yuksek offset'e tasi
-  const offset = 10_000;
-  for (const [index, row] of allRows.entries()) {
-    await tx
-      .update(makineKuyrugu)
-      .set({ sira: index + 1 + offset })
-      .where(eq(makineKuyrugu.id, row.id));
-  }
-  // Sonra gercek siralara guncelle
-  for (const [index, row] of allRows.entries()) {
-    await tx
-      .update(makineKuyrugu)
-      .set({ sira: index + 1 })
-      .where(eq(makineKuyrugu.id, row.id));
-  }
+  // Unique constraint (makine_id, sira) oldugu icin once yuksek offset'e tasi, sonra gercek siralara guncelle
+  await tx.execute(sql`UPDATE ${makineKuyrugu} SET ${makineKuyrugu.sira} = ${makineKuyrugu.sira} + 10000
+    WHERE ${makineKuyrugu.id} IN (${list}) ORDER BY ${makineKuyrugu.sira} DESC`);
+  await tx.execute(sql`UPDATE ${makineKuyrugu} SET ${makineKuyrugu.sira} = FIELD(${makineKuyrugu.id}, ${list})
+    WHERE ${makineKuyrugu.id} IN (${list})`);
 }
 
 export async function repoList(query: ListQuery): Promise<IsYukuDto[]> {
