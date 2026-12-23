@@ -1487,6 +1487,7 @@ export async function repoUretimBitir(
   let stokFarki = 0;
   let tamamlananMakineId = '';
   let tamamlananUretimEmriId: string | null = null;
+  let bildirimMiktari = { net: 0, fire: 0 };
   let tamamlananHasStockImpact = false;
 
   await db.transaction(async (tx) => {
@@ -1521,6 +1522,7 @@ export async function repoUretimBitir(
     const oncekiFire = Number(prevTotals?.onceki_fire ?? 0);
     const toplamNet = oncekiNet + sonEkNet;
     const toplamFire = oncekiFire + body.fireMiktar;
+    bildirimMiktari = { net: toplamNet, fire: toplamFire };
     const [opTarget] = kqRow.emir_operasyon_id
       ? await tx.select({ miktar: uretimEmriOperasyonlari.planlanan_miktar, montaj: uretimEmriOperasyonlari.montaj })
         .from(uretimEmriOperasyonlari).where(eq(uretimEmriOperasyonlari.id, kqRow.emir_operasyon_id))
@@ -1794,7 +1796,7 @@ export async function repoUretimBitir(
 
       await createAdminNotification({
         title: 'Uretim tamamlandi',
-        message: `${machineLabel || 'Makine'} uzerinde ${summary.emirNo || 'uretim emri'} / ${productLabel || 'urun'}${operationLabel} tamamlandi. Gercek uretim ${body.uretilenMiktar} ${body.birimTipi}, fire ${body.fireMiktar}.`,
+        message: `${machineLabel || 'Makine'} uzerinde ${summary.emirNo || 'uretim emri'} / ${productLabel || 'urun'}${operationLabel} tamamlandi. Toplam net uretim ${bildirimMiktari.net} ${body.birimTipi}, fire ${bildirimMiktari.fire}.`,
         type: 'system',
       });
     }
