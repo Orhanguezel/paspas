@@ -141,9 +141,12 @@ export async function officeInvitation(ctx:JetonBaglami,method:unknown,name:unkn
 
 export function registerOfficeTools(server:McpServer,ctx:JetonBaglami) {
   if (!mayUseOffice(ctx) || !process.env.PASPAS_OFFICE_MCP) return;
-  function tool(name:string,description:string,inputSchema:z.ZodRawShape,write=false) {
-    if (write && !ctx.kapsamlar.includes('ofis_yaz')) return;
-    server.registerTool('lola_'+name,{description, inputSchema, annotations:{readOnlyHint:!write}},
+  // Önizleme yalnız onay kodu üretir. Ofiste kaydı yalnız islemi_onayla açar, o da mevcut kaydı silmez ve değiştirmez.
+  // Eksik işaret "yıkıcı ve internete açık" sayılır, sohbet istemcisi çağrıyı bu yüzden durdurabilir.
+  function tool(name:string,title:string,description:string,inputSchema:z.ZodRawShape,kind:'read'|'preview'|'write'='read') {
+    if (kind !== 'read' && !ctx.kapsamlar.includes('ofis_yaz')) return;
+    server.registerTool('lola_'+name,{title, description, inputSchema,
+      annotations:{readOnlyHint:kind !== 'write',destructiveHint:false,openWorldHint:false}},
       async (args:unknown) => {
         try {
           return await callOffice(name,args);
@@ -153,18 +156,18 @@ export function registerOfficeTools(server:McpServer,ctx:JetonBaglami) {
       });
   }
   const id=z.string().uuid(), sayfa=z.number().int().positive().max(100000).optional(), metin=z.string().trim().min(1).max(2400);
-  if(officeWriter(ctx))tool('ofis_rehberi','Kullanıcının sadece ofis eğitimi tercihine açık yanıtını evet, sonra veya hayir ile kaydet. Kabul sonrası devam ile konu veya ajanı anlat. İşlem onayı vermez.',
+  if(officeWriter(ctx))tool('ofis_rehberi','Ofis eğitimi tercihini kaydet','Kullanıcının sadece ofis eğitimi tercihine açık yanıtını evet, sonra veya hayir ile kaydet. Kabul sonrası devam ile konu veya ajanı anlat. İşlem onayı vermez.',
     {yanit:z.enum(['evet','sonra','hayir','devam']),konu:z.enum(['baslangic','ajan','gorev','uzman','bekci','bildirim','beceri','yetki']).optional(),
-      proje:id.optional(),ajan:id.optional()},true);
-  tool('ofis_durumu','Paspas Ajan Ofisi görev sayılarını oku',{});
-  tool('projeleri_listele','Açık ofis projelerini listele',{});
-  tool('ajanlari_listele','Paspas ofis ajanlarını listele',{});
-  tool('gorevleri_listele','Ofis görevlerini süz',{proje:id.optional(),arama:z.string().max(240).optional(),sayfa,
+      proje:id.optional(),ajan:id.optional()},'write');
+  tool('ofis_durumu','Ajan Ofisi durumunu oku','Paspas Ajan Ofisi görev sayılarını oku',{});
+  tool('projeleri_listele','Ofis projelerini listele','Açık ofis projelerini listele',{});
+  tool('ajanlari_listele','Ofis ajanlarını listele','Paspas ofis ajanlarını listele',{});
+  tool('gorevleri_listele','Ofis görevlerini listele','Ofis görevlerini süz',{proje:id.optional(),arama:z.string().max(240).optional(),sayfa,
     durum:z.enum(['queued','review','waiting','done','active','open']).optional()});
-  tool('gorev_oku','Ofis görevini ve son yorumlarını oku',{gorev:id});
-  tool('bildirimleri_listele','Açık ofis bildirimlerini oku',{sayfa});
-  tool('gorev_olustur','Yeni ofis görevi önizlemesi hazırla',{proje:id,ajan:id,baslik:z.string().trim().min(1).max(240),aciklama:metin.optional()},true);
-  tool('gorev_yorum_ekle','Ofis görevi için yorum önizlemesi hazırla',{gorev:id,metin},true);
-  tool('ceo_talimat_ver','Genel Koordinatör için talimat önizlemesi hazırla',{proje:id,metin},true);
-  tool('islemi_onayla','Yalnız kullanıcının açık onayıyla önizlenen ofis işlemini bir kez uygula',{onay_kodu:z.string().length(32)},true);
+  tool('gorev_oku','Ofis görevini oku','Ofis görevini ve son yorumlarını oku',{gorev:id});
+  tool('bildirimleri_listele','Ofis bildirimlerini oku','Açık ofis bildirimlerini oku',{sayfa});
+  tool('gorev_olustur','Yeni ofis görevi önizlemesi','Yeni ofis görevi önizlemesi hazırla',{proje:id,ajan:id,baslik:z.string().trim().min(1).max(240),aciklama:metin.optional()},'preview');
+  tool('gorev_yorum_ekle','Ofis görevi yorum önizlemesi','Ofis görevi için yorum önizlemesi hazırla',{gorev:id,metin},'preview');
+  tool('ceo_talimat_ver','Koordinatör talimatı önizlemesi','Genel Koordinatör için talimat önizlemesi hazırla',{proje:id,metin},'preview');
+  tool('islemi_onayla','Önizlenen ofis işlemini uygula','Yalnız kullanıcının açık onayıyla, önizlemede gösterilen görevi, yorumu veya talimatı Paspas Ajan Ofisi’ne bir kez kaydeder. Dışarıya mesaj göndermez, mevcut kaydı silmez.',{onay_kodu:z.string().length(32)},'write');
 }

@@ -11,7 +11,7 @@ import { readCoordinatorReply, registerOffice, registerOfficeTools, sendNoteToCo
 import { jetonBaglamiById, jetonDogrula } from './jeton';
 import type { Kapsam } from './jeton';
 
-async function list(kapsamlar:Kapsam[], userId='owner', jetonId='selected', adminId='owner') {
+async function tools(kapsamlar:Kapsam[], userId='owner', jetonId='selected', adminId='owner') {
   const server=new McpServer({name:'office-fixture',version:'1'},{capabilities:{tools:{}}});
   const client=new Client({name:'test',version:'1'});
   const [a,b]=InMemoryTransport.createLinkedPair();
@@ -20,9 +20,10 @@ async function list(kapsamlar:Kapsam[], userId='owner', jetonId='selected', admi
     registerOfficeTools(server,{userId,jetonId,kapsamlar,onek:'test',adminBinding:{userId:adminId,jetonId:'selected'}});
     await server.connect(b);
     await client.connect(a);
-    return (await client.listTools()).tools.map(t=>t.name).filter(name=>name.startsWith('lola_'));
+    return (await client.listTools()).tools.filter(t=>t.name.startsWith('lola_'));
   } finally { await client.close(); await server.close(); }
 }
+const list=async(...args:Parameters<typeof tools>)=>(await tools(...args)).map(t=>t.name);
 
 test('Güncel yönetici rolü ofisi ve Sandbox’ı açar, eski kişi ayarları erişimi belirlemez', async () => {
   const env = {
@@ -146,6 +147,20 @@ test('Ajan Ofisi MCP erişimi yöneticiye bağlı doğrulanmış bağlantıyı v
   } finally {
     keys.forEach((key,i)=>{if(saved[i]===undefined)delete process.env[key];else process.env[key]=saved[i];});
   }
+});
+
+test('Ofis araçları üç işareti de açık yazar, yalnız kayıt açan araç yazma sayılır',async()=>{
+  const keys=['PASPAS_OFFICE_CONNECTION','PASPAS_OFFICE_MCP'], saved=keys.map(k=>process.env[k]);
+  try {
+    Object.assign(process.env,{PASPAS_OFFICE_CONNECTION:'selected',PASPAS_OFFICE_MCP:'fixture'});
+    const all=await tools(['ofis_oku','ofis_yaz']);
+    expect(all).toHaveLength(11);
+    for(const tool of all) {
+      expect(tool.title).toBeTruthy();
+      expect(tool.annotations).toEqual({readOnlyHint:!['lola_islemi_onayla','lola_ofis_rehberi'].includes(tool.name),
+        destructiveHint:false,openWorldHint:false});
+    }
+  } finally {keys.forEach((k,i)=>{if(saved[i]===undefined)delete process.env[k];else process.env[k]=saved[i];});}
 });
 
 test('Daveti yalnız seçili yazabilen kişiye ilet, araç keşfinde ve eğitim yanıtında tüketme',async()=>{
