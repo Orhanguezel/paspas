@@ -137,11 +137,17 @@ describe('kanıt girişi', () => {
 
 describe('başlangıç önerileri', () => {
   const sql = readFileSync(new URL('../../../db/seed/sql/307_musteri_yakinlik_bankasi.sql', import.meta.url), 'utf8');
+  const groupsSql = readFileSync(new URL('../../../db/seed/sql/308_yakinlik_hedef_urun_gruplari.sql', import.meta.url), 'utf8');
   const rows = [...sql.matchAll(/\('a307[^']+', '([^']+)', '([^']+)', '([^']+)'/g)];
   it('normalleştirilmiş adlar kodla aynıdır ve hiçbir satır onaylı başlamaz', () => {
     expect(rows).toHaveLength(8);
     for (const [, , family, norm] of rows) expect(normalizeTerm(family)).toBe(norm);
     expect(new Set(rows.map(([, group]) => group))).toEqual(new Set(['Promats', 'Mefatech', 'SmartPalet', 'Wogen']));
     expect(sql.slice(sql.indexOf('INSERT IGNORE'))).not.toContain('onayli');
+    for (const [, group] of rows) expect(groupsSql).toContain(`('${group}')`);
+  });
+  it('göçler karakter setini kendisi belirler, metin kabuğun yerel ayarına bağlı kalmaz', () => {
+    expect(sql.startsWith('SET NAMES utf8mb4;')).toBe(true);
+    expect(groupsSql.startsWith('SET NAMES utf8mb4;')).toBe(true);
   });
 });

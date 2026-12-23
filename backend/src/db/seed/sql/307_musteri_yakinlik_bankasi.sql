@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 -- Müşteri yakınlık bankası: hedef ürün grubu ile komşu ürün ailesi ilişkileri ve firma kanıtları.
 -- Yeni ilişki ve kanıt öneri olarak girer, yalnız insan onayından sonra kullanılır. CRM kayıtlarına dokunmaz.
 CREATE TABLE IF NOT EXISTS arastirma_yakinlik_iliskileri (

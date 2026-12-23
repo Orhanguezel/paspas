@@ -99,7 +99,7 @@ function toEvidence(row: RowDataPacket): KanitKaydi {
 
 export async function loadAffinityData(): Promise<UygunlukVerisi> {
   const [[groups], [relations], [evidence]] = await Promise.all([
-    pool.execute<RowDataPacket[]>('SELECT urun_grubu FROM arastirma_gtip_stratejileri ORDER BY urun_grubu'),
+    pool.execute<RowDataPacket[]>('SELECT urun_grubu FROM arastirma_hedef_urun_gruplari ORDER BY urun_grubu'),
     pool.execute<RowDataPacket[]>('SELECT * FROM arastirma_yakinlik_iliskileri ORDER BY urun_grubu, komsu_aile'),
     pool.execute<RowDataPacket[]>('SELECT * FROM arastirma_firma_kanitlari ORDER BY inceleme_tarihi DESC, id'),
   ]);
@@ -184,8 +184,8 @@ export class YakinlikHatasi extends Error {
 }
 
 async function requireProductGroup(urunGrubu: string): Promise<string> {
-  const [rows] = await pool.execute<RowDataPacket[]>('SELECT urun_grubu FROM arastirma_gtip_stratejileri WHERE urun_grubu=?', [urunGrubu]);
-  if (!rows.length) throw new YakinlikHatasi('Ürün grubu bankada bulunamadı.', 400);
+  const [rows] = await pool.execute<RowDataPacket[]>('SELECT urun_grubu FROM arastirma_hedef_urun_gruplari WHERE urun_grubu=?', [urunGrubu]);
+  if (!rows.length) throw new YakinlikHatasi('Hedef ürün grubu bulunamadı.', 400);
   return String(rows[0].urun_grubu);
 }
 

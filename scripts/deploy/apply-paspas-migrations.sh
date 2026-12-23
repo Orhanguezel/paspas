@@ -7,7 +7,8 @@ set -euo pipefail
 
 DB_USER="${DB_USER:-app}"; DB_PASS="${DB_PASS:?DB_PASS gerekli}"; DB_NAME="${DB_NAME:-promats_erp}"
 SQL_DIR="/var/www/paspas/backend/src/db/seed/sql"
-MYSQL="mysql -u${DB_USER} -p${DB_PASS} ${DB_NAME}"
+# Karakter seti kabuğun yerel ayarından gelmez.
+MYSQL="mysql --default-character-set=utf8mb4 -u${DB_USER} -p${DB_PASS} ${DB_NAME}"
 
 echo "→ Migration takip tablosu hazirlaniyor..."
 $MYSQL -e "CREATE TABLE IF NOT EXISTS _applied_sql_files (
