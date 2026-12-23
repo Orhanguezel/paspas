@@ -32,6 +32,7 @@ import {
   repoGetActiveForMachine,
 } from '@/modules/makine_kapali_araliklar/repository';
 
+import { consumePressedPartGranule, writeMaterialConsumption } from './material-consumption';
 import {
   durusKayitlari,
   operatorGunlukKayitlari,
@@ -582,35 +583,18 @@ async function consumeRecipeMaterials(
     .innerJoin(urunler, eq(receteKalemleri.urun_id, urunler.id))
     .where(eq(receteKalemleri.recete_id, emir.recete_id));
 
-  for (const line of lines) {
-    // Çok-operasyonlu (tek emir mamul) modelinde reçetedeki operasyonel_ym Sağ/Sol
-    // kalemleri, emrin OPERASYONLARININ kendisidir; ayrı stok olarak tüketilmemeli
-    // (aksi halde stok eksiye çekilir / çift sayım). Yalnız gerçek malzeme tüketilir.
-    if (opts.skipOperasyonelYm && line.kategori === 'operasyonel_ym') continue;
-
-    const rawQty = (Number(line.miktar) / targetQty) * netMiktar;
-    if (Math.abs(rawQty) < 0.0001) continue;
-
-    if (line.stokTakipAktif === 1) {
-      await tx
-        .update(urunler)
-        .set({ stok: sql`${urunler.stok} - ${rawQty.toFixed(4)}` })
-        .where(eq(urunler.id, line.urun_id));
-    }
-
-    await tx.insert(hareketler).values({
-      id: randomUUID(),
-      urun_id: line.urun_id,
-      hareket_tipi: rawQty > 0 ? 'cikis' : 'giris',
-      referans_tipi: 'uretim',
-      referans_id: uretimEmriId,
-      miktar: Math.abs(rawQty).toFixed(4),
-      aciklama: rawQty > 0
-        ? `Üretim hammadde sarfı (Emir: ${uretimEmriId})`
-        : `Üretim hammadde sarfı düzeltme (Emir: ${uretimEmriId})`,
-      created_by_user_id: operatorUserId,
-    });
-  }
+  // Çok-operasyonlu (tek emir mamul) modelinde reçetedeki operasyonel_ym Sağ/Sol
+  // kalemleri, emrin OPERASYONLARININ kendisidir; ayrı stok olarak tüketilmemeli
+  // (aksi halde stok eksiye çekilir / çift sayım). Yalnız gerçek malzeme tüketilir.
+  const consumed = lines
+    .filter((line) => !(opts.skipOperasyonelYm && line.kategori === 'operasyonel_ym'))
+    .map((line) => ({ urunId: line.urun_id, perUnit: Number(line.miktar) / targetQty, stokTakipAktif: line.stokTakipAktif }));
+  await writeMaterialConsumption(tx, consumed, netMiktar, {
+    uretimEmriId,
+    operatorUserId,
+    aciklama: `Üretim hammadde sarfı (Emir: ${uretimEmriId})`,
+    duzeltmeAciklama: `Üretim hammadde sarfı düzeltme (Emir: ${uretimEmriId})`,
+  });
 }
 
 function addMinutes(date: Date, minutes: number): Date {
@@ -860,6 +844,10 @@ async function applyGunlukUretimStockDelta(
         })
         .where(eq(uretimEmirleri.id, kayit.uretimEmriId));
     }
+
+    await consumePressedPartGranule(tx, {
+      uretimEmriId: kayit.uretimEmriId, emirOperasyonId: kayit.emirOperasyonId ?? null, netMiktar: netDelta, operatorUserId,
+    });
 
     if (Math.abs(netDelta) < 0.0001 || !hasStockImpact) return;
 
@@ -1672,6 +1660,10 @@ export async function repoUretimBitir(
         );
       }
 
+      await consumePressedPartGranule(tx, {
+        uretimEmriId: kqRow.uretim_emri_id, emirOperasyonId: kqRow.emir_operasyon_id, netMiktar: sonEkNet, operatorUserId,
+      });
+
       if (isInlineModel && currentOpIsMontajOp && sonEkNet >= 0.0001) {
         const montajSonuc = await consumeInlineMontajParcalari(
           tx,
@@ -1999,6 +1991,12 @@ async function recordIncrementalProductionEntry(
         );
       }
     }
+  }
+
+  if (netMiktar > 0) {
+    await consumePressedPartGranule(tx, {
+      uretimEmriId: kqRow.uretim_emri_id, emirOperasyonId: kqRow.emir_operasyon_id, netMiktar, operatorUserId,
+    });
   }
 
   if (netMiktar > 0 && hasStockImpact) {
