@@ -10,10 +10,10 @@ import { officeInboxUrl } from '@/modules/promats_mcp/office';
 
 // ERP'de oluşan olayları ofis koordinatörüne iletir. Ayar yoksa hiçbir şey gönderilmez.
 export type OfficeEvent = { key: string; title: string; body: string };
-type OfficeTarget = { url: string; secret: string };
+export type OfficeTarget = { url: string; secret: string };
 type ContactRow = { id: string; reference_no: string; subject: string | null; message: string | null; source_page: string | null };
 type NoticeRow = { title: string; message: string; day: string };
-type Request = (url: string, init: RequestInit) => Promise<Response>;
+export type OfficeRequest = (url: string, init: RequestInit) => Promise<Response>;
 
 // Günlük üretim girişi her vardiyada yazılır ve iş gerektirmez. Bu yüzden yalnız tamamlanan üretim gider.
 const NOTICE_TITLES = ['Uretim tamamlandi'];
@@ -34,7 +34,7 @@ export function officeEventTarget(env: Readonly<Record<string, string | undefine
   return { url: officeInboxUrl(parsed.data.source), secret: parsed.data.secret };
 }
 
-function clean(text: string, limit: number): string {
+export function clean(text: string, limit: number): string {
   const masked = String(maskSensitive(text.replace(PHONE, '[telefon maskeli]')));
   return Array.from(masked.trim()).slice(0, limit).join('');
 }
@@ -72,7 +72,7 @@ async function pendingEvents(): Promise<OfficeEvent[]> {
   return events.filter((event) => !delivered.has(event.key)).slice(0, BATCH_SIZE);
 }
 
-async function send(target: OfficeTarget, event: OfficeEvent, request: Request): Promise<boolean> {
+async function send(target: OfficeTarget, event: OfficeEvent, request: OfficeRequest): Promise<boolean> {
   const response = await request(target.url, {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(8000),
     headers: { 'content-type': 'application/json', authorization: `Bearer ${target.secret}` },
@@ -85,7 +85,7 @@ async function send(target: OfficeTarget, event: OfficeEvent, request: Request):
 }
 
 // Ofis 202 dönerse olayı henüz almamıştır. Kayıt yazılmaz ve olay sonra yeniden denenir.
-export async function deliverOfficeEvents(target: OfficeTarget, request: Request = fetch): Promise<{ delivered: number; paused: boolean }> {
+export async function deliverOfficeEvents(target: OfficeTarget, request: OfficeRequest = fetch): Promise<{ delivered: number; paused: boolean }> {
   let delivered = 0;
   for (const event of await pendingEvents()) {
     if (!await send(target, event, request)) return { delivered, paused: true };
