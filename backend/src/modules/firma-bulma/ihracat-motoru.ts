@@ -1,6 +1,7 @@
 import mysql, { type Pool, type RowDataPacket } from 'mysql2/promise';
 import { countryCode, normalizeName, websiteUrl } from '@/modules/crm-enrichment/identity';
 import { sektorMakro } from './sektor-makro';
+import { isLoopbackHost } from '@/db/loopback';
 
 /**
  * ERP icinde calisan ihracat/gumruk arama motoru.
@@ -47,6 +48,7 @@ function db(): Pool {
   if (!havuz) {
     havuz = mysql.createPool({
       ...cfg,
+      allowPublicKeyRetrieval: isLoopbackHost(cfg.host),
       waitForConnections: true,
       connectionLimit: Number(process.env.CUSTOMS_DB_CONNECTION_LIMIT || 5),
       connectTimeout: Number(process.env.CUSTOMS_DB_CONNECT_TIMEOUT_MS || 10_000),
@@ -78,6 +80,7 @@ export function firmaVeriDb(): Pool | null {
   if (!firmaVeriHavuzu) {
     firmaVeriHavuzu = mysql.createPool({
       host,
+      allowPublicKeyRetrieval: isLoopbackHost(host),
       port: Number(process.env.COMPANY_DATA_DB_PORT || 3308),
       user,
       password,
