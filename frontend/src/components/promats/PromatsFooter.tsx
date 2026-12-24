@@ -4,7 +4,7 @@ import { DevNote } from '@/components/devnote';
 
 import PromatsImage from './PromatsImage';
 import PromatsSocialLinks from './PromatsSocialLinks';
-import { localeHref as href } from '@/lib/promats/links';
+import { footerMenuTitle, localeHref as href } from '@/lib/promats/links';
 
 type Props = {
   locale: string;
@@ -17,10 +17,11 @@ type Props = {
 // + menu_items (menü) + static_texts (t etiketleri). Hard-code YOK.
 export default function PromatsFooter({ locale, settings, siteConfig, menu }: Props) {
   const { contact, socials, logoDark, copyright } = siteConfig;
+  // Yedek telif metni Türkçedir; İngilizce sayfada çevirisi yoksa gösterilmez.
   const localizedCopyright = t(settings, 'Promats A.Ş Tüm Hakları Saklıdır.');
   const footerCopyright =
     localizedCopyright === 'Promats A.Ş Tüm Hakları Saklıdır.'
-      ? copyright
+      ? (locale === 'en' ? '' : copyright)
       : localizedCopyright;
 
   return (
@@ -43,7 +44,7 @@ export default function PromatsFooter({ locale, settings, siteConfig, menu }: Pr
                     target={item.targetBlank ? '_blank' : undefined}
                     rel={item.targetBlank ? 'noreferrer' : undefined}
                   >
-                    {item.title.toLocaleLowerCase(locale === 'tr' ? 'tr-TR' : 'en-US').replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : 'en-US'))}
+                    {footerMenuTitle(item.title, locale)}
                   </a>
                 </li>
               ))}

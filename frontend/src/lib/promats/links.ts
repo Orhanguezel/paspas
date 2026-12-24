@@ -38,3 +38,10 @@ export function absolutePromatsHref(locale: string, path: string): string {
 export function baseHref(path: string): string {
   return `${BASE}${path.startsWith('/') ? path : `/${path}`}`;
 }
+
+/** Tamamı büyük harfli menü adını "Kaynaklar" biçimine çevirir; "OEM Manufacturing" gibi yazılmış adı değiştirmez. */
+export function footerMenuTitle(title: string, locale: string): string {
+  const language = locale === 'en' ? 'en-US' : 'tr-TR';
+  if (title !== title.toLocaleUpperCase(language)) return title;
+  return title.toLocaleLowerCase(language).replace(/(^|\s)\S/g, (letter) => letter.toLocaleUpperCase(language));
+}
