@@ -82,15 +82,9 @@ Canli, **atomic release** modeliyle calisir. Build **yerel makinede** yapilir, s
 yalnizca hazir artefakt gonderilir — sunucuda tek satir build calismaz.
 
 ```bash
-# 1) Yerelde artefakt uret (backend + admin + promats subpath/root)
-scripts/deploy/build-release-artifact.sh HEAD
-# -> /tmp/paspas-release-<RELEASE_ID>.tar.gz
-
-# 2) Sunucuya gonder
-scp /tmp/paspas-release-<RELEASE_ID>.tar.gz vps-paspas:/tmp/
-
-# 3) Sunucuda aktive et (checksum dogrulamali, hata halinde otomatik geri alma)
-ssh vps-paspas "/var/www/paspas/scripts/deploy/activate-release-artifact.sh /tmp/paspas-release-<RELEASE_ID>.tar.gz"
+# Tek komut: main'i paketler, gonderir, sunucuda gecirir, calisan surumu dogrular.
+# Kilit yalniz bu sunucuyu tutar; hata halinde onceki surum geri gelir.
+DEPLOY_SERVER=vps-paspas ../calisma-plani/kilit yayin vps-paspas kos "$LOLA_ARAC" "Paspas" -- bash scripts/deploy/yayinla.sh
 
 # Geri alma
 ssh vps-paspas "/var/www/paspas/scripts/deploy/rollback-atomic-release.sh"

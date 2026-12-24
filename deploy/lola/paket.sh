@@ -24,6 +24,7 @@ read -r SSH_HOST KURULUM SLUG DB < "$GECICI/hedef"
 for deger in "$SSH_HOST" "$KURULUM" "$SLUG" "$DB"; do
   [[ "$deger" =~ ^[a-z0-9_-]+$ ]] || { echo "Geçersiz paket hedefi" >&2; exit 2; }
 done
+[[ "$MOD" != uygula ]] || "$KOK/../calisma-plani/yayin-kapisi" "${LOLA_ARAC:?LOLA_ARAC gerekli}" "$SSH_HOST" >/dev/null
 git -C "$LOLA_DEPO" archive origin/main package.json lib scripts integration \
   | tar -x -C "$GECICI"
 # Kurulu sürüm bu paketleri derlemenin içinde taşır. Kurucu için kilitli bağımlılıklar gönderilir.
