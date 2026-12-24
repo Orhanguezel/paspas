@@ -189,6 +189,18 @@ describeIntegration("gerçek veri Gantt planı", () => {
     expect(after.items[0]?.items.map((item) => item.kuyrukId)).toContain(ids.kuyrukA);
   });
 
+  it("açık işler seçili aralığın dışında da sırasıyla listelenir, biten iş aralığa göre süzülür", async () => {
+    const list = async () => {
+      const result = await repoList({ dateFrom: "2031-07-01", dateTo: "2031-07-03", makineId: ids.makine, limit: 50, offset: 0 });
+      return result.items[0]?.items.map((item) => item.emirNo);
+    };
+    expect(await list()).toEqual([codes.emirA, codes.emirB]);
+    await db.update(makineKuyrugu).set({
+      durum: "tamamlandi", gercek_baslangic: new Date("2031-08-01T08:00:00"), gercek_bitis: new Date("2031-08-01T10:00:00"),
+    }).where(eq(makineKuyrugu.id, ids.kuyrukA));
+    expect(await list()).toEqual([codes.emirB]);
+  });
+
   it("Gantt tarih değişikliği bağlı üretim emri operasyon tarihlerini de senkronlamalı", async () => {
     await repoUpdateById(ids.kuyrukA, {
       baslangicTarihi: "2031-08-04",

@@ -23,6 +23,21 @@ import {
 import type { GanttBarDto, GanttBlockDto, GanttMachineDto } from './schema';
 import type { ListQuery, PatchBody } from './validation';
 
+const OPEN_QUEUE_STATES = new Set(['bekliyor', 'calisiyor', 'duraklatildi']);
+
+/** Tarih aralığı yalnız biten işleri süzer; makineye atanmış açık işler her aralıkta listelenir. */
+export function isListedInRange(
+  item: { durum: string; bitti: boolean; baslangicTarihi: string | null; bitisTarihi: string | null },
+  from: Date | null,
+  to: Date | null,
+): boolean {
+  if (!item.bitti && OPEN_QUEUE_STATES.has(item.durum)) return true;
+  const start = item.baslangicTarihi ? new Date(item.baslangicTarihi) : null;
+  const end = item.bitisTarihi ? new Date(item.bitisTarihi) : null;
+  if (!start && !end) return !to || to >= new Date();
+  return !(from && end && end < from) && !(to && start && start > to);
+}
+
 const mamulUrunler = alias(urunler, 'mamul_urunler');
 
 type QueryRow = {
@@ -226,11 +241,7 @@ export async function repoList(query: ListQuery): Promise<{ items: GanttMachineD
       dto.bitisTarihi = estimate.tahminiBitis ?? (dto.acikDurus ? new Date().toISOString() : null);
       dto.segmentler = []; // Original-plan segments must not masquerade as the current estimate.
     }
-    const start = dto.baslangicTarihi ? new Date(dto.baslangicTarihi) : null;
-    const end = dto.bitisTarihi ? new Date(dto.bitisTarihi) : null;
-    if (query.dateFrom && end && end < rangeStart) continue;
-    if (query.dateTo && start && start > rangeEnd) continue;
-    if (!start && !end && rangeEnd < new Date()) continue;
+    if (!isListedInRange({ ...dto, bitti: !!row.gercek_bitis }, query.dateFrom ? rangeStart : null, query.dateTo ? rangeEnd : null)) continue;
     const index = visibleTotal++;
     if (index >= query.offset && index < query.offset + query.limit) group.items.push(dto);
   }

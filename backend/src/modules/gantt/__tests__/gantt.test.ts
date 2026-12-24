@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
 import { listGantt, updateGanttItem } from "../controller";
+import { isListedInRange } from "../repository";
 import { listQuerySchema, patchSchema } from "../validation";
 
 type FakeReply = {
@@ -50,6 +51,26 @@ describe("gantt validation", () => {
     if (!parsed.success) {
       expect(parsed.error.issues.some((issue) => issue.message === "en_az_bir_alan_gonderilmeli")).toBe(true);
     }
+  });
+});
+
+describe("gantt aralığı", () => {
+  const from = new Date("2026-12-24T00:00:00Z");
+  const to = new Date("2026-12-26T23:59:59Z");
+  const item = { bitti: false, baslangicTarihi: "2026-12-30T08:33:00Z", bitisTarihi: "2026-12-31T06:00:00Z" };
+
+  it("açık iş aralığın dışında olsa da listelenir", () => {
+    for (const durum of ["bekliyor", "calisiyor", "duraklatildi"]) {
+      expect(isListedInRange({ ...item, durum }, from, to)).toBe(true);
+      expect(isListedInRange({ durum, bitti: false, baslangicTarihi: null, bitisTarihi: null }, from, new Date("2020-01-01"))).toBe(true);
+    }
+  });
+
+  it("biten iş yalnız aralığa değiyorsa listelenir", () => {
+    const done = { ...item, durum: "tamamlandi", bitti: true };
+    expect(isListedInRange(done, from, to)).toBe(false);
+    expect(isListedInRange({ ...done, baslangicTarihi: "2026-12-20T00:00:00Z", bitisTarihi: "2026-12-24T05:00:00Z" }, from, to)).toBe(true);
+    expect(isListedInRange({ ...done, baslangicTarihi: "2026-12-20T00:00:00Z", bitisTarihi: "2026-12-23T05:00:00Z" }, from, to)).toBe(false);
   });
 });
 
