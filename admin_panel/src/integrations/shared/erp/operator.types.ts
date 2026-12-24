@@ -65,8 +65,7 @@ export interface AcikVardiyaDto {
   vardiyaTipi: string | null;
   baslangic: string | null;
 
-  sonVardiyalar: Array<{ id: string; vardiyaTipi: string; vardiyaAdi?: string | null; baslangic: string; bitis: string | null; planlananBitis?: string | null }>;
-  gunlukVardiyalar?: Array<AcikVardiyaDto['sonVardiyalar'][number] & { planliCalisma?: boolean }>;
+  sonVardiyalar: Array<{ id: string; vardiyaTipi: string; vardiyaAdi?: string | null; baslangic: string; bitis: string | null; planlananBitis?: string | null; planliCalisma?: boolean; devamEdiyor?: boolean }>;
 }
 
 export interface QueueActionContext {

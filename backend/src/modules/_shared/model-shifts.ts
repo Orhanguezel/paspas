@@ -5,14 +5,14 @@ import {loadCalendars,localDate,dayKey} from './makine-takvim';
 export const shiftToken=(key:string)=>'m'+createHash('sha1').update(key).digest('hex').slice(0,12);
 const wall=(d:Date)=>new Date(+d+(180+d.getTimezoneOffset())*60000);
 const instant=(d:Date)=>new Date(+d-(180+d.getTimezoneOffset())*60000);
-export async function machineModelShifts(machine:string,now:Date,conn:TxOrDb=db){
+export async function machineModelShifts(machine:string,now:Date,conn:TxOrDb=db,daysBack=2){
  const data=await loadCalendars(conn);const current=wall(now);
  const version=data.versions.filter(v=>v.makine_id===machine&&localDate(v.gecerli_baslangic)<=current&&(!v.gecerli_bitis||localDate(v.gecerli_bitis)>current)).at(-1);
  const model=data.models.find(m=>m.id===version?.haftalik.modelVersionId);
  if(!version||!model)return {modelled:false,windows:[]};
  const limits=data.versions.filter(v=>v.makine_id===machine).flatMap(v=>[localDate(v.gecerli_baslangic),...(v.gecerli_bitis?[localDate(v.gecerli_bitis)]:[])]).filter(d=>d>current).sort((a,b)=>+a-+b);
  const windows:{vardiyaTipi:`m${string}`;ad:string;tanimVardiyaId:string;baslangic:Date;bitis:Date}[]=[];
- for(let offset=-2;offset<=0;offset++){
+ for(let offset=-daysBack;offset<=0;offset++){
   const date=new Date(current);date.setHours(0,0,0,0);date.setDate(date.getDate()+offset);const key=dayKey(date);
   for(const s of model.vardiyalar.filter(s=>s.active)){
    let a=localDate(key+'T'+s.start+':00'),b=localDate(key+'T'+s.end+':00');

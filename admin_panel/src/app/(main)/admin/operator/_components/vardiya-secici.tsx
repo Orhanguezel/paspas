@@ -85,7 +85,7 @@ export function VardiyaSecici({ value, onChange, options, disabled = false, expl
           {options.map((option) => (
             <SelectItem key={option.id} value={option.id} className="min-h-11">
               {option.vardiyaAdi || t(option.vardiyaTipi === "gece" ? "admin.erp.operator.nightShift" : "admin.erp.operator.dayShift")}
-              {" · "}{explicit ? formatDailyShiftWindow(option) : formatShiftWindow(option)}{explicit && option.planliCalisma === false ? " · Planlı çalışma yok" : ""}
+              {" · "}{formatDailyShiftWindow(option)}{option.planliCalisma === false ? " · Planlı çalışma yok" : ""}
             </SelectItem>
           ))}
         </SelectContent>

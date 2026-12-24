@@ -24,11 +24,11 @@ test('19:26 TRT has both the current daytime shift and the previous night with s
   ], 3);
   const day = dailyShiftOptions(windows, [], now);
   const [gunduz, gece] = day;
-  expect(gunduz.baslangic.toISOString()).toBe('2026-12-07T07:30:00.000Z');
-  expect(gunduz.planlananBitis?.toISOString()).toBe('2026-12-07T19:30:00.000Z');
+  expect(gunduz.baslangic.toISOString()).toBe('2026-12-07T04:30:00.000Z');
+  expect(gunduz.planlananBitis?.toISOString()).toBe('2026-12-07T16:30:00.000Z');
   expect(gunduz.bitis).toBeNull();
-  expect(gece.baslangic.toISOString()).toBe('2026-12-06T19:30:00.000Z');
-  expect(gece.bitis?.toISOString()).toBe('2026-12-07T07:30:00.000Z');
+  expect(gece.baslangic.toISOString()).toBe('2026-12-06T16:30:00.000Z');
+  expect(gece.bitis?.toISOString()).toBe('2026-12-07T04:30:00.000Z');
   expect(dailyShiftOptions(windows, [{ ...gunduz, id: 'existing' }], now).slice(0, 2).map((shift) => shift.id))
     .toEqual(['existing', gece.id]);
 });
@@ -68,7 +68,25 @@ integration('daily production stores the selected day shift and leaves the prior
     const [shift] = await db.select().from(vardiyaKayitlari).where(eq(vardiyaKayitlari.makine_id, machine));
     expect(record.vardiya_kayit_id).toBe(shift.id);
     expect(new Date(record.kayit_tarihi).toISOString()).toBe(now.toISOString());
-    expect(new Date(shift.baslangic).toISOString()).toBe('2026-12-07T07:30:00.000Z');
+    expect(new Date(shift.baslangic).toISOString()).toBe('2026-12-07T04:30:00.000Z');
+
+    // Vardiya değişiminde gece kaydı giriş payı için açık kalır; yeni gündüz seçilince planlanan saatinde kapanır.
+    const morning = new Date('2026-12-08T05:00:00Z');
+    setSystemTime(morning);
+    await db.update(vardiyaKayitlari).set({ bitis: new Date('2026-12-07T16:30:00Z') }).where(eq(vardiyaKayitlari.id, shift.id));
+    const openNight = randomUUID();
+    await db.insert(vardiyaKayitlari).values({
+      id: openNight, makine_id: machine, vardiya_tipi: 'gece', baslangic: new Date('2026-12-07T16:30:00Z'),
+    });
+    const options = (await repoGetAcikVardiyalar(morning)).find((item) => item.makineId === machine)!.sonVardiyalar;
+    expect(options).toHaveLength(5);
+    expect(options.map((item) => item.devamEdiyor)).toEqual([true, false, false, false, false]);
+    expect(options[1].id).toBe(openNight);
+    await repoGunlukUretimGir({
+      makineId: machine, vardiyaKayitId: options[0].id, uretilenMiktar: 7, fireMiktar: 0, birimTipi: 'adet',
+    }, null);
+    const [closed] = await db.select().from(vardiyaKayitlari).where(eq(vardiyaKayitlari.id, openNight));
+    expect(new Date(closed.bitis!).toISOString()).toBe('2026-12-08T04:30:00.000Z');
   } finally {
     setSystemTime();
     await db.delete(operatorGunlukKayitlari).where(eq(operatorGunlukKayitlari.makine_id, machine));

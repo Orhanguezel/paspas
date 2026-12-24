@@ -165,7 +165,7 @@ export default function OperatorClient({ ekstruzyon }: { ekstruzyon: boolean }) 
 function MakineKuyruguTab() {
   const { t } = useLocaleContext();
   const { data, isLoading, isFetching, refetch } = useListMakineKuyruguAdminQuery({ limit: 500 }, { pollingInterval: 30_000, refetchOnFocus: true });
-  const { data: vardiyaData, refetch: refetchVardiyalar } = useGetAcikVardiyalarAdminQuery(undefined, { refetchOnFocus: true, refetchOnReconnect: true });
+  const { data: vardiyaData, refetch: refetchVardiyalar } = useGetAcikVardiyalarAdminQuery(undefined, { pollingInterval: 60_000, refetchOnFocus: true, refetchOnReconnect: true });
   const { data: aktifKalipDegisimleri } = useListAktifKalipDegisimleriAdminQuery();
   const [geriAl] = useGeriAlAdminMutation();
   const actionLock = useRef(false);
@@ -222,9 +222,7 @@ function MakineKuyruguTab() {
       : [];
   }
 
-  const dailyOptions = dailyEntry
-    ? vardiyaByMakine.get(dailyEntry.makineId)?.gunlukVardiyalar ?? getVardiyaOptions(dailyEntry)
-    : [];
+  const dailyOptions = getVardiyaOptions(dailyEntry);
   const selectedDailyShift = resolveDailyShift(dailyOptions, dailyVardiya);
 
   // Group by machine — exclude completed jobs (tamamlandi görünmemeli)

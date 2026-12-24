@@ -7,7 +7,7 @@ import type { MiktarHesabi } from '@/modules/_shared/uretim-miktar-hesabi';
 import { loadQueueEstimates } from '@/modules/_shared/kuyruk-tahmin';
 import { randomUUID } from 'node:crypto';
 
-import { and, asc, desc, eq, gte, inArray, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lt, lte, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import { db } from '@/db/client';
@@ -27,6 +27,7 @@ import { createAdminNotification } from '@/modules/notifications/controller';
 import { isMakineWorkingDay, isMakineWorkingAt, loadWeekendPlans, recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
 import { hammaddeRezervasyonlari } from '@/modules/urunler/schema';
 import { vardiyalar } from '@/modules/tanimlar/schema';
+import { VARDIYA_TZ_OFFSET_DK } from '@/modules/vardiya_analizi/core';
 import {
   createPlannedClosureError,
   repoGetActiveForMachine,
@@ -122,10 +123,10 @@ function inferVardiyaTipi(ad: string, baslangicSaati: string, bitisSaati: string
   return baslangic >= (12 * 60) ? 'gece' : 'gunduz';
 }
 
-// Legacy shift definitions use the original UTC-backed clock, as do the stored
-// legacy shift rows. Model-based shifts instead come from the factory calendar.
+// Vardiya saatleri, sunucunun saat diliminden bağımsız olarak Türkiye saatidir.
 function legacyShiftOnDay(day: Date, tanim: VardiyaTanimi): VardiyaPenceresi {
-  const midnight = new Date(day).setUTCHours(0, 0, 0, 0);
+  const offset = VARDIYA_TZ_OFFSET_DK * 60_000;
+  const midnight = new Date(+day + offset).setUTCHours(0, 0, 0, 0) - offset;
   const start = parseClockToMinutes(tanim.baslangicSaati);
   const end = parseClockToMinutes(tanim.bitisSaati);
   return {
@@ -457,8 +458,8 @@ async function ensureAutomaticShiftForMachine(
 // ============================================================
 // Virtual (henüz kaydı olmayan) "içinde bulunulan vardiya" seçeneği
 // ------------------------------------------------------------
-// Operatör ekranındaki vardiya seçicide üç seçenek olmalı: içinde bulunulan
-// (aktif) vardiya + geçmiş iki vardiya. Aktif vardiyanın `vardiya_kayitlari`
+// Operatör ekranındaki vardiya seçicide içinde bulunulan (aktif) vardiya ve en
+// fazla dört geçmiş vardiya olur (dailyShiftOptions). Aktif vardiyanın `vardiya_kayitlari`
 // kaydı, ilk üretim girişi olana dek OLUŞMAYABİLİR (ör. Pazartesi sabahı henüz
 // hiçbir makinede üretim başlamamışken). Bu durumda aktif vardiya listede hiç
 // görünmüyordu. Çözüm: kayıt yokken sanal (virtual) bir seçenek üretip başa
@@ -466,6 +467,8 @@ async function ensureAutomaticShiftForMachine(
 // kaydı submit anında materyalize ediliyor. GET tarafında DB'ye yazma yok.
 // ============================================================
 const VIRTUAL_SHIFT_PREFIX = 'virtual:';
+/** Devam eden vardiya ve ondan geriye doğru en fazla dört vardiya. */
+const MAX_SHIFT_OPTIONS = 5;
 
 function buildVirtualShiftId(pencere: VardiyaPenceresi): string {
   return `${VIRTUAL_SHIFT_PREFIX}${pencere.vardiyaTipi}:${pencere.baslangic.getTime()}`;
@@ -514,19 +517,28 @@ async function materializeVirtualShift(
     throw new Error('vardiya_tarihi_gecersiz');
   }
 
+  // Aynı vardiyanın planlanan saatten geç başlamış kaydı varsa ikincisi açılmaz.
   const [existing] = await tx.select({ id: vardiyaKayitlari.id })
     .from(vardiyaKayitlari)
     .where(and(
       eq(vardiyaKayitlari.makine_id, makineId),
       eq(vardiyaKayitlari.vardiya_tipi, virtual.vardiyaTipi),
-      eq(vardiyaKayitlari.baslangic, virtual.baslangic),
+      gte(vardiyaKayitlari.baslangic, pencere.baslangic),
+      lt(vardiyaKayitlari.baslangic, pencere.bitis),
     ))
+    .orderBy(desc(vardiyaKayitlari.baslangic))
     .limit(1);
   if (existing) return existing.id;
 
   if (pencere.bitis > now) {
     const open = await closeExpiredOpenShiftForMachine(tx, makineId, now);
-    if (open) throw new Error('vardiya_saati_gecersiz');
+    if (open) {
+      // Gece vardiyası giriş payı için açık tutulur; yeni vardiya seçilince planlanan saatinde kapanır.
+      const openTanim = tanimlar.find((item) => item.vardiyaTipi === open.vardiya_tipi) ?? tanimlar[0];
+      const end = buildShiftWindowFromStart(new Date(open.baslangic), openTanim).bitis;
+      if (end > now) throw new Error('vardiya_saati_gecersiz');
+      await tx.update(vardiyaKayitlari).set({ bitis: end }).where(eq(vardiyaKayitlari.id, open.id));
+    }
   }
   const id = randomUUID();
   await tx.insert(vardiyaKayitlari).values({
@@ -2698,30 +2710,37 @@ export function dailyShiftOptions(
   stored: VardiyaSecenegi[],
   now: Date,
 ): VardiyaSecenegi[] {
-  const key = (shift: VardiyaSecenegi) => `${shift.vardiyaTipi}:${+new Date(shift.baslangic)}`;
-  const options = new Map<string, VardiyaSecenegi>();
-  for (const shift of windows) {
-    if (shift.baslangic > now) continue;
-    const planned = {
-      id: buildVirtualShiftId(shift),
-      vardiyaTipi: shift.vardiyaTipi,
-      vardiyaAdi: shift.ad,
-      baslangic: shift.baslangic,
-      bitis: shift.bitis <= now ? shift.bitis : null,
-      planlananBitis: shift.bitis,
-    };
-    options.set(key(planned), planned);
-  }
+  const options = windows.filter((shift) => shift.baslangic <= now).map((shift): VardiyaSecenegi => ({
+    id: buildVirtualShiftId(shift),
+    vardiyaTipi: shift.vardiyaTipi,
+    vardiyaAdi: shift.ad,
+    baslangic: shift.baslangic,
+    bitis: shift.bitis <= now ? shift.bitis : null,
+    planlananBitis: shift.bitis,
+  }));
+  const plannedCount = options.length;
+  const recorded = new Set<number>();
   for (const shift of stored) {
-    if (+new Date(shift.baslangic) > +now) continue;
-    const identity = key(shift);
-    const planned = options.get(identity);
-    options.set(identity, {
+    const start = +new Date(shift.baslangic);
+    if (start > +now) continue;
+    // Planlanan saatten geç başlamış kayıt da aynı vardiyadır; listede iki kez görünmez.
+    const index = options.findIndex((planned, i) => i < plannedCount && !recorded.has(i)
+      && planned.vardiyaTipi === shift.vardiyaTipi
+      && start >= +planned.baslangic && start < +planned.planlananBitis!);
+    if (index < 0) {
+      options.push(shift);
+      continue;
+    }
+    recorded.add(index);
+    const planned = options[index];
+    const sameStart = start === +planned.baslangic;
+    options[index] = {
       ...shift,
-      planlananBitis: shift.planlananBitis ?? planned?.planlananBitis,
-    });
+      baslangic: planned.baslangic,
+      planlananBitis: (sameStart ? shift.planlananBitis : null) ?? planned.planlananBitis,
+    };
   }
-  return [...options.values()]
+  return options
     .map((shift) => {
       // Açık kalmış eski bir kayıt, planlanan bitişten sonra güncel sayılmaz.
       const end = shift.planlananBitis ?? shift.bitis;
@@ -2730,7 +2749,8 @@ export function dailyShiftOptions(
       return { ...shift, devamEdiyor };
     })
     .sort((a, b) => Number(b.devamEdiyor) - Number(a.devamEdiyor)
-      || +new Date(b.baslangic) - +new Date(a.baslangic));
+      || +new Date(b.baslangic) - +new Date(a.baslangic))
+    .slice(0, MAX_SHIFT_OPTIONS);
 }
 
 export async function repoGetAcikVardiyalar(now = new Date()): Promise<AcikVardiyaDto[]> {
@@ -2830,67 +2850,24 @@ export async function repoGetAcikVardiyalar(now = new Date()): Promise<AcikVardi
     recentByMachine.set(row.makineId, list);
   }
 
-  // İçinde bulunulan vardiya penceresi (tüm makineler için ortak — tanımlar global).
-  const [currentWindow, legacyDefinitions] = await Promise.all([getCurrentShiftWindow(now), listActiveVardiyaTanimlari()]);
-  const legacyWindows = buildLegacyShiftWindows(now, legacyDefinitions, 3);
-  const optionWindow = currentWindow ?? legacyDefinitions
-    .map((tanim) => buildShiftWindow(now, tanim))
-    .filter((window) => window.baslangic <= now)
-    .sort((a, b) => b.baslangic.getTime() - a.baslangic.getTime())[0] ?? null;
+  const legacyWindows = buildLegacyShiftWindows(now, await listActiveVardiyaTanimlari(), MAX_SHIFT_OPTIONS);
 
   return Promise.all(rows.map(async (r) => {
-    const [model, working] = await Promise.all([machineModelShifts(r.makineId, now), shiftSchedule(r.makineId)]);
+    const [model, working] = await Promise.all([
+      machineModelShifts(r.makineId, now, db, MAX_SHIFT_OPTIONS - 1), shiftSchedule(r.makineId),
+    ]);
     const stored = recentByMachine.get(r.makineId) ?? [];
-    const recent = stored.slice(0, 3);
-    // Acik vardiya listede yoksa ekle.
-    if (r.acikVardiyaId && r.vardiyaTipi && r.baslangic && !recent.some((v) => v.id === r.acikVardiyaId)) {
-      const openShift = {
+    // Son kayıtların dışında kalmış açık vardiya da seçilebilsin.
+    if (r.acikVardiyaId && r.vardiyaTipi && r.baslangic && !stored.some((shift) => shift.id === r.acikVardiyaId)) {
+      stored.push({
         id: r.acikVardiyaId,
         vardiyaAdi: r.vardiyaAdi,
         vardiyaTipi: r.vardiyaTipi,
         baslangic: r.baslangic,
         bitis: null,
-      };
-      recent.unshift(openShift);
-      if (!stored.some((shift) => shift.id === openShift.id)) stored.push(openShift);
+      });
     }
-
-    // An operator may need to enter production for a worked day before a shift
-    // record exists. Offer the previous two calendar days as virtual shifts.
-    if (optionWindow && !model.modelled) {
-      const currentEntry = recent.find(
-        (v) =>
-          v.vardiyaTipi === optionWindow.vardiyaTipi &&
-          new Date(v.baslangic).getTime() === optionWindow.baslangic.getTime(),
-      );
-      const active = currentEntry ?? {
-          id: buildVirtualShiftId(optionWindow),
-          vardiyaTipi: optionWindow.vardiyaTipi,
-          baslangic: optionWindow.baslangic,
-          bitis: null,
-          planlananBitis: optionWindow.bitis,
-      };
-      const options = [active];
-      const tanim = optionWindow;
-      for (let daysAgo = 1; daysAgo <= 2; daysAgo += 1) {
-        const date = new Date(tanim.baslangic);
-        date.setDate(date.getDate() - daysAgo);
-        const end = new Date(tanim.bitis);
-        end.setDate(end.getDate() - daysAgo);
-        const recorded = recent.find((v) => v.vardiyaTipi === tanim.vardiyaTipi
-          && new Date(v.baslangic).getTime() === date.getTime());
-        options.push(recorded ?? {
-          id: buildVirtualShiftId({ ...tanim, baslangic: date }),
-          vardiyaTipi: tanim.vardiyaTipi,
-          baslangic: date,
-          bitis: null,
-          planlananBitis: end,
-        });
-      }
-      recent.splice(0, recent.length, ...options);
-    }
-    if(model.modelled){const options=model.windows.filter(w=>w.baslangic<=now).slice(0,3).map(w=>{const saved=recent.find(r=>r.vardiyaTipi===w.vardiyaTipi&&+new Date(r.baslangic)===+w.baslangic);return saved??{id:buildVirtualShiftId(w),vardiyaTipi:w.vardiyaTipi,vardiyaAdi:w.ad,baslangic:w.baslangic,bitis:w.bitis<=now?w.bitis:null,planlananBitis:w.bitis};});const merged=[...options,...recent].filter((v,i,all)=>all.findIndex(x=>x.vardiyaTipi===v.vardiyaTipi&&+new Date(x.baslangic)===+new Date(v.baslangic))===i).sort((a,b)=>+new Date(b.baslangic)-+new Date(a.baslangic));recent.splice(0,recent.length,...merged);}
-    const daily = dailyShiftOptions(model.modelled ? model.windows : legacyWindows, stored, now)
+    const shifts = dailyShiftOptions(model.modelled ? model.windows : legacyWindows, stored, now)
       .map((shift) => ({ ...shift, planliCalisma: working(shift) }));
     return {
       makineId: r.makineId,
@@ -2900,8 +2877,9 @@ export async function repoGetAcikVardiyalar(now = new Date()): Promise<AcikVardi
       vardiyaTipi: r.vardiyaTipi ?? null,
       vardiyaAdi:r.vardiyaAdi??null,
       baslangic: r.baslangic ?? null,
-      sonVardiyalar: recent.slice(0, 3),
-      gunlukVardiyalar: daily,
+      // İki alan aynı listedir; açık kalmış eski operatör ekranları iki adı da okur.
+      sonVardiyalar: shifts,
+      gunlukVardiyalar: shifts,
     };
   }));
 }
