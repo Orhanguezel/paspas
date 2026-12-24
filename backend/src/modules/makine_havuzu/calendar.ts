@@ -17,7 +17,7 @@ import {
 	loadWeekendPlans,
 } from "../_shared/planlama";
 import { randomUUID } from "node:crypto";
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const machineKey = z
 	.string()
 	.min(1)
@@ -44,7 +44,7 @@ const pattern = z
 		days: z.array(z.array(uuid).max(12)).length(7).optional(),
 		restore: uuid.optional(),
 		revision: z.string(),
-        modelVersionId:z.string().uuid().optional(),
+        modelVersionId:z.string().guid().optional(),
 		closedConfirmed: z.boolean().optional(),
 	})
 	.refine((v) => !!v.days !== !!v.restore);

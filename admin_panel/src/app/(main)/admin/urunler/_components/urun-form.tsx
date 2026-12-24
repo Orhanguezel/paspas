@@ -10,6 +10,7 @@ import type { CSSProperties } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronsUpDown, Plus, Trash2 } from "lucide-react";
+import type { Resolver } from "react-hook-form";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -189,7 +190,7 @@ export default function UrunForm({ open, onClose, urun, copyMode = false }: Urun
   const birimKodlari = birimler.map((b) => b.kod);
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues: {
       kategori: "urun",
       tedarikTipi: "uretim",

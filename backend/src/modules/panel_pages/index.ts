@@ -20,7 +20,7 @@ const content = z.object({
 
 export const pageDraft = z.object({
   slug: pageSlug,
-  revision: z.string().uuid().nullable(),
+  revision: z.string().guid().nullable(),
   content,
 }).strict();
 
@@ -80,7 +80,7 @@ export async function savePanelDraft(input: z.infer<typeof pageDraft>, actor: st
   return { slug: input.slug, revision };
 }
 
-const publication = z.object({ slug: pageSlug, revision: z.string().uuid(), publish: z.boolean() }).strict();
+const publication = z.object({ slug: pageSlug, revision: z.string().guid(), publish: z.boolean() }).strict();
 
 function userId(req: FastifyRequest) {
   return (req.user as { sub: string }).sub;

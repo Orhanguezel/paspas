@@ -7,7 +7,7 @@ const jsonLiteral = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 type JsonLiteral = z.infer<typeof jsonLiteral>;
 export type JsonLike = JsonLiteral | JsonLike[] | { [k: string]: JsonLike };
 export const jsonLike: z.ZodType<JsonLike> = z.lazy(() =>
-  z.union([jsonLiteral, z.array(jsonLike), z.record(jsonLike)])
+  z.union([jsonLiteral, z.array(jsonLike), z.record(z.string(), jsonLike)])
 );
 
 export const siteSettingUpsertSchema = z.object({

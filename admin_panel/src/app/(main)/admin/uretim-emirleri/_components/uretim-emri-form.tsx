@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle } from 'lucide-react';
+import type { Resolver } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -83,7 +84,7 @@ export default function UretimEmriForm({ open, onClose, emri, initialKaynak = 's
   const { data: nextNoData } = useGetNextEmirNoAdminQuery(undefined, { skip: isEdit, refetchOnMountOrArgChange: true });
 
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues: { uretilenMiktar: 0 },
   });
 

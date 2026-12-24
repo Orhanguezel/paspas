@@ -11,7 +11,7 @@ export type ModelShift={id:string;key:string;ad:string;start:string;end:string;a
 export type ModelVersion={id:string;model_id:string;ad:string;is_active:number;is_gunu_baslangici:string;gecerli_baslangic:string;vardiyalar:ModelShift[]};
 const clock=z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const shift=z.object({key:z.string().min(1).max(36).optional(),ad:z.string().trim().min(1).max(100),start:clock,end:clock,active:z.boolean()});
-export const modelBody=z.object({id:z.string().uuid().optional(),revision:z.string().optional(),ad:z.string().trim().min(1).max(120),active:z.boolean(),workdayStart:clock,effective:z.string().datetime({offset:true}),shifts:z.array(shift).min(1).max(12),confirmImpact:z.boolean().optional()});
+export const modelBody=z.object({id:z.string().guid().optional(),revision:z.string().optional(),ad:z.string().trim().min(1).max(120),active:z.boolean(),workdayStart:clock,effective:z.string().datetime({offset:true}),shifts:z.array(shift).min(1).max(12),confirmImpact:z.boolean().optional()});
 const minutes=(s:string)=>Number(s.slice(0,2))*60+Number(s.slice(3));
 export function modelIntervals(shifts:Pick<ModelShift,'start'|'end'|'active'>[],workdayStart:string){
  const start=minutes(workdayStart),windows:{start:number;end:number}[]=[];

@@ -87,7 +87,7 @@ export function checkZipSize(b: Buffer) {
   }
 }
 export const importMappingOptions = z.object({
-  mapping: z.record(z.string().max(MAX_IMPORT_HEADER)).optional(),
+  mapping: z.record(z.string(), z.string().max(MAX_IMPORT_HEADER)).optional(),
   sheet: z.string().max(255).optional(),
   headerRow: z.number().int().min(1).max(50).optional(),
   sourceLabel: z.string().trim().max(255).optional(),
@@ -423,7 +423,7 @@ export async function remapImport(id: string, actor: string, revision: string, o
 }
 
 export const resolveImportSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("same"), customerId: z.string().uuid(), fields: z.array(z.enum([
+  z.object({ type: z.literal("same"), customerId: z.string().guid(), fields: z.array(z.enum([
     "country_code","country_label","legal_name","domain","email","telefon","website_url","adres","ilgili_kisi","contact",
   ])).max(10) }),
   z.object({ type: z.literal("different"), reason: z.string().trim().min(5).max(1000) }),

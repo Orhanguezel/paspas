@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 import { crmTakipDurumlari } from './schema';
 
 const musteriTurEnum = z.enum(['musteri', 'tedarikci']);
@@ -77,7 +78,7 @@ export const createSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export const patchSchema = createSchema.omit({ crmUlke: true, crmKaynak: true }).partial().refine(
+export const patchSchema = patchOf(createSchema.omit({ crmUlke: true, crmKaynak: true })).refine(
   (value) => Object.keys(value).length > 0,
   { message: 'en_az_bir_alan_gonderilmeli' },
 );

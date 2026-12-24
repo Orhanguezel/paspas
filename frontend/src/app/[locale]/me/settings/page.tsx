@@ -48,7 +48,7 @@ export default function SettingsPage() {
         }
       }).unwrap();
       toast.success('Profil güncellendi');
-    } catch (err) {
+    } catch {
       toast.error('Güncelleme başarısız');
     }
   };

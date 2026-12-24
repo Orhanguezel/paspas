@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import type { Resolver } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -317,7 +318,7 @@ export default function MakineForm({ open, onClose, makine }: Props) {
   const loading = createState.isLoading || updateState.isLoading;
 
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues: { durum: 'aktif', calisir24Saat: false, ozelTakvimAktif: false, ozelTakvimBaslangic: '07:30', ozelTakvimBitis: '19:30', operatorDeGoster: true, isYuklerindeGoster: true, kalipIds: [] },
   });
 

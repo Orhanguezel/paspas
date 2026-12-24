@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 const roleEnum = z.enum(['admin', 'sevkiyatci', 'operator', 'satin_almaci']);
 const signupRoleEnum = z.enum(['sevkiyatci', 'operator', 'satin_almaci']);
@@ -15,13 +16,12 @@ export const signupBody = z.object({
   options: z
     .object({
       emailRedirectTo: z.string().url().optional(),
-      data: z
+      data: patchOf(z
         .object({
           full_name: z.string().trim().min(2).max(100).optional(),
           phone: z.string().trim().min(6).max(50).optional(),
           role: signupRoleEnum.optional(),
-        })
-        .partial()
+        }))
         .optional(),
     })
     .optional(),

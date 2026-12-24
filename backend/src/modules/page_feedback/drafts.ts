@@ -8,7 +8,7 @@ import { readCoordinatorReply } from '@/modules/promats_mcp/office';
 
 import { promatsDeskUserId, repoCreatePageFeedbackComment } from './repository';
 
-const idSchema = z.object({ id: z.string().uuid() });
+const idSchema = z.object({ id: z.string().guid() });
 export const draftDecisionSchema = z.discriminatedUnion('decision', [
   z.object({ decision: z.literal('approve'), body: z.string().trim().min(1).max(4000) }),
   z.object({ decision: z.literal('reject') }),

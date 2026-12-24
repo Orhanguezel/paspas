@@ -158,7 +158,7 @@ export async function previewFindings(
 }
 
 export const reconciliationSchema = z.object({
-  customerId: z.string().uuid(),
+  customerId: z.string().guid(),
   selected: z.array(z.object({
     field: z.enum(['legal_name','country_code','domain','website_url','telefon','email','adres']),
     value: z.string().trim().min(1).max(500),

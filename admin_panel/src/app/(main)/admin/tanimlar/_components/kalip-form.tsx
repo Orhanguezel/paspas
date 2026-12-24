@@ -3,6 +3,7 @@
 import { type Ref, useId } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { Resolver } from "react-hook-form";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -81,7 +82,7 @@ export function KalipFormContent({
     watch,
     formState: { errors },
   } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues: {
       kod: kalip?.kod ?? "",
       ad: kalip?.ad ?? "",

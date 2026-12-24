@@ -8,8 +8,8 @@ import { pool } from '@/db/client';
 import { panelThemeRepository } from './repository';
 import { validatePanelCatalogWrite } from './service';
 
-const write = z.object({ operationId: z.string().uuid(), catalog: z.unknown() }).strict();
-const restore = z.object({ operationId: z.string().uuid(), revision: z.string().uuid(), expectedRevision: z.string().max(64) }).strict();
+const write = z.object({ operationId: z.string().guid(), catalog: z.unknown().optional() }).strict();
+const restore = z.object({ operationId: z.string().guid(), revision: z.string().guid(), expectedRevision: z.string().max(64) }).strict();
 
 function actor(req: FastifyRequest) {
   const user = req.user as { sub?: string; id?: string };

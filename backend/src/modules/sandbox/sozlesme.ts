@@ -8,11 +8,11 @@ export const sandboxPlanAlanlari = {
   kapsam: z.string().trim().max(100).default(''),
   adimlar: z.string().trim().min(1).max(10000),
   beklenen: z.string().trim().max(5000).default(''),
-  notId: z.string().uuid().nullable().default(null),
+  notId: z.string().guid().nullable().default(null),
 };
 
 export const sandboxPlan = z.object(sandboxPlanAlanlari).strict();
-export const sandboxOlustur = z.object({ ...sandboxPlanAlanlari, istekId: z.string().uuid() }).strict();
+export const sandboxOlustur = z.object({ ...sandboxPlanAlanlari, istekId: z.string().guid() }).strict();
 export const sandboxDuzenle = z.object({ ...sandboxPlanAlanlari, surum: z.number().int().positive() }).strict();
 
 export const sandboxSonuc = z.object({
@@ -29,7 +29,7 @@ export const sandboxSonuc = z.object({
 export const sandboxSorgu = z.object({
   q: z.string().trim().max(100).default(''),
   durum: sandboxDurum.optional(),
-  notId: z.string().uuid().optional(),
+  notId: z.string().guid().optional(),
   siralama: z.enum(['guncel', 'eski']).default('guncel'),
   limit: z.coerce.number().int().min(1).max(50).default(20),
   offset: z.coerce.number().int().min(0).default(0),

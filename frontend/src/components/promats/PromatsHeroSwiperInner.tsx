@@ -1,6 +1,6 @@
 'use client';
 
-import { EffectFade, Navigation, Pagination } from 'swiper';
+import { EffectFade, Navigation, Pagination } from 'swiper/modules';
 import { Swiper, SwiperSlide } from 'swiper/react';
 
 import type { SpecialPage } from '@/lib/promats/api';

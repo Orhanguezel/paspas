@@ -114,7 +114,7 @@ export async function sendNoteToCoordinator(note:DeveloperNote, request=callOffi
   const preview = z.object({onay_kodu:z.string().length(32),
     guvenilmeyen_icerik:z.object({proje:z.literal(proje),metin:z.literal(metin)})})
     .parse(readOffice(await request('ceo_talimat_ver',{proje,metin})));
-  return z.object({id:z.string().uuid()}).parse(readOffice(await request('islemi_onayla',{onay_kodu:preview.onay_kodu}))).id;
+  return z.object({id:z.string().guid()}).parse(readOffice(await request('islemi_onayla',{onay_kodu:preview.onay_kodu}))).id;
 }
 
 // Yalnız talep sahibi için yazılmış yanıt alanı okunur. Görev kanıtı ERP'ye taşınmaz.
@@ -155,7 +155,7 @@ export function registerOfficeTools(server:McpServer,ctx:JetonBaglami) {
         }
       });
   }
-  const id=z.string().uuid(), sayfa=z.number().int().positive().max(100000).optional(), metin=z.string().trim().min(1).max(2400);
+  const id=z.string().guid(), sayfa=z.number().int().positive().max(100000).optional(), metin=z.string().trim().min(1).max(2400);
   if(officeWriter(ctx))tool('ofis_rehberi','Ofis eğitimi tercihini kaydet','Kullanıcının sadece ofis eğitimi tercihine açık yanıtını evet, sonra veya hayir ile kaydet. Kabul sonrası devam ile konu veya ajanı anlat. İşlem onayı vermez.',
     {yanit:z.enum(['evet','sonra','hayir','devam']),konu:z.enum(['baslangic','ajan','gorev','uzman','bekci','bildirim','beceri','yetki']).optional(),
       proje:id.optional(),ajan:id.optional()},'write');

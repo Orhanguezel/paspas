@@ -97,8 +97,8 @@ export const gunlukUretimBodySchema = z.object({
 });
 
 export const gunlukVardiyaDuzeltmeBodySchema = z.object({
-  vardiyaKayitId: z.string().uuid(),
-  beklenenVardiyaKayitId: z.string().uuid().nullable(),
+  vardiyaKayitId: z.string().guid(),
+  beklenenVardiyaKayitId: z.string().guid().nullable(),
   beklenenNetMiktar: z.number().min(0),
   neden: z.string().trim().min(5).max(500),
 }).strict();

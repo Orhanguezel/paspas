@@ -115,7 +115,7 @@ export async function submitCorporateMail(account: Account, content: MailContent
       text: content.text, messageId: '<' + id + '>',
       attachments: content.attachments.map(file => ({ filename: file.name, content: Buffer.from(file.data, 'base64') })),
     });
-    const accepted = result.accepted.map(recipient => (typeof recipient === 'string' ? recipient : recipient.address).toLowerCase());
+    const accepted = (result.accepted as Array<string | { address: string }>).map(recipient => (typeof recipient === 'string' ? recipient : recipient.address).toLowerCase());
     return accepted.includes(content.to.toLowerCase())
       ? { state: 'sent' as const, rejectedCc: content.cc.filter(recipient => !accepted.includes(recipient.toLowerCase())) }
       : { state: 'unconfirmed' as const };

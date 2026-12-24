@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import type { Resolver } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -39,7 +40,7 @@ export default function VardiyaForm({ open, onClose, vardiya }: Props) {
   const loading = createState.isLoading || updateState.isLoading;
 
   const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as Resolver<FormValues>,
   });
 
   const isActive = watch('isActive');

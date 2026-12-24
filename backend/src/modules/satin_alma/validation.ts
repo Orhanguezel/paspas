@@ -11,7 +11,7 @@ const isActiveQuerySchema = z.preprocess((value) => {
 }, z.boolean());
 
 const kalemSchema = z.object({
-  urunId: z.string().uuid(),
+  urunId: z.string().guid(),
   miktar: z.coerce.number().positive(),
   birimFiyat: z.coerce.number().min(0).default(0),
   terminTarihi: z.string().date().optional(),
@@ -20,7 +20,7 @@ const kalemSchema = z.object({
 
 export const listQuerySchema = z.object({
   q: z.string().trim().min(1).optional(),
-  tedarikciId: z.string().uuid().optional(),
+  tedarikciId: z.string().guid().optional(),
   durum: durumEnum.optional(),
   isActive: isActiveQuerySchema.optional(),
   // Varsayilan liste yalnizca acik siparisleri gosterir; bu bayrak true ise kapali/tamamlandi/iptal de gelir.
@@ -33,7 +33,7 @@ export const listQuerySchema = z.object({
 
 export const createSchema = z.object({
   siparisNo: z.string().trim().min(1).max(64),
-  tedarikciId: z.string().uuid(),
+  tedarikciId: z.string().guid(),
   siparisTarihi: z.string().date(),
   terminTarihi: z.string().date().optional(),
   durum: durumEnum.default('taslak'),
@@ -44,7 +44,7 @@ export const createSchema = z.object({
 
 export const patchSchema = z.object({
   siparisNo: z.string().trim().min(1).max(64).optional(),
-  tedarikciId: z.string().uuid().optional(),
+  tedarikciId: z.string().guid().optional(),
   siparisTarihi: z.string().date().optional(),
   terminTarihi: z.string().date().optional(),
   durum: durumEnum.optional(),

@@ -42,7 +42,7 @@ import {
 import { customsCompanySearch, customsProductSearch } from "@/modules/crm/customs";
 import { previewStructuredCompany, structuredCompanyMode, structuredCompanyPreview, structuredCompanyState } from "@/modules/crm/structured-profile";
 import { customsTransferMode, customsTransferPreview, previewCustomsTransfer } from "./customs-transfer";
-const id = z.string().uuid();
+const id = z.string().guid();
 const out = (v: unknown) => ({
   content: [{ type: "text" as const, text: JSON.stringify(v) }],
 });
@@ -418,7 +418,7 @@ export function registerCrmTools(server: McpServer, ctx: JetonBaglami) {
             mime_type: z.string().optional(),
             file_name: z.string().optional(),
           }),
-          mapping: z.record(z.string().max(255)).optional(),
+          mapping: z.record(z.string(), z.string().max(255)).optional(),
           sheet: z.string().max(255).optional(),
         },
         _meta: { "openai/fileParams": ["file"] },

@@ -2,6 +2,7 @@
 // FILE: src/modules/categories/validation.ts
 // =============================================================
 import { z } from "zod";
+import { patchOf } from "../_shared/patch-schema";
 
 const emptyToNull = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((v) => (v === "" ? null : v), schema);
@@ -93,8 +94,7 @@ export const categoryCreateSchema = baseCategorySchema.superRefine(
   }
 );
 
-export const categoryUpdateSchema = baseCategorySchema
-  .partial()
+export const categoryUpdateSchema = patchOf(baseCategorySchema)
   .superRefine((data, ctx) => {
     if (Object.keys(data).length === 0) {
       ctx.addIssue({

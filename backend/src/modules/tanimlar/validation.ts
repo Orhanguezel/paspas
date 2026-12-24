@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 const saatSchema = z.string().regex(/^\d{2}:\d{2}$/, 'gecersiz_saat');
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -49,7 +50,7 @@ export const createKalipSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export const patchKalipSchema = createKalipSchema.partial().refine((value) => Object.keys(value).length > 0, {
+export const patchKalipSchema = patchOf(createKalipSchema).refine((value) => Object.keys(value).length > 0, {
   message: 'en_az_bir_alan_gonderilmeli',
 });
 
@@ -62,8 +63,7 @@ export const createTatilSchema = tatilFieldsSchema.refine((value) => value.basla
   path: ['bitisSaati'],
 });
 
-export const patchTatilSchema = tatilFieldsSchema
-  .partial()
+export const patchTatilSchema = patchOf(tatilFieldsSchema)
   .refine((value) => Object.keys(value).length > 0, {
     message: 'en_az_bir_alan_gonderilmeli',
   })
@@ -98,8 +98,7 @@ const vardiyaFieldsSchema = z.object({
 
 export const createVardiyaSchema = vardiyaFieldsSchema;
 
-export const patchVardiyaSchema = vardiyaFieldsSchema
-  .partial()
+export const patchVardiyaSchema = patchOf(vardiyaFieldsSchema)
   .refine((value) => Object.keys(value).length > 0, { message: 'en_az_bir_alan_gonderilmeli' });
 
 export type CreateVardiyaBody = z.infer<typeof createVardiyaSchema>;
@@ -118,8 +117,7 @@ const durusNedeniFieldsSchema = z.object({
 
 export const createDurusNedeniSchema = durusNedeniFieldsSchema;
 
-export const patchDurusNedeniSchema = durusNedeniFieldsSchema
-  .partial()
+export const patchDurusNedeniSchema = patchOf(durusNedeniFieldsSchema)
   .refine((value) => Object.keys(value).length > 0, { message: 'en_az_bir_alan_gonderilmeli' });
 
 export type CreateDurusNedeniBody = z.infer<typeof createDurusNedeniSchema>;
@@ -134,8 +132,7 @@ const haftaSonuPlanFieldsSchema = z.object({
 
 export const createHaftaSonuPlanSchema = haftaSonuPlanFieldsSchema;
 
-export const patchHaftaSonuPlanSchema = haftaSonuPlanFieldsSchema
-  .partial()
+export const patchHaftaSonuPlanSchema = patchOf(haftaSonuPlanFieldsSchema)
   .refine((value) => Object.keys(value).length > 0, { message: 'en_az_bir_alan_gonderilmeli' });
 
 export type CreateHaftaSonuPlanBody = z.infer<typeof createHaftaSonuPlanSchema>;
@@ -150,8 +147,7 @@ export const createBirimSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export const patchBirimSchema = createBirimSchema
-  .partial()
+export const patchBirimSchema = patchOf(createBirimSchema)
   .refine((value) => Object.keys(value).length > 0, { message: 'en_az_bir_alan_gonderilmeli' });
 
 export type CreateBirimBody = z.infer<typeof createBirimSchema>;

@@ -1,0 +1,8 @@
+{
+  "adimlar": [
+    {
+      "ad": "Bağımlılık açıkları",
+      "komut": "(cd admin_panel && bun audit --audit-level=high) && (cd backend && bun audit --audit-level=high) && (cd frontend && bun audit --audit-level=high)"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 // FILE: src/modules/subCategories/validation.ts
 // =============================================================
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 const emptyToNull = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((v) => (v === '' ? null : v), schema);
@@ -32,8 +33,7 @@ export const subCategoryCreateSchema = z.object({
   display_order: z.coerce.number().int().min(0).optional(),
 });
 
-export const subCategoryUpdateSchema = subCategoryCreateSchema
-  .partial()
+export const subCategoryUpdateSchema = patchOf(subCategoryCreateSchema)
   .refine((data) => Object.keys(data).length > 0, {
     message: 'no_fields_to_update',
   });

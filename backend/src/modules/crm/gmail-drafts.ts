@@ -13,7 +13,7 @@ import { getCorporateMailbox, readCorporateReplies, submitCorporateMail } from '
 import { buildCrmMessage, gmailLocation, gmailMessage, inspectCrmReply, mailContentSchema, messageId, type MailContent } from './gmail-message';
 
 const base = '/crm/eposta/firmalar/:id';
-const uuid = z.string().uuid();
+const uuid = z.string().guid();
 const version = z.object({ id: uuid, revision: z.number().int().positive() });
 const sendSchema = version.extend({ provider: z.enum(['gmail', 'smtp']).default('gmail') });
 const querySchema = z.object({ taskId: uuid.optional() });

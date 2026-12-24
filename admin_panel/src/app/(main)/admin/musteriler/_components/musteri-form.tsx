@@ -6,6 +6,7 @@
 // =============================================================
 
 import { useEffect } from 'react';
+import type { Resolver } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -115,7 +116,7 @@ export default function MusteriForm({ open, onClose, musteri, crmMode = false, o
   const busy = createState.isLoading || updateState.isLoading;
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues: emptyDefaults,
   });
 

@@ -23,7 +23,7 @@ import { transferQueueInTransaction } from './kontrollu-devir';
 import { activeMachineQueue, pendingInsertionIndex, queueVersion } from './kuyruk-onizleme';
 import { updateQueueInTransaction } from './repository';
 
-const id = z.string().uuid();
+const id = z.string().guid();
 const machineId = z.string().regex(/^[A-Za-z0-9-]{1,36}$/);
 const version = z.string().regex(/^[a-f0-9]{64}$/);
 const draftSchema = z.object({

@@ -54,7 +54,7 @@ export async function suggestImportMapping(id: string, actor: string, revision: 
   if (!result.success || result.data.status !== "completed") throw Error("Yapay zekâ geçerli bir öneri döndürmedi.");
   const output = result.data.output.flatMap((item) => item.content ?? []).find((item) => item.type === "output_text")?.text;
   if (!output) throw Error("Yapay zekâ geçerli bir öneri döndürmedi.");
-  const suggestions = z.record(z.number().int().nullable()).parse(JSON.parse(output));
+  const suggestions = z.record(z.string(), z.number().int().nullable()).parse(JSON.parse(output));
   const used = new Set<number>();
   const mapping: Record<string, string> = {};
   for (const field of keys) {

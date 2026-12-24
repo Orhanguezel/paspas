@@ -20,7 +20,7 @@ export type StorageListQuery = z.infer<typeof storageListQuerySchema>;
 export const storageUpdateSchema = z.object({
   name: z.string().min(1).max(255).optional(),
   folder: z.string().max(255).nullable().optional(),
-  metadata: z.record(z.string()).nullable().optional(),
+  metadata: z.record(z.string(), z.string()).nullable().optional(),
 }).partial().refine(v => Object.keys(v).length > 0, { message: "no_fields_to_update" });
 
 export type StorageUpdateInput = z.infer<typeof storageUpdateSchema>;

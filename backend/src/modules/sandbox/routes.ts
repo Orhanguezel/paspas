@@ -4,7 +4,7 @@ import { requireAdmin, requireAuth } from '@/common/middleware/auth';
 import * as depo from './depo';
 import { sandboxDuzenle, sandboxOlustur, sandboxSonuc, sandboxSorgu } from './sozlesme';
 
-const kimlik = z.object({ id: z.string().uuid() });
+const kimlik = z.object({ id: z.string().guid() });
 
 function dogrula<T extends z.ZodTypeAny>(sema: T, deger: unknown): z.output<T> {
   const parsed = sema.safeParse(deger);

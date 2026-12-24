@@ -96,7 +96,7 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
   app.get(BASE + "/isler/:id", { preHandler: guard }, async (req, reply) => {
     try {
       return await getJob(
-        z.object({ id: z.string().uuid() }).parse(req.params).id,
+        z.object({ id: z.string().guid() }).parse(req.params).id,
         actor(req),
       );
     } catch (e) {
@@ -115,7 +115,7 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
   });
   app.get(BASE + "/firmalar/:id/kaynak-karsilastirma", { preHandler: guard }, async (req, reply) => {
     try {
-      const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+      const { id } = z.object({ id: z.string().guid() }).parse(req.params);
       return await readReconciliation(id);
     } catch (e) { return error(reply, e); }
   });
@@ -163,7 +163,7 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
     async (req, reply) => {
       try {
         return await applyJob(
-          z.object({ id: z.string().uuid() }).parse(req.params).id,
+          z.object({ id: z.string().guid() }).parse(req.params).id,
           actor(req),
           applySchema.parse(req.body),
         );
@@ -174,7 +174,7 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
   );
   app.get(BASE + "/isler/:id/ozgun-excel", { preHandler: guard }, async (req, reply) => {
     try {
-      const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+      const { id } = z.object({ id: z.string().guid() }).parse(req.params);
       const file = await readImportSource(id, actor(req));
       const safeName = encodeURIComponent(file.filename).replace(/['()*]/g, (char) => '%' + char.charCodeAt(0).toString(16));
       return reply.header("Content-Type", "application/octet-stream")
@@ -183,21 +183,21 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
   });
   app.post(BASE + "/isler/:id/excel-esleme-oneri", { preHandler: guard }, async (req, reply) => {
     try {
-      const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+      const { id } = z.object({ id: z.string().guid() }).parse(req.params);
       const { revision } = z.object({ revision: z.string().length(64) }).parse(req.body);
       return await suggestImportMapping(id, actor(req), revision);
     } catch (e) { return error(reply, e); }
   });
   app.post(BASE + "/isler/:id/excel-esleme", { preHandler: guard }, async (req, reply) => {
     try {
-      const { id } = z.object({ id: z.string().uuid() }).parse(req.params);
+      const { id } = z.object({ id: z.string().guid() }).parse(req.params);
       const { revision, ...options } = importMappingOptions.extend({ revision: z.string().length(64) }).parse(req.body);
       return await remapImport(id, actor(req), revision, options);
     } catch (e) { return error(reply, e); }
   });
   app.patch(BASE + "/isler/:id/excel-satirlari/:row", { preHandler: guard }, async (req, reply) => {
     try {
-      const { id, row } = z.object({ id: z.string().uuid(), row: z.coerce.number().int().min(2).max(1050) }).parse(req.params);
+      const { id, row } = z.object({ id: z.string().guid(), row: z.coerce.number().int().min(2).max(1050) }).parse(req.params);
       const { revision, decision } = z.object({ revision: z.string().length(64), decision: resolveImportSchema }).parse(req.body);
       return await resolveImport(id, actor(req), revision, row, decision);
     } catch (e) { return error(reply, e); }
@@ -234,7 +234,7 @@ export async function registerCrmEnrichment(app: FastifyInstance) {
               throw Error("Dosya en fazla 5 MB olabilir.");
           } else if (part.fieldname === "mapping")
             mapping = z
-              .record(z.string().max(255))
+              .record(z.string(), z.string().max(255))
               .parse(JSON.parse(String(part.value)));
           else if (part.fieldname === "sheet")
             sheet = z.string().max(255).parse(part.value);

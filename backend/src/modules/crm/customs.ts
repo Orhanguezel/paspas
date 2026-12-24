@@ -25,7 +25,7 @@ export async function customsCompanySearch(actor: string | null, id: string, fil
   return { ...result, checkedAt: new Date().toISOString(), company: { id, code: company.company.kod, name: company.company.ad } };
 }
 
-export const companyCustomsBatch = z.object({ ids: z.array(z.string().uuid()).min(1).max(10) }).strict();
+export const companyCustomsBatch = z.object({ ids: z.array(z.string().guid()).min(1).max(10) }).strict();
 export async function customsBatchSearch(actor: string | null, rawIds: string[]) {
   const ids = [...new Set(rawIds)];
   const items = [];

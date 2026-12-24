@@ -90,7 +90,7 @@ export default function GAViewPages() {
         if (hasFbPixel && typeof window.fbq === 'function') {
           window.fbq('track', 'PageView');
         }
-      } catch (e) {
+      } catch {
           // ignore
       }
     };

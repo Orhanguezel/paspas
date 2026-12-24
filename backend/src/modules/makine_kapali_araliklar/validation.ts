@@ -3,12 +3,12 @@ import { z } from 'zod';
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const listMakineKapaliAraliklarQuerySchema = z.object({
-  makineId: z.string().uuid().optional(),
+  makineId: z.string().guid().optional(),
 });
 
 export const createMakineKapaliAralikSchema = z
   .object({
-    makineId: z.string().uuid(),
+    makineId: z.string().guid(),
     baslangicTarih: dateOnly,
     bitisTarih: dateOnly,
     aciklama: z.string().trim().max(255).optional().nullable(),
@@ -20,7 +20,7 @@ export const createMakineKapaliAralikSchema = z
 
 export const patchMakineKapaliAralikSchema = z
   .object({
-    makineId: z.string().uuid().optional(),
+    makineId: z.string().guid().optional(),
     baslangicTarih: dateOnly.optional(),
     bitisTarih: dateOnly.optional(),
     aciklama: z.string().trim().max(255).optional().nullable(),

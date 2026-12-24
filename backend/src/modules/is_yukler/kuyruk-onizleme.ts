@@ -14,8 +14,8 @@ import { uretimEmriOperasyonlari, uretimEmirleri } from '@/modules/uretim_emirle
 const activeStates = ['bekliyor', 'calisiyor', 'duraklatildi'];
 const draftSchema = z.object({
   kind: z.enum(['assign', 'remove', 'move', 'reorder']),
-  id: z.string().uuid(),
-  target: z.string().uuid().optional(),
+  id: z.string().guid(),
+  target: z.string().guid().optional(),
   position: z.number().int().min(1).max(10000).optional(),
 });
 

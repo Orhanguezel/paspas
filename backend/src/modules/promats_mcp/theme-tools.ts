@@ -11,10 +11,10 @@ import type { JetonBaglami } from './jeton';
 
 const repository = panelThemeRepository();
 const themeId = z.string().refine(panelIdValid);
-const revision = z.string().uuid();
+const revision = z.string().guid();
 const themePatch = z.object({
   revision, temaId: themeId, kaynakTemaId: themeId.optional(),
-  degisiklik: z.record(z.unknown()).default({}),
+  degisiklik: z.record(z.string(), z.unknown()).prefault({}),
   panelVarsayilani: z.boolean().default(false),
 }).strict();
 

@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, ChevronsUpDown, Plus, Trash2 } from "lucide-react";
+import type { Resolver } from "react-hook-form";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -36,7 +37,7 @@ const durumValues = ["taslak", "planlandi", "onaylandi", "uretimde", "kismen_sev
 const durumManualValues = ["kapali", "iptal"] as const;
 
 const kalemSchema = z.object({
-  urunId: z.string().uuid("Geçerli bir ürün seçiniz"),
+  urunId: z.string().guid("Geçerli bir ürün seçiniz"),
   // DB: miktar decimal(12,4) → maks 99.999.999 · birim_fiyat decimal(12,2)
   miktar: z.coerce.number().positive("Pozitif olmalı").max(99_999_999.9999, "Miktar çok büyük (en fazla 99.999.999)"),
   birimFiyat: z.coerce.number().min(0).max(9_999_999_999.99, "Birim fiyat çok büyük").default(0),
@@ -45,7 +46,7 @@ const kalemSchema = z.object({
 
 const schema = z.object({
   siparisNo: z.string().min(1, "Sipariş no zorunlu"),
-  musteriId: z.string().uuid("Geçerli bir müşteri seçiniz"),
+  musteriId: z.string().guid("Geçerli bir müşteri seçiniz"),
   siparisTarihi: z.string().min(1, "Tarih zorunlu"),
   terminTarihi: z.string().optional(),
   durum: z.enum(durumValues).default("taslak"),
@@ -93,7 +94,7 @@ export default function SiparisForm({ open, onClose, siparis }: Props) {
   }, [urunler]);
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues: {
       siparisNo: "",
       musteriId: "",

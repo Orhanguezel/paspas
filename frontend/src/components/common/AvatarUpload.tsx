@@ -63,7 +63,7 @@ export default function AvatarUpload({
       if (!url) throw new Error('upload_url_missing');
       onUploaded(url);
       toast.success('Profil resmi güncellendi');
-    } catch (err) {
+    } catch {
       toast.error('Resim yüklenemedi. Tekrar deneyin.');
       setPreview(null);
     }

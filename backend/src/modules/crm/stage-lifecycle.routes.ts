@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 import { applyStageLifecycle, previewStageLifecycle } from './stage-lifecycle';
 
-const paramsSchema = z.object({ id: z.string().uuid() });
-const choiceSchema = z.object({ targetId: z.string().uuid().optional() });
+const paramsSchema = z.object({ id: z.string().guid() });
+const choiceSchema = z.object({ targetId: z.string().guid().optional() });
 const applySchema = choiceSchema.extend({ token: z.string().regex(/^[a-f0-9]{64}$/) });
 
 function failure(reply: FastifyReply, error: unknown) {

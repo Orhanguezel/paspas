@@ -150,9 +150,9 @@ export const getKapatmaOnizleme: RouteHandler = async (req, reply) => {
 };
 
 const decisionSchema = z.discriminatedUnion('action', [
-  z.object({ id: z.string().uuid(), action: z.literal('iptal'), stopConfirmed: z.boolean().optional() }),
-  z.object({ id: z.string().uuid(), action: z.literal('stok'), amount: z.number().positive().max(99999999) }),
-  z.object({ id: z.string().uuid(), action: z.literal('tahsis'), lineId: z.string().uuid(), amount: z.number().positive().max(99999999) }),
+  z.object({ id: z.string().guid(), action: z.literal('iptal'), stopConfirmed: z.boolean().optional() }),
+  z.object({ id: z.string().guid(), action: z.literal('stok'), amount: z.number().positive().max(99999999) }),
+  z.object({ id: z.string().guid(), action: z.literal('tahsis'), lineId: z.string().guid(), amount: z.number().positive().max(99999999) }),
 ]);
 
 function orderProduction(preview: NonNullable<Awaited<ReturnType<typeof readPreview>>>) {

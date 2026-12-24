@@ -274,7 +274,7 @@ export async function registerPromatsOAuthPublic(app: FastifyInstance) {
     });
 
     o.post('/token', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }, async (req, reply) => {
-      const b = z.record(z.string().max(4096)).safeParse(req.body ?? {});
+      const b = z.record(z.string(), z.string().max(4096)).safeParse(req.body ?? {});
       if (!b.success) return oauthHatasi(reply, 400, 'invalid_request');
       const g = b.data;
       if (req.headers.authorization || g.client_secret) return oauthHatasi(reply, 401, 'invalid_client');

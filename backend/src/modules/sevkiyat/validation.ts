@@ -33,7 +33,7 @@ const packageFields = {
 };
 export const sevkEmriPatchSchema = z.object({
   ...packageFields,
-  requestId: z.string().uuid().optional(),
+  requestId: z.string().guid().optional(),
   durum: z.enum(['bekliyor', 'onaylandi', 'sevk_edildi', 'iptal']),
   miktar: z.coerce.number().min(0.0001).optional(),
   tarih: z.string().trim().optional(),
@@ -58,7 +58,7 @@ export type SevkEmriPatch = z.infer<typeof sevkEmriPatchSchema>;
 export type SevkEmriListQuery = z.infer<typeof sevkEmriListQuerySchema>;
 
 export const shipmentSettingsSchema=z.object({planlamaAktif:z.boolean()}).strict();
-export const directShipmentSchema=z.object({requestId:z.string().uuid(),siparisId:z.string().min(1),planIds:z.array(z.string().min(1)).min(1).max(100).optional(),kalemler:z.array(z.object({...packageFields,planId:z.string().min(1).optional(),siparisKalemId:z.string().min(1),miktar:z.number().finite().positive().max(99999999.9999)}).strict()).min(1).max(100),notlar:z.string().trim().max(500).optional()}).strict();
+export const directShipmentSchema=z.object({requestId:z.string().guid(),siparisId:z.string().min(1),planIds:z.array(z.string().min(1)).min(1).max(100).optional(),kalemler:z.array(z.object({...packageFields,planId:z.string().min(1).optional(),siparisKalemId:z.string().min(1),miktar:z.number().finite().positive().max(99999999.9999)}).strict()).min(1).max(100),notlar:z.string().trim().max(500).optional()}).strict();
 
 export const shipmentOrdersQuerySchema = z.object({
   q: z.string().trim().max(150).optional(),

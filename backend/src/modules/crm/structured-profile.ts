@@ -18,7 +18,7 @@ export const structuredCompanyFields = z.object({
   worldImport: importStatus.optional(),
   turkeyImport: importStatus.optional(),
   priority: z.number().int().min(0).max(100).nullable().optional(),
-  primaryContactId: z.string().uuid().nullable().optional(),
+  primaryContactId: z.string().guid().nullable().optional(),
   whatsapp: z.string().trim().max(64).refine(value => internationalPhone(value)).nullable().optional(),
   promatsInterest: interest.optional(),
   leadDeskRef: z.string().regex(/^PRM-C\d{5,12}$/).optional(),
@@ -50,7 +50,7 @@ export async function structuredCompanyState(id: string, conn: Conn = pool, lock
 }
 
 export const structuredCompanyPreview = z.object({
-  customerId: z.string().uuid(), fields: structuredCompanyFields,
+  customerId: z.string().guid(), fields: structuredCompanyFields,
   sourceNote: z.string().trim().min(3).max(500),
 }).strict();
 

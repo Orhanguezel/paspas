@@ -23,7 +23,7 @@ const RETRY_MS = 5 * 60_000;
 // Ortak maske yalnız bitişik yazılmış Türkiye cep numarasını tanır. Tarih telefon sayılmaz.
 const PHONE = /(?<![\w+.-])(?!\d{2}[./-]\d{2}[./-]\d{4})(?:\+|0)(?:(?:[ \t()\/-]|\.(?=\d))*\d){8,15}(?!\w)/g;
 
-const targetSchema = z.object({ source: z.string().uuid(), secret: z.string().regex(/^[A-Za-z0-9_-]{43}$/) });
+const targetSchema = z.object({ source: z.string().guid(), secret: z.string().regex(/^[A-Za-z0-9_-]{43}$/) });
 
 export function officeEventTarget(env: Readonly<Record<string, string | undefined>> = process.env): OfficeTarget | null {
   const source = env.PASPAS_OFFICE_EVENTS_SOURCE?.trim(), secret = env.PASPAS_OFFICE_EVENTS_KEY?.trim();

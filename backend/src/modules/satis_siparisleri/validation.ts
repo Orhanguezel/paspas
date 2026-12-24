@@ -12,7 +12,7 @@ const isActiveQuerySchema = z.preprocess((value) => {
 
 // DB: miktar decimal(12,4) → maks 99.999.999,9999 · birim_fiyat decimal(12,2) → maks 9.999.999.999,99
 const siparisKalemSchema = z.object({
-  urunId: z.string().uuid(),
+  urunId: z.string().guid(),
   miktar: z.coerce.number().positive().max(99_999_999.9999, 'Miktar çok büyük (en fazla 99.999.999)'),
   birimFiyat: z.coerce.number().min(0).max(9_999_999_999.99, 'Birim fiyat çok büyük').default(0),
   sira: z.coerce.number().int().min(0).default(0),
@@ -20,7 +20,7 @@ const siparisKalemSchema = z.object({
 
 export const listQuerySchema = z.object({
   q: z.string().trim().min(1).optional(),
-  musteriId: z.string().uuid().optional(),
+  musteriId: z.string().guid().optional(),
   durum: durumEnum.optional(),
   isActive: isActiveQuerySchema.optional(),
   tamamlananlariGoster: z.preprocess((v) => v === 'true' || v === '1', z.boolean()).optional(),
@@ -32,7 +32,7 @@ export const listQuerySchema = z.object({
 
 export const createSchema = z.object({
   siparisNo: z.string().trim().min(1).max(64),
-  musteriId: z.string().uuid(),
+  musteriId: z.string().guid(),
   siparisTarihi: z.string().date(),
   terminTarihi: z.string().date().optional(),
   durum: durumEnum.default('taslak'),
@@ -44,7 +44,7 @@ export const createSchema = z.object({
 
 export const patchSchema = z.object({
   siparisNo: z.string().trim().min(1).max(64).optional(),
-  musteriId: z.string().uuid().optional(),
+  musteriId: z.string().guid().optional(),
   siparisTarihi: z.string().date().optional(),
   terminTarihi: z.string().date().optional(),
   durum: durumEnum.optional(),
@@ -62,8 +62,8 @@ const gorunumEnum = z.enum(['duz', 'musteri', 'urun', 'alt_grup', 'siparis']);
 
 export const islemlerQuerySchema = z.object({
   q: z.string().trim().min(1).optional(),
-  musteriId: z.string().uuid().optional(),
-  urunId: z.string().uuid().optional(),
+  musteriId: z.string().guid().optional(),
+  urunId: z.string().guid().optional(),
   uretimDurumu: kalemUretimDurumEnum.optional(),
   gorunum: gorunumEnum.default('duz'),
   gizleTamamlanan: z.preprocess((v) => v === 'true' || v === '1' || v === true, z.boolean()).default(true),

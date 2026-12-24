@@ -4,6 +4,7 @@
 // =============================================================
 
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 export const TEKLIF_DURUMLARI = [
   'taslak', 'onay_bekliyor', 'gonderildi', 'goruntulendi', 'revizyon', 'kabul', 'red', 'suresi_doldu',
@@ -21,8 +22,8 @@ const dilEnum = z.enum(['tr', 'en', 'de']);
 export const teklifListQuerySchema = z.object({
   q: z.string().trim().optional(),
   durum: z.enum(TEKLIF_DURUMLARI).optional(),
-  musteriId: z.string().uuid().optional(),
-  ownerUserId: z.string().uuid().optional(),
+  musteriId: z.string().guid().optional(),
+  ownerUserId: z.string().guid().optional(),
   paraBirimi: paraBirimiEnum.optional(),
   dil: dilEnum.optional(),
   dateFrom: z.string().date().optional(),
@@ -44,18 +45,18 @@ const yeniMusteriSchema = z.object({
 });
 
 export const teklifCreateSchema = z.object({
-  musteriId: z.string().uuid('Geçerli bir müşteri seçiniz').optional(),
+  musteriId: z.string().guid('Geçerli bir müşteri seçiniz').optional(),
   yeniMusteri: yeniMusteriSchema.optional(),
   paraBirimi: paraBirimiEnum.default('TRY'),
   dil: dilEnum.default('tr'),
   kdvOrani: z.coerce.number().min(0).max(100).default(20),
   kdvDahil: z.boolean().default(false),
   gecerlilikTarihi: z.string().optional(),
-  talepId: z.string().uuid().optional(),
+  talepId: z.string().guid().optional(),
 }).refine((v) => !!(v.musteriId || v.yeniMusteri), { message: 'Müşteri seçin veya yeni aday ekleyin' });
 
 export const teklifPatchSchema = z.object({
-  musteriId: z.string().uuid().optional(),
+  musteriId: z.string().guid().optional(),
   paraBirimi: paraBirimiEnum.optional(),
   dil: dilEnum.optional(),
   kdvOrani: z.coerce.number().min(0).max(100).optional(),
@@ -75,7 +76,7 @@ export const teklifDurumSchema = z.object({
 }).refine((v) => v.durum !== 'red' || !!v.redNedeni, { message: 'Red nedeni zorunlu', path: ['redNedeni'] });
 
 export const sipariseDonusturSchema = z.object({
-  kalemIds: z.array(z.string().uuid()).min(1).max(500).optional(),
+  kalemIds: z.array(z.string().guid()).min(1).max(500).optional(),
 });
 
 export const gonderSchema = z.object({
@@ -99,7 +100,7 @@ export const revizyonSchema = z.object({
 // ── Teklif kalemi ────────────────────────────────────────────
 
 export const kalemCreateSchema = z.object({
-  urunId: z.string().uuid().optional().nullable(),
+  urunId: z.string().guid().optional().nullable(),
   aciklama: z.string().trim().min(1, 'Açıklama zorunlu').max(500),
   birim: z.string().trim().max(16).optional(),
   miktar: z.coerce.number().positive('Pozitif olmalı').max(99_999_999.9999),
@@ -107,7 +108,7 @@ export const kalemCreateSchema = z.object({
   iskontoOrani: z.coerce.number().min(0).max(100).default(0),
 });
 
-export const kalemPatchSchema = kalemCreateSchema.partial().refine(
+export const kalemPatchSchema = patchOf(kalemCreateSchema).refine(
   (v) => Object.keys(v).length > 0, { message: 'En az bir alan güncellenmeli' },
 );
 
@@ -115,21 +116,21 @@ export const kalemPatchSchema = kalemCreateSchema.partial().refine(
 
 export const talepListQuerySchema = z.object({
   q: z.string().trim().optional(),
-  musteriId: z.string().uuid().optional(),
+  musteriId: z.string().guid().optional(),
   durum: z.enum(TALEP_DURUMLARI).optional(),
   durumGrubu: z.enum(['yeni', 'inceleniyor', 'donusturuldu', 'spam']).optional(),
   dil: z.string().trim().min(2).max(8).optional(),
   konu: z.string().trim().max(200).optional(),
   dateFrom: z.string().date().optional(),
   dateTo: z.string().date().optional(),
-  ownerUserId: z.string().uuid().optional(),
+  ownerUserId: z.string().guid().optional(),
   limit: z.coerce.number().int().min(1).max(500).default(100),
   offset: z.coerce.number().int().min(0).default(0),
 }).refine((v) => !v.dateFrom || !v.dateTo || v.dateFrom <= v.dateTo, { message: 'Başlangıç tarihi bitişten sonra olamaz' });
 
 export const talepPatchSchema = z.object({
   durum: z.enum(TALEP_DURUMLARI).optional(),
-  atananUserId: z.string().uuid().optional().nullable(),
+  atananUserId: z.string().guid().optional().nullable(),
 }).refine((v) => Object.keys(v).length > 0, { message: 'En az bir alan güncellenmeli' });
 
 // Public web intake — spam/boyut korumalı
@@ -162,7 +163,7 @@ export const talepPublicSchema = z.object({
 
 // Talebi müşteri + taslak teklife dönüştür
 export const talepDonusturSchema = z.object({
-  musteriId: z.string().uuid().optional(),      // mevcut müşteri
+  musteriId: z.string().guid().optional(),      // mevcut müşteri
   yeniMusteri: z.object({                        // ya da yeni müşteri
     ad: z.string().trim().min(1).max(255),
     telefon: z.string().trim().max(32).optional(),

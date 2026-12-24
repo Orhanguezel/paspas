@@ -14,3 +14,8 @@ declare module "swiper/css/pagination" {
   const css: unknown;
   export default css;
 }
+
+declare module "swiper/css/effect-fade" {
+  const css: unknown;
+  export default css;
+}

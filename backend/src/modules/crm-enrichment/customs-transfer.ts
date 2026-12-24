@@ -6,7 +6,7 @@ import type { ImportRow } from './types';
 
 export const customsTransferMode = 'customs_party_transfer';
 const fields = z.enum(['buyer', 'seller', 'period', 'hsCode', 'description']);
-const policySchema = z.record(z.array(fields));
+const policySchema = z.record(z.string(), z.array(fields));
 function transferPolicy() {
   const raw = process.env.PASPAS_CUSTOMS_CRM_TRANSFER_FIELDS;
   if (!raw) return {};

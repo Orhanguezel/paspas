@@ -15,8 +15,8 @@ import { activeMachineQueue, pendingInsertionIndex, queueVersion } from './kuyru
 import { resequenceMakine } from './repository';
 
 const transferSchema = z.object({
-  makineId: z.string().uuid(),
-  sourceMakineId: z.string().uuid(),
+  makineId: z.string().guid(),
+  sourceMakineId: z.string().guid(),
   revision: z.number().int().nonnegative(),
   produced: z.number().nonnegative(),
   scrap: z.number().nonnegative(),
@@ -27,7 +27,7 @@ const transferSchema = z.object({
 });
 
 export const controlledTransfer: RouteHandler = async (req, reply) => {
-  const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+  const params = z.object({ id: z.string().guid() }).safeParse(req.params);
   const input = transferSchema.safeParse(req.body);
   if (!params.success || !input.success || input.data.makineId === input.data.sourceMakineId) {
     return reply.code(400).send({ error: { message: 'Hedef makine, doğrulanmış son miktarlar ve duruş gerekçesi gereklidir.' } });

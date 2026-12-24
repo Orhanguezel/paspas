@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { RowDataPacket } from 'mysql2/promise';
 import * as XLSX from 'xlsx';
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 import { pool } from '@/db/client';
 
 export const KELIME_SINIFLARI = ['olumlu', 'kosullu', 'yakin', 'eleme'] as const;
@@ -78,7 +79,7 @@ export const kelimeOlusturSchema = z.object({
   aktif: z.boolean().default(true),
 });
 
-export const kelimeGuncelleSchema = kelimeOlusturSchema.partial();
+export const kelimeGuncelleSchema = patchOf(kelimeOlusturSchema);
 
 export const kelimeListeSorguSchema = z.object({
   urunGrubu: z.string().trim().max(100).optional(),

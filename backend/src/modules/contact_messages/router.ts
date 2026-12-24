@@ -21,7 +21,7 @@ const patchSchema = z.object({
   status: z.enum(['new', 'in_progress', 'closed']).optional(),
   is_resolved: z.boolean().optional(),
   admin_note: z.string().max(10000).nullable().optional(),
-  assigned_to_user_id: z.string().uuid().nullable().optional(),
+  assigned_to_user_id: z.string().guid().nullable().optional(),
 }).refine((value) => Object.keys(value).length > 0);
 
 function view(row: Record<string, unknown>) {

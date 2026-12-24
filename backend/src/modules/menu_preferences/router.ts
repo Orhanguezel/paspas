@@ -10,7 +10,7 @@ const schema = z.object({
   favorites: keys,
   hidden: keys,
   groupOrder: keys,
-  itemOrder: z.record(keys),
+  itemOrder: z.record(z.string(), keys),
 }).strict();
 
 function userId(req: FastifyRequest): string {
@@ -43,7 +43,7 @@ export async function registerMenuPreferencesAdmin(app: FastifyInstance) {
     return { value: parsed.data };
   });
 
-  const stageIds = z.array(z.string().uuid()).max(200).transform(ids => [...new Set(ids)]);
+  const stageIds = z.array(z.string().guid()).max(200).transform(ids => [...new Set(ids)]);
   const boardSchema = z.object({ order: stageIds, hidden: stageIds }).strict();
 
   app.get('/crm-board-preference', { preHandler: [requireAuth] }, async (req, reply) => {

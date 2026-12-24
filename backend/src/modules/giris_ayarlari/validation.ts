@@ -24,7 +24,7 @@ export const updateSchema = z.object({
     operator: pathSchema,
     satin_almaci: pathSchema,
   }),
-  enabledRoles: z.array(roleEnum).default(['admin', 'sevkiyatci', 'operator', 'satin_almaci']),
+  enabledRoles: z.array(roleEnum).prefault(['admin', 'sevkiyatci', 'operator', 'satin_almaci']),
 });
 
 export type UpdateLoginSettingsBody = z.infer<typeof updateSchema>;

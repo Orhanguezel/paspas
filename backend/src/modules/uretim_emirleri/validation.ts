@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 const sortEnum = z.enum(['emir_no', 'baslangic_tarihi', 'bitis_tarihi', 'created_at']);
 const orderEnum = z.enum(['asc', 'desc']);
@@ -74,9 +75,8 @@ export const createSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export const patchSchema = createSchema
-  .omit({ durum: true, uretilenMiktar: true, planlananMiktar: true, partiNo: true, mamulUrunId: true, taraf: true })
-  .partial()
+export const patchSchema = patchOf(createSchema
+  .omit({ durum: true, uretilenMiktar: true, planlananMiktar: true, partiNo: true, mamulUrunId: true, taraf: true }))
   .extend({
     durum: durumEnum.optional(),
     uretilenMiktar: z.coerce.number().min(0).optional(),

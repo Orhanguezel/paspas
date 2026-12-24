@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 const sortEnum = z.enum(['ad', 'created_at']);
 const orderEnum = z.enum(['asc', 'desc']);
@@ -28,7 +29,7 @@ export const createSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
-export const patchSchema = createSchema.partial().refine(
+export const patchSchema = patchOf(createSchema).refine(
   (value) => Object.keys(value).length > 0,
   { message: 'en_az_bir_alan_gonderilmeli' },
 );

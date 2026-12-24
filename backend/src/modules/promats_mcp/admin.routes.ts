@@ -52,7 +52,7 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
   });
   app.get<{ Params: { id: string } }>('/promats-mcp/jetonlar/:id/test', protectedRoute, async (req, reply) => {
     reply.header('Cache-Control', 'private, no-store');
-    if (!z.string().uuid().safeParse(req.params.id).success) return reply.code(400).send({ error: 'gecersiz_id' });
+    if (!z.string().guid().safeParse(req.params.id).success) return reply.code(400).send({ error: 'gecersiz_id' });
     const data = await baglantiTestVerisi(req.params.id);
     if (!data) return reply.code(404).send({ error: 'jeton_bulunamadi' });
 
@@ -76,7 +76,7 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
   app.post<{ Params:{ id:string } }>('/promats-mcp/jetonlar/:id/ofis-daveti',protectedRoute,async(req,reply)=>{
     samePanelOrigin(req);
     reply.header('Cache-Control','private, no-store');
-    if(!z.string().uuid().safeParse(req.params.id).success||req.params.id!==process.env.PASPAS_OFFICE_CONNECTION)
+    if(!z.string().guid().safeParse(req.params.id).success||req.params.id!==process.env.PASPAS_OFFICE_CONNECTION)
       return reply.code(404).send({error:'ofis_baglantisi_gecersiz'});
     const result=await notifyOfficeOwner(req.params.id);
     if(!result)return reply.code(403).send({error:'ofis_yazma_gerekli'});
@@ -95,7 +95,7 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
   app.patch<{ Params: { id: string } }>('/promats-mcp/jetonlar/:id/kapsamlar', protectedRoute, async (req, reply) => {
     samePanelOrigin(req);
     reply.header('Cache-Control', 'private, no-store');
-    if (!z.string().uuid().safeParse(req.params.id).success) return reply.code(400).send({ error: 'gecersiz_id' });
+    if (!z.string().guid().safeParse(req.params.id).success) return reply.code(400).send({ error: 'gecersiz_id' });
     const parsed = scopeUpdate.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: 'gecersiz_kapsamlar' });
     const { kapsamlar, oncekiKapsamlar } = parsed.data;
@@ -107,7 +107,7 @@ export async function registerPromatsMcpAdmin(app: FastifyInstance) {
   });
   app.delete<{ Params: { id: string } }>('/promats-mcp/jetonlar/:id', protectedRoute, async (req, reply) => {
     samePanelOrigin(req);
-    if (!z.string().uuid().safeParse(req.params.id).success) return reply.code(400).send({ error: 'gecersiz_id' });
+    if (!z.string().guid().safeParse(req.params.id).success) return reply.code(400).send({ error: 'gecersiz_id' });
     if (!(await jetonIptal(req.params.id, userId(req), true))) return reply.code(404).send({ error: 'jeton_bulunamadi' });
     return { ok: true };
   });

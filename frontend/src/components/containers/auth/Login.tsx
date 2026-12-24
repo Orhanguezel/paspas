@@ -93,7 +93,8 @@ const Login: React.FC = () => {
         try {
           const status = await fetchStatus(undefined).unwrap();
           if (status?.authenticated === true && status?.is_admin === true) {
-            window.location.assign(`${adminBase}/admin`);
+            // Panel ayrı uygulamadır; Next yönlendiricisi oraya gidemez.
+            window.location.assign(new URL(`${adminBase}/admin`, window.location.origin));
             return;
           }
         } catch {

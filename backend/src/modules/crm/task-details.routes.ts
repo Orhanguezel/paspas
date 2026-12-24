@@ -11,15 +11,15 @@ import { taskDateValue } from './task-outcomes.repository';
 import { taskDateSchema } from './validation';
 
 type Row = RowDataPacket & Record<string, unknown>;
-const paramsSchema = z.object({ id: z.string().uuid(), stepId: z.string().uuid().optional() });
+const paramsSchema = z.object({ id: z.string().guid(), stepId: z.string().guid().optional() });
 const title = z.string().trim().min(1).max(255);
 const detailsPatch = z.object({
   subject: title.optional(),
   body: z.string().trim().max(5000).nullable().optional(),
-  ownerUserId: z.string().uuid().nullable().optional(),
+  ownerUserId: z.string().guid().nullable().optional(),
   dueAt: taskDateSchema.nullable().optional(),
 }).strict().refine(value => Object.keys(value).length > 0);
-const stepCreate = z.object({ id: z.string().uuid(), title }).strict();
+const stepCreate = z.object({ id: z.string().guid(), title }).strict();
 const stepPatch = z.object({ title: title.optional(), completed: z.boolean().optional() })
   .strict().refine(value => Object.keys(value).length > 0);
 

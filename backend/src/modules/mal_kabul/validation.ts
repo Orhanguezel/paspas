@@ -27,7 +27,7 @@ export const listQuerySchema = z.object({
 
 export const createSchema = z
   .object({
-    requestId: z.string().uuid().optional(),
+    requestId: z.string().guid().optional(),
     kaynakTipi: kaynakTipiEnum.default('satin_alma'),
     satinAlmaSiparisId: z.string().min(1).optional(),
     satinAlmaKalemId: z.string().min(1).optional(),

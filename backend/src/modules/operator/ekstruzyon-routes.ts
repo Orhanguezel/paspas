@@ -4,11 +4,11 @@ import { z } from 'zod';
 import { makeAdminPermissionGuard } from '@/common/middleware/permissions';
 import { EkstruzyonHatasi, repoEkstruzyonBaslat, repoEkstruzyonDurum, repoEkstruzyonDurdur } from './ekstruzyon-repository';
 
-const baslat = z.object({ id: z.string().uuid(), granulId: z.string().uuid() });
+const baslat = z.object({ id: z.string().guid(), granulId: z.string().guid() });
 const durdur = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   formulSayisi: z.number().int().positive().max(99_999_999),
-  receteId: z.string().uuid(),
+  receteId: z.string().guid(),
   formulKg: z.number().positive().max(99_999_999.9999),
 });
 

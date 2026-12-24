@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 
 const durumEnum = z.enum(['acik', 'devam_ediyor', 'beklemede', 'tamamlandi', 'iptal']);
 const oncelikEnum = z.enum(['dusuk', 'normal', 'yuksek', 'kritik']);
@@ -44,7 +45,7 @@ export const createSchema = z.object({
   terminTarihi: z.coerce.date().optional(),
 });
 
-export const updateSchema = createSchema.partial().extend({
+export const updateSchema = patchOf(createSchema).extend({
   durum: durumEnum.optional(),
   oncelik: oncelikEnum.optional(),
 });

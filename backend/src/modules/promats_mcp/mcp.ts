@@ -26,7 +26,7 @@ import { kaydetOnaySonucu } from './gecmis';
 import { istemciKatalogKaydet, katalogOzeti, sohbetTestiKaydet } from './baglanti-testi';
 
 const MAX_OUTPUT = 40_000;
-const noteId = z.string().uuid();
+const noteId = z.string().guid();
 const pendingCode = z.string().regex(/^pmcpa_[A-Za-z0-9_-]{43}$/);
 const calls = new Map<string, { minute: number; count: number }>();
 type Action = 'not_ac' | 'not_yorum' | 'not_durum' | ThemeAction | 'panel_sayfa_taslak' | 'teklif_kurali_guncelle';
@@ -284,7 +284,7 @@ function serverFor(app: FastifyInstance, ctx: JetonBaglami) {
       title: 'Teklif kuralı değişikliğini önizle',
       description: 'Son okunan revision ile sadece verilen ayarları ve maliyet kayıtlarını değiştirir. Önizlemeyi kullanıcıya gösterin ve açık onay alın.',
       inputSchema: {
-        revision: z.string().uuid(),
+        revision: z.string().guid(),
         settings: quotePolicySettingsPatch.optional(),
         setUnitCosts: z.array(quoteUnitCost).max(25).optional(),
         removeUnitCosts: z.array(quoteUnitCost.pick({ productId: true, unit: true, date: true })).max(25).optional(),

@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { RowDataPacket } from 'mysql2/promise';
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 import { pool } from '@/db/client';
 import type { TeklifKalemRow, TeklifRow } from './schema';
 
@@ -21,7 +22,7 @@ const quotePolicyFields = z.object({
   fixedDate: z.string().date().nullable(),
   unitCosts: z.array(quoteUnitCost).max(2000),
 }).strict();
-export const quotePolicySettingsPatch = quotePolicyFields.omit({ unitCosts: true }).partial();
+export const quotePolicySettingsPatch = patchOf(quotePolicyFields.omit({ unitCosts: true }));
 export const quotePolicySchema = quotePolicyFields.superRefine((policy, context) => {
   if (policy.approvalThreshold > 0 && !policy.thresholdCurrency) {
     context.addIssue({ code: 'custom', path: ['thresholdCurrency'], message: 'Onay eşiğinin para birimini seçin.' });
@@ -53,7 +54,7 @@ function parse(value: unknown): unknown {
 }
 
 type StoredPolicy = RowDataPacket & { policy: unknown; revision: string };
-export const quotePolicyChange = z.object({ revision: z.string().uuid(), policy: quotePolicySchema }).strict();
+export const quotePolicyChange = z.object({ revision: z.string().guid(), policy: quotePolicySchema }).strict();
 
 export async function readQuotePolicy() {
   const [[row]] = await pool.execute<StoredPolicy[]>('SELECT policy, revision FROM promats_quote_policy WHERE id=1');

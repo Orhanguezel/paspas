@@ -469,7 +469,7 @@ const closeBody = z.discriminatedUnion('mode', [
 ]);
 
 export const closeUretimEmri: RouteHandler = async (req, reply) => {
-  const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+  const params = z.object({ id: z.string().guid() }).safeParse(req.params);
   const body = closeBody.safeParse(req.body);
   if (!params.success || !body.success) {
     return reply.code(400).send({ error: { message: 'Geçerli bir kapatma işlemi ve iptal için gerekçe girin.' } });

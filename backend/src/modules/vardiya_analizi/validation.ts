@@ -8,7 +8,8 @@ const optionalStringArray = z
     const values = Array.isArray(value) ? value : value.split(',');
     const cleaned = values.map((item) => item.trim()).filter(Boolean);
     return cleaned.length > 0 ? cleaned : undefined;
-  });
+  })
+  .optional();
 
 export const listQuerySchema = z.object({
   tarih: z.string().date().optional(),

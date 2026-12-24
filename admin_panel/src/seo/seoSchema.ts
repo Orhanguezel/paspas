@@ -41,18 +41,18 @@ export const seoSchema = z
     title_template: nonEmpty,
     description: z.string().trim().optional(),
 
-    open_graph: seoOpenGraphSchema.default({
+    open_graph: seoOpenGraphSchema.prefault({
       type: 'website',
       images: ['/img/og-default.jpg'],
     }),
 
-    twitter: seoTwitterSchema.default({
+    twitter: seoTwitterSchema.prefault({
       card: 'summary_large_image',
       site: '',
       creator: '',
     }),
 
-    robots: seoRobotsSchema.default({
+    robots: seoRobotsSchema.prefault({
       noindex: false,
       index: true,
       follow: true,
@@ -61,6 +61,9 @@ export const seoSchema = z
   .strict();
 
 export type SeoObject = z.infer<typeof seoSchema>;
+
+/** Kayıtta olmayan bölüm şemanın değil sitenin varsayılanını alır (zod 4 `.partial()` varsayılanı doldurur). */
+const storedSeoSchema = seoSchema.extend({ open_graph: seoOpenGraphSchema.optional(), twitter: seoTwitterSchema.optional(), robots: seoRobotsSchema.optional() }).partial();
 
 export const siteMetaDefaultSchema = z
   .object({
@@ -164,7 +167,7 @@ export function parseSeoFromSettings(input: unknown): SeoObject {
 
   try {
     // DB value genelde "partial" olacağı için partial schema + merge kullanıyoruz
-    const partial = seoSchema.partial().parse(raw) as Partial<SeoObject>;
+    const partial = storedSeoSchema.parse(raw) as Partial<SeoObject>;
 
     return {
       ...base,

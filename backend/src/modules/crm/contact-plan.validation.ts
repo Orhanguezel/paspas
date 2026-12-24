@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const channel = z.enum(['call', 'meeting', 'email', 'whatsapp']);
 const contactFields = {
-  contactId: z.string().uuid().nullable(),
+  contactId: z.string().guid().nullable(),
   topic: z.string().trim().max(255).nullable(),
   channel,
 };

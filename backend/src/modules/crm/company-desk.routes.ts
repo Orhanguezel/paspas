@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { patchOf } from '../_shared/patch-schema';
 import { companySupplierSchema, saveCompanySupplier } from './company-suppliers';
 import { planCompanyContact } from './contact-plans';
 import { planContactSchema } from './contact-plan.validation';
@@ -13,7 +14,7 @@ import { companyCustomsBatch, customsBatchSearch, customsCompanySearch, lastComp
 import { pool } from '@/db/client';
 import { structuredCompanyFields, structuredCompanyState, writeStructuredCompany } from './structured-profile';
 
-const idSchema = z.object({ id: z.string().uuid() });
+const idSchema = z.object({ id: z.string().guid() });
 const profileSchema = z.object({
   buyerType: z.string().trim().max(100).nullable().optional(),
   companyNote: z.string().trim().max(5000).nullable().optional(),
@@ -36,7 +37,7 @@ const contactSchema = z.object({
   whatsappEnabled: z.boolean().nullable().optional(),
   whatsappPhone: z.string().trim().max(32).nullable().optional(),
 });
-const contactParams = idSchema.extend({ contactId: z.string().uuid() });
+const contactParams = idSchema.extend({ contactId: z.string().guid() });
 const whatsappSchema = z.object({ whatsappEnabled: z.boolean().nullable(), whatsappPhone: z.string().trim().max(32).nullable() });
 function contactError(error: unknown, reply: FastifyReply) {
   if (error instanceof Error && error.message === 'gecersiz_whatsapp_numarasi') {
@@ -101,7 +102,7 @@ export async function registerCompanyDesk(app: FastifyInstance) {
     const body = parse(companyCustomsBatch, req.body, reply);
     if (body) return customsBatchSearch(actor(req), body.ids);
   });
-  const supplierParams = idSchema.extend({ supplierId: z.string().uuid().optional() });
+  const supplierParams = idSchema.extend({ supplierId: z.string().guid().optional() });
   app.route({
     method: 'POST',
     url: '/crm/sirketler/:id/tedarikciler',
@@ -177,7 +178,7 @@ export async function registerCompanyDesk(app: FastifyInstance) {
   app.patch('/crm/sirketler/:id/kisiler/:contactId', { preHandler: guard }, async (req, reply) => {
     const params = parse(contactParams, req.params, reply);
     if (!params) return;
-    const body = parse(contactSchema.partial().refine((value) => Object.keys(value).length > 0), req.body, reply);
+    const body = parse(patchOf(contactSchema).refine((value) => Object.keys(value).length > 0), req.body, reply);
     if (!body) return;
     try {
       const result = await editCompanyContact(params.id, params.contactId, body);

@@ -24,7 +24,7 @@ const finding = z.discriminatedUnion("kind", [
 ]);
 export const companyFindingsSchema = z.object({
   companies: z.array(z.object({
-    customerId: z.string().uuid(),
+    customerId: z.string().guid(),
     findings: z.array(finding).min(1).max(15),
   }).strict()).min(1).max(10),
 }).strict();

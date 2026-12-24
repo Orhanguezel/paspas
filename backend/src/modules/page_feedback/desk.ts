@@ -6,8 +6,8 @@ import { z } from 'zod';
 import { pool } from '@/db/client';
 import type { PageFeedbackThreadDto } from './schema';
 
-const idSchema = z.object({ id: z.string().uuid() });
-const watcherSchema = z.object({ id: z.string().uuid(), userId: z.string().uuid() });
+const idSchema = z.object({ id: z.string().guid() });
+const watcherSchema = z.object({ id: z.string().guid(), userId: z.string().guid() });
 const actionSchema = z.object({
   party: z.enum(['biz', 'talep_sahibi', 'baska', 'kimse']),
   workPhase: z.enum(['ongoing', 'approval']).nullable().optional(),
@@ -137,7 +137,7 @@ export async function listWatcherCandidates(req: FastifyRequest, reply: FastifyR
 }
 
 export async function addWatcher(req: FastifyRequest, reply: FastifyReply) {
-  const params = idSchema.safeParse(req.params); const body = z.object({ userId: z.string().uuid() }).safeParse(req.body);
+  const params = idSchema.safeParse(req.params); const body = z.object({ userId: z.string().guid() }).safeParse(req.body);
   if (!params.success || !body.success) return bad(reply);
   try {
     if (!(await exists(params.data.id))) return reply.code(404).send({ error: { message: 'not_bulunamadi' } });
