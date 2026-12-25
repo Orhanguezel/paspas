@@ -150,30 +150,22 @@ for (const width of [1440, 390]) {
       await page.screenshot({path:testInfo.outputPath('uretim-emirleri.png')});
     });
 
-    test('iş yükü listesinde ortak başlıklar, tam ad ve plan ayrıntıları görünür', async ({ page }, testInfo) => {
+    test('iş yükü listesinde makine sütunları ve çalışan iş kartı görünür', async ({ page }, testInfo) => {
       await mockLists(page);
       await page.goto('/admin/is-yukler');
-      const workload = page.getByRole('region', { name: 'İş yükleri · M01 — Enjeksiyon' });
-      const heading = workload.locator('[aria-hidden="true"]').getByText('Hedef Üretim', { exact: true });
-      await expect(heading).toHaveCount(1);
-      if (width === 1440) {
-        await expect(heading).toBeVisible();
-      } else {
-        await expect(heading).toBeHidden();
-        await expect(workload.locator('p').filter({ hasText: /^Hedef Üretim$/ })).toBeVisible();
-      }
-      await expect(page.getByRole('link', { name: 'UE-TEST-SAĞ' })).toHaveAttribute('href', '/admin/uretim-emirleri/sag-1');
-      const name = page.getByText(product, { exact: true });
-      await expect(name).toHaveCount(1);
-      await expectReadable(name, 'section');
+      const workload = page.getByRole('region', { name: 'Enjeksiyon' });
+      await expect(workload.getByRole('meter', { name: 'Göreli iş yükü' })).toHaveAttribute('aria-valuenow', '100');
+      const card = workload.getByRole('link', { name: `${product} üretim detayı` });
+      await expect(card).toHaveAttribute('href', '/admin/uretim-emirleri/sag-1');
+      await expect(card.getByText('UE-TEST-SAĞ')).toHaveCount(0);
+      await expect(card.getByText('Çalışıyor', { exact: true })).toBeVisible();
+      await expect(card.getByText('Stoğa Üretim', { exact: true })).toBeVisible();
+      await expect(card.getByText(product, { exact: true })).toHaveCount(1);
+      for (const label of ['Toplam', 'Üretilen', 'Kalan']) await expect(card.getByText(label, { exact: true })).toBeVisible();
       for (const amount of ['18.000 adet', '5.580 adet', '12.420 adet']) {
-        await expectReadable(page.getByText(amount, { exact: true }), 'section');
+        await expectReadable(card.getByText(amount, { exact: true }), 'section');
       }
-      await expect(page.getByRole('paragraph').filter({ hasText: /^02\/12 15:15$/ })).toBeVisible();
-      await page.getByText('Kaydedilmiş plan ve ayrıntılar', { exact: true }).click();
-      await expect(page.getByText(/Plan başlangıcı:/)).toBeVisible();
-      await page.getByText('Hesap ayrıntıları', { exact: true }).click();
-      await expect(page.getByText('Test tahmini', { exact: true })).toBeVisible();
+      await expect(card.getByText(/^Planlanan bitiş: 02\/12 15:15$/)).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       await page.screenshot({path:testInfo.outputPath('is-yukleri.png')});
     });

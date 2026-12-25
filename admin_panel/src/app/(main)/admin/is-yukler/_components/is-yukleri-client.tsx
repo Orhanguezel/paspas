@@ -2,7 +2,8 @@
 import { machineSortName, orderMachineGroups } from '@/integrations/shared/erp/machine-display-order';
 import { machineLabel } from '@/lib/erp/machine-label';
 import { operationAmounts } from '@/lib/erp/operation-amounts';
-import { ForecastEnd, QuantitySummary } from '@/components/queue-estimate';
+import { ForecastEnd, QuantitySummary, quantityValues } from '@/components/queue-estimate';
+import { baslamadi, isBitisi, musteriEtiketi, netKalanSaat, saatMetni, urunBasligi, yukOrani } from './is-yuku-karti';
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -22,7 +23,7 @@ import {
   useListIsYukleriAdminQuery,
 } from '@/integrations/endpoints/admin/erp/is_yukler_admin.endpoints';
 import { useListMakinelerAdminQuery } from '@/integrations/endpoints/admin/erp/makine_havuzu_admin.endpoints';
-import { IS_YUKU_DURUM_BADGE, IS_YUKU_DURUM_LABELS, type IsYukuDto } from '@/integrations/shared/erp/is_yukler.types';
+import { IS_YUKU_DURUM_LABELS, type IsYukuDto } from '@/integrations/shared/erp/is_yukler.types';
 
 type MakineGrubu = {
   makineId: string;
@@ -40,58 +41,64 @@ function fmtDate(value: string | null) {
 }
 
 const orderText = 'text-black font-normal [&_p]:text-black [&_p]:font-normal';
-const workloadColumns = 'items-start gap-x-4 gap-y-2 px-2 md:min-w-[44rem] md:grid-cols-[minmax(14rem,2fr)_minmax(18rem,2fr)_minmax(10rem,1fr)]';
 
-function ListRow({ item }: { item: IsYukuDto }) {
+function IsYukuKarti({ item }: { item: IsYukuDto }) {
   const isRunning = item.durum === 'calisiyor';
-  const isDone = item.durum === 'tamamlandi';
-
-  const product = item.operasyonAdi || item.urunAd || item.mamulAd || '—';
-  const parentProduct = item.mamulAd || item.urunAd;
-  const productInfo = parentProduct !== product ? parentProduct : null;
-
-  const rowBorder = isDone
-    ? 'border-destructive/[var(--panel-appearance-color-opacity-b322f5a71)] bg-rose-50'
-    : isRunning
-      ? 'border-emerald-300 bg-emerald-50'
-      : 'bg-white';
+  const compact = baslamadi(item);
+  const { baslik, altBaslik } = urunBasligi(item);
+  const { unit, target, produced, remaining } = quantityValues(operationAmounts(item));
+  const amount = (value: number) => `${value.toLocaleString('tr-TR')} ${unit}`;
+  const surface = isRunning
+    ? 'border-[var(--state-success-border)] bg-[var(--state-success-soft)] p-3'
+    : item.durum === 'tamamlandi'
+      ? 'bg-muted p-2'
+      : 'bg-card p-2';
+  const end = isBitisi(item);
 
   return (
-    <div className={`${workloadColumns} ${orderText} grid border-b py-1.5 text-sm last:border-b-0 ${rowBorder}`}>
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-mono">{item.sira}</span>
-          <Link
-            href={`/admin/uretim-emirleri/${item.uretimEmriId}`}
-            className="wrap-anywhere font-mono text-black font-normal hover:underline"
-          >
-            {item.emirNo}
-          </Link>
-          {item.durum !== 'bekliyor' && (
-            <Badge variant={IS_YUKU_DURUM_BADGE[item.durum] ?? 'outline'}>
+    <li>
+      <Link
+        href={`/admin/uretim-emirleri/${item.uretimEmriId}`}
+        aria-label={`${baslik} üretim detayı`}
+        className={`block space-y-1 rounded-md border text-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-ring ${surface}`}
+      >
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <p className={`wrap-anywhere font-medium ${isRunning ? 'text-base' : 'text-sm'}`}>{baslik}</p>
+            {altBaslik && <p className="wrap-anywhere text-xs">{altBaslik}</p>}
+            <p className="wrap-anywhere text-xs text-muted-foreground">{musteriEtiketi(item.musteriAd)}</p>
+          </div>
+          {compact ? (
+            <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums">{amount(target)}</span>
+          ) : (
+            <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-xs font-semibold ${isRunning ? 'border-[var(--state-success-border)] text-[color:var(--panel-success-ink)]' : 'text-muted-foreground'}`}>
+              {isRunning && <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--state-success)]" />}
               {IS_YUKU_DURUM_LABELS[item.durum] ?? item.durum}
-            </Badge>
+            </span>
           )}
-          {item.montaj && <Badge variant="secondary"><Wrench className="size-3" /> Montaj</Badge>}
         </div>
-        <p className="wrap-anywhere text-base">{product}</p>
-        {productInfo && <p className="wrap-anywhere">{productInfo}</p>}
-      </div>
-      <div className="min-w-0">
-        <QuantitySummary item={operationAmounts(item)} compact grouped />
-      </div>
-      <div className="min-w-0">
-        <ForecastEnd value={item.tahminiBitis} compact grouped />
-      </div>
-    </div>
+        {item.montaj && <Badge variant="secondary"><Wrench className="size-3" /> Montaj</Badge>}
+        {!compact && (
+          <dl className="grid grid-cols-3 gap-x-2 text-sm tabular-nums">
+            <div><dt className="text-xs text-muted-foreground">Toplam</dt><dd className="font-bold">{amount(target)}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Üretilen</dt><dd>{amount(produced)}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Kalan</dt><dd>{amount(remaining)}</dd></div>
+          </dl>
+        )}
+        <p className="flex flex-wrap justify-between gap-x-2 text-xs text-muted-foreground tabular-nums">
+          <span>Planlanan bitiş: {end ? fmtDate(end) : 'Bitiş belirsiz'}</span>
+          <span>Net kalan: {saatMetni(netKalanSaat(item))}</span>
+        </p>
+      </Link>
+    </li>
   );
 }
 
-function MakineGrubuBasligi({ group, board = false }: { group: MakineGrubu; board?: boolean }) {
+function MakineGrubuBasligi({ group, board = false, loadPercent }: { group: MakineGrubu; board?: boolean; loadPercent?: number }) {
   const calisanSayisi = group.items.filter((item) => item.durum === 'calisiyor').length;
   const bitisBelirsiz = group.items.some(item => item.tahminAciklama && !item.tahminiBitis);
   const sonIsBitis = group.items.reduce((latest, item) => {
-    const end = item.tahminAciklama ? item.tahminiBitis : item.planlananBitis;
+    const end = isBitisi(item);
     if (!end) return latest;
     if (!latest) return end;
     return new Date(end) > new Date(latest) ? end : latest;
@@ -104,13 +111,13 @@ function MakineGrubuBasligi({ group, board = false }: { group: MakineGrubu; boar
             <div className="text-muted-foreground">İş</div>
             <div className="font-semibold tabular-nums">{group.items.length}</div>
           </div>
-          {board && <div className="text-center">
+          {(board || loadPercent !== undefined) && <div className="text-center">
             <div className="text-muted-foreground">Aktif</div>
             <div className="font-semibold tabular-nums text-[color:var(--panel-success-ink)]">{calisanSayisi}</div>
           </div>}
           <div className="text-center">
             <div className="text-muted-foreground">Net kalan süre</div>
-            <div className="font-semibold tabular-nums whitespace-nowrap">{group.items.reduce((sum,item)=>sum+(item.miktarHesabi?.hesaplanabilir?item.miktarHesabi.kalanSureSaniye/3600:Math.max(0,item.planlananMiktar-item.uretilenMiktar)/Math.max(1,item.planlananMiktar)*item.planlananSureDk/60),0).toLocaleString('tr-TR',{maximumFractionDigits:2})} saat</div>
+            <div className="font-semibold tabular-nums whitespace-nowrap">{saatMetni(grupNetKalanSaat(group))}</div>
           </div>
           <div className="text-center">
             <div className="text-muted-foreground">Tahmini son bitiş</div>
@@ -121,7 +128,23 @@ function MakineGrubuBasligi({ group, board = false }: { group: MakineGrubu; boar
             )}
           </div>
         </div>
+        {loadPercent !== undefined && (
+          <div
+            role="meter"
+            aria-label="Göreli iş yükü"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={loadPercent}
+            className="h-1.5 w-full overflow-hidden rounded-full bg-background"
+          >
+            <div className="h-full rounded-full bg-primary" style={{ width: `${loadPercent}%` }} />
+          </div>
+        )}
       </div>);
+}
+
+function grupNetKalanSaat(group: MakineGrubu) {
+  return group.items.reduce((sum, item) => sum + netKalanSaat(item), 0);
 }
 
 function IsYukuPanosu({ groups }: { groups: MakineGrubu[] }) {
@@ -147,16 +170,28 @@ function IsYukuPanosu({ groups }: { groups: MakineGrubu[] }) {
   </div>;
 }
 
-function MakineGrubuPanel({ group }: { group: MakineGrubu }) {
+function MakineGrubuPanel({ group, loadPercent }: { group: MakineGrubu; loadPercent: number }) {
   return (
-    <section className="rounded-lg border">
-      <MakineGrubuBasligi group={group} />
-      <div>
-        {group.items.length === 0 ? (
-          <div className="py-4 text-center text-xs text-muted-foreground">Kuyruk boş</div>
-        ) : group.items.map((item) => <ListRow key={item.kuyrukId} item={item} />)}
-      </div>
+    <section aria-label={group.makineAd} className="flex min-w-0 flex-col rounded-lg border">
+      <MakineGrubuBasligi group={group} loadPercent={loadPercent} />
+      {group.items.length === 0 ? (
+        <div className="py-4 text-center text-xs text-muted-foreground">Kuyruk boş</div>
+      ) : (
+        <ol className="space-y-1.5 p-2">
+          {group.items.map((item) => <IsYukuKarti key={item.kuyrukId} item={item} />)}
+        </ol>
+      )}
     </section>
+  );
+}
+
+function IsYukuListesi({ groups }: { groups: MakineGrubu[] }) {
+  const hours = groups.map(grupNetKalanSaat);
+  const highest = Math.max(0, ...hours);
+  return (
+    <div role="region" aria-label="Makine iş yükleri listesi" tabIndex={0} className="grid max-h-[70dvh] auto-cols-[minmax(17rem,1fr)] grid-flow-col items-start gap-3 overflow-auto pb-2">
+      {groups.map((group, index) => <MakineGrubuPanel key={group.makineId} group={group} loadPercent={yukOrani(hours[index] ?? 0, highest)} />)}
+    </div>
   );
 }
 
@@ -261,18 +296,7 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
         <div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground text-sm">
           {t('admin.erp.isYukler.notFound')}
         </div>
-      ) : board ? <IsYukuPanosu groups={localGroups} /> : (
-        <div role="region" aria-label="Makine iş yükleri listesi" tabIndex={0} className="max-h-[70dvh] space-y-3 overflow-auto">
-          <div className={`${workloadColumns} sticky top-0 z-10 hidden border bg-card py-1.5 text-sm font-medium md:grid`} aria-hidden="true">
-            <span>Operasyon</span>
-            <div className="grid grid-cols-3 gap-x-3">
-              <span>Hedef Üretim</span><span>Üretilen</span><span>Kalan</span>
-            </div>
-            <span>Planlanan Bitiş</span>
-          </div>
-          {localGroups.map((group) => <MakineGrubuPanel key={group.makineId} group={group} />)}
-        </div>
-      )}
+      ) : board ? <IsYukuPanosu groups={localGroups} /> : <IsYukuListesi groups={localGroups} />}
     </div>
   );
 }

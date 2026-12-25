@@ -49,6 +49,22 @@ export function ForecastEnd({ value, compact = false, grouped = false }: { value
     </div>
   );
 }
+type QuantityItem = {
+  miktarHesabi?: MiktarHesabi;
+  planlananMiktar: number;
+  uretilenMiktar: number;
+  birim?: string;
+  cevrimSuresiSn?: number;
+  montaj?: boolean;
+};
+export function quantityValues(item: QuantityItem) {
+  const q = item.miktarHesabi?.hesaplanabilir ? item.miktarHesabi : null;
+  const unit = q ? "takım" : (item.birim ?? (item.montaj ? "takım" : item.cevrimSuresiSn ? "baskı" : "adet"));
+  const target = q?.hedefTakim ?? item.planlananMiktar,
+    produced = q?.uretilenTakim ?? item.uretilenMiktar,
+    remaining = q?.kalanTakim ?? Math.max(0, target - produced);
+  return { unit, target, produced, remaining };
+}
 export function QuantitySummary({
   item,
   compact = false,
@@ -56,20 +72,9 @@ export function QuantitySummary({
 }: {
   compact?: boolean;
   grouped?: boolean;
-  item: {
-    miktarHesabi?: MiktarHesabi;
-    planlananMiktar: number;
-    uretilenMiktar: number;
-    birim?: string;
-    cevrimSuresiSn?: number;
-    montaj?: boolean;
-  };
+  item: QuantityItem;
 }) {
-  const q = item.miktarHesabi?.hesaplanabilir ? item.miktarHesabi : null;
-  const unit = q ? "takım" : (item.birim ?? (item.montaj ? "takım" : item.cevrimSuresiSn ? "baskı" : "adet"));
-  const target = q?.hedefTakim ?? item.planlananMiktar,
-    produced = q?.uretilenTakim ?? item.uretilenMiktar,
-    remaining = q?.kalanTakim ?? Math.max(0, target - produced);
+  const { unit, target, produced, remaining } = quantityValues(item);
   return (
     <div className={grouped ? "grid grid-cols-3 gap-x-3 text-base" : compact ? "flex flex-wrap gap-x-3 gap-y-1 text-base" : "grid grid-cols-3 gap-4 text-base"}>
       {[
