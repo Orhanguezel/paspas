@@ -5329,7 +5329,7 @@
         "newItem": "Yeni Emir",
         "editItem": "Üretim Emrini Düzenle",
         "newItemFull": "Yeni Üretim Emri",
-        "searchPlaceholder": "Emir no ara…",
+        "searchPlaceholder": "Ürün, müşteri veya emir no ara…",
         "notFound": "Üretim emri bulunamadı",
         "deleteTitle": "Üretim emrini sil?",
         "siparissiz": "Siparişsiz",

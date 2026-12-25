@@ -33,6 +33,7 @@ import { IS_YUKU_DURUM_BADGE, IS_YUKU_DURUM_LABELS } from "@/integrations/shared
 import { EMIR_DURUM_BADGE, EMIR_DURUM_LABELS } from "@/integrations/shared/erp/uretim_emirleri.types";
 
 import UretimEmriForm from "../../_components/uretim-emri-form";
+import { uretimAmaci } from "../../_components/uretim-emri-ozet";
 
 interface Props {
   id: string;
@@ -284,7 +285,7 @@ export default function UretimEmriDetayClient({ id }: Props) {
           <div className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
             <div className="flex justify-between sm:flex-col sm:gap-0.5">
               <span className="text-muted-foreground">Müşteri</span>
-              <span className="font-medium">{emri.musteriAd ?? (emri.musteriOzetTipi === "manuel" ? "Manuel üretim" : "—")}</span>
+              <span className="font-medium">{uretimAmaci(emri)}</span>
             </div>
             {assembly && (
               <div>

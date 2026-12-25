@@ -12,6 +12,7 @@ import { recalcMakineKuyrukTarihleri } from '@/modules/_shared/planlama';
 import { musteriler } from '@/modules/musteriler/schema';
 import { operatorGunlukKayitlari } from '@/modules/operator/schema';
 import { varsayilanMontaj } from './montaj-taraf';
+import { emirAramaKosulu } from './search';
 import { receteKalemleri, receteler } from '@/modules/receteler/schema';
 import { satisSiparisleri, siparisKalemleri } from '@/modules/satis_siparisleri/schema';
 import { refreshSiparisDurum, getSiparisIdsByUretimEmriId, getKalemIdsByUretimEmriId } from '@/modules/satis_siparisleri/repository';
@@ -199,7 +200,7 @@ function getDeleteState(row: UretimEmriRow, operasyonlar: EmirOperasyonPlanRow[]
 
 function buildWhere(query: ListQuery): SQL | undefined {
   const conditions: SQL[] = [];
-  if (query.q) conditions.push(like(uretimEmirleri.emir_no, `%${query.q}%`));
+  if (query.q) conditions.push(emirAramaKosulu(query.q));
   if (query.siparisId) {
     conditions.push(
       sql`${uretimEmirleri.id} IN (

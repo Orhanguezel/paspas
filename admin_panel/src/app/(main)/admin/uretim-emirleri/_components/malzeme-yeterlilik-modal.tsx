@@ -63,7 +63,9 @@ function RecipeDetail({ label, params, stage }: {
   </details>;
 }
 
-export function MalzemeYeterlilikButton({ orders, sets }: { orders: UretimEmriDto[]; sets: number }) {
+export function MalzemeYeterlilikButton({ orders, sets, ayrintili = false }: {
+  orders: UretimEmriDto[]; sets: number; ayrintili?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const params = productionRequest(orders, sets);
   const { currentData, isError } = useCheckYeterlilikAdminQuery(params, {
@@ -73,11 +75,21 @@ export function MalzemeYeterlilikButton({ orders, sets }: { orders: UretimEmriDt
   const rows = materialRows(lines, "product");
   const count = rows.filter(r => r.stokTakipAktif !== false && r.eksikMiktar > 0).length;
   const label = count ? "Malzeme Yeterliliği, " + count + " eksik kalem" : "Malzeme Yeterliliği";
+  const missing = rows.filter(r => r.stokTakipAktif !== false && r.eksikMiktar > 0);
   return <>
-    <Button variant="ghost" size="sm" className={count ? "h-7 text-destructive" : "h-7 text-muted-foreground"}
+    {ayrintili ? <div className="space-y-1 text-sm">
+      {isError || !params.urunId || sets <= 0 ? <p className="text-muted-foreground">Malzeme ihtiyacı hesaplanamadı.</p>
+        : !currentData ? <p aria-live="polite" className="text-muted-foreground">Malzeme bilgisi yükleniyor…</p>
+        : missing.length === 0 ? <p>{rows.length} malzeme kalemi, eksik yok.</p>
+        : <ul className="space-y-0.5 text-destructive">{missing.map(row =>
+          <li key={row.malzemeId}>{row.malzemeAd || row.malzemeKod}: {fmt.format(row.eksikMiktar)} {row.birim} eksik</li>)}</ul>}
+      <Button variant="outline" size="sm" className="h-7" onClick={() => setOpen(true)}>
+        <PackageCheck className="size-4" /> Malzeme Yeterliliği
+      </Button>
+    </div> : <Button variant="ghost" size="sm" className={count ? "h-7 text-destructive" : "h-7 text-muted-foreground"}
       aria-label={label} title={label} onClick={() => setOpen(true)}>
       <PackageCheck className="size-4" />{count > 0 && <span>{count}</span>}
-    </Button>
+    </Button>}
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-[85dvh] w-[calc(100vw-2rem)] overflow-auto p-4 sm:max-w-4xl sm:p-5">
         <DialogHeader>
