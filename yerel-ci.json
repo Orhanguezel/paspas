@@ -3,6 +3,22 @@
     {
       "ad": "Bağımlılık açıkları",
       "komut": "(cd admin_panel && bun audit --audit-level=high) && (cd backend && bun audit --audit-level=high) && (cd frontend && bun audit --audit-level=high)"
+    },
+    {
+      "ad": "Backend testleri ve tipleri",
+      "komut": "cd backend && bun install --frozen-lockfile && export NODE_ENV=test JWT_SECRET=$(head -c 32 /dev/urandom | base64 -w0) COOKIE_SECRET=$(head -c 32 /dev/urandom | base64 -w0) && bun test $(find src -name '*.test.ts') && node --experimental-strip-types --test $(find src -name '*.test.mjs') && bun x tsc -p tsconfig.json --noEmit"
+    },
+    {
+      "ad": "Panel testleri ve tipleri",
+      "komut": "cd admin_panel && bun install --frozen-lockfile && bun run locales:generate && bun run test && node --experimental-strip-types --test $(find src -name '*.test.mjs') && bun x tsc --noEmit"
+    },
+    {
+      "ad": "Site tipleri",
+      "komut": "cd frontend && bun install --frozen-lockfile && bun run typecheck"
+    },
+    {
+      "ad": "Not hattı köprüsü",
+      "komut": "node --test deploy/not-hatti.test.mjs"
     }
   ]
 }

@@ -88,7 +88,9 @@ test('repoAtaOperasyon karşı montajı ve makinesini hedefle aynı işlemde gü
     const scope = { parti:'P', mamul:'M', emir:target.uretim_emri_id, urun:target.urun_id };
     const ops = [target,other].map((o,i)=>({...o,durum:'bekliyor',montaj:i}));
     const tx = database([[{ is_active:1,durum:'aktif' }], [scope], orders, ops, [ops[0]],
-      [{is_active:1,durum:'planlandi'}], [], [], [{durum:'planlandi'}]]);
+      [{is_active:1,durum:'planlandi'}], [], [], [{durum:'planlandi'}],
+      // Kapanış denetimi: atanan emrin partisi ve o partide tek montaj operasyonu.
+      [{batch:'P',product:'M'}], [{batch:'P',product:'M',side:'sag',assembly:1},{batch:'P',product:'M',side:'sol',assembly:0}]]);
     const writes = [];
     tx.for = () => tx;
     tx.update = () => ({ set: patch => ({ where: condition => writes.push({patch,condition}) }) });
@@ -96,7 +98,7 @@ test('repoAtaOperasyon karşı montajı ve makinesini hedefle aynı işlemde gü
     const assign = bind(code, 'repoAtaOperasyon', {
       db:{transaction:callback=>callback(tx)}, readMontajKalemleri:()=>pair,
       uretimEmirleri:{}, uretimEmriOperasyonlari:{id:'op',uretim_emri_id:'order'},
-      makineler:{}, makineKuyrugu:{}, sql:noop, desc:noop,
+      makineler:{}, makineKuyrugu:{}, sql:noop, desc:noop, or:noop, ne:noop,
       and:(...conditions)=>conditions, eq:(key,value)=>[key,value],
       recalcMakineKuyrukTarihleri:noop, assertKalipMakineUyumlu:noop,
     });

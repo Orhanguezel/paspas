@@ -9,8 +9,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { repoList } from '../repository';
 
-const isTestEnv = process.env.NODE_ENV === 'test';
-const allowDbIntegration = isTestEnv || process.env.RUN_DB_INTEGRATION === '1';
+const allowDbIntegration = process.env.RUN_DB_INTEGRATION === '1';
 const describeIntegration = allowDbIntegration ? describe : describe.skip;
 
 describeIntegration('stoklar repoList filter guard', () => {

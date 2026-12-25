@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Paspas ve Promats'ı GitHub main'inden yayınlar: hazır paketi gönderir, sunucuda geçirir, çalışan sürümü doğrular.
-# Paket yoksa üretir. Geçiş sağlıksızsa sunucudaki betik önceki sürüme döner. Şema göçü ayrı adımdır.
+# Paket yoksa üretir. Geçişten önce yeni şema dosyaları uygulanır. Geçiş sağlıksızsa sunucudaki betik önceki sürüme döner.
 #   DEPLOY_SERVER=<ssh adı> scripts/deploy/yayinla.sh [paket.tar.gz]
 export LC_ALL=C.UTF-8
 set -euo pipefail
@@ -31,6 +31,8 @@ trap 'rm -f -- "/var/tmp/$name" "/var/tmp/$name.sh"' EXIT
 cd /var/www/paspas
 git fetch -q origin main
 git merge -q --ff-only "$commit"
+value() { sed -n "s/^\$1=//p" /var/www/paspas-runtime/shared/backend.env | head -n 1 | tr -d "\"'"; }
+DB_USER="\$(value DB_USER)" DB_PASS="\$(value DB_PASSWORD)" DB_NAME="\$(value DB_NAME)" bash scripts/deploy/apply-paspas-migrations.sh
 bash scripts/deploy/activate-release-artifact.sh "/var/tmp/$name"
 REMOTE
 remote "log=/var/log/paspas-yayin.log; : >\$log; setsid bash '/var/tmp/$name.sh' >\$log 2>&1 </dev/null & pid=\$!; tail -q -n +1 -s 1 --pid=\$pid -f /var/log/paspas-yayin.log; wait \$pid"

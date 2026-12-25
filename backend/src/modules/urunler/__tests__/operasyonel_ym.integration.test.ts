@@ -13,8 +13,7 @@ import { syncBagliAsilUrunOperasyonlariFromYariMamul } from "../service";
 // NODE_ENV=test zorunluğu: izole `promats_erp_test` DB'sini kullanmak için.
 // `bun run test` paket script'i bu env'i set eder; manuel `bun test` çağrısında
 // canlı DB'yi korumak için skip'e düşer.
-const isTestEnv = process.env.NODE_ENV === "test";
-const allowDbIntegration = isTestEnv || process.env.RUN_DB_INTEGRATION === "1";
+const allowDbIntegration = process.env.RUN_DB_INTEGRATION === "1";
 const describeIntegration = allowDbIntegration ? describe : describe.skip;
 
 const ids = {

@@ -14,8 +14,7 @@ import { closeAllExpiredOpenShifts } from '../repository';
 import { vardiyaKayitlari } from '../schema';
 import { startShiftAutoCloseScheduler, stopShiftAutoCloseScheduler } from '../shift_scheduler';
 
-const isTestEnv = process.env.NODE_ENV === 'test';
-const allowDbIntegration = isTestEnv || process.env.RUN_DB_INTEGRATION === '1';
+const allowDbIntegration = process.env.RUN_DB_INTEGRATION === '1';
 const describeIntegration = allowDbIntegration ? describe : describe.skip;
 
 const ids = {

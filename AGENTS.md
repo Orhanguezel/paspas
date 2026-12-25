@@ -18,6 +18,14 @@
 - Yanıtı, Hikâye kaydını ve son durumu panelden veya API'den geri okuyup doğrula.
   Kullanıcıya burada da ne yapıldığını, canlı sonucu ve bekleyen adımları yaz.
 
+## Yazılımcı notu hattı
+
+- Koordinatörün yazılımcıya bıraktığı notu hat kendisi çözer ve canlıya alır. Kurallar ve komutlar
+  `lola-ajan-ofisi/docs/not-hatti.md` dosyasındadır. Bu depodaki köprü `deploy/not-hatti.mjs` dosyasıdır.
+- Main’e giren değişiklik `yerel-ci.json` adımlarından geçer. Veritabanı isteyen test `RUN_DB_INTEGRATION=1`
+  olmadan çalışmaz.
+- Yayın yeni şema dosyalarını kendisi uygular. Elle göç çalıştırma.
+
 ## Hidayet’e görünen yazılımcı notları
 
 - Yorum, sıradaki adım ve teslim kanıtı Hidayet’in panelde göreceği sonucu,
