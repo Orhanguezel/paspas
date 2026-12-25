@@ -59,6 +59,29 @@ export interface IsYukuListResponse {
   total: number;
 }
 
+export interface IsYukuGunlukDilim {
+  kuyrukId: string;
+  tarih: string;
+  baslangic: string;
+  bitis: string;
+  oranBaslangic: number;
+  oranBitis: number;
+  oncekiGundenDevam: boolean;
+  sonrakiGuneDevam: boolean;
+}
+
+export interface IsYukuGunlukMakinePlani {
+  makineId: string;
+  gunler: { tarih: string; calisir: boolean }[];
+  dilimler: IsYukuGunlukDilim[];
+}
+
+export interface IsYukuGunlukPlan {
+  baslangic: string;
+  gun: number;
+  makineler: IsYukuGunlukMakinePlani[];
+}
+
 export const IS_YUKU_DURUM_LABELS: Record<string, string> = {
   bekliyor: "Bekliyor",
   calisiyor: "Çalışıyor",
@@ -135,5 +158,28 @@ export function normalizeIsYukuList(res: unknown): IsYukuListResponse {
   return {
     items: (rawItems as unknown[]).map(normalizeIsYuku),
     total: toNum(r.total, rawItems.length),
+  };
+}
+
+export function normalizeIsYukuGunlukPlan(res: unknown): IsYukuGunlukPlan {
+  const r = isRecord(res) ? res : {};
+  const list = (v: unknown) => (Array.isArray(v) ? v : []).filter(isRecord);
+  return {
+    baslangic: toStr(r.baslangic),
+    gun: toNum(r.gun),
+    makineler: list(r.makineler).map((m) => ({
+      makineId: toStr(m.makineId),
+      gunler: list(m.gunler).map((g) => ({ tarih: toStr(g.tarih), calisir: g.calisir === true })),
+      dilimler: list(m.dilimler).map((d) => ({
+        kuyrukId: toStr(d.kuyrukId),
+        tarih: toStr(d.tarih),
+        baslangic: toStr(d.baslangic),
+        bitis: toStr(d.bitis),
+        oranBaslangic: toNum(d.oranBaslangic),
+        oranBitis: toNum(d.oranBitis),
+        oncekiGundenDevam: d.oncekiGundenDevam === true,
+        sonrakiGuneDevam: d.sonrakiGuneDevam === true,
+      })),
+    })),
   };
 }

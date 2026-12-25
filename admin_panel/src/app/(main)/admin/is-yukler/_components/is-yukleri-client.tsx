@@ -2,7 +2,8 @@
 import { machineSortName, orderMachineGroups } from '@/integrations/shared/erp/machine-display-order';
 import { machineLabel } from '@/lib/erp/machine-label';
 import { operationAmounts } from '@/lib/erp/operation-amounts';
-import { ForecastEnd, QuantitySummary, quantityValues } from '@/components/queue-estimate';
+import { quantityValues } from '@/components/queue-estimate';
+import { dilimSaati, fabrikaBugunu, gunEkle, gunEtiketi, gunlukMiktar, ilerlemeYuzdesi, PANO_GUN_SECENEKLERI, panoKartlari, type PanoKarti } from './gunluk-pano';
 import { baslamadi, isBitisi, musteriEtiketi, netKalanSaat, saatMetni, urunBasligi, yukOrani } from './is-yuku-karti';
 
 import { useMemo, useState } from 'react';
@@ -10,16 +11,20 @@ import Link from 'next/link';
 import MakineAtamalariDialog from './makine-atamalari-dialog';
 
 import {
+  ChevronLeft,
+  ChevronRight,
   RefreshCcw,
   Wrench,
 } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLocaleContext } from '@/i18n/LocaleProvider';
 import {
+  useGetIsYukuGunlukPlanAdminQuery,
   useListIsYukleriAdminQuery,
 } from '@/integrations/endpoints/admin/erp/is_yukler_admin.endpoints';
 import { useListMakinelerAdminQuery } from '@/integrations/endpoints/admin/erp/makine_havuzu_admin.endpoints';
@@ -39,8 +44,6 @@ function fmtDate(value: string | null) {
   if (Number.isNaN(d.getTime())) return value;
   return d.toLocaleString('tr-TR', {timeZone:'Europe/Istanbul',  day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
-
-const orderText = 'text-black font-normal [&_p]:text-black [&_p]:font-normal';
 
 function IsYukuKarti({ item }: { item: IsYukuDto }) {
   const isRunning = item.durum === 'calisiyor';
@@ -147,26 +150,124 @@ function grupNetKalanSaat(group: MakineGrubu) {
   return group.items.reduce((sum, item) => sum + netKalanSaat(item), 0);
 }
 
-function IsYukuPanosu({ groups }: { groups: MakineGrubu[] }) {
-  return <div role="region" aria-label="Makine panosu" tabIndex={0} className="grid max-w-full grid-cols-[repeat(auto-fit,minmax(min(100%,21rem),1fr))] gap-3 pb-2">
-    {groups.map(group => <section key={group.makineId} aria-label={group.makineAd} className="min-w-0 rounded-lg border">
-      <MakineGrubuBasligi group={group} board />
-      <ol className="space-y-2 p-2">
-        {!group.items.length && <li className="p-3 text-center text-sm text-muted-foreground">Kuyruk boş</li>}
-        {group.items.map(item => <li key={item.kuyrukId} className={`space-y-2 rounded-md border bg-white p-2 ${orderText}`}>
-          <Link href={`/admin/uretim-emirleri/${item.uretimEmriId}`} className="block break-words text-base text-black font-normal hover:underline">
-            {item.operasyonAdi ?? item.urunAd ?? item.emirNo}
-          </Link>
-          <p className="break-words text-xs">{[item.emirNo, item.mamulAd].filter(Boolean).join(' · ')}</p>
-          <div className="flex flex-wrap gap-1">
-            <Badge variant="outline" className="font-normal text-black">{IS_YUKU_DURUM_LABELS[item.durum] || (item.durum === 'calisiyor' ? 'Çalışıyor' : item.durum === 'duraklatildi' ? 'Duraklatıldı' : 'Bekliyor')}</Badge>
-            {item.montaj && <Badge variant="secondary">Montaj</Badge>}
-          </div>
-          <QuantitySummary item={operationAmounts(item)} />
-          <ForecastEnd value={item.tahminiBitis} />
-        </li>)}
-      </ol>
-    </section>)}
+const kompaktKart = 'block rounded-md border text-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-ring';
+
+function PanoKartGorunumu({ kart }: { kart: PanoKarti }) {
+  const { item } = kart;
+  const { baslik } = urunBasligi(item);
+  const { unit, target, produced, remaining } = quantityValues(operationAmounts(item));
+  const amount = (value: number) => `${value.toLocaleString('tr-TR')} ${unit}`;
+  const href = `/admin/uretim-emirleri/${item.uretimEmriId}`;
+  if (kart.tur === 'aktif') {
+    const yuzde = ilerlemeYuzdesi(produced, target);
+    const end = isBitisi(item);
+    return <li>
+      <Link href={href} aria-label={`${baslik} üretim detayı`}
+        className={`${kompaktKart} space-y-1.5 border-[var(--state-success-border)] bg-[var(--state-success-soft)] p-3`}>
+        <div className="flex items-start gap-2">
+          <p className="min-w-0 flex-1 wrap-anywhere text-base font-semibold">{baslik}</p>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--state-success-border)] bg-background px-2 py-0.5 text-xs font-semibold text-[color:var(--panel-success-ink)]">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--state-success)]" />
+            Çalışıyor
+          </span>
+        </div>
+        <p className="flex justify-between gap-2 text-sm tabular-nums">
+          <span><span className="font-semibold">{produced.toLocaleString('tr-TR')}</span> / {amount(target)}</span>
+          <span className="font-semibold">%{yuzde}</span>
+        </p>
+        <div role="progressbar" aria-label="Üretim ilerlemesi" aria-valuemin={0} aria-valuemax={100} aria-valuenow={yuzde}
+          className="h-1.5 w-full overflow-hidden rounded-full bg-background">
+          <div className="h-full rounded-full bg-[var(--state-success)]" style={{ width: `${yuzde}%` }} />
+        </div>
+        <p className="flex flex-wrap justify-between gap-x-2 text-xs tabular-nums">
+          <span>Kalan: {amount(remaining)}</span>
+          <span>Planlanan bitiş: {end ? fmtDate(end) : 'Bitiş belirsiz'}</span>
+        </p>
+      </Link>
+    </li>;
+  }
+  return <li>
+    <Link href={href} aria-label={`${baslik} üretim detayı`}
+      className={`${kompaktKart} space-y-0.5 border-[var(--state-info-border)] bg-[var(--state-info-soft)] p-2`}>
+      <div className="flex items-start gap-2">
+        <p className="min-w-0 flex-1 wrap-anywhere text-sm font-medium">{baslik}</p>
+        <span className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums">
+          {amount(kart.tur === 'plan' ? gunlukMiktar(remaining, kart.dilim) : remaining)}
+        </span>
+      </div>
+      <p className="text-xs text-muted-foreground tabular-nums">
+        {kart.tur === 'plan' ? dilimSaati(kart.dilim) : item.durum === 'duraklatildi' ? 'Duraklatıldı · Bitiş belirsiz' : 'Planlanan tarih belirsiz'}
+      </p>
+    </Link>
+  </li>;
+}
+
+function GunlukUretimPanosu({ groups, items, makineId }: { groups: MakineGrubu[]; items: IsYukuDto[]; makineId?: string }) {
+  const bugun = fabrikaBugunu();
+  const [baslangic, setBaslangic] = useState(bugun);
+  const [gun, setGun] = useState<number>(PANO_GUN_SECENEKLERI[0]);
+  const { currentData: plan, isFetching } = useGetIsYukuGunlukPlanAdminQuery(
+    { baslangic, gun, ...(makineId ? { makineId } : {}) },
+    { pollingInterval: 30_000, refetchOnFocus: true },
+  );
+  const kartlar = useMemo(() => panoKartlari(items, plan, bugun), [items, plan, bugun]);
+  const calismaGunleri = useMemo(() => new Map((plan?.makineler ?? []).flatMap((machine) =>
+    machine.gunler.map((day) => [`${machine.makineId}|${day.tarih}`, day.calisir] as const))), [plan]);
+  const tarihler = Array.from({ length: gun }, (_, index) => gunEkle(baslangic, index));
+
+  return <div className="space-y-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <Button variant="outline" size="icon" className="size-8" aria-label="Önceki günler" onClick={() => setBaslangic(gunEkle(baslangic, -gun))}>
+        <ChevronLeft className="size-4" />
+      </Button>
+      <Button variant={baslangic === bugun ? 'secondary' : 'outline'} size="sm" className="h-8 text-xs" onClick={() => setBaslangic(bugun)}>Bugün</Button>
+      <Button variant="outline" size="icon" className="size-8" aria-label="Sonraki günler" onClick={() => setBaslangic(gunEkle(baslangic, gun))}>
+        <ChevronRight className="size-4" />
+      </Button>
+      <Input type="date" aria-label="Başlangıç tarihi" className="h-8 w-40 text-xs" value={baslangic}
+        onChange={(event) => { if (event.target.value) setBaslangic(event.target.value); }} />
+      <div role="group" aria-label="Gösterilen gün sayısı" className="flex gap-1">
+        {PANO_GUN_SECENEKLERI.map((option) => <Button key={option} size="sm" className="h-8 text-xs"
+          variant={gun === option ? 'secondary' : 'outline'} aria-pressed={gun === option} onClick={() => setGun(option)}>
+          {option} gün
+        </Button>)}
+      </div>
+      {isFetching && <span className="text-xs text-muted-foreground">Plan güncelleniyor…</span>}
+    </div>
+    <div role="region" aria-label="Günlük üretim planı" tabIndex={0} className="max-h-[75dvh] overflow-auto rounded-lg border">
+      <table className="w-full border-separate border-spacing-0 text-left">
+        <thead>
+          <tr>
+            <th scope="col" className="sticky left-0 top-0 z-20 min-w-28 border-b border-r bg-muted px-3 py-2 text-xs font-semibold">Tarih</th>
+            {groups.map((group) => <th key={group.makineId} scope="col" className="sticky top-0 z-10 min-w-64 border-b border-r p-0 align-top font-normal">
+              <MakineGrubuBasligi group={group} board />
+            </th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {tarihler.map((tarih) => {
+            const etiket = gunEtiketi(tarih);
+            const today = tarih === bugun;
+            return <tr key={tarih} aria-current={today ? 'date' : undefined}>
+              <th scope="row" className={`sticky left-0 z-10 border-b border-r px-3 py-2 align-top text-sm ${today ? 'border-l-4 border-l-primary bg-accent font-bold' : 'bg-background font-medium'}`}>
+                <div className="tabular-nums">{etiket.tarih}</div>
+                <div className="text-xs font-normal capitalize text-muted-foreground">{today ? `Bugün · ${etiket.gun}` : etiket.gun}</div>
+              </th>
+              {groups.map((group) => {
+                const list = kartlar(group.makineId, tarih);
+                const calisir = calismaGunleri.get(`${group.makineId}|${tarih}`);
+                return <td key={group.makineId} className={`border-b border-r p-1.5 align-top ${calisir === false ? 'bg-muted' : today ? 'bg-accent/40' : ''}`}>
+                  {calisir === false && !list.length && <p className="p-1 text-center text-xs text-muted-foreground">Çalışma yok</p>}
+                  {!!list.length && <ol className="space-y-1.5">
+                    {list.map((kart) => <PanoKartGorunumu key={`${kart.tur}:${kart.item.kuyrukId}`} kart={kart} />)}
+                  </ol>}
+                </td>;
+              })}
+            </tr>;
+          })}
+        </tbody>
+      </table>
+    </div>
   </div>;
 }
 
@@ -296,7 +397,8 @@ export default function IsYukleriClient({ board = false }: { board?: boolean }) 
         <div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground text-sm">
           {t('admin.erp.isYukler.notFound')}
         </div>
-      ) : board ? <IsYukuPanosu groups={localGroups} /> : <IsYukuListesi groups={localGroups} />}
+      ) : board ? <GunlukUretimPanosu groups={localGroups} items={localGroups.flatMap((group) => group.items)}
+          makineId={selectedMachine !== 'hepsi' ? selectedMachine : undefined} /> : <IsYukuListesi groups={localGroups} />}
     </div>
   );
 }

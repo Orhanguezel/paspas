@@ -4,8 +4,8 @@
 // =============================================================
 
 import { baseApi } from "@/integrations/baseApi";
-import type { IsYukuDto, IsYukuListResponse, IsYukuPatchPayload } from "@/integrations/shared/erp/is_yukler.types";
-import { normalizeIsYuku, normalizeIsYukuList } from "@/integrations/shared/erp/is_yukler.types";
+import type { IsYukuDto, IsYukuGunlukPlan, IsYukuListResponse, IsYukuPatchPayload } from "@/integrations/shared/erp/is_yukler.types";
+import { normalizeIsYuku, normalizeIsYukuGunlukPlan, normalizeIsYukuList } from "@/integrations/shared/erp/is_yukler.types";
 
 const BASE = "/admin/is-yukler";
 
@@ -40,6 +40,12 @@ export const isYukleriAdminApi = baseApi.injectEndpoints({
     listIsYukleriAdmin: b.query<IsYukuListResponse, { makineId?: string; tamamlananlariGoster?: boolean } | undefined>({
       query: (params) => ({ url: BASE, params: params ?? undefined }),
       transformResponse: (res: unknown) => normalizeIsYukuList(res),
+      providesTags: [{ type: "IsYukleri" as const, id: "LIST" }],
+    }),
+
+    getIsYukuGunlukPlanAdmin: b.query<IsYukuGunlukPlan, { baslangic: string; gun: number; makineId?: string }>({
+      query: (params) => ({ url: `${BASE}/gunluk-plan`, params }),
+      transformResponse: (res: unknown) => normalizeIsYukuGunlukPlan(res),
       providesTags: [{ type: "IsYukleri" as const, id: "LIST" }],
     }),
 
@@ -115,6 +121,7 @@ export const isYukleriAdminApi = baseApi.injectEndpoints({
 export const {
   useListIsYukleriAdminQuery,
   useGetIsYukuAdminQuery,
+  useGetIsYukuGunlukPlanAdminQuery,
   useQueueChangePreviewAdminMutation,
   usePreviewMachineAssignmentsAdminMutation,
   useApplyMachineAssignmentsAdminMutation,

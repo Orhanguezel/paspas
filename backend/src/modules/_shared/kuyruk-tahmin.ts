@@ -1,4 +1,4 @@
-import { calendarEngine, loadCalendars } from "./makine-takvim";
+import { calendarEngine, loadCalendars, type Calendars } from "./makine-takvim";
 import { alias } from "drizzle-orm/mysql-core";
 import { normalizeProductionQuantity, type MiktarHesabi } from "./uretim-miktar-hesabi";
 import { operatorGunlukKayitlari } from "@/modules/operator/schema";
@@ -144,116 +144,28 @@ export function projectQueue(
   return result;
 }
 
-type Connection = TxOrDb;
-const targetProducts = alias(urunler, "estimate_target_products");
-const operationProducts = alias(urunler, "estimate_operation_products");
-type EstimateDraft = {
-  id: string;
-  targetId?: string;
-  positions: Map<string, number>;
-  position: number;
-  orderId?: string;
-  operation?: typeof uretimEmriOperasyonlari.$inferSelect;
+type ScheduleSources = {
+  weekends: WeekendPlanMap;
+  holidayRows: { tarih: Date | string; start: string; end: string; machine: string | null }[];
+  machineClosures: (typeof makineKapaliAraliklar.$inferSelect)[];
+  calendars: Calendars;
 };
-export async function loadQueueEstimates(
-  now = new Date(Math.floor(Date.now()/60000)*60000),
-  options: { conn?: Connection; machineIds?: string[]; draft?: EstimateDraft; drafts?: EstimateDraft[] } = {},
-): Promise<Map<string, KuyrukTahmin>> {
-  const conn = options.conn ?? db;
-  const [rows, machines, weekends, holidayRows, entryRows, machineClosures, calendars] = await Promise.all([
-    conn
-      .select({
-        id: makineKuyrugu.id,
-        makineId: makineKuyrugu.makine_id,
-        sira: makineKuyrugu.sira,
-        durum: makineKuyrugu.durum,
-        gercekBaslangic: makineKuyrugu.gercek_baslangic,
-        planlananBaslangic: makineKuyrugu.planlanan_baslangic,
-        planlananBitis: makineKuyrugu.planlanan_bitis,
-        isLocked: makineKuyrugu.is_locked,
-        miktar: uretimEmriOperasyonlari.planlanan_miktar,
-        uretilen: uretimEmriOperasyonlari.uretilen_miktar,
-        sure: makineKuyrugu.planlanan_sure_dk,
-        hazirlik: makineKuyrugu.hazirlik_suresi_dk,
-        cevrim: uretimEmriOperasyonlari.cevrim_suresi_sn,
-        operationUnit: operationProducts.birim,
-        targetUnit: targetProducts.birim,
-        linkedTarget: sql<
-          string | null
-        >`NULLIF(COALESCE((select sum(link.miktar) from uretim_emri_siparis_kalemleri link inner join siparis_kalemleri sk on sk.id=link.siparis_kalem_id where link.uretim_emri_id=${makineKuyrugu.uretim_emri_id} and sk.urun_id=${targetProducts.id}),0)+COALESCE(${uretimEmirleri.stok_devam_miktari},0),0)`,
-      })
-      .from(makineKuyrugu)
-      .leftJoin(uretimEmriOperasyonlari, eq(makineKuyrugu.emir_operasyon_id, uretimEmriOperasyonlari.id))
-      .leftJoin(uretimEmirleri, eq(uretimEmirleri.id, makineKuyrugu.uretim_emri_id))
-      .leftJoin(operationProducts, eq(operationProducts.id, uretimEmirleri.urun_id))
-      .leftJoin(targetProducts, eq(targetProducts.id, uretimEmirleri.stok_hedef_urun_id))
-      .where(
-        and(
-          inArray(makineKuyrugu.durum, ["bekliyor", "calisiyor", "duraklatildi"]),
-          options.machineIds ? inArray(makineKuyrugu.makine_id, options.machineIds) : undefined,
-        ),
-      )
-      .orderBy(asc(makineKuyrugu.sira)),
-    conn
-      .select()
-      .from(makineler)
-      .where(options.machineIds ? inArray(makineler.id, options.machineIds) : undefined),
-    loadWeekendPlans(conn),
-    conn
-      .select({
-        id: tatiller.id,
-        tarih: tatiller.tarih,
-        start: tatiller.baslangic_saati,
-        end: tatiller.bitis_saati,
-        machine: tatilMakineler.makine_id,
-      })
-      .from(tatiller)
-      .leftJoin(tatilMakineler, eq(tatiller.id, tatilMakineler.tatil_id)).where(sql`${tatiller.iptal_at} IS NULL`),
-    conn
-      .select({
-        queueId: makineKuyrugu.id,
-        unit: operatorGunlukKayitlari.birim_tipi,
-        net: sql<string>`sum(${operatorGunlukKayitlari.net_miktar})`,
-      })
-      .from(makineKuyrugu)
-      .innerJoin(
-        operatorGunlukKayitlari,
-        sql`(${operatorGunlukKayitlari.emir_operasyon_id}=${makineKuyrugu.emir_operasyon_id} or (${makineKuyrugu.emir_operasyon_id} is null and ${operatorGunlukKayitlari.uretim_emri_id}=${makineKuyrugu.uretim_emri_id}))`,
-      )
-      .where(
-        and(
-          inArray(makineKuyrugu.durum, ["bekliyor", "calisiyor", "duraklatildi"]),
-          options.machineIds ? inArray(makineKuyrugu.makine_id, options.machineIds) : undefined,
-        ),
-      )
-      .groupBy(makineKuyrugu.id, operatorGunlukKayitlari.birim_tipi),
-    conn
-      .select()
-      .from(makineKapaliAraliklar)
-      .where(and(sql`${makineKapaliAraliklar.iptal_at} IS NULL`,options.machineIds ? inArray(makineKapaliAraliklar.makine_id, options.machineIds) : undefined)),
-    loadCalendars(conn),
-  ]);
-  let projectedRows = rows;
-  for (const scenario of options.drafts ?? (options.draft ? [options.draft] : [])) {
-    const next = projectedRows.filter((row) => row.id !== scenario.id).map((row) => ({
-      ...row, sira: scenario.positions.get(row.id) ?? row.sira,
-    }));
-    if (scenario.targetId) {
-      const moved = projectedRows.find((row) => row.id === scenario.id);
-      if (moved) next.push({ ...moved, makineId: scenario.targetId, sira: scenario.position,
-        durum: 'bekliyor', gercekBaslangic: null, isLocked: moved.makineId === scenario.targetId ? moved.isLocked : 0 });
-      else if (scenario.operation) {
-        const op = scenario.operation;
-        next.push({ id: scenario.id, makineId: scenario.targetId, sira: scenario.position,
-          durum: 'bekliyor', gercekBaslangic: null, planlananBaslangic: null, planlananBitis: null, isLocked: 0,
-          miktar: op.planlanan_miktar, uretilen: op.uretilen_miktar, sure: 0, hazirlik: op.hazirlik_suresi_dk,
-          cevrim: op.cevrim_suresi_sn, operationUnit: null, targetUnit: null, linkedTarget: null });
-      }
-    }
-    projectedRows = next;
-  }
-  const result = new Map<string, KuyrukTahmin>();
-  for (const machine of machines) {
+export type MachineSchedule = {
+  config: MakineWorkConfig;
+  closures: Closure[];
+  calendar?: ReturnType<typeof calendarEngine>;
+};
+// Calendar hours are factory local time (Europe/Istanbul), independent of the server's TZ.
+export const factoryClock = (value: Date | null): Date | null =>
+  value ? new Date(value.getTime() + (180 + value.getTimezoneOffset()) * 60_000) : null;
+const instant = (value: string | null): string | null => {
+  if (!value) return null;
+  const local = new Date(value);
+  return new Date(local.getTime() - (180 + local.getTimezoneOffset()) * 60_000).toISOString();
+};
+/** Makinenin çalışma düzenini, tatil ve kapama aralıklarıyla birlikte tahmin motorunun gördüğü biçimde kurar. */
+export function machineSchedules({ weekends, holidayRows, machineClosures, calendars }: ScheduleSources) {
+  return (machine: typeof makineler.$inferSelect): MachineSchedule => {
     const clock = (v: string | null, fallback: number) =>
       v ? Number(v.slice(0, 2)) * 60 + Number(v.slice(3, 5)) : fallback;
     const special = machine.ozel_takvim_aktif === 1;
@@ -297,14 +209,132 @@ export async function loadQueueEstimates(
       if (last && closure.start <= last.end) last.end = new Date(Math.max(last.end.getTime(), closure.end.getTime()));
       else merged.push(closure);
     }
-    // Calendar hours are factory local time (Europe/Istanbul), independent of the server's TZ.
-    const factoryClock = (value: Date | null): Date | null =>
-      value ? new Date(value.getTime() + (180 + value.getTimezoneOffset()) * 60_000) : null;
-    const instant = (value: string | null): string | null => {
-      if (!value) return null;
-      const local = new Date(value);
-      return new Date(local.getTime() - (180 + local.getTimezoneOffset()) * 60_000).toISOString();
-    };
+    const calendar = calendars.versions.some((version) => version.makine_id === machine.id)
+      ? calendarEngine(machine.id, calendars, weekends, merged)
+      : undefined;
+    return { config, closures: merged, calendar };
+  };
+}
+
+/** Tahmin motorunun kullandığı takvim kaynaklarını yükler. */
+export async function loadMachineSchedules(conn: TxOrDb = db, machineIds?: string[]) {
+  const [weekends, holidayRows, machineClosures, calendars] = await Promise.all([
+    loadWeekendPlans(conn),
+    conn
+      .select({
+        id: tatiller.id,
+        tarih: tatiller.tarih,
+        start: tatiller.baslangic_saati,
+        end: tatiller.bitis_saati,
+        machine: tatilMakineler.makine_id,
+      })
+      .from(tatiller)
+      .leftJoin(tatilMakineler, eq(tatiller.id, tatilMakineler.tatil_id)).where(sql`${tatiller.iptal_at} IS NULL`),
+    conn
+      .select()
+      .from(makineKapaliAraliklar)
+      .where(and(sql`${makineKapaliAraliklar.iptal_at} IS NULL`, machineIds ? inArray(makineKapaliAraliklar.makine_id, machineIds) : undefined)),
+    loadCalendars(conn),
+  ]);
+  return { weekends, scheduleOf: machineSchedules({ weekends, holidayRows, machineClosures, calendars }) };
+}
+
+type Connection = TxOrDb;
+const targetProducts = alias(urunler, "estimate_target_products");
+const operationProducts = alias(urunler, "estimate_operation_products");
+type EstimateDraft = {
+  id: string;
+  targetId?: string;
+  positions: Map<string, number>;
+  position: number;
+  orderId?: string;
+  operation?: typeof uretimEmriOperasyonlari.$inferSelect;
+};
+export async function loadQueueEstimates(
+  now = new Date(Math.floor(Date.now()/60000)*60000),
+  options: { conn?: Connection; machineIds?: string[]; draft?: EstimateDraft; drafts?: EstimateDraft[] } = {},
+): Promise<Map<string, KuyrukTahmin>> {
+  const conn = options.conn ?? db;
+  const [rows, machines, { weekends, scheduleOf }, entryRows] = await Promise.all([
+    conn
+      .select({
+        id: makineKuyrugu.id,
+        makineId: makineKuyrugu.makine_id,
+        sira: makineKuyrugu.sira,
+        durum: makineKuyrugu.durum,
+        gercekBaslangic: makineKuyrugu.gercek_baslangic,
+        planlananBaslangic: makineKuyrugu.planlanan_baslangic,
+        planlananBitis: makineKuyrugu.planlanan_bitis,
+        isLocked: makineKuyrugu.is_locked,
+        miktar: uretimEmriOperasyonlari.planlanan_miktar,
+        uretilen: uretimEmriOperasyonlari.uretilen_miktar,
+        sure: makineKuyrugu.planlanan_sure_dk,
+        hazirlik: makineKuyrugu.hazirlik_suresi_dk,
+        cevrim: uretimEmriOperasyonlari.cevrim_suresi_sn,
+        operationUnit: operationProducts.birim,
+        targetUnit: targetProducts.birim,
+        linkedTarget: sql<
+          string | null
+        >`NULLIF(COALESCE((select sum(link.miktar) from uretim_emri_siparis_kalemleri link inner join siparis_kalemleri sk on sk.id=link.siparis_kalem_id where link.uretim_emri_id=${makineKuyrugu.uretim_emri_id} and sk.urun_id=${targetProducts.id}),0)+COALESCE(${uretimEmirleri.stok_devam_miktari},0),0)`,
+      })
+      .from(makineKuyrugu)
+      .leftJoin(uretimEmriOperasyonlari, eq(makineKuyrugu.emir_operasyon_id, uretimEmriOperasyonlari.id))
+      .leftJoin(uretimEmirleri, eq(uretimEmirleri.id, makineKuyrugu.uretim_emri_id))
+      .leftJoin(operationProducts, eq(operationProducts.id, uretimEmirleri.urun_id))
+      .leftJoin(targetProducts, eq(targetProducts.id, uretimEmirleri.stok_hedef_urun_id))
+      .where(
+        and(
+          inArray(makineKuyrugu.durum, ["bekliyor", "calisiyor", "duraklatildi"]),
+          options.machineIds ? inArray(makineKuyrugu.makine_id, options.machineIds) : undefined,
+        ),
+      )
+      .orderBy(asc(makineKuyrugu.sira)),
+    conn
+      .select()
+      .from(makineler)
+      .where(options.machineIds ? inArray(makineler.id, options.machineIds) : undefined),
+    loadMachineSchedules(conn, options.machineIds),
+    conn
+      .select({
+        queueId: makineKuyrugu.id,
+        unit: operatorGunlukKayitlari.birim_tipi,
+        net: sql<string>`sum(${operatorGunlukKayitlari.net_miktar})`,
+      })
+      .from(makineKuyrugu)
+      .innerJoin(
+        operatorGunlukKayitlari,
+        sql`(${operatorGunlukKayitlari.emir_operasyon_id}=${makineKuyrugu.emir_operasyon_id} or (${makineKuyrugu.emir_operasyon_id} is null and ${operatorGunlukKayitlari.uretim_emri_id}=${makineKuyrugu.uretim_emri_id}))`,
+      )
+      .where(
+        and(
+          inArray(makineKuyrugu.durum, ["bekliyor", "calisiyor", "duraklatildi"]),
+          options.machineIds ? inArray(makineKuyrugu.makine_id, options.machineIds) : undefined,
+        ),
+      )
+      .groupBy(makineKuyrugu.id, operatorGunlukKayitlari.birim_tipi),
+  ]);
+  let projectedRows = rows;
+  for (const scenario of options.drafts ?? (options.draft ? [options.draft] : [])) {
+    const next = projectedRows.filter((row) => row.id !== scenario.id).map((row) => ({
+      ...row, sira: scenario.positions.get(row.id) ?? row.sira,
+    }));
+    if (scenario.targetId) {
+      const moved = projectedRows.find((row) => row.id === scenario.id);
+      if (moved) next.push({ ...moved, makineId: scenario.targetId, sira: scenario.position,
+        durum: 'bekliyor', gercekBaslangic: null, isLocked: moved.makineId === scenario.targetId ? moved.isLocked : 0 });
+      else if (scenario.operation) {
+        const op = scenario.operation;
+        next.push({ id: scenario.id, makineId: scenario.targetId, sira: scenario.position,
+          durum: 'bekliyor', gercekBaslangic: null, planlananBaslangic: null, planlananBitis: null, isLocked: 0,
+          miktar: op.planlanan_miktar, uretilen: op.uretilen_miktar, sure: 0, hazirlik: op.hazirlik_suresi_dk,
+          cevrim: op.cevrim_suresi_sn, operationUnit: null, targetUnit: null, linkedTarget: null });
+      }
+    }
+    projectedRows = next;
+  }
+  const result = new Map<string, KuyrukTahmin>();
+  for (const machine of machines) {
+    const { config, closures: merged, calendar } = scheduleOf(machine);
     const inputs = projectedRows
       .filter((row) => row.makineId === machine.id)
       .map((row) => {
@@ -331,9 +361,6 @@ export async function loadQueueEstimates(
           planlananBitis: factoryClock(row.planlananBitis),
         };
       });
-    const calendar = calendars.versions.some((version) => version.makine_id === machine.id)
-      ? calendarEngine(machine.id, calendars, weekends, merged)
-      : undefined;
     for (const [id, estimate] of projectQueue(inputs, config, weekends, merged, factoryClock(now)!, calendar))
       result.set(id, {
         ...estimate,

@@ -1,7 +1,8 @@
 import type { FastifyReply, RouteHandler } from 'fastify';
 
 import { repoCreate, repoDelete, repoGetById, repoList, repoUpdate } from './repository';
-import { createSchema, listQuerySchema, patchSchema } from './validation';
+import { loadGunlukPlan } from './gunluk-plan';
+import { createSchema, gunlukPlanQuerySchema, listQuerySchema, patchSchema } from './validation';
 
 function sendInternalError(reply: FastifyReply) {
   return reply.code(500).send({ error: { message: 'sunucu_hatasi' } });
@@ -14,6 +15,17 @@ export const listIsYukleri: RouteHandler = async (req, reply) => {
     return reply.send(await repoList(parsed.data));
   } catch (error) {
     req.log.error({ error }, 'list_is_yukleri_failed');
+    return sendInternalError(reply);
+  }
+};
+
+export const getGunlukPlan: RouteHandler = async (req, reply) => {
+  try {
+    const parsed = gunlukPlanQuerySchema.safeParse(req.query);
+    if (!parsed.success) return reply.code(400).send({ error: { message: 'gecersiz_sorgu_parametreleri', issues: parsed.error.flatten() } });
+    return reply.send(await loadGunlukPlan(parsed.data));
+  } catch (error) {
+    req.log.error({ error }, 'get_gunluk_plan_failed');
     return sendInternalError(reply);
   }
 };

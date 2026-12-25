@@ -10,6 +10,12 @@ export const listQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).default(0),
 });
 
+export const gunlukPlanQuerySchema = z.object({
+  baslangic: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  gun: z.coerce.number().int().refine((value) => [7, 14, 30].includes(value)).default(7),
+  makineId: idSchema.optional(),
+});
+
 export const createSchema = z.object({
   makineId: idSchema,
   uretimEmriId: idSchema,
@@ -30,5 +36,6 @@ export const patchSchema = z.object({
 });
 
 export type ListQuery = z.infer<typeof listQuerySchema>;
+export type GunlukPlanQuery = z.infer<typeof gunlukPlanQuerySchema>;
 export type CreateBody = z.infer<typeof createSchema>;
 export type PatchBody = z.infer<typeof patchSchema>;

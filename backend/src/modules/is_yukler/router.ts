@@ -5,12 +5,13 @@ import { previewQueueChange } from './kuyruk-onizleme';
 import { controlledTransfer } from './kontrollu-devir';
 import { makeAdminPermissionGuard, requireAdminPermission } from '@/common/middleware/permissions';
 
-import { createIsYuku, deleteIsYuku, getIsYuku, listIsYukleri, updateIsYuku } from './controller';
+import { createIsYuku, deleteIsYuku, getGunlukPlan, getIsYuku, listIsYukleri, updateIsYuku } from './controller';
 
 export async function registerIsYukleri(app: FastifyInstance) {
   const BASE = '/is-yukler';
   const guard = makeAdminPermissionGuard('admin.is_yukler');
   app.get(`${BASE}`, { preHandler: guard }, listIsYukleri);
+  app.get(`${BASE}/gunluk-plan`, { preHandler: guard }, getGunlukPlan);
   const assignmentGuards: typeof guard[] = [
     guard, async (request, reply) => { await requireAdminPermission(request, reply, 'admin.makine_havuzu'); },
   ];
